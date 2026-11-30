@@ -85,6 +85,8 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 'report_incident'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
@@ -409,10 +411,15 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'driver_incident.ambulance_assigned'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                      Expanded(
+                        child: Text(
+                          'driver_incident.ambulance_assigned'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () => controller.ambulanceAssigned.value = !controller.ambulanceAssigned.value,
                         child: Container(
@@ -537,16 +544,23 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.local_police_outlined, color: Color(0xFF60A5FA), size: 18),
-                        const SizedBox(width: 8),
-                        Text(
-                          'driver_incident.police_notified_fir'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                        ),
-                      ],
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(Icons.local_police_outlined, color: Color(0xFF60A5FA), size: 18),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'driver_incident.police_notified_fir'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => controller.policeNotified.value = !controller.policeNotified.value,
                       child: Container(
@@ -592,53 +606,89 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
         const SizedBox(height: 10),
 
         // Towing Assistance & Traffic Disruption Row
+
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Towing toggle
+            // Towing Assistance Toggle
             Expanded(
               child: Obx(
-                () => Container(
+                    () => Container(
                   height: 80,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: kCardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               'driver_incident.towing_assistance'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                height: 1.15,
+                              ),
                             ),
+                            const SizedBox(height: 3),
                             Text(
                               'driver_incident.towing_request_hint'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white38, fontSize: 9),
+                              style: const TextStyle(
+                                color: Colors.white38,
+                                fontSize: 9,
+                                height: 1.1,
+                              ),
                             ),
                           ],
                         ),
                       ),
+
+                      const SizedBox(width: 5),
+
                       GestureDetector(
-                        onTap: () => controller.towingRequested.value = !controller.towingRequested.value,
+                        onTap: () {
+                          controller.towingRequested.value =
+                          !controller.towingRequested.value;
+                        },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
-                            color: controller.towingRequested.value ? const Color(0xFFD97706) : Colors.white.withValues(alpha: 0.08),
+                            color: controller.towingRequested.value
+                                ? const Color(0xFFD97706)
+                                : Colors.white.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            controller.towingRequested.value ? 'driver_incident.requested'.tr : 'driver_incident.no'.tr,
+                            controller.towingRequested.value
+                                ? 'driver_incident.requested'.tr
+                                : 'driver_incident.no'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: controller.towingRequested.value ? Colors.white : Colors.white70,
-                              fontSize: 10,
+                              color: controller.towingRequested.value
+                                  ? Colors.white
+                                  : Colors.white70,
+                              fontSize: 9,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -649,34 +699,61 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                 ),
               ),
             ),
+
             const SizedBox(width: 10),
 
             // Traffic Disruption Dropdown
             Expanded(
               child: Obx(
-                () => Container(
+                    () => Container(
                   height: 80,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: kCardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'driver_incident.traffic_disruption_lvl'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          height: 1.1,
+                        ),
                       ),
+
+                      const SizedBox(height: 2),
+
                       DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: controller.trafficDisruptionLevel.value,
                           isExpanded: true,
+                          isDense: true,
+                          menuMaxHeight: 300,
                           dropdownColor: const Color(0xFF1B1B27),
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 18),
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Colors.white54,
+                            size: 18,
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
                           items: controller.trafficDisruptionOptions.map((opt) {
                             return DropdownMenuItem<String>(
                               value: opt,
@@ -688,7 +765,9 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                             );
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) controller.trafficDisruptionLevel.value = val;
+                            if (val != null) {
+                              controller.trafficDisruptionLevel.value = val;
+                            }
                           },
                         ),
                       ),
@@ -784,13 +863,19 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                   border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.arrow_back, color: Colors.white70, size: 16),
-                    const SizedBox(width: 6),
-                    Text('driver_incident.back_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
-                  ],
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.back_btn'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -802,6 +887,7 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
               onTap: controller.onStep3NextPressed,
               child: Container(
                 height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(12),
@@ -814,14 +900,18 @@ class AdditionalInformationView extends GetView<ReportIncidentController> {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'driver_incident.next_review'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.next_review'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

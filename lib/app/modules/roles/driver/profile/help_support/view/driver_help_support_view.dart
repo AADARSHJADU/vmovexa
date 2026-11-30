@@ -21,30 +21,33 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.gradientBlue),
-            );
-          }
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(context),
+            ),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  );
+                }
 
-          final content = controller.helpContent.value;
+                final content = controller.helpContent.value;
 
-          return RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                // 1. Header with Breadcrumb-style title & Action buttons
-                _buildHeader(context),
-                const SizedBox(height: 16),
-
-                // 2. Red Transit Emergency SOS Hero Banner
-                _buildEmergencySosBanner(content.contact),
-                const SizedBox(height: 16),
+                return RefreshIndicator(
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    children: [
+                      // 2. Red Transit Emergency SOS Hero Banner
+                      _buildEmergencySosBanner(content.contact),
+                      const SizedBox(height: 16),
 
                 // 3. Quick Help 3-Tiles Grid
                 _buildQuickActionTiles(
@@ -85,8 +88,11 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
           );
         }),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 
   // ---------------- 1. Header ----------------
   Widget _buildHeader(BuildContext context) {
@@ -114,6 +120,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 children: [
                   Text(
                     'driver_help_title'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -123,6 +131,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   ),
                   Text(
                     'driver_help_subtitle'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],
@@ -158,12 +168,16 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       children: [
                         const Icon(Icons.add_circle_outline, color: Colors.white, size: 16),
                         const SizedBox(width: 6),
-                        Text(
-                          'raise_support_ticket'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'raise_support_ticket'.tr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -191,12 +205,16 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       children: [
                         const Icon(Icons.history_outlined, color: Colors.white70, size: 16),
                         const SizedBox(width: 6),
-                        Text(
-                          'ticket_history'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            'ticket_history'.tr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -417,29 +435,43 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
   }
 
   // ---------------- 4. SOP Guides Section ----------------
+
   Widget _buildSopGuidesSection(List<DriverGuideItem> guides) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Section Heading
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'sop_and_guides'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+            Expanded(
+              child: Text(
+                'sop_and_guides'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-
           ],
         ),
+
+        const SizedBox(height: 3),
+
         Text(
           'sop_and_guides_sub'.tr,
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white38,
+            fontSize: 11,
+          ),
         ),
+
         const SizedBox(height: 10),
+
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -453,6 +485,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
           itemBuilder: (context, index) {
             final guide = guides[index];
             final hasPdf = guide.hasPdf;
+
             return GestureDetector(
               onTap: () => controller.openSopGuide(guide),
               child: Container(
@@ -465,8 +498,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Icon and PDF/SOP Badge
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
@@ -474,10 +507,20 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                             color: guide.iconColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(guide.iconData, color: guide.iconColor, size: 18),
+                          child: Icon(
+                            guide.iconData,
+                            color: guide.iconColor,
+                            size: 18,
+                          ),
                         ),
+
+                        const Spacer(),
+
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: hasPdf
                                 ? const Color(0xFF2ECC71).withOpacity(0.15)
@@ -491,8 +534,11 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                           ),
                           child: Text(
                             hasPdf ? 'PDF' : 'SOP',
+                            maxLines: 1,
                             style: TextStyle(
-                              color: hasPdf ? const Color(0xFF2ECC71) : Colors.white54,
+                              color: hasPdf
+                                  ? const Color(0xFF2ECC71)
+                                  : Colors.white54,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -500,56 +546,87 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                         ),
                       ],
                     ),
+
                     const Spacer(),
+
+                    // Guide Title
                     Text(
                       guide.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
+
                     const SizedBox(height: 2),
+
+                    // Guide Description
                     Text(
                       guide.desc,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white38,
+                        fontSize: 10,
+                      ),
                     ),
+
                     const SizedBox(height: 6),
+
+                    // Bottom Action Row
                     Row(
                       children: [
                         if (hasPdf) ...[
-                          const Icon(Icons.download_rounded, color: Color(0xFF60A5FA), size: 12),
+                          const Icon(
+                            Icons.download_rounded,
+                            color: Color(0xFF60A5FA),
+                            size: 12,
+                          ),
+
                           const SizedBox(width: 4),
+
                           Expanded(
                             child: Text(
                               'download_read_sop'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
                               style: const TextStyle(
                                 color: Color(0xFF60A5FA),
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Icon(Icons.open_in_new_rounded, color: Color(0xFF60A5FA), size: 11),
+
+                          const SizedBox(width: 2),
+
+                          const Icon(
+                            Icons.open_in_new_rounded,
+                            color: Color(0xFF60A5FA),
+                            size: 11,
+                          ),
                         ] else ...[
                           Expanded(
                             child: Text(
                               'no_pdf_attached'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white38,
                                 fontSize: 9.5,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: Colors.white24, size: 14),
+
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white24,
+                            size: 14,
+                          ),
                         ],
                       ],
                     ),
@@ -720,25 +797,33 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
   }
 
   // ---------------- 6. Recent Support Tickets Preview ----------------
+
   Widget _buildRecentTicketsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Section Heading
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'my_support_tickets'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+            Expanded(
+              child: Text(
+                'my_support_tickets'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: controller.openSupportHistory,
               child: Text(
                 'view_all'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppTheme.gradientBlue,
                   fontSize: 12,
@@ -748,18 +833,23 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
             ),
           ],
         ),
+
         const SizedBox(height: 10),
+
         Obx(() {
           if (controller.isLoadingTickets.value) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
-                child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                child: CircularProgressIndicator(
+                  color: AppTheme.gradientBlue,
+                ),
               ),
             );
           }
 
           final tickets = controller.recentTickets;
+
           if (tickets.isEmpty) {
             return Container(
               padding: const EdgeInsets.all(20),
@@ -770,12 +860,21 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
               ),
               child: Center(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.confirmation_number_outlined, color: Colors.white24, size: 36),
+                    const Icon(
+                      Icons.confirmation_number_outlined,
+                      color: Colors.white24,
+                      size: 36,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       'no_support_tickets_yet'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -790,6 +889,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final ticket = tickets[index];
+
               return GestureDetector(
                 onTap: () => controller.openTicketDetails(ticket),
                 child: Container(
@@ -800,84 +900,134 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     border: Border.all(color: kBorder),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      // Ticket Icon
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: ticket.statusColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(Icons.confirmation_number_outlined, color: ticket.statusColor, size: 18),
+                        child: Icon(
+                          Icons.confirmation_number_outlined,
+                          color: ticket.statusColor,
+                          size: 18,
+                        ),
                       ),
+
                       const SizedBox(width: 12),
+
+                      // Ticket Details
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
+                            // Ticket Code and Status
                             Row(
                               children: [
-                                Text(
-                                  ticket.code,
-                                  style: const TextStyle(
-                                    color: AppTheme.gradientBlue,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
+                                Flexible(
+                                  child: Text(
+                                    ticket.code,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppTheme.gradientBlue,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
+
                                 const SizedBox(width: 6),
 
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: ticket.statusColor.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    _getStatusLabel(ticket.status),
-                                    style: TextStyle(
-                                      color: ticket.statusColor,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: ticket.statusColor.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      _getStatusLabel(ticket.status),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: ticket.statusColor,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+
                             const SizedBox(height: 4),
+
+                            // Category
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withOpacity(0.08),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 _getCategoryLabel(ticket.category),
-                                style: const TextStyle(color: Colors.white70, fontSize: 9.5),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 9.5,
+                                ),
                               ),
                             ),
+
                             const SizedBox(height: 4),
+
+                            // Subject
                             Text(
                               ticket.subject,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
+
                             if (ticket.createdAt != null) ...[
                               const SizedBox(height: 2),
                               Text(
                                 ticket.createdAt!,
-                                style: const TextStyle(color: Colors.white38, fontSize: 10),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 10,
+                                ),
                               ),
                             ],
                           ],
                         ),
                       ),
+
                       const SizedBox(width: 8),
-                      const Icon(Icons.chevron_right, color: Colors.white38, size: 18),
+
+                      // Arrow
+                      const Icon(
+                        Icons.chevron_right,
+                        color: Colors.white38,
+                        size: 18,
+                      ),
                     ],
                   ),
                 ),

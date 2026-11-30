@@ -22,41 +22,49 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          return RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
-              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-              children: [
-                // 1. Header Bar
-                _buildHeaderBar(context),
-                const SizedBox(height: 16),
-
-                // 2. 4-KPI Metric Summary Cards
-                _buildKpiGrid(),
-                const SizedBox(height: 16),
-
-                // 3. Filter Tabs (All Time, Today, Past 7 Days) & Search Bar
-                _buildFilterSearchBar(),
-                const SizedBox(height: 14),
-
-                // 4. Trips Content List
-                if (controller.isLoading.value)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.accentPurple)),
-                  )
-                else if (controller.trips.isEmpty)
-                  _buildEmptyState()
-                else
-                  _buildTripsList(),
-              ],
+        child: Column(
+          children: [
+            Obx(
+              () => Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: _buildHeaderBar(context),
+              ),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                return RefreshIndicator(
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                    children: [
+                      // 2. 4-KPI Metric Summary Cards
+                      _buildKpiGrid(),
+                      const SizedBox(height: 16),
+
+                      // 3. Filter Tabs (All Time, Today, Past 7 Days) & Search Bar
+                      _buildFilterSearchBar(),
+                      const SizedBox(height: 14),
+
+                      // 4. Trips Content List
+                      if (controller.isLoading.value)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 40),
+                          child: Center(child: CircularProgressIndicator(color: AppColors.accentPurple)),
+                        )
+                      else if (controller.trips.isEmpty)
+                        _buildEmptyState()
+                      else
+                        _buildTripsList(),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -108,9 +116,13 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                   children: [
                     const Icon(Icons.speed, color: Colors.white, size: 14),
                     const SizedBox(width: 6),
-                    Text(
-                      'active_cockpit_btn'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Flexible(
+                      child: Text(
+                        'active_cockpit_btn'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 13),
@@ -128,6 +140,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             Expanded(
               child: Text(
                 'completed_trips_log'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 19,
@@ -448,25 +462,32 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'monospace',
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'monospace',
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    dateStr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
-                  ),
-                ],
+                    const SizedBox(height: 1),
+                    Text(
+                      dateStr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -498,20 +519,28 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             children: [
               const Icon(Icons.directions_bus_rounded, color: kBlue, size: 15),
               const SizedBox(width: 6),
-              Text(
-                trip.busNumber ?? '—',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'monospace',
+              Flexible(
+                child: Text(
+                  trip.busNumber ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
               if (trip.vehicleModel != null && trip.vehicleModel!.isNotEmpty) ...[
                 const SizedBox(width: 6),
-                Text(
-                  '· ${trip.vehicleModel}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                Flexible(
+                  child: Text(
+                    '· ${trip.vehicleModel}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
                 ),
               ],
             ],
@@ -522,12 +551,16 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           // Corridor Route Name
           Text(
             trip.routeName ?? '${trip.origin ?? "—"} ➔ ${trip.destination ?? "—"}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
           ),
           if (trip.origin != null && trip.destination != null) ...[
             const SizedBox(height: 2),
             Text(
               '${trip.origin} ➔ ${trip.destination}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white38, fontSize: 10.5),
             ),
           ],
@@ -539,29 +572,42 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$startTimeStr – $endTimeStr',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Text(
-                        '${'runtime_label'.tr}: $durationStr',
-                        style: const TextStyle(color: kGreen, fontSize: 10.5, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '· $distanceStr km',
-                        style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$startTimeStr – $endTimeStr',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            '${'runtime_label'.tr}: $durationStr',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: kGreen, fontSize: 10.5, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '· $distanceStr km',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
 
               // Summary Button
               InkWell(
@@ -727,200 +773,217 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.route, color: Colors.white, size: 16),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
                     children: [
-                      Text(
-                        trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+                      Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.route, color: Colors.white, size: 16),
                       ),
-                      Text(
-                        'trip_summary_dialog_title'.tr,
-                        style: const TextStyle(color: Colors.white54, fontSize: 10),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+                            ),
+                            Text(
+                              'trip_summary_dialog_title'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white54, fontSize: 10),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
+                ),
+                InkWell(
+                  onTap: () {
+                    controller.closeTripDetails();
+                    if (Get.isDialogOpen == true) Get.back();
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.close, color: Colors.white60, size: 20),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(color: Colors.white10, height: 1),
+            const SizedBox(height: 12),
+
+            // Corridor Route Box
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: kFieldBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'corridor_route_label'.tr.toUpperCase(),
+                    style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    trip.routeName ?? '${trip.origin ?? "—"} ➔ ${trip.destination ?? "—"}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  if (trip.origin != null && trip.destination != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${trip.origin} ➔ ${trip.destination}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                    ),
+                  ],
                 ],
               ),
-              InkWell(
+            ),
+            const SizedBox(height: 10),
+
+            // 2-Col Grid: Assigned Bus & Distance Covered
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: kFieldBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('assigned_bus_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(trip.busNumber ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        if (trip.vehicleModel != null)
+                          Text(trip.vehicleModel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9.5)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: kFieldBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('distance_covered_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(displayDistance, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // 3-Col Grid: Departure, Arrival, Run Time
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: kFieldBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('departure_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(_formatTime(trip.startedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                      ],
+                    ),
+                  ),
+                  Container(width: 1, height: 26, color: Colors.white10),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('arrival_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(_formatTime(trip.endedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                      ],
+                    ),
+                  ),
+                  Container(width: 1, height: 26, color: Colors.white10),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('runtime_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(
+                          trip.duration ?? _computeDuration(trip.startedAt, trip.endedAt),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: kGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerRight,
+              child: InkWell(
                 onTap: () {
                   controller.closeTripDetails();
                   if (Get.isDialogOpen == true) Get.back();
                 },
                 borderRadius: BorderRadius.circular(8),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close, color: Colors.white60, size: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(color: Colors.white10, height: 1),
-          const SizedBox(height: 12),
-
-          // Corridor Route Box
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: kFieldBg,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'corridor_route_label'.tr.toUpperCase(),
-                  style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  trip.routeName ?? '${trip.origin ?? "—"} ➔ ${trip.destination ?? "—"}',
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                if (trip.origin != null && trip.destination != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    '${trip.origin} ➔ ${trip.destination}',
-                    style: const TextStyle(color: Colors.white54, fontSize: 10.5),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // 2-Col Grid: Assigned Bus & Distance Covered
-          Row(
-            children: [
-              Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: kFieldBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: kBorder),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('assigned_bus_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(trip.busNumber ?? '—', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                      if (trip.vehicleModel != null)
-                        Text(trip.vehicleModel!, style: const TextStyle(color: Colors.white54, fontSize: 9.5)),
-                    ],
-                  ),
+                  child: Text('close_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: kFieldBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('distance_covered_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(displayDistance, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // 3-Col Grid: Departure, Arrival, Run Time
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: kFieldBg,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white10),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text('departure_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(_formatTime(trip.startedAt), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                    ],
-                  ),
-                ),
-                Container(width: 1, height: 26, color: Colors.white10),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text('arrival_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(_formatTime(trip.endedAt), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                    ],
-                  ),
-                ),
-                Container(width: 1, height: 26, color: Colors.white10),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text('runtime_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 3),
-                      Text(
-                        trip.duration ?? _computeDuration(trip.startedAt, trip.endedAt),
-                        style: const TextStyle(color: kGreen, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerRight,
-            child: InkWell(
-              onTap: () {
-                controller.closeTripDetails();
-                if (Get.isDialogOpen == true) Get.back();
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: kFieldBg,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: kBorder),
-                ),
-                child: Text('close_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -28,36 +28,44 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value && controller.selectedDevice.value == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: kPurple),
-            );
-          }
-
-          return RefreshIndicator(
-            color: kPurple,
-            backgroundColor: kCardBg,
-            onRefresh: controller.loadDevices,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 16),
-                _buildTargetUnitCard(context),
-                const SizedBox(height: 18),
-                _buildMatrixHeader(),
-                const SizedBox(height: 10),
-                _buildConnectivityMatrixGrid(),
-                const SizedBox(height: 20),
-                _buildTroubleshootingActionsSection(),
-                const SizedBox(height: 20),
-                _buildResolutionResultCard(),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value && controller.selectedDevice.value == null) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: kPurple),
+                  );
+                }
+
+                return RefreshIndicator(
+                  color: kPurple,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.loadDevices,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                    children: [
+                      _buildTargetUnitCard(context),
+                      const SizedBox(height: 18),
+                      _buildMatrixHeader(),
+                      const SizedBox(height: 10),
+                      _buildConnectivityMatrixGrid(),
+                      const SizedBox(height: 20),
+                      _buildTroubleshootingActionsSection(),
+                      const SizedBox(height: 20),
+                      _buildResolutionResultCard(),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -65,6 +73,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // Header with Breadcrumb & Link to Full Diagnostics
   // =====================================================================
+
   Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,25 +83,53 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
           children: [
             GestureDetector(
               onTap: controller.onBackPressed,
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white70,
+                size: 16,
+              ),
             ),
             const SizedBox(width: 8),
-            Text(
-              'technician'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w500),
+
+            Flexible(
+              child: Text(
+                'technician'.tr,
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
+
             const Text(
               '  /  ',
-              style: TextStyle(color: Colors.white24, fontSize: 12),
+              style: TextStyle(
+                color: Colors.white24,
+                fontSize: 12,
+              ),
             ),
-            Text(
-              'connectivity_troubleshooting'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+
+            Expanded(
+              child: Text(
+                'connectivity_troubleshooting'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
+
         const SizedBox(height: 12),
-        // Title & Diagnostics Shortcut Link Row
+
+        // Title & Diagnostics Shortcut
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -108,8 +145,12 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
+
                   const SizedBox(height: 4),
+
                   Text(
                     'connectivity_troubleshooting_desc'.tr,
                     style: const TextStyle(
@@ -118,16 +159,23 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                       fontWeight: FontWeight.w400,
                       height: 1.35,
                     ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
+
             const SizedBox(width: 8),
+
             InkWell(
               onTap: controller.goToDiagnostics,
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: kCardBg,
                   borderRadius: BorderRadius.circular(10),
@@ -138,10 +186,20 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                   children: [
                     Text(
                       'diagnostics'.tr,
-                      style: const TextStyle(color: kPurple, fontSize: 11, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        color: kPurple,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(width: 3),
-                    const Icon(Icons.arrow_forward_rounded, color: kPurple, size: 13),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: kPurple,
+                      size: 13,
+                    ),
                   ],
                 ),
               ),

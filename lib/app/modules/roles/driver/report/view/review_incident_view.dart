@@ -76,6 +76,8 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 'report_incident'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
@@ -413,12 +415,21 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+          Flexible(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+            ),
           ),
           const SizedBox(width: 14),
-          Flexible(child: valueWidget),
+          Flexible(
+            flex: 3,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: valueWidget,
+            ),
+          ),
         ],
       ),
     );
@@ -475,13 +486,19 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                   border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.arrow_back, color: Colors.white70, size: 16),
-                    const SizedBox(width: 6),
-                    Text('driver_incident.back_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
-                  ],
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.back_btn'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -494,6 +511,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                 onTap: controller.isSubmitting.value ? null : controller.onSubmitIncident,
                 child: Container(
                   height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     gradient: AppTheme.primaryGradient,
                     borderRadius: BorderRadius.circular(12),
@@ -517,9 +535,13 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                           children: [
                             const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
                             const SizedBox(width: 8),
-                            Text(
-                              'driver_incident.submit_btn'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                            Flexible(
+                              child: Text(
+                                'driver_incident.submit_btn'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                              ),
                             ),
                           ],
                         ),

@@ -77,7 +77,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text('document_status'.tr, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
+          child: Text('document_status'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
         ),
         GestureDetector(
           onTap: controller.onInfoTap,
@@ -212,7 +212,14 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
             child: Icon(icon, color: Colors.white, size: 15),
           ),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

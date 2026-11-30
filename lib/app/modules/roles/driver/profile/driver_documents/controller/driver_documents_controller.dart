@@ -25,9 +25,9 @@ class DriverDocumentsController extends GetxController {
   final RxString rejectionReason = ''.obs;
   final RxString dlNumber = '—'.obs;
   final RxString dlExpiry = '—'.obs;
-  final RxString dlStatus = 'Valid'.obs;
+  final RxString dlStatus = '—'.obs;
   final RxString assignedBus = 'Unassigned'.obs;
-  final RxString activeShift = 'Morning Shift'.obs;
+  final RxString activeShift = '—'.obs;
 
   @override
   void onInit() {
@@ -67,17 +67,51 @@ class DriverDocumentsController extends GetxController {
         dlExpiry.value = p.licenseExpiry?.isNotEmpty == true ? p.licenseExpiry! : '—';
         if (p.assignedVehicle != null) {
           assignedBus.value = p.assignedVehicle!.displayName;
+        } else if (p.assignedBusNumber?.isNotEmpty == true) {
+          assignedBus.value = p.assignedBusNumber!;
+        } else {
+          assignedBus.value = 'Unassigned';
         }
 
         final statusStr = (p.status ?? '').toLowerCase();
-        isRejected.value = statusStr == 'rejected' || p.kycRejected == true;
-        final isDocVerified = p.documentsVerified ?? p.verified ?? true;
-        isVerified.value = !isRejected.value && isDocVerified;
+        final rej = p.rejectionReason ??
+            (p.notes != null && RegExp(r'\[Rejection Reason\]:\s*([^\n\r]+)', caseSensitive: false).firstMatch(p.notes!) != null
+                ? RegExp(r'\[Rejection Reason\]:\s*([^\n\r]+)', caseSensitive: false).firstMatch(p.notes!)!.group(1)!.trim()
+                : null);
 
-        // Check rejection reason if available
-        if (isRejected.value) {
+        isRejected.value = statusStr == 'rejected' || p.kycRejected == true || (rej != null && rej.isNotEmpty);
+        if (rej != null && rej.isNotEmpty) {
+          rejectionReason.value = rej;
+        } else if (isRejected.value) {
           rejectionReason.value = 'Documents failed compliance check. Please re-upload legible files.';
         }
+
+        final isDocVerified = p.documentsVerified ?? p.verified ?? p.aadhaarVerified ?? false;
+        isVerified.value = !isRejected.value && isDocVerified;
+
+        dlStatus.value = p.dlStatus?.isNotEmpty == true
+            ? p.dlStatus!
+            : (isRejected.value
+                ? 'Rejected'
+                : (isVerified.value ? 'Valid' : 'Under Review'));
+
+        if (p.activeShift?.isNotEmpty == true) {
+          activeShift.value = p.activeShift!;
+        }
+      }
+
+      // If active shift is not present on profile, query today's schedule for shift type
+      if (activeShift.value == '—') {
+        try {
+          final schedRes = await _driverService.getTodaySchedule();
+          if (schedRes.success && schedRes.data != null) {
+            final shiftType = schedRes.data!.shift?.shiftType ??
+                schedRes.data!.schedules.firstOrNull?.shiftTypeLabel;
+            if (shiftType != null && shiftType.isNotEmpty) {
+              activeShift.value = shiftType;
+            }
+          }
+        } catch (_) {}
       }
     } catch (e) {
       debugPrint('Error fetching driver profile for documents: $e');

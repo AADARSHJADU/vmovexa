@@ -96,6 +96,8 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
             final isExisting = controller.remoteUrl.value.isNotEmpty && controller.filePath.value.isEmpty;
             return Text(
               isExisting ? 'document_details'.tr : 'upload_document'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700),
             );
           }),
@@ -413,7 +415,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
             child: Icon(icon, color: Colors.white, size: 15),
           ),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -524,7 +533,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                       children: [
                         const Icon(Icons.edit_outlined, color: AppTheme.gradientBlue, size: 15),
                         const SizedBox(width: 6),
-                        Text('replace_document'.tr, style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                        Flexible(
+                          child: Text(
+                            'replace_document'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -548,7 +564,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                         children: [
                           const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 15),
                           const SizedBox(width: 6),
-                          Text('remove_action'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.w700)),
+                          Flexible(
+                            child: Text(
+                              'remove_action'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.w700),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -583,7 +606,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                     children: [
                       const Icon(Icons.edit_outlined, color: AppTheme.gradientBlue, size: 15),
                       const SizedBox(width: 6),
-                      Text('retake_replace'.tr, style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      Flexible(
+                        child: Text(
+                          'retake_replace'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -612,7 +642,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('submit_document'.tr, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                            Flexible(
+                              child: Text(
+                                'submit_document'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                              ),
+                            ),
                             const SizedBox(width: 6),
                             const Icon(Icons.check_circle_outline, color: Colors.white, size: 16),
                           ],

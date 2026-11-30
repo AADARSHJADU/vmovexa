@@ -277,6 +277,7 @@ class NotificationSettingsView extends StatelessWidget {
     );
   }
 
+
   Widget _buildChannelToggleRow({
     required String title,
     required String subtitle,
@@ -287,48 +288,104 @@ class NotificationSettingsView extends StatelessWidget {
     required String icon,
   }) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SvgPicture.asset(icon, width: 22, height: 22),
+        // Channel Icon
+        SvgPicture.asset(
+          icon,
+          width: 22,
+          height: 22,
+        ),
+
         const SizedBox(width: 12),
+
+        // Title, Status and Subtitle
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                  // Title
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(width: 6),
+
+                  // Enabled / Disabled Status
                   Obx(
-                    () => Text(
-                      '(${state.value ? 'status_enabled'.tr : 'status_disabled'.tr})',
-                      style: TextStyle(
-                        color: state.value ? const Color(0xFF10B981) : AppColors.textMuted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        () => Flexible(
+                      child: Text(
+                        '(${state.value ? 'status_enabled'.tr : 'status_disabled'.tr})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: state.value
+                              ? const Color(0xFF10B981)
+                              : AppColors.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
+
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+
+              // Subtitle
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 9.5,
+                ),
+              ),
             ],
           ),
         ),
+
+        const SizedBox(width: 8),
+
+        // Notification Switch
         Obx(
-          () => SizedBox(
+              () => SizedBox(
             width: 40,
             height: 30,
             child: Transform.scale(
               scale: 0.75,
               child: Switch(
                 value: state.value,
-                onChanged: (val) => controller.togglePreference(fieldKey, state, val),
+                onChanged: (val) {
+                  controller.togglePreference(
+                    fieldKey,
+                    state,
+                    val,
+                  );
+                },
                 activeThumbColor: Colors.white,
                 activeTrackColor: const Color(0xFF0051F4),
                 inactiveThumbColor: AppColors.textMuted,
                 inactiveTrackColor: AppColors.cardBorder,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                materialTapTargetSize:
+                MaterialTapTargetSize.shrinkWrap,
               ),
             ),
           ),
@@ -336,6 +393,7 @@ class NotificationSettingsView extends StatelessWidget {
       ],
     );
   }
+
 
   Widget _buildAlertPreferencesCard(NotificationSettingsController controller) {
     final isAdvertiser = LoginController.currentRole == 'Advertisement';

@@ -20,18 +20,23 @@ class ProfileView extends GetView<ProfileController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: RefreshIndicator(
-          color: kPurple,
-          backgroundColor: kCardBg,
-          onRefresh: () => controller.loadProfileData(showLoader: false),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            children: [
-              const SizedBox(height: 8),
-              _buildHeader(context),
-              const SizedBox(height: 16),
-              _buildProfileHeaderCard(),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: _buildHeader(context),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: kPurple,
+                backgroundColor: kCardBg,
+                onRefresh: () => controller.loadProfileData(showLoader: false),
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                  children: [
+                    const SizedBox(height: 6),
+                    _buildProfileHeaderCard(),
               const SizedBox(height: 24),
               
               // Account Section
@@ -77,7 +82,10 @@ class ProfileView extends GetView<ProfileController> {
           ),
         ),
       ),
-    );
+    ],
+  ),
+),
+);
   }
 
   // ---------------- Header ----------------
@@ -88,16 +96,24 @@ class ProfileView extends GetView<ProfileController> {
           onTap: controller.onBackPressed,
           child: Container(
             padding: const EdgeInsets.all(8),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+            child: const Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+              size: 24,
+            ),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'technician_profile'.tr,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -107,6 +123,9 @@ class ProfileView extends GetView<ProfileController> {
               const SizedBox(height: 2),
               Text(
                 'manage_profile_info'.tr,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,

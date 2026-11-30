@@ -84,6 +84,8 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 'report_incident'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
@@ -96,6 +98,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
@@ -105,6 +108,8 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
           ),
           child: Text(
             '${'driver_incident.step_indicator'.tr} 2 ${'driver_incident.of_4'.tr}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w700),
           ),
         ),
@@ -204,31 +209,24 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
 
   // ---------------- Step Title + GPS Auto-Detect Button ----------------
   Widget _buildStepHeader() {
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'driver_incident.step_2_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'driver_incident.step_2_sub'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
-              ),
-            ],
-          ),
+        Text(
+          'driver_incident.step_2_title'.tr,
+          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(height: 3),
+        Text(
+          'driver_incident.step_2_sub'.tr,
+          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        ),
+        const SizedBox(height: 10),
         Obx(
           () => GestureDetector(
             onTap: controller.isDetectingGps.value ? null : controller.onAutoDetectGps,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: const Color(0xFF2563EB).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
@@ -239,15 +237,19 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 children: [
                   controller.isDetectingGps.value
                       ? const SizedBox(
-                          width: 12,
-                          height: 12,
+                          width: 14,
+                          height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
                         )
-                      : const Icon(Icons.my_location_rounded, color: Color(0xFF60A5FA), size: 14),
+                      : const Icon(Icons.my_location_rounded, color: Color(0xFF60A5FA), size: 15),
                   const SizedBox(width: 6),
-                  Text(
-                    controller.isDetectingGps.value ? 'driver_incident.detecting_gps'.tr : 'driver_incident.auto_detect_gps'.tr,
-                    style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.w700),
+                  Flexible(
+                    child: Text(
+                      controller.isDetectingGps.value ? 'driver_incident.detecting_gps'.tr : 'driver_incident.auto_detect_gps'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),
@@ -488,17 +490,17 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
         Row(
           children: [
             Expanded(
-              flex: 2,
+              flex: 3,
               child: _buildSmallTextField('driver_incident.city'.tr, controller.cityCtrl),
             ),
             const SizedBox(width: 8),
             Expanded(
-              flex: 2,
+              flex: 3,
               child: _buildSmallTextField('driver_incident.state'.tr, controller.stateCtrl),
             ),
             const SizedBox(width: 8),
             Expanded(
-              flex: 1,
+              flex: 2,
               child: _buildSmallTextField('driver_incident.pincode'.tr, controller.pincodeCtrl),
             ),
           ],
@@ -518,7 +520,12 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
+          ),
           TextField(
             controller: ctrl,
             style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
@@ -581,18 +588,18 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${'driver_incident.photos_attached'.tr} (${controller.photoPaths.length}/${ReportIncidentController.maxPhotos})',
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
-              ),
-              Text(
-                'driver_incident.multiple_images_allowed'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 10.5),
-              ),
-            ],
+          Text(
+            '${'driver_incident.photos_attached'.tr} (${controller.photoPaths.length}/${ReportIncidentController.maxPhotos})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'driver_incident.multiple_images_allowed'.tr,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
           ),
           const SizedBox(height: 10),
           GridView.builder(
@@ -812,13 +819,18 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Footer Buttons ----------------
+
   Widget _buildFooterButtons() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
         color: kBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        border: Border(
+          top: BorderSide(
+            color: Colors.white.withValues(alpha: 0.06),
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -830,27 +842,38 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 decoration: BoxDecoration(
                   color: kFieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.arrow_back, color: Colors.white70, size: 16),
-                    const SizedBox(width: 6),
-                    Text('driver_incident.back_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
-                  ],
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.back_btn'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
+
           const SizedBox(width: 12),
+
           Expanded(
             flex: 2,
             child: GestureDetector(
               onTap: controller.onStep2NextPressed,
               child: Container(
                 height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(12),
@@ -863,14 +886,18 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'driver_incident.next_medical'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.next_medical'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

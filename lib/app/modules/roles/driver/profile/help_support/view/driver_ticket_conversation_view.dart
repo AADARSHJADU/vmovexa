@@ -124,12 +124,16 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               children: [
                 Row(
                   children: [
-                    Text(
-                      ticket?.code ?? '#TKT',
-                      style: const TextStyle(
-                        color: AppTheme.gradientBlue,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        ticket?.code ?? '#TKT',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.gradientBlue,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     if (ticket != null) ...[

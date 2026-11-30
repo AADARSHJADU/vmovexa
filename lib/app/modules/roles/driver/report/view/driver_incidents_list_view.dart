@@ -147,13 +147,17 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 children: [
                   const Icon(Icons.warning_rounded, color: kRed, size: 22),
                   const SizedBox(width: 8),
-                  Text(
-                    'driver_incidents_title'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.3,
+                  Flexible(
+                    child: Text(
+                      'driver_incidents_title'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -304,7 +308,9 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 color: kCardBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: ctrl.selectedSeverity.value != 'ALL' ? AppColors.accentPurple : kBorder,
+                  color: ctrl.selectedSeverity.value != 'ALL'
+                      ? AppColors.accentPurple
+                      : kBorder,
                   width: ctrl.selectedSeverity.value != 'ALL' ? 1.2 : 1,
                 ),
               ),
@@ -313,16 +319,45 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   value: ctrl.selectedSeverity.value,
                   dropdownColor: kFieldBg,
                   isDense: true,
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.white54, size: 18),
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  isExpanded: true, // Important: available width use karega
+                  icon: const Icon(
+                    Icons.arrow_drop_down,
+                    color: Colors.white54,
+                    size: 18,
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  selectedItemBuilder: (context) {
+                    return DriverIncidentsListController.severities.map((sev) {
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _getSeverityLabel(sev),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    }).toList();
+                  },
                   items: DriverIncidentsListController.severities.map((sev) {
                     return DropdownMenuItem<String>(
                       value: sev,
-                      child: Text(_getSeverityLabel(sev)),
+                      child: Text(
+                        _getSeverityLabel(sev),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
-                    if (val != null) ctrl.setSeverity(val);
+                    if (val != null) {
+                      ctrl.setSeverity(val);
+                    }
                   },
                 ),
               ),
@@ -339,7 +374,9 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 color: kCardBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: ctrl.selectedStatus.value != 'ALL' ? AppColors.accentPurple : kBorder,
+                  color: ctrl.selectedStatus.value != 'ALL'
+                      ? AppColors.accentPurple
+                      : kBorder,
                   width: ctrl.selectedStatus.value != 'ALL' ? 1.2 : 1,
                 ),
               ),
@@ -348,12 +385,29 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   value: ctrl.selectedStatus.value,
                   dropdownColor: kFieldBg,
                   isDense: true,
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.white54, size: 18),
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  isExpanded: true,
+                  icon: const Icon(
+                    Icons.arrow_drop_down,
+                    color: Colors.white54,
+                    size: 18,
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                   items: DriverIncidentsListController.statuses.map((st) {
                     return DropdownMenuItem<String>(
                       value: st,
-                      child: Text(_getStatusLabel(st)),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Text(
+                          _getStatusLabel(st),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -581,15 +635,22 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.local_hospital_outlined, color: Color(0xFFFF5252), size: 14),
-                            const SizedBox(width: 5),
-                            Text(
-                              'medical_assistance_label'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        Flexible(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.local_hospital_outlined, color: Color(0xFFFF5252), size: 14),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'medical_assistance_label'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         if (item.hasCasualties)
                           Container(
@@ -656,32 +717,39 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             const SizedBox(height: 8),
 
             // Card Footer: Media counters & "View Details" button with AppTheme.primaryGradient
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Media & GPS indicators
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                // Media & GPS indicators
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (item.photos.isNotEmpty) ...[
+                if (item.photos.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       const Icon(Icons.camera_alt_outlined, color: Colors.white38, size: 13),
                       const SizedBox(width: 3),
                       Text(
                         '${item.photos.length} ${'photos_count'.tr}',
                         style: const TextStyle(color: Colors.white54, fontSize: 10.5),
                       ),
-                      const SizedBox(width: 8),
                     ],
-                    if (item.videos.isNotEmpty) ...[
+                  ),
+                if (item.videos.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       const Icon(Icons.videocam_outlined, color: AppColors.accentPurple, size: 13),
                       const SizedBox(width: 3),
                       Text(
                         '${item.videos.length} ${'videos_count'.tr}',
                         style: const TextStyle(color: Colors.white54, fontSize: 10.5),
                       ),
-                      const SizedBox(width: 8),
                     ],
-                    if (item.latitude != null && item.longitude != null) ...[
+                  ),
+                if (item.latitude != null && item.longitude != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       const Icon(Icons.check_circle_outline, color: kGreen, size: 13),
                       const SizedBox(width: 3),
                       Text(
@@ -689,10 +757,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                         style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ],
-                  ],
-                ),
-
-
+                  ),
               ],
             ),
             const SizedBox(height: 5),

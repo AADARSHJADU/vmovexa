@@ -67,6 +67,8 @@ class VideoAcademySheet extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       academy.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -76,6 +78,8 @@ class VideoAcademySheet extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       academy.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white54, fontSize: 11.5),
                     ),
                   ],

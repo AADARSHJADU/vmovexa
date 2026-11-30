@@ -101,16 +101,26 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           child: Obx(() {
             final isEdit = controller.isEditMode.value;
             final boxId = controller.boxIdCtrl.text.trim();
-            final title = isEdit ? 'edit_edge_device'.tr : 'register_edge_device'.tr;
+
+            final title = isEdit
+                ? 'edit_edge_device'.tr
+                : 'register_edge_device'.tr;
+
             final subtitle = isEdit
-                ? (boxId.isNotEmpty ? '${'update_details_for_box'.tr}$boxId' : 'edit_edge_device_subtitle'.tr)
+                ? (boxId.isNotEmpty
+                ? '${'update_details_for_box'.tr}$boxId'
+                : 'edit_edge_device_subtitle'.tr)
                 : 'register_edge_device_subtitle'.tr;
 
             return Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16.5,
@@ -121,9 +131,13 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
                   maxLines: 1,
+                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             );

@@ -218,7 +218,8 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                Expanded(
+                  child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
@@ -229,25 +230,32 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                         child: const Icon(Icons.confirmation_number_outlined, color: Colors.white, size: 20),
                       ),
                       const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'raise_support_ticket'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'raise_support_ticket'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'ticket_desc_helper'.tr,
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
-                          ),
-                        ],
+                            Text(
+                              'ticket_desc_helper'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
+                ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white54, size: 22),
                     onPressed: () => Get.back(),

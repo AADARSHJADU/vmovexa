@@ -21,34 +21,42 @@ class DriverHomeView extends GetView<DriverHomeController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value &&
-                  controller.shiftSchedules.isEmpty &&
-                  !controller.hasActiveRoute
-              ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
-              : RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
-                      const SizedBox(height: 8),
-                      _buildHeader(),
-                      const SizedBox(height: 16),
-                      _buildGreeting(),
-                      const SizedBox(height: 14),
-                      _buildVerificationBanner(),
-                      const SizedBox(height: 4),
-                      _buildActiveRouteCockpitCard(),
-                      const SizedBox(height: 16),
-                      _buildShiftScheduleCard(),
-                      const SizedBox(height: 16),
-                      _buildQuickActionsCard(),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value &&
+                        controller.shiftSchedules.isEmpty &&
+                        !controller.hasActiveRoute
+                    ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
+                    : RefreshIndicator(
+                        color: AppTheme.gradientBlue,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          children: [
+                            const SizedBox(height: 8),
+                            _buildGreeting(),
+                            const SizedBox(height: 14),
+                            _buildVerificationBanner(),
+                            const SizedBox(height: 4),
+                            _buildActiveRouteCockpitCard(),
+                            const SizedBox(height: 16),
+                            _buildShiftScheduleCard(),
+                            const SizedBox(height: 16),
+                            _buildQuickActionsCard(),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -168,6 +176,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
               Expanded(
                 child: Text(
                   '${'good_morning'.tr} ${controller.driverName.value}!',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -205,16 +215,20 @@ class DriverHomeView extends GetView<DriverHomeController> {
                       size: 13,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      controller.isDocumentsVerified.value
-                          ? 'kyc_verified'.tr
-                          : 'verification_pending'.tr,
-                      style: TextStyle(
-                        color: controller.isDocumentsVerified.value
-                            ? const Color(0xFF34D399)
-                            : const Color(0xFFFBBF24),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        controller.isDocumentsVerified.value
+                            ? 'kyc_verified'.tr
+                            : 'verification_pending'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: controller.isDocumentsVerified.value
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFFFBBF24),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -225,19 +239,27 @@ class DriverHomeView extends GetView<DriverHomeController> {
           const SizedBox(height: 5),
           Row(
             children: [
-              Text(
-                'safe_corridor_transit'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+              Flexible(
+                child: Text(
+                  'safe_corridor_transit'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                ),
               ),
               const SizedBox(width: 4),
               const Text('·', style: TextStyle(color: Colors.white38, fontSize: 12)),
               const SizedBox(width: 4),
-              Text(
-                controller.orgName.value,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  controller.orgName.value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -245,6 +267,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
               const SizedBox(width: 4),
               Text(
                 '${'badge_label'.tr} ${controller.badgeId.value}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Color(0xFFCBD5E1),
                   fontSize: 11,
@@ -413,13 +437,17 @@ class DriverHomeView extends GetView<DriverHomeController> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            '(${controller.busNumber.value})',
-                            style: const TextStyle(
-                              color: Color(0xFF94A3B8),
-                              fontSize: 11,
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Text(
+                              '(${controller.busNumber.value})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 11,
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -501,6 +529,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
                 children: [
                   Text(
                     '${controller.routeFrom.value} ➔ ${controller.routeTo.value}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12.5,
@@ -510,32 +540,44 @@ class DriverHomeView extends GetView<DriverHomeController> {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      Text(
-                        controller.busNumber.value,
-                        style: const TextStyle(
-                          color: Color(0xFFCBD5E1),
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'monospace',
+                      Flexible(
+                        child: Text(
+                          controller.busNumber.value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFCBD5E1),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       const Text('·', style: TextStyle(color: Colors.white38)),
                       const SizedBox(width: 6),
-                      Text(
-                        controller.vehicleType.value,
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      Flexible(
+                        child: Text(
+                          controller.vehicleType.value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white54, fontSize: 11),
+                        ),
                       ),
                       if (controller.shiftTypeLabel.value.isNotEmpty) ...[
                         const SizedBox(width: 6),
                         const Text('·', style: TextStyle(color: Colors.white38)),
                         const SizedBox(width: 6),
-                        Text(
-                          controller.shiftTypeLabel.value,
-                          style: const TextStyle(
-                            color: Color(0xFFF59E0B),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            controller.shiftTypeLabel.value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFF59E0B),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -605,16 +647,20 @@ class DriverHomeView extends GetView<DriverHomeController> {
                   children: [
                     const Icon(Icons.speed_rounded, color: Colors.white, size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      isCompleted
-                          ? 'view_completed_summary'.tr
-                          : isInTransit
-                              ? 'open_live_cockpit'.tr
-                              : 'launch_route_cockpit'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        isCompleted
+                            ? 'view_completed_summary'.tr
+                            : isInTransit
+                                ? 'open_live_cockpit'.tr
+                                : 'launch_route_cockpit'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -718,12 +764,16 @@ class DriverHomeView extends GetView<DriverHomeController> {
                 children: [
                   const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 14),
                   const SizedBox(width: 6),
-                  Text(
-                    'view_timetable_schedule'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      'view_timetable_schedule'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -763,6 +813,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
                         Flexible(
                           child: Text(
                             'shift_schedule_timetable'.tr.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12.5,
@@ -782,6 +834,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
                             ),
                             child: Text(
                               '${'latest'.tr} ${controller.shiftSchedules.length}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Color(0xFF93C5FD),
                                 fontSize: 9.5,
@@ -796,6 +850,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
                     const SizedBox(height: 3),
                     Text(
                       'shift_schedule_desc'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white38, fontSize: 10.5),
                     ),
                   ],
@@ -898,12 +954,16 @@ class DriverHomeView extends GetView<DriverHomeController> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      shift.routeNumber ?? 'ROUTE',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                    Flexible(
+                      child: Text(
+                        shift.routeNumber ?? 'ROUTE',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -917,6 +977,8 @@ class DriverHomeView extends GetView<DriverHomeController> {
                         ),
                         child: Text(
                           shift.shiftTypeLabel!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),

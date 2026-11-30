@@ -97,6 +97,8 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 'report_incident'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 17,
@@ -106,6 +108,8 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
               const SizedBox(height: 2),
               Text(
                 'incident_submitted_success_sub'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white54, fontSize: 11.5),
               ),
             ],

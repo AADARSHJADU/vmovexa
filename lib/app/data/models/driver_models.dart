@@ -81,6 +81,13 @@ class DriverProfileData {
   final bool? documentsVerified;
   final bool? verified;
   final bool? kycRejected;
+  final String? activeShift;
+  final String? dlStatus;
+  final String? rejectionReason;
+  final String? assignedBusNumber;
+  final String? medicalFitnessValidUntil;
+  final bool? aadhaarVerified;
+  final String? notes;
 
   DriverProfileData({
     this.id,
@@ -102,6 +109,13 @@ class DriverProfileData {
     this.documentsVerified,
     this.verified,
     this.kycRejected,
+    this.activeShift,
+    this.dlStatus,
+    this.rejectionReason,
+    this.assignedBusNumber,
+    this.medicalFitnessValidUntil,
+    this.aadhaarVerified,
+    this.notes,
   });
 
   factory DriverProfileData.fromJson(Map<String, dynamic>? json) {
@@ -118,13 +132,22 @@ class DriverProfileData {
         json['kyc_rejected'] == 1 ||
         json['kyc_rejected']?.toString() == 'true';
 
+    String? assignedBusNum;
+    if (json['assigned_bus_number'] != null) {
+      assignedBusNum = json['assigned_bus_number']?.toString();
+    } else if (json['assignedBusNumber'] != null) {
+      assignedBusNum = json['assignedBusNumber']?.toString();
+    } else if (json['assigned_bus'] is Map) {
+      assignedBusNum = (json['assigned_bus'] as Map)['bus_number']?.toString();
+    }
+
     return DriverProfileData(
       id: json['id']?.toString(),
       name: json['name']?.toString() ?? json['full_name']?.toString(),
       phone: json['phone']?.toString(),
       email: json['email']?.toString(),
-      licenseNumber: json['license_number']?.toString(),
-      licenseExpiry: json['license_expiry']?.toString(),
+      licenseNumber: json['license_number']?.toString() ?? json['licenseNumber']?.toString() ?? json['dl_number']?.toString() ?? json['dlNumber']?.toString(),
+      licenseExpiry: json['license_expiry']?.toString() ?? json['licenseExpiry']?.toString() ?? json['dl_expiry']?.toString() ?? json['dlExpiry']?.toString(),
       licenseType: json['license_type']?.toString(),
       address: json['address']?.toString(),
       emergencyContactName: json['emergency_contact_name']?.toString(),
@@ -142,6 +165,13 @@ class DriverProfileData {
       documentsVerified: isVerified,
       verified: isVerified,
       kycRejected: isKycRej,
+      activeShift: json['active_shift']?.toString() ?? json['activeShift']?.toString() ?? (json['shift'] is String ? json['shift']?.toString() : null),
+      dlStatus: json['dl_status']?.toString() ?? json['dlStatus']?.toString(),
+      rejectionReason: json['rejection_reason']?.toString() ?? json['rejectionReason']?.toString(),
+      assignedBusNumber: assignedBusNum,
+      medicalFitnessValidUntil: json['medical_fitness_valid_until']?.toString() ?? json['medicalFitnessValidUntil']?.toString(),
+      aadhaarVerified: json['aadhaar_verified'] == true || json['aadhaarVerified'] == true,
+      notes: json['notes']?.toString(),
     );
   }
 
