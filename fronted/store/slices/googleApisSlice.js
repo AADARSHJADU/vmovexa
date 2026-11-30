@@ -3,7 +3,16 @@ import {
   fetchGoogleApiSettingsThunk,
   updateGoogleApiSettingsThunk,
   testGoogleApisThunk,
+  searchPlacesThunk,
+  geocodeLocationThunk,
+  computeRouteThunk,
 } from '../thunks/googleApis.thunks';
+
+export {
+  searchPlacesThunk,
+  geocodeLocationThunk,
+  computeRouteThunk,
+};
 
 const initialState = {
   settings: {

@@ -213,6 +213,28 @@ export const TechWorkOrderDetailPage = () => {
   };
   const urgencyCls = URGENCY_BADGES[order.urgency] || URGENCY_BADGES.normal;
   const slaInfo = formatSlaCountdown(order.sla_due_at, order.status, t);
+  const vehicle = order.vehicle || {};
+  const fleet = vehicle.fleet || order.fleet || null;
+  const depot = order.depot || {};
+  const depotOperator = depot.assignedOperator || depot.assigned_operator || null;
+  const depotLatitude = Number(depot.latitude);
+  const depotLongitude = Number(depot.longitude);
+  const hasDepotCoordinates = Number.isFinite(depotLatitude)
+    && Number.isFinite(depotLongitude)
+    && Math.abs(depotLatitude) <= 90
+    && Math.abs(depotLongitude) <= 180;
+  const depotAddress = [depot.address, depot.city, depot.state, depot.pincode, depot.country]
+    .filter(Boolean)
+    .join(', ');
+  const mapQuery = hasDepotCoordinates
+    ? `${depotLatitude},${depotLongitude}`
+    : (depotAddress || order.depot_name || depot.name || 'Depot');
+  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const mapEmbedHref = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
+  const busRegistration = order.bus_number || vehicle.bus_number || t('common.unassigned', 'Unassigned');
+  const companyName = order.organization?.name || t('common.not_available', 'Not available');
+  const fleetName = fleet?.name || t('common.not_available', 'Not available');
+  const depotName = order.depot_name || depot.name || t('common.main_transit_yard', 'Main Transit Yard');
 
   // Robust Arrived On-Site timestamp detection
   const onSiteTime = order.on_site_at || (['on_site', 'resolved', 'closed'].includes(order.status) ? (order.updated_at || order.updatedAt) : null);
@@ -244,12 +266,13 @@ export const TechWorkOrderDetailPage = () => {
   return (
     <div className="w-full max-w-full space-y-6 animate-in fade-in duration-200">
       {/* Top Header & Breadcrumb */}
-      <div className="space-y-3 border-b border-slate-200 dark:border-zinc-800 pb-4">
+      <div className="relative overflow-hidden space-y-4 rounded-3xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-sm">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500" />
         <Breadcrumb
           items={[
             { label: isSuperAdmin ? t('roles.superadmin', 'Super Admin') : t('roles.technician', 'Technician'), path: isSuperAdmin ? '/superadmin/dashboard' : '/technician/dashboard' },
             ...(isSuperAdmin ? [{ label: t('roles.technician', 'Technician'), path: '/superadmin/technician/work-orders' }] : []),
-            { label: t('technician.work_orders', 'Work Orders'), path: `${basePath}/work-orders` },
+            { label: t('technician.work_orders', 'Assigned Work Orders'), path: `${basePath}/work-orders` },
             { label: order.code },
           ]}
           className="mb-1"
@@ -257,9 +280,6 @@ export const TechWorkOrderDetailPage = () => {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg border border-blue-200 dark:border-blue-800 shadow-sm shrink-0">
-              <FleetIcons.Wrench className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight truncate">
@@ -305,10 +325,36 @@ export const TechWorkOrderDetailPage = () => {
             </div>
           )}
         </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+          <div className="rounded-2xl border border-blue-100 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/20 p-3 min-w-0">
+            <div className="text-[10px] font-black uppercase tracking-wider text-blue-500 dark:text-blue-400">Target Bus</div>
+            <div className="mt-1 text-sm font-black font-mono text-slate-900 dark:text-white truncate">{busRegistration}</div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 p-3 min-w-0">
+            <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500">Company</div>
+            <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white truncate">{companyName}</div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 p-3 min-w-0">
+            <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500">Operating Fleet</div>
+            <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white truncate">{fleetName}</div>
+          </div>
+          <a
+            href={mapHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-3 min-w-0 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors"
+          >
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <FleetIcons.Pin className="w-3 h-3" /> Field Site
+            </div>
+            <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-300">{depotName}</div>
+          </a>
+        </div>
       </div>
 
       {/* Lifecycle Action Card & Stepper */}
-      <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6 overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 border border-blue-200 dark:border-blue-900/60 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6 overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-4">
           <div>
             <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
@@ -320,12 +366,12 @@ export const TechWorkOrderDetailPage = () => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
             {order.status === 'dispatched' && (
               <button
                 onClick={handleMarkOnSite}
                 disabled={actionLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-md shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-50"
               >
                 <FleetIcons.Pin className="w-3.5 h-3.5 text-white" />
                 <span>{t('technician.work_orders.mark_arrived')}</span>
@@ -336,7 +382,7 @@ export const TechWorkOrderDetailPage = () => {
               <button
                 onClick={() => setIsResolveModalOpen(true)}
                 disabled={actionLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-md shadow-emerald-600/20 transition-all active:scale-95 disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-md shadow-emerald-600/20 transition-all active:scale-95 disabled:opacity-50"
               >
                 <FleetIcons.Check className="w-3.5 h-3.5 text-white" />
                 <span>{t('technician.work_orders.resolve_job')}</span>
@@ -401,9 +447,9 @@ export const TechWorkOrderDetailPage = () => {
       </div>
 
       {/* Main Content Grid: 2 Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0 w-full">
-        {/* Left 2 Cols: Issue & Depot Details */}
-        <div className="lg:col-span-2 space-y-6 min-w-0 max-w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0 w-full">
+        {/* Main work-order detail */}
+        <div className="space-y-6 min-w-0 max-w-full">
           {/* Issue & Symptoms Card */}
           <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 overflow-hidden min-w-0">
             <div className="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3 gap-2.5 min-w-0">
@@ -560,8 +606,8 @@ export const TechWorkOrderDetailPage = () => {
           </div>
         </div>
 
-        {/* Right 1 Col: Vehicle, Depot & Contact Cards */}
-        <div className="space-y-6 min-w-0 max-w-full">
+        {/* Supporting information packs into a compact grid on desktop. */}
+        <div className="grid grid-cols-1 gap-4 content-start min-w-0 max-w-full">
           {/* Vehicle Information */}
           <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4 overflow-hidden min-w-0">
             <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-zinc-800 pb-3">
@@ -580,7 +626,7 @@ export const TechWorkOrderDetailPage = () => {
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0 gap-2">
                 <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.bus_registration')}</span>
                 <strong className="text-sm font-mono font-black text-slate-900 dark:text-white truncate">
-                  {order.bus_number || t('common.unassigned', 'Unassigned')}
+                  {busRegistration}
                 </strong>
               </div>
 
@@ -593,8 +639,47 @@ export const TechWorkOrderDetailPage = () => {
 
               {order.organization?.name && (
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0 gap-2">
-                  <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.operating_fleet')}</span>
+                  <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.company', 'Company / Organization')}</span>
                   <strong className="text-slate-800 dark:text-zinc-200 truncate">{order.organization.name}</strong>
+                </div>
+              )}
+
+              {vehicle.vehicle_type && (
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0 gap-2">
+                  <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.vehicle_type', 'Vehicle Type')}</span>
+                  <strong className="text-slate-800 dark:text-zinc-200 truncate">{vehicle.vehicle_type}</strong>
+                </div>
+              )}
+
+              {fleet?.name && (
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0 gap-2">
+                  <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.operating_fleet', 'Operating Fleet')}</span>
+                  <strong className="text-slate-800 dark:text-zinc-200 truncate">{fleet.name}</strong>
+                </div>
+              )}
+
+              {fleet?.fleet_type && (
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0 gap-2">
+                  <span className="text-slate-500 font-medium shrink-0">{t('technician.work_orders.fleet_type', 'Fleet Type')}</span>
+                  <strong className="text-slate-800 dark:text-zinc-200 truncate">{fleet.fleet_type}</strong>
+                </div>
+              )}
+
+              {(vehicle.assigned_route || (vehicle.source && vehicle.destination)) && (
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0">
+                  <span className="text-slate-500 font-medium">{t('technician.work_orders.assigned_route', 'Assigned Route')}</span>
+                  <p className="mt-0.5 font-bold text-slate-800 dark:text-zinc-200 break-words">
+                    {vehicle.assigned_route || `${vehicle.source} → ${vehicle.destination}`}
+                  </p>
+                </div>
+              )}
+
+              {(vehicle.vin || vehicle.chassis_number) && (
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 min-w-0">
+                  <span className="text-slate-500 font-medium">{t('technician.work_orders.vin_chassis', 'VIN / Chassis')}</span>
+                  <p className="mt-0.5 font-mono font-bold text-slate-800 dark:text-zinc-200 break-all">
+                    {vehicle.vin || vehicle.chassis_number}
+                  </p>
                 </div>
               )}
             </div>
@@ -618,9 +703,24 @@ export const TechWorkOrderDetailPage = () => {
               <div className="min-w-0">
                 <span className="text-slate-500 font-medium">{t('technician.work_orders.depot_name')}</span>
                 <p className="mt-0.5 font-bold text-slate-900 dark:text-white text-sm break-words [overflow-wrap:anywhere]">
-                  {order.depot_name || order.depot?.name || t('common.main_transit_yard', 'Main Transit Yard')}
+                  {depotName}
                 </p>
               </div>
+
+              {depotAddress && (
+                <div className="min-w-0">
+                  <span className="text-slate-500 font-medium">{t('technician.work_orders.full_address', 'Full Address')}</span>
+                  <p className="mt-0.5 font-semibold text-slate-800 dark:text-zinc-200 leading-relaxed break-words [overflow-wrap:anywhere]">
+                    {depotAddress}
+                  </p>
+                </div>
+              )}
+
+              {hasDepotCoordinates && (
+                <p className="font-mono text-[11px] text-slate-400 dark:text-zinc-500">
+                  {depotLatitude.toFixed(6)}, {depotLongitude.toFixed(6)}
+                </p>
+              )}
 
               {order.eta && (
                 <div className="min-w-0">
@@ -631,19 +731,99 @@ export const TechWorkOrderDetailPage = () => {
                 </div>
               )}
 
+              <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800">
+                <iframe
+                  title={t('technician.work_orders.depot_map', 'Exact depot location map')}
+                  src={mapEmbedHref}
+                  className="w-full h-56 border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  (order.depot_name || order.depot?.name || 'Depot') + ' depot bus stand'
-                )}`}
+                href={mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 font-bold transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm transition-colors"
               >
                 <FleetIcons.Map className="w-3.5 h-3.5" />
                 <span>{t('technician.work_orders.open_maps')}</span>
               </a>
             </div>
           </div>
+
+          {/* Fleet & Depot Operations Contacts */}
+          {(depotOperator || fleet?.contact_person || depot.contact_person) && (
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4 overflow-hidden min-w-0">
+              <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <span className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
+                  <FleetIcons.Profile className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider truncate">
+                    {t('technician.work_orders.operations_contacts', 'Operations Contacts')}
+                  </h3>
+                  <span className="text-[11px] text-slate-400 truncate block">
+                    {t('technician.work_orders.operator_and_fleet_contact', 'Depot operator and fleet coordination')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                {(depotOperator || depot.contact_person) && (
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-1 min-w-0">
+                    <span className="text-slate-500 font-medium">{t('technician.work_orders.depot_operator', 'Depot Operator')}</span>
+                    <p className="font-bold text-slate-900 dark:text-white break-words">
+                      {depotOperator?.name || depot.contact_person}
+                    </p>
+                    {(depotOperator?.phone || depot.contact_phone) && (
+                      <a
+                        href={`tel:${depotOperator?.phone || depot.contact_phone}`}
+                        className="inline-flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        <FleetIcons.Phone className="w-3.5 h-3.5" />
+                        {depotOperator?.phone || depot.contact_phone}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {fleet?.contact_person && (
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-1 min-w-0">
+                    <span className="text-slate-500 font-medium">{t('technician.work_orders.fleet_contact', 'Fleet Contact')}</span>
+                    <p className="font-bold text-slate-900 dark:text-white break-words">
+                      {fleet.contact_person}{fleet.designation ? ` - ${fleet.designation}` : ''}
+                    </p>
+                    {fleet.phone && (
+                      <a
+                        href={`tel:${fleet.phone}`}
+                        className="inline-flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        <FleetIcons.Phone className="w-3.5 h-3.5" />
+                        {fleet.phone}
+                      </a>
+                    )}
+                    {fleet.email && (
+                      <a href={`mailto:${fleet.email}`} className="block font-mono text-slate-600 dark:text-zinc-300 hover:text-blue-600 break-all">
+                        {fleet.email}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {depot.emergency_phone && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60">
+                    <span className="font-semibold text-red-700 dark:text-red-400">{t('technician.work_orders.emergency_contact', 'Depot Emergency')}</span>
+                    <a href={`tel:${depot.emergency_phone}`} className="font-bold text-red-700 dark:text-red-400 hover:underline">
+                      {depot.emergency_phone}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Requesting Tenant Contact */}
           {order.requestedBy && (

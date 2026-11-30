@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from '../../hooks/useTranslation';
 import { FleetIcons } from '../../components/FleetIcons';
 import { RefreshButton } from '../../components/ui/RefreshButton';
+import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { useTechnicianApp } from '../../hooks/technician/useTechnicianApp';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -133,7 +134,7 @@ export const TechnicianDashboard = () => {
 
   const quickActions = [
     {
-      title: t('technician.work_orders', 'Field Work Orders'),
+      title: t('technician.work_orders', 'Assigned Work Orders'),
       desc: t('technician.dashboard.assigned_depot_tasks', 'Assigned depot tasks'),
       path: `${basePath}/work-orders`,
       iconBg: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/50 dark:border-blue-800',
@@ -187,6 +188,13 @@ export const TechnicianDashboard = () => {
       {/* Top Header & Greeting */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4 min-w-0">
         <div className="min-w-0">
+          <Breadcrumb
+            items={[
+              { label: t('roles.technician', 'Technician'), path: '/technician/dashboard' },
+              { label: t('nav.dashboard', 'Dashboard') },
+            ]}
+            className="mb-2"
+          />
           <div className="flex items-center gap-2 min-w-0">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight truncate">
               {t('ag.technician.techniciandashboard.welcome', 'Welcome,')} {profile.name}! 👋

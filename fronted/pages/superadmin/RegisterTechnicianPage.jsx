@@ -456,25 +456,15 @@ export const RegisterTechnicianPage = () => {
           className="mb-2"
         />
 
-        <div className="flex items-center gap-3 mt-3">
-          <button
-            type="button"
-            onClick={() => navigate('/superadmin/technicians')}
-            className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            title={t('superadmin.technician.back_to_technicians', 'Back to Technicians')}
-          >
-            <FleetIcons.ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isEdit ? t('superadmin.technician.edit_title', 'Edit Technician') : t('superadmin.technician.register_title', 'Register Technician')}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
-              {isEdit
-                ? t('superadmin.technician.edit_subtitle', 'Update technician profile, base hub location, skills, and compliance certificates.')
-                : t('superadmin.technician.register_subtitle', 'Enroll a new field engineer or technician to your central pool.')}
-            </p>
-          </div>
+        <div className="mt-3">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            {isEdit ? t('superadmin.technician.edit_title', 'Edit Technician') : t('superadmin.technician.register_title', 'Register Technician')}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
+            {isEdit
+              ? t('superadmin.technician.edit_subtitle', 'Update technician profile, base hub location, skills, and compliance certificates.')
+              : t('superadmin.technician.register_subtitle', 'Enroll a new field engineer or technician to your central pool.')}
+          </p>
         </div>
       </div>
 

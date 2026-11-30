@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
@@ -6,21 +7,22 @@ import { FleetIcons } from '../../components/FleetIcons';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { useGovernmentRole } from '../../hooks/government/useGovernmentRole';
 import { EmergencyPlaylistViewer } from '../../components/campaign/EmergencyCreativeEditor';
+import { translateCampaignLabel } from '../../utils/campaignTranslations';
 
 export const GovEmergencyDetailsPage = () => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
+  const dateLocale = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN';
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
   const isSuperAdmin = location.pathname.startsWith('/superadmin');
   const dashboardPath = isSuperAdmin ? '/superadmin/dashboard' : '/government/dashboard';
-  const parentLabel = isSuperAdmin ? 'Super Admin' : 'Government';
+  const parentLabel = isSuperAdmin ? t('nav.superadmin', 'Super Admin') : t('nav.government', 'Government');
   const listPath = isSuperAdmin ? '/superadmin/government/emergency' : '/government/emergency';
 
   const {
     currentBroadcast,
-    loading,
     loadBroadcastById,
     revokeBroadcast,
     approveBroadcast,
@@ -39,11 +41,11 @@ export const GovEmergencyDetailsPage = () => {
       const data = await loadBroadcastById(id);
       setBroadcast(data);
     } catch (err) {
-      toast.error(err?.message || 'Failed to load emergency broadcast details.');
+      toast.error(err?.message || t('gov.emergency.err_load_details', 'Failed to load emergency broadcast details.'));
     } finally {
       setFetching(false);
     }
-  }, [id, loadBroadcastById]);
+  }, [id, loadBroadcastById, t]);
 
   useEffect(() => {
     fetchDetail();
@@ -58,18 +60,20 @@ export const GovEmergencyDetailsPage = () => {
 
   const handleRevoke = async () => {
     if (!broadcast) return;
-    if (!window.confirm(`Are you sure you want to REVOKE emergency broadcast ${broadcast.code || `#${broadcast.id}`}? Connected transit screens will immediately restore normal scheduled loop.`)) {
+    const code = broadcast.code || `#${broadcast.id}`;
+    if (!window.confirm(t('gov.emergency.confirm_revoke', 'Are you sure you want to REVOKE emergency broadcast {{code}}? Connected screens will immediately restore normal scheduled loop.', { code }))) {
       return;
     }
     setActionLoading(true);
     try {
       await toast.promise(revokeBroadcast(broadcast.id), {
-        loading: 'Revoking emergency override…',
-        success: 'Emergency override revoked! Screens restoring normal loop.',
-        error: (e) => e?.message || 'Failed to revoke broadcast.',
+        loading: t('gov.emergency.revoking_emergency_override', 'Revoking emergency override…'),
+        success: t('gov.emergency.override_revoked_restoring', 'Emergency override revoked! Screens restoring normal loop.'),
+        error: (e) => e?.message || t('gov.emergency.failed_to_revoke', 'Failed to revoke broadcast.'),
       });
       fetchDetail();
     } catch {
+      /* toast.promise handles error */
     } finally {
       setActionLoading(false);
     }
@@ -77,15 +81,17 @@ export const GovEmergencyDetailsPage = () => {
 
   const handleApprove = async () => {
     if (!broadcast) return;
+    const code = broadcast.code || `#${broadcast.id}`;
     setActionLoading(true);
     try {
       await toast.promise(approveBroadcast(broadcast.id), {
-        loading: 'Approving & dispatching emergency broadcast override…',
-        success: `Broadcast ${broadcast.code || `#${broadcast.id}`} approved and broadcast live to transit screens!`,
-        error: (e) => e?.message || 'Approval failed.',
+        loading: t('gov.emergency.approving_dispatching', 'Approving & dispatching emergency broadcast override…'),
+        success: t('gov.emergency.broadcast_approved_live', 'Broadcast {{code}} approved and broadcast live to transit screens!', { code }),
+        error: (e) => e?.message || t('gov.emergency.approval_failed_dot', 'Approval failed.'),
       });
       fetchDetail();
     } catch {
+      /* toast.promise handles error */
     } finally {
       setActionLoading(false);
     }
@@ -93,17 +99,19 @@ export const GovEmergencyDetailsPage = () => {
 
   const handleReject = async () => {
     if (!broadcast) return;
-    const reason = window.prompt(`Enter reason for rejecting broadcast ${broadcast.code || `#${broadcast.id}`}:`);
+    const code = broadcast.code || `#${broadcast.id}`;
+    const reason = window.prompt(t('gov.emergency.prompt_reject_reason', 'Enter reason for rejecting broadcast {{code}}:', { code }));
     if (reason === null) return;
     setActionLoading(true);
     try {
       await toast.promise(rejectBroadcast(broadcast.id, reason), {
-        loading: 'Rejecting emergency submission…',
-        success: 'Emergency submission rejected.',
-        error: (e) => e?.message || 'Rejection failed.',
+        loading: t('gov.emergency.rejecting_submission', 'Rejecting emergency submission…'),
+        success: t('gov.emergency.submission_rejected', 'Emergency submission rejected.'),
+        error: (e) => e?.message || t('gov.emergency.rejection_failed_dot', 'Rejection failed.'),
       });
       fetchDetail();
     } catch {
+      /* toast.promise handles error */
     } finally {
       setActionLoading(false);
     }
@@ -111,18 +119,20 @@ export const GovEmergencyDetailsPage = () => {
 
   const handleDelete = async () => {
     if (!broadcast) return;
-    if (!window.confirm(`Are you sure you want to permanently delete emergency broadcast ${broadcast.code || `#${broadcast.id}`}? This action cannot be undone.`)) {
+    const code = broadcast.code || `#${broadcast.id}`;
+    if (!window.confirm(t('gov.emergency.confirm_delete', 'Are you sure you want to permanently delete emergency broadcast {{code}}? This cannot be undone.', { code }))) {
       return;
     }
     setActionLoading(true);
     try {
       await toast.promise(deleteBroadcast(broadcast.id), {
-        loading: 'Deleting emergency broadcast…',
-        success: 'Emergency broadcast permanently deleted!',
-        error: (e) => e?.message || 'Failed to delete broadcast.',
+        loading: t('gov.emergency.deleting_broadcast', 'Deleting emergency broadcast…'),
+        success: t('gov.emergency.broadcast_deleted', 'Emergency broadcast permanently deleted!'),
+        error: (e) => e?.message || t('gov.emergency.failed_to_delete', 'Failed to delete broadcast.'),
       });
       navigate(listPath);
     } catch {
+      /* toast.promise handles error */
     } finally {
       setActionLoading(false);
     }
@@ -132,7 +142,7 @@ export const GovEmergencyDetailsPage = () => {
     if (!d) return '—';
     try {
       const dt = new Date(d);
-      return dt.toLocaleDateString('en-IN', {
+      return dt.toLocaleDateString(dateLocale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -143,6 +153,17 @@ export const GovEmergencyDetailsPage = () => {
     } catch {
       return String(d);
     }
+  };
+
+  const translateDuration = (dur) => {
+    const val = dur || '6 Hours';
+    const map = {
+      '2 Hours': t('gov.emergency.hours_2', '2 Hours'),
+      '6 Hours': t('gov.emergency.hours_6', '6 Hours'),
+      '12 Hours': t('gov.emergency.hours_12', '12 Hours'),
+      '24 Hours': t('gov.emergency.hours_24', '24 Hours'),
+    };
+    return map[val] || val;
   };
 
   if (fetching && !broadcast) {
@@ -182,12 +203,12 @@ export const GovEmergencyDetailsPage = () => {
   const isPending = st === 'pending_approval' || st === 'pending';
   const isApproved = st === 'approved';
   const isRevoked = st === 'revoked';
-  const isExpired = st === 'expired';
 
   // Crucial Rule: Can only edit if NOT approved and NOT active/revoked
   const canEdit = isPending && !isAct && !isApproved;
 
-  const agencyName = broadcast.agency?.agency_name || broadcast.agency?.name || broadcast.authority || 'Sovereign Government Authority';
+  const agencyName = broadcast.agency?.agency_name || broadcast.agency?.name || broadcast.authority || t('gov.emergency.sovereign_authority', 'Sovereign Government Authority');
+  const severityKey = String(broadcast.severity || 'critical').toLowerCase();
 
   return (
     <div className="w-full space-y-6 pb-16 animate-in fade-in duration-200">
@@ -195,8 +216,8 @@ export const GovEmergencyDetailsPage = () => {
       <Breadcrumb
         items={[
           { label: parentLabel, path: dashboardPath, icon: FleetIcons.Dashboard },
-          { label: 'Emergency Broadcasts', path: listPath },
-          { label: broadcast.code || `Alert #${broadcast.id}` },
+          { label: t('gov.emergency.emergency_broadcasts', 'Emergency Broadcasts'), path: listPath },
+          { label: broadcast.code || `${t('gov.emergency.alert_number', 'Alert #')}${broadcast.id}` },
         ]}
         className="mb-1"
       />
@@ -218,7 +239,7 @@ export const GovEmergencyDetailsPage = () => {
                 : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-800'
             }`}>
               <FleetIcons.Siren className="w-3.5 h-3.5 animate-pulse" />
-              <span>{broadcast.severity || 'Critical'} {t('ag.government.govemergencydetailspage.priority', 'Priority')}</span>
+              <span>{t(`common.${severityKey}`, broadcast.severity || 'Critical')} {t('ag.government.govemergencydetailspage.priority', 'Priority')}</span>
             </span>
 
             {/* Status Pill */}
@@ -250,7 +271,7 @@ export const GovEmergencyDetailsPage = () => {
           </div>
 
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-2">
-            {broadcast.headline || broadcast.title || 'Emergency Advisory'}
+            {broadcast.headline || broadcast.title || t('gov.emergency.emergency_advisory', 'Emergency Advisory')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
             {t('ag.government.govemergencydetailspage.issued_by', 'Issued by')} <strong className="text-slate-700 dark:text-zinc-300">{agencyName}</strong> {t('ag.government.govemergencydetailspage.on', 'on')} {formatDate(broadcast.created_at || broadcast.createdAt)}
@@ -283,7 +304,7 @@ export const GovEmergencyDetailsPage = () => {
               title={t('gov.emergency.edit_locked_hint')}
             >
               <FleetIcons.Lock className="w-3.5 h-3.5 text-slate-400" />
-              <span>{t('ag.government.govemergencydetailspage.edit_locked', 'Edit Locked (')}{isApproved ? 'Approved' : isAct ? 'Live' : 'Terminated'})</span>
+              <span>{t('ag.government.govemergencydetailspage.edit_locked', 'Edit Locked (')}{isApproved ? t('common.approved', 'Approved') : isAct ? t('common.status_live', 'Live') : t('gov.emergency.terminated', 'Terminated')})</span>
             </div>
           )}
 
@@ -352,7 +373,7 @@ export const GovEmergencyDetailsPage = () => {
             </div>
           </div>
           <span className="hidden sm:inline-block px-3 py-1 rounded-xl bg-white/20 text-xs font-mono font-bold tracking-wider uppercase">
-            {t('ag.government.govemergencydetailspage.auto_expires', 'Auto-Expires:')} {broadcast.auto_expire || '6 Hours'}
+            {t('ag.government.govemergencydetailspage.auto_expires', 'Auto-Expires:')} {translateDuration(broadcast.auto_expire)}
           </span>
         </div>
       )}
@@ -407,7 +428,9 @@ export const GovEmergencyDetailsPage = () => {
                 </h3>
               </div>
               <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
-                {Array.isArray(broadcast.media) && broadcast.media.length ? `${broadcast.media.length} CREATIVE ASSETS` : (broadcast.media_type || 'No media').toUpperCase()}
+                {Array.isArray(broadcast.media) && broadcast.media.length
+                  ? `${broadcast.media.length} ${t('gov.emergency.creative_assets_count', 'Creative Assets')}`
+                  : (broadcast.media_type ? translateCampaignLabel(t, ({ image: 'Image', video: 'Video', pdf: 'PDF', url: 'URL' })[String(broadcast.media_type).toLowerCase()] || broadcast.media_type) : t('gov.emergency.no_media_badge', 'No media'))}
               </span>
             </div>
 
@@ -450,7 +473,7 @@ export const GovEmergencyDetailsPage = () => {
                   </div>
                 </div>
               </div>}
-              {(broadcast.emergency_number || broadcast.emergencyNumber) && <p className="text-sm font-bold text-red-600">Emergency: {broadcast.emergency_number || broadcast.emergencyNumber}</p>}
+              {(broadcast.emergency_number || broadcast.emergencyNumber) && <p className="text-sm font-bold text-red-600">{t('gov.emergency.emergency_colon', 'EMERGENCY:')} {broadcast.emergency_number || broadcast.emergencyNumber}</p>}
             </div>
           </div>
         </div>
@@ -471,21 +494,21 @@ export const GovEmergencyDetailsPage = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.broadcast_scope_label')}</span>
                 <span className="font-bold text-slate-900 dark:text-white capitalize">
-                  {broadcast.target_scope === 'all' ? 'Entire Transit Network' : 'Selected Corridors / Fleets'}
+                  {broadcast.target_scope === 'all' ? t('gov.emergency.entire_transit_network', 'Entire Transit Network') : t('gov.emergency.selected_corridors_fleets', 'Selected Corridors / Fleets')}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.target_area_label')}</span>
                 <span className="font-bold text-slate-900 dark:text-white">
-                  {broadcast.target_area || (broadcast.target_scope === 'all' ? 'All Operating Zones' : 'Specified Routes')}
+                  {broadcast.target_area || (broadcast.target_scope === 'all' ? t('gov.emergency.all_operating_zones', 'All Operating Zones') : t('gov.emergency.specified_routes_label', 'Specified Routes'))}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.affected_displays_label')}</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {broadcast.affected_buses_count || (broadcast.target_scope === 'all' ? 'All Online Displays' : 'Targeted Screens')}
+                  {broadcast.affected_buses_count || (broadcast.target_scope === 'all' ? t('gov.emergency.all_online_displays', 'All Online Displays') : t('gov.emergency.targeted_screens', 'Targeted Screens'))}
                 </span>
               </div>
 
@@ -496,8 +519,8 @@ export const GovEmergencyDetailsPage = () => {
                   <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                     {broadcast.target_routes.map((rt, i) => (
                       <div key={i} className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-[11px] flex items-center justify-between">
-                        <span className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[150px]">{rt.routeName || `Route #${rt.routeId}`}</span>
-                        <span className="text-slate-400 text-[10px]">{rt.city || 'Transit Line'}</span>
+                        <span className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[150px]">{rt.routeName || `${t('common.route', 'Route')} #${rt.routeId}`}</span>
+                        <span className="text-slate-400 text-[10px]">{rt.city || t('gov.emergency.transit_line', 'Transit Line')}</span>
                       </div>
                     ))}
                   </div>
@@ -519,7 +542,7 @@ export const GovEmergencyDetailsPage = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.auto_expire_duration_label')}</span>
                 <span className="font-bold text-slate-900 dark:text-white">
-                  {broadcast.auto_expire || '6 Hours'}
+                  {translateDuration(broadcast.auto_expire)}
                 </span>
               </div>
 
@@ -572,21 +595,21 @@ export const GovEmergencyDetailsPage = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.push_notifications_label')}</span>
                 <span className={`font-bold ${broadcast.push_notification ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
-                  {broadcast.push_notification ? 'Dispatched to Fleet & Crew' : 'Disabled'}
+                  {broadcast.push_notification ? t('gov.emergency.dispatched_fleet_crew', 'Dispatched to Fleet & Crew') : t('common.disabled', 'Disabled')}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.siren_sound_label')}</span>
                 <span className={`font-bold ${broadcast.siren_sound ? 'text-red-600 dark:text-red-400' : 'text-slate-400'}`}>
-                  {broadcast.siren_sound ? 'High-Decibel Siren' : 'Silent Preemption'}
+                  {broadcast.siren_sound ? t('gov.emergency.high_decibel_siren', 'High-Decibel Siren') : t('gov.emergency.silent_preemption', 'Silent Preemption')}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('gov.emergency.audio_chime_label')}</span>
                 <span className={`font-bold ${broadcast.audio_chime_enabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
-                  {broadcast.audio_chime_enabled ? 'Audible Chime On' : 'Off'}
+                  {broadcast.audio_chime_enabled ? t('gov.emergency.audible_chime_on', 'Audible Chime On') : t('common.off', 'Off')}
                 </span>
               </div>
             </div>
@@ -603,7 +626,7 @@ export const GovEmergencyDetailsPage = () => {
               </div>
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">{agencyName}</p>
-                <p className="text-[10px] text-slate-400">{broadcast.agency?.department || 'Civil Defense & Transit Oversight'}</p>
+                <p className="text-[10px] text-slate-400">{broadcast.agency?.department || t('gov.emergency.civil_defense_oversight', 'Civil Defense & Transit Oversight')}</p>
               </div>
             </div>
 

@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_text_field.dart';
@@ -48,9 +50,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444).withOpacity(0.16),
+              color: const Color(0xFFEF4444).withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.5), width: 1),
+              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5), width: 1),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -130,15 +132,15 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFFEF4444).withOpacity(0.2),
-            const Color(0xFFEF4444).withOpacity(0.06),
+            const Color(0xFFEF4444).withValues(alpha: 0.2),
+            const Color(0xFFEF4444).withValues(alpha: 0.06),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFEF4444).withOpacity(0.5),
+          color: const Color(0xFFEF4444).withValues(alpha: 0.5),
           width: 1.4,
         ),
       ),
@@ -149,9 +151,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444).withOpacity(0.22),
+              color: const Color(0xFFEF4444).withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.6), width: 1.2),
+              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.6), width: 1.2),
             ),
             child: Center(
               child: SvgPicture.asset(
@@ -359,7 +361,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? iconColor.withOpacity(0.12) : AppColors.cardBg,
+          color: isSelected ? iconColor.withValues(alpha: 0.12) : AppColors.cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? iconColor : AppColors.cardBorder,
@@ -372,7 +374,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.16),
+                color: iconColor.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(iconData, color: iconColor, size: 20),
@@ -487,7 +489,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : Colors.white.withOpacity(0.06),
+                    color: isSelected ? null : Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected ? Colors.transparent : AppColors.cardBorder,
@@ -579,10 +581,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.03),
+          color: Colors.white.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: Colors.white.withOpacity(0.18),
+            color: Colors.white.withValues(alpha: 0.18),
             width: 1.4,
           ),
         ),
@@ -592,7 +594,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.cloud_upload_outlined, color: Colors.white70, size: 24),
@@ -650,7 +652,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  color: Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.cardBorder),
                 ),
@@ -666,9 +668,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withOpacity(0.12),
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   'gov_emergency.clear_all'.tr,
@@ -683,14 +685,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: controller.mediaItems.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (context, index) => const SizedBox(height: 8),
           itemBuilder: (context, idx) {
             final item = controller.mediaItems[idx];
             final isSelected = controller.selectedPreviewIndex.value == idx;
             return Container(
               // padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF1E293B) : Colors.white.withOpacity(0.04),
+                color: isSelected ? const Color(0xFF1E293B) : Colors.white.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
@@ -713,7 +715,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                         ? Image.file(
                             File(item.localPath!),
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (context, error, stackTrace) =>
                             const Icon(Icons.image, color: Colors.white54, size: 20),
                           )
                         : Icon(
@@ -793,7 +795,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF3B82F6) : Colors.white.withOpacity(0.08),
+                        color: isSelected ? const Color(0xFF3B82F6) : Colors.white.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
@@ -861,7 +863,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withOpacity(0.2), width: 1.2),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 1.2),
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -879,7 +881,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     Image.file(
                       File(active.localPath!),
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Center(
+                      errorBuilder: (context, error, stackTrace) => const Center(
                         child: Icon(Icons.image, color: Colors.white38, size: 36),
                       ),
                     )
@@ -887,7 +889,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     Image.network(
                       active.url!,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Center(
+                      errorBuilder: (context, error, stackTrace) => const Center(
                         child: Icon(Icons.image, color: Colors.white38, size: 36),
                       ),
                     )
@@ -930,7 +932,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                             borderRadius: BorderRadius.circular(6),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.5),
+                                color: Colors.black.withValues(alpha: 0.5),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -981,7 +983,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         ),
         const SizedBox(height: 10),
 
-        // 2 Radio Cards: All Screens vs Specific Routes
+        // 2 Radio Cards: All Screens vs Geofence Targeting
         Obx(() {
           final isAll = controller.targetAllScreens.value;
           return Column(
@@ -995,22 +997,27 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               ),
               const SizedBox(height: 10),
               _buildScopeOptionCard(
-                title: 'gov_emergency.specific_routes_opt'.tr,
-                subtitle: 'gov_emergency.specific_routes_desc'.tr,
-                iconData: Icons.alt_route_rounded,
+                title: 'gov_emergency.location_based'.tr,
+                subtitle: 'gov_emergency.location_based_desc'.tr,
+                iconData: Icons.radar_rounded,
                 isSelected: !isAll,
-                onTap: () => controller.targetAllScreens.value = false,
+                onTap: () {
+                  controller.targetAllScreens.value = false;
+                  if (controller.emergencyGeofences.isEmpty) {
+                    controller.addEmergencyGeofence();
+                  }
+                },
               ),
             ],
           );
         }),
 
-        // RouteVehicleScreenPicker (Expanded when Specific Routes is chosen)
+        // Geofence Radius Picker (Expanded when Geofence Targeting is chosen)
         Obx(() {
           if (controller.targetAllScreens.value) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: _buildRouteVehicleScreenPicker(),
+            child: _buildEmergencyGeofenceSection(),
           );
         }),
       ],
@@ -1030,7 +1037,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEF4444).withOpacity(0.12) : AppColors.cardBg,
+          color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.12) : AppColors.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? const Color(0xFFEF4444) : AppColors.cardBorder,
@@ -1043,7 +1050,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFEF4444).withOpacity(0.2) : Colors.white.withOpacity(0.06),
+                color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(iconData, color: isSelected ? const Color(0xFFEF4444) : Colors.white70, size: 20),
@@ -1081,464 +1088,727 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   }
 
   // ==========================================
-  // ROUTE & VEHICLE SCREEN PICKER (Dynamic Fleet Data)
+  // EMERGENCY GEOFENCE TARGETING SECTION (Location Based)
   // ==========================================
-  Widget _buildRouteVehicleScreenPicker() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Summary Chips Bar: X routes • Y vehicles • Z screens
-          Obx(() => Row(
-                children: [
-                  _buildSummaryBadge(
-                    text: '${controller.totalSelectedRoutesCount} ${'gov_emergency.routes_count'.tr}',
-                    color: const Color(0xFF3B82F6),
-                  ),
-                  const SizedBox(width: 6),
-                  _buildSummaryBadge(
-                    text: '${controller.totalSelectedVehiclesCount} ${'gov_emergency.vehicles_count'.tr}',
-                    color: const Color(0xFF8B5CF6),
-                  ),
-                  const SizedBox(width: 6),
-                  _buildSummaryBadge(
-                    text: '${controller.totalSelectedScreensCount} ${'gov_emergency.screens_count'.tr}',
-                    color: const Color(0xFF10B981),
-                  ),
-                ],
-              )),
-          const SizedBox(height: 12),
+  Widget _buildEmergencyGeofenceSection() {
+    return Obx(() {
+      final preview = controller.emergencyTargetingPreview.value;
+      final isLoading = controller.isLoadingEmergencyPreview.value;
 
-          // Search Routes Bar
-          TextField(
-            controller: controller.routeSearchController,
-            style: const TextStyle(color: Colors.white, fontSize: 11.5),
-            decoration: InputDecoration(
-              hintText: 'gov_emergency.search_routes'.tr,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
-              prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
-              filled: true,
-              fillColor: const Color(0xFF0F172A),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF131826),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Search a location (Places search)
+            Text(
+              'geofence_search'.tr,
+              style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 10),
-
-          // City Filter Tabs
-          Obx(() {
-            final cities = controller.availableCities;
-            final selectedCity = controller.routeCityFilter.value;
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: cities.map((c) {
-                  final isSelected = selectedCity == c;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: GestureDetector(
-                      onTap: () => controller.routeCityFilter.value = c,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : Colors.white.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          c == 'All' ? 'gov_emergency.city_all'.tr : c,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white70,
-                            fontSize: 10,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.cardBorder),
               ),
-            );
-          }),
-          const SizedBox(height: 12),
-
-          // Routes & Vehicles List
-          Obx(() {
-            final routes = controller.filteredRoutes;
-            if (routes.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'gov_emergency.no_routes_match'.tr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
-                  ),
-                ),
-              );
-            }
-            return ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: routes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, idx) {
-                final route = routes[idx];
-
-                // Per-item Obx: observables are read inside this tracked builder.
-                return Obx(() {
-                  final isSelected = controller.isRouteSelected(route);
-                  final isExpanded =
-                  controller.expandedRouteKeys.contains(route.routeKey);
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF3B82F6).withOpacity(0.08)
-                          : const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF3B82F6)
-                            : AppColors.cardBorder,
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                value: isSelected,
-                                onChanged: (_) => controller.toggleRoute(route),
-                                activeColor: const Color(0xFF3B82F6),
-                                checkColor: Colors.white,
-                                visualDensity: VisualDensity.compact,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4)),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            route.name,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 5, vertical: 1),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(0.08),
-                                            borderRadius: BorderRadius.circular(4),
-                                          ),
-                                          child: Text(
-                                            route.code,
-                                            style: const TextStyle(
-                                              color: Colors.white70,
-                                              fontSize: 8.5,
-                                              fontFamily: 'monospace',
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${route.city} · ${route.vehicleCount} buses · ${route.totalScreens} screens',
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 9.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (route.vehicles.isNotEmpty)
-                                GestureDetector(
-                                  onTap: () {
-                                    if (isExpanded) {
-                                      controller.expandedRouteKeys
-                                          .remove(route.routeKey);
-                                    } else {
-                                      controller.expandedRouteKeys.add(route.routeKey);
-                                    }
-                                  },
-                                  child: Text(
-                                    isExpanded
-                                        ? 'gov_emergency.hide_vehicles'.tr
-                                        : 'gov_emergency.select_vehicles'.tr,
-                                    style: const TextStyle(
-                                      color: Color(0xFF60A5FA),
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+              child: TextField(
+                controller: controller.locationSearchController,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                onChanged: (v) => controller.onLocationSearchChanged(v),
+                decoration: InputDecoration(
+                  hintText: 'geofence_search_placeholder'.tr,
+                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                  suffixIcon: Obx(() {
+                    if (controller.isSearchingLocation.value) {
+                      return const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFEF4444)),
                         ),
-                        // Expanded Vehicle Checkboxes
-                        if (isExpanded && route.vehicles.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: route.vehicles.map((v) {
-                                final isVehSel =
-                                controller.isVehicleSelected(route, v.id);
-                                return GestureDetector(
-                                  onTap: () => controller.toggleVehicle(route, v.id),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: isVehSel
-                                          ? const Color(0xFF3B82F6).withOpacity(0.2)
-                                          : Colors.white.withOpacity(0.04),
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                        color: isVehSel
-                                            ? const Color(0xFF3B82F6)
-                                            : AppColors.cardBorder,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          isVehSel
-                                              ? Icons.check_box_rounded
-                                              : Icons.check_box_outline_blank_rounded,
-                                          color: isVehSel
-                                              ? const Color(0xFF3B82F6)
-                                              : Colors.white38,
-                                          size: 14,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        const Icon(Icons.directions_bus_rounded,
-                                            color: Color(0xFF60A5FA), size: 12),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          v.busNumber,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9.5,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          '(${v.displaysCount} scr)',
-                                          style: const TextStyle(
-                                            color: AppColors.textMuted,
-                                            fontSize: 8.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                });
-              },
-            );
-          }),
-          /* Obx(() {
-            final routes = controller.filteredRoutes;
-            if (routes.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'gov_emergency.no_routes_match'.tr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
-                  ),
+                      );
+                    }
+                    if (controller.locationSearchController.text.isNotEmpty) {
+                      return IconButton(
+                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
+                        onPressed: () {
+                          controller.locationSearchController.clear();
+                          controller.locationPredictions.clear();
+                        },
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  }),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
-              );
-            }
-            return ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: routes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, idx) {
-                final route = routes[idx];
-                final isSelected = controller.isRouteSelected(route);
-                final isExpanded = controller.expandedRouteKeys.contains(route.routeKey);
+              ),
+            ),
 
-                return Container(
-                  decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF3B82F6).withOpacity(0.08) : const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
-                      width: 1,
+            // Predictions Dropdown
+            Obx(() {
+              final places = controller.locationPredictions;
+              if (places.isEmpty) return const SizedBox.shrink();
+              return Container(
+                margin: const EdgeInsets.only(top: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFF334155)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(10),
+                  ],
+                ),
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: places.length,
+                  separatorBuilder: (_, _) => const Divider(color: Color(0xFF334155), height: 1),
+                  itemBuilder: (context, i) {
+                    final p = places[i];
+                    return InkWell(
+                      onTap: () => controller.selectPlacePrediction(p),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         child: Row(
                           children: [
-                            Checkbox(
-                              value: isSelected,
-                              onChanged: (_) => controller.toggleRoute(route),
-                              activeColor: const Color(0xFF3B82F6),
-                              checkColor: Colors.white,
-                              visualDensity: VisualDensity.compact,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                            ),
+                            const Icon(Icons.place_outlined, color: Color(0xFFF87171), size: 18),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          route.name,
-                                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.08),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          route.code,
-                                          style: const TextStyle(color: Colors.white70, fontSize: 8.5, fontFamily: 'monospace'),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 2),
                                   Text(
-                                    '${route.city} · ${route.vehicleCount} buses · ${route.totalScreens} screens',
-                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                                    p.name,
+                                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (p.formattedAddress.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      p.formattedAddress,
+                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }),
+            const SizedBox(height: 14),
+
+            // 2. Interactive Map (FlutterMap with CircleLayer & MarkerLayer)
+            Container(
+              height: 260,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Obx(() {
+                final currentFences = controller.emergencyGeofences;
+                final currentIdx = controller.activeEmergencyGeofenceIndex.value;
+                final curActive = controller.activeEmergencyGeofence;
+                final centerLat = (curActive != null && curActive.latitude != null) ? curActive.latitude! : 22.7196;
+                final centerLng = (curActive != null && curActive.longitude != null) ? curActive.longitude! : 75.8577;
+
+                final circles = <CircleMarker>[];
+                final markers = <Marker>[];
+
+                for (int i = 0; i < currentFences.length; i++) {
+                  final f = currentFences[i];
+                  if (f.latitude != null && f.longitude != null) {
+                    final isSelected = i == currentIdx;
+                    final latLng = LatLng(f.latitude!, f.longitude!);
+
+                    circles.add(
+                      CircleMarker(
+                        point: latLng,
+                        radius: f.radiusM.toDouble(),
+                        useRadiusInMeter: true,
+                        color: isSelected
+                            ? const Color(0xFFEF4444).withValues(alpha: 0.18)
+                            : const Color(0xFF64748B).withValues(alpha: 0.08),
+                        borderColor: isSelected ? const Color(0xFFEF4444) : const Color(0xFF64748B),
+                        borderStrokeWidth: isSelected ? 2.5 : 1.5,
+                      ),
+                    );
+
+                    markers.add(
+                      Marker(
+                        point: latLng,
+                        width: 38,
+                        height: 38,
+                        child: GestureDetector(
+                          onTap: () => controller.setActiveEmergencyGeofence(i),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: isSelected ? AppTheme.primaryGradient : null,
+                              color: isSelected ? null : const Color(0xFF64748B),
+                              border: Border.all(color: Colors.white, width: 2.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${i + 1}',
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                }
+
+                return FlutterMap(
+                  options: MapOptions(
+                    initialCenter: LatLng(centerLat, centerLng),
+                    initialZoom: 13.0,
+                    onTap: (_, point) {
+                      controller.selectMapCoordinates(point.latitude, point.longitude);
+                    },
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.vmovexa.app',
+                    ),
+                    CircleLayer(circles: circles),
+                    MarkerLayer(markers: markers),
+                  ],
+                );
+              }),
+            ),
+            const SizedBox(height: 14),
+
+            // 3. Radius (km) & Add location Row
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'geofence_radius_km'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 2),
+                            Obx(() {
+                              final active = controller.activeEmergencyGeofence;
+                              final km = active != null ? active.radiusKm : 2.0;
+                              return Text(
+                                '${km.toStringAsFixed(1)} km (${active?.radiusM ?? 2000} m)',
+                                style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w600),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // + Add location button with AppTheme.primaryGradient
+                      InkWell(
+                        onTap: () => controller.addEmergencyGeofence(),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFEF4444).withValues(alpha: 0.35),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add_location_alt_rounded, color: Colors.white, size: 16),
+                              const SizedBox(width: 6),
+                              Text(
+                                '+ ${'geofence_add_location'.tr}',
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Obx(() {
+                    final active = controller.activeEmergencyGeofence;
+                    final currentKm = active != null ? active.radiusKm : 2.0;
+                    return SliderTheme(
+                      data: SliderTheme.of(Get.context!).copyWith(
+                        trackHeight: 3,
+                        activeTrackColor: const Color(0xFFEF4444),
+                        inactiveTrackColor: const Color(0xFF334155),
+                        thumbColor: const Color(0xFFF87171),
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                      ),
+                      child: Slider(
+                        value: currentKm.clamp(0.1, 50.0),
+                        min: 0.1,
+                        max: 50.0,
+                        divisions: 499,
+                        onChanged: (v) {
+                          controller.updateActiveRadiusKm(v);
+                        },
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // 4. Enter coordinates (lat, long) collapsible
+            Obx(() {
+              final isExpanded = controller.isCoordinatesExpanded.value;
+              return Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  children: [
+                    InkWell(
+                      onTap: () => controller.isCoordinatesExpanded.toggle(),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.pin_drop_outlined, color: AppColors.textMuted, size: 18),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'geofence_enter_coordinates'.tr,
+                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                            Icon(
+                              isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                              color: AppColors.textMuted,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (isExpanded) ...[
+                      const Divider(color: Color(0xFF1E293B), height: 1),
+                      Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'geofence_latitude'.tr,
+                                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _buildCoordTextField(
+                                    controller: controller.latitudeInputController,
+                                    hint: '-90 to 90',
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                                    onChanged: (v) {
+                                      final d = double.tryParse(v);
+                                      controller.updateActiveCoordinates(d, controller.activeEmergencyGeofence?.longitude);
+                                    },
                                   ),
                                 ],
                               ),
                             ),
-                            if (route.vehicles.isNotEmpty)
-                              GestureDetector(
-                                onTap: () {
-                                  if (isExpanded) {
-                                    controller.expandedRouteKeys.remove(route.routeKey);
-                                  } else {
-                                    controller.expandedRouteKeys.add(route.routeKey);
-                                  }
-                                },
-                                child: Text(
-                                  isExpanded ? 'gov_emergency.hide_vehicles'.tr : 'gov_emergency.select_vehicles'.tr,
-                                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
-                                ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'geofence_longitude'.tr,
+                                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _buildCoordTextField(
+                                    controller: controller.longitudeInputController,
+                                    hint: '-180 to 180',
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                                    onChanged: (v) {
+                                      final d = double.tryParse(v);
+                                      controller.updateActiveCoordinates(controller.activeEmergencyGeofence?.latitude, d);
+                                    },
+                                  ),
+                                ],
                               ),
+                            ),
                           ],
                         ),
                       ),
-                      // Expanded Vehicle Checkboxes
-                      if (isExpanded && route.vehicles.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: route.vehicles.map((v) {
-                              final isVehSel = controller.isVehicleSelected(route, v.id);
-                              return GestureDetector(
-                                onTap: () => controller.toggleVehicle(route, v.id),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 14),
+
+            // 5. Locations (N) / Selected locations list
+            Obx(() {
+              final locFences = controller.emergencyGeofences;
+              final curActiveIdx = controller.activeEmergencyGeofenceIndex.value;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${'geofence_campaign_locations'.tr} (${locFences.length})',
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  if (locFences.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'geofence_no_locations'.tr,
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        ),
+                      ),
+                    )
+                  else
+                    ...locFences.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final fence = entry.value;
+                      final isSelected = index == curActiveIdx;
+                      final name = fence.label.isNotEmpty
+                          ? fence.label
+                          : '${'geofence_selected_location'.tr} ${index + 1}';
+                      final radiusText = fence.isValid
+                          ? '${fence.radiusKm.toStringAsFixed(1)} km'
+                          : 'geofence_complete_location'.tr;
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.12) : const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected ? const Color(0xFFEF4444) : AppColors.cardBorder,
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: InkWell(
+                          onTap: () => controller.setActiveEmergencyGeofence(index),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 26,
+                                  height: 26,
                                   decoration: BoxDecoration(
-                                    color: isVehSel ? const Color(0xFF3B82F6).withOpacity(0.2) : Colors.white.withOpacity(0.04),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: isVehSel ? const Color(0xFF3B82F6) : AppColors.cardBorder,
-                                      width: 1,
-                                    ),
+                                    gradient: isSelected ? AppTheme.primaryGradient : null,
+                                    color: isSelected ? null : const Color(0xFF1E293B),
+                                    shape: BoxShape.circle,
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    '${index + 1}',
+                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        isVehSel ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                                        color: isVehSel ? const Color(0xFF3B82F6) : Colors.white38,
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 12),
-                                      const SizedBox(width: 4),
                                       Text(
-                                        v.busNumber,
-                                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                        name,
+                                        style: TextStyle(
+                                          color: isSelected ? Colors.white : Colors.white70,
+                                          fontSize: 12,
+                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      const SizedBox(width: 4),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        '(${v.displaysCount} scr)',
-                                        style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                                        fence.address.isNotEmpty
+                                            ? '${fence.address} · $radiusText'
+                                            : '${fence.latitude != null ? '${fence.latitude?.toStringAsFixed(4)}, ${fence.longitude?.toStringAsFixed(4)}' : 'geofence_complete_location'.tr} · $radiusText',
+                                        style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                                const SizedBox(width: 8),
+                                InkWell(
+                                  onTap: () => controller.removeEmergencyGeofence(index),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 16),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'geofence_remove'.tr,
+                                          style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
+                      );
+                    }),
+                ],
+              );
+            }),
+
+            const SizedBox(height: 14),
+
+            // 6. Live Targeting Preview Card matching Admin Panel
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF334155), width: 1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.radar_rounded, color: Color(0xFFEF4444), size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            'geofence_preview_title'.tr,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      InkWell(
+                        onTap: isLoading ? null : () => controller.fetchEmergencyTargetingPreview(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFFEF4444)),
+                                )
+                              : const Row(
+                                  children: [
+                                    Icon(Icons.refresh_rounded, color: Color(0xFFF87171), size: 12),
+                                    SizedBox(width: 4),
+                                    Text('Refresh', style: TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                        ),
+                      ),
                     ],
                   ),
-                );
-              },
-            );
-          }),*/
-        ],
-      ),
-    );
+                  const SizedBox(height: 12),
+
+                  if (preview != null) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('geofence_eligible'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                                const SizedBox(height: 4),
+                                Text('${preview.eligibleDevices}', style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 15, fontWeight: FontWeight.bold)),
+                                Text('${preview.supportedDevices} ${'geofence_supported'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('geofence_inside'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                                const SizedBox(height: 4),
+                                Text('${preview.insideVehicles}', style: const TextStyle(color: Color(0xFF34D399), fontSize: 15, fontWeight: FontWeight.bold)),
+                                Text('${preview.outsideVehicles} ${'geofence_outside'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    if (preview.vehicles.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text('geofence_active_vehicles'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      ...preview.vehicles.take(5).map((v) => Container(
+                            margin: const EdgeInsets.only(bottom: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      v.state == 'inside' ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                      color: v.state == 'inside' ? const Color(0xFF34D399) : AppColors.textMuted,
+                                      size: 13,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(v.busNumber, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                                Text(
+                                  v.distanceM > 0 ? '${(v.distanceM / 1000).toStringAsFixed(1)} km away' : v.state,
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                                ),
+                              ],
+                            ),
+                          )),
+                    ],
+                  ] else ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Center(
+                        child: Text(
+                          isLoading ? 'Evaluating GPS & edge devices...' : 'Add a location or tap Refresh Preview to compute targeting reach.',
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
-  Widget _buildSummaryBadge({required String text, required Color color}) {
+  Widget _buildCoordTextField({
+    required TextEditingController controller,
+    required String hint,
+    TextInputType keyboardType = TextInputType.text,
+    ValueChanged<String>? onChanged,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      height: 44,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4)),
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
       ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontSize: 9.5, fontWeight: FontWeight.bold),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        style: const TextStyle(color: Colors.white, fontSize: 13),
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        ),
       ),
     );
   }
@@ -1671,7 +1941,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFEF4444).withOpacity(0.35),
+                    color: const Color(0xFFEF4444).withValues(alpha: 0.35),
                     blurRadius: 14,
                     offset: const Offset(0, 4),
                   ),

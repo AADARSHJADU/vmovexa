@@ -35,7 +35,7 @@ export const AdvertiserChangePasswordPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!newPassword || newPassword !== confirmPassword) {
-      toast.error('Passwords do not match');
+      toast.error(t('auth.passwords_do_not_match', 'Passwords do not match'));
       return;
     }
     try {

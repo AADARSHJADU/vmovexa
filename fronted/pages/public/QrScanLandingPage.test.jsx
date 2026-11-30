@@ -37,7 +37,7 @@ describe('QrScanLandingPage', () => {
   });
 
   it('renders driver/bus/service rating inputs for an active QR', async () => {
-    getMock.mockResolvedValue({ data: { data: { qrCodeId: 1, qrScanId: 10, campaign: { id: 1, title: 'Ride X' }, aspects: ['driver', 'bus', 'service'] } } });
+    getMock.mockResolvedValue({ data: { data: { qrCodeId: 1, qrScanId: 10, scanToken: 'token-10', campaign: { id: 1, title: 'Ride X' }, aspects: ['driver', 'bus', 'service'] } } });
     renderAt('VMX-QR-1');
     expect(await screen.findByText('Driver')).toBeInTheDocument();
     expect(screen.getByText('Bus')).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('QrScanLandingPage', () => {
   });
 
   it('submits a complete review and shows confirmation', async () => {
-    getMock.mockResolvedValue({ data: { data: { qrCodeId: 1, qrScanId: 10, campaign: { id: 1, title: 'Ride X' }, aspects: ['driver', 'bus', 'service'] } } });
+    getMock.mockResolvedValue({ data: { data: { qrCodeId: 1, qrScanId: 10, scanToken: 'token-10', campaign: { id: 1, title: 'Ride X' }, aspects: ['driver', 'bus', 'service'] } } });
     postMock.mockResolvedValue({ data: { data: { id: 99, success: true } } });
     const user = userEvent.setup();
     renderAt('VMX-QR-1');
@@ -76,6 +76,7 @@ describe('QrScanLandingPage', () => {
     await user.click(screen.getByRole('button', { name: 'Submit Rating' }));
 
     await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
+    expect(postMock.mock.calls[0][1]).toMatchObject({ driverRating: 5, busRating: 5, serviceRating: 5, scanToken: 'token-10' });
     expect(await screen.findByText(/Thank you/i)).toBeInTheDocument();
   });
 });

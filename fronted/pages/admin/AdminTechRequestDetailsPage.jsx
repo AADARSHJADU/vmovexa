@@ -361,9 +361,6 @@ export const AdminTechRequestDetailsPage = () => {
           <div className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-sm sm:text-base font-bold text-slate-900 dark:text-white" title={depot}>
             {depot}
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-            {t('ag.admin.admintechrequestdetailspage.depot_hub', 'Depot Hub')}
-          </p>
         </div>
 
         <div className="min-w-0 overflow-hidden p-3.5 sm:p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl space-y-1 shadow-sm">
@@ -373,9 +370,6 @@ export const AdminTechRequestDetailsPage = () => {
           <div className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-sm sm:text-base font-mono font-bold text-blue-600 dark:text-blue-400" title={vehicle}>
             {vehicle}
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-            {t('ag.admin.admintechrequestdetailspage.transit_fleet_asset', 'Transit Fleet Asset')}
-          </p>
         </div>
 
         <div className="min-w-0 overflow-hidden p-3.5 sm:p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl space-y-1 shadow-sm">
@@ -385,9 +379,6 @@ export const AdminTechRequestDetailsPage = () => {
           <div className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-sm sm:text-base font-bold text-slate-900 dark:text-white" title={tech ? formatDisplayValue(tech.name) : undefined}>
             {tech ? formatDisplayValue(tech.name) : t('ag.admin.admintechrequestdetailspage.pending_assignment', 'Pending assignment')}
           </div>
-          <p className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
-            {tech ? formatDisplayValue(tech.phone || tech.email) : t('ag.admin.admintechrequestdetailspage.central_pool', 'Central pool')}
-          </p>
         </div>
 
         <div className="min-w-0 overflow-hidden p-3.5 sm:p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl space-y-1 shadow-sm">
@@ -403,9 +394,6 @@ export const AdminTechRequestDetailsPage = () => {
               <span className="text-xs text-slate-400 font-normal">{t('ag.admin.admintechrequestdetailspage.pending_assignment', 'Pending assignment')}</span>
             )}
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-            {request.eta ? `ETA: ${request.eta}` : '—'}
-          </p>
         </div>
       </div>
 
@@ -681,26 +669,6 @@ export const AdminTechRequestDetailsPage = () => {
         )}
       </div>
 
-      {/* 6. Bottom Navigation Controls */}
-      <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-        <Link
-          to={basePath}
-          className="inline-flex w-full max-w-full items-center justify-center gap-1.5 whitespace-normal [overflow-wrap:anywhere] px-4 py-2.5 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-center text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer sm:w-auto"
-        >
-          <FleetIcons.ArrowLeft className="w-3.5 h-3.5" />
-          <span>{t('admin.tech_requests.back_to_requests', 'Back to Technician Requests')}</span>
-        </Link>
-
-        {canEdit && (
-          <Link
-            to={`${basePath}/edit/${request.id}`}
-            className="inline-flex w-full max-w-full items-center justify-center gap-2 whitespace-normal [overflow-wrap:anywhere] px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white text-center text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer sm:w-auto"
-          >
-            <FleetIcons.Edit className="w-3.5 h-3.5 text-white" />
-            <span>{t('admin.tech_requests.edit_request', 'Edit Request')}</span>
-          </Link>
-        )}
-      </div>
     </div>
   );
 };

@@ -143,13 +143,13 @@ export const ReportsHubPage = () => {
 
   const handleDownloadFile = (fileUrl, format, reportId) => {
     if (!fileUrl) {
-      toast.error('File link not available for this report.');
+      toast.error(t('reports.err_file_not_available', 'File link not available for this report.'));
       return;
     }
     const baseUrl = getBaseBackendUrl();
     const fullUrl = fileUrl.startsWith('http') ? fileUrl : `${baseUrl}${fileUrl}`;
     window.open(fullUrl, '_blank', 'noopener,noreferrer');
-    toast.success(`Opening report #${reportId}`);
+    toast.success(t('reports.opening_report', 'Opening report #{{id}}', { id: reportId }));
   };
 
   return (

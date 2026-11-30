@@ -87,19 +87,23 @@ export const FinanceProfilePage = () => {
 
   return (
     <div className="w-full space-y-6 pb-20">
-      {/* 1. Web Header */}
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
-              { label: basePath.startsWith('/superadmin') ? t('nav.superadmin', 'Super Admin') : t('nav.headers.finance_portal', 'Finance Portal'), path: `${basePath}/dashboard` },
+              {
+                label: basePath.startsWith('/superadmin')
+                  ? t('nav.superadmin', 'Super Admin')
+                  : t('nav.headers.finance_portal', 'Finance Portal'),
+                path: `${basePath}/dashboard`,
+              },
               { label: t('finance.profile.title', 'Finance Profile') },
             ]}
             className="mb-2"
           />
-
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight mt-1">{t('finance.profile.title')}</h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">{t('finance.profile.subtitle')}</p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('finance.profile.title')}</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">{t('finance.profile.subtitle')}</p>
         </div>
 
         <div className="flex items-center gap-3">

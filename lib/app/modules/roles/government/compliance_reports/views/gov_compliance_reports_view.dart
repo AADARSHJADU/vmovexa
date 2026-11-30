@@ -387,58 +387,66 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final chartHeight = constraints.maxHeight - 28;
+                    final isFewItems = daysTrend.length <= 4;
+                    final barContainerWidth = isFewItems ? 54.0 : 38.0;
+                    final barWidth = isFewItems ? 28.0 : 22.0;
+
                     return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: daysTrend.map((d) {
-                          final count = (d['count'] as num?)?.toDouble() ?? 0.0;
-                          final double heightFactor = maxDayCount > 0
-                              ? (count / maxDayCount).clamp(0.06, 1.0)
-                              : 0.06;
-                          final barHeight = chartHeight * heightFactor;
-                          final dayLabel = d['day']?.toString() ?? '';
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: (constraints.maxWidth - 20).clamp(0.0, double.infinity)),
+                        child: Row(
+                          mainAxisAlignment: isFewItems ? MainAxisAlignment.center : MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: daysTrend.map((d) {
+                            final count = (d['count'] as num?)?.toDouble() ?? 0.0;
+                            final double heightFactor = maxDayCount > 0
+                                ? (count / maxDayCount).clamp(0.06, 1.0)
+                                : 0.06;
+                            final barHeight = chartHeight * heightFactor;
+                            final dayLabel = d['day']?.toString() ?? '';
 
-                          return Container(
-                            width: 38,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Text(
-                                  count > 0 ? (count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}k' : '${count.toInt()}') : '—',
-                                  style: TextStyle(
-                                    color: count > 0 ? const Color(0xFF60A5FA) : AppColors.textMuted,
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
+                            return Container(
+                              width: barContainerWidth,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    count > 0 ? (count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}k' : '${count.toInt()}') : '—',
+                                    style: TextStyle(
+                                      color: count > 0 ? const Color(0xFF60A5FA) : AppColors.textMuted,
+                                      fontSize: isFewItems ? 9.5 : 8,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Container(
-                                  width: 22,
-                                  height: barHeight,
-                                  decoration: BoxDecoration(
-                                    gradient: count > 0 ? AppTheme.primaryGradient : null,
-                                    color: count > 0 ? null : const Color(0xFF334155),
-                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    width: barWidth,
+                                    height: barHeight,
+                                    decoration: BoxDecoration(
+                                      gradient: count > 0 ? AppTheme.primaryGradient : null,
+                                      color: count > 0 ? null : const Color(0xFF334155),
+                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  dayLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontSize: 8.5,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    dayLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: count > 0 ? Colors.white70 : AppColors.textMuted,
+                                      fontSize: isFewItems ? 9.5 : 8.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
                       ),
                     );
                   },

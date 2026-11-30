@@ -42,7 +42,7 @@ export const TechNotificationsPage = () => {
       time: n.created_at ? new Date(n.created_at).toLocaleString('en-IN') : (n.time ?? '—'),
       read: Boolean(n.read_at || n.read || n.is_read),
     }));
-  }, [rawNotifications]);
+  }, [rawNotifications, t]);
 
   const counts = useMemo(() => {
     const norm = (v) => String(v || '').toLowerCase();
@@ -162,18 +162,48 @@ export const TechNotificationsPage = () => {
     };
   };
 
-  const filterTabs = [
-    { id: 'all', label: t('common.all', 'All'), count: counts.all },
-    { id: 'critical', label: t('common.critical', 'Critical'), count: counts.critical },
-    { id: 'warnings', label: t('common.warnings', 'Warnings'), count: counts.warning },
-    { id: 'updates', label: t('common.updates', 'Updates'), count: counts.info },
-    { id: 'read', label: t('common.read', 'Read'), count: counts.archived },
+    const filterTabs = [
+    {
+      id: 'all',
+      label: t('common.all', 'All'),
+      count: counts.all,
+      icon: FleetIcons.Bell,
+      gradient: 'from-blue-600 via-indigo-600 to-purple-600 shadow-indigo-500/25',
+    },
+    {
+      id: 'critical',
+      label: t('common.critical', 'Critical'),
+      count: counts.critical,
+      icon: FleetIcons.AlertTriangle,
+      gradient: 'from-red-600 via-rose-600 to-pink-600 shadow-rose-500/25',
+    },
+    {
+      id: 'warnings',
+      label: t('common.warnings', 'Warnings'),
+      count: counts.warning,
+      icon: FleetIcons.Clock,
+      gradient: 'from-amber-500 via-orange-500 to-amber-600 shadow-amber-500/25',
+    },
+    {
+      id: 'updates',
+      label: t('common.updates', 'Updates'),
+      count: counts.info,
+      icon: FleetIcons.Ticket,
+      gradient: 'from-blue-500 via-cyan-600 to-teal-600 shadow-cyan-500/25',
+    },
+    {
+      id: 'read',
+      label: t('common.read', 'Read'),
+      count: counts.archived,
+      icon: FleetIcons.Check,
+      gradient: 'from-emerald-600 via-teal-600 to-emerald-700 shadow-emerald-500/25',
+    },
   ];
 
   return (
     <div className="w-full space-y-6 pb-20 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
@@ -183,7 +213,7 @@ export const TechNotificationsPage = () => {
             ]}
             className="mb-2"
           />
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('technician.notifications.page_title')}</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('technician.notifications.page_title', 'Technician Notifications')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">
             {t('ag.technician.technotificationspage.stay_updated_with_dispatch_alerts_assigned_w', 'Stay updated with dispatch alerts, assigned work orders, and hardware status')}
           </p>
@@ -249,28 +279,34 @@ export const TechNotificationsPage = () => {
       {/* Toolbar & Category Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-2 sm:pb-0 sm:border-0 overflow-x-auto no-scrollbar">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer ${
-                activeTab === tab.id
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
-                  : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-md ${
-                  activeTab === tab.id
-                    ? 'bg-slate-700 dark:bg-zinc-200 text-white dark:text-zinc-900'
-                    : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+          {filterTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleTabChange(tab.id)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                  isActive
+                    ? `bg-gradient-to-r ${tab.gradient} text-white shadow-md ring-2 ring-white/10`
+                    : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/80 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {tab.count}
-              </span>
-            </button>
-          ))}
+                {Icon && <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400 dark:text-zinc-500'}`} />}
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative w-full sm:w-72">

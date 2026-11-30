@@ -2,6 +2,7 @@
  * store/index.js — the Redux Toolkit root store.
  * Add future feature slices here (users, dashboard, campaigns, ...).
  */
+import campaignTargetingReducer from './slices/campaignTargetingSlice';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './slices/authSlice.js';
 // SuperAdmin Slices
@@ -67,6 +68,7 @@ import googleApisReducer from './slices/googleApisSlice.js';
 
 export const store = configureStore({
   reducer: {
+    campaignTargeting: campaignTargetingReducer,
     auth: authReducer,
     notificationLogs: notificationLogsReducer,
     systemLogs: systemLogsReducer,

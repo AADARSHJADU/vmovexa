@@ -116,6 +116,10 @@ describe('FinanceCampaignPaymentsPage', () => {
 
     // Verify Actions column exists
     expect(screen.getByText('Actions')).toBeInTheDocument();
+
+    // Keep enough vertical room for the row action dropdown so it is not clipped
+    // by the rounded table border when only a few campaigns are present.
+    expect(screen.getByTestId('campaign-payments-table-scroll')).toHaveClass('min-h-[320px]');
   });
 
   it('renders title as link and navigates to View Details route via 3-dots action menu', async () => {

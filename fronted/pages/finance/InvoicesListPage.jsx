@@ -10,6 +10,24 @@ import { ViewModeToggle } from '../../components/ui/ViewModeToggle';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { InvoiceDownloadButton } from '../../components/billing/InvoiceDownloadButton';
 
+const INVOICE_TYPE_LABELS = {
+  ad_spend: 'Advertising Campaign',
+  psa_spend: 'Government / PSA Campaign',
+  saas_subscription: 'SaaS Subscription',
+  payout: 'Payout',
+};
+
+const formatInvoiceType = (type) => INVOICE_TYPE_LABELS[type] || String(type || 'Standard Invoice')
+  .replace(/_/g, ' ')
+  .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const getInvoiceCategory = (type) => ({
+  ad_spend: 'Transit Advertising',
+  psa_spend: 'Government Public Awareness',
+  saas_subscription: 'Fleet Management SaaS',
+  payout: 'Platform Payout',
+}[type] || formatInvoiceType(type));
+
 export const InvoicesListPage = () => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -20,6 +38,8 @@ export const InvoicesListPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [activeTab, setActiveTab] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('table');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(6);
@@ -45,8 +65,10 @@ export const InvoicesListPage = () => {
     if (activeTab === 'paid') params.status = 'paid';
     else if (activeTab === 'pending') params.status = 'issued';
     else if (activeTab === 'overdue') params.status = 'overdue';
+    if (typeFilter !== 'all') params.type = typeFilter;
+    params.sort = sortBy;
     return params;
-  }, [currentPage, itemsPerPage, debouncedSearch, activeTab]);
+  }, [currentPage, itemsPerPage, debouncedSearch, activeTab, typeFilter, sortBy]);
 
   useEffect(() => {
     loadInvoices(getFilterParams()).catch(() => {});
@@ -60,6 +82,13 @@ export const InvoicesListPage = () => {
   const currentInvoices = invoiceList;
   const totalItems = invoicesPagination?.total ?? invoiceList.length;
   const totalPages = invoicesPagination?.totalPages || Math.ceil(totalItems / itemsPerPage) || 1;
+  const invoiceTypes = useMemo(() => {
+    const values = Array.isArray(invoicesPagination?.filterOptions?.types)
+      ? [...invoicesPagination.filterOptions.types]
+      : [];
+    if (typeFilter !== 'all' && !values.includes(typeFilter)) values.push(typeFilter);
+    return values;
+  }, [invoicesPagination?.filterOptions?.types, typeFilter]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -169,7 +198,7 @@ export const InvoicesListPage = () => {
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
             <FleetIcons.Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -183,13 +212,44 @@ export const InvoicesListPage = () => {
               className="w-full pl-9 pr-4 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none"
             />
           </div>
-
-          <ViewModeToggle
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            tableValue="table"
-            cardValue="card"
-          />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <select
+              value={typeFilter}
+              onChange={(event) => {
+                setTypeFilter(event.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-3 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs font-bold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-blue-500"
+              aria-label="Filter invoices by type"
+            >
+              <option value="all">All invoice types</option>
+              {invoiceTypes.map((type) => (
+                <option key={type} value={type}>{formatInvoiceType(type)}</option>
+              ))}
+            </select>
+            <select
+              value={sortBy}
+              onChange={(event) => {
+                setSortBy(event.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-3 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs font-bold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-blue-500"
+              aria-label="Sort invoices"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="amount_high">Amount: high to low</option>
+              <option value="amount_low">Amount: low to high</option>
+              <option value="due_soon">Due date: earliest</option>
+              <option value="client">Client name: A–Z</option>
+            </select>
+            <ViewModeToggle
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              tableValue="table"
+              cardValue="card"
+            />
+          </div>
         </div>
       </div>
 
@@ -224,15 +284,13 @@ export const InvoicesListPage = () => {
                       <span className={`font-semibold text-xs whitespace-nowrap ${
                         inv.type === 'ad_spend'
                           ? 'text-purple-600 dark:text-purple-400'
+                          : inv.type === 'psa_spend'
+                          ? 'text-amber-600 dark:text-amber-400'
                           : inv.type === 'saas_subscription'
                           ? 'text-blue-600 dark:text-blue-400'
                           : 'text-slate-700 dark:text-zinc-300'
                       }`}>
-                        {inv.type === 'ad_spend'
-                          ? t('finance.invoices.type_ad_campaign', 'Ad Campaign')
-                          : inv.type === 'saas_subscription'
-                          ? t('finance.invoices.type_saas', 'SaaS Subscription')
-                          : (inv.type || t('finance.invoices.type_standard', 'Standard'))}
+                        {formatInvoiceType(inv.type)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
@@ -240,11 +298,7 @@ export const InvoicesListPage = () => {
                         {inv.customer_name || inv.organization?.name || t('finance.invoices.client_entity_fallback', 'Client Entity')}
                       </p>
                       <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium">
-                        {inv.type === 'ad_spend'
-                          ? t('finance.invoices.cat_transit_ad', 'Transit Ad Broadcast')
-                          : inv.type === 'saas_subscription'
-                          ? t('finance.invoices.cat_fleet_saas', 'Fleet Management SaaS')
-                          : t('finance.invoices.cat_platform', 'Platform Billing')}
+                        {getInvoiceCategory(inv.type)}
                       </p>
                     </td>
                     <td className="py-3.5 px-4 text-slate-500 dark:text-zinc-400">
@@ -305,15 +359,13 @@ export const InvoicesListPage = () => {
                       <span className={`text-[11px] font-semibold whitespace-nowrap ${
                         inv.type === 'ad_spend'
                           ? 'text-purple-600 dark:text-purple-400'
+                          : inv.type === 'psa_spend'
+                          ? 'text-amber-600 dark:text-amber-400'
                           : inv.type === 'saas_subscription'
                           ? 'text-blue-600 dark:text-blue-400'
                           : 'text-slate-600 dark:text-zinc-400'
                       }`}>
-                        {inv.type === 'ad_spend'
-                          ? t('finance.invoices.type_ad_campaign', 'Ad Campaign')
-                          : inv.type === 'saas_subscription'
-                          ? t('finance.invoices.type_saas', 'SaaS')
-                          : (inv.type || t('finance.invoices.type_standard', 'Invoice'))}
+                        {formatInvoiceType(inv.type)}
                       </span>
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">

@@ -49,3 +49,27 @@ export const shareSuperCampaignPaymentLinkThunk = createAsyncThunk(
   }
 );
 
+export const fetchAllReviewsThunk = createAsyncThunk(
+  'superadmin/campaign/fetchAllReviews',
+  async (params = {}, { rejectWithValue }) => {
+    try { return await superCampaignService.getAllReviews(params); }
+    catch (err) { return rejectWithValue(err); }
+  }
+);
+
+export const updateReviewStatusThunk = createAsyncThunk(
+  'superadmin/campaign/updateReviewStatus',
+  async ({ id, status }, { rejectWithValue }) => {
+    try { return await superCampaignService.updateReviewStatus(id, status); }
+    catch (err) { return rejectWithValue(err); }
+  }
+);
+
+export const exportReviewsThunk = createAsyncThunk(
+  'superadmin/campaign/exportReviews',
+  async (params = {}, { rejectWithValue }) => {
+    try { return await superCampaignService.getAllReviews(params); }
+    catch (err) { return rejectWithValue(err); }
+  }
+);
+

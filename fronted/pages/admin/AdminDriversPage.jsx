@@ -675,7 +675,6 @@ export const AdminDriversPage = () => {
                   <th className="py-3 px-4">{t('admin.drivers.col_verification') || 'Verification'}</th>
                   <th className="py-3 px-4">{t('admin.drivers.col_license') || 'License & Expiry'}</th>
                   <th className="py-3 px-4">{t('admin.drivers.col_depot_shift') || 'Depot & Shift'}</th>
-                  <th className="py-3 px-4">{t('admin.drivers.col_vehicle') || 'Vehicle'}</th>
                   <th className="py-3 px-4 text-right">{t('admin.drivers.col_actions') || 'Actions'}</th>
                 </tr>
               </thead>
@@ -686,7 +685,6 @@ export const AdminDriversPage = () => {
                   const dlStat = d.dl_status || d.dlStatus || 'valid';
                   const dlExp = d.dl_expiry || d.dlExpiry || '—';
                   const shift = d.active_shift || d.activeShift || 'General Shift';
-                  const bus = formatBusNumber(d);
                   const isVerified = Boolean(d.aadhaar_verified || d.verified);
                   const isPending = ['pending_approval', 'pending'].includes((d.status || '').toLowerCase());
 
@@ -742,7 +740,6 @@ export const AdminDriversPage = () => {
                         <div className="font-bold text-slate-900 dark:text-white">{formatName(d.depot)}</div>
                         <div className="text-[10px] text-slate-500 dark:text-zinc-400">{shift}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-blue-700 dark:text-blue-400">{bus}</td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end">
                           <ActionDropdown buttonTitle={`${t('ag.admin.admindriverspage.actions_for', 'Actions for') + ' '}${d.name}`}>

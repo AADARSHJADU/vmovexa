@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import '../../../../../theme/app_colors.dart';
 import '../controllers/government_dashboard_controller.dart';
@@ -16,11 +17,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
   });
 
   static void show(BuildContext context, EmergencyBroadcastModel item) {
-    Get.bottomSheet(
-      GovEmergencyDetailsSheet(broadcast: item),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    Get.toNamed(Routes.GOV_EMERGENCY_DETAILS, arguments: item);
   }
 
   @override
@@ -318,6 +315,54 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (broadcast.isGeofence && broadcast.geofences?.isNotEmpty == true) ...[
+                    const SizedBox(height: 16),
+                    _buildSectionHeader('Targeting Geofences', Icons.radar_rounded),
+                    const SizedBox(height: 6),
+                    ...(broadcast.geofences ?? []).map((g) => Container(
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.location_on_rounded, color: Color(0xFFEF4444), size: 16),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      g.label.isNotEmpty ? g.label : 'Geofence Zone',
+                                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                    ),
+                                    Text(
+                                      g.address.isNotEmpty
+                                          ? g.address
+                                          : '${g.latitude?.toStringAsFixed(4) ?? '0.0'}, ${g.longitude?.toStringAsFixed(4) ?? '0.0'}',
+                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEF4444).withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '${g.radiusKm.toStringAsFixed(1)} km',
+                                  style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )),
+                  ],
                   const SizedBox(height: 24),
 
                   // Revoke / Delete Actions

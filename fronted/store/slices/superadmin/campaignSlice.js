@@ -6,6 +6,9 @@ import {
   approveCampaignThunk,
   rejectCampaignThunk,
   shareSuperCampaignPaymentLinkThunk,
+  fetchAllReviewsThunk,
+  updateReviewStatusThunk,
+  exportReviewsThunk,
 } from '../../thunks/superadmin/campaign.thunks.js';
 
 export {
@@ -15,6 +18,9 @@ export {
   approveCampaignThunk,
   rejectCampaignThunk,
   shareSuperCampaignPaymentLinkThunk,
+  fetchAllReviewsThunk,
+  updateReviewStatusThunk,
+  exportReviewsThunk,
 };
 
 const initialState = {
@@ -22,6 +28,8 @@ const initialState = {
   campaignsPagination: null,
   selectedCampaign: null,
   approvals: [],
+  reviewsData: null,
+  reviewsLoading: false,
   status: 'idle',
   error: null,
 };
@@ -43,6 +51,24 @@ const superCampaignSlice = createSlice({
       })
       .addCase(fetchApprovalsThunk.fulfilled, (state, action) => {
         state.approvals = action.payload;
+      })
+      .addCase(fetchAllReviewsThunk.pending, (state) => {
+        state.reviewsLoading = true;
+      })
+      .addCase(fetchAllReviewsThunk.fulfilled, (state, action) => {
+        state.reviewsLoading = false;
+        state.reviewsData = action.payload;
+      })
+      .addCase(fetchAllReviewsThunk.rejected, (state) => {
+        state.reviewsLoading = false;
+      })
+      .addCase(updateReviewStatusThunk.fulfilled, (state, action) => {
+        const updated = action.payload;
+        if (updated && state.reviewsData?.reviews) {
+          state.reviewsData.reviews = state.reviewsData.reviews.map((r) =>
+            r.id === updated.id ? { ...r, status: updated.status, reviewedAt: updated.reviewedAt } : r
+          );
+        }
       });
   },
 });
@@ -52,3 +78,5 @@ export const selectSuperCampaigns = (state) => state.superCampaign.campaigns;
 export const selectSuperCampaignsPagination = (state) => state.superCampaign.campaignsPagination;
 export const selectSuperApprovals = (state) => state.superCampaign.approvals;
 export const selectSuperSelectedCampaign = (state) => state.superCampaign.selectedCampaign;
+export const selectSuperReviewsData = (state) => state.superCampaign.reviewsData;
+export const selectSuperReviewsLoading = (state) => state.superCampaign.reviewsLoading;

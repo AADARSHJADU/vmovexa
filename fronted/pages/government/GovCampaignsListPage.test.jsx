@@ -1,6 +1,7 @@
+// eslint-disable-next-line no-unused-vars
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -14,7 +15,7 @@ vi.mock('react-hot-toast', () => ({
 
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({
-    t: (_k, def) => def,
+    t: (k, def) => def || (k === 'gov.campaigns.target_screens' ? 'Target Screens' : k),
   }),
 }));
 
@@ -129,5 +130,24 @@ describe('GovCampaignsListPage', () => {
 
     expect(screen.getByText('Road Safety Awareness 2026')).toBeInTheDocument();
     expect(screen.queryByText('Clean City Green City')).not.toBeInTheDocument();
+  });
+
+  it('does not render Target Screens pill or column in card or table view', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/government/campaigns']}>
+        <GovCampaignsListPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Road Safety Awareness 2026')).toBeInTheDocument();
+    expect(screen.queryByText(/Target Screens/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/50 Screens/i)).not.toBeInTheDocument();
+
+    const tableToggle = screen.getByRole('button', { name: /table view/i });
+    await user.click(tableToggle);
+
+    expect(screen.queryByText(/Target Screens/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/120 Screens/i)).not.toBeInTheDocument();
   });
 });

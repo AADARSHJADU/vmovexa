@@ -182,7 +182,7 @@ export const AdvertiserDashboardPage = () => {
             icon: <FleetIcons.QrCode className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
           },
           {
-            label: t('advertiser.dashboard.kpi_spend', 'Total Spend'),
+            label: t('advertiser.dashboard.kpi_spend', 'Budget Spent'),
             value: fmtMoney(displayTotalSpent),
             sub: stats.available
               ? t('advertiser.dashboard.total_spend_sub', 'Actual spend across all campaigns')

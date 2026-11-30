@@ -1,23 +1,35 @@
+// eslint-disable-next-line no-unused-vars
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 // Mock leaflet (jsdom has no real map).
-vi.mock('leaflet', () => {
-  const map = { remove: vi.fn(), fitBounds: vi.fn() };
-  const marker = { addTo: () => marker, remove: vi.fn(), on: vi.fn() };
+const { mockMap, mockTileLayer, mockMarker, leafletMocks } = vi.hoisted(() => {
+  const map = { remove: vi.fn(), fitBounds: vi.fn(), invalidateSize: vi.fn() };
+  const tileLayer = { addTo: vi.fn(), on: vi.fn(), setUrl: vi.fn() };
+  const marker = { addTo: vi.fn(), remove: vi.fn(), on: vi.fn() };
+  marker.addTo.mockReturnValue(marker);
+  tileLayer.addTo.mockReturnValue(tileLayer);
+
   return {
-    default: {
-      map: () => map,
-      tileLayer: () => ({ addTo: () => ({}) }),
-      marker: () => marker,
-      divIcon: () => ({}),
-      latLngBounds: () => ({}),
-      polyline: () => ({ addTo: () => ({}) }),
+    mockMap: map,
+    mockTileLayer: tileLayer,
+    mockMarker: marker,
+    leafletMocks: {
+      map: vi.fn(() => map),
+      tileLayer: vi.fn(() => tileLayer),
+      marker: vi.fn(() => marker),
+      divIcon: vi.fn(() => ({})),
+      latLngBounds: vi.fn(() => ({})),
+      polyline: vi.fn(() => ({ addTo: () => ({}) })),
     },
   };
 });
+
+vi.mock('leaflet', () => ({
+  default: leafletMocks,
+}));
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
 
 import { LOCAL_TRANSLATIONS } from '../../constants/translations';
@@ -60,6 +72,15 @@ function renderPage() {
 describe('GovernmentDashboardPage', () => {
   beforeEach(() => {
     loadBroadcasts.mockClear(); loadCampaigns.mockClear(); loadAgencyAnalytics.mockClear();
+    leafletMocks.map.mockClear();
+    leafletMocks.tileLayer.mockClear();
+    leafletMocks.marker.mockClear();
+    mockMap.remove.mockClear();
+    mockMap.fitBounds.mockClear();
+    mockMap.invalidateSize.mockClear();
+    mockTileLayer.on.mockClear();
+    mockTileLayer.addTo.mockClear();
+    mockMarker.addTo.mockClear();
     getLiveTracking.mockReset().mockResolvedValue({ vehicles: [], stats: { total: 12, broadcasting: 7, withGps: 9 } });
     hookState = {
       broadcasts: [{ id: 1, status: 'approved', active: true }],
@@ -97,5 +118,48 @@ describe('GovernmentDashboardPage', () => {
     getLiveTracking.mockResolvedValue({ vehicles: [], stats: { total: 0, broadcasting: 0, withGps: 0 } });
     renderPage();
     expect(await screen.findByText(/No live GPS positions yet/i)).toBeInTheDocument();
+  });
+
+  it('initializes Leaflet map and plots markers after initial loading finishes when analytics starts null', async () => {
+    hookState.analytics = null;
+    getLiveTracking.mockResolvedValue({
+      vehicles: [
+        { id: 'MP09SC11231', lat: 22.7196, lng: 75.8577, screenStatus: 'Broadcasting' },
+      ],
+      stats: { total: 1, broadcasting: 1, withGps: 1 },
+    });
+
+    renderPage();
+    expect(screen.getByLabelText('Loading government dashboard')).toBeInTheDocument();
+    expect(leafletMocks.map).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(leafletMocks.map).toHaveBeenCalledTimes(1));
+    expect(leafletMocks.tileLayer).toHaveBeenCalledWith(
+      'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+      expect.objectContaining({ maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] })
+    );
+    expect(leafletMocks.marker).toHaveBeenCalledWith([22.7196, 75.8577], expect.any(Object));
+    expect(mockMap.fitBounds).toHaveBeenCalled();
+  });
+
+  it('shows up to 5 recent non-draft campaigns with 12-hour AM/PM broadcast time', async () => {
+    hookState.campaigns = [
+      { id: 1, code: 'CMP-1', title: 'Gov Campaign 1', status: 'live', broadcast_start_time: '18:13:00', broadcast_end_time: '18:15:00' },
+      { id: 2, code: 'CMP-2', title: 'Gov Campaign 2', status: 'completed', broadcast_start_time: '09:05:00', broadcast_end_time: '17:40:00' },
+      { id: 3, code: 'CMP-3', title: 'Gov Campaign 3', status: 'approved' },
+      { id: 4, code: 'CMP-4', title: 'Gov Campaign 4', status: 'live' },
+      { id: 5, code: 'CMP-5', title: 'Gov Campaign 5', status: 'scheduled' },
+      { id: 6, code: 'CMP-6', title: 'Gov Campaign 6', status: 'live' },
+      { id: 7, code: 'CMP-7', title: 'Draft Campaign', status: 'draft' },
+    ];
+
+    renderPage();
+
+    expect(await screen.findByText('Gov Campaign 1')).toBeInTheDocument();
+    expect(screen.getByText('Gov Campaign 5')).toBeInTheDocument();
+    expect(screen.queryByText('Gov Campaign 6')).not.toBeInTheDocument();
+    expect(screen.queryByText('Draft Campaign')).not.toBeInTheDocument();
+    expect(screen.getByText('6:13 PM – 6:15 PM IST')).toBeInTheDocument();
+    expect(screen.getByText('9:05 AM – 5:40 PM IST')).toBeInTheDocument();
   });
 });

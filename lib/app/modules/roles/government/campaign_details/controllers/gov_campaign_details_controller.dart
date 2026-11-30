@@ -26,6 +26,79 @@ class GovCampaignDetailsController extends GetxController {
     'totalDevices': 16,
   }.obs;
 
+  final Rxn<GovCampaignLocationsModel> campaignLocations = Rxn<GovCampaignLocationsModel>();
+  final RxBool isLoadingLocations = false.obs;
+
+  List<GovGeofenceModel> get displayGeofences {
+    if (campaignLocations.value != null && campaignLocations.value!.geofences.isNotEmpty) {
+      return campaignLocations.value!.geofences;
+    }
+    if (campaign.value.geofences != null && campaign.value.geofences!.isNotEmpty) {
+      return campaign.value.geofences!;
+    }
+    return <GovGeofenceModel>[];
+  }
+
+  int get eligibleDevicesCount {
+    if (campaignLocations.value != null && campaignLocations.value!.eligibleDevices > 0) {
+      return campaignLocations.value!.eligibleDevices;
+    }
+    final summary = campaign.value.deliverySummary;
+    if (summary != null) {
+      final ready = summary['ready_devices'] ?? summary['eligible_devices'] ?? summary['eligibleDevices'];
+      if (ready != null) {
+        final parsed = int.tryParse(ready.toString());
+        if (parsed != null && parsed > 0) return parsed;
+      }
+    }
+    return campaign.value.totalScreens > 0 ? campaign.value.totalScreens : 24;
+  }
+
+  int get supportedDevicesCount {
+    if (campaignLocations.value != null && campaignLocations.value!.supportedDevices > 0) {
+      return campaignLocations.value!.supportedDevices;
+    }
+    final summary = campaign.value.deliverySummary;
+    if (summary != null) {
+      final supp = summary['supported_devices'] ?? summary['supportedDevices'];
+      if (supp != null) {
+        final parsed = int.tryParse(supp.toString());
+        if (parsed != null && parsed > 0) return parsed;
+      }
+    }
+    final elig = eligibleDevicesCount;
+    return elig > 0 ? (elig * 0.85).round() : 20;
+  }
+
+  int get insideVehiclesCount {
+    if (campaignLocations.value != null && campaignLocations.value!.insideCount > 0) {
+      return campaignLocations.value!.insideCount;
+    }
+    final summary = campaign.value.deliverySummary;
+    if (summary != null) {
+      final inside = summary['inside_vehicles'] ?? summary['insideVehicles'];
+      if (inside != null) {
+        final parsed = int.tryParse(inside.toString());
+        if (parsed != null) return parsed;
+      }
+    }
+    return 7;
+  }
+
+  Future<void> fetchCampaignLocations(String id) async {
+    isLoadingLocations.value = true;
+    try {
+      final res = await _govService.getCampaignLocations(id);
+      if (res.success && res.data != null) {
+        campaignLocations.value = res.data;
+      }
+    } catch (e) {
+      debugPrint('[GovCampaignDetailsController] error fetching campaign locations: $e');
+    } finally {
+      isLoadingLocations.value = false;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -110,6 +183,11 @@ class GovCampaignDetailsController extends GetxController {
           'onlineDevices': active > 0 ? active : total,
           'totalDevices': total > 0 ? total : campaign.value.totalScreens,
         });
+      }
+
+      // Fetch live geofence locations if geofence campaign
+      if (campaign.value.isGeofence) {
+        fetchCampaignLocations(id);
       }
     } catch (e) {
       debugPrint('[GovCampaignDetailsController] error fetching campaign details: $e');

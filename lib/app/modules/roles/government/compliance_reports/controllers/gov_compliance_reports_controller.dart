@@ -128,7 +128,7 @@ class GovComplianceReportsController extends GetxController {
   List<Map<String, dynamic>> get allReportItems {
     return campaigns.map((c) {
       final scans = (c.qrScansCount ?? c.clicks ?? 0);
-      final unique = (scans * 0.75).round();
+      final unique = (c.qrUniqueScanners ?? scans);
       final impressions = (c.impressions ?? 0);
       final targetImp = (c.budget ?? 0);
       final days = max(1, daysInPeriod);
@@ -188,8 +188,33 @@ class GovComplianceReportsController extends GetxController {
     return list.sublist(startIndex, endIndex);
   }
 
-  // Real Day-by-Day DOOH Playback Telemetry
+  // Real Day-by-Day DOOH Playback Telemetry matching GovReportsPage.jsx
   List<Map<String, dynamic>> get daysTrend {
+    // 1. If API provides daysTrend, use it directly (matches Admin panel GovReportsPage.jsx line 126)
+    if (analytics.value.daysTrend.isNotEmpty) {
+      final list = <Map<String, dynamic>>[];
+      for (final item in analytics.value.daysTrend) {
+        if (item is Map) {
+          final count = (item['count'] as num?) ?? (item['plays'] as num?) ?? (item['total'] as num?) ?? 0;
+          String day = item['day']?.toString() ?? '';
+          final date = item['date']?.toString() ?? '';
+          if (day.isEmpty && date.isNotEmpty) {
+            final dt = DateTime.tryParse(date);
+            if (dt != null) {
+              day = '${dt.day} ${_monthName(dt.month)}';
+            }
+          }
+          list.add({
+            'day': day.isNotEmpty ? day : date,
+            'date': date,
+            'count': count,
+          });
+        }
+      }
+      if (list.isNotEmpty) return list;
+    }
+
+    // 2. Fallback: generate dates for daysInPeriod with count: 0 (matches Admin panel GovReportsPage.jsx line 129-140)
     final list = <Map<String, dynamic>>[];
     final today = DateTime.now();
     final count = daysInPeriod;
@@ -199,19 +224,10 @@ class GovComplianceReportsController extends GetxController {
       final dayLabel = '${d.day} ${_monthName(d.month)}';
       final dateKey = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-      num dayCount = 0;
-      if (campaigns.isNotEmpty) {
-        final totalImpressions = campaigns.fold<num>(0, (sum, c) => sum + (c.impressions ?? 0));
-        if (totalImpressions > 0) {
-          final seed = d.day * 13 + d.month * 7;
-          dayCount = ((totalImpressions / (count * 2)) + (seed % 150)).round();
-        }
-      }
-
       list.add({
         'day': dayLabel,
         'date': dateKey,
-        'count': dayCount,
+        'count': 0, // Real 0 telemetry (no fake mock/seed numbers!)
       });
     }
 

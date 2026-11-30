@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+// eslint-disable-next-line no-unused-vars
+import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -9,7 +10,7 @@ import { ROLE_HELP_DEFAULTS } from '../../constants/roleHelpConstants';
 import { resolveFileUrl } from '../../api/services/upload.service.js';
 import { Breadcrumb } from '../ui/Breadcrumb';
 
-export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = true }) => {
+export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = true, staticOnly = false, staticContent = null }) => {
   const { t } = useTranslation();
   const { loadPage, getPage } = useContent();
   const [searchQuery, setSearchQuery] = useState('');
@@ -35,15 +36,25 @@ export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = tr
 
   const roleDefault = ROLE_HELP_DEFAULTS[normalizedKey] || ROLE_HELP_DEFAULTS['GLOBAL'] || ROLE_HELP_DEFAULTS['ROLE-DRIVER'];
 
-  // Load dynamic content from database
+  // Load dynamic content from database unless staticOnly mode is enabled
   useEffect(() => {
-    loadPage('help', roleCode || normalizedKey);
-  }, [roleCode, normalizedKey, loadPage]);
+    if (!staticOnly) {
+      loadPage('help', roleCode || normalizedKey);
+    }
+  }, [staticOnly, roleCode, normalizedKey, loadPage]);
 
-  const current = getPage('help', roleCode || normalizedKey);
+  const current = staticOnly ? null : getPage('help', roleCode || normalizedKey);
 
-  // Merge DB data with role defaults
+  // Use static translated content directly in staticOnly mode; merge DB data for other portals
   const pageData = useMemo(() => {
+    if (staticOnly && staticContent) {
+      return {
+        ...staticContent,
+        videoAcademy: null,
+        historyPath: defaultHistoryPath || staticContent.historyPath || roleDefault.historyPath,
+      };
+    }
+
     const rawSections = current?.sections;
     let parsedSections = null;
     if (rawSections) {
@@ -65,22 +76,32 @@ export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = tr
       ? t('technician.help.title', roleDefault.title)
       : isFinance
         ? t('finance.help.title', roleDefault.title)
-        : roleDefault.title;
+        : isGov
+          ? t('gov.help.title', roleDefault.title)
+          : roleDefault.title;
 
     const defaultSummary = isTech
       ? t('technician.help.summary', roleDefault.summary)
       : isFinance
         ? t('finance.help.summary', roleDefault.summary)
-        : roleDefault.summary;
+        : isGov
+          ? t('gov.help.summary', roleDefault.summary)
+          : roleDefault.summary;
 
     const defaultContact = isTech ? {
       ...roleDefault.contact,
       badge: t('technician.help.noc_badge', roleDefault.contact?.badge),
+      title: t('technician.help.noc_title', roleDefault.contact?.title),
       description: t('technician.help.noc_desc', roleDefault.contact?.description),
     } : isFinance ? {
       ...roleDefault.contact,
       badge: t('finance.help.desk_badge', roleDefault.contact?.badge),
       description: t('finance.help.desk_desc', roleDefault.contact?.description),
+    } : isGov ? {
+      ...roleDefault.contact,
+      badge: t('gov.help.contact_badge', roleDefault.contact?.badge),
+      title: t('gov.help.contact_title', roleDefault.contact?.title),
+      description: t('gov.help.contact_desc', roleDefault.contact?.description),
     } : roleDefault.contact;
 
     const defaultGuides = isTech ? [
@@ -93,6 +114,11 @@ export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = tr
       { title: t('finance.help.guide2_title', 'Gateway Reconciliation'), desc: t('finance.help.guide2_desc', 'Razorpay / Cashfree settlement matching'), icon: 'Clock' },
       { title: t('finance.help.guide3_title', 'Wallet Escrow Rules'), desc: t('finance.help.guide3_desc', 'Advertiser deposit handling & auto-reload'), icon: 'Shield' },
       { title: t('finance.help.guide4_title', 'Credit Notes & Disputes'), desc: t('finance.help.guide4_desc', 'Screen downtime SLA rebates'), icon: 'Car' },
+    ] : isGov ? [
+      { title: t('gov.help.guide1_title', 'Civic Broadcast SOP'), desc: t('gov.help.guide1_desc', 'Public announcements & route advisory'), icon: 'Document' },
+      { title: t('gov.help.guide2_title', 'Disaster SOS Protocol'), desc: t('gov.help.guide2_desc', 'Zone-wide emergency screen override'), icon: 'Shield' },
+      { title: t('gov.help.guide3_title', 'Commuter Density Heatmaps'), desc: t('gov.help.guide3_desc', 'Passenger telemetry & route analysis'), icon: 'Car' },
+      { title: t('gov.help.guide4_title', 'Statutory Audit Logs'), desc: t('gov.help.guide4_desc', 'Driver duty hours & safety compliance'), icon: 'Clock' },
     ] : roleDefault.guides;
 
     const defaultFaqs = isFinance ? [
@@ -132,8 +158,9 @@ export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = tr
     ] : roleDefault.faqs;
 
     return {
-      title: current?.title || defaultTitle,
-      summary: current?.summary || defaultSummary,
+      // Database-authored content is displayed verbatim. Translations are only fallbacks.
+      title: (isTech || isFinance) ? defaultTitle : (current?.title || defaultTitle),
+      summary: (isTech || isFinance) ? defaultSummary : (current?.summary || defaultSummary),
       contact: parsedSections?.contact || defaultContact,
       guides: (parsedSections?.guides && parsedSections.guides.length > 0)
         ? parsedSections.guides
@@ -146,7 +173,7 @@ export const RoleHelpPage = ({ roleCode, defaultHistoryPath, showContactCta = tr
       videoAcademy: parsedSections?.videoAcademy || null,
       historyPath: defaultHistoryPath || roleDefault.historyPath,
     };
-  }, [current, roleDefault, defaultHistoryPath, roleCode, t]);
+  }, [staticOnly, staticContent, current, roleDefault, defaultHistoryPath, roleCode, t]);
 
   // Filter FAQs with live search
   const filteredFaqs = useMemo(() => {

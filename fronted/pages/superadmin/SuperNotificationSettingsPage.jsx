@@ -282,8 +282,8 @@ export const SuperNotificationSettingsPage = () => {
       if (saved) return JSON.parse(saved);
     } catch {}
     return {
-      twilio_account_sid: 'AC_TWILIO_ACCOUNT_SID_EXAMPLE',
-      twilio_auth_token: '21a2ffc3b144e321aa1c844b0fd2751e',
+      twilio_account_sid: '',
+      twilio_auth_token: '',
       twilio_from_number: '+18005550199',
       sender_id: 'VMVEXA',
       dlt_entity_id: '1101552340000021',
@@ -1342,7 +1342,7 @@ export const SuperNotificationSettingsPage = () => {
                       type="text"
                       value={smsSettings.twilio_account_sid || ''}
                       onChange={(e) => setSmsSettings({ ...smsSettings, twilio_account_sid: e.target.value })}
-                      placeholder={'AC_TWILIO_ACCOUNT_SID_EXAMPLE'}
+                      placeholder="ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
                       className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
@@ -1357,7 +1357,7 @@ export const SuperNotificationSettingsPage = () => {
                       type="password"
                       value={smsSettings.twilio_auth_token || ''}
                       onChange={(e) => setSmsSettings({ ...smsSettings, twilio_auth_token: e.target.value })}
-                      placeholder={'21a2ffc3b144e321aa1c844b0fd2751e'}
+                      placeholder="••••••••••••••••••••••••••••••••"
                       className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500"
                     />
                   </div>

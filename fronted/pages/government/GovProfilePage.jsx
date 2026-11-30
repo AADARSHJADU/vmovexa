@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
@@ -89,7 +90,7 @@ export const GovProfilePage = () => {
   return (
     <div className="w-full space-y-6 pb-20">
       {/* 1. Header Banner */}
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
@@ -103,8 +104,8 @@ export const GovProfilePage = () => {
             className="mb-2"
           />
 
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight mt-1">{t('gov.profile.title')}</h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.desc')}</p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight mt-1">{t('gov.profile.title', 'Profile & Authority Account')}</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.desc', 'Manage administrative credentials, ministry verification, security, and departmental support.')}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -113,7 +114,7 @@ export const GovProfilePage = () => {
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white text-xs font-bold transition-all flex items-center gap-2 shadow-md shadow-indigo-500/20 active:scale-95 cursor-pointer"
           >
             <FleetIcons.Edit className="w-4 h-4 text-white" />
-            <span>{t('gov.profile.edit_profile')}</span>
+            <span>{t('gov.profile.edit_profile', 'Edit Profile')}</span>
           </Link>
 
           <button
@@ -121,7 +122,7 @@ export const GovProfilePage = () => {
             className="px-5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
           >
             <FleetIcons.Logout className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-            <span>{t('gov.profile.logout')}</span>
+            <span>{t('gov.profile.logout', 'Logout Account')}</span>
           </button>
         </div>
       </div>
@@ -140,7 +141,7 @@ export const GovProfilePage = () => {
               className="w-20 h-20 rounded-2xl object-cover border-2 border-slate-200 dark:border-zinc-700 shadow-md bg-slate-100 dark:bg-zinc-800"
             />
             <label
-              title={t('gov.profile.change')}
+              title={t('gov.profile.change', 'Change Photo')}
               className="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-[10px] font-bold cursor-pointer transition-opacity"
             >
               {uploadingAvatar ? (
@@ -148,7 +149,7 @@ export const GovProfilePage = () => {
               ) : (
                 <FleetIcons.Camera className="w-4 h-4 text-white mb-0.5" />
               )}
-              <span>{uploadingAvatar ? t('gov.profile.uploading') : t('gov.profile.change')}</span>
+              <span>{uploadingAvatar ? t('gov.profile.uploading', 'Uploading...') : t('gov.profile.change', 'Change Photo')}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -189,7 +190,7 @@ export const GovProfilePage = () => {
           className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 active:scale-95 cursor-pointer self-start sm:self-center"
         >
           <FleetIcons.Edit className="w-4 h-4 text-white" />
-          <span>{t('gov.profile.edit_profile')}</span>
+          <span>{t('gov.profile.edit_profile', 'Edit Profile')}</span>
         </Link>
       </div>
 
@@ -211,8 +212,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.User className="w-5 h-5 text-blue-700 dark:text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">{t('gov.profile.account_settings')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.account_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">{t('gov.profile.account_settings', 'Account Settings')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.account_desc', 'Department details, ministry clearance, and contact info')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
@@ -227,8 +228,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.Key className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{t('gov.profile.security_password')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.security_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{t('gov.profile.security_password', 'Security & Password')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.security_desc', 'Change official password and security clearance')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
@@ -243,8 +244,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.Bell className="w-5 h-5 text-purple-700 dark:text-purple-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{t('gov.profile.notification_settings')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.notification_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{t('gov.profile.notification_settings', 'Notification Settings')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.notification_desc', 'Emergency broadcast alarms, compliance dispatches, and alerts')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
@@ -268,8 +269,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.Headset className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{t('gov.profile.help_support')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.help_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{t('gov.profile.help_support', 'Help & Support')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.help_desc', 'Public transit docs, regulatory FAQs, and ministry support')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
@@ -284,8 +285,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.Shield className="w-5 h-5 text-sky-700 dark:text-sky-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">{t('gov.profile.privacy_policy')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.privacy_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">{t('gov.profile.privacy_policy', 'Privacy Policy')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.privacy_desc', 'Sovereign citizen data privacy, security encryption, and audit')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />
@@ -300,8 +301,8 @@ export const GovProfilePage = () => {
                   <FleetIcons.Document className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">{t('gov.profile.terms_conditions')}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.terms_desc')}</p>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">{t('gov.profile.terms_conditions', 'Terms & Conditions')}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.profile.terms_desc', 'Statutory governance SLAs, public notices, and usage terms')}</p>
                 </div>
               </div>
               <FleetIcons.ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all" />

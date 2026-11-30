@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../hooks/useTranslation';
 import { FleetIcons } from '../../components/FleetIcons';
@@ -302,9 +302,11 @@ export const SuperWorkOrderDetailPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [id, loadWorkOrderDetail, navigate]);
+  }, [id, loadWorkOrderDetail, navigate, t]);
 
   useEffect(() => {
+    // Initial API synchronization for this route.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDetail();
     loadCentralTechnicians().catch(() => {});
     loadWorkOrders().catch(() => {});
@@ -344,15 +346,6 @@ export const SuperWorkOrderDetailPage = () => {
 
   const selectedTechWorkload = assignTechId ? getTechnicianWorkload(assignTechId) : null;
   const currentAssignedTechWorkload = order?.assigned_technician_id ? getTechnicianWorkload(order.assigned_technician_id) : null;
-
-  // Open Assign Modal
-  const openAssignModal = () => {
-    setAssignTechId(order.assigned_technician_id ? String(order.assigned_technician_id) : '');
-    setAssignSlaHours('4');
-    setAssignEta(order.eta || 'Within 2 hours');
-    setAssignInstructions(order.instructions || order.description || '');
-    setAssignModalOpen(true);
-  };
 
   const handleConfirmAssign = async (e) => {
     e.preventDefault();
@@ -455,16 +448,29 @@ export const SuperWorkOrderDetailPage = () => {
   const urgencyBadge = URGENCY_BADGES[(order.urgency || 'normal').toLowerCase()] || URGENCY_BADGES.normal;
   const slaCountdown = formatSlaCountdown(order.sla_due_at, order.status);
 
-  const isPending = statusKey === 'submitted' || !order.assigned_technician_id;
+  const isPending = ['submitted', 'approved'].includes(statusKey) && !order.assigned_technician_id;
   const isDispatched = statusKey === 'dispatched';
   const isOnSite = statusKey === 'on_site';
-  const isResolved = ['resolved', 'closed'].includes(statusKey);
-  const isRejected = statusKey === 'rejected';
+  const canAssign = order.capabilities?.canAssign === true && isPending;
+  const canReject = order.capabilities?.canReject === true && isPending;
 
   const assignedTech = order.technician;
+  const technicianProfile = assignedTech?.technicianProfile;
+  const vehicle = order.vehicle || {};
+  const fleet = vehicle.fleet || {};
+  const depot = order.depot || {};
+  const depotOperator = depot.assignedOperator;
   const targetBus = order.bus_number || (order.vehicle?.bus_number) || '—';
   const depotName = order.depot_name || (order.depot?.name) || '—';
   const orgName = order.organization?.name || 'Fleet Operator';
+  const depotAddress = [depot.address, depot.city, depot.state, depot.pincode, depot.country].filter(Boolean).join(', ');
+  const depotLatitude = Number(depot.latitude);
+  const depotLongitude = Number(depot.longitude);
+  const hasDepotCoordinates = Number.isFinite(depotLatitude) && Number.isFinite(depotLongitude);
+  const mapQuery = hasDepotCoordinates ? `${depotLatitude},${depotLongitude}` : (depotAddress || depotName);
+  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const mapEmbedHref = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
+  const assignmentStatusLabel = statusCfg.label || statusKey;
 
   return (
     <div className="w-full space-y-6 pb-20 animate-in fade-in duration-200">
@@ -481,17 +487,7 @@ export const SuperWorkOrderDetailPage = () => {
       {/* Action Header Banner */}
       <div className="w-full p-5 rounded-2xl bg-white dark:bg-[#11141d] border border-slate-200 dark:border-zinc-800 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3">
-            <Link
-              to="/superadmin/technicians/assign?tab=work-orders"
-              className="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold transition-all inline-flex items-center gap-1.5 shadow-2xs shrink-0 mt-0.5 sm:mt-0"
-              title={t('superadmin.work_order_detail.return_desk_title', 'Return to Work Orders Desk')}
-            >
-              <FleetIcons.ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">{t('common.back', 'Back')}</span>
-            </Link>
-
-            <div>
+          <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                   {order.code}
@@ -513,7 +509,6 @@ export const SuperWorkOrderDetailPage = () => {
                 {t('superadmin.work_order_detail.requested_by', 'Requested by')} <strong>{order.requestedBy?.name || 'Tenant Admin'}</strong> ({orgName}) • {order.requested_at ? new Date(order.requested_at).toLocaleString('en-IN') : 'N/A'}
               </p>
             </div>
-          </div>
 
           {/* Quick Action Controls */}
           <div className="flex items-center gap-2 w-full lg:w-auto flex-wrap sm:flex-nowrap">
@@ -524,14 +519,14 @@ export const SuperWorkOrderDetailPage = () => {
             />
 
             {/* Quick Assign / Reassign */}
-            {!isResolved && !isRejected && (
+            {canAssign && (
               <button
                 type="button"
                 onClick={() => navigate(`/superadmin/technicians/assign/${order.id}/assign`)}
                 className="px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 flex-1 sm:flex-initial text-center"
               >
                 <FleetIcons.Speed className="w-3.5 h-3.5 text-white" />
-                <span>{isPending ? t('ag.superadmin.superworkorderdetailpage.assign_central_tech', 'Assign Central Tech') : t('ag.superadmin.superworkorderdetailpage.reassign_tech', 'Reassign Tech')}</span>
+                <span>{t('ag.superadmin.superworkorderdetailpage.assign_central_tech', 'Assign Central Tech')}</span>
               </button>
             )}
 
@@ -548,7 +543,7 @@ export const SuperWorkOrderDetailPage = () => {
             )}
 
             {/* Reject */}
-            {isPending && (
+            {canReject && (
               <button
                 type="button"
                 onClick={openRejectModal}
@@ -590,6 +585,63 @@ export const SuperWorkOrderDetailPage = () => {
                 <div className="text-sm font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">{order.issue_category || '—'}</div>
                 <div className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.work_order_detail.telemetry_diagnostics', 'Telemetry & Edge Diagnostics')}</div>
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Company / Organization</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{orgName}</div>
+              </div>
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Operating Fleet</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{fleet.name || '—'}</div>
+                {fleet.code && <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-zinc-400">{fleet.code}</div>}
+              </div>
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Bus Details</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{vehicle.model || vehicle.vehicle_type || '—'}</div>
+                <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-zinc-400 break-all">VIN: {vehicle.vin || vehicle.chassis_number || '—'}</div>
+              </div>
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Assigned Route</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{vehicle.assigned_route || [vehicle.source, vehicle.destination].filter(Boolean).join(' → ') || '—'}</div>
+              </div>
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Depot Operator</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{depotOperator?.name || depot.contact_person || '—'}</div>
+                <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-zinc-400">{depotOperator?.phone || depot.contact_phone || 'No phone'}</div>
+              </div>
+              <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Fleet Contact</div>
+                <div className="mt-1 font-bold text-slate-900 dark:text-white break-words">{fleet.contact_person || '—'}</div>
+                <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-zinc-400">{fleet.phone || 'No phone'}</div>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/60">
+              <div className="p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Exact Depot Location</div>
+                  <div className="mt-1 text-xs font-semibold text-slate-800 dark:text-zinc-200 break-words">{depotAddress || depotName}</div>
+                  {hasDepotCoordinates && <div className="mt-1 font-mono text-[11px] text-slate-500 dark:text-zinc-400">{depotLatitude}, {depotLongitude}</div>}
+                </div>
+                <a
+                  href={mapHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <FleetIcons.Map className="w-3.5 h-3.5" />
+                  Open Exact Location
+                </a>
+              </div>
+              <iframe
+                title={`${depotName} location map`}
+                src={mapEmbedHref}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-64 border-0 border-t border-slate-200 dark:border-zinc-800"
+              />
             </div>
 
             {/* Problem Description Statement */}
@@ -866,18 +918,26 @@ export const SuperWorkOrderDetailPage = () => {
                 <div className="p-3 bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 rounded-xl space-y-1 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400 dark:text-zinc-500">{t('superadmin.work_order_detail.engineer_status', 'Engineer Status:')}</span>
-                    {currentAssignedTechWorkload?.isBusy ? (
+                    <span className="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                      <span className={`w-2 h-2 rounded-full ${isOnSite ? 'bg-emerald-500' : 'bg-blue-500'}`}></span>
+                      <span>{assignmentStatusLabel}</span>
+                    </span>
+                  </div>
+                  {technicianProfile?.cert_level && (
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-zinc-800">
+                      <span className="text-slate-400 dark:text-zinc-500">Certification:</span>
+                      <span className="font-bold text-slate-700 dark:text-zinc-200 text-right">{technicianProfile.cert_level}</span>
+                    </div>
+                  )}
+                  {currentAssignedTechWorkload?.isBusy && (
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-zinc-800">
+                      <span className="text-slate-400 dark:text-zinc-500">Other workload:</span>
                       <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                         <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                         <span>{t('superadmin.work_order_detail.busy_another_job', 'Busy on another job')}</span>
                       </span>
-                    ) : (
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>{t('superadmin.work_order_detail.available_field_visit', 'Available for field visit')}</span>
-                      </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   {order.eta && (
                     <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-zinc-800">
                       <span className="text-slate-400 dark:text-zinc-500">{t('superadmin.work_order_detail.expected_eta', 'Expected ETA:')}</span>
@@ -903,14 +963,16 @@ export const SuperWorkOrderDetailPage = () => {
                 <p className="text-[11px] text-amber-600 dark:text-amber-400">
                   {t('superadmin.work_order_detail.awaiting_allocation', 'This request is awaiting central engineer allocation.')}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/superadmin/technicians/assign/${order.id}/assign`)}
-                  className="mt-2 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <FleetIcons.Speed className="w-3.5 h-3.5 text-white" />
-                  <span>{t('superadmin.work_order_detail.assign_now', 'Assign Now')}</span>
-                </button>
+                {canAssign && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/superadmin/technicians/assign/${order.id}/assign`)}
+                    className="mt-2 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <FleetIcons.Speed className="w-3.5 h-3.5 text-white" />
+                    <span>{t('superadmin.work_order_detail.assign_now', 'Assign Now')}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -949,6 +1011,14 @@ export const SuperWorkOrderDetailPage = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-zinc-400">{t('superadmin.work_order_detail.organization', 'Organization:')}</span>
                 <span className="font-bold text-slate-900 dark:text-white truncate ml-2">{orgName}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 dark:text-zinc-400">Operating Fleet:</span>
+                <span className="font-semibold text-slate-900 dark:text-white truncate ml-2">{fleet.name || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 dark:text-zinc-400">Depot Operator:</span>
+                <span className="font-semibold text-slate-900 dark:text-white truncate ml-2">{depotOperator?.name || depot.contact_person || '—'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-zinc-400">{t('superadmin.work_order_detail.submitted_by', 'Submitted By:')}</span>

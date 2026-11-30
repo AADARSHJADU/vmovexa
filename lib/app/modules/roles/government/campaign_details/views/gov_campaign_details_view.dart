@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import '../controllers/gov_campaign_details_controller.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
@@ -167,9 +169,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.14),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: statusColor.withOpacity(0.3), width: 1),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 1),
                 ),
                 child: Text(
                   statusText,
@@ -230,7 +232,8 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
   Widget _buildActionButtons(GovCampaignModel c) {
     final rawStatus = (c.status ?? '').toLowerCase();
     final isDraft = rawStatus == 'draft';
-    final isPending = rawStatus == 'pending_approval' || rawStatus == 'under review';
+    final isPending = rawStatus == 'pending_approval' || rawStatus == 'under review' || rawStatus == 'under_review';
+    final isApproved = rawStatus == 'approved';
     final isLive = c.isLiveBroadcast;
     final isPaused = c.isPausedBroadcast;
 
@@ -238,49 +241,39 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        // Approve Broadcast (Gradient button)
-        if (isPending || isDraft)
-          Obx(() {
-            final verifying = controller.isVerifying.value;
-            return InkWell(
-              onTap: verifying ? null : () => controller.handleVerifyCampaign(),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withOpacity(0.3),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (verifying)
-                      const SizedBox(
-                        width: 13,
-                        height: 13,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    else
-                      const Icon(Icons.check_circle_outline_rounded, size: 14, color: Colors.white),
-                    const SizedBox(width: 6),
-                    Text(
-                      'gov_campaign_details.approve_broadcast'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
+        // Start Campaign (when approved)
+        if (isApproved)
+          InkWell(
+            onTap: () => controller.handleStartCampaign(),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.3),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-            );
-          }),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text(
+                    'Start Campaign',
+                    style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
 
-        // Submit for Review
+        // Submit for Review (when draft)
         if (isDraft)
           Obx(() {
             final submitting = controller.isSubmitting.value;
@@ -424,9 +417,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withOpacity(0.12),
+                color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.4)),
+                border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -456,7 +449,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.35), width: 1.5),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,7 +460,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.15),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 18),
@@ -552,9 +545,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF064E3B).withOpacity(0.5),
+        color: const Color(0xFF064E3B).withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -694,7 +687,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: isCurrent ? Colors.white.withOpacity(0.22) : const Color(0xFF0F172A),
+                          color: isCurrent ? Colors.white.withValues(alpha: 0.22) : const Color(0xFF0F172A),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -868,7 +861,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           decoration: BoxDecoration(
             color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.35), width: 1.2),
+            border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35), width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -889,9 +882,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   // Container(
                   //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   //   decoration: BoxDecoration(
-                  //     color: const Color(0xFF1E3A8A).withOpacity(0.4),
+                  //     color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
                   //     borderRadius: BorderRadius.circular(6),
-                  //     border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4)),
+                  //     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   //   ),
                   //   child: Text(
                   //     'gov_campaign_details.payment_recipient'.tr,
@@ -1042,9 +1035,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   // Container(
                   //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   //   decoration: BoxDecoration(
-                  //     color: const Color(0xFF1E3A8A).withOpacity(0.4),
+                  //     color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
                   //     borderRadius: BorderRadius.circular(6),
-                  //     border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4)),
+                  //     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   //   ),
                   //   child: Text(
                   //     '${mediaList.length} ${'gov_campaign_details.attached_assets'.tr}',
@@ -1099,9 +1092,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF6366F1).withOpacity(0.2),
+                                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.5)),
+                                  border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.5)),
                                 ),
                                 child: Text(
                                   type.toUpperCase(),
@@ -1126,7 +1119,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                 width: double.infinity,
                                 height: 160,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
+                                errorBuilder: (context, error, stackTrace) => Container(
                                   height: 100,
                                   color: const Color(0xFF1E293B),
                                   alignment: Alignment.center,
@@ -1241,103 +1234,437 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
 
         const SizedBox(height: 14),
 
-        // 2B. Transit Corridors & Screen Inventory
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.directions_bus_outlined, size: 16, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.transit_routes'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+        // 2B. Location & Geofencing Section (matching Admin Panel)
+        if (c.isGeofence)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header (matching Admin Panel: Location & Geofencing)
+                Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ],
-                  ),
-
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4)),
+                      child: const Icon(Icons.radar_rounded, color: Colors.white, size: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'geofence_title'.tr,
+                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'geofence_simple_help'.tr,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  '${c.totalBuses} Buses · ${c.totalScreens} Screens',
-                  style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
-                ),
-              ),
-              const Divider(color: AppColors.cardBorder, height: 24),
+                const SizedBox(height: 14),
 
-              // 4 Metrics Grid
-              Row(
-                children: [
-                  Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} Corridors', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildMetricTile('${c.totalBuses} Buses', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildMetricTile('${c.totalScreens} Screens', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildMetricTile('~${c.estimatedCommuters}', 'gov_campaign_details.daily_commuters'.tr, const Color(0xFF34D399))),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // Live MQTT Telemetry Bar
-              Obx(() {
-                final mqtt = controller.mqttStatus;
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                // Interactive Map (FlutterMap with CircleLayer & MarkerLayer)
+                Container(
+                  height: 260,
+                  width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: const Color(0xFF334155)),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF10B981),
-                          shape: BoxShape.circle,
+                  clipBehavior: Clip.antiAlias,
+                  child: Obx(() {
+                    final fences = controller.displayGeofences;
+                    final locs = controller.campaignLocations.value;
+                    final vehicles = locs?.vehicles ?? const <TargetingVehicleModel>[];
+
+                    final validFences = fences.where((f) => f.latitude != null && f.longitude != null).toList();
+                    final centerLat = validFences.isNotEmpty ? validFences[0].latitude! : 22.7196;
+                    final centerLng = validFences.isNotEmpty ? validFences[0].longitude! : 75.8577;
+
+                    final circles = <CircleMarker>[];
+                    final markers = <Marker>[];
+
+                    for (int i = 0; i < validFences.length; i++) {
+                      final f = validFences[i];
+                      final latLng = LatLng(f.latitude!, f.longitude!);
+
+                      circles.add(
+                        CircleMarker(
+                          point: latLng,
+                          radius: f.radiusM.toDouble(),
+                          useRadiusInMeter: true,
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.16),
+                          borderColor: const Color(0xFF2563EB),
+                          borderStrokeWidth: 2.2,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${'gov_campaign_details.transit_telemetry'.tr}: ${'gov_campaign_details.active_ready'.tr} | ${'gov_campaign_details.connected_displays'.tr}: ${mqtt['onlineDevices']} / ${mqtt['totalDevices']}',
-                          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
+                      );
+
+                      markers.add(
+                        Marker(
+                          point: latLng,
+                          width: 36,
+                          height: 36,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: AppTheme.primaryGradient,
+                              border: Border.all(color: Colors.white, width: 2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${i + 1}',
+                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ),
+                      );
+                    }
+
+                    // Add live bus markers if available
+                    for (final v in vehicles) {
+                      if (v.lat != null && v.lng != null) {
+                        final isInside = v.state == 'inside';
+                        markers.add(
+                          Marker(
+                            point: LatLng(v.lat!, v.lng!),
+                            width: 14,
+                            height: 14,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isInside ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                                border: Border.all(color: Colors.white, width: 1.5),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                    }
+
+                    return FlutterMap(
+                      options: MapOptions(
+                        initialCenter: LatLng(centerLat, centerLng),
+                        initialZoom: 12.5,
                       ),
-                    ],
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.vmovexa.app',
+                        ),
+                        CircleLayer(circles: circles),
+                        MarkerLayer(markers: markers),
+                      ],
+                    );
+                  }),
+                ),
+                const SizedBox(height: 12),
+
+                // Location Summary Card (matching Admin Panel CampaignGeofenceSummary)
+                Obx(() {
+                  final fences = controller.displayGeofences;
+                  final ready = controller.eligibleDevicesCount;
+                  final inside = controller.insideVehiclesCount;
+                  final playing = controller.supportedDevicesCount;
+
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.location_on_rounded, color: Color(0xFF60A5FA), size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              fences.length > 1
+                                  ? '${'geofence_title'.tr} (${fences.length})'
+                                  : 'geofence_title'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        if (fences.isEmpty)
+                          Text(
+                            'geofence_no_locations'.tr,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                          )
+                        else
+                          ...fences.asMap().entries.map((entry) {
+                            final idx = entry.key;
+                            final f = entry.value;
+                            final name = f.label.isNotEmpty
+                                ? f.label
+                                : '${'geofence_selected_location'.tr} ${idx + 1}';
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF60A5FA),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '$name · ${f.radiusKm.toStringAsFixed(1)} km',
+                                      style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.5, fontWeight: FontWeight.w500),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        const Divider(color: Color(0xFF1E293B), height: 16),
+                        // Ready devices · Buses inside · Playing devices
+                        Text(
+                          '${'geofence_ready'.tr}: $ready · ${'geofence_inside'.tr}: $inside · ${'geofence_playing'.tr}: $playing',
+                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+
+                // Live Targeting / Eligible devices telemetry (matching Admin Panel)
+                Obx(() {
+                  final elig = controller.eligibleDevicesCount;
+                  final supp = controller.supportedDevicesCount;
+                  final inside = controller.insideVehiclesCount;
+                  final locs = controller.campaignLocations.value;
+                  final vehicles = locs?.vehicles ?? const <TargetingVehicleModel>[];
+
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF334155)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${'geofence_eligible'.tr}: $elig · ${'geofence_supported'.tr}: $supp · ${'geofence_inside'.tr}: $inside',
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'geofence_preview_note'.tr,
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        ),
+                        if (vehicles.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          const Divider(color: Color(0xFF1E293B), height: 1),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${'geofence_active_vehicles'.tr} (${vehicles.length})',
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 6),
+                          ...vehicles.take(5).map((v) {
+                            final isInside = v.state == 'inside';
+                            final isSupp = v.supported;
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1E293B),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.directions_bus_rounded,
+                                        size: 13,
+                                        color: isInside ? const Color(0xFF10B981) : Colors.white54,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}',
+                                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      if (v.distanceM > 0)
+                                        Padding(
+                                          padding: const EdgeInsets.only(right: 8),
+                                          child: Text(
+                                            '${v.distanceM}m away',
+                                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                          ),
+                                        ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: !isSupp
+                                              ? const Color(0xFFEF4444).withValues(alpha: 0.15)
+                                              : (isInside ? const Color(0xFF10B981) : const Color(0xFFF59E0B)).withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          !isSupp
+                                              ? 'geofence_upgrade'.tr
+                                              : (isInside ? 'geofence_inside'.tr.toUpperCase() : 'geofence_outside'.tr.toUpperCase()),
+                                          style: TextStyle(
+                                            color: !isSupp
+                                                ? const Color(0xFFF87171)
+                                                : (isInside ? const Color(0xFF34D399) : const Color(0xFFFBBF24)),
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ),
+          )
+        else
+          // 2B. Transit Corridors & Screen Inventory (for non-geofence campaigns)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.directions_bus_outlined, size: 16, color: Color(0xFF3B82F6)),
+                        const SizedBox(width: 8),
+                        Text(
+                          'gov_campaign_details.transit_routes'.tr.toUpperCase(),
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   ),
-                );
-              }),
+                  child: Text(
+                    '${c.totalBuses} Buses · ${c.totalScreens} Screens',
+                    style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const Divider(color: AppColors.cardBorder, height: 24),
 
-              const SizedBox(height: 12),
+                // 4 Metrics Grid
+                Row(
+                  children: [
+                    Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} Corridors', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
+                    const SizedBox(width: 8),
+                    Expanded(child: _buildMetricTile('${c.totalBuses} Buses', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
+                    const SizedBox(width: 8),
+                    Expanded(child: _buildMetricTile('${c.totalScreens} Screens', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
+                    const SizedBox(width: 8),
+                    Expanded(child: _buildMetricTile('~${c.estimatedCommuters}', 'gov_campaign_details.daily_commuters'.tr, const Color(0xFF34D399))),
+                  ],
+                ),
 
-              // Assigned Corridors List
-              Text(
-                '${'gov_campaign_details.assigned_corridors'.tr}:',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 12),
+
+                // Live MQTT Telemetry Bar
+                Obx(() {
+                  final mqtt = controller.mqttStatus;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF334155)),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF10B981),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${'gov_campaign_details.transit_telemetry'.tr}: ${'gov_campaign_details.active_ready'.tr} | ${'gov_campaign_details.connected_displays'.tr}: ${mqtt['onlineDevices']} / ${mqtt['totalDevices']}',
+                            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.w600),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+                // Assigned Corridors List
+                Text(
+                  '${'gov_campaign_details.assigned_corridors'.tr}:',
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
 
               if (c.targets != null && c.targets!.isNotEmpty)
                 ListView.separated(
@@ -1441,7 +1768,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     ],
                   ),
                 ),
-            ],
+              ],
           ),
         ),
       ],
@@ -1487,9 +1814,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.4),
+                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   '${c.durationDays} Days (${c.dailyOperatingHoursDisplay})',
@@ -1659,9 +1986,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF064E3B).withOpacity(0.5),
+                  color: const Color(0xFF064E3B).withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   '${'gov_campaign_details.total_payable'.tr}: ₹$total',
@@ -1717,9 +2044,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF064E3B).withOpacity(0.35),
+                        color: const Color(0xFF064E3B).withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.5), width: 1.5),
+                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5), width: 1.5),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1806,7 +2133,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           decoration: BoxDecoration(
             color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.35), width: 1.2),
+            border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35), width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1831,7 +2158,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: isPaid ? const Color(0xFF064E3B).withOpacity(0.5) : const Color(0xFF78350F).withOpacity(0.5),
+                  color: isPaid ? const Color(0xFF064E3B).withValues(alpha: 0.5) : const Color(0xFF78350F).withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B)),
                 ),
@@ -1852,9 +2179,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF064E3B).withOpacity(0.3),
+                    color: const Color(0xFF064E3B).withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     children: [
@@ -2114,9 +2441,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF78350F).withOpacity(0.2),
+                    color: const Color(0xFF78350F).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
+                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -2179,9 +2506,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF064E3B).withOpacity(0.4),
+                  color: const Color(0xFF064E3B).withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   'gov_campaign_details.live_attribution'.tr,
@@ -2400,31 +2727,36 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
   // FOOTER NAVIGATION (When single tab selected)
   // ==========================================
   Widget _buildFooterNav({String? prevTab, String? nextTab}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (prevTab != null)
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF475569)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (prevTab != null)
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFF475569)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                icon: const Icon(Icons.arrow_back_rounded, size: 14, color: Colors.white70),
+                label: Text('gov_campaign_details.prev_section'.tr, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                onPressed: () => controller.updateTab(prevTab),
+              )
+            else
+              const SizedBox.shrink(),
+            TextButton(
+              onPressed: () => controller.updateTab('all'),
+              child: Text(
+                'gov_campaign_details.view_all_sections'.tr,
+                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+              ),
             ),
-            icon: const Icon(Icons.arrow_back_rounded, size: 14, color: Colors.white70),
-            label: Text('gov_campaign_details.prev_section'.tr, style: const TextStyle(color: Colors.white, fontSize: 11)),
-            onPressed: () => controller.updateTab(prevTab),
-          )
-        else
-          const SizedBox.shrink(),
 
-        TextButton(
-          onPressed: () => controller.updateTab('all'),
-          child: Text(
-            'gov_campaign_details.view_all_sections'.tr,
-            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
-          ),
+
+          ],
         ),
-
         if (nextTab != null)
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(

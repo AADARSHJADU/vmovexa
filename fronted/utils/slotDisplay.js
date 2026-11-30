@@ -16,3 +16,18 @@ export function slotOverlapsHour(startTime, endTime, hour) {
     ? start < hourEnd && end > hourStart
     : start < hourEnd || end > hourStart;
 }
+
+/** Format a 24-hour time string (HH:MM or HH:MM:SS) as 12-hour AM/PM text. */
+export function formatTime12h(timeStr) {
+  if (!timeStr) return '—';
+  const raw = String(timeStr).trim();
+  if (/am|pm/i.test(raw)) return raw;
+  const match = raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (!match) return raw;
+  const hours = Number(match[1]);
+  const minutes = match[2];
+  if (Number.isNaN(hours) || hours > 23 || Number(minutes) > 59) return raw;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  const hours12 = hours % 12 || 12;
+  return `${hours12}:${minutes} ${period}`;
+}

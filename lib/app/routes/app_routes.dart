@@ -102,6 +102,8 @@ abstract class Routes {
   static const GOVERNMENT_DASHBOARD = '/government-dashboard';
   static const GOVERNMENT_CREATE_CAMPAIGN = '/government-create-campaign';
   static const GOV_CAMPAIGN_DETAILS = '/gov-campaign-details';
+  static const GOV_EMERGENCY_DETAILS = '/gov-emergency-details';
+  static const GOV_EDIT_EMERGENCY = '/gov-edit-emergency';
   static const GOV_BILLING = '/government-billing';
   static const GOV_COMPLIANCE_REPORTS = '/government-compliance-reports';
   static const GOV_HELP_SUPPORT = '/government-help-support';

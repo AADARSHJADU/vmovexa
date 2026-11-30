@@ -1,4 +1,5 @@
 import { translateCampaignLabel } from '../../utils/campaignTranslations';
+import { CampaignGeofenceSummary } from '../../components/campaign/CampaignGeofence';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -160,7 +161,7 @@ export const CampaignsListPage = () => {
           totalAmount: totalAmount,
           totalScreens: c.targets?.reduce((acc, t) => acc + (t.screens_count || 0), 0) || 0,
         impressions: c.impressions_delivered || 0,
-        cities: c.targets?.length || (c.targets?.[0]?.city ? 1 : 0),
+        cities: c.delivery_mode === 'geofence' ? c.geofences?.length || 0 : c.targets?.length || (c.targets?.[0]?.city ? 1 : 0),
         thumbnail: c.media?.[0]?.file_url || '',
         mediaType: c.media?.[0]?.media_type || '',
         qrCode: c.qrCodes?.[0]?.code || '',
@@ -207,6 +208,7 @@ export const CampaignsListPage = () => {
     let list = campaigns.filter(c => {
       const q = search.toLowerCase();
       const matchSearch =
+        (c.raw?.geofences || []).some((f) => `${f.label || ''} ${f.address || ''}`.toLowerCase().includes(q)) ||
         String(c.name || '').toLowerCase().includes(q) ||
         String(c.brandName || '').toLowerCase().includes(q) ||
         String(c.clientName || '').toLowerCase().includes(q) ||
@@ -664,10 +666,10 @@ export const CampaignsListPage = () => {
 
                 {/* Target Screens Pill */}
                 <div className="bg-slate-50 dark:bg-zinc-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 text-center text-xs">
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">{t('campaigns_list.target_screens', 'Target Screens')}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">{campaign.raw?.delivery_mode === 'geofence' ? t('geofence.title', 'Location & Geofencing') : t('campaigns_list.target_screens', 'Target Screens')}</p>
                   <p className="font-black text-blue-700 dark:text-blue-400 text-sm mt-0.5 flex items-center justify-center gap-1.5">
                     <IconScreen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>{campaign.totalScreens.toLocaleString()}</span>
+                    <span>{campaign.raw?.delivery_mode === 'geofence' ? <CampaignGeofenceSummary compact campaign={campaign.raw} /> : campaign.totalScreens.toLocaleString()}</span>
                   </p>
                 </div>
 
@@ -771,7 +773,7 @@ export const CampaignsListPage = () => {
 
                     {/* Target Screens */}
                     <td className="py-4 px-4 whitespace-nowrap hidden lg:table-cell">
-                      <p className="font-bold text-slate-900 dark:text-white">{campaign.totalScreens.toLocaleString()} {t('ag.advertiser.campaignslistpage.screens', 'Screens')}</p>
+                      <p className="font-bold text-slate-900 dark:text-white">{campaign.raw?.delivery_mode === 'geofence' ? <CampaignGeofenceSummary compact campaign={campaign.raw} /> : campaign.totalScreens.toLocaleString()} {campaign.raw?.delivery_mode !== 'geofence' && t('ag.advertiser.campaignslistpage.screens', 'Screens')}</p>
                       <p className="text-[10px] text-slate-400 dark:text-zinc-500">{campaign.cities} {t('ag.advertiser.campaignslistpage.cities', 'Cities')}</p>
                     </td>
 

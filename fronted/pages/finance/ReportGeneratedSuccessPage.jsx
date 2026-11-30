@@ -91,9 +91,14 @@ export const ReportGeneratedSuccessPage = () => {
       {/* 1. Global Left-Aligned Breadcrumb Navigation */}
       <Breadcrumb
         items={[
-          { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-          { label: 'Financial Reports', path: `${basePath}/reports` },
-          { label: 'Report Generated' },
+          {
+            label: basePath.startsWith('/superadmin')
+              ? t('nav.superadmin', 'Super Admin')
+              : t('nav.headers.finance_portal', 'Finance Portal'),
+            path: `${basePath}/dashboard`,
+          },
+          { label: t('finance.financial_reports', 'Financial Reports'), path: `${basePath}/reports` },
+          { label: t('finance.report_generated', 'Report Generated') },
         ]}
         className="mb-2 print:hidden"
       />

@@ -12,6 +12,10 @@ import { FleetIcons } from '../../components/FleetIcons.jsx';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { RecordOfflinePaymentModal } from '../../components/ui/RecordOfflinePaymentModal.jsx';
 
+const formatCampaignStatus = (status) => String(status || '')
+  .replace(/_/g, ' ')
+  .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
 export const FinanceCampaignPaymentsPage = () => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -138,6 +142,13 @@ export const FinanceCampaignPaymentsPage = () => {
   const campaignList = useMemo(() => Array.isArray(campaignPayments)
     ? campaignPayments
     : (campaignPayments?.rows || campaignPayments?.items || []), [campaignPayments]);
+  const statusOptions = useMemo(() => {
+    const values = Array.isArray(campaignPaymentsPagination?.filterOptions?.statuses)
+      ? [...campaignPaymentsPagination.filterOptions.statuses]
+      : [];
+    if (statusFilter !== 'all' && !values.includes(statusFilter)) values.push(statusFilter);
+    return values;
+  }, [campaignPaymentsPagination?.filterOptions?.statuses, statusFilter]);
 
   // Filter Helper Predicates
   const isPendingPayment = (c) => c.payment_status !== 'paid';
@@ -274,7 +285,11 @@ export const FinanceCampaignPaymentsPage = () => {
           ].map(tab => (
             <button
               key={tab.id}
-              onClick={() => { setActiveTab(tab.id); setCurrentPage(1); }}
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (tab.id === 'live') setStatusFilter('all');
+                setCurrentPage(1);
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 text-white shadow-sm shadow-indigo-500/25'
@@ -319,14 +334,17 @@ export const FinanceCampaignPaymentsPage = () => {
           {/* Status Filter */}
           <select
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              if (activeTab === 'live' && e.target.value !== 'all') setActiveTab('all');
+              setCurrentPage(1);
+            }}
             className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer shadow-2xs shrink-0"
           >
             <option value="all">{t('finance.campaign_payments.all_statuses')}</option>
-            <option value="approved">{t('common.approved')}</option>
-            <option value="live">{t('common.live')}</option>
-            <option value="completed">{t('common.completed')}</option>
-            <option value="paused">{t('common.paused')}</option>
+            {statusOptions.map((status) => (
+              <option key={status} value={status}>{formatCampaignStatus(status)}</option>
+            ))}
           </select>
 
           {/* Sort Filter */}
@@ -370,7 +388,10 @@ export const FinanceCampaignPaymentsPage = () => {
         </div>
       ) : viewMode === 'table' ? (
         <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div
+            data-testid="campaign-payments-table-scroll"
+            className="overflow-x-auto min-h-[320px]"
+          >
             <table className="w-full min-w-[640px] text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/80 dark:bg-zinc-800/60 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-black uppercase text-slate-500 dark:text-zinc-400 tracking-wider">
@@ -384,7 +405,7 @@ export const FinanceCampaignPaymentsPage = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
                 {pagedCampaigns.map(camp => {
                   const budgetNum = Number(camp.taxable_amount ?? camp.budget ?? 0);
-                  const gst = Number(camp.tax_amount ?? Math.round(Number(camp.budget || 0) * 0.18));
+                  const gst = Number(camp.tax_amount ?? 0);
                   const totalPayable = Number(camp.total_payable ?? (budgetNum + gst));
                   const isPaid = camp.payment_status === 'paid';
 
@@ -479,7 +500,7 @@ export const FinanceCampaignPaymentsPage = () => {
                           </button>
 
                           {activeMenuId === camp.id && (
-                            <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-zinc-800 rounded-2xl shadow-xl border border-slate-200 dark:border-zinc-700 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-150">
+                            <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-zinc-800 rounded-2xl shadow-xl border border-slate-200 dark:border-zinc-700 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -571,7 +592,7 @@ export const FinanceCampaignPaymentsPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {pagedCampaigns.map((camp) => {
               const budgetNum = Number(camp.taxable_amount ?? camp.budget ?? 0);
-              const gst = Number(camp.tax_amount ?? Math.round(Number(camp.budget || 0) * 0.18));
+              const gst = Number(camp.tax_amount ?? 0);
               const totalPayable = Number(camp.total_payable ?? (budgetNum + gst));
               const isPaid = camp.payment_status === 'paid';
               const clientName = camp.client_name || camp.client_company || camp.advertiser?.company_name || camp.advertiser?.name || camp.brand_name || t('finance.campaign_payments.client_fallback', 'Customer / Client');

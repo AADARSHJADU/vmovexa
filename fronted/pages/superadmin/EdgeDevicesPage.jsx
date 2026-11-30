@@ -24,7 +24,7 @@ export const EdgeDevicesPage = () => {
 
   const isSuperAdminTechnician = window.location.pathname.startsWith('/superadmin/technician');
   const isTechnician = window.location.pathname.startsWith('/technician') && !isSuperAdminTechnician;
-  const portalTitle = isTechnician ? 'Technician Portal' : t('nav.superadmin');
+  const portalTitle = isTechnician ? t('roles.technician', 'Technician') : t('nav.superadmin', 'Super Admin');
   const portalPath = isTechnician ? '/technician/dashboard' : '/superadmin/dashboard';
   const devicesPath = isSuperAdminTechnician ? '/superadmin/technician/devices' : (isTechnician ? '/technician/devices' : '/superadmin/devices');
   const addPath = isSuperAdminTechnician ? '/superadmin/technician/devices/new' : (isTechnician ? '/technician/devices/new' : '/superadmin/devices/new');

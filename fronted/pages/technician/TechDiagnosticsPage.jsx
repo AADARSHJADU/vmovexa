@@ -678,10 +678,33 @@ export const TechDiagnosticsPage = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
             <span>{t('ag.technician.techdiagnosticspage.select_target_device', 'Select Target Device (')}{filteredDevices.length} {t('ag.technician.techdiagnosticspage.available', 'available)')}</span>
-            <span>{t('technician.diagnostics.click_switch')}</span>
+            <span>Select a device to inspect</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1">
+          {filteredDevices.length > 0 && (
+            <select
+              aria-label="Target edge device"
+              value={effectiveDeviceId || ''}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSelectedDeviceId(id);
+                setSearchParams({ device: id });
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-bold text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+            >
+              {filteredDevices.map((d) => {
+                const vehicle = d.vehicle?.bus_number || (d.vehicle_id ? `${t('technician.diagnostics.vehicle_prefix', 'Vehicle #')}${d.vehicle_id}` : t('technician.diagnostics.unassigned', 'Unassigned'));
+                return <option key={d.id} value={d.id}>{d.box_id || `Device #${d.id}`} — {vehicle} — {(d.status || 'offline').toUpperCase()}</option>;
+              })}
+            </select>
+          )}
+          {filteredDevices.length === 0 && (
+            <div className="py-4 text-center text-xs font-medium text-slate-400 dark:text-zinc-500 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
+              {t('ag.technician.techdiagnosticspage.no_edge_devices_match_query', 'No edge devices match query "')}{deviceSearchQuery}"
+            </div>
+          )}
+
+          <div className="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1">
             {filteredDevices.length === 0 ? (
               <div className="col-span-full py-6 text-center text-xs font-medium text-slate-400 dark:text-zinc-500 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
                 {t('ag.technician.techdiagnosticspage.no_edge_devices_match_query', 'No edge devices match query "')}{deviceSearchQuery}"

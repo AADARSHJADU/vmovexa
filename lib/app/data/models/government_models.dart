@@ -2,6 +2,237 @@
 import 'package:flutter/material.dart';
 import '../constants/api_constants.dart';
 
+/// Represents a circular geofence boundary matching backend schema (100m to 50,000m)
+class GovGeofenceModel {
+  final String label;
+  final String address;
+  final double? latitude;
+  final double? longitude;
+  final int radiusM;
+
+  const GovGeofenceModel({
+    this.label = '',
+    this.address = '',
+    this.latitude,
+    this.longitude,
+    this.radiusM = 2000,
+  });
+
+  double get radiusKm => radiusM / 1000.0;
+
+  bool get isValid =>
+      latitude != null &&
+      longitude != null &&
+      latitude! >= -90 &&
+      latitude! <= 90 &&
+      longitude! >= -180 &&
+      longitude! <= 180 &&
+      radiusM >= 100 &&
+      radiusM <= 50000;
+
+  GovGeofenceModel copyWith({
+    String? label,
+    String? address,
+    double? latitude,
+    double? longitude,
+    int? radiusM,
+  }) {
+    return GovGeofenceModel(
+      label: label ?? this.label,
+      address: address ?? this.address,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      radiusM: radiusM ?? this.radiusM,
+    );
+  }
+
+  factory GovGeofenceModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const GovGeofenceModel();
+    return GovGeofenceModel(
+      label: json['label']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      latitude: double.tryParse(json['latitude']?.toString() ?? json['lat']?.toString() ?? ''),
+      longitude: double.tryParse(json['longitude']?.toString() ?? json['lng']?.toString() ?? ''),
+      radiusM: int.tryParse(json['radius_m']?.toString() ?? json['radiusM']?.toString() ?? json['radius']?.toString() ?? '2000') ?? 2000,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'label': label,
+    'address': address,
+    'latitude': latitude,
+    'longitude': longitude,
+    'radius_m': radiusM,
+  };
+}
+
+/// Real-time vehicle telematics matching /campaigns/targeting/preview & /locations
+class TargetingVehicleModel {
+  final dynamic vehicleId;
+  final dynamic edgeDeviceId;
+  final String busNumber;
+  final bool supported;
+  final String state; // 'inside', 'outside', 'gps_unavailable'
+  final int distanceM;
+  final double? lat;
+  final double? lng;
+  final String? recordedAt;
+
+  TargetingVehicleModel({
+    this.vehicleId,
+    this.edgeDeviceId,
+    this.busNumber = '',
+    this.supported = true,
+    this.state = 'inside',
+    this.distanceM = 0,
+    this.lat,
+    this.lng,
+    this.recordedAt,
+  });
+
+  factory TargetingVehicleModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return TargetingVehicleModel();
+    return TargetingVehicleModel(
+      vehicleId: json['vehicle_id'] ?? json['vehicleId'],
+      edgeDeviceId: json['edge_device_id'] ?? json['edgeDeviceId'],
+      busNumber: json['bus_number']?.toString() ?? json['busNumber']?.toString() ?? '',
+      supported: json['supported'] == true,
+      state: json['state']?.toString().toLowerCase() ?? 'inside',
+      distanceM: int.tryParse(json['distance_m']?.toString() ?? json['distanceM']?.toString() ?? '0') ?? 0,
+      lat: double.tryParse(json['lat']?.toString() ?? json['latitude']?.toString() ?? ''),
+      lng: double.tryParse(json['lng']?.toString() ?? json['longitude']?.toString() ?? ''),
+      recordedAt: json['recorded_at']?.toString() ?? json['recordedAt']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'vehicle_id': vehicleId,
+    'edge_device_id': edgeDeviceId,
+    'bus_number': busNumber,
+    'supported': supported,
+    'state': state,
+    'distance_m': distanceM,
+    'lat': lat,
+    'lng': lng,
+    'recorded_at': recordedAt,
+  };
+}
+
+/// Response model for POST /campaigns/targeting/preview & /emergency-broadcasts/targeting/preview
+class TargetingPreviewModel {
+  final String deliveryMode;
+  final int eligibleDevices;
+  final int supportedDevices;
+  final int insideVehicles;
+  final int outsideVehicles;
+  final List<TargetingVehicleModel> vehicles;
+  final String? asOf;
+
+  TargetingPreviewModel({
+    this.deliveryMode = 'geofence',
+    this.eligibleDevices = 0,
+    this.supportedDevices = 0,
+    this.insideVehicles = 0,
+    this.outsideVehicles = 0,
+    this.vehicles = const [],
+    this.asOf,
+  });
+
+  factory TargetingPreviewModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return TargetingPreviewModel();
+    final vList = <TargetingVehicleModel>[];
+    if (json['vehicles'] is List) {
+      for (final v in json['vehicles']) {
+        if (v is Map) vList.add(TargetingVehicleModel.fromJson(Map<String, dynamic>.from(v)));
+      }
+    }
+    return TargetingPreviewModel(
+      deliveryMode: json['delivery_mode']?.toString() ?? 'geofence',
+      eligibleDevices: int.tryParse(json['eligible_devices']?.toString() ?? json['eligibleDevices']?.toString() ?? '0') ?? 0,
+      supportedDevices: int.tryParse(json['supported_devices']?.toString() ?? json['supportedDevices']?.toString() ?? '0') ?? 0,
+      insideVehicles: int.tryParse(json['inside_vehicles']?.toString() ?? json['insideVehicles']?.toString() ?? '0') ?? 0,
+      outsideVehicles: int.tryParse(json['outside_vehicles']?.toString() ?? json['outsideVehicles']?.toString() ?? '0') ?? 0,
+      vehicles: vList,
+      asOf: json['as_of']?.toString() ?? json['asOf']?.toString(),
+    );
+  }
+}
+
+/// Response model for POST /campaigns/targeting/availability
+class TargetingAvailabilityModel {
+  final bool conflict;
+  final String message;
+
+  TargetingAvailabilityModel({
+    this.conflict = false,
+    this.message = '',
+  });
+
+  factory TargetingAvailabilityModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return TargetingAvailabilityModel();
+    return TargetingAvailabilityModel(
+      conflict: json['conflict'] == true,
+      message: json['message']?.toString() ?? (json['conflict'] == true ? 'Conflict detected' : 'Available'),
+    );
+  }
+}
+
+/// Response model for GET /campaigns/:id/locations
+class GovCampaignLocationsModel {
+  final dynamic campaignId;
+  final List<GovGeofenceModel> geofences;
+  final List<TargetingVehicleModel> vehicles;
+  final int insideCount;
+  final int outsideCount;
+  final int eligibleDevices;
+  final int supportedDevices;
+  final String? asOf;
+
+  int get insideVehicles => insideCount;
+
+  GovCampaignLocationsModel({
+    this.campaignId,
+    this.geofences = const [],
+    this.vehicles = const [],
+    this.insideCount = 0,
+    this.outsideCount = 0,
+    this.eligibleDevices = 0,
+    this.supportedDevices = 0,
+    this.asOf,
+  });
+
+  factory GovCampaignLocationsModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return GovCampaignLocationsModel();
+    final fList = <GovGeofenceModel>[];
+    if (json['geofences'] is List) {
+      for (final f in json['geofences']) {
+        if (f is Map) fList.add(GovGeofenceModel.fromJson(Map<String, dynamic>.from(f)));
+      }
+    }
+    final vList = <TargetingVehicleModel>[];
+    if (json['vehicles'] is List) {
+      for (final v in json['vehicles']) {
+        if (v is Map) vList.add(TargetingVehicleModel.fromJson(Map<String, dynamic>.from(v)));
+      }
+    }
+    final inCount = int.tryParse(json['inside_count']?.toString() ?? json['insideCount']?.toString() ?? json['inside_vehicles']?.toString() ?? json['insideVehicles']?.toString() ?? '0') ?? 0;
+    final outCount = int.tryParse(json['outside_count']?.toString() ?? json['outsideCount']?.toString() ?? json['outside_vehicles']?.toString() ?? json['outsideVehicles']?.toString() ?? '0') ?? 0;
+    final eligDevices = int.tryParse(json['eligible_devices']?.toString() ?? json['eligibleDevices']?.toString() ?? '0') ?? 0;
+    final suppDevices = int.tryParse(json['supported_devices']?.toString() ?? json['supportedDevices']?.toString() ?? '0') ?? 0;
+
+    return GovCampaignLocationsModel(
+      campaignId: json['campaign_id'] ?? json['campaignId'],
+      geofences: fList,
+      vehicles: vList,
+      insideCount: inCount,
+      outsideCount: outCount,
+      eligibleDevices: eligDevices,
+      supportedDevices: suppDevices,
+      asOf: json['as_of']?.toString() ?? json['asOf']?.toString(),
+    );
+  }
+}
+
 /// Represents a Public / Government Campaign
 class GovCampaignModel {
   final String? id;
@@ -10,6 +241,10 @@ class GovCampaignModel {
   final String? name;
   final String? description;
   final String? ownerType;
+  final String? deliveryMode; // 'geofence' or 'inventory'
+  final List<GovGeofenceModel>? geofences;
+  final Map<String, dynamic>? deliverySummary;
+  final dynamic governmentAgencyId;
   final String? status; // 'live', 'active', 'pending_approval', 'scheduled', 'completed', 'rejected', 'paused'
   final String? priority; // 'low', 'normal', 'high', 'emergency'
   final List<String>? activeDays;
@@ -52,6 +287,10 @@ class GovCampaignModel {
     this.name,
     this.description,
     this.ownerType,
+    this.deliveryMode,
+    this.geofences,
+    this.deliverySummary,
+    this.governmentAgencyId,
     this.status,
     this.priority,
     this.activeDays,
@@ -106,6 +345,20 @@ class GovCampaignModel {
           .toList();
     }
 
+    List<GovGeofenceModel>? geofenceList;
+    if (json['geofences'] is List) {
+      geofenceList = (json['geofences'] as List)
+          .whereType<Map>()
+          .map((m) => GovGeofenceModel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    } else if (json['geofence'] is Map) {
+      geofenceList = [GovGeofenceModel.fromJson(Map<String, dynamic>.from(json['geofence']))];
+    }
+
+    final deliveryMode = json['delivery_mode']?.toString() ??
+        json['deliveryMode']?.toString() ??
+        ((geofenceList != null && geofenceList.isNotEmpty) ? 'geofence' : 'inventory');
+
     DateTime? parseDate(dynamic d) {
       if (d == null) return null;
       try {
@@ -138,23 +391,22 @@ class GovCampaignModel {
       }
     }
 
-    // Payment status mapping
+    // Payment status mapping (aligned strictly with admin panel BillingPaymentsPage.jsx)
+    final rawPs = (json['payment_status'] ?? '').toString().toLowerCase().trim();
+    final bool isPaymentPaid = rawPs == 'paid' || rawPs == 'cleared';
     String? payStatus;
-    if (json['payment'] is Map) {
-      final p = json['payment'] as Map;
-      if (p['payment_mode'] == 'offline') {
-        payStatus = 'Treasury Paid';
-      } else if (p['payment_mode'] == 'online') {
-        payStatus = 'Online Paid';
+    if (isPaymentPaid) {
+      if (json['payment'] is Map) {
+        final p = json['payment'] as Map;
+        if (p['payment_mode'] == 'offline') {
+          payStatus = 'Treasury Paid';
+        } else if (p['payment_mode'] == 'online') {
+          payStatus = 'Online Paid';
+        }
       }
-    }
-    if (payStatus == null) {
-      final ps = json['payment_status']?.toString().toLowerCase();
-      if (ps == 'paid') {
-        payStatus = 'Gov Cleared';
-      } else {
-        payStatus = 'Pending Sanction';
-      }
+      payStatus ??= 'Gov Cleared';
+    } else {
+      payStatus = 'Pending Sanction';
     }
 
     // QR Code
@@ -214,23 +466,35 @@ class GovCampaignModel {
       paymentStatus: payStatus,
       paymentMode: json['payment'] is Map ? json['payment']['payment_mode']?.toString() : null,
       scheduleStatus: json['schedule_status']?.toString(),
+      deliveryMode: deliveryMode,
+      geofences: geofenceList,
+      deliverySummary: json['delivery_summary'] is Map
+          ? Map<String, dynamic>.from(json['delivery_summary'])
+          : (json['deliverySummary'] is Map ? Map<String, dynamic>.from(json['deliverySummary']) : null),
+      governmentAgencyId: json['government_agency_id'] ?? json['governmentAgencyId'],
       qrCode: qrStr,
       paymentBreakdown: pb,
       rawJson: json,
     );
   }
 
+  bool get isGeofence => (deliveryMode ?? '').toLowerCase() == 'geofence';
+
   String get displayCode => (code != null && code!.isNotEmpty) ? code! : (id != null && id!.isNotEmpty ? 'CMP-$id' : 'CMP');
 
   bool get isPaid {
     final ps = (paymentStatus ?? '').toLowerCase().trim();
     final rawPs = (rawJson?['payment_status'] ?? '').toString().toLowerCase().trim();
+    if (ps == 'unpaid' || rawPs == 'unpaid' || ps == 'pending' || rawPs == 'pending') {
+      return false;
+    }
     return ps == 'paid' ||
-        ps.contains('paid') ||
-        ps.contains('cleared') ||
+        ps == 'gov cleared' ||
+        ps == 'treasury paid' ||
+        ps == 'online paid' ||
+        ps == 'cleared' ||
         rawPs == 'paid' ||
-        rawPs.contains('paid') ||
-        rawPs.contains('cleared');
+        rawPs == 'cleared';
   }
 
   String get departmentOrClient {
@@ -752,10 +1016,11 @@ class EmergencyBroadcastModel {
   final String? headline;
   final String? message;
   final String? bodyText;
+  final String? tickerText;
   final String? authority;
   final String? emergencyNumber;
   final String? severity; // 'critical', 'high', 'medium', 'low'
-  final String? targetScope; // 'all', 'partial'
+  final String? targetScope; // 'all', 'geofence', 'partial'
   final String? targetArea;
   final bool sirenSound;
   final bool audioChime;
@@ -763,10 +1028,22 @@ class EmergencyBroadcastModel {
   final int? autoExpireMinutes;
   final String? mediaUrl;
   final String? mediaType;
+  final List<Map<String, dynamic>>? media;
   final String? status; // 'pending_approval', 'approved', 'rejected', 'revoked'
   final bool active;
   final DateTime? createdAt;
+  final DateTime? expiresAt;
+  final DateTime? approvedAt;
+  final DateTime? revokedAt;
+  final String? rejectionReason;
+  final String? agencyName;
+  final String? agencyDepartment;
+  final String? creatorName;
+  final String? creatorEmail;
+  final String? approverName;
   final List<Map<String, dynamic>>? targets;
+  final List<GovGeofenceModel>? geofences;
+  final Map<String, dynamic>? rawJson;
 
   EmergencyBroadcastModel({
     this.id,
@@ -775,6 +1052,7 @@ class EmergencyBroadcastModel {
     this.headline,
     this.message,
     this.bodyText,
+    this.tickerText,
     this.authority,
     this.emergencyNumber,
     this.severity,
@@ -786,10 +1064,22 @@ class EmergencyBroadcastModel {
     this.autoExpireMinutes,
     this.mediaUrl,
     this.mediaType,
+    this.media,
     this.status,
     this.active = true,
     this.createdAt,
+    this.expiresAt,
+    this.approvedAt,
+    this.revokedAt,
+    this.rejectionReason,
+    this.agencyName,
+    this.agencyDepartment,
+    this.creatorName,
+    this.creatorEmail,
+    this.approverName,
     this.targets,
+    this.geofences,
+    this.rawJson,
   });
 
   factory EmergencyBroadcastModel.fromJson(Map<String, dynamic>? json) {
@@ -812,10 +1102,41 @@ class EmergencyBroadcastModel {
           .toList();
     }
 
+    List<GovGeofenceModel>? geofencesList;
+    if (json['geofences'] is List) {
+      geofencesList = (json['geofences'] as List)
+          .whereType<Map>()
+          .map((m) => GovGeofenceModel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    List<Map<String, dynamic>>? mediaList;
+    final rawMedia = json['media'];
+    if (rawMedia is List) {
+      mediaList = rawMedia.whereType<Map>().map((m) {
+        final map = Map<String, dynamic>.from(m);
+        final rawUrl = map['mediaUrl'] ?? map['media_url'] ?? map['url'] ?? '';
+        return {
+          'name': (map['name'] ?? 'Creative Asset').toString(),
+          'mediaUrl': ApiConstants.resolveFileUrl(rawUrl.toString()),
+          'mediaType': (map['mediaType'] ?? map['media_type'] ?? 'image').toString().toLowerCase(),
+          'displayDurationSec': int.tryParse(map['displayDurationSec']?.toString() ?? map['durationSec']?.toString() ?? '15') ?? 15,
+        };
+      }).toList();
+    }
+
     final rawStatus = (json['status']?.toString() ?? 'approved').toLowerCase();
     final isRevoked = rawStatus == 'revoked';
     final isActive = json['active'] == true || (!isRevoked && rawStatus == 'approved');
     final rawId = json['id']?.toString();
+
+    final agencyMap = json['agency'] is Map ? Map<String, dynamic>.from(json['agency']) : null;
+    final creatorMap = json['creator'] is Map ? Map<String, dynamic>.from(json['creator']) : null;
+    final approverMap = json['approver'] is Map ? Map<String, dynamic>.from(json['approver']) : null;
+
+    final authorityStr = json['authority']?.toString() ?? 'Government Authority';
+    final parsedAgencyName = agencyMap?['agency_name']?.toString() ?? agencyMap?['name']?.toString() ?? authorityStr;
+    final parsedAgencyDept = agencyMap?['department']?.toString() ?? 'Civil Defense & Transit Oversight';
 
     return EmergencyBroadcastModel(
       id: rawId,
@@ -824,7 +1145,8 @@ class EmergencyBroadcastModel {
       headline: json['headline']?.toString() ?? json['title']?.toString(),
       message: json['message']?.toString() ?? json['bodyText']?.toString() ?? json['body_text']?.toString() ?? '',
       bodyText: json['bodyText']?.toString() ?? json['body_text']?.toString() ?? json['message']?.toString(),
-      authority: json['authority']?.toString() ?? 'Government Authority',
+      tickerText: json['tickerText']?.toString() ?? json['ticker_text']?.toString(),
+      authority: authorityStr,
       emergencyNumber: json['emergencyNumber']?.toString() ?? json['emergency_number']?.toString() ?? json['helpline']?.toString(),
       severity: json['severity']?.toString() ?? 'critical',
       targetScope: json['targetScope']?.toString() ?? json['target_scope']?.toString() ?? 'all',
@@ -835,12 +1157,26 @@ class EmergencyBroadcastModel {
       autoExpireMinutes: int.tryParse(json['autoExpireMinutes']?.toString() ?? json['auto_expire_minutes']?.toString() ?? '360'),
       mediaUrl: json['mediaUrl']?.toString() ?? json['media_url']?.toString(),
       mediaType: json['mediaType']?.toString() ?? json['media_type']?.toString(),
+      media: mediaList,
       status: rawStatus,
       active: isActive,
       createdAt: parseDate(json['created_at'] ?? json['createdAt']),
+      expiresAt: parseDate(json['expires_at'] ?? json['expiresAt']),
+      approvedAt: parseDate(json['approved_at'] ?? json['approvedAt']),
+      revokedAt: parseDate(json['revoked_at'] ?? json['revokedAt']),
+      rejectionReason: json['rejection_reason']?.toString() ?? json['rejectionReason']?.toString(),
+      agencyName: parsedAgencyName,
+      agencyDepartment: parsedAgencyDept,
+      creatorName: creatorMap?['name']?.toString(),
+      creatorEmail: creatorMap?['email']?.toString(),
+      approverName: approverMap?['name']?.toString(),
       targets: targetsList,
+      geofences: geofencesList,
+      rawJson: json,
     );
   }
+
+  bool get isGeofence => (targetScope ?? '').toLowerCase() == 'geofence';
 
   Color get severityColor {
     final s = (severity ?? '').toLowerCase();
@@ -856,6 +1192,23 @@ class EmergencyBroadcastModel {
 
   String get resolvedMediaUrl => ApiConstants.resolveFileUrl(mediaUrl);
 
+  List<Map<String, dynamic>> get allMediaItems {
+    if (media != null && media!.isNotEmpty) {
+      return media!;
+    }
+    if (mediaUrl != null && mediaUrl!.isNotEmpty) {
+      return [
+        {
+          'name': 'Advisory Creative',
+          'mediaUrl': resolvedMediaUrl,
+          'mediaType': (mediaType ?? 'image').toLowerCase(),
+          'displayDurationSec': 15,
+        }
+      ];
+    }
+    return [];
+  }
+
   String get displayCode => (code != null && code!.isNotEmpty) ? code! : ((id != null && id!.isNotEmpty) ? (id!.startsWith('EMG-') ? id! : 'EMG-$id') : 'EMG-101');
 
   String get displayHeadline => (headline != null && headline!.trim().isNotEmpty) ? headline!.trim() : (title ?? 'Emergency Advisory');
@@ -864,7 +1217,7 @@ class EmergencyBroadcastModel {
 
   String get displayDuration => autoExpireMinutes != null ? '${(autoExpireMinutes! / 60).round()} Hours' : '6 Hours';
 
-  int get affectedBusesCount => (targets != null && targets!.isNotEmpty) ? targets!.length : ((targetScope == 'all' || targetScope == 'all_screens') ? 248 : 12);
+  int get affectedBusesCount => (targets != null && targets!.isNotEmpty) ? targets!.length : ((targetScope == 'all' || targetScope == 'all_screens') ? 248 : (geofences != null && geofences!.isNotEmpty ? geofences!.length * 15 : 12));
 
   bool get isLiveOverride => (active == true || (status ?? '').toLowerCase() == 'active') && (status ?? '').toLowerCase() != 'revoked' && (status ?? '').toLowerCase() != 'expired';
 
@@ -876,7 +1229,9 @@ class EmergencyBroadcastModel {
 
   bool get isExpired => (status ?? '').toLowerCase() == 'expired';
 
-  bool get canDelete => !active && (status ?? '').toLowerCase() != 'approved';
+  bool get canDelete => !isLiveOverride && !isApproved;
+
+  bool get canEdit => isPendingApproval && !isLiveOverride && !isApproved;
 }
 
 /// Represents Government Agency Analytics KPI summary

@@ -88,7 +88,7 @@ export const GovNotificationSettingsPage = () => {
   return (
     <div className="w-full space-y-6 pb-20 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -100,9 +100,9 @@ export const GovNotificationSettingsPage = () => {
           <div>
             <Breadcrumb
               items={[
-                { label: 'Government', path: '/government/dashboard' },
-                { label: 'Profile', path: '/government/profile' },
-                { label: 'Notification Settings' },
+                { label: t('nav.government', 'Government'), path: '/government/dashboard' },
+                { label: t('nav.profile', 'Profile'), path: '/government/profile' },
+                { label: t('gov.notifications.title', 'Notification Settings') },
               ]}
               className="mb-2"
             />
@@ -125,8 +125,8 @@ export const GovNotificationSettingsPage = () => {
       <div className="p-6 md:p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-5">
         <div className="pb-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">{t('driver.notifications.channels_title')}</h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('driver.notifications.channels_desc')}</p>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">{t('driver.notifications.channels_title', 'Notification Delivery Channels')}</h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('driver.notifications.channels_desc', 'Toggle channels on or off according to your preference')}</p>
           </div>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono">
             {t('ag.government.govnotificationsettingspage.master_5_channels', 'Master + 5 Channels')}

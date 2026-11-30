@@ -246,14 +246,22 @@ export const DriverAddressPicker = ({
   const handleSearchInput = (e) => {
     const text = e.target.value;
     setSearchQuery(text);
+    // Keep the parent-controlled address in step with manual edits. Without
+    // this, the selected place's old address is pushed back into this input by
+    // the external-sync effect after the user presses Backspace.
+    onChange({
+      ...addressData,
+      address: text,
+      placeId: null,
+    });
+
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
     if (text.trim().length < 2) {
       setPredictions([]);
       setIsDropdownOpen(false);
       return;
     }
-
-    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(async () => {
       setSearching(true);
       try {

@@ -141,21 +141,21 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
     if (!file) return;
 
     if (file.size > 15 * 1024 * 1024) {
-      toast.error('File size exceeds 15 MB limit');
+      toast.error(t('offline_payment.err_file_size', 'File size exceeds 15 MB limit'));
       return;
     }
 
     setUploadingFile(true);
-    const toastId = toast.loading(`Uploading ${file.name}...`);
+    const toastId = toast.loading(t('offline_payment.uploading_file', 'Uploading {{name}}...', { name: file.name }));
     try {
       const res = await uploadFile(file, 'campaign');
       const url = res?.fileUrl || res?.data?.fileUrl || res?.url || '';
       setFormData(prev => ({ ...prev, proofUrl: url }));
       toast.dismiss(toastId);
-      toast.success('Payment instrument document uploaded successfully');
+      toast.success(t('offline_payment.proof_uploaded', 'Payment instrument document uploaded successfully'));
     } catch (err) {
       toast.dismiss(toastId);
-      toast.error(err?.message || 'File upload failed');
+      toast.error(err?.message || t('common.file_upload_failed', 'File upload failed'));
     } finally {
       setUploadingFile(false);
     }
@@ -166,33 +166,33 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
 
     const finalAmount = Number(formData.amount || breakdownData.totalAmount || campaign?.budget || 0);
     if (!finalAmount || finalAmount <= 0) {
-      toast.error('Campaign total budget amount must be greater than zero.');
+      toast.error(t('offline_payment.err_budget_zero', 'Campaign total budget amount must be greater than zero.'));
       return;
     }
 
     if (['cheque', 'demand_draft'].includes(formData.offlineMethod)) {
       if (!formData.chequeNumber && !formData.referenceNumber) {
-        toast.error('Cheque / DD number is required for instrument verification.');
+        toast.error(t('offline_payment.err_cheque_required', 'Cheque / DD number is required for instrument verification.'));
         return;
       }
     }
 
     if (['neft', 'rtgs', 'imps'].includes(formData.offlineMethod)) {
       if (!formData.utrNumber && !formData.referenceNumber && !formData.transactionId) {
-        toast.error('UTR / Reference number is required for bank transfer verification.');
+        toast.error(t('offline_payment.err_utr_required', 'UTR / Reference number is required for bank transfer verification.'));
         return;
       }
     }
 
     if (formData.offlineMethod === 'other') {
       if (!formData.referenceNumber) {
-        toast.error('Sanction / Order Reference number is required for department clearance.');
+        toast.error(t('offline_payment.err_sanction_required', 'Sanction / Order Reference number is required for department clearance.'));
         return;
       }
     }
 
     setSubmitting(true);
-    const toastId = toast.loading(isGov ? 'Recording treasury sanction clearance...' : 'Recording offline payment...');
+    const toastId = toast.loading(isGov ? t('offline_payment.recording_sanction', 'Recording treasury sanction clearance...') : t('offline_payment.recording_payment', 'Recording offline payment...'));
 
     try {
       const payload = {
@@ -260,7 +260,7 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
-                {isGov ? 'Record Treasury / Budget Sanction' : 'Record Offline Payment'}
+                {isGov ? t('gov.billing.record_sanction', 'Record Treasury / Budget Sanction') : t('advertiser.billing.record_offline', 'Record Offline Payment')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60">
                 {t('ag.advertiser.recordofflinepaymentpage.offline_clearance', 'OFFLINE CLEARANCE')}
@@ -269,7 +269,7 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
             <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
               {t('ag.advertiser.recordofflinepaymentpage.campaign', 'Campaign:')} <strong className="text-slate-800 dark:text-zinc-200">{campaign?.title || campaign?.name || id}</strong>{' '}
               <span className="font-mono text-xs">({campaign?.code || id})</span>
-              {campaign?.client_company ? ` · ${isGov ? 'Department' : 'Client'}: ${campaign.client_company}` : ''}
+              {campaign?.client_company ? ` · ${isGov ? t('common.department', 'Department') : t('common.client', 'Client')}: ${campaign.client_company}` : ''}
             </p>
           </div>
 
@@ -374,14 +374,14 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {m.label}
+                        {t(`offline_payment.method_${m.id}`, m.label)}
                       </span>
                       {selected && (
                         <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 ml-1.5" />
                       )}
                     </div>
                     <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-snug">
-                      {m.desc}
+                      {t(`offline_payment.desc_${m.id}`, m.desc)}
                     </p>
                   </div>
                 </button>
@@ -395,14 +395,14 @@ export const RecordOfflinePaymentPage = ({ ownerType = 'advertiser' }) => {
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
             <h2 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">
               {isSanction
-                ? 'Treasury / Sanction Order Details'
+                ? t('offline_payment.treasury_details', 'Treasury / Sanction Order Details')
                 : isChequeOrDD
-                ? 'Cheque / Demand Draft Instrument Details'
+                ? t('offline_payment.cheque_dd_details', 'Cheque / Demand Draft Instrument Details')
                 : isBankTransfer
-                ? 'Electronic Fund Transfer Details'
+                ? t('offline_payment.eft_details', 'Electronic Fund Transfer Details')
                 : isUpi
-                ? 'UPI / QR Reference Details'
-                : 'Cash Voucher Collection Details'}
+                ? t('offline_payment.upi_details', 'UPI / QR Reference Details')
+                : t('offline_payment.cash_details', 'Cash Voucher Collection Details')}
             </h2>
             <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
               {t('ag.advertiser.recordofflinepaymentpage.method', 'Method:')} {formData.offlineMethod.toUpperCase()}

@@ -49,8 +49,13 @@ export const SubscriptionDetailsPage = () => {
         <div>
           <Breadcrumb
             items={[
-              { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-              { label: 'Subscriptions', path: `${basePath}/subscriptions` },
+              {
+                label: basePath.startsWith('/superadmin')
+                  ? t('nav.superadmin', 'Super Admin')
+                  : t('nav.headers.finance_portal', 'Finance Portal'),
+                path: `${basePath}/dashboard`,
+              },
+              { label: t('finance.subscriptions', 'Subscriptions'), path: `${basePath}/subscriptions` },
               { label: sub.organization?.name ? `${sub.organization.name}` : `Subscription #${id}` },
             ]}
             className="mb-2"

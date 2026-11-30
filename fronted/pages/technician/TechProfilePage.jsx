@@ -1,4 +1,3 @@
-import React from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -32,18 +31,18 @@ export const TechProfilePage = () => {
 
   return (
     <div className="w-full space-y-6 pb-20">
-      {/* 1. Web Header matching Fleet Manager */}
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      {/* Standard Technician Portal Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
-              { label: t('nav.technician'), path: '/technician/dashboard' },
-              { label: t('nav.profile') }
+              { label: t('roles.technician', 'Technician'), path: '/technician/dashboard' },
+              { label: t('technician.profile.title', 'Technician Profile') }
             ]}
             className="mb-2"
           />
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-1">{t('technician.profile.title')}</h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('technician.profile.subtitle')}</p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('technician.profile.title', 'Technician Profile')}</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">{t('technician.profile.subtitle', 'Manage your technician profile and account preferences')}</p>
         </div>
 
         <button

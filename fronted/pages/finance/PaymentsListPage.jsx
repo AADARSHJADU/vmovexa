@@ -46,6 +46,7 @@ export const PaymentsListPage = () => {
     if (activeTab === 'paid') params.status = 'success';
     else if (activeTab === 'pending') params.status = 'pending,created';
     else if (activeTab === 'failed') params.status = 'failed';
+    else if (activeTab === 'refunded') params.status = 'refunded';
     Object.entries(filters).forEach(([key, value]) => {
       if (value !== '') params[key] = value;
     });
@@ -105,11 +106,21 @@ export const PaymentsListPage = () => {
     { id: 'paid', label: t('common.paid', 'Paid'), count: stats.successful ?? (activeTab === 'paid' ? totalItems : 0) },
     { id: 'pending', label: t('common.pending', 'Pending'), count: stats.pending ?? (activeTab === 'pending' ? totalItems : 0) },
     { id: 'failed', label: t('common.failed', 'Failed'), count: stats.failed ?? (activeTab === 'failed' ? totalItems : 0) },
+    ...(Number(stats.refunded || 0) > 0 || activeTab === 'refunded'
+      ? [{ id: 'refunded', label: t('common.refunded', 'Refunded'), count: stats.refunded ?? 0 }]
+      : []),
   ];
 
   const activeFilterCount = Object.values(filters).filter((value) => value !== '').length;
   const updateFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+    setFilters((current) => {
+      const next = { ...current, [key]: value };
+      if (key === 'startDate' && next.endDate && value > next.endDate) next.endDate = '';
+      if (key === 'endDate' && next.startDate && value < next.startDate) next.startDate = '';
+      if (key === 'minAmount' && next.maxAmount !== '' && Number(value) > Number(next.maxAmount)) next.maxAmount = '';
+      if (key === 'maxAmount' && next.minAmount !== '' && Number(value) < Number(next.minAmount)) next.minAmount = '';
+      return next;
+    });
     setCurrentPage(1);
   };
   const resetFilters = () => {

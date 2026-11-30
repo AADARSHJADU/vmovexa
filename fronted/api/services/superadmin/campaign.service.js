@@ -50,6 +50,8 @@ export const superCampaignService = {
     throw new Error('Missing approval or campaign ID');
   },
   sharePaymentLink: (id, data) => call(apiClient.post(ENDPOINTS.CAMPAIGNS.SHARE_PAYMENT(id), data)),
+  getAllReviews: (params) => call(apiClient.get(ENDPOINTS.CAMPAIGNS.REVIEWS_ALL, { params })),
+  updateReviewStatus: (id, status) => call(apiClient.patch(ENDPOINTS.CAMPAIGNS.REVIEW_STATUS(id), { status })),
 };
 
 export default superCampaignService;

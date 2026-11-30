@@ -23,6 +23,8 @@ import {
   approveGovBroadcastThunk,
   rejectGovBroadcastThunk,
   fetchGovAnalyticsThunk,
+  fetchGovLiveTrackingThunk,
+  fetchGovTrackingRoutesThunk,
 } from '../../thunks/government/government.thunks.js';
 
 export {
@@ -49,6 +51,8 @@ export {
   approveGovBroadcastThunk,
   rejectGovBroadcastThunk,
   fetchGovAnalyticsThunk,
+  fetchGovLiveTrackingThunk,
+  fetchGovTrackingRoutesThunk,
 };
 
 const initialState = {
@@ -57,6 +61,9 @@ const initialState = {
   broadcasts: [],
   currentBroadcast: null,
   analytics: null,
+  liveTracking: null,
+  trackingRoutes: [],
+  trackingLoading: false,
   mqttStatus: null,
   meta: null,
   broadcastsMeta: null,
@@ -265,6 +272,22 @@ const governmentSlice = createSlice({
       .addCase(fetchGovAnalyticsThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      // Fetch Live Tracking
+      .addCase(fetchGovLiveTrackingThunk.pending, (state) => {
+        state.trackingLoading = true;
+      })
+      .addCase(fetchGovLiveTrackingThunk.fulfilled, (state, action) => {
+        state.trackingLoading = false;
+        state.liveTracking = action.payload;
+      })
+      .addCase(fetchGovLiveTrackingThunk.rejected, (state, action) => {
+        state.trackingLoading = false;
+        state.error = action.payload;
+      })
+      // Fetch Tracking Routes
+      .addCase(fetchGovTrackingRoutesThunk.fulfilled, (state, action) => {
+        state.trackingRoutes = Array.isArray(action.payload) ? action.payload : [];
       });
   },
 });
@@ -278,6 +301,9 @@ export const selectGovCurrentCampaign = (state) => selectGovState(state).current
 export const selectGovBroadcasts = (state) => selectGovState(state).broadcasts || [];
 export const selectGovCurrentBroadcast = (state) => selectGovState(state).currentBroadcast;
 export const selectGovAnalytics = (state) => selectGovState(state).analytics;
+export const selectGovLiveTracking = (state) => selectGovState(state).liveTracking;
+export const selectGovTrackingRoutes = (state) => selectGovState(state).trackingRoutes || [];
+export const selectGovTrackingLoading = (state) => selectGovState(state).trackingLoading || false;
 export const selectGovMeta = (state) => selectGovState(state).meta;
 export const selectGovBroadcastsMeta = (state) => selectGovState(state).broadcastsMeta;
 export const selectGovLoading = (state) => selectGovState(state).loading || false;

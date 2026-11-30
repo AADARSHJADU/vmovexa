@@ -82,7 +82,7 @@ export const GovSupportHistoryPage = () => {
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
 
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/government/help')}
@@ -93,8 +93,8 @@ export const GovSupportHistoryPage = () => {
           <div>
             <Breadcrumb
               items={[
-                { label: 'Government', path: '/government/dashboard' },
-                { label: 'Help & Support', path: '/government/help' },
+                { label: t('nav.government', 'Government'), path: '/government/dashboard' },
+                { label: t('nav.help', 'Help & Support'), path: '/government/help' },
                 { label: t('gov.support.title', 'Support History') },
               ]}
               className="mb-2"

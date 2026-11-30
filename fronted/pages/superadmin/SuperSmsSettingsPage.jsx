@@ -39,7 +39,7 @@ export const SuperSmsSettingsPage = () => {
   const [testResult, setTestResult] = useState(null);
 
   const [smsForm, setSmsForm] = useState({
-    twilio_account_sid: 'AC_TWILIO_ACCOUNT_SID_EXAMPLE',
+    twilio_account_sid: '',
     twilio_auth_token: '',
     twilio_from_number: '+15739834630',
     sender_id: 'VMVEXA',
@@ -54,7 +54,7 @@ export const SuperSmsSettingsPage = () => {
         const d = res.data?.data || res.data;
         if (d) {
           setSmsForm({
-            twilio_account_sid: d.twilio_account_sid || 'AC_TWILIO_ACCOUNT_SID_EXAMPLE',
+            twilio_account_sid: d.twilio_account_sid || '',
             twilio_auth_token: '',
             twilio_from_number: d.twilio_from_number || '+15739834630',
             sender_id: d.sender_id || 'VMVEXA',
@@ -196,7 +196,7 @@ export const SuperSmsSettingsPage = () => {
                     required
                     value={smsForm.twilio_account_sid}
                     onChange={(e) => setSmsForm({ ...smsForm, twilio_account_sid: e.target.value })}
-                    placeholder={t('ag.superadmin.supersmssettingspage.ace922ad3875a32da7676d58217fe18227', 'AC_TWILIO_ACCOUNT_SID_EXAMPLE')}
+                    placeholder="ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500"
                   />
                 </div>

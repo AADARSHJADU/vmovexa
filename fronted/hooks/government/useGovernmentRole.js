@@ -6,6 +6,9 @@ import {
   selectGovCampaigns,
   selectGovCurrentCampaign,
   selectGovAnalytics,
+  selectGovLiveTracking,
+  selectGovTrackingRoutes,
+  selectGovTrackingLoading,
   selectGovMqttStatus,
   selectGovMeta,
   selectGovBroadcastsMeta,
@@ -34,6 +37,8 @@ import {
   shareGovPaymentLinkThunk,
   recordGovOfflinePaymentThunk,
   fetchGovAnalyticsThunk,
+  fetchGovLiveTrackingThunk,
+  fetchGovTrackingRoutesThunk,
 } from '../../store/slices/government/governmentSlice.js';
 import { useAuth } from '../useAuth.js';
 
@@ -46,6 +51,9 @@ export const useGovernmentRole = () => {
   const campaigns = useAppSelector(selectGovCampaigns);
   const currentCampaign = useAppSelector(selectGovCurrentCampaign);
   const analytics = useAppSelector(selectGovAnalytics);
+  const liveTracking = useAppSelector(selectGovLiveTracking);
+  const trackingRoutes = useAppSelector(selectGovTrackingRoutes);
+  const trackingLoading = useAppSelector(selectGovTrackingLoading);
   const mqttStatus = useAppSelector(selectGovMqttStatus);
   const meta = useAppSelector(selectGovMeta);
   const broadcastsMeta = useAppSelector(selectGovBroadcastsMeta);
@@ -77,6 +85,8 @@ export const useGovernmentRole = () => {
   const rejectBroadcast = useCallback((id, reason) => dispatch(rejectGovBroadcastThunk({ id, reason })).unwrap(), [dispatch]);
 
   const loadAgencyAnalytics = useCallback((params) => dispatch(fetchGovAnalyticsThunk(params)).unwrap(), [dispatch]);
+  const loadLiveTracking = useCallback((params) => dispatch(fetchGovLiveTrackingThunk(params)).unwrap(), [dispatch]);
+  const loadTrackingRoutes = useCallback(() => dispatch(fetchGovTrackingRoutesThunk()).unwrap(), [dispatch]);
 
   // Permission helpers
   const canCreateCampaign = hasPermission('government.campaigns.create');
@@ -93,6 +103,9 @@ export const useGovernmentRole = () => {
     campaigns,
     currentCampaign,
     analytics,
+    liveTracking,
+    trackingRoutes,
+    trackingLoading,
     mqttStatus,
     meta,
     broadcastsMeta,
@@ -121,6 +134,8 @@ export const useGovernmentRole = () => {
     approveBroadcast,
     rejectBroadcast,
     loadAgencyAnalytics,
+    loadLiveTracking,
+    loadTrackingRoutes,
     canCreateCampaign,
     canEditCampaign,
     canDeleteCampaign,

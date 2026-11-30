@@ -60,10 +60,10 @@ export const AdvertiserSettingsPage = () => {
       const url = uploaded?.url || uploaded?.file_url || (typeof uploaded === 'string' ? uploaded : null);
       if (url) {
         setAvatarUrl(url);
-        toast.success('Photo uploaded! Click "Save Changes" to save profile.');
+        toast.success(t('advertiser.settings.photo_uploaded_save', 'Photo uploaded! Click "Save Changes" to save profile.'));
       }
     } catch {
-      toast.error('Failed to upload photo');
+      toast.error(t('advertiser.settings.failed_upload_photo', 'Failed to upload photo'));
     } finally {
       setUploadingPhoto(false);
     }
@@ -71,7 +71,7 @@ export const AdvertiserSettingsPage = () => {
 
   const handleRemoveAvatar = () => {
     setAvatarUrl('');
-    toast.success('Photo removed! Click "Save Changes" to save profile.');
+    toast.success(t('advertiser.settings.photo_removed_save', 'Photo removed! Click "Save Changes" to save profile.'));
   };
 
   const handleSave = async (e) => {

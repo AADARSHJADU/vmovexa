@@ -109,8 +109,8 @@ export const TechEdgeSetupPage = () => {
       {/* Breadcrumb */}
       <Breadcrumb
         items={[
-          { label: t('nav.dashboard', 'Dashboard'), path: `${basePath}/dashboard` },
-          { label: t('nav.headers.device_ops', 'Device Operations'), path: `${basePath}/devices` },
+          { label: isSuperAdmin ? t('roles.superadmin', 'Super Admin') : t('roles.technician', 'Technician'), path: isSuperAdmin ? '/superadmin/dashboard' : '/technician/dashboard' },
+          ...(isSuperAdmin ? [{ label: t('roles.technician', 'Technician'), path: `${basePath}/edge-setup` }] : []),
           { label: t('technician.edge_setup', 'Edge Setup') },
         ]}
         className="mb-2"
@@ -152,11 +152,12 @@ export const TechEdgeSetupPage = () => {
           <span>{t('ag.technician.techedgesetuppage.fully_automatic', 'Fully Automatic Installer')}</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-5">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
           {[
-            ['1', t('ag.technician.techedgesetuppage.connect_usb', 'Connect USB'), t('ag.technician.techedgesetuppage.connect_usb_detail', 'Connect the edge box to the laptop with a USB Type-C / OTG cable and turn ON 12V power.')],
-            ['2', t('ag.technician.techedgesetuppage.run_one_command', 'Run One Command'), t('ag.technician.techedgesetuppage.run_one_command_detail', 'Run the command below. Node runtime, CORE, auto-start and the kiosk player all install themselves.')],
-            ['3', t('ag.technician.techedgesetuppage.verify_live', 'Verify Live'), t('ag.technician.techedgesetuppage.verify_live_detail', 'Use the Handshake Monitor below to confirm the device is ONLINE with GPS and telemetry. That\'s it.')],
+            ['1', t('ag.technician.techedgesetuppage.download_zip', 'Download ZIP'), t('ag.technician.techedgesetuppage.download_zip_detail', 'Download and extract the VMOVEXA Core package ZIP file to your laptop.')],
+            ['2', t('ag.technician.techedgesetuppage.open_folder', 'Open vmovexa_core'), t('ag.technician.techedgesetuppage.open_folder_detail', 'Navigate into the extracted vmovexa_core folder (e.g., D:\\vmovexa_core).')],
+            ['3', t('ag.technician.techedgesetuppage.connect_usb', 'Connect USB'), t('ag.technician.techedgesetuppage.connect_usb_detail', 'Connect the edge box to the laptop with a USB Type-C / OTG cable and turn ON 12V power.')],
+            ['4', t('ag.technician.techedgesetuppage.run_one_command', 'Run One Command'), t('ag.technician.techedgesetuppage.run_one_command_detail', 'Run .\\deploy_edge.bat from inside vmovexa_core folder. Everything installs automatically.')],
           ].map(([n, title, detail]) => (
             <div key={n} className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-500/20 dark:border-indigo-500/30 space-y-2">
               <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">{n}</span>
@@ -169,14 +170,17 @@ export const TechEdgeSetupPage = () => {
         {/* The command */}
         <div className="space-y-2">
           <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-            {t('ag.technician.techedgesetuppage.the_command', 'The command (run from project root on the Windows laptop):')}
+            {t('ag.technician.techedgesetuppage.the_command', 'The command (run from inside the vmovexa_core folder):')}
           </span>
           <div className="flex flex-col sm:flex-row items-stretch gap-2">
             <div className="flex-1 p-3 rounded-xl bg-zinc-900 text-emerald-300 font-mono text-xs sm:text-sm overflow-x-auto whitespace-pre flex items-center">
-              deploy_edge.bat
+              <div>
+                <div className="text-zinc-500 mb-1"># Example: D:\vmovexa_core&gt;</div>
+                <div>.\deploy_edge.bat</div>
+              </div>
             </div>
             <button
-              onClick={() => copyCommand('deploy_edge.bat', t('technician.edge_setup.label_install_command', 'Install command'))}
+              onClick={() => copyCommand('.\\deploy_edge.bat', t('technician.edge_setup.label_install_command', 'Install command'))}
               className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-md shadow-indigo-500/25 transition-all active:scale-[0.98]"
             >
               <FleetIcons.Copy className="w-4 h-4 text-white" />
@@ -189,33 +193,50 @@ export const TechEdgeSetupPage = () => {
         </div>
       </div>
 
-      {/* Optional: download the raw package (for remote/offline provisioning without the repo) */}
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
-            {t('ag.technician.techedgesetuppage.offline_package', 'Offline package download (optional)')}
-          </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed max-w-2xl">
-            {t('ag.technician.techedgesetuppage.offline_package_detail', 'If you are provisioning from another laptop without the repo, download this ZIP. It bundles CORE, the Node runtime and the install scripts.')}
-          </p>
+      {/* Download Core Package - Now Required First Step */}
+      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-950/20 dark:via-indigo-950/20 dark:to-purple-950/20 rounded-2xl border-2 border-blue-500/30 dark:border-blue-500/30 p-5 sm:p-6 shadow-lg transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+              <FleetIcons.Download className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+                  {t('ag.technician.techedgesetuppage.step_1_download', 'Step 1: Download VMOVEXA Core Package')}
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
+                  {t('common.required', 'REQUIRED')}
+                </span>
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
+                {t('ag.technician.techedgesetuppage.download_first_msg', 'Download and extract this ZIP file first. It contains CORE, Node runtime, ADB tools and the deploy_edge.bat installer. After extraction, open the vmovexa_core folder and run the command from there.')}
+              </p>
+              <div className="mt-2 p-2.5 rounded-lg bg-white/80 dark:bg-zinc-900/60 border border-blue-200 dark:border-blue-800/40">
+                <p className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300">
+                  <span className="text-zinc-500 dark:text-zinc-400">{t('ag.technician.techedgesetuppage.example_path', 'Example path:')}</span> D:\vmovexa_core\deploy_edge.bat
+                </p>
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={handleDownloadZip}
+            disabled={isDownloading}
+            className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/30 transition-all disabled:opacity-50 active:scale-[0.98]"
+          >
+            {isDownloading ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>{t('technician.edge_setup.downloading', 'Downloading...')}</span>
+              </>
+            ) : (
+              <>
+                <FleetIcons.Download className="w-5 h-5 text-white" />
+                <span>{t('technician.edge_setup.download_core_package', 'Download Core Package')}</span>
+              </>
+            )}
+          </button>
         </div>
-        <button
-          onClick={handleDownloadZip}
-          disabled={isDownloading}
-          className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-md shadow-indigo-500/25 transition-all disabled:opacity-50 active:scale-[0.98]"
-        >
-          {isDownloading ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              <span>{t('technician.edge_setup.downloading', 'Downloading...')}</span>
-            </>
-          ) : (
-            <>
-              <FleetIcons.Download className="w-4 h-4 text-white" />
-              <span>{t('technician.edge_setup.download_zip', 'Download ZIP')}</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* Live Telemetry & Handshake Monitor Card */}

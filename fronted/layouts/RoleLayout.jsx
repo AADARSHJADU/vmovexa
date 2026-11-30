@@ -187,7 +187,7 @@ export const RoleLayout = ({ roleTitle, navLinks = [], disabledNav = false }) =>
       'Critical Alerts': t('nav.critical_alerts', 'Critical Alerts'),
       'Operational Alerts': t('nav.operational_alerts', 'Operational Alerts'),
       'Alerts & Notifications': t('nav.alerts_notifications', 'Alerts & Notifications'),
-      'Financial Alerts': t('nav.financial_alerts', 'Financial Alerts'),
+      'Alerts & Notifications': t('nav.alerts_notifications', 'Alerts & Notifications'),
       'Hardware Configuration': t('nav.hardware_config', 'Hardware Configuration'),
       'Hardware Status': t('nav.hardware_status', 'Hardware Status'),
       'Diagnostics Tests': t('nav.diagnostics', 'Diagnostics Tests'),
@@ -987,18 +987,18 @@ export const RoleLayout = ({ roleTitle, navLinks = [], disabledNav = false }) =>
                   className="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-zinc-800 shadow-sm group-hover:ring-2 group-hover:ring-slate-300 dark:group-hover:ring-zinc-700 transition-all bg-slate-100 dark:bg-zinc-800"
                 />
               </Link>
-              <div className="hidden lg:block text-left">
+              <div className="hidden lg:flex flex-col justify-center text-left">
                 <div className="text-xs font-bold leading-tight text-slate-900 dark:text-zinc-100">
                   {user?.name || user?.fullName || roleTitle || t('superadmin.users.th_user', 'User')}
                 </div>
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight font-medium">
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight font-medium -mt-0.5">
                   {isTenantLocked ? (user?.organization?.name || user?.org?.name || t('superadmin.tenant_details.badge_pending_verification', 'Pending Verification')) : (user?.organization?.name || user?.org?.name || t(`roles.${roleTitle.toLowerCase().replace(/[^a-z0-9]/g, '_')}`, roleTitle))}
                 </div>
                 {enrollmentNo && (
                   <button
                     type="button"
                     onClick={handleCopyEnrollmentNo}
-                    className="group/copy inline-flex items-center gap-1 text-[9px] text-slate-400 hover:text-blue-600 dark:text-zinc-500 dark:hover:text-blue-400 leading-tight font-mono font-semibold tracking-tight transition-colors cursor-copy focus:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 rounded"
+                    className="group/copy inline-flex items-center gap-1 text-[9px] text-slate-400 hover:text-blue-600 dark:text-zinc-500 dark:hover:text-blue-400 leading-none font-mono font-semibold tracking-tight transition-colors cursor-copy focus:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 rounded self-start "
                     title={`${t('common.copy', 'Copy')} ${t('common.enrollment_id', 'Enrollment ID')}: ${enrollmentNo}`}
                     aria-label={`${t('common.copy', 'Copy')} ${t('common.enrollment_id', 'Enrollment ID')} ${enrollmentNo}`}
                   >

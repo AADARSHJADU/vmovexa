@@ -109,9 +109,9 @@ export const CampaignLifecyclePage = () => {
     setBusyId(c.id);
     try {
       await sharePaymentLink(c.id, { channel: 'all' });
-      toast.success('Payment link dispatched to the customer.');
+      toast.success(t('campaign_lifecycle.payment_link_dispatched', 'Payment link dispatched to the customer.'));
     } catch (err) {
-      toast.error(err?.message || 'Could not send payment link');
+      toast.error(err?.message || t('campaign_lifecycle.could_not_send_link', 'Could not send payment link'));
     } finally {
       setBusyId(null);
     }
@@ -132,9 +132,9 @@ export const CampaignLifecyclePage = () => {
         )}
         {/* Start when paid+approved or paused→resume */}
         {((st === 'approved' && paid)) && (
-          <span className={`${btn} bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800`}>
-            <IconClock className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.scheduled_automatically', 'Scheduled automatically')}
-          </span>
+          <button disabled={busy} onClick={() => runAction(startCampaign, c.id, t('ag.advertiser.campaignlifecyclepage.campaign_live_on_screens', 'Campaign is now LIVE on screens.'))} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+            <IconPlay className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.start_ad', 'Start Ad')}
+          </button>
         )}
         {st === 'live' && (
           <button disabled={busy} onClick={() => runAction(stopCampaign, c.id, 'Campaign paused.')} className={`${btn} bg-orange-500 text-white hover:bg-orange-600`}>

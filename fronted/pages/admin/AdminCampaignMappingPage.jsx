@@ -1,4 +1,6 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+// JSX test/runtime compatibility for the project's current transform.
+// eslint-disable-next-line no-unused-vars
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../api/client.js';
@@ -13,7 +15,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 export const AdminCampaignMappingPage = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const basePath = location.pathname.startsWith('/superadmin') ? '/superadmin/admin' : '/admin';
+  const basePath = location.pathname.startsWith('/superadmin') ? '/superadmin' : '/admin';
 
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -368,7 +370,7 @@ export const AdminCampaignMappingPage = () => {
                             </button>
                           )}
                           <Link
-                            to={`/advertiser/campaigns/${c.id}`}
+                            to={`${basePath}/campaigns/${c.id}`}
                             className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold text-[11px] transition-all shadow-xs"
                           >
                             {t('ag.admin.admincampaignmappingpage.details', 'Details')}

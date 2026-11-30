@@ -161,9 +161,14 @@ export const InvoiceDesignerPage = () => {
         <div>
           <Breadcrumb
             items={[
-              { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-              { label: 'Tax Invoices', path: `${basePath}/invoices` },
-              { label: 'Invoice Designer' },
+              {
+                label: basePath.startsWith('/superadmin')
+                  ? t('nav.superadmin', 'Super Admin')
+                  : t('nav.headers.finance_portal', 'Finance Portal'),
+                path: `${basePath}/dashboard`,
+              },
+              { label: t('finance.tax_invoices', 'Tax Invoices'), path: `${basePath}/invoices` },
+              { label: t('finance.invoice_designer', 'Invoice Designer') },
             ]}
             className="mb-2"
           />

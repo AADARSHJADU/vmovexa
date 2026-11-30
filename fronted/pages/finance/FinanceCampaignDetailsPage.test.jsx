@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { FinanceCampaignDetailsPage } from './FinanceCampaignDetailsPage';
+import { FinanceCampaignDetailsPage, normalizeSavedPaymentBreakdown } from './FinanceCampaignDetailsPage';
 
 vi.mock('react-hot-toast', () => ({
   default: {
@@ -33,9 +33,23 @@ const mockCampaignData = {
   client_state: 'MP',
   client_address: 'MG Road, Main Market',
   budget: 75000,
-  taxable_amount: 75000,
-  tax_amount: 13500,
-  total_payable: 88500,
+  // Deliberately conflicting derived fields: the UI must ignore these and use
+  // only the persisted payment_breakdown below.
+  taxable_amount: 999,
+  tax_amount: 999,
+  total_payable: 1998,
+  payment_breakdown: {
+    currency: 'INR',
+    baseAmount: 75000,
+    subtotal: 75000,
+    taxableAmount: 75000,
+    gstAmount: 13500,
+    totalAmount: 88500,
+    items: [
+      { key: 'FEE_AIRTIME_BROADCAST', label: 'Base Airtime Broadcast Fee', amount: 75000, type: 'base' },
+      { key: 'GST_IGST', label: 'Integrated GST', amount: 13500, type: 'tax' },
+    ],
+  },
   payment_status: 'paid',
   payment_method: 'neft',
   status: 'live',
@@ -109,8 +123,29 @@ describe('FinanceCampaignDetailsPage', () => {
 
     // Financials
     expect(screen.getAllByText('₹88,500').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('₹75,000')).toBeInTheDocument();
-    expect(screen.getByText('₹13,500')).toBeInTheDocument();
+    expect(screen.getAllByText('₹75,000').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('₹13,500').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Base Airtime Broadcast Fee')).toBeInTheDocument();
+    expect(screen.getByText('Integrated GST')).toBeInTheDocument();
+    expect(screen.queryByText('₹1,998')).not.toBeInTheDocument();
     expect(screen.getByText('UTR9988776655')).toBeInTheDocument();
+  });
+
+  it('does not manufacture totals or tax when no saved breakdown exists', () => {
+    expect(normalizeSavedPaymentBreakdown(null)).toEqual({
+      available: false,
+      items: [],
+      taxableAmount: null,
+      taxAmount: null,
+      totalAmount: null,
+    });
+
+    expect(normalizeSavedPaymentBreakdown('{invalid-json')).toEqual({
+      available: false,
+      items: [],
+      taxableAmount: null,
+      taxAmount: null,
+      totalAmount: null,
+    });
   });
 });

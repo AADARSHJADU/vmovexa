@@ -1,16 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FleetIcons } from '../../components/FleetIcons';
 import { useSuperTechnician } from '../../hooks/superadmin/useSuperTechnician';
 import { Pagination } from '../../components/ui/Pagination';
 import { RefreshButton } from '../../components/ui/RefreshButton';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
+import { ActionDropdown } from '../../components/ui/ActionDropdown';
 import {
   getStatusConfig,
   getUrgencyConfig,
   formatDisplayValue,
-  formatExactDateTime,
   formatSlaCountdown,
   formatWorkOrderCode,
 } from '../../features/workOrders/workOrderPresentation';
@@ -33,6 +33,7 @@ const WORK_ORDER_LABEL_KEYS = {
 
 export const AssignedWorkOrdersPage = () => {
   const { t, currentLanguage } = useTranslation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeTab = searchParams.get('tab') || 'technicians'; // 'technicians' | 'work-orders'
@@ -213,6 +214,35 @@ export const AssignedWorkOrdersPage = () => {
       {/* 3. TAB 1: CENTRAL TECHNICIANS TABLE (Primary Content) */}
       {activeTab === 'technicians' && (
         <div className="space-y-4">
+          {/* Quick Filter Chips for Technicians */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: t('ag.superadmin.assignedworkorderspage.all_statuses', 'All Technicians'), value: 'all' },
+              { id: 'available', label: t('ag.superadmin.assignedworkorderspage.available', 'Available'), value: 'available' },
+              { id: 'assigned', label: t('ag.superadmin.assignedworkorderspage.assigned', 'Assigned'), value: 'assigned' },
+              { id: 'off_duty', label: t('ag.superadmin.assignedworkorderspage.off_duty', 'Off Duty'), value: 'off_duty' },
+            ].map((chip) => {
+              const isActive = techStatusFilter === chip.value;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => {
+                    setTechStatusFilter(chip.value);
+                    setTechPage(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-500/20'
+                      : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* Filters */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
@@ -292,12 +322,11 @@ export const AssignedWorkOrdersPage = () => {
                   <thead className="bg-slate-50 dark:bg-zinc-900/80 border-b border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.technician', 'Technician')}</th>
-                      <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.contact_id', 'Contact / ID')}</th>
+                      <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.contact', 'Contact')}</th>
                       <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.skills_certification', 'Skills / Certification')}</th>
                       <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.city', 'City')}</th>
                       <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.availability', 'Availability')}</th>
                       <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.jobs_completed', 'Jobs Completed')}</th>
-                      <th className="py-3 px-4">{t('ag.superadmin.assignedworkorderspage.last_active', 'Last Active')}</th>
                       <th className="py-3 px-4 text-right">{t('ag.superadmin.assignedworkorderspage.action', 'Action')}</th>
                     </tr>
                   </thead>
@@ -332,14 +361,11 @@ export const AssignedWorkOrdersPage = () => {
                             </div>
                           </td>
 
-                          {/* Contact / ID */}
+                          {/* Contact */}
                           <td className="py-3 px-4">
                             <div className="font-mono text-slate-800 dark:text-zinc-200">
                               {formatDisplayValue(tech.phone)}
                             </div>
-                            <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
-                              {t('ag.superadmin.assignedworkorderspage.id', 'ID: #')}{tech.id}
-                            </span>
                           </td>
 
                           {/* Skills / Certification */}
@@ -398,29 +424,28 @@ export const AssignedWorkOrdersPage = () => {
                             {jobsCount}
                           </td>
 
-                          {/* Last Active */}
-                          <td className="py-3 px-4 text-slate-500 dark:text-zinc-400 font-mono text-[11px]">
-                            {formatExactDateTime(profile.updated_at || tech.updated_at, currentLanguage)}
-                          </td>
-
                           {/* Actions */}
                           <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Link
-                                to={`/superadmin/technicians/assign/new?technicianId=${tech.id}`}
-                                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <FleetIcons.Plus className="w-3.5 h-3.5" />
-                                <span>{t('ag.superadmin.assignedworkorderspage.assign_work', 'Assign work')}</span>
-                              </Link>
-                              <Link
-                                to={`/superadmin/technicians/${tech.id}`}
-                                className="px-2.5 py-1.5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors text-slate-600 dark:text-zinc-300 inline-flex items-center gap-1.5 whitespace-nowrap"
-                                title={t('ag.superadmin.assignedworkorderspage.view_technician_details', 'View technician details')}
-                              >
-                                <FleetIcons.Eye className="w-4 h-4" />
-                                <span>{t('ag.superadmin.assignedworkorderspage.view_details', 'View details')}</span>
-                              </Link>
+                            <div className="flex items-center justify-end">
+                              <ActionDropdown
+                                items={[
+                                  {
+                                    label: t('ag.superadmin.assignedworkorderspage.assign_work', 'Assign work'),
+                                    icon: <FleetIcons.Plus className="w-3.5 h-3.5 text-blue-600" />,
+                                    onClick: () => navigate(`/superadmin/technicians/assign/new?technicianId=${tech.id}`),
+                                  },
+                                  {
+                                    label: t('ag.superadmin.assignedworkorderspage.view_details', 'View details'),
+                                    icon: <FleetIcons.Eye className="w-3.5 h-3.5 text-slate-500" />,
+                                    onClick: () => navigate(`/superadmin/technicians/${tech.id}`),
+                                  },
+                                  {
+                                    label: t('common.edit', 'Edit Profile'),
+                                    icon: <FleetIcons.Edit className="w-3.5 h-3.5 text-slate-500" />,
+                                    onClick: () => navigate(`/superadmin/technicians/${tech.id}/edit`),
+                                  },
+                                ]}
+                              />
                             </div>
                           </td>
                         </tr>
@@ -726,25 +751,25 @@ export const AssignedWorkOrdersPage = () => {
 
                           {/* Col 6: Action */}
                           <td className="py-3.5 px-4 align-top text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {isUnassigned && (
-                                <Link
-                                  to={`/superadmin/technicians/assign/${wo.id}/assign`}
-                                  className="px-2.5 py-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-lg text-xs font-bold transition-all shadow-2xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                                  title={t('ag.superadmin.assignedworkorderspage.dispatch_technician_to_this_work_order', 'Dispatch technician to this work order')}
-                                >
-                                  <FleetIcons.Tools className="w-3.5 h-3.5 text-white" />
-                                  <span>{t('ag.superadmin.assignedworkorderspage.dispatch', 'Dispatch')}</span>
-                                </Link>
-                              )}
-                              <Link
-                                to={`/superadmin/technicians/assign/${wo.id}`}
-                                className="px-2.5 py-1.5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors text-slate-600 dark:text-zinc-300 inline-flex items-center gap-1.5 whitespace-nowrap"
-                                title={t('ag.superadmin.assignedworkorderspage.view_work_order_details', 'View work order details')}
-                              >
-                                <FleetIcons.Eye className="w-4 h-4" />
-                                <span>{t('ag.superadmin.assignedworkorderspage.view_details', 'View details')}</span>
-                              </Link>
+                            <div className="flex items-center justify-end">
+                              <ActionDropdown
+                                items={[
+                                  ...(isUnassigned ? [{
+                                    label: t('ag.superadmin.assignedworkorderspage.dispatch', 'Dispatch'),
+                                    icon: <FleetIcons.Tools className="w-3.5 h-3.5 text-blue-600" />,
+                                    onClick: () => navigate(`/superadmin/technicians/assign/${wo.id}/assign`),
+                                  }] : [{
+                                    label: t('ag.superadmin.assignedworkorderspage.reassign', 'Reassign'),
+                                    icon: <FleetIcons.Tools className="w-3.5 h-3.5 text-purple-600" />,
+                                    onClick: () => navigate(`/superadmin/technicians/assign/${wo.id}/assign`),
+                                  }]),
+                                  {
+                                    label: t('ag.superadmin.assignedworkorderspage.view_details', 'View details'),
+                                    icon: <FleetIcons.Eye className="w-3.5 h-3.5 text-slate-500" />,
+                                    onClick: () => navigate(`/superadmin/technicians/assign/${wo.id}`),
+                                  },
+                                ]}
+                              />
                             </div>
                           </td>
                         </tr>

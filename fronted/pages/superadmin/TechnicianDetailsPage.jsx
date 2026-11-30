@@ -191,18 +191,9 @@ export const TechnicianDetailsPage = ({ tech: techProp = null, onClose = null })
         className="mb-1"
       />
 
-      {/* Top Bar with Back Button & Actions */}
+      {/* Top Bar Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose || (() => navigate('/superadmin/technicians'))}
-            className="p-2 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer"
-          >
-            <FleetIcons.ArrowLeft className="w-3.5 h-3.5" />
-            <span>{t('superadmin.technicians.back_to_list')}</span>
-          </button>
-          <span className="text-slate-300 dark:text-zinc-700">|</span>
           <span className="text-xs font-mono text-slate-500 dark:text-zinc-400 font-semibold">
             {code}
           </span>

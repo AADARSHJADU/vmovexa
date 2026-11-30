@@ -89,6 +89,9 @@ export const ENDPOINTS = {
   },
 
   CAMPAIGNS: {
+    TARGETING_PREVIEW: '/campaigns/targeting/preview',
+    TARGETING_AVAILABILITY: '/campaigns/targeting/availability',
+    LOCATIONS: (id) => `/campaigns/${id}/locations`,
     LIST: '/campaigns',
     FLEET_OPTIONS: '/campaigns/fleet-options',
     MQTT_STATUS: '/campaigns/mqtt-status',
@@ -97,6 +100,8 @@ export const ENDPOINTS = {
     TRACKING_ROUTES: '/campaigns/tracking/routes',
     ONE: (id) => `/campaigns/${id}`,
     REVIEWS: (id) => `/campaigns/${id}/reviews`,
+    REVIEWS_ALL: '/campaigns/reviews/all',
+    REVIEW_STATUS: (id) => `/campaigns/reviews/${id}/status`,
     ANALYTICS: (id) => (id && id !== 'all' ? `/campaigns/${id}/analytics` : '/campaigns/analytics'),
     SUBMIT: (id) => `/campaigns/${id}/submit`,
     APPROVE: (id) => `/campaigns/${id}/approve`,

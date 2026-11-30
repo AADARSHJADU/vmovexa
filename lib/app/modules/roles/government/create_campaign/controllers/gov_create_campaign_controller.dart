@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,8 +6,10 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
+import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
+import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 
@@ -20,7 +23,7 @@ class GovCreateCampaignController extends GetxController {
   List<String> get stepLabels => [
     'step_campaign_info'.tr,
     'step_creative_assets'.tr,
-    'step_transit_routes'.tr,
+    deliveryMode.value == 'geofence' ? 'geospatial_loc_geofence'.tr : 'step_transit_routes'.tr,
     'step_broadcast_schedule'.tr,
     'step_budget_breakdown'.tr,
     'step_review_publish'.tr,
@@ -45,35 +48,33 @@ class GovCreateCampaignController extends GetxController {
   final nameController = TextEditingController();
   final brandNameController = TextEditingController();
   final descriptionController = TextEditingController();
-  final RxString selectedCampaignType = 'Brand Awareness'.obs;
-  final RxString selectedObjective = 'Increase Brand Awareness'.obs;
-  final RxString selectedCategory = 'Retail'.obs;
+  final RxString selectedCampaignType = 'Public Awareness'.obs;
+  final RxString selectedObjective = 'Citizen Awareness'.obs;
+  final RxString selectedCategory = 'Civic & Public Welfare'.obs;
 
   final List<String> campaignTypes = [
-    'Brand Awareness',
-    'Product Promotion',
-    'Event',
-    'Offer / Promotion',
+    'Public Awareness',
+    'Policy Promotion',
+    'Tourism',
+    'Election Campaign',
   ];
 
   final List<String> objectives = [
-    'Increase Brand Awareness',
-    'Drive Sales',
-    'Store Footfall',
-    'Product Launch',
-    'Lead Generation',
+    'Citizen Awareness',
+    'Public Safety & Welfare',
+    'Policy & Scheme Dissemination',
+    'Tourism & Cultural Promotion',
+    'Electoral Participation',
   ];
 
   final List<String> categories = [
-    'Retail',
-    'Technology',
-    'Fashion',
-    'Automotive',
-    'FMCG / Grocery',
-    'Real Estate',
-    'Entertainment',
-    'Healthcare',
-    'Education',
+    'Civic & Public Welfare',
+    'Healthcare & Sanitation',
+    'Traffic & Road Safety',
+    'Tourism & Culture',
+    'Elections & Democracy',
+    'Education & Skill Development',
+    'Environment & Green Energy',
   ];
 
   // Sponsoring Authority & Nodal Officer Details
@@ -102,8 +103,13 @@ class GovCreateCampaignController extends GetxController {
   final RxInt selectedPreviewIndex = 0.obs;
 
   // ==========================================================
-  // STEP 3: TRANSIT INVENTORY (ROUTES, BUSES & SCREENS)
+  // STEP 3: TRANSIT INVENTORY / GEOFENCE DELIVERY
   // ==========================================================
+  final RxString deliveryMode = 'geofence'.obs; // 'geofence' | 'inventory'
+  final RxList<GovGeofenceModel> geofences = <GovGeofenceModel>[].obs;
+  final Rxn<TargetingPreviewModel> targetingPreview = Rxn<TargetingPreviewModel>();
+  final RxBool isLoadingPreview = false.obs;
+
   final RxList<FleetOptionModel> availableFleets = <FleetOptionModel>[].obs;
   final RxBool isLoadingFleets = false.obs;
   final RxList<TransitRouteModel> allTransitRoutes = <TransitRouteModel>[].obs;
@@ -115,8 +121,214 @@ class GovCreateCampaignController extends GetxController {
   final RxMap<int, bool> expandedRoutes = <int, bool>{}.obs;
   final RxMap<String, bool> expandedBuses = <String, bool>{}.obs;
 
-  int get totalSelectedVehicles => selectedTargets.fold(0, (sum, t) => sum + (t.vehicleIds.isNotEmpty ? t.vehicleIds.length : t.vehicleCount));
-  int get totalSelectedScreens => selectedTargets.fold(0, (sum, t) => sum + (t.totalScreens > 0 ? t.totalScreens : t.screenIds.length));
+  int get totalSelectedVehicles => deliveryMode.value == 'geofence'
+      ? (targetingPreview.value?.insideVehicles ?? 0)
+      : selectedTargets.fold(0, (sum, t) => sum + (t.vehicleIds.isNotEmpty ? t.vehicleIds.length : t.vehicleCount));
+  int get totalSelectedScreens => deliveryMode.value == 'geofence'
+      ? (targetingPreview.value?.supportedDevices ?? 0)
+      : selectedTargets.fold(0, (sum, t) => sum + (t.totalScreens > 0 ? t.totalScreens : t.screenIds.length));
+
+  // Geofence Interactive State & Controls matching Admin Panel
+  final RxInt activeGeofenceIndex = 0.obs;
+  final locationSearchController = TextEditingController();
+  final RxList<GooglePlaceItemModel> locationPredictions = <GooglePlaceItemModel>[].obs;
+  final RxBool isSearchingLocation = false.obs;
+  final RxBool isCoordinatesExpanded = false.obs;
+  final latitudeInputController = TextEditingController();
+  final longitudeInputController = TextEditingController();
+  final radiusInputController = TextEditingController();
+  Timer? _locationSearchDebounce;
+
+  GovGeofenceModel? get activeGeofence {
+    if (geofences.isEmpty) return null;
+    final idx = activeGeofenceIndex.value.clamp(0, geofences.length - 1);
+    return geofences[idx];
+  }
+
+  void syncActiveGeofenceInputs() {
+    final active = activeGeofence;
+    if (active != null) {
+      latitudeInputController.text = active.latitude != null ? active.latitude.toString() : '';
+      longitudeInputController.text = active.longitude != null ? active.longitude.toString() : '';
+      radiusInputController.text = (active.radiusM / 1000.0).toStringAsFixed(1);
+    } else {
+      latitudeInputController.clear();
+      longitudeInputController.clear();
+      radiusInputController.text = '2.0';
+    }
+  }
+
+  void setActiveGeofence(int index) {
+    if (index >= 0 && index < geofences.length) {
+      activeGeofenceIndex.value = index;
+      syncActiveGeofenceInputs();
+    }
+  }
+
+  void addGeofence([GovGeofenceModel? fence]) {
+    final newFence = fence ??
+        GovGeofenceModel(
+          label: '${'geofence_selected_location'.tr} ${geofences.length + 1}',
+          address: '',
+          latitude: 22.7196,
+          longitude: 75.8577,
+          radiusM: 2000,
+        );
+    geofences.add(newFence);
+    activeGeofenceIndex.value = geofences.length - 1;
+    syncActiveGeofenceInputs();
+    locationSearchController.clear();
+    locationPredictions.clear();
+    fetchTargetingPreview();
+  }
+
+  void updateActiveGeofence(GovGeofenceModel updated) {
+    if (geofences.isEmpty) {
+      addGeofence(updated);
+      return;
+    }
+    final idx = activeGeofenceIndex.value.clamp(0, geofences.length - 1);
+    geofences[idx] = updated;
+    syncActiveGeofenceInputs();
+    fetchTargetingPreview();
+  }
+
+  void updateActiveRadiusKm(double km) {
+    final current = activeGeofence;
+    if (current == null) return;
+    final meters = (km * 1000).round().clamp(100, 50000);
+    updateActiveGeofence(current.copyWith(radiusM: meters));
+  }
+
+  void updateActiveCoordinates(double? lat, double? lng, {String? label, String? address}) {
+    final current = activeGeofence;
+    if (current == null) {
+      addGeofence(GovGeofenceModel(
+        label: label ?? 'geofence_selected_location'.tr,
+        address: address ?? '',
+        latitude: lat,
+        longitude: lng,
+        radiusM: 2000,
+      ));
+      return;
+    }
+    updateActiveGeofence(current.copyWith(
+      label: label ?? current.label,
+      address: address ?? current.address,
+      latitude: lat,
+      longitude: lng,
+    ));
+  }
+
+  void selectMapCoordinates(double lat, double lng) {
+    final current = activeGeofence;
+    final double roundedLat = double.parse(lat.toStringAsFixed(7));
+    final double roundedLng = double.parse(lng.toStringAsFixed(7));
+    if (current == null) {
+      addGeofence(GovGeofenceModel(
+        label: 'geofence_selected_location'.tr,
+        address: '',
+        latitude: roundedLat,
+        longitude: roundedLng,
+        radiusM: 2000,
+      ));
+    } else {
+      updateActiveGeofence(current.copyWith(
+        label: current.label.isNotEmpty ? current.label : 'geofence_selected_location'.tr,
+        latitude: roundedLat,
+        longitude: roundedLng,
+      ));
+    }
+  }
+
+  void onLocationSearchChanged(String query) {
+    _locationSearchDebounce?.cancel();
+    if (query.trim().length < 3) {
+      locationPredictions.clear();
+      isSearchingLocation.value = false;
+      return;
+    }
+    _locationSearchDebounce = Timer(const Duration(milliseconds: 400), () async {
+      isSearchingLocation.value = true;
+      try {
+        final res = await FleetService.to.searchGooglePlaces(query.trim());
+        if (res.success && res.data != null) {
+          locationPredictions.assignAll(res.data!);
+        } else {
+          locationPredictions.clear();
+        }
+      } catch (e) {
+        locationPredictions.clear();
+      } finally {
+        isSearchingLocation.value = false;
+      }
+    });
+  }
+
+  void selectPlacePrediction(GooglePlaceItemModel place) {
+    final lat = place.latitude ?? 22.7196;
+    final lng = place.longitude ?? 75.8577;
+    final label = place.name.isNotEmpty
+        ? place.name
+        : (place.formattedAddress.isNotEmpty ? place.formattedAddress : 'geofence_selected_location'.tr);
+    final address = place.formattedAddress;
+
+    updateActiveCoordinates(lat, lng, label: label, address: address);
+    locationSearchController.text = label;
+    locationPredictions.clear();
+  }
+
+  void updateGeofence(int index, GovGeofenceModel updated) {
+    if (index >= 0 && index < geofences.length) {
+      geofences[index] = updated;
+      if (index == activeGeofenceIndex.value) {
+        syncActiveGeofenceInputs();
+      }
+      fetchTargetingPreview();
+    }
+  }
+
+  void removeGeofence(int index) {
+    if (index >= 0 && index < geofences.length) {
+      geofences.removeAt(index);
+      if (geofences.isEmpty) {
+        addGeofence();
+      } else {
+        if (activeGeofenceIndex.value >= geofences.length) {
+          activeGeofenceIndex.value = geofences.length - 1;
+        }
+        syncActiveGeofenceInputs();
+      }
+      fetchTargetingPreview();
+    }
+  }
+
+  Future<void> fetchTargetingPreview() async {
+    if (deliveryMode.value != 'geofence' || geofences.isEmpty) {
+      targetingPreview.value = null;
+      return;
+    }
+    final validFences = geofences.where((g) => g.isValid).toList();
+    if (validFences.isEmpty) return;
+
+    isLoadingPreview.value = true;
+    try {
+      final payload = <String, dynamic>{
+        'delivery_mode': 'geofence',
+        'geofences': validFences.map((g) => g.toJson()).toList(),
+        if (isEditMode.value && editingCampaignId.value.isNotEmpty)
+          'campaign_id': editingCampaignId.value,
+      };
+      final res = await _govService.previewTargeting(payload);
+      if (res.success && res.data != null) {
+        targetingPreview.value = res.data;
+      }
+    } catch (e) {
+      debugPrint('[GovCreateCampaign] Error previewing targeting: $e');
+    } finally {
+      isLoadingPreview.value = false;
+    }
+  }
 
   // ==========================================================
   // STEP 4: SCHEDULE & BROADCAST AIRTIME
@@ -260,6 +472,17 @@ class GovCreateCampaignController extends GetxController {
   }
 
   void _initDefaults() {
+    if (geofences.isEmpty) {
+      geofences.add(GovGeofenceModel(
+        label: '${'geofence_selected_location'.tr} 1',
+        address: 'Indore, Madhya Pradesh',
+        latitude: 22.7196,
+        longitude: 75.8577,
+        radiusM: 2000,
+      ));
+      syncActiveGeofenceInputs();
+      fetchTargetingPreview();
+    }
     if (breakdownItems.isEmpty) {
       breakdownItems.assignAll([
         BreakdownItemModel(
@@ -330,6 +553,15 @@ class GovCreateCampaignController extends GetxController {
       );
     }
 
+    // Step 3: Delivery Mode & Geofences
+    if (c.deliveryMode != null && c.deliveryMode!.isNotEmpty) {
+      deliveryMode.value = c.deliveryMode!;
+    }
+    if (c.geofences != null && c.geofences!.isNotEmpty) {
+      geofences.assignAll(c.geofences!);
+      fetchTargetingPreview();
+    }
+
     // Step 4: Schedule
     if (c.startDate != null) {
       startDate.value = c.startDate!;
@@ -373,6 +605,11 @@ class GovCreateCampaignController extends GetxController {
     videoUrlController.dispose();
     baseAmountController.dispose();
     qrRedirectUrlController.dispose();
+    locationSearchController.dispose();
+    latitudeInputController.dispose();
+    longitudeInputController.dispose();
+    radiusInputController.dispose();
+    _locationSearchDebounce?.cancel();
     for (final textController in amountControllers.values) {
       textController.dispose();
     }
@@ -1045,16 +1282,67 @@ class GovCreateCampaignController extends GetxController {
 
   Future<void> checkSlotAvailability() async {
     isCheckingSlot.value = true;
-    await Future.delayed(const Duration(milliseconds: 600));
-    slotAvailable.value = true;
-    slotConflict.value = false;
-    isCheckingSlot.value = false;
-    Get.snackbar(
-      'slot_availability_title'.tr,
-      'slot_available_success'.tr,
-      backgroundColor: const Color(0xFF10B981),
-      colorText: Colors.white,
-    );
+    try {
+      if (deliveryMode.value == 'geofence') {
+        final validFences = geofences.where((g) => g.isValid).toList();
+        if (validFences.isEmpty) {
+          isCheckingSlot.value = false;
+          Get.snackbar('required_label'.tr, 'Please configure valid geofences before checking availability.');
+          return;
+        }
+        final payload = <String, dynamic>{
+          'delivery_mode': 'geofence',
+          'geofences': validFences.map((g) => g.toJson()).toList(),
+          'start_date': DateFormat('yyyy-MM-dd').format(startDate.value),
+          'end_date': DateFormat('yyyy-MM-dd').format(endDate.value),
+          'broadcast_start_time': dailySlotStart.value,
+          'broadcast_end_time': dailySlotEnd.value,
+          'active_days': selectedDays.toList(),
+          if (isEditMode.value && editingCampaignId.value.isNotEmpty)
+            'campaign_id': editingCampaignId.value,
+        };
+        final res = await _govService.checkTargetingAvailability(payload);
+        isCheckingSlot.value = false;
+        if (res.data != null) {
+          slotConflict.value = res.data!.conflict;
+          slotConflictMessage.value = res.data!.message;
+          slotAvailable.value = !res.data!.conflict;
+          if (res.data!.conflict) {
+            Get.snackbar(
+              'slot_conflict_detected'.tr,
+              res.data!.message,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+              duration: const Duration(seconds: 4),
+            );
+          } else {
+            Get.snackbar(
+              'slot_availability_title'.tr,
+              res.data!.message.isNotEmpty ? res.data!.message : 'slot_available_success'.tr,
+              backgroundColor: const Color(0xFF10B981),
+              colorText: Colors.white,
+            );
+          }
+        } else {
+          slotConflict.value = false;
+          slotAvailable.value = true;
+        }
+      } else {
+        await Future.delayed(const Duration(milliseconds: 600));
+        slotAvailable.value = true;
+        slotConflict.value = false;
+        isCheckingSlot.value = false;
+        Get.snackbar(
+          'slot_availability_title'.tr,
+          'slot_available_success'.tr,
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      isCheckingSlot.value = false;
+      Get.snackbar('common.error'.tr, e.toString(), backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+    }
   }
 
   // ==========================================================
@@ -1294,8 +1582,15 @@ class GovCreateCampaignController extends GetxController {
   }
 
   bool validateStep2() {
-    if (selectedCreativeType.value == 'URL' && videoUrlController.text.trim().isNotEmpty) {
-      addVideoUrlToCreatives();
+    if (creativeItems.any((c) => c.type.toUpperCase() == 'URL') || videoUrlController.text.trim().isNotEmpty) {
+      Get.snackbar(
+        'error'.tr,
+        'Upload image, video or PDF files for reliable location playback. Streaming links are not supported in government campaigns.',
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 4),
+      );
+      return false;
     }
     if (creativeItems.isEmpty) {
       Get.snackbar('required_label'.tr, 'attach_creative_or_url_msg'.tr,
@@ -1306,6 +1601,22 @@ class GovCreateCampaignController extends GetxController {
   }
 
   bool validateStep3() {
+    if (deliveryMode.value == 'geofence') {
+      if (geofences.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Choose one or more map locations and a radius between 0.1 and 50 km for each.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      for (int i = 0; i < geofences.length; i++) {
+        final g = geofences[i];
+        if (!g.isValid) {
+          Get.snackbar('required_label'.tr, 'Location #${i + 1} has invalid coordinates or radius (must be 100m to 50,000m)',
+              backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+          return false;
+        }
+      }
+      return true;
+    }
     if (selectedTargets.isEmpty) {
       Get.snackbar('required_label'.tr, 'select_transit_route_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
@@ -1332,6 +1643,11 @@ class GovCreateCampaignController extends GetxController {
     }
     if (dailySlotStart.value.compareTo(dailySlotEnd.value) >= 0) {
       Get.snackbar('required_label'.tr, 'end_time_must_be_later_msg'.tr,
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (slotConflict.value) {
+      Get.snackbar('slot_conflict_detected'.tr, slotConflictMessage.value.isNotEmpty ? slotConflictMessage.value : 'Please choose a different area or schedule.',
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -1467,7 +1783,10 @@ class GovCreateCampaignController extends GetxController {
         'client_pincode': clientPincodeController.text.trim(),
         'client_latitude': clientLatitude.value,
         'client_longitude': clientLongitude.value,
-        'targeting_mode': 'All Screens',
+        'delivery_mode': deliveryMode.value,
+        if (deliveryMode.value == 'geofence')
+          'geofences': geofences.map((g) => g.toJson()).toList(),
+        'targeting_mode': deliveryMode.value == 'geofence' ? 'Geofence' : 'All Screens',
         'placement': 'All Screens',
         'timezone': timezone.value,
         'start_date': DateFormat('yyyy-MM-dd').format(startDate.value),
@@ -1485,8 +1804,8 @@ class GovCreateCampaignController extends GetxController {
         'active_days': selectedDays.toList(),
         'broadcast_start_time': dailySlotStart.value,
         'broadcast_end_time': dailySlotEnd.value,
-        'targets': targetsPayload,
-        'slots': slotsPayload,
+        'targets': deliveryMode.value == 'geofence' ? [] : targetsPayload,
+        if (deliveryMode.value != 'geofence') 'slots': slotsPayload,
         'total_vehicles': totalSelectedVehicles,
         'total_screens': totalSelectedScreens,
       };
@@ -1553,6 +1872,8 @@ class GovCreateCampaignController extends GetxController {
         'clientPincode': clientPincodeController.text.trim(),
         'clientLatitude': clientLatitude.value,
         'clientLongitude': clientLongitude.value,
+        'deliveryMode': deliveryMode.value,
+        'geofences': geofences.map((g) => g.toJson()).toList(),
         'startDate': startDate.value.toIso8601String(),
         'endDate': endDate.value.toIso8601String(),
         'dailySlotStart': dailySlotStart.value,
@@ -1643,6 +1964,17 @@ class GovCreateCampaignController extends GetxController {
       if (draft['clientLatitude'] != null) clientLatitude.value = (draft['clientLatitude'] as num).toDouble();
       if (draft['clientLongitude'] != null) clientLongitude.value = (draft['clientLongitude'] as num).toDouble();
 
+      if (draft['deliveryMode'] != null) {
+        deliveryMode.value = draft['deliveryMode'].toString();
+      }
+      if (draft['geofences'] is List) {
+        geofences.clear();
+        for (final g in draft['geofences']) {
+          if (g is Map) geofences.add(GovGeofenceModel.fromJson(Map<String, dynamic>.from(g)));
+        }
+        fetchTargetingPreview();
+      }
+
       if (draft['startDate'] != null) {
         final d = DateTime.tryParse(draft['startDate']);
         if (d != null) startDate.value = d;
@@ -1716,8 +2048,54 @@ class GovCreateCampaignController extends GetxController {
 
   String getDropdownItemLabel(String item) {
     switch (item) {
+      // Government Campaign Types
+      case 'Public Awareness':
+        return 'type_public_awareness'.tr;
+      case 'Policy Promotion':
+        return 'type_policy_promotion'.tr;
+      case 'Tourism':
+        return 'type_tourism'.tr;
+      case 'Election Campaign':
+        return 'type_election_campaign'.tr;
+
+      // Government Objectives
+      case 'Citizen Awareness':
+        return 'obj_citizen_awareness'.tr;
+      case 'Public Safety & Welfare':
+        return 'obj_public_safety'.tr;
+      case 'Policy & Scheme Dissemination':
+        return 'obj_policy_dissemination'.tr;
+      case 'Tourism & Cultural Promotion':
+        return 'obj_tourism_promotion'.tr;
+      case 'Electoral Participation':
+        return 'obj_electoral_participation'.tr;
+
+      // Government Categories
+      case 'Civic & Public Welfare':
+        return 'cat_civic_welfare'.tr;
+      case 'Healthcare & Sanitation':
+        return 'cat_health_sanitation'.tr;
+      case 'Traffic & Road Safety':
+        return 'cat_traffic_safety'.tr;
+      case 'Tourism & Culture':
+        return 'cat_tourism_culture'.tr;
+      case 'Elections & Democracy':
+        return 'cat_elections'.tr;
+      case 'Education & Skill Development':
+        return 'cat_education_skills'.tr;
+      case 'Environment & Green Energy':
+        return 'cat_environment'.tr;
+
+      // Fallback/Legacy
       case 'Increase Brand Awareness':
-        return 'objective_brand_awareness'.tr;
+      case 'Brand Awareness':
+        return 'type_brand_awareness'.tr;
+      case 'Product Promotion':
+        return 'type_product_promotion'.tr;
+      case 'Event':
+        return 'type_event'.tr;
+      case 'Offer / Promotion':
+        return 'type_offer_promotion'.tr;
       case 'Drive Sales':
         return 'objective_drive_sales'.tr;
       case 'Store Footfall':

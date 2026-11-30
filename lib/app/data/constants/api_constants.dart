@@ -181,10 +181,14 @@ class ApiConstants {
   static const String campaignFleetOptions = '/campaigns/fleet-options';
   static const String campaignTrackingLive = '/campaigns/tracking/live';
   static const String campaignTrackingRoutes = '/campaigns/tracking/routes';
+  static const String campaignTargetingPreview = '/campaigns/targeting/preview';
+  static const String campaignTargetingAvailability = '/campaigns/targeting/availability';
+  static String campaignLocations(String id) => '/campaigns/$id/locations';
 
 // Emergency Broadcasts Endpoints
   static const String emergencyBroadcasts = '/emergency-broadcasts';
   static String emergencyBroadcastOne(String id) => '/emergency-broadcasts/$id';
+  static const String emergencyBroadcastTargetingPreview = '/emergency-broadcasts/targeting/preview';
   static String emergencyBroadcastApprove(String id) => '/emergency-broadcasts/$id/approve';
   static String emergencyBroadcastReject(String id) => '/emergency-broadcasts/$id/reject';
   static String emergencyBroadcastRevoke(String id) => '/emergency-broadcasts/$id/revoke';

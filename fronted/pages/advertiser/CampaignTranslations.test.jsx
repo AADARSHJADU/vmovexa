@@ -18,6 +18,7 @@ const t = (key, fallback = key, params = {}) => (LOCAL_TRANSLATIONS.hi[key] || f
   .replace(/{{(\w+)}}/g, (_, name) => params[name] ?? '');
 
 vi.mock('../../hooks/useTranslation', () => ({ useTranslation: () => ({ t, currentLanguage: 'hi' }) }));
+vi.mock('../../hooks/useCampaignTargeting', () => ({ useCampaignTargeting: () => ({ checkAvailability: mocks.loadSlotAvailability }) }));
 vi.mock('../../hooks/advertiser/useAdvertiserRole', () => ({ useAdvertiserRole: () => ({
   ...mocks, user: { role: 'ROLE-SUPER-ADMIN' },
   canCreateCampaign: true, canEditCampaign: true, canSubmitCampaign: true,
@@ -68,8 +69,19 @@ describe('Hindi campaign pages', () => {
 
   it('translates wizard validation errors', () => {
     mount(<CreateCampaignPage />, '/superadmin/advertiser/campaigns/create');
+    expect(screen.getByRole('option', { name: t('campaign_create.obj_brand_awareness', 'Increase Brand Awareness') })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t('campaign_create.next_step', 'Next Step') }));
     expect(mocks.error).toHaveBeenCalledWith('कृपया अभियान का नाम दर्ज करें');
+  });
+
+  it.each(['advertiser', 'government'])('uses map targeting in step 3 for %s campaigns', (ownerType) => {
+    localStorage.setItem('vmovexa_draft_campaign', JSON.stringify({ name: 'Area test', savedStep: 3, deliveryMode: 'geofence' }));
+    mount(<CreateCampaignPage ownerType={ownerType} />, `/${ownerType}/campaigns/create`);
+    fireEvent.click(screen.getByRole('button', { name: t('campaign_create.restore_draft') }));
+    expect(screen.getByLabelText('Campaign geofence map')).toBeTruthy();
+    expect(screen.getByLabelText('Radius (km)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('campaign_create.next_step', 'Next Step') }));
+    expect(mocks.error).toHaveBeenCalledWith(t('geofence.invalid', 'Choose one or more map locations and a radius between 0.1 and 50 km for each.'));
   });
 
   it('restores a schedule draft and saves canonical weekday values from Hindi presets', () => {

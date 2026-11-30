@@ -107,10 +107,11 @@ export const AssignTechnicianPage = () => {
   const [roadMetrics, setRoadMetrics] = useState({});
   const [loadingRoadMetrics, setLoadingRoadMetrics] = useState(false);
 
-  // Initial Load: Organizations and Available Central Technicians
+  // Initial Load: Organizations and all on-duty Central Technicians.
+  // Busy technicians remain assignable for multi-job dispatch.
   useEffect(() => {
     loadOrganizations({ limit: 100, exclude_status: 'pending_approval,pending,awaiting_subscription,rejected' }).catch(() => {});
-    loadCentralTechnicians({ limit: 100, status: 'active', profileStatus: 'available' }).catch(() => {});
+    loadCentralTechnicians({ limit: 100, status: 'active' }).catch(() => {});
   }, [loadOrganizations, loadCentralTechnicians]);
 
   // Load existing work order if orderId is present
@@ -240,7 +241,10 @@ export const AssignTechnicianPage = () => {
     });
   }, [organizations]);
   const techsList = useMemo(
-    () => (Array.isArray(centralTechnicians) ? centralTechnicians : []),
+    () => (Array.isArray(centralTechnicians) ? centralTechnicians : []).filter((technician) => {
+      const profileStatus = String(technician.technicianProfile?.status || '').toLowerCase();
+      return profileStatus === 'available' || profileStatus === 'assigned';
+    }),
     [centralTechnicians]
   );
 
@@ -253,6 +257,7 @@ export const AssignTechnicianPage = () => {
       return {
         technician,
         profile,
+        isBusy: profile.status === 'assigned',
         coordinates,
         distanceKm: targetLocation && coordinates
           ? haversineDistanceKm(targetLocation, coordinates)
@@ -267,6 +272,7 @@ export const AssignTechnicianPage = () => {
       };
     })
     .sort((a, b) => {
+      if (a.isBusy !== b.isBusy) return a.isBusy ? 1 : -1;
       if (a.distanceKm == null && b.distanceKm == null) return String(a.technician.name || '').localeCompare(String(b.technician.name || ''));
       if (a.distanceKm == null) return 1;
       if (b.distanceKm == null) return -1;
@@ -323,7 +329,7 @@ export const AssignTechnicianPage = () => {
       return;
     }
     if (!selectedTechId) {
-      toast.error(t('ag.superadmin.assigntechnicianpage.please_select_an_available_central_t', 'Please select an available central technician.'));
+      toast.error(t('ag.superadmin.assigntechnicianpage.please_select_an_available_central_t', 'Please select an active central technician.'));
       return;
     }
     if (!issueCategory.trim()) {
@@ -559,7 +565,7 @@ export const AssignTechnicianPage = () => {
               <span>{t('ag.superadmin.assigntechnicianpage.central_pool_field_technician', 'Central Pool Field Technician')}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              {t('ag.superadmin.assigntechnicianpage.select_an_available_technician_with_role_cen', 'Select an available technician with ROLE-CENTRAL-TECH credentials.')}
+              {t('ag.superadmin.assigntechnicianpage.select_an_active_central_technician', 'Select an active Central Technician. Busy technicians can also receive another work order.')}
             </p>
           </div>
 
@@ -573,13 +579,13 @@ export const AssignTechnicianPage = () => {
               className="w-full px-3 py-2.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
               required
             >
-              <option value="">{t('ag.superadmin.assigntechnicianpage.select_available_technician', '-- Select Available Technician --')}</option>
+              <option value="">{t('ag.superadmin.assigntechnicianpage.select_active_technician', '-- Select Active Technician --')}</option>
               {rankedTechnicians.map(({ technician: tech, profile }) => {
                 const st = profile.status || tech.status || 'available';
                 const city = profile.city || profile.base_city || tech.city;
                 return (
                   <option key={tech.id} value={tech.id}>
-                    {tech.name} ({({ available: t("admin.drivers.status_available", "Available"), assigned: t("ag.admin.gpsdevicedetailspage.assigned", "Assigned"), off_duty: t("admin.drivers.status_off_duty", "Off Duty") })[st] || st}) — {city || t("superadmin.assignment_finance.central_pool", "Central Pool")} {t('ag.superadmin.assigntechnicianpage.id', '(ID: #')}{tech.id})
+                    {tech.name} ({({ available: t("admin.drivers.status_available", "Available"), assigned: t("common.busy_assignable", "Busy - Assignable"), off_duty: t("admin.drivers.status_off_duty", "Off Duty") })[st] || st}) — {city || t("superadmin.assignment_finance.central_pool", "Central Pool")} {t('ag.superadmin.assigntechnicianpage.id', '(ID: #')}{tech.id})
                   </option>
                 );
               })}
@@ -607,8 +613,8 @@ export const AssignTechnicianPage = () => {
             <div className="p-3.5 space-y-2.5 bg-white dark:bg-zinc-900">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">{t('ag.superadmin.assigntechnicianpage.nearest_available_technicians', 'Nearest available technicians')}</h3>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">{t('ag.superadmin.assigntechnicianpage.sorted_by_saved_gps_google_road_distance_and', 'Sorted by saved GPS; Google road distance and ETA are checked for the nearest matches.')}</p>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">{t('ag.superadmin.assigntechnicianpage.active_technicians', 'Active technicians')}</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">{t('ag.superadmin.assigntechnicianpage.available_first_busy_assignable', 'Available technicians are listed first; busy technicians remain selectable for multi-job dispatch.')}</p>
                 </div>
                 {loadingRoadMetrics && <span className="text-[10px] font-bold text-blue-600 animate-pulse whitespace-nowrap">{t('ag.superadmin.assigntechnicianpage.checking_routes', 'Checking routes…')}</span>}
               </div>
@@ -616,7 +622,7 @@ export const AssignTechnicianPage = () => {
               {!selectedVehicleId ? (
                 <p className="text-xs text-slate-500 dark:text-zinc-400 py-3">{t('ag.superadmin.assigntechnicianpage.select_the_target_vehicle_first_to_get_locat', 'Select the target vehicle first to get location-based suggestions.')}</p>
               ) : rankedTechnicians.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-zinc-400 py-3">{t('ag.superadmin.assigntechnicianpage.no_active_and_available_technicians_found', 'No active and available technicians found.')}</p>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 py-3">{t('ag.superadmin.assigntechnicianpage.no_active_on_duty_technicians_found', 'No active on-duty technicians found.')}</p>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                   {rankedTechnicians.map((item, index) => {
@@ -630,6 +636,11 @@ export const AssignTechnicianPage = () => {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs font-black text-slate-900 dark:text-white">{tech.name}</span>
+                              {item.isBusy ? (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 text-[9px] font-black uppercase">{t('common.busy_assignable', 'Busy - Assignable')}</span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[9px] font-black uppercase">{t('admin.drivers.status_available', 'Available')}</span>
+                              )}
                               {isRecommended && <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[9px] font-black uppercase">{t('ag.superadmin.assigntechnicianpage.nearest_suggestion', 'Nearest suggestion')}</span>}
                             </div>
                             <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 line-clamp-2">{item.address}</p>

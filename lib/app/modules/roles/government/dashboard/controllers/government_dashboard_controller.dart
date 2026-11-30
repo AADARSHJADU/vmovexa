@@ -1,12 +1,15 @@
 // lib/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
+import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
+import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 
 // Alias for backwards compatibility with any existing view references
@@ -65,6 +68,214 @@ class GovernmentDashboardController extends GetxController {
   final RxInt selectedPreviewIndex = 0.obs;
   final RxString activeCreativeTab = 'All'.obs; // 'All', 'Image', 'Video', 'PDF', 'URL'
   final mediaUrlInputController = TextEditingController();
+
+  // Emergency Geofence Targeting matching Admin Panel & GeofencePicker
+  final RxList<GovGeofenceModel> emergencyGeofences = <GovGeofenceModel>[].obs;
+  final Rxn<TargetingPreviewModel> emergencyTargetingPreview = Rxn<TargetingPreviewModel>();
+  final RxBool isLoadingEmergencyPreview = false.obs;
+
+  final RxInt activeEmergencyGeofenceIndex = 0.obs;
+  final locationSearchController = TextEditingController();
+  final RxList<GooglePlaceItemModel> locationPredictions = <GooglePlaceItemModel>[].obs;
+  final RxBool isSearchingLocation = false.obs;
+  final RxBool isCoordinatesExpanded = false.obs;
+  final latitudeInputController = TextEditingController();
+  final longitudeInputController = TextEditingController();
+  final radiusInputController = TextEditingController();
+  Timer? _locationSearchDebounce;
+
+  GovGeofenceModel? get activeEmergencyGeofence {
+    if (emergencyGeofences.isEmpty) return null;
+    final idx = activeEmergencyGeofenceIndex.value.clamp(0, emergencyGeofences.length - 1);
+    return emergencyGeofences[idx];
+  }
+
+  void syncActiveEmergencyGeofenceInputs() {
+    final cur = activeEmergencyGeofence;
+    if (cur != null) {
+      latitudeInputController.text = cur.latitude != null ? cur.latitude.toString() : '';
+      longitudeInputController.text = cur.longitude != null ? cur.longitude.toString() : '';
+      radiusInputController.text = cur.radiusKm.toStringAsFixed(1);
+    } else {
+      latitudeInputController.clear();
+      longitudeInputController.clear();
+      radiusInputController.text = '2.0';
+    }
+  }
+
+  void setActiveEmergencyGeofence(int index) {
+    if (index >= 0 && index < emergencyGeofences.length) {
+      activeEmergencyGeofenceIndex.value = index;
+      syncActiveEmergencyGeofenceInputs();
+      final cur = emergencyGeofences[index];
+      if (cur.label.isNotEmpty && !cur.label.startsWith('Zone ')) {
+        locationSearchController.text = cur.label;
+      } else {
+        locationSearchController.clear();
+      }
+      locationPredictions.clear();
+    }
+  }
+
+  void addEmergencyGeofence({
+    String label = '',
+    String address = '',
+    double latitude = 22.7196,
+    double longitude = 75.8577,
+    int radiusM = 2000,
+  }) {
+    final newFence = GovGeofenceModel(
+      label: label.isNotEmpty ? label : 'geofence_selected_location'.tr,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      radiusM: radiusM,
+    );
+    emergencyGeofences.add(newFence);
+    activeEmergencyGeofenceIndex.value = emergencyGeofences.length - 1;
+    syncActiveEmergencyGeofenceInputs();
+    locationSearchController.clear();
+    locationPredictions.clear();
+    fetchEmergencyTargetingPreview();
+  }
+
+  void updateActiveEmergencyGeofence(GovGeofenceModel updated) {
+    if (emergencyGeofences.isEmpty) {
+      addEmergencyGeofence(
+        label: updated.label,
+        address: updated.address,
+        latitude: updated.latitude ?? 22.7196,
+        longitude: updated.longitude ?? 75.8577,
+        radiusM: updated.radiusM,
+      );
+      return;
+    }
+    final idx = activeEmergencyGeofenceIndex.value.clamp(0, emergencyGeofences.length - 1);
+    emergencyGeofences[idx] = updated;
+    syncActiveEmergencyGeofenceInputs();
+    fetchEmergencyTargetingPreview();
+  }
+
+  void updateEmergencyGeofence(int index, GovGeofenceModel updated) {
+    if (index >= 0 && index < emergencyGeofences.length) {
+      emergencyGeofences[index] = updated;
+      if (index == activeEmergencyGeofenceIndex.value) {
+        syncActiveEmergencyGeofenceInputs();
+      }
+      fetchEmergencyTargetingPreview();
+    }
+  }
+
+  void removeEmergencyGeofence(int index) {
+    if (index >= 0 && index < emergencyGeofences.length) {
+      emergencyGeofences.removeAt(index);
+      if (emergencyGeofences.isEmpty) {
+        activeEmergencyGeofenceIndex.value = 0;
+        syncActiveEmergencyGeofenceInputs();
+        locationSearchController.clear();
+        locationPredictions.clear();
+        emergencyTargetingPreview.value = null;
+      } else {
+        if (activeEmergencyGeofenceIndex.value >= emergencyGeofences.length) {
+          activeEmergencyGeofenceIndex.value = emergencyGeofences.length - 1;
+        }
+        syncActiveEmergencyGeofenceInputs();
+        fetchEmergencyTargetingPreview();
+      }
+    }
+  }
+
+  void onLocationSearchChanged(String query) {
+    _locationSearchDebounce?.cancel();
+    if (query.trim().length < 3) {
+      locationPredictions.clear();
+      isSearchingLocation.value = false;
+      return;
+    }
+    isSearchingLocation.value = true;
+    _locationSearchDebounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final res = await FleetService.to.searchGooglePlaces(query.trim());
+        if (res.success && res.data != null) {
+          locationPredictions.assignAll(res.data!);
+        } else {
+          locationPredictions.clear();
+        }
+      } catch (e) {
+        locationPredictions.clear();
+      } finally {
+        isSearchingLocation.value = false;
+      }
+    });
+  }
+
+  void selectPlacePrediction(GooglePlaceItemModel place) {
+    final lat = place.latitude ?? 22.7196;
+    final lng = place.longitude ?? 75.8577;
+    final label = place.name.isNotEmpty
+        ? place.name
+        : (place.formattedAddress.isNotEmpty ? place.formattedAddress : 'geofence_selected_location'.tr);
+    final address = place.formattedAddress;
+
+    updateActiveCoordinates(lat, lng, label: label, address: address);
+    locationSearchController.text = label;
+    locationPredictions.clear();
+  }
+
+  void selectMapCoordinates(double lat, double lng) {
+    updateActiveCoordinates(lat, lng);
+  }
+
+  void updateActiveRadiusKm(double km) {
+    final cur = activeEmergencyGeofence;
+    final radiusM = (km.clamp(0.1, 50.0) * 1000).round();
+    if (cur != null) {
+      updateActiveEmergencyGeofence(cur.copyWith(radiusM: radiusM));
+    } else {
+      addEmergencyGeofence(radiusM: radiusM);
+    }
+  }
+
+  void updateActiveCoordinates(double? lat, double? lng, {String? label, String? address}) {
+    final cur = activeEmergencyGeofence;
+    if (cur != null) {
+      final updated = cur.copyWith(
+        latitude: lat,
+        longitude: lng,
+        label: label ?? cur.label,
+        address: address ?? cur.address,
+      );
+      updateActiveEmergencyGeofence(updated);
+    } else {
+      addEmergencyGeofence(
+        latitude: lat ?? 22.7196,
+        longitude: lng ?? 75.8577,
+        label: label ?? '',
+        address: address ?? '',
+      );
+    }
+  }
+
+  Future<void> fetchEmergencyTargetingPreview() async {
+    if (emergencyGeofences.isEmpty) {
+      emergencyTargetingPreview.value = null;
+      return;
+    }
+    isLoadingEmergencyPreview.value = true;
+    try {
+      final payload = {
+        'geofences': emergencyGeofences.map((g) => g.toJson()).toList(),
+      };
+      final res = await _govService.previewEmergencyTargeting(payload);
+      if (res.success && res.data != null) {
+        emergencyTargetingPreview.value = res.data;
+      }
+    } catch (e) {
+      debugPrint('Error previewing emergency targeting: $e');
+    } finally {
+      isLoadingEmergencyPreview.value = false;
+    }
+  }
 
   // Route & Vehicle Screen Picker state (Mirroring RouteVehicleScreenPicker.jsx)
   final RxList<FleetRouteOptionModel> allFleetRoutes = <FleetRouteOptionModel>[].obs;
@@ -254,6 +465,28 @@ class GovernmentDashboardController extends GetxController {
   // ==========================================
   // CAMPAIGN 3-DOTS ACTIONS
   // ==========================================
+  Future<void> handleSubmitCampaign(GovCampaignModel c) async {
+    final id = c.id ?? '';
+    if (id.isEmpty) return;
+    try {
+      final res = await _govService.submitCampaign(id);
+      if (res.success) {
+        Get.snackbar(
+          'gov_campaign_details.submitted_title'.tr,
+          'gov_campaign_details.submitted_msg'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+        );
+        loadDashboardData(silent: true);
+      } else {
+        Get.snackbar('failed'.tr, res.message ?? 'submission_failed'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      }
+    } catch (e) {
+      Get.snackbar('error'.tr, e.toString(), backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+    }
+  }
+
   Future<void> handleStartCampaign(GovCampaignModel c) async {
     final id = c.id ?? '';
     if (id.isEmpty) return;
@@ -871,12 +1104,22 @@ class GovernmentDashboardController extends GetxController {
       return;
     }
 
-    if (!targetAllScreens.value && selectedTargets.isEmpty) {
-      Get.snackbar('required_field'.tr, 'gov_emergency.err_target_required'.tr,
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFFEF4444),
-          colorText: Colors.white);
-      return;
+    if (!targetAllScreens.value) {
+      if (emergencyGeofences.isEmpty) {
+        Get.snackbar('required_field'.tr, 'gov_emergency.err_geofence_required'.tr,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white);
+        return;
+      }
+      final invalid = emergencyGeofences.firstWhereOrNull((g) => !g.isValid);
+      if (invalid != null) {
+        Get.snackbar('required_field'.tr, 'gov_emergency.err_geofence_required'.tr,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white);
+        return;
+      }
     }
 
     isBroadcasting.value = true;
@@ -885,20 +1128,65 @@ class GovernmentDashboardController extends GetxController {
       final uploadedMediaList = <Map<String, dynamic>>[];
       for (final item in mediaItems) {
         String uploadedUrl = item.url ?? '';
-        if (uploadedUrl.isEmpty && item.localPath != null && item.localPath!.isNotEmpty) {
+        final isHttp = uploadedUrl.startsWith('http://') || uploadedUrl.startsWith('https://');
+        if (!isHttp && item.localPath != null && item.localPath!.isNotEmpty) {
           try {
             final upRes = await _govService.uploadCampaignMedia(item.localPath!, purpose: 'emergency');
             if (upRes.success && upRes.data != null) {
-              uploadedUrl = upRes.data!['url']?.toString() ?? upRes.data!['file_url']?.toString() ?? '';
+              final raw = upRes.data!['url']?.toString() ??
+                  upRes.data!['file_url']?.toString() ??
+                  upRes.data!['path']?.toString() ??
+                  '';
+              uploadedUrl = ApiConstants.resolveFileUrl(raw);
               item.url = uploadedUrl;
+            } else {
+              isBroadcasting.value = false;
+              Get.snackbar(
+                'upload_error_title'.tr,
+                upRes.message ?? 'file_upload_failed'.tr,
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: const Color(0xFFEF4444),
+                colorText: Colors.white,
+              );
+              return;
             }
-          } catch (_) {}
+          } catch (e) {
+            isBroadcasting.value = false;
+            Get.snackbar(
+              'upload_error_title'.tr,
+              e.toString(),
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+            );
+            return;
+          }
+        } else if (uploadedUrl.isNotEmpty) {
+          uploadedUrl = ApiConstants.resolveFileUrl(uploadedUrl);
         }
+
+        if (!uploadedUrl.startsWith('http://') && !uploadedUrl.startsWith('https://')) {
+          isBroadcasting.value = false;
+          Get.snackbar(
+            'error'.tr,
+            'gov_emergency.invalid_url'.tr,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+          );
+          return;
+        }
+
+        String mediaType = item.type.toLowerCase();
+        if (mediaType != 'video' && mediaType != 'pdf') {
+          mediaType = 'image';
+        }
+
         uploadedMediaList.add({
           'name': item.name,
-          'mediaType': item.type.toLowerCase(),
-          'mediaUrl': uploadedUrl.isNotEmpty ? uploadedUrl : (item.previewUrl ?? ''),
-          'displayDurationSec': item.displayDurationSec,
+          'mediaType': mediaType,
+          'mediaUrl': uploadedUrl,
+          'displayDurationSec': item.displayDurationSec > 0 ? item.displayDurationSec : 15,
         });
       }
 
@@ -906,16 +1194,6 @@ class GovernmentDashboardController extends GetxController {
       if (autoExpireAlert.value.contains('2')) autoExpireMins = 120;
       if (autoExpireAlert.value.contains('12')) autoExpireMins = 720;
       if (autoExpireAlert.value.contains('24')) autoExpireMins = 1440;
-
-      final targetsPayload = targetAllScreens.value
-          ? []
-          : selectedTargets.map((t) => {
-                'routeId': t['routeId'],
-                'organizationId': t['organizationId'],
-                'vehicleIds': t['vehicleIds'] ?? [],
-                'routeName': t['routeName'],
-                'city': t['city'],
-              }).toList();
 
       final payload = {
         'title': '$headline: Transit Override',
@@ -925,15 +1203,15 @@ class GovernmentDashboardController extends GetxController {
         'tickerText': null,
         'authority': officerDepartment,
         'severity': selectedSeverity.value.toLowerCase(),
-        'targetScope': targetAllScreens.value ? 'all' : 'partial',
+        'targetScope': targetAllScreens.value ? 'all' : 'geofence',
         'targetArea': targetAllScreens.value
             ? 'Entire Transit Network'
-            : (selectedTargets.isNotEmpty ? selectedTargets[0]['city'] ?? 'Transit Network' : 'Transit Network'),
+            : (emergencyGeofences.isNotEmpty ? emergencyGeofences[0].label : 'Geofence Zone'),
         if (emergencyNumberController.text.trim().isNotEmpty)
           'emergencyNumber': emergencyNumberController.text.trim(),
         'pushNotification': sendPushNotification.value,
         'autoExpireMinutes': autoExpireMins,
-        'targets': targetsPayload,
+        'geofences': targetAllScreens.value ? [] : emergencyGeofences.map((g) => g.toJson()).toList(),
         'media': uploadedMediaList,
         'mediaUrl': uploadedMediaList.isNotEmpty ? uploadedMediaList[0]['mediaUrl'] : null,
         'mediaType': uploadedMediaList.isNotEmpty ? uploadedMediaList[0]['mediaType'] : null,
@@ -955,6 +1233,8 @@ class GovernmentDashboardController extends GetxController {
         emergencyNumberController.clear();
         mediaItems.clear();
         selectedTargets.clear();
+        emergencyGeofences.clear();
+        emergencyTargetingPreview.value = null;
         targetAllScreens.value = true;
 
         // Reload broadcasts
@@ -1555,6 +1835,11 @@ class GovernmentDashboardController extends GetxController {
 
   @override
   void onClose() {
+    _locationSearchDebounce?.cancel();
+    locationSearchController.dispose();
+    latitudeInputController.dispose();
+    longitudeInputController.dispose();
+    radiusInputController.dispose();
     campaignSearchController.dispose();
     alertHeadlineController.dispose();
     alertMessageController.dispose();

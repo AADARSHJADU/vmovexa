@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from 'react';
+// eslint-disable-next-line no-unused-vars
+import React, { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useLocation } from 'react-router-dom';
 import { FleetIcons } from '../FleetIcons';
@@ -13,29 +14,44 @@ import { useContent } from '../../hooks/shared/useContent';
 export const RolePolicyPage = ({
   type = 'terms',
   roleCode = null,
+  staticOnly = false,
+  title = '',
+  subtitle = '',
+  sections: staticSectionsProp = null,
   titleFallback = 'Terms & Conditions',
   subtitleFallback = 'Official regulatory framework and platform policies.',
   searchPlaceholder = 'Search clauses, regulatory rules or policies...',
   fallbackSections = [],
 }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const { loadPage, getPage, status } = useContent();
 
   useEffect(() => {
-    loadPage(type, roleCode);
-  }, [loadPage, type, roleCode]);
+    if (!staticOnly) {
+      loadPage(type, roleCode);
+    }
+  }, [staticOnly, loadPage, type, roleCode]);
 
-  const page = getPage(type, roleCode);
-  const isLoading = status === 'loading' && !page;
-  const displayTitle = page?.title || titleFallback;
-  const displaySubtitle = page?.summary || subtitleFallback;
+  const page = staticOnly ? null : getPage(type, roleCode);
+  const isLoading = !staticOnly && status === 'loading' && !page;
 
-  // Normalize sections from JSON array or string, with fallback support
+  // For technician role, always use fallback (which are translations)
+  const isTechnicianRole = roleCode === 'ROLE-CENTRAL-TECH';
+  const displayTitle = staticOnly
+    ? (title || titleFallback)
+    : (isTechnicianRole ? titleFallback : (page?.title || titleFallback));
+  const displaySubtitle = staticOnly
+    ? (subtitle || subtitleFallback)
+    : (isTechnicianRole ? subtitleFallback : (page?.summary || subtitleFallback));
+
+  // Static pages use provided sections directly without dynamic DB fallback
   const sections = useMemo(() => {
     let raw = [];
-    if (page?.sections) {
+    if (staticOnly) {
+      raw = Array.isArray(staticSectionsProp) ? staticSectionsProp : (Array.isArray(fallbackSections) ? fallbackSections : []);
+    } else if (page?.sections) {
       if (Array.isArray(page.sections) && page.sections.length > 0) {
         raw = page.sections;
       } else if (typeof page.sections === 'string') {
@@ -47,17 +63,17 @@ export const RolePolicyPage = ({
         }
       }
     }
-    if (raw.length === 0 && Array.isArray(fallbackSections)) {
+    if (!staticOnly && raw.length === 0 && Array.isArray(fallbackSections)) {
       raw = fallbackSections;
     }
     return raw.filter((s) => {
-      const title = String(s.title || s.question || '');
+      const itemTitle = String(s.title || s.question || '');
       const content = String(s.content || s.answer || '');
-      if (title.startsWith('Section Heading') && title.length > 30) return false;
+      if (itemTitle.startsWith('Section Heading') && itemTitle.length > 30) return false;
       if (content.startsWith('Section Heading') && content.length > 30) return false;
       return true;
     });
-  }, [page, fallbackSections]);
+  }, [staticOnly, staticSectionsProp, page, fallbackSections]);
 
   // Search filter
   const filteredSections = useMemo(() => {
@@ -208,7 +224,7 @@ export const RolePolicyPage = ({
 
       {/* Footer Audit Notice */}
       <div className="text-center text-[11px] text-slate-400 dark:text-zinc-500 font-medium pt-2 print:text-slate-600">
-        {t('ag.shared.rolepolicypage.official_vmovexa_platform_document_effective', 'Official VMOVEXA Platform Document · Effective as of')} {page?.effective_from ? new Date(page.effective_from).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : t('common.current_platform_release', 'Current Platform Release')}
+        {t('ag.shared.rolepolicypage.official_vmovexa_platform_document_effective', 'Official VMOVEXA Platform Document · Effective as of')} {page?.effective_from ? new Date(page.effective_from).toLocaleDateString(currentLanguage === 'hi' ? 'hi-IN' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : t('common.current_platform_release', 'Current Platform Release')}
       </div>
     </div>
   );

@@ -683,6 +683,7 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
                       {t('ag.advertiser.campaignanalyticspage.driver', 'Driver')} {r.driverRating ?? '—'}{t('ag.advertiser.campaignanalyticspage.bus', '★ · Bus')} {r.busRating ?? '—'}{t('ag.advertiser.campaignanalyticspage.service', '★ · Service')} {r.serviceRating ?? '—'}★
                     </div>
                     {r.comment && <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">{r.comment}</p>}
+                    <p className="text-xs text-slate-500 mt-1">{r.createdAt ? new Date(r.createdAt).toLocaleString() : '—'} · {r.busNumber || t('qr.bus_unknown', 'Bus unavailable')} · {r.edgeBoxId || t('qr.device_unknown', 'Device unavailable')}</p>
                   </div>
                 ))}
               </div>

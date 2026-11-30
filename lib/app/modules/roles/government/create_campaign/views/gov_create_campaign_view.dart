@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/create_campaign/widgets/client_address_map_picker.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
@@ -483,10 +485,10 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
             Obx(() {
               final current = controller.selectedCampaignType.value;
               final types = [
-                {'key': 'Brand Awareness', 'label': 'type_brand_awareness'.tr, 'icon': Icons.campaign_rounded},
-                {'key': 'Product Promotion', 'label': 'type_product_promotion'.tr, 'icon': Icons.inventory_2_rounded},
-                {'key': 'Event', 'label': 'type_event'.tr, 'icon': Icons.calendar_today_rounded},
-                {'key': 'Offer / Promotion', 'label': 'type_offer_promotion'.tr, 'icon': Icons.local_offer_rounded},
+                {'key': 'Public Awareness', 'label': 'type_public_awareness'.tr, 'icon': Icons.campaign_rounded},
+                {'key': 'Policy Promotion', 'label': 'type_policy_promotion'.tr, 'icon': Icons.description_rounded},
+                {'key': 'Tourism', 'label': 'type_tourism'.tr, 'icon': Icons.travel_explore_rounded},
+                {'key': 'Election Campaign', 'label': 'type_election_campaign'.tr, 'icon': Icons.how_to_vote_rounded},
               ];
               return GridView.builder(
                 shrinkWrap: true,
@@ -1676,13 +1678,826 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title & Subtitle matching Admin Panel
-        _buildSectionHeader(
-          title: 'step_transit_routes'.tr,
-          subtitle: 'gov_step3_subtitle'.tr,
-        ),
+        Obx(() => _buildSectionHeader(
+          title: controller.deliveryMode.value == 'geofence' ? 'geospatial_loc_geofence'.tr : 'step_transit_routes'.tr,
+          subtitle: controller.deliveryMode.value == 'geofence'
+              ? 'Target screens dynamically inside circular geofences (100m to 50km radius).'
+              : 'gov_step3_subtitle'.tr,
+        )),
         const SizedBox(height: 12),
 
+        // Delivery Mode Switcher matching Admin Panel
+        Obx(() => Row(
+          children: [
+            Expanded(
+              child: _buildDeliveryModeTab(
+                title: 'Geofence Targeting',
+                subtitle: 'Location & Radius',
+                icon: Icons.radar_rounded,
+                isSelected: controller.deliveryMode.value == 'geofence',
+                onTap: controller.isEditMode.value
+                    ? null
+                    : () {
+                        controller.deliveryMode.value = 'geofence';
+                        controller.fetchTargetingPreview();
+                      },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildDeliveryModeTab(
+                title: 'Transit Inventory',
+                subtitle: 'Buses & Routes',
+                icon: Icons.directions_bus_rounded,
+                isSelected: controller.deliveryMode.value == 'inventory',
+                onTap: controller.isEditMode.value
+                    ? null
+                    : () {
+                        controller.deliveryMode.value = 'inventory';
+                      },
+              ),
+            ),
+          ],
+        )),
+        const SizedBox(height: 14),
+
+        Obx(() {
+          if (controller.deliveryMode.value == 'geofence') {
+            return _buildGeofenceDeliverySection();
+          } else {
+            return _buildInventoryRoutesSection();
+          }
+        }),
+      ],
+    );
+  }
+
+  Widget _buildDeliveryModeTab({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.15) : AppColors.cardBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: isSelected ? const Color(0xFF6366F1) : const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: Colors.white, size: 16),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGeofenceDeliverySection() {
+    return Obx(() {
+      final preview = controller.targetingPreview.value;
+      final isLoading = controller.isLoadingPreview.value;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Header (matching Admin Panel)
+          Text(
+            'geofence_title'.tr,
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'geofence_simple_help'.tr,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          ),
+          const SizedBox(height: 14),
+
+          // 2. Search a location (Google Places search)
+          Text(
+            'geofence_search'.tr,
+            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: TextField(
+              controller: controller.locationSearchController,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              onChanged: (v) => controller.onLocationSearchChanged(v),
+              decoration: InputDecoration(
+                hintText: 'geofence_search_placeholder'.tr,
+                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                suffixIcon: Obx(() {
+                  if (controller.isSearchingLocation.value) {
+                    return const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF6366F1)),
+                      ),
+                    );
+                  }
+                  if (controller.locationSearchController.text.isNotEmpty) {
+                    return IconButton(
+                      icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
+                      onPressed: () {
+                        controller.locationSearchController.clear();
+                        controller.locationPredictions.clear();
+                      },
+                    );
+                  }
+                  return const SizedBox.shrink();
+                }),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              ),
+            ),
+          ),
+
+          // Predictions Dropdown
+          Obx(() {
+            final places = controller.locationPredictions;
+            if (places.isEmpty) return const SizedBox.shrink();
+            return Container(
+              margin: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF334155)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: places.length,
+                separatorBuilder: (_, _) => const Divider(color: Color(0xFF334155), height: 1),
+                itemBuilder: (context, i) {
+                  final p = places[i];
+                  return InkWell(
+                    onTap: () => controller.selectPlacePrediction(p),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.place_outlined, color: Color(0xFF818CF8), size: 18),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  p.name,
+                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (p.formattedAddress.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    p.formattedAddress,
+                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          }),
+          const SizedBox(height: 14),
+
+          // 3. Interactive Map (FlutterMap with CircleLayer & MarkerLayer)
+          Container(
+            height: 260,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Obx(() {
+              final currentFences = controller.geofences;
+              final currentIdx = controller.activeGeofenceIndex.value;
+              final curActive = controller.activeGeofence;
+              final centerLat = (curActive != null && curActive.latitude != null) ? curActive.latitude! : 22.7196;
+              final centerLng = (curActive != null && curActive.longitude != null) ? curActive.longitude! : 75.8577;
+
+              final circles = <CircleMarker>[];
+              final markers = <Marker>[];
+
+              for (int i = 0; i < currentFences.length; i++) {
+                final f = currentFences[i];
+                if (f.latitude != null && f.longitude != null) {
+                  final isSelected = i == currentIdx;
+                  final latLng = LatLng(f.latitude!, f.longitude!);
+
+                  circles.add(
+                    CircleMarker(
+                      point: latLng,
+                      radius: f.radiusM.toDouble(),
+                      useRadiusInMeter: true,
+                      color: isSelected
+                          ? const Color(0xFF2563EB).withValues(alpha: 0.18)
+                          : const Color(0xFF64748B).withValues(alpha: 0.08),
+                      borderColor: isSelected ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+                      borderStrokeWidth: isSelected ? 2.5 : 1.5,
+                    ),
+                  );
+
+                  markers.add(
+                    Marker(
+                      point: latLng,
+                      width: 38,
+                      height: 38,
+                      child: GestureDetector(
+                        onTap: () => controller.setActiveGeofence(i),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: isSelected ? AppTheme.primaryGradient : null,
+                            color: isSelected ? null : const Color(0xFF64748B),
+                            border: Border.all(color: Colors.white, width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '${i + 1}',
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+              }
+
+              return FlutterMap(
+                options: MapOptions(
+                  initialCenter: LatLng(centerLat, centerLng),
+                  initialZoom: 13.0,
+                  onTap: (_, point) {
+                    controller.selectMapCoordinates(point.latitude, point.longitude);
+                  },
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.vmovexa.app',
+                  ),
+                  CircleLayer(circles: circles),
+                  MarkerLayer(markers: markers),
+                ],
+              );
+            }),
+          ),
+          const SizedBox(height: 14),
+
+          // 4. Radius (km) & Add location Row
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'geofence_radius_km'.tr,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 2),
+                          Obx(() {
+                            final active = controller.activeGeofence;
+                            final km = active != null ? active.radiusKm : 2.0;
+                            return Text(
+                              '${km.toStringAsFixed(1)} km (${active?.radiusM ?? 2000} m)',
+                              style: const TextStyle(color: Color(0xFF818CF8), fontSize: 11, fontWeight: FontWeight.w600),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // + Add location button with AppTheme.primaryGradient
+                    InkWell(
+                      onTap: () => controller.addGeofence(),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.35),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add_location_alt_rounded, color: Colors.white, size: 16),
+                            const SizedBox(width: 6),
+                            Text(
+                              '+ ${'geofence_add_location'.tr}',
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Obx(() {
+                  final active = controller.activeGeofence;
+                  final currentKm = active != null ? active.radiusKm : 2.0;
+                  return SliderTheme(
+                    data: SliderTheme.of(Get.context!).copyWith(
+                      trackHeight: 3,
+                      activeTrackColor: const Color(0xFF6366F1),
+                      inactiveTrackColor: const Color(0xFF334155),
+                      thumbColor: const Color(0xFF818CF8),
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                    ),
+                    child: Slider(
+                      value: currentKm.clamp(0.1, 50.0),
+                      min: 0.1,
+                      max: 50.0,
+                      divisions: 499,
+                      onChanged: (v) {
+                        controller.updateActiveRadiusKm(v);
+                      },
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 5. Enter coordinates (lat, long) collapsible
+          Obx(() {
+            final isExpanded = controller.isCoordinatesExpanded.value;
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  InkWell(
+                    onTap: () => controller.isCoordinatesExpanded.toggle(),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.pin_drop_outlined, color: AppColors.textMuted, size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                'geofence_enter_coordinates'.tr,
+                                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                          Icon(
+                            isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                            color: AppColors.textMuted,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (isExpanded) ...[
+                    const Divider(color: Color(0xFF1E293B), height: 1),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'geofence_latitude'.tr,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                _buildTextField(
+                                  controller: controller.latitudeInputController,
+                                  hint: '-90 to 90',
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                                  onChanged: (v) {
+                                    final d = double.tryParse(v);
+                                    controller.updateActiveCoordinates(d, controller.activeGeofence?.longitude);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'geofence_longitude'.tr,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                _buildTextField(
+                                  controller: controller.longitudeInputController,
+                                  hint: '-180 to 180',
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                                  onChanged: (v) {
+                                    final d = double.tryParse(v);
+                                    controller.updateActiveCoordinates(controller.activeGeofence?.latitude, d);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 14),
+
+          // 6. Campaign locations (N) / Locations (0)
+          Obx(() {
+            final locFences = controller.geofences;
+            final curActiveIdx = controller.activeGeofenceIndex.value;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${'geofence_campaign_locations'.tr} (${locFences.length})',
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                if (locFences.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'geofence_no_locations'.tr,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      ),
+                    ),
+                  )
+                else
+                  ...locFences.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final fence = entry.value;
+                    final isSelected = index == curActiveIdx;
+                    final name = fence.label.isNotEmpty
+                        ? fence.label
+                        : '${'geofence_selected_location'.tr} ${index + 1}';
+                    final radiusText = fence.isValid
+                        ? '${fence.radiusKm.toStringAsFixed(1)} km'
+                        : 'geofence_complete_location'.tr;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.12) : AppColors.cardBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
+                          width: isSelected ? 1.5 : 1,
+                        ),
+                      ),
+                      child: InkWell(
+                        onTap: () => controller.setActiveGeofence(index),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  gradient: isSelected ? AppTheme.primaryGradient : null,
+                                  color: isSelected ? null : const Color(0xFF1E293B),
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '${index + 1}',
+                                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      style: TextStyle(
+                                        color: isSelected ? Colors.white : Colors.white70,
+                                        fontSize: 12,
+                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      radiusText,
+                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (locFences.length > 1)
+                                InkWell(
+                                  onTap: () => controller.removeGeofence(index),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 16),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'geofence_remove'.tr,
+                                          style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+              ],
+            );
+          }),
+          const SizedBox(height: 14),
+
+          // 7. Live Targeting Preview Card matching Admin Panel
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFF334155), width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.radar_rounded, color: Color(0xFF38BDF8), size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          'geofence_preview_title'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    InkWell(
+                      onTap: isLoading ? null : () => controller.fetchTargetingPreview(),
+                      child: isLoading
+                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF38BDF8)))
+                          : Row(
+                              children: [
+                                const Icon(Icons.refresh_rounded, color: Color(0xFF38BDF8), size: 13),
+                                const SizedBox(width: 3),
+                                Text('refresh'.tr, style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10.5, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildPreviewMiniStat('geofence_eligible'.tr, '${preview?.eligibleDevices ?? 0}', Icons.devices_rounded, const Color(0xFF3B82F6)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildPreviewMiniStat('geofence_supported'.tr, '${preview?.supportedDevices ?? 0}', Icons.check_circle_rounded, const Color(0xFF10B981)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildPreviewMiniStat('geofence_inside'.tr, '${preview?.insideVehicles ?? 0}', Icons.directions_bus_rounded, const Color(0xFF8B5CF6)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'geofence_preview_note'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                ),
+                if (preview != null && preview.vehicles.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  const Divider(color: Color(0xFF1E293B)),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${'geofence_active_vehicles'.tr} (${preview.vehicles.length})',
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  ...preview.vehicles.take(5).map((v) {
+                    final isInside = v.state == 'inside';
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.directions_bus_rounded, size: 13, color: isInside ? const Color(0xFF10B981) : Colors.white54),
+                              const SizedBox(width: 6),
+                              Text(v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Text('${v.distanceM}m away', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: (isInside ? const Color(0xFF10B981) : const Color(0xFFF59E0B)).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  v.state.toUpperCase(),
+                                  style: TextStyle(
+                                    color: isInside ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildPreviewMiniStat(String label, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(color: color, fontSize: 8.5, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInventoryRoutesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         // Live Selected Counter Badge matching Admin Panel
         Obx(() {
           final routesCount = controller.selectedTargets.length;
@@ -3797,86 +4612,197 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
         ),
         const SizedBox(height: 14),
 
-        // Section 4: Transit Routes & Screen Inventory
+        // Section 4: Transit Routes & Screen Inventory / Geofence Delivery
         _buildReviewSectionCard(
           stepNumber: 3,
-          title: 'review_transit_routes'.tr,
+          title: controller.deliveryMode.value == 'geofence'
+              ? 'Geofence Targeting (${controller.geofences.length} zones)'
+              : 'review_transit_routes'.tr,
           onEdit: () => controller.goToStep(3),
-          badge: '${controller.totalSelectedVehicles} ${'buses_unit'.tr} · ${controller.totalSelectedScreens} ${'screens_unit'.tr}',
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'selected_routes_metric'.tr,
-                    value: '${controller.selectedTargets.length} ${'corridors_unit'.tr}',
-                    icon: Icons.alt_route_rounded,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'transit_buses'.tr,
-                    value: '${controller.totalSelectedVehicles} ${'buses_unit'.tr}',
-                    icon: Icons.directions_bus_rounded,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'total_screens_metric'.tr,
-                    value: '${controller.totalSelectedScreens} ${'displays_unit'.tr}',
-                    icon: Icons.tv_rounded,
-                  ),
-                ),
-              ],
-            ),
-            if (controller.selectedTargets.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text('booked_transit_corridors'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              ...controller.selectedTargets.map((t) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Row(
+          badge: controller.deliveryMode.value == 'geofence'
+              ? '${controller.targetingPreview.value?.eligibleDevices ?? 0} Eligible Devices'
+              : '${controller.totalSelectedVehicles} ${'buses_unit'.tr} · ${controller.totalSelectedScreens} ${'screens_unit'.tr}',
+          children: controller.deliveryMode.value == 'geofence'
+              ? [
+                  Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          borderRadius: BorderRadius.circular(6),
+                      Expanded(
+                        child: _buildMetricTile(
+                          label: 'Target Zones',
+                          value: '${controller.geofences.length} Zones',
+                          icon: Icons.radar_rounded,
                         ),
-                        child: Text(t.routeCode, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t.routeName, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text('${t.city} · ${t.fleetName}', style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                          ],
+                        child: _buildMetricTile(
+                          label: 'Buses Inside',
+                          value: '${controller.targetingPreview.value?.insideVehicles ?? 0} Buses',
+                          icon: Icons.directions_bus_rounded,
                         ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('${t.vehicleCount} ${'buses_unit'.tr}', style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold)),
-                          Text('${t.totalScreens} ${'screens_unit'.tr}', style: const TextStyle(color: Color(0xFFC084FC), fontSize: 9.5, fontWeight: FontWeight.bold)),
-                        ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildMetricTile(
+                          label: 'Supported Devices',
+                          value: '${controller.targetingPreview.value?.supportedDevices ?? 0} Devices',
+                          icon: Icons.tv_rounded,
+                        ),
                       ),
                     ],
                   ),
-                );
-              }),
-            ],
-          ],
+                  if (controller.geofences.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text('Configured Geofences',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    ...controller.geofences.map((gf) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Icon(Icons.location_on_rounded, color: Color(0xFF60A5FA), size: 14),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    gf.label.isNotEmpty ? gf.label : 'Geofence Zone',
+                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    gf.address.isNotEmpty
+                                        ? gf.address
+                                        : '${gf.latitude?.toStringAsFixed(4) ?? '0.0'}, ${gf.longitude?.toStringAsFixed(4) ?? '0.0'}',
+                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '${gf.radiusKm.toStringAsFixed(1)} km',
+                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ]
+              : [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricTile(
+                          label: 'selected_routes_metric'.tr,
+                          value: '${controller.selectedTargets.length} ${'corridors_unit'.tr}',
+                          icon: Icons.alt_route_rounded,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildMetricTile(
+                          label: 'transit_buses'.tr,
+                          value: '${controller.totalSelectedVehicles} ${'buses_unit'.tr}',
+                          icon: Icons.directions_bus_rounded,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildMetricTile(
+                          label: 'total_screens_metric'.tr,
+                          value: '${controller.totalSelectedScreens} ${'displays_unit'.tr}',
+                          icon: Icons.tv_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (controller.selectedTargets.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text('booked_transit_corridors'.tr,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    ...controller.selectedTargets.map((t) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0F172A),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(t.routeCode,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace')),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(t.routeName,
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis),
+                                  Text('${t.city} · ${t.fleetName}',
+                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('${t.vehicleCount} ${'buses_unit'.tr}',
+                                    style: const TextStyle(
+                                        color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold)),
+                                Text('${t.totalScreens} ${'screens_unit'.tr}',
+                                    style: const TextStyle(
+                                        color: Color(0xFFC084FC), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ],
         ),
         const SizedBox(height: 14),
 

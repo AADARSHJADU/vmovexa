@@ -280,6 +280,10 @@ import '../modules/roles/government/create_campaign/bindings/gov_create_campaign
 import '../modules/roles/government/create_campaign/views/gov_create_campaign_view.dart';
 import '../modules/roles/government/campaign_details/bindings/gov_campaign_details_binding.dart';
 import '../modules/roles/government/campaign_details/views/gov_campaign_details_view.dart';
+import '../modules/roles/government/emergency_details/bindings/gov_emergency_details_binding.dart';
+import '../modules/roles/government/emergency_details/views/gov_emergency_details_view.dart';
+import '../modules/roles/government/emergency_details/bindings/gov_edit_emergency_binding.dart';
+import '../modules/roles/government/emergency_details/views/gov_edit_emergency_view.dart';
 import '../modules/roles/government/billing_invoices/bindings/gov_billing_invoices_binding.dart';
 import '../modules/roles/government/billing_invoices/views/gov_billing_invoices_view.dart';
 import '../modules/roles/government/compliance_reports/bindings/gov_compliance_reports_binding.dart';
@@ -705,6 +709,18 @@ class AppPages {
       name: Routes.GOV_CAMPAIGN_DETAILS,
       page: () => const GovCampaignDetailsView(),
       binding: GovCampaignDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.GOV_EMERGENCY_DETAILS,
+      page: () => const GovEmergencyDetailsView(),
+      binding: GovEmergencyDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.GOV_EDIT_EMERGENCY,
+      page: () => const GovEditEmergencyView(),
+      binding: GovEditEmergencyBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

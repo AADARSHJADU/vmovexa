@@ -126,9 +126,9 @@ export const AdvertiserNotificationsPage = () => {
     try {
       await markRead(id);
       await loadNotifications();
-      toast.success('Notification marked as read');
+      toast.success(t('notifications.marked_as_read', 'Notification marked as read'));
     } catch (e) {
-      toast.error(e?.message || 'Failed to mark as read');
+      toast.error(e?.message || t('notifications.failed_to_mark', 'Failed to mark as read'));
     }
   };
 
@@ -136,9 +136,9 @@ export const AdvertiserNotificationsPage = () => {
     try {
       await markAllRead();
       await loadNotifications();
-      toast.success('All notifications marked as read');
+      toast.success(t('notifications.all_marked_read', 'All notifications marked as read'));
     } catch (e) {
-      toast.error(e?.message || 'Failed to mark all as read');
+      toast.error(e?.message || t('notifications.failed_to_mark_all', 'Failed to mark all as read'));
     }
   };
 
@@ -203,7 +203,7 @@ export const AdvertiserNotificationsPage = () => {
                   : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
-              <span>{tab.label}</span>
+              <span>{t(`notifications.tab_${tab.label.toLowerCase()}`, tab.label)}</span>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                   activeTab === tab.label

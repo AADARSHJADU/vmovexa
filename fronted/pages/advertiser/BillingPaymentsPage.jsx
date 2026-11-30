@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -433,7 +433,7 @@ export const BillingPaymentsPage = ({ ownerType = 'advertiser', showTransactions
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isGov ? 'border-b border-slate-200 dark:border-zinc-800 pb-4' : 'p-4 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm'}`}>
         <div className="min-w-0">
           <Breadcrumb
             items={[
@@ -655,6 +655,7 @@ export const BillingPaymentsPage = ({ ownerType = 'advertiser', showTransactions
                         {detailsUrl ? (
                           <Link
                             to={detailsUrl}
+                            aria-label={t('advertiser_billing.view_details', 'View Details')}
                             className="font-mono font-bold text-slate-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                             title={t('advertiser.billing.open_details')}
                           >

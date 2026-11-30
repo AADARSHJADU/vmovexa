@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -219,7 +219,7 @@ export const FinanceDashboardPage = () => {
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
               <h2 className="text-sm font-black text-slate-900 dark:text-white">{t('ag.finance.financedashboardpage.saved_tax_breakdown', 'Saved tax breakdown')}</h2>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('ag.finance.financedashboardpage.only_persisted_cgst_sgst_and_igst_lines_are_', 'Only persisted CGST, SGST and IGST lines are counted')}</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">All persisted statutory tax heads from paid invoices</p>
             </div>
             <Link to={`${basePath}/gst`} className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">{t('ag.finance.financedashboardpage.gst_ledger', 'GST ledger →')}</Link>
           </div>
@@ -228,8 +228,14 @@ export const FinanceDashboardPage = () => {
             <TaxRow label="CGST" value={kpis?.cgst} />
             <TaxRow label="SGST" value={kpis?.sgst} />
             <TaxRow label="IGST" value={kpis?.igst} />
+            <TaxRow label="GST Compensation Cess" value={kpis?.cess} />
+            <TaxRow label="Other statutory tax" value={kpis?.otherStatutoryTax} />
+            <div className="flex items-center justify-between pt-2.5 border-t border-slate-200 dark:border-zinc-800 text-sm font-black text-amber-700 dark:text-amber-400">
+              <span>Total tax collected</span>
+              <span className="font-mono">₹{Number(kpis?.taxCollected || 0).toLocaleString('en-IN')}</span>
+            </div>
             <div className="flex items-center justify-between pt-2.5 border-t border-slate-200 dark:border-zinc-800 text-sm font-black text-slate-900 dark:text-white">
-              <span>{t('ag.finance.financedashboardpage.total_collected', 'Total collected')}</span>
+              <span>{t('ag.finance.financedashboardpage.total_collected', 'Gross collected')}</span>
               <span className="font-mono">₹{Number(kpis?.totalRevenue || 0).toLocaleString('en-IN')}</span>
             </div>
           </div>

@@ -131,7 +131,7 @@ export const GstManagementPage = () => {
       {activeTab === 'details' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Overview KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 print:hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 print:hidden">
             <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('finance.total_taxable_value', 'Total Taxable Value')}</span>
               <div className="text-2xl font-black text-slate-900 dark:text-white font-mono">
@@ -161,11 +161,25 @@ export const GstManagementPage = () => {
               <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('ag.finance.gstmanagementpage.integrated_gst_from_saved_breakdowns', 'Integrated GST from saved breakdowns')}</p>
             </div>
             <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">GST Compensation Cess</span>
+              <div className="text-2xl font-black text-orange-700 dark:text-orange-400 font-mono">
+                ₹{Number(gstSummary?.cess || 0).toLocaleString('en-IN')}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">From saved invoice breakdowns</p>
+            </div>
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">Other Statutory Tax</span>
+              <div className="text-2xl font-black text-rose-700 dark:text-rose-400 font-mono">
+                ₹{Number(gstSummary?.otherStatutoryTax || 0).toLocaleString('en-IN')}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">Recorded tax outside named heads</p>
+            </div>
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600">{t('finance.gst.total_gst')}</span>
               <div className="text-2xl font-black text-purple-700 font-mono">
                 {gstSummary?.totalGst ? (String(gstSummary.totalGst).startsWith('₹') ? gstSummary.totalGst : `₹${Number(gstSummary.totalGst).toLocaleString('en-IN')}`) : '₹0'}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('finance.aggregate_gst_sub', 'Aggregate GST liability')}</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">All saved statutory tax heads</p>
             </div>
           </div>
 
@@ -251,12 +265,24 @@ export const GstManagementPage = () => {
       {/* TAB 3: GST AMOUNTS & BREAKUP */}
       {activeTab === 'amounts' && (
         <div className="space-y-6 animate-in fade-in duration-200">
-          {/* 3 Metric Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Tax Metric Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
             <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('finance.total_taxable_value', 'Total Taxable Value')}</span>
               <div className="text-xl font-black text-slate-900 dark:text-white font-mono">
                 {gstSummary?.taxableValue ? (String(gstSummary.taxableValue).startsWith('₹') ? gstSummary.taxableValue : `₹${Number(gstSummary.taxableValue).toLocaleString('en-IN')}`) : '₹0'}
+              </div>
+            </div>
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">GST Compensation Cess</span>
+              <div className="text-xl font-black text-orange-700 dark:text-orange-400 font-mono">
+                ₹{Number(gstSummary?.cess || 0).toLocaleString('en-IN')}
+              </div>
+            </div>
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">Other Statutory Tax</span>
+              <div className="text-xl font-black text-rose-700 dark:text-rose-400 font-mono">
+                ₹{Number(gstSummary?.otherStatutoryTax || 0).toLocaleString('en-IN')}
               </div>
             </div>
             <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-1">

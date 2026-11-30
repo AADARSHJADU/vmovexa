@@ -20,11 +20,12 @@ export const EdgeDeviceDetailsPage = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  const isTechnician = location.pathname.startsWith('/technician');
-  const portalTitle = isTechnician ? (t('superadmin.edge_devices.technician_portal') || 'Technician Portal') : (t('nav.superadmin') || 'Super Admin');
+  const isSuperAdminTechnician = location.pathname.startsWith('/superadmin/technician');
+  const isTechnician = location.pathname.startsWith('/technician') && !isSuperAdminTechnician;
+  const portalTitle = isTechnician ? t('roles.technician', 'Technician') : t('nav.superadmin', 'Super Admin');
   const portalPath = isTechnician ? '/technician/dashboard' : '/superadmin/dashboard';
-  const devicesPath = isTechnician ? '/technician/devices' : '/superadmin/devices';
-  const editPath = isTechnician ? `/technician/devices/${device?.id}/edit` : `/superadmin/devices/${device?.id}/edit`;
+  const devicesPath = isSuperAdminTechnician ? '/superadmin/technician/devices' : (isTechnician ? '/technician/devices' : '/superadmin/devices');
+  const editPath = `${devicesPath}/${device?.id}/edit`;
 
   const fetchDeviceDetails = useCallback(async (isSilent = false) => {
     if (!id) return;

@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { CampaignGeofenceSummary } from '../../components/campaign/CampaignGeofence';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -85,6 +86,74 @@ const formatDays = (days, defaultText = 'Every day') => {
   return defaultText;
 };
 
+const toSavedAmount = (value) => {
+  if (value === null || value === undefined || value === '') return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount : null;
+};
+
+export const normalizeSavedPaymentBreakdown = (rawBreakdown) => {
+  let source = rawBreakdown;
+  if (typeof source === 'string') {
+    try {
+      source = JSON.parse(source);
+    } catch (_) {
+      source = null;
+    }
+  }
+
+  if (!source || (typeof source !== 'object' && !Array.isArray(source))) {
+    return { available: false, items: [], taxableAmount: null, taxAmount: null, totalAmount: null };
+  }
+
+  const rawItems = Array.isArray(source)
+    ? source
+    : (Array.isArray(source.items)
+      ? source.items
+      : (Array.isArray(source.price_breakdown) ? source.price_breakdown : []));
+
+  const items = rawItems
+    .map((item, index) => {
+      if (!item || typeof item !== 'object') return null;
+      const amount = toSavedAmount(item.amount ?? item.value);
+      const label = String(item.label || item.name || item.description || item.key || '').trim();
+      if (amount === null || !label) return null;
+      return {
+        key: item.key || item.code || item.id || `saved-item-${index}`,
+        label,
+        amount,
+        type: String(item.type || item.category || '').toLowerCase(),
+      };
+    })
+    .filter(Boolean);
+
+  const isTaxItem = (item) => item.type === 'tax' || /(^|_)(cgst|sgst|igst|cess)($|_)/i.test(String(item.key));
+  const derivedTaxable = items
+    .filter((item) => !isTaxItem(item))
+    .reduce((sum, item) => sum + item.amount, 0);
+  const derivedTax = items
+    .filter(isTaxItem)
+    .reduce((sum, item) => sum + item.amount, 0);
+  const derivedTotal = items.reduce((sum, item) => sum + item.amount, 0);
+
+  const taxableAmount = toSavedAmount(source.taxableAmount ?? source.subtotal ?? source.baseAmount);
+  const taxAmount = toSavedAmount(source.gstAmount);
+  const totalAmount = toSavedAmount(source.totalAmount);
+  const available = items.length > 0 || taxableAmount !== null || taxAmount !== null || totalAmount !== null;
+
+  return {
+    available,
+    items,
+    taxableAmount: taxableAmount ?? (items.length > 0 ? derivedTaxable : null),
+    taxAmount: taxAmount ?? (items.length > 0 ? derivedTax : null),
+    totalAmount: totalAmount ?? (items.length > 0 ? derivedTotal : null),
+  };
+};
+
+const formatSavedCurrency = (amount) => (
+  amount === null ? 'Not recorded' : `₹${amount.toLocaleString('en-IN')}`
+);
+
 export const FinanceCampaignDetailsPage = () => {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -163,9 +232,11 @@ export const FinanceCampaignDetailsPage = () => {
     };
   }, [activeCamp]);
 
-  const budgetNum = Number(activeCamp?.taxable_amount ?? activeCamp?.budget ?? 0);
-  const gst = Number(activeCamp?.tax_amount ?? Math.round(Number(activeCamp?.budget || 0) * 0.18));
-  const totalPayable = Number(activeCamp?.total_payable ?? (budgetNum + gst));
+  const savedBreakdown = useMemo(
+    () => normalizeSavedPaymentBreakdown(activeCamp?.payment_breakdown),
+    [activeCamp?.payment_breakdown]
+  );
+  const totalPayable = savedBreakdown.totalAmount;
   const isPaid = activeCamp?.payment_status === 'paid';
   const paymentToken = activeCamp?.payment_token;
   const checkoutUrl = paymentToken
@@ -243,6 +314,7 @@ export const FinanceCampaignDetailsPage = () => {
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{activeCamp.title}</h1>
+            <CampaignGeofenceSummary campaign={activeCamp} />
               <span className={`px-2.5 py-1 text-xs font-black uppercase rounded-full border shadow-2xs ${getStatusBadge(activeCamp.status)}`}>
                 {activeCamp.status}
               </span>
@@ -318,7 +390,7 @@ export const FinanceCampaignDetailsPage = () => {
         <div className="p-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-500">Total Payable</p>
           <p className="text-sm font-black text-slate-900 dark:text-white mt-1">
-            ₹{totalPayable.toLocaleString('en-IN')}
+            {formatSavedCurrency(totalPayable)}
           </p>
           <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 font-medium capitalize">
             {activeCamp.payment_status}
@@ -421,37 +493,73 @@ export const FinanceCampaignDetailsPage = () => {
           </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
-            <span className="text-slate-400 dark:text-zinc-500 font-medium">Total Payable</span>
-            <p className="text-base font-black text-slate-900 dark:text-white mt-1">₹{totalPayable.toLocaleString('en-IN')}</p>
-            <p className="text-[10px] text-slate-400 dark:text-zinc-500">Gross billing</p>
-          </div>
-
-          <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
-            <span className="text-slate-400 dark:text-zinc-500 font-medium">Base / Taxable</span>
-            <p className="text-base font-black text-slate-900 dark:text-white mt-1">₹{budgetNum.toLocaleString('en-IN')}</p>
-            <p className="text-[10px] text-slate-400 dark:text-zinc-500">Before GST</p>
-          </div>
-
-          <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
-            <span className="text-slate-400 dark:text-zinc-500 font-medium">GST Amount</span>
-            <p className="text-base font-black text-slate-900 dark:text-white mt-1">₹{gst.toLocaleString('en-IN')}</p>
-            <p className="text-[10px] text-slate-400 dark:text-zinc-500">Tax component</p>
-          </div>
-
-          <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
-            <span className="text-slate-400 dark:text-zinc-500 font-medium">Payment Method</span>
-            <p className="text-base font-bold text-slate-900 dark:text-white mt-1 capitalize">
-              {activeCamp.payment_method || activeCamp.payment?.method || (isPaid ? 'Settled' : 'Unpaid')}
+        {!savedBreakdown.available ? (
+          <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 px-4 py-3">
+            <p className="text-xs font-bold text-amber-800 dark:text-amber-300">Payment breakdown not recorded</p>
+            <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">
+              This campaign has no saved itemized payment breakdown. No fallback amount or estimated tax is being shown.
             </p>
-            {activeCamp.paid_at && (
-              <p className="text-[10px] text-slate-400 dark:text-zinc-500">
-                Paid: {formatDateTimeNice(activeCamp.paid_at)}
-              </p>
-            )}
           </div>
-        </div>
+        ) : (
+          <div className="space-y-3">
+            {savedBreakdown.items.length > 0 && (
+              <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-700">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 bg-slate-50 dark:bg-zinc-800/60 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  <span>Saved breakdown item</span>
+                  <span>Amount</span>
+                </div>
+                <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {savedBreakdown.items.map((item, index) => {
+                    const isDiscount = item.type === 'discount' || item.amount < 0;
+                    return (
+                      <div key={`${item.key}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-xs">
+                        <span className="font-semibold text-slate-700 dark:text-zinc-200">{item.label}</span>
+                        <span className={`font-mono font-black ${isDiscount ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
+                          {isDiscount ? '- ' : ''}₹{Math.abs(item.amount).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              {savedBreakdown.taxableAmount !== null && (
+                <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
+                  <span className="text-slate-400 dark:text-zinc-500 font-medium">Saved Taxable Amount</span>
+                  <p className="text-base font-black text-slate-900 dark:text-white mt-1">{formatSavedCurrency(savedBreakdown.taxableAmount)}</p>
+                </div>
+              )}
+
+              {savedBreakdown.taxAmount !== null && (
+                <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
+                  <span className="text-slate-400 dark:text-zinc-500 font-medium">Saved Tax Amount</span>
+                  <p className="text-base font-black text-slate-900 dark:text-white mt-1">{formatSavedCurrency(savedBreakdown.taxAmount)}</p>
+                </div>
+              )}
+
+              {savedBreakdown.totalAmount !== null && (
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800/70">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-medium">Saved Total Payable</span>
+                  <p className="text-base font-black text-emerald-800 dark:text-emerald-300 mt-1">{formatSavedCurrency(savedBreakdown.totalAmount)}</p>
+                </div>
+              )}
+
+              <div className="p-3 bg-slate-50 dark:bg-zinc-800/60 rounded-xl border border-slate-200 dark:border-zinc-700">
+                <span className="text-slate-400 dark:text-zinc-500 font-medium">Payment Method</span>
+                <p className="text-base font-bold text-slate-900 dark:text-white mt-1 capitalize">
+                  {activeCamp.payment_method || activeCamp.payment?.method || (isPaid ? 'Settled' : 'Unpaid')}
+                </p>
+                {activeCamp.paid_at && (
+                  <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+                    Paid: {formatDateTimeNice(activeCamp.paid_at)}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Real DB Reference Fields */}
         {(activeCamp.payment?.gateway_ref || activeCamp.payment?.code || activeCamp.payment?.collector || checkoutUrl) && (

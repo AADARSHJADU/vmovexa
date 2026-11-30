@@ -7,8 +7,8 @@ import toast from 'react-hot-toast';
 import { FleetIcons } from '../../components/FleetIcons';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { useGovernmentRole } from '../../hooks/government/useGovernmentRole';
-import { useAdvertiserRole } from '../../hooks/advertiser/useAdvertiserRole';
-import { RouteVehicleScreenPicker } from '../../components/campaign/RouteVehicleScreenPicker';
+import { GeofencePicker } from '../../components/campaign/GeofencePicker';
+import { validGeofence } from '../../utils/geofence';
 import { EmergencyCreativeEditor, uploadEmergencyMedia, readEmergencyMedia } from '../../components/campaign/EmergencyCreativeEditor';
 
 export const GovEditEmergencyBroadcastPage = () => {
@@ -19,12 +19,10 @@ export const GovEditEmergencyBroadcastPage = () => {
 
   const isSuperAdmin = location.pathname.startsWith('/superadmin');
   const dashboardPath = isSuperAdmin ? '/superadmin/dashboard' : '/government/dashboard';
-  const parentLabel = isSuperAdmin ? 'Super Admin' : 'Government';
   const listPath = isSuperAdmin ? '/superadmin/government/emergency' : '/government/emergency';
   const detailsPath = `${listPath}/${id}`;
 
   const { loadBroadcastById, updateBroadcast } = useGovernmentRole();
-  const { fleetOptions, loadFleetOptions } = useAdvertiserRole();
 
   const [broadcast, setBroadcast] = useState(null);
   const [loadingBroadcast, setLoadingBroadcast] = useState(true);
@@ -33,16 +31,12 @@ export const GovEditEmergencyBroadcastPage = () => {
   const [emergencyNumber, setEmergencyNumber] = useState('');
   const [severity, setSeverity] = useState('Critical');
   const [targetAllScreens, setTargetAllScreens] = useState(true);
-  const [selectedTargets, setSelectedTargets] = useState([]);
+  const [geofences, setGeofences] = useState([]);
   const [pushNotification, setPushNotification] = useState(true);
   const [autoExpire, setAutoExpire] = useState('6 Hours');
 
   const [mediaItems, setMediaItems] = useState([]);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    loadFleetOptions().catch(() => {});
-  }, [loadFleetOptions]);
 
   // Load existing broadcast data
   useEffect(() => {
@@ -58,9 +52,7 @@ export const GovEditEmergencyBroadcastPage = () => {
             setSeverity(['Critical', 'High', 'Medium', 'Low'].includes(formattedSev) ? formattedSev : 'Critical');
           }
           setTargetAllScreens(data.target_scope === 'all');
-          if (Array.isArray(data.target_routes) && data.target_routes.length > 0) {
-            setSelectedTargets(data.target_routes);
-          }
+          setGeofences(Array.isArray(data.geofences) ? data.geofences : []);
           setPushNotification(data.push_notification !== false);
 
           if (data.auto_expire) {
@@ -72,12 +64,12 @@ export const GovEditEmergencyBroadcastPage = () => {
         }
       })
       .catch((err) => {
-        toast.error(err?.message || 'Failed to load broadcast for editing.');
+        toast.error(err?.message || t('gov.emergency.err_load_edit', 'Failed to load broadcast for editing.'));
       })
       .finally(() => {
         setLoadingBroadcast(false);
       });
-  }, [id, loadBroadcastById]);
+  }, [id, loadBroadcastById, t]);
 
   const expireToMinutes = (label) => {
     const map = { '2 Hours': 120, '6 Hours': 360, '12 Hours': 720, '24 Hours': 1440 };
@@ -86,25 +78,17 @@ export const GovEditEmergencyBroadcastPage = () => {
 
   const handleSaveUpdate = async () => {
     if (!headline.trim()) {
-      toast.error('Please enter the alert broadcast headline.');
+      toast.error(t('gov.emergency.err_headline', 'Please enter the alert broadcast headline.'));
       return;
     }
     if (!mediaItems.length) {
-      toast.error('Please attach an emergency visual (image, video or PDF).');
+      toast.error(t('gov.emergency.err_visual', 'Please attach an emergency visual (image, video or PDF).'));
       return;
     }
-    if (!targetAllScreens && selectedTargets.length === 0) {
-      toast.error('Select at least one route/vehicle, or choose "All Screens".');
+    if (!targetAllScreens && (!geofences.length || !geofences.every(validGeofence))) {
+      toast.error('Add at least one valid location and radius (100m–50km).');
       return;
     }
-
-    const targets = targetAllScreens ? [] : selectedTargets.map((t) => ({
-      routeId: t.routeId,
-      organizationId: t.organizationId,
-      vehicleIds: t.vehicleIds || [],
-      routeName: t.routeName,
-      city: t.city,
-    }));
 
     const finalHeadline = headline.trim();
     const payload = {
@@ -113,21 +97,25 @@ export const GovEditEmergencyBroadcastPage = () => {
       severity,
       emergencyNumber: emergencyNumber.trim() || null,
       tickerText: null,
-      targetArea: (targetAllScreens ? 'Entire Network' : (selectedTargets[0]?.city || null)),
-      targetScope: targetAllScreens ? 'all' : 'partial',
+      targetArea: targetAllScreens ? 'Entire Network' : null,
+      targetScope: targetAllScreens ? 'all' : 'geofence',
+      geofences: targetAllScreens ? [] : geofences,
       pushNotification,
-      targets,
       autoExpireMinutes: expireToMinutes(autoExpire),
     };
 
     setSubmitting(true);
     try {
-      const media = await toast.promise(uploadEmergencyMedia(mediaItems), { loading: 'Uploading creative assets...', success: 'Creative assets ready', error: e => e?.message || 'Media upload failed' });
+      const media = await toast.promise(uploadEmergencyMedia(mediaItems), {
+        loading: t('gov.emergency.uploading_assets', 'Uploading creative assets...'),
+        success: t('gov.emergency.assets_ready', 'Creative assets ready'),
+        error: (e) => e?.message || t('gov.emergency.media_upload_failed', 'Media upload failed'),
+      });
       Object.assign(payload, { media, mediaUrl: media[0]?.mediaUrl || null, mediaType: media[0]?.mediaType || null });
       await toast.promise(updateBroadcast(id, payload), {
-        loading: 'Updating emergency broadcast advisory…',
-        success: 'Emergency broadcast updated successfully!',
-        error: (e) => e?.message || 'Failed to update broadcast.',
+        loading: t('gov.emergency.updating_override', 'Updating emergency broadcast advisory…'),
+        success: t('gov.emergency.update_success', 'Emergency broadcast updated successfully!'),
+        error: (e) => e?.message || t('gov.emergency.update_failed', 'Failed to update broadcast.'),
       });
       navigate(detailsPath);
     } catch {
@@ -176,7 +164,7 @@ export const GovEditEmergencyBroadcastPage = () => {
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-            {t('ag.government.goveditemergencybroadcastpage.this_emergency_broadcast_has_already_been', 'This emergency broadcast has already been')} <b>{isApproved ? 'Approved' : isAct ? 'Activated' : 'Finalized'}</b>{t('ag.government.goveditemergencybroadcastpage.for_public_safety_and_regulatory_compliance_', '. For public safety and regulatory compliance, live transit override broadcasts cannot be modified after approval.')}
+            {t('ag.government.goveditemergencybroadcastpage.this_emergency_broadcast_has_already_been', 'This emergency broadcast has already been')} <b>{isApproved ? t('common.approved', 'Approved') : isAct ? t('common.activated', 'Activated') : t('common.finalized', 'Finalized')}</b>{t('ag.government.goveditemergencybroadcastpage.for_public_safety_and_regulatory_compliance_', '. For public safety and regulatory compliance, live transit override broadcasts cannot be modified after approval.')}
           </p>
 
           <div className="pt-2 flex items-center justify-center gap-3">
@@ -201,7 +189,7 @@ export const GovEditEmergencyBroadcastPage = () => {
   return (
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
@@ -350,8 +338,8 @@ export const GovEditEmergencyBroadcastPage = () => {
               <div className="flex items-center gap-3">
                 <FleetIcons.Target className="w-5 h-5 text-blue-500" />
                 <div>
-                  <p className="text-xs font-bold">{t('gov.emergency.specific_routes_fleets')}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">{t('gov.emergency.target_corridors_desc')}</p>
+                  <p className="text-xs font-bold">Location Based</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Show only while the bus is inside a selected radius.</p>
                 </div>
               </div>
               <input type="radio" checked={!targetAllScreens} readOnly className="accent-red-600 w-4 h-4 cursor-pointer" />
@@ -360,11 +348,7 @@ export const GovEditEmergencyBroadcastPage = () => {
 
           {!targetAllScreens && (
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30">
-              <RouteVehicleScreenPicker
-                fleetOptions={fleetOptions}
-                value={selectedTargets}
-                onChange={setSelectedTargets}
-              />
+              <GeofencePicker values={geofences} onChange={setGeofences} ariaLabel="Emergency geofence map" />
             </div>
           )}
         </div>

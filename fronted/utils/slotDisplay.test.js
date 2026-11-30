@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slotOverlapsHour } from './slotDisplay';
+import { slotOverlapsHour, formatTime12h } from './slotDisplay';
 
 describe('slot timetable uses recorded timings', () => {
   it.each([[null, '12:00'], ['08:00', null], ['', ''], ['invalid', '12:00'], ['25:00', '12:00']])(
@@ -24,5 +24,13 @@ describe('slot timetable uses recorded timings', () => {
 
   it('does not assume a full-day schedule from identical times', () => {
     expect(slotOverlapsHour('08:00', '08:00', 8)).toBe(false);
+  });
+
+  it('formats 24-hour timestamps into 12-hour AM/PM labels', () => {
+    expect(formatTime12h('18:13:00')).toBe('6:13 PM');
+    expect(formatTime12h('00:05')).toBe('12:05 AM');
+    expect(formatTime12h('12:00')).toBe('12:00 PM');
+    expect(formatTime12h('08:30:00')).toBe('8:30 AM');
+    expect(formatTime12h(null)).toBe('—');
   });
 });

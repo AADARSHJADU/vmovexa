@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useFinanceRole } from '../../hooks/finance/useFinanceRole';
 import { useReports } from '../../hooks/shared/useReports';
@@ -126,6 +126,8 @@ function buildReportCsv(title, period, reportType, summary) {
   const cgstTotal = Number(s.cgstTotal ?? invoices.reduce((sum, i) => sum + Number(i.cgstAmount || 0), 0));
   const sgstTotal = Number(s.sgstTotal ?? invoices.reduce((sum, i) => sum + Number(i.sgstAmount || 0), 0));
   const igstTotal = Number(s.igstTotal ?? invoices.reduce((sum, i) => sum + Number(i.igstAmount || 0), 0));
+  const cessTotal = Number(s.cessTotal ?? invoices.reduce((sum, i) => sum + Number(i.cessAmount || 0), 0));
+  const otherStatutoryTaxTotal = Number(s.otherStatutoryTaxTotal ?? invoices.reduce((sum, i) => sum + Number(i.otherStatutoryTaxAmount || 0), 0));
   const pendingDues = Number(s.pendingDues ?? invoices.filter((i) => ['issued', 'overdue'].includes(i.status)).reduce((sum, i) => sum + Number(i.total || 0), 0));
 
   const lines = [
@@ -139,26 +141,39 @@ function buildReportCsv(title, period, reportType, summary) {
     `"CGST (INR)","${cgstTotal}"`,
     `"SGST (INR)","${sgstTotal}"`,
     `"IGST (INR)","${igstTotal}"`,
+    `"GST Compensation Cess (INR)","${cessTotal}"`,
+    `"Other Statutory Tax (INR)","${otherStatutoryTaxTotal}"`,
     `"Outstanding Dues (INR)","${pendingDues}"`,
   ];
 
   if (invoices.length > 0) {
     lines.push('');
-    lines.push(`"Invoice Code","Client / Payer","Issue Date","Due Date","Payer Type","Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Amount (INR)","Breakdown Items","Total Amount (INR)","Status"`);
+    lines.push(`"Invoice ID","Invoice Code","Client / Payer","Customer GSTIN","Billing Address","PO Reference","Place of Supply","Issue Date","Due Date","Paid Date","Payer Type","Type","Currency","GST Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Compensation Cess (INR)","Other Statutory Tax (INR)","Total Tax (INR)","Breakdown Item Count","Complete Itemized Breakdown","Total Amount (INR)","Status"`);
     invoices.forEach((inv) => {
       lines.push([
+        inv.id || '',
         `"${inv.code || ''}"`,
         `"${String(inv.customerName || '').replace(/"/g, '""')}"`,
+        `"${String(inv.gstin || '').replace(/"/g, '""')}"`,
+        `"${String(inv.billingAddress || '').replace(/"/g, '""')}"`,
+        `"${String(inv.poReference || '').replace(/"/g, '""')}"`,
+        `"${String(inv.placeOfSupply || '').replace(/"/g, '""')}"`,
         `"${fmtDate(inv.issuedAt)}"`,
         `"${fmtDate(inv.dueAt)}"`,
+        `"${fmtDate(inv.paidAt)}"`,
         `"${inv.payerType || ''}"`,
         `"${inv.type || ''}"`,
+        `"${inv.currency || 'INR'}"`,
+        `"${inv.gstType || ''}"`,
         Number(inv.subtotal || 0),
         Number(inv.cgstAmount || 0),
         Number(inv.sgstAmount || 0),
         Number(inv.igstAmount || 0),
+        Number(inv.cessAmount || 0),
+        Number(inv.otherStatutoryTaxAmount || 0),
         Number(inv.taxAmount || 0),
-        `"${(inv.items || []).map((item) => `${item.description}: ${item.amount}`).join(' | ').replace(/"/g, '""')}"`,
+        (inv.items || []).length,
+        `"${(inv.items || []).map((item) => `${item.description} | Qty: ${Number(item.qty || 0)} | Rate: ${Number(item.rate || 0)} | Amount: ${Number(item.amount || 0)}`).join(' || ').replace(/"/g, '""')}"`,
         Number(inv.total || 0),
         `"${inv.status || ''}"`,
       ].join(','));
@@ -193,6 +208,7 @@ export const RevenueReportingPage = () => {
 
   // Archive Filter State
   const [typeFilter, setTypeFilter] = useState('all');
+  const [archiveSort, setArchiveSort] = useState('newest');
   const [archiveSearch, setArchiveSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [viewMode, setViewMode] = useState('table');
@@ -226,8 +242,9 @@ export const RevenueReportingPage = () => {
     };
     if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
     if (typeFilter && typeFilter !== 'all') params.reportType = typeFilter;
+    params.sort = archiveSort;
     return params;
-  }, [currentPage, pageSize, debouncedSearch, typeFilter]);
+  }, [currentPage, pageSize, debouncedSearch, typeFilter, archiveSort]);
 
   useEffect(() => {
     loadReports(getFilterParams()).catch(() => {});
@@ -416,6 +433,48 @@ export const RevenueReportingPage = () => {
     });
   }, [rawReports]);
 
+  const archiveTypeOptions = useMemo(() => {
+    const values = Array.isArray(reportsPagination?.filterOptions?.reportTypes)
+      ? [...reportsPagination.filterOptions.reportTypes]
+      : [];
+    if (typeFilter !== 'all' && !values.includes(typeFilter)) values.push(typeFilter);
+    return values;
+  }, [reportsPagination?.filterOptions?.reportTypes, typeFilter]);
+
+  const downloadCompiledReport = useCallback(async (report) => {
+    try {
+      const fileUrl = report.fileUrl ? resolveFileUrl(report.fileUrl) : '';
+      const safeTitle = String(report.title || `report-${report.id}`).replace(/[^a-zA-Z0-9-_]/g, '_');
+      if (fileUrl) {
+        const response = await fetch(fileUrl);
+        if (!response.ok) throw new Error('Report file is unavailable.');
+        const fileBlob = await response.blob();
+        const objectUrl = URL.createObjectURL(fileBlob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = `${safeTitle}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(objectUrl);
+      } else {
+        const csvContent = buildReportCsv(report.title, report.period, report.reportType, report.summary);
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${safeTitle}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+      toast.success(t('finance.reports.csv_downloaded', 'Report downloaded successfully!'));
+    } catch {
+      toast.error(t('finance.reports.download_failed', 'Failed to download report.'));
+    }
+  }, [t]);
+
   const totalItems = reportsPagination?.total ?? reports.length;
   const totalPages = reportsPagination?.totalPages ?? (Math.ceil(totalItems / pageSize) || 1);
   const currentReports = reports;
@@ -487,7 +546,7 @@ export const RevenueReportingPage = () => {
 
         <div className="bg-white dark:bg-zinc-900 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            {t('ag.finance.revenuereportingpage.total_gst_accrued', 'Total GST Accrued')}
+            {t('ag.finance.revenuereportingpage.total_statutory_tax', 'Total Statutory Tax')}
           </span>
           <div className="text-xl sm:text-2xl font-black text-amber-700 dark:text-amber-400 font-mono">
             {summaryLoading ? (
@@ -496,8 +555,9 @@ export const RevenueReportingPage = () => {
               `₹ ${Number(reportSummary?.taxTotal ?? 0).toLocaleString('en-IN')}`
             )}
           </div>
-          <p className="text-[11px] text-slate-400 font-medium">
-            {t('ag.finance.revenuereportingpage.cgst', 'CGST ₹')}{Number(reportSummary?.cgstTotal ?? 0).toLocaleString('en-IN')} {t('ag.finance.revenuereportingpage.sgst', '· SGST ₹')}{Number(reportSummary?.sgstTotal ?? 0).toLocaleString('en-IN')} {t('ag.finance.revenuereportingpage.igst', '· IGST ₹')}{Number(reportSummary?.igstTotal ?? 0).toLocaleString('en-IN')}
+          <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
+            CGST ₹{Number(reportSummary?.cgstTotal ?? 0).toLocaleString('en-IN')} · SGST ₹{Number(reportSummary?.sgstTotal ?? 0).toLocaleString('en-IN')} · IGST ₹{Number(reportSummary?.igstTotal ?? 0).toLocaleString('en-IN')}<br />
+            Cess ₹{Number(reportSummary?.cessTotal ?? 0).toLocaleString('en-IN')} · Other ₹{Number(reportSummary?.otherStatutoryTaxTotal ?? 0).toLocaleString('en-IN')}
           </p>
         </div>
 
@@ -706,10 +766,24 @@ export const RevenueReportingPage = () => {
                   className="px-3 py-1.5 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-400 transition-colors cursor-pointer"
                 >
                   <option value="all">{t('finance.reports.all_categories')}</option>
-                  <option value="revenue_summary">{t('finance.reports.type_all_revenue', 'All Revenue (Combined)')}</option>
-                  <option value="subscription_revenue">{t('finance.reports.saas_mrr')}</option>
-                  <option value="campaign_revenue">{t('finance.reports.ad_revenue')}</option>
-                  <option value="government_campaign_revenue">{t('ag.finance.revenuereportingpage.government_campaign_revenue', 'Government Campaign Revenue')}</option>
+                  {archiveTypeOptions.map((type) => (
+                    <option key={type} value={type}>{getBadgeForTypeId(type)}</option>
+                  ))}
+                </select>
+
+                <select
+                  value={archiveSort}
+                  onChange={(e) => {
+                    setArchiveSort(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="px-3 py-1.5 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-400 transition-colors cursor-pointer"
+                  aria-label="Sort compiled reports"
+                >
+                  <option value="newest">Newest generated</option>
+                  <option value="oldest">Oldest generated</option>
+                  <option value="name">Report name A–Z</option>
+                  <option value="category">Category A–Z</option>
                 </select>
 
                 {/* Archive Search Input */}
@@ -798,7 +872,7 @@ export const RevenueReportingPage = () => {
                               ₹ {Number(inv.subtotal || 0).toLocaleString('en-IN')}
                             </div>
                             <div className="text-[10px] text-amber-600 dark:text-amber-400">
-                              GST ₹ {Number(inv.taxAmount || 0).toLocaleString('en-IN')}
+                              Total tax ₹ {Number(inv.taxAmount || 0).toLocaleString('en-IN')}
                             </div>
                           </td>
 
@@ -912,6 +986,7 @@ export const RevenueReportingPage = () => {
                       <th className="py-3 px-4">{t('common.category', 'Category')}</th>
                       <th className="py-3 px-4">{t('finance.reports.period')}</th>
                       <th className="py-3 px-4">{t('finance.reports.generated_date')}</th>
+                      <th className="py-3 px-4 text-right">{t('common.actions', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-medium text-slate-700 dark:text-zinc-300">
@@ -954,6 +1029,28 @@ export const RevenueReportingPage = () => {
 
                           <td className="py-3.5 px-4 text-slate-500 dark:text-zinc-400">
                             {rep.generatedOn}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Link
+                                to={`${basePath}/reports/${rep.id}`}
+                                className="p-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                                title="View report details"
+                                aria-label="View report details"
+                              >
+                                <FleetIcons.Eye className="w-3.5 h-3.5" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => downloadCompiledReport(rep)}
+                                disabled={rep.status !== 'ready'}
+                                className="p-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white cursor-pointer"
+                                title="Download report CSV"
+                                aria-label="Download report CSV"
+                              >
+                                <FleetIcons.Download className="w-3.5 h-3.5 text-white" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -1004,6 +1101,23 @@ export const RevenueReportingPage = () => {
                             </span>
                           </div>
                         )}
+                      </div>
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          to={`${basePath}/reports/${rep.id}`}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-[11px] font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                        >
+                          View Details
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => downloadCompiledReport(rep)}
+                          disabled={rep.status !== 'ready'}
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <FleetIcons.Download className="w-3.5 h-3.5 text-white" />
+                          Download
+                        </button>
                       </div>
                     </div>
                   );

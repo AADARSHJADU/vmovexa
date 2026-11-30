@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '../../hooks/useTranslation';
 import { FleetIcons } from '../../components/FleetIcons';
@@ -16,7 +16,7 @@ export const RegisterEdgeDevicePage = () => {
 
   const isSuperAdminTechnician = window.location.pathname.startsWith('/superadmin/technician');
   const isTechnician = window.location.pathname.startsWith('/technician') && !isSuperAdminTechnician;
-  const portalTitle = isTechnician ? t('nav.technician', 'Technician Portal') : t('nav.superadmin', 'Super Admin');
+  const portalTitle = isTechnician ? t('roles.technician', 'Technician') : t('nav.superadmin', 'Super Admin');
   const portalPath = isTechnician ? '/technician/dashboard' : '/superadmin/dashboard';
   const devicesPath = isSuperAdminTechnician ? '/superadmin/technician/devices' : (isTechnician ? '/technician/devices' : '/superadmin/devices');
 
@@ -43,6 +43,8 @@ export const RegisterEdgeDevicePage = () => {
   const [fleets, setFleets] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [depots, setDepots] = useState([]);
+  const [vehiclesLoading, setVehiclesLoading] = useState(true);
+  const [vehiclesError, setVehiclesError] = useState('');
 
   // Fetch reference dropdown options
   useEffect(() => {
@@ -65,7 +67,11 @@ export const RegisterEdgeDevicePage = () => {
         const vehs = res.data?.data?.rows || res.data?.rows || (Array.isArray(res.data?.data) ? res.data.data : []);
         setVehicles(vehs);
       })
-      .catch(() => {});
+      .catch((err) => {
+        setVehicles([]);
+        setVehiclesError(err?.response?.data?.message || err?.message || 'Failed to load vehicles.');
+      })
+      .finally(() => setVehiclesLoading(false));
 
     apiClient.get(`${ENDPOINTS.FLEET.DEPOTS}?limit=200`)
       .then((res) => {
@@ -78,7 +84,6 @@ export const RegisterEdgeDevicePage = () => {
   // Fetch device details if Edit mode
   useEffect(() => {
     if (isEditMode && id) {
-      setLoading(true);
       apiClient.get(ENDPOINTS.DEVICES.EDGE_ONE(id))
         .then((res) => {
           const d = res.data?.data || res.data;
@@ -115,6 +120,8 @@ export const RegisterEdgeDevicePage = () => {
     if (formData.vehicle_id && vehicles.length > 0) {
       const v = vehicles.find((item) => String(item.id) === String(formData.vehicle_id));
       if (v) {
+        // Reconcile legacy device records after the vehicle lookup arrives.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setFormData((prev) => {
           let updated = false;
           const patch = {};
@@ -171,6 +178,8 @@ export const RegisterEdgeDevicePage = () => {
   useEffect(() => {
     const depId = selectedVehicle?.depot_id || selectedFleet?.depot_id;
     if (depId && String(formData.depot_id) !== String(depId)) {
+      // Keep the persisted depot aligned with the chosen fleet/vehicle.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData((prev) => ({ ...prev, depot_id: String(depId) }));
     }
   }, [selectedVehicle, selectedFleet, formData.depot_id]);
@@ -240,14 +249,15 @@ export const RegisterEdgeDevicePage = () => {
         await toast.promise(
           createDevice(payload),
           {
-            loading: 'Registering new RK3588 edge device...',
+            loading: 'Registering new edge device...',
             success: 'Edge device registered successfully!',
             error: (err) => err?.message || 'Failed to register edge device.',
           }
         );
       }
       navigate(devicesPath);
-    } catch (_) {
+    } catch {
+      // toast.promise already displays the API error.
     } finally {
       setSubmitting(false);
     }
@@ -317,12 +327,13 @@ export const RegisterEdgeDevicePage = () => {
                     type="text"
                     required
                     disabled={isEditMode}
-                    placeholder={t('superadmin.devices.box_id_ph', 'e.g. APC3588Q26360091')}
+                    placeholder={t('superadmin.devices.box_id_ph', 'e.g. APC3588Q26360091 or PHONE-...')}
                     value={formData.box_id}
                     onChange={(e) => setFormData({ ...formData, box_id: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:border-blue-500 disabled:opacity-60"
                   />
                   <p className="text-[10px] text-slate-400 dark:text-zinc-500 mt-1">{t('superadmin.devices.box_id_desc', 'Unique serial number of this device.')}</p>
+                  {!isEditMode && <p className="text-[11px] text-blue-600 dark:text-blue-400 mt-2">{t('superadmin.devices.phone_id_help', 'For an Android test phone, run deploy_phone.bat (USB) or npm run phone:id in Termux and enter the displayed PHONE-… Box ID here, then select a test vehicle.')}</p>}
                 </div>
 
                 {/* MAC Address */}
@@ -364,9 +375,14 @@ export const RegisterEdgeDevicePage = () => {
                   2
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t('superadmin.devices.section_assignment', 'Vehicle & Location Assignment')}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t('superadmin.devices.section_assignment', 'Vehicle & Location Assignment')}</h3>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">
+                      {t('common.optional_tag', 'Optional')}
+                    </span>
+                  </div>
                   <p className="text-[11px] text-slate-400 dark:text-zinc-500 font-medium">
-                    {t('superadmin.devices.section_assignment_desc', 'Select Organization → Fleet → Assigned Vehicle.')}
+                    {t('superadmin.devices.section_assignment_desc', 'Optional during registration — assign Organization → Fleet → Vehicle now or later via Edit.')}
                   </p>
                 </div>
               </div>
@@ -385,7 +401,7 @@ export const RegisterEdgeDevicePage = () => {
                 {/* 1. Organization Select */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
-                    {t('superadmin.devices.org_label', '1. Organization / Company')} <span className="text-rose-500">*</span>
+                    {t('superadmin.devices.org_label', '1. Organization / Company')} <span className="text-slate-400 font-normal">{t('common.optional', '(Optional)')}</span>
                   </label>
                   <select
                     value={formData.organization_id}
@@ -457,6 +473,10 @@ export const RegisterEdgeDevicePage = () => {
                         ? t('superadmin.devices.select_org_first', 'Select Organization first')
                         : !formData.fleet_id
                         ? t('superadmin.devices.select_fleet_first', 'Select Fleet first')
+                        : vehiclesLoading
+                        ? t('common.loading', 'Loading vehicles...')
+                        : vehiclesError
+                        ? t('superadmin.devices.vehicles_load_failed', 'Could not load vehicles — refresh and try again')
                         : availableVehicles.length === 0
                         ? t('superadmin.devices.no_vehicles_fleet', 'No vehicles found in this Fleet')
                         : t('superadmin.devices.select_bus_ph', 'Unassigned / Select Bus...')}
@@ -468,8 +488,13 @@ export const RegisterEdgeDevicePage = () => {
                     ))}
                   </select>
                   <p className="text-[10px] text-slate-400 dark:text-zinc-500 mt-1">
-                    {!formData.fleet_id ? t('superadmin.devices.bus_disabled_desc', 'Disabled until fleet is selected.') : t('superadmin.devices.bus_enabled_desc', 'Select bus to bind this edge screen box to.')}
+                    {vehiclesError
+                      ? <span className="text-red-600 dark:text-red-400">{vehiclesError}</span>
+                      : !formData.fleet_id
+                      ? t('superadmin.devices.bus_disabled_desc', 'Disabled until fleet is selected.')
+                      : t('superadmin.devices.bus_enabled_desc', 'Select bus to bind this edge screen box to.')}
                   </p>
+                  <p className="text-[10px] text-slate-400 dark:text-zinc-500 mt-1">{t('superadmin.devices.phone_vehicle_help', 'For phone testing, choose a test vehicle. Registration does not require a vehicle, but tracking and campaign targeting do.')}</p>
                 </div>
               </div>
 

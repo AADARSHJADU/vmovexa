@@ -1,8 +1,12 @@
+// eslint-disable-next-line no-unused-vars
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { LOCAL_TRANSLATIONS } from '../../constants/translations';
+
+let activeLang = 'en';
 
 vi.mock('react-hot-toast', () => ({
   default: {
@@ -14,7 +18,11 @@ vi.mock('react-hot-toast', () => ({
 
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({
-    t: (_k, def) => def,
+    currentLanguage: activeLang,
+    t: (k, def = '') => {
+      if (activeLang === 'hi') return LOCAL_TRANSLATIONS.hi[k] || def || k;
+      return def || LOCAL_TRANSLATIONS.en[k] || k;
+    },
   }),
 }));
 
@@ -74,6 +82,7 @@ import { GovCampaignDetailsPage } from './GovCampaignDetailsPage';
 
 describe('GovCampaignDetailsPage', () => {
   beforeEach(() => {
+    activeLang = 'en';
     loadCampaignById.mockClear();
     loadCampaigns.mockClear();
     approveCampaign.mockClear();
@@ -167,5 +176,63 @@ describe('GovCampaignDetailsPage', () => {
 
     const campaignsLink = await screen.findByRole('link', { name: /^Campaigns$/i });
     expect(campaignsLink).toHaveAttribute('href', '/superadmin/government/campaigns');
+  });
+
+  it('translates completed campaign details, tabs, badges, and metadata to Hindi on /government/campaigns/:id', async () => {
+    activeLang = 'hi';
+    mockCampaign = {
+      id: 255,
+      code: 'CMP-MWXJ83TM-255E',
+      title: 'government 3',
+      client_company: 'government 3',
+      client_name: 'amarth patel',
+      campaign_type: 'Public Awareness',
+      objective: 'Citizen Awareness',
+      category: 'Civic & Public Welfare',
+      status: 'completed',
+      payment_status: 'paid',
+      schedule_status: 'completed',
+      budget: 3000,
+      total_amount: 3000,
+      targets: [{ id: 1, route_name: 'Corridor 1', screens_count: 1, vehicles_count: 0 }],
+      qrCodes: [{ code: 'VMX-QR-255', scan_count: 0 }],
+    };
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/government/campaigns/CMP-MWXJ83TM-255E']}>
+        <Routes>
+          <Route path="/government/campaigns/:id" element={<GovCampaignDetailsPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'government 3' })).toBeInTheDocument();
+    // Tabs and badges in Hindi
+    expect(screen.getByRole('button', { name: /सभी विवरण/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /अवलोकन और विभाग/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /क्रिएटिव और फ्लीट/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /शेड्यूल और बजट/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /स्वीकृति और QR कोड/i })).toBeTruthy();
+    expect(screen.getByText(LOCAL_TRANSLATIONS.hi['campaign_details.badge_dept'])).toBeTruthy();
+    expect(screen.getByText(LOCAL_TRANSLATIONS.hi['common.paid'])).toBeTruthy();
+
+    // Header subtitle, metadata values, and status labels in Hindi
+    expect(container.textContent).toContain(LOCAL_TRANSLATIONS.hi['campaign_details.department_ministry_label']);
+    expect(container.textContent).toContain(LOCAL_TRANSLATIONS.hi['campaign_details.nodal_contact_label']);
+    expect(screen.getByText(LOCAL_TRANSLATIONS.hi['gov.campaigns.public_awareness'])).toBeTruthy();
+    expect(screen.getByText(LOCAL_TRANSLATIONS.hi['campaign_create.obj_citizen_awareness'])).toBeTruthy();
+    expect(screen.getByText(LOCAL_TRANSLATIONS.hi['campaign_create.cat_civic_welfare'])).toBeTruthy();
+    expect(screen.getAllByText(LOCAL_TRANSLATIONS.hi['common.status_completed']).length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain(`स्वचालित समय सारणी: ${LOCAL_TRANSLATIONS.hi['admin.slots.completed']}`);
+
+    // Previously leaking English labels must NOT appear in Hindi mode
+    expect(screen.queryByRole('button', { name: /All Details/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Overview & Department/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Creatives & Fleet/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Schedule & Budget/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Clearance & QR Code/i })).toBeNull();
+    expect(screen.queryByText('Public Awareness')).toBeNull();
+    expect(screen.queryByText('Citizen Awareness')).toBeNull();
+    expect(screen.queryByText('Civic & Public Welfare')).toBeNull();
   });
 });

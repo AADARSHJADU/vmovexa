@@ -193,12 +193,50 @@ class GovernmentService extends GetxService {
     );
   }
 
-  /// 8c. PUT /api/v1/campaigns/:id — End campaign
+  /// 8c. POST /api/v1/campaigns/:id/end — End campaign
   Future<ApiResponseModel<dynamic>> endCampaign(String id) async {
-    return _http.put(
-      ApiConstants.campaignOne(id),
-      body: {'status': 'completed'},
+    return _http.post(
+      ApiConstants.campaignEnd(id),
       requiresAuth: true,
+    );
+  }
+
+  /// POST /api/v1/campaigns/targeting/preview — Preview eligible buses for geofence targeting
+  Future<ApiResponseModel<TargetingPreviewModel>> previewTargeting(Map<String, dynamic> payload) async {
+    return _http.post<TargetingPreviewModel>(
+      ApiConstants.campaignTargetingPreview,
+      body: payload,
+      requiresAuth: true,
+      create: (data) => data is Map ? TargetingPreviewModel.fromJson(Map<String, dynamic>.from(data)) : TargetingPreviewModel(),
+    );
+  }
+
+  /// POST /api/v1/campaigns/targeting/availability — Check location + schedule conflict
+  Future<ApiResponseModel<TargetingAvailabilityModel>> checkTargetingAvailability(Map<String, dynamic> payload) async {
+    return _http.post<TargetingAvailabilityModel>(
+      ApiConstants.campaignTargetingAvailability,
+      body: payload,
+      requiresAuth: true,
+      create: (data) => data is Map ? TargetingAvailabilityModel.fromJson(Map<String, dynamic>.from(data)) : TargetingAvailabilityModel(),
+    );
+  }
+
+  /// GET /api/v1/campaigns/:id/locations — Realtime vehicle states inside geofences for saved campaign
+  Future<ApiResponseModel<GovCampaignLocationsModel>> getCampaignLocations(String campaignId) async {
+    return _http.get<GovCampaignLocationsModel>(
+      ApiConstants.campaignLocations(campaignId),
+      requiresAuth: true,
+      create: (data) => data is Map ? GovCampaignLocationsModel.fromJson(Map<String, dynamic>.from(data)) : GovCampaignLocationsModel(),
+    );
+  }
+
+  /// POST /api/v1/emergency-broadcasts/targeting/preview — Preview emergency targeting
+  Future<ApiResponseModel<TargetingPreviewModel>> previewEmergencyTargeting(Map<String, dynamic> payload) async {
+    return _http.post<TargetingPreviewModel>(
+      ApiConstants.emergencyBroadcastTargetingPreview,
+      body: payload,
+      requiresAuth: true,
+      create: (data) => data is Map ? TargetingPreviewModel.fromJson(Map<String, dynamic>.from(data)) : TargetingPreviewModel(),
     );
   }
 
@@ -257,6 +295,51 @@ class GovernmentService extends GetxService {
 
   /// 10. POST /api/v1/emergency-broadcasts — Create emergency broadcast override
   Future<ApiResponseModel<EmergencyBroadcastModel>> createEmergencyBroadcast(Map<String, dynamic> data) async {
+    final rawScope = (data['targetScope'] ?? data['target_scope'] ?? 'all').toString().toLowerCase();
+    final targetScope = rawScope == 'geofence' ? 'geofence' : 'all';
+
+    final rawGeofences = data['geofences'];
+    final List<Map<String, dynamic>> sanitizedGeofences = (rawGeofences is List ? rawGeofences : [])
+        .map<Map<String, dynamic>>((f) {
+          if (f is GovGeofenceModel) {
+            return f.toJson();
+          }
+          final map = f is Map ? Map<String, dynamic>.from(f) : <String, dynamic>{};
+          return {
+            'label': (map['label'] ?? '').toString(),
+            'address': (map['address'] ?? '').toString(),
+            'latitude': double.tryParse(map['latitude']?.toString() ?? '') ?? 0.0,
+            'longitude': double.tryParse(map['longitude']?.toString() ?? '') ?? 0.0,
+            'radius_m': (num.tryParse(map['radius_m']?.toString() ?? '') ?? 1000).round(),
+          };
+        })
+        .toList();
+
+    // Media sanitation
+    final rawMedia = data['media'];
+    List<Map<String, dynamic>>? sanitizedMedia;
+    if (rawMedia is List) {
+      sanitizedMedia = rawMedia.map<Map<String, dynamic>>((m) {
+        final map = m is Map ? Map<String, dynamic>.from(m) : <String, dynamic>{};
+        final rawUrl = map['mediaUrl'] ?? map['media_url'] ?? map['url'] ?? '';
+        final resolvedUrl = ApiConstants.resolveFileUrl(rawUrl.toString());
+        return {
+          'mediaUrl': resolvedUrl,
+          'mediaType': (map['mediaType'] ?? map['media_type'] ?? 'image').toString().toLowerCase(),
+          if (map['name'] != null) 'name': map['name'].toString(),
+          'displayDurationSec': (num.tryParse(map['displayDurationSec']?.toString() ?? '') ?? 15).round(),
+        };
+      }).toList();
+    }
+
+    final topMediaUrl = data['mediaUrl'] != null && data['mediaUrl'].toString().isNotEmpty
+        ? ApiConstants.resolveFileUrl(data['mediaUrl'].toString())
+        : (sanitizedMedia != null && sanitizedMedia.isNotEmpty ? sanitizedMedia.first['mediaUrl'] : null);
+
+    final topMediaType = data['mediaType'] != null && data['mediaType'].toString().isNotEmpty
+        ? data['mediaType'].toString().toLowerCase()
+        : (sanitizedMedia != null && sanitizedMedia.isNotEmpty ? sanitizedMedia.first['mediaType'] : null);
+
     final body = {
       'title': data['title'] ?? data['headline'] ?? 'Transit Override Alert',
       'headline': data['headline'] ?? data['title'] ?? 'Emergency Advisory',
@@ -264,18 +347,21 @@ class GovernmentService extends GetxService {
       'bodyText': data['bodyText'] ?? data['message'] ?? '',
       'authority': data['authority'] ?? 'Department of Public Safety',
       'severity': (data['severity'] ?? 'critical').toString().toLowerCase(),
-      'targetScope': data['targetScope'] ?? (data['targetArea'] != null ? 'partial' : 'all'),
-      'targetArea': data['targetArea'] ?? 'Entire Transit Network',
+      'targetScope': targetScope,
+      'targetArea': targetScope == 'all'
+          ? (data['targetArea'] ?? 'Entire Transit Network')
+          : (data['targetArea'] ?? (sanitizedGeofences.isNotEmpty ? sanitizedGeofences.first['label'] : 'Geofence Zone')),
+      'geofences': targetScope == 'geofence' ? sanitizedGeofences : <Map<String, dynamic>>[],
       'tickerText': data['tickerText'] ?? data['message'],
       'sirenSound': data['sirenSound'] ?? true,
       'audioChime': data['audioChime'] ?? true,
       'pushNotification': data['pushNotification'] ?? true,
       'autoExpireMinutes': data['autoExpireMinutes'] ?? 360,
-      if (data['mediaUrl'] != null) 'mediaUrl': data['mediaUrl'],
-      if (data['mediaType'] != null) 'mediaType': data['mediaType'],
-      if (data['emergencyNumber'] != null) 'emergencyNumber': data['emergencyNumber'],
-      if (data['targets'] != null) 'targets': data['targets'],
-      if (data['media'] != null) 'media': data['media'],
+      if (topMediaUrl != null && topMediaUrl.toString().isNotEmpty) 'mediaUrl': topMediaUrl,
+      if (topMediaType != null && topMediaType.toString().isNotEmpty) 'mediaType': topMediaType,
+      if (data['emergencyNumber'] != null && data['emergencyNumber'].toString().trim().isNotEmpty)
+        'emergencyNumber': data['emergencyNumber'].toString().trim(),
+      if (sanitizedMedia != null && sanitizedMedia.isNotEmpty) 'media': sanitizedMedia,
     };
 
     return _http.post<EmergencyBroadcastModel>(
@@ -421,9 +507,52 @@ class GovernmentService extends GetxService {
 
   /// 20. PATCH /api/v1/emergency-broadcasts/:id — Update broadcast
   Future<ApiResponseModel<dynamic>> updateEmergencyBroadcast(String id, Map<String, dynamic> data) async {
+    final sanitizedData = Map<String, dynamic>.from(data);
+    sanitizedData.remove('targets');
+
+    if (sanitizedData.containsKey('targetScope') || sanitizedData.containsKey('target_scope')) {
+      final rawScope = (sanitizedData['targetScope'] ?? sanitizedData['target_scope'] ?? 'all').toString().toLowerCase();
+      final targetScope = rawScope == 'geofence' ? 'geofence' : 'all';
+      sanitizedData['targetScope'] = targetScope;
+
+      final rawGeofences = sanitizedData['geofences'];
+      if (targetScope == 'geofence' && rawGeofences is List) {
+        sanitizedData['geofences'] = rawGeofences.map<Map<String, dynamic>>((f) {
+          if (f is GovGeofenceModel) return f.toJson();
+          final map = f is Map ? Map<String, dynamic>.from(f) : <String, dynamic>{};
+          return {
+            'label': (map['label'] ?? '').toString(),
+            'address': (map['address'] ?? '').toString(),
+            'latitude': double.tryParse(map['latitude']?.toString() ?? '') ?? 0.0,
+            'longitude': double.tryParse(map['longitude']?.toString() ?? '') ?? 0.0,
+            'radius_m': (num.tryParse(map['radius_m']?.toString() ?? '') ?? 1000).round(),
+          };
+        }).toList();
+      } else {
+        sanitizedData['geofences'] = <Map<String, dynamic>>[];
+      }
+    }
+
+    if (sanitizedData['media'] is List) {
+      sanitizedData['media'] = (sanitizedData['media'] as List).map<Map<String, dynamic>>((m) {
+        final map = m is Map ? Map<String, dynamic>.from(m) : <String, dynamic>{};
+        final rawUrl = map['mediaUrl'] ?? map['media_url'] ?? map['url'] ?? '';
+        return {
+          'mediaUrl': ApiConstants.resolveFileUrl(rawUrl.toString()),
+          'mediaType': (map['mediaType'] ?? map['media_type'] ?? 'image').toString().toLowerCase(),
+          if (map['name'] != null) 'name': map['name'].toString(),
+          'displayDurationSec': (num.tryParse(map['displayDurationSec']?.toString() ?? '') ?? 15).round(),
+        };
+      }).toList();
+    }
+
+    if (sanitizedData['mediaUrl'] != null) {
+      sanitizedData['mediaUrl'] = ApiConstants.resolveFileUrl(sanitizedData['mediaUrl'].toString());
+    }
+
     return _http.patch(
       ApiConstants.emergencyBroadcastOne(id),
-      body: data,
+      body: sanitizedData,
       requiresAuth: true,
     );
   }

@@ -4,6 +4,9 @@ import {
   fetchGoogleApiSettingsThunk,
   updateGoogleApiSettingsThunk,
   testGoogleApisThunk,
+  searchPlacesThunk,
+  geocodeLocationThunk,
+  computeRouteThunk,
 } from '../store/thunks/googleApis.thunks';
 import {
   selectGoogleApiSettings,
@@ -54,6 +57,21 @@ export const useGoogleApis = () => {
     dispatch(resetTestResults());
   }, [dispatch]);
 
+  const searchPlaces = useCallback(
+    (query) => dispatch(searchPlacesThunk(query)).unwrap(),
+    [dispatch]
+  );
+
+  const geocodeLocation = useCallback(
+    (payload) => dispatch(geocodeLocationThunk(payload)).unwrap(),
+    [dispatch]
+  );
+
+  const computeRoute = useCallback(
+    (payload) => dispatch(computeRouteThunk(payload)).unwrap(),
+    [dispatch]
+  );
+
   return {
     settings,
     loading,
@@ -66,6 +84,9 @@ export const useGoogleApis = () => {
     testApis,
     updateLocalField,
     clearTestResults,
+    searchPlaces,
+    geocodeLocation,
+    computeRoute,
   };
 };
 

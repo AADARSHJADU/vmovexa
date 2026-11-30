@@ -1,4 +1,5 @@
 import { translateCampaignLabel } from '../../utils/campaignTranslations';
+// eslint-disable-next-line no-unused-vars
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -17,18 +18,14 @@ import {
   IconPlay,
   IconPause,
   IconStop,
-  IconBarChart,
   IconUser,
   IconVideo,
   IconDocument,
   IconImage,
   IconLink,
   IconQrCode,
-  IconScreen,
   IconMegaphone,
   IconTrash,
-  IconPhone,
-  IconMail,
 } from '../../components/ui/CampaignIcons';
 
 const statusColors = {
@@ -126,7 +123,9 @@ export const GovCampaignsListPage = () => {
         error: (e) => e?.message || t("campaign_extra.failed_to_pause_campaign", "Failed to pause campaign"),
       });
       await loadCampaigns().catch(() => {});
-    } catch (_) {}
+    } catch {
+      // Handled by toast.promise
+    }
   };
 
   const handleEnd = async (campId) => {
@@ -138,7 +137,9 @@ export const GovCampaignsListPage = () => {
         error: (e) => e?.message || t("campaign_extra.failed_to_end_campaign", "Failed to end campaign"),
       });
       await loadCampaigns().catch(() => {});
-    } catch (_) {}
+    } catch {
+      // Handled by toast.promise
+    }
   };
 
   const handleApprove = async (campId) => {
@@ -151,7 +152,8 @@ export const GovCampaignsListPage = () => {
         error: (e) => e?.message || t("gov.campaigns.approval_failed", "Approval failed"),
       });
       await loadCampaigns().catch(() => {});
-    } catch (_) {
+    } catch {
+      // Handled by toast.promise
     } finally {
       setVerifyingId(null);
     }
@@ -167,7 +169,9 @@ export const GovCampaignsListPage = () => {
         error: (e) => e?.message || t("gov.campaigns.failed_to_reject_campaign", "Failed to reject campaign"),
       });
       await loadCampaigns().catch(() => {});
-    } catch (_) {}
+    } catch {
+      // Handled by toast.promise
+    }
   };
 
   const handleDelete = async (campaign) => {
@@ -179,7 +183,9 @@ export const GovCampaignsListPage = () => {
         error: (e) => e?.message || t("campaign_extra.failed_to_delete_campaign", "Failed to delete campaign"),
       });
       await loadCampaigns().catch(() => {});
-    } catch (_) {}
+    } catch {
+      // Handled by toast.promise
+    }
   };
 
   // Map real backend RTK campaigns to standard view model
@@ -198,7 +204,7 @@ export const GovCampaignsListPage = () => {
         let pb = null;
         if (c.payment_breakdown) {
           pb = typeof c.payment_breakdown === 'string'
-            ? (() => { try { return JSON.parse(c.payment_breakdown); } catch (_) { return null; } })()
+            ? (() => { try { return JSON.parse(c.payment_breakdown); } catch { return null; } })()
             : c.payment_breakdown;
         }
         const totalAmount = Number(pb?.totalAmount ?? c.budget ?? 0);
@@ -233,8 +239,8 @@ export const GovCampaignsListPage = () => {
           budget: totalAmount,
           totalAmount: totalAmount,
           totalScreens,
-          impressions: c.impressions_delivered || c.impressions || (c.status === 'live' ? 14200 : 0),
-          cities: c.targets?.length || (c.targets?.[0]?.city ? 1 : 0),
+          impressions: c.impressions_delivered ?? c.impressions ?? 0,
+          cities: c.delivery_mode === 'geofence' ? c.geofences?.length || 0 : c.targets?.length || (c.targets?.[0]?.city ? 1 : 0),
           thumbnail: resolvedThumb,
           mediaType: primaryMediaType,
           qrCode: c.qrCodes?.[0]?.code || '',
@@ -279,6 +285,7 @@ export const GovCampaignsListPage = () => {
     let list = campaigns.filter(c => {
       const q = search.toLowerCase();
       const matchSearch =
+        (c.raw?.geofences || []).some((f) => `${f.label || ''} ${f.address || ''}`.toLowerCase().includes(q)) ||
         String(c.name || '').toLowerCase().includes(q) ||
         String(c.brandName || '').toLowerCase().includes(q) ||
         String(c.clientName || '').toLowerCase().includes(q) ||
@@ -707,15 +714,6 @@ export const GovCampaignsListPage = () => {
                   </div>
                 </div>
 
-                {/* Target Screens Pill */}
-                <div className="bg-slate-50 dark:bg-zinc-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 text-center text-xs">
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">{t('gov.campaigns.target_screens')}</p>
-                  <p className="font-black text-blue-700 dark:text-blue-400 text-sm mt-0.5 flex items-center justify-center gap-1.5">
-                    <IconScreen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>{campaign.totalScreens.toLocaleString()} {t('ag.government.govcampaignslistpage.screens', 'Screens')}</span>
-                  </p>
-                </div>
-
                 {/* Bottom Action Footer */}
                 <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-zinc-800">
                   <div className="flex items-center gap-1.5">
@@ -751,7 +749,6 @@ export const GovCampaignsListPage = () => {
                   <th className="py-3.5 px-4 sm:px-6">{t('common.campaign')}</th>
                   <th className="py-3.5 px-4">{t('common.status')}</th>
                   <th className="py-3.5 px-4 hidden md:table-cell">{t('common.duration')}</th>
-                  <th className="py-3.5 px-4 hidden lg:table-cell">{t('gov.campaigns.target_screens')}</th>
                   <th className="py-3.5 px-4">{t('gov.campaigns.budget_grant')}</th>
                   <th className="py-3.5 px-4 hidden sm:table-cell">{t('common.impressions')}</th>
                   <th className="py-3.5 px-4 sm:px-6 text-right">{t('common.actions')}</th>
@@ -810,12 +807,6 @@ export const GovCampaignsListPage = () => {
                     {/* Duration */}
                     <td className="py-4 px-4 whitespace-nowrap text-slate-600 dark:text-zinc-400 font-medium hidden md:table-cell">
                       {campaign.startDate} – {campaign.endDate}
-                    </td>
-
-                    {/* Target Screens */}
-                    <td className="py-4 px-4 whitespace-nowrap hidden lg:table-cell">
-                      <p className="font-bold text-slate-900 dark:text-white">{campaign.totalScreens.toLocaleString()} {t('ag.government.govcampaignslistpage.screens', 'Screens')}</p>
-                      <p className="text-[10px] text-slate-400 dark:text-zinc-500">{campaign.cities} {campaign.cities === 1 ? t('common.city', 'City') : t('common.cities', 'Cities')}</p>
                     </td>
 
                     {/* Budget / Grant */}

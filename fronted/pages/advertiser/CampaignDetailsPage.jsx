@@ -1,3 +1,4 @@
+import { CampaignGeofence } from '../../components/campaign/CampaignGeofence';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -10,6 +11,7 @@ import { resolveFileUrl } from '../../api/services/upload.service.js';
 import { extractYouTubeId, getYouTubeThumbnail } from '../../utils/mediaUtils';
 import Breadcrumb from '../../components/ui/Breadcrumb';
 import { copyToClipboard } from '../../utils/clipboard';
+import { translateCampaignLabel } from '../../utils/campaignTranslations';
 import { FleetIcons } from '../../components/FleetIcons';
 import { RecordOfflinePaymentModal } from '../../components/ui/RecordOfflinePaymentModal';
 import {
@@ -67,20 +69,20 @@ const getQrTrackingUrl = (code) => {
   return `http://${hostname}:4000/api/v1/qr/${code}`;
 };
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, locale = 'en-IN') => {
   if (!dateStr) return '–';
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) {
       const parts = String(dateStr).split('-');
       if (parts.length === 3) {
-        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).toLocaleDateString('en-IN', {
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).toLocaleDateString(locale, {
           day: '2-digit', month: 'short', year: 'numeric'
         });
       }
       return String(dateStr);
     }
-    return d.toLocaleDateString('en-IN', {
+    return d.toLocaleDateString(locale, {
       day: '2-digit', month: 'short', year: 'numeric'
     });
   } catch (_) {
@@ -88,12 +90,12 @@ const formatDate = (dateStr) => {
   }
 };
 
-const formatDateTime = (dateStr) => {
+const formatDateTime = (dateStr, locale = 'en-IN') => {
   if (!dateStr) return '–';
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return String(dateStr);
-    return d.toLocaleString('en-IN', {
+    return d.toLocaleString(locale, {
       day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
   } catch (_) {
@@ -102,7 +104,8 @@ const formatDateTime = (dateStr) => {
 };
 
 export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
+  const dateLocale = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN';
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -316,9 +319,11 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         url: fullUrl || url,
         rawUrl: url,
         name: url.split('/').pop() || `Asset #${idx + 1}`,
-        size: m.file_size ? `${(Number(m.file_size) / (1024 * 1024)).toFixed(1)} MB` : (m.fileSize || 'Standard'),
+        size: m.file_size ? `${(Number(m.file_size) / (1024 * 1024)).toFixed(1)} MB` : (m.fileSize || t('common.standard', 'Standard')),
         resolution: m.resolution || '1920 × 1080',
-        duration: isVideo ? `${m.duration_sec || 15} sec` : (isPdf ? 'Static PDF' : 'Static Image'),
+        duration: isVideo
+          ? `${m.duration_sec || 15} ${t('common.sec', 'sec')}`
+          : (isPdf ? t('campaign_details.static_pdf', 'Static PDF') : t('campaign_details.static_image', 'Static Image')),
         durationSec: m.duration_sec || 15,
         ytId,
         thumb: ytId ? getYouTubeThumbnail(ytId) : (type === 'Image' ? (fullUrl || url) : ''),
@@ -352,11 +357,13 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     if (diffMinutes <= 0) diffMinutes = 60;
 
     const dailyHoursNum = +(diffMinutes / 60).toFixed(2);
+    const hoursPerDayLabel = t('campaign_details.hours_per_day', 'Hours / Day');
+    const minsLabel = t('campaign_details.mins', 'Mins');
     const dailyOperatingHoursDisplay = diffMinutes < 60
-      ? `${+(diffMinutes / 60).toFixed(1)} Hours / Day (${diffMinutes} Mins)`
+      ? `${+(diffMinutes / 60).toFixed(1)} ${hoursPerDayLabel} (${diffMinutes} ${minsLabel})`
       : (diffMinutes % 60 === 0
-          ? `${diffMinutes / 60} Hours / Day`
-          : `${+(diffMinutes / 60).toFixed(1)} Hours / Day (${Math.floor(diffMinutes / 60)}h ${diffMinutes % 60}m)`);
+          ? `${diffMinutes / 60} ${hoursPerDayLabel}`
+          : `${+(diffMinutes / 60).toFixed(1)} ${hoursPerDayLabel} (${Math.floor(diffMinutes / 60)}h ${diffMinutes % 60}m)`);
 
     let activeDays = c.active_days;
     if (typeof activeDays === 'string') {
@@ -394,8 +401,8 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
       id: c.code || `CMP-${c.id}`,
       rawId: c.id,
       code: c.code || `CMP-${c.id}`,
-      name: c.title || c.name || 'Untitled Campaign',
-      brandName: c.client_company || c.advertiser?.company_name || c.brand_name || (isGov ? (c.client_name || 'Government Department') : 'Advertiser'),
+      name: c.title || c.name || t('campaign_details.untitled_campaign', 'Untitled Campaign'),
+      brandName: c.client_company || c.advertiser?.company_name || c.brand_name || (isGov ? (c.client_name || t('campaign_details.government_department', 'Government Department')) : t('roles.advertiser', 'Advertiser')),
       status: c.status === 'live' ? 'Running' : c.status === 'pending_approval' ? 'Under Review' : c.status === 'approved' ? 'Approved' : c.status === 'paused' ? 'Paused' : (c.status === 'rejected' ? 'Rejected' : c.status === 'completed' ? 'Completed' : 'Draft'),
       rawStatus: c.status,
       paymentStatus: c.payment_status === 'paid' ? 'Paid' : (c.payment_status === 'pending' ? 'Processing' : 'Unpaid'),
@@ -405,11 +412,11 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
       objective: c.objective || 'Brand Awareness & High Reach',
       category: c.category || 'Retail',
       description: c.description || '',
-      submittedAt: (c.created_at || c.createdAt) ? formatDateTime(c.created_at || c.createdAt) : '–',
-      verifiedAt: (c.verified_at || c.verifiedAt) ? formatDateTime(c.verified_at || c.verifiedAt) : null,
-      approvedAt: (c.approved_at || c.approvedAt) ? formatDateTime(c.approved_at || c.approvedAt) : null,
-      rejectedAt: (c.rejected_at || c.rejectedAt) ? formatDateTime(c.rejected_at || c.rejectedAt) : null,
-      submittedBy: c.creator?.name || c.creator?.email || c.advertiser?.user?.email || c.advertiser?.user?.name || c.created_by_user?.email || 'Operations Staff',
+      submittedAt: (c.created_at || c.createdAt) ? formatDateTime(c.created_at || c.createdAt, dateLocale) : '–',
+      verifiedAt: (c.verified_at || c.verifiedAt) ? formatDateTime(c.verified_at || c.verifiedAt, dateLocale) : null,
+      approvedAt: (c.approved_at || c.approvedAt) ? formatDateTime(c.approved_at || c.approvedAt, dateLocale) : null,
+      rejectedAt: (c.rejected_at || c.rejectedAt) ? formatDateTime(c.rejected_at || c.rejectedAt, dateLocale) : null,
+      submittedBy: c.creator?.name || c.creator?.email || c.advertiser?.user?.email || c.advertiser?.user?.name || c.created_by_user?.email || t('campaign_details.operations_staff', 'Operations Staff'),
       // Client Details
       clientName: c.client_name || '',
       clientCompany: c.client_company || '',
@@ -466,7 +473,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
       payment: c.payment || null,
       paymentMode: c.payment?.payment_mode || (c.payment ? 'online' : null),
     };
-  }, [rawCampaign]);
+  }, [rawCampaign, isGov, t, dateLocale]);
 
   useEffect(() => {
     if (campaign) {
@@ -499,14 +506,14 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
       const res = await startCampaign(campaign.rawId || campaign.id);
       const count = res?.mqttDispatched ?? res?.dataValues?.mqttDispatched;
       if (typeof count === 'number') {
-        toast.success(`Campaign started! Dispatched to ${count} device(s) via MQTT`);
+        toast.success(t('campaign_details.campaign_started_dispatched', 'Campaign started! Dispatched to {{count}} device(s) via MQTT', { count }));
       } else {
-        toast.success('Campaign started! Ad is now playing on transit fleet displays');
+        toast.success(t('campaign_details.campaign_started_ad_playing', 'Campaign started! Ad is now playing on transit fleet displays'));
       }
       await loadCampaignDetails(id).catch(() => {});
       await loadCampaigns().catch(() => {});
     } catch (e) {
-      toast.error(e?.message || 'Failed to start campaign');
+      toast.error(e?.message || t('campaign_details.failed_to_start', 'Failed to start campaign'));
     }
   };
 
@@ -514,9 +521,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     if (!campaign) return;
     try {
       await toast.promise(stopCampaign(campaign.rawId || campaign.id), {
-        loading: 'Pausing broadcast on transit screens...',
-        success: 'Campaign paused! Ad playback halted',
-        error: (e) => e?.message || 'Failed to pause campaign',
+        loading: t('campaign_details.pausing_broadcast', 'Pausing broadcast on transit screens...'),
+        success: t('campaign_details.campaign_paused', 'Campaign paused! Ad playback halted'),
+        error: (e) => e?.message || t('campaign_details.failed_to_pause', 'Failed to pause campaign'),
       });
       await loadCampaignDetails(id).catch(() => {});
       await loadCampaigns().catch(() => {});
@@ -525,12 +532,12 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
 
   const handleEndCampaign = async () => {
     if (!campaign) return;
-    if (!window.confirm('Are you sure you want to end this campaign? Broadcast will be permanently stopped.')) return;
+    if (!window.confirm(t('campaign_details.confirm_end', 'Are you sure you want to end this campaign? Broadcast will be permanently stopped.'))) return;
     try {
       await toast.promise(endCampaign(campaign.rawId || campaign.id), {
-        loading: 'Ending campaign broadcast...',
-        success: 'Campaign completed and broadcast ended',
-        error: (e) => e?.message || 'Failed to end campaign',
+        loading: t('campaign_details.ending_broadcast', 'Ending campaign broadcast...'),
+        success: t('campaign_details.campaign_ended', 'Campaign completed and broadcast ended'),
+        error: (e) => e?.message || t('campaign_details.failed_to_end', 'Failed to end campaign'),
       });
       await loadCampaignDetails(id).catch(() => {});
       await loadCampaigns().catch(() => {});
@@ -539,12 +546,12 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
 
   const handleDeleteCampaign = async () => {
     if (!campaign) return;
-    if (!window.confirm(`Are you sure you want to delete campaign "${campaign.name}"? This action cannot be undone.`)) return;
+    if (!window.confirm(t('campaign_details.confirm_delete', 'Are you sure you want to delete this campaign? This action cannot be undone.'))) return;
     try {
       await toast.promise(deleteCampaign(campaign.rawId || campaign.id), {
-        loading: 'Deleting campaign...',
-        success: 'Campaign deleted successfully',
-        error: (e) => e?.message || 'Failed to delete campaign',
+        loading: t('campaign_details.deleting_campaign', 'Deleting campaign...'),
+        success: t('campaign_details.campaign_deleted', 'Campaign deleted successfully'),
+        error: (e) => e?.message || t('campaign_details.failed_to_delete', 'Failed to delete campaign'),
       });
       navigate(`${basePath}/campaigns`);
     } catch (_) {}
@@ -553,12 +560,12 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
   const handleSendSms = async () => {
     if (!campaign) return;
     if (!isApproved) {
-      toast.error('Campaign must be approved before payment checkout link can be sent.');
+      toast.error(t('campaign_details.err_must_be_approved', 'Campaign must be approved before payment checkout link can be sent.'));
       return;
     }
     const phoneToUse = (clientPhone || '').trim();
     if (!phoneToUse) {
-      toast.error('Please enter a recipient phone number for SMS.');
+      toast.error(t('campaign_details.err_enter_phone', 'Please enter a recipient phone number for SMS.'));
       return;
     }
     if (sendingSms) return;
@@ -568,9 +575,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         recipientPhone: phoneToUse,
         channel: 'sms',
       });
-      toast.success(res?.message || 'SMS payment checkout link queued in cron job!');
+      toast.success(res?.message || t('campaign_details.sms_queued_success', 'SMS payment checkout link queued in cron job!'));
     } catch (e) {
-      toast.error(e?.message || 'Failed to queue SMS payment link');
+      toast.error(e?.message || t('campaign_details.sms_queue_failed', 'Failed to queue SMS payment link'));
     } finally {
       setSendingSms(false);
     }
@@ -579,12 +586,12 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
   const handleSendEmail = async () => {
     if (!campaign) return;
     if (!isApproved) {
-      toast.error('Campaign must be approved before payment invoice can be sent.');
+      toast.error(t('campaign_details.err_must_be_approved_email', 'Campaign must be approved before payment invoice can be sent.'));
       return;
     }
     const emailToUse = (clientEmail || '').trim();
     if (!emailToUse) {
-      toast.error('Please enter a recipient email address.');
+      toast.error(t('campaign_details.err_enter_email', 'Please enter a recipient email address.'));
       return;
     }
     if (sendingEmail) return;
@@ -594,9 +601,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         recipientEmail: emailToUse,
         channel: 'email',
       });
-      toast.success(res?.message || 'Email invoice & checkout link queued in cron job!');
+      toast.success(res?.message || t('campaign_details.email_queued_success', 'Email invoice & checkout link queued in cron job!'));
     } catch (e) {
-      toast.error(e?.message || 'Failed to queue Email payment link');
+      toast.error(e?.message || t('campaign_details.email_queue_failed', 'Failed to queue Email payment link'));
     } finally {
       setSendingEmail(false);
     }
@@ -617,9 +624,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     setVerifying(true);
     try {
       await toast.promise(verifyCampaign(campaign.rawId || campaign.id), {
-        loading: 'Verifying campaign & queuing notifications in background cron...',
-        success: 'Campaign approved! Payment link queued in cron job for customer delivery.',
-        error: (e) => e?.message || 'Verification failed',
+        loading: t('campaign_details.verifying_campaign', 'Verifying campaign & queuing notifications in background cron...'),
+        success: t('campaign_details.campaign_approved', 'Campaign approved! Payment link queued in cron job for customer delivery.'),
+        error: (e) => e?.message || t('campaign_details.verification_failed', 'Verification failed'),
       });
       await Promise.all([
         loadCampaignDetails(id).catch(() => {}),
@@ -639,9 +646,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     setSubmitting(true);
     try {
       await toast.promise(submitCampaign(campaign.rawId || campaign.id), {
-        loading: 'Submitting campaign for review...',
-        success: 'Campaign submitted for review',
-        error: (e) => e?.message || 'Failed to submit campaign',
+        loading: t('campaign_details.submitting_review', 'Submitting campaign for review...'),
+        success: t('campaign_details.campaign_submitted_review', 'Campaign submitted for review'),
+        error: (e) => e?.message || t('campaign_details.submit_failed', 'Failed to submit campaign'),
       });
       await Promise.all([
         loadCampaignDetails(id).catch(() => {}),
@@ -657,7 +664,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
   const handleDownloadSvg = () => {
     const svg = document.getElementById('details-campaign-qr-svg');
     if (!svg) {
-      toast.error('QR code element not found');
+      toast.error(t('campaign_details.qr_not_found', 'QR code element not found'));
       return;
     }
     const serializer = new XMLSerializer();
@@ -671,7 +678,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success('Downloaded dynamic QR Code vector asset');
+    toast.success(t('campaign_details.qr_downloaded', 'Downloaded dynamic QR Code vector asset'));
   };
 
   const handleShareQr = async () => {
@@ -685,24 +692,60 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     } else {
       const ok = await copyToClipboard(destination);
       if (ok) {
-        toast.success('Campaign QR URL copied to clipboard');
+        toast.success(t('campaign_details.qr_copied', 'Campaign QR URL copied to clipboard'));
       } else {
-        toast.error('Failed to copy QR URL to clipboard');
+        toast.error(t('campaign_details.qr_copy_failed', 'Failed to copy QR URL to clipboard'));
       }
     }
+  };
+
+  const getDisplayStatus = (status) => {
+    const statusMap = {
+      Running: t('campaign_details.status_running', 'Running'),
+      Approved: t('common.status_approved', 'Approved'),
+      'Under Review': t('campaign_details.status_under_review', 'Under Review'),
+      Scheduled: t('common.status_scheduled', 'Scheduled'),
+      Paused: t('common.status_paused', 'Paused'),
+      Completed: t('common.status_completed', 'Completed'),
+      Draft: t('common.status_draft', 'Draft'),
+      Rejected: t('common.status_rejected', 'Rejected'),
+    };
+    return statusMap[status] || translateCampaignLabel(t, status);
   };
 
   // CONSOLIDATED 4 CORE SECTIONS (+ All Details)
   const SECTION_TABS = useMemo(() => {
     if (!campaign) return [];
     return [
-      { id: 'all', label: 'All Details', icon: IconInfo, count: null },
-      { id: 'overview', label: isGov ? 'Overview & Department' : 'Overview & Client', icon: IconUser, count: campaign.clientName ? (isGov ? 'Dept' : 'Client') : null },
-      { id: 'media_fleet', label: 'Creatives & Fleet', icon: IconVideo, count: campaign.totalScreens > 0 ? `${campaign.totalScreens} Displays` : null },
-      { id: 'schedule_budget', label: 'Schedule & Budget', icon: IconRupee, count: `₹${Math.round(totalAmount).toLocaleString('en-IN')}` },
-      { id: 'payment_qr', label: isGov ? 'Clearance & QR Code' : 'Payment & QR Code', icon: IconCreditCard, count: isPaymentPaid ? 'Paid' : (isGov ? 'Sanction' : 'Checkout') },
+      { id: 'all', label: t('campaign_details.tab_all', 'All Details'), icon: IconInfo, count: null },
+      {
+        id: 'overview',
+        label: isGov ? t('campaign_details.tab_overview_gov', 'Overview & Department') : t('campaign_details.tab_overview', 'Overview & Client'),
+        icon: IconUser,
+        count: campaign.clientName ? (isGov ? t('campaign_details.badge_dept', 'Dept') : t('campaign_details.badge_client', 'Client')) : null,
+      },
+      {
+        id: 'media_fleet',
+        label: t('campaign_details.tab_creatives_fleet', 'Creatives & Fleet'),
+        icon: IconVideo,
+        count: campaign.totalScreens > 0 ? `${campaign.totalScreens} ${t('campaign_details.displays', 'Displays')}` : null,
+      },
+      {
+        id: 'schedule_budget',
+        label: t('campaign_details.tab_schedule_budget', 'Schedule & Budget'),
+        icon: IconRupee,
+        count: `₹${Math.round(totalAmount).toLocaleString('en-IN')}`,
+      },
+      {
+        id: 'payment_qr',
+        label: isGov ? t('campaign_details.tab_clearance_qr', 'Clearance & QR Code') : t('campaign_details.tab_payment_qr', 'Payment & QR Code'),
+        icon: IconCreditCard,
+        count: isPaymentPaid
+          ? t('common.paid', 'Paid')
+          : (isGov ? t('campaign_details.badge_sanction', 'Sanction') : t('campaign_details.badge_checkout', 'Checkout')),
+      },
     ];
-  }, [campaign, isPaymentPaid, totalAmount, isGov]);
+  }, [campaign, isPaymentPaid, totalAmount, isGov, t]);
 
   const TAB_KEYS = useMemo(() => ['overview', 'media_fleet', 'schedule_budget', 'payment_qr'], []);
   const currentTabIdx = TAB_KEYS.indexOf(activeSectionTab);
@@ -760,15 +803,15 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
           </div>
           <div>
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.campaign_type', 'Campaign Type')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{campaign.type}</p>
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{translateCampaignLabel(t, campaign.type)}</p>
           </div>
           <div>
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.strategic_objective', 'Strategic Objective')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5 break-words">{campaign.objective}</p>
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5 break-words">{translateCampaignLabel(t, campaign.objective)}</p>
           </div>
           <div>
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.industry_category', 'Industry Category')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{campaign.category}</p>
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{translateCampaignLabel(t, campaign.category)}</p>
           </div>
           <div>
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.submitted_on', 'Submitted On')}</span>
@@ -885,7 +928,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-900 dark:text-white break-all">{item.name}</span>
                     <span className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold text-indigo-700 dark:text-indigo-400 uppercase">
-                      {item.type}
+                      {translateCampaignLabel(t, item.type)}
                     </span>
                   </div>
                   <span className="text-slate-500 dark:text-zinc-400 font-medium text-[11px]">
@@ -957,7 +1000,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                         rel="noopener noreferrer"
                         className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-300 text-center shrink-0 inline-flex items-center gap-1.5"
                       >
-                        <span>{item.ytId ? 'Watch on YouTube' : t('campaign_details.visit_link', 'Visit Link ↗')}</span>
+                        <span>{item.ytId ? t('campaign_details.watch_on_youtube', 'Watch on YouTube') : t('campaign_details.visit_link', 'Visit Link ↗')}</span>
                         <FleetIcons.ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
@@ -973,6 +1016,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         )}
       </div>
 
+      {campaign.raw?.delivery_mode === 'geofence' ? <div className="rounded-2xl border p-4 dark:border-zinc-800"><CampaignGeofence readOnly values={campaign.raw.geofences} campaignId={campaign.rawId} /></div> : <>
       {/* 2B. Transit Corridors & Screen Inventory */}
       <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
@@ -1011,7 +1055,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
             <div className="flex items-center gap-2.5">
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${(mqttStatus.mqttConnected ?? mqttStatus.brokerConnected) ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`} />
               <span className="font-bold">
-                {t('campaign_details.transit_telemetry_net', 'Transit Telemetry Network:')} {(mqttStatus.mqttConnected ?? mqttStatus.brokerConnected) ? 'Active & Ready' : 'Connecting...'}
+                {t('campaign_details.transit_telemetry_net', 'Transit Telemetry Network:')} {(mqttStatus.mqttConnected ?? mqttStatus.brokerConnected) ? t('campaign_details.active_and_ready', 'Active & Ready') : t('campaign_details.connecting', 'Connecting...')}
               </span>
               <span className="text-slate-500 dark:text-zinc-600">|</span>
               <span className="text-slate-300 dark:text-zinc-400">
@@ -1038,12 +1082,12 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                         {target.route?.code || `RTE-${target.route_id || idx + 1}`}
                       </span>
                       <span className="font-bold text-slate-900 dark:text-white truncate">
-                        {target.route?.name || target.route_name || target.fleet_name || 'City Route'}
+                        {target.route?.name || target.route_name || target.fleet_name || t('campaign_details.city_route', 'City Route')}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
                       <IconLocation className="w-3 h-3 text-slate-400 dark:text-zinc-500 shrink-0" />
-                      <span>{target.city || target.route?.start_point || 'Transit Route'}</span>
+                      <span>{target.city || target.route?.start_point || t('campaign_details.transit_route', 'Transit Route')}</span>
                       <span>·</span>
                       <span>{t('campaign_details.operator', 'Operator:')} <strong className="text-slate-700 dark:text-zinc-300">{target.fleet_name}</strong></span>
                     </p>
@@ -1063,11 +1107,11 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                       return (
                         <div key={vehicle.id} className="rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 p-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-black text-slate-900 dark:text-white">{vehicle.bus_number || `Bus #${vehicle.id}`}</span>
-                            <span className={`text-[10px] font-bold ${vehicle.edgeDevice?.status === 'online' ? 'text-emerald-600' : 'text-slate-500'}`}>{t('ag.advertiser.campaigndetailspage.edge', 'Edge:')} {vehicle.edgeDevice?.box_id || 'Not linked'} · {vehicle.edgeDevice?.status || 'offline'}</span>
+                            <span className="font-black text-slate-900 dark:text-white">{vehicle.bus_number || `${t('common.bus', 'Bus')} #${vehicle.id}`}</span>
+                            <span className={`text-[10px] font-bold ${vehicle.edgeDevice?.status === 'online' ? 'text-emerald-600' : 'text-slate-500'}`}>{t('ag.advertiser.campaigndetailspage.edge', 'Edge:')} {vehicle.edgeDevice?.box_id || t('common.not_linked', 'Not linked')} · {translateCampaignLabel(t, vehicle.edgeDevice?.status || 'offline')}</span>
                           </div>
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            {screens.map((screen) => <span key={screen.id} className="px-2 py-1 rounded-md bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-bold">{screen.code} · {screen.type} · {screen.status}</span>)}
+                            {screens.map((screen) => <span key={screen.id} className="px-2 py-1 rounded-md bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-bold">{screen.code} · {screen.type} · {translateCampaignLabel(t, screen.status)}</span>)}
                             {screens.length === 0 && <span className="text-[10px] text-amber-600 dark:text-amber-400">{t('advertiser.campaigns.whole_bus_note')}</span>}
                           </div>
                         </div>
@@ -1083,6 +1127,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
           <p className="text-xs text-slate-400 dark:text-zinc-500 italic">{t('campaign_details.no_routes', 'No specific route targets recorded.')}</p>
         )}
       </div>
+      </>}
     </div>
   );
 
@@ -1105,19 +1150,19 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
           <div className="bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200 dark:border-zinc-700">
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.broadcast_start', 'Broadcast Start')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{formatDate(campaign.startDate)}</p>
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{formatDate(campaign.startDate, dateLocale)}</p>
             <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">{campaign.startTime}</p>
           </div>
           <div className="bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200 dark:border-zinc-700">
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.broadcast_end', 'Broadcast End')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{formatDate(campaign.endDate)}</p>
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{formatDate(campaign.endDate, dateLocale)}</p>
             <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">{campaign.endTime}</p>
           </div>
           <div className="bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200 dark:border-zinc-700">
             <span className="text-slate-400 dark:text-zinc-500 font-medium">{t('campaign_details.repeat_days', 'Repeat & Active Days')}</span>
-            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{campaign.repeat}</p>
-            <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate" title={campaign.selectedDays.join(', ')}>
-              {campaign.selectedDays.join(', ')} ({campaign.selectedDays.length} {t('ag.advertiser.campaigndetailspage.of_7_days', 'of 7 days)')}
+            <p className="font-bold text-slate-900 dark:text-white mt-0.5">{translateCampaignLabel(t, campaign.repeat)}</p>
+            <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate" title={campaign.selectedDays.map((d) => translateCampaignLabel(t, d)).join(', ')}>
+              {campaign.selectedDays.map((d) => translateCampaignLabel(t, d)).join(', ')} ({campaign.selectedDays.length} {t('ag.advertiser.campaigndetailspage.of_7_days', 'of 7 days)')}
             </p>
           </div>
           <div className="bg-slate-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-slate-200 dark:border-zinc-700">
@@ -1148,7 +1193,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs">
           <span className="text-slate-600 dark:text-zinc-300 font-medium flex items-center gap-1.5">
             <IconGlobe className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 shrink-0" />
-            <span>{t('campaign_details.timezone', 'Timezone:')} <strong className="text-slate-800 dark:text-white">{campaign.timezone}</strong></span>
+            <span>{t('campaign_details.timezone', 'Timezone:')} <strong className="text-slate-800 dark:text-white">{translateCampaignLabel(t, campaign.timezone)}</strong></span>
           </span>
           <span className="text-slate-600 dark:text-zinc-300 font-medium">
             {t('common.total_airtime', 'Total Airtime:')} <strong className="text-slate-800 dark:text-white">~{campaign.totalAirtimeHours} {t('common.hours', 'Hours')}</strong> ({campaign.activeBroadcastDays} {t('campaign_create.active_days', 'active days')})
@@ -1176,8 +1221,8 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
             <div className={`grid grid-cols-1 sm:grid-cols-2 ${nonBaseItems.length === 1 ? 'lg:grid-cols-3' : (nonBaseItems.length === 2 ? 'lg:grid-cols-4' : (nonBaseItems.length > 2 ? 'md:grid-cols-3 lg:grid-cols-4' : ''))} gap-2.5 sm:gap-3 text-xs`}>
               {/* Card 1: Base Fee / Campaign Base Budget */}
               <div className="bg-slate-50 dark:bg-zinc-800/60 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-zinc-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400 truncate block" title={baseItem?.label || 'Campaign Base Budget'}>
-                  {baseItem?.label || t('campaign_create.base_budget', 'Campaign Base Budget')}
+                <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400 truncate block" title={baseItem?.label ? translateCampaignLabel(t, baseItem.label) : t('campaign_create.base_budget', 'Campaign Base Budget')}>
+                  {baseItem?.label ? translateCampaignLabel(t, baseItem.label) : t('campaign_create.base_budget', 'Campaign Base Budget')}
                 </span>
                 <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5 font-mono">
                   ₹ {campaign.baseBudget.toLocaleString('en-IN')}
@@ -1192,14 +1237,14 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                 const sign = isDiscount ? '- ' : '+ ';
                 return (
                   <div key={item.key || item.id || idx} className="bg-slate-50 dark:bg-zinc-800/60 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-zinc-700">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400 truncate block" title={item.label}>
-                      {item.label}
+                    <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400 truncate block" title={translateCampaignLabel(t, item.label)}>
+                      {translateCampaignLabel(t, item.label)}
                     </span>
                     <p className={`text-base sm:text-lg font-black mt-0.5 font-mono ${isDiscount ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
                       {sign}₹ {Math.abs(amountVal).toLocaleString('en-IN')}
                     </p>
                     <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
-                      {item.type === 'discount' ? 'Special Discount / Waiver' : (item.type === 'tax' ? 'Statutory Tax / Surcharge' : 'Addon & Service Fee')}
+                      {item.type === 'discount' ? t('campaign_details.special_discount_waiver', 'Special Discount / Waiver') : (item.type === 'tax' ? t('campaign_details.statutory_tax_surcharge', 'Statutory Tax / Surcharge') : t('campaign_details.addon_service_fee', 'Addon & Service Fee'))}
                     </p>
                   </div>
                 );
@@ -1243,7 +1288,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
               const colorClass = isDiscount ? 'text-emerald-700 dark:text-emerald-400' : (isTax ? 'text-amber-700 dark:text-amber-400' : 'text-slate-800 dark:text-zinc-200');
               return (
                 <div key={idx} className={`flex justify-between items-center ${colorClass}`}>
-                  <span>{item.label}</span>
+                  <span>{translateCampaignLabel(t, item.label)}</span>
                   <span className="font-mono font-bold">{signPrefix}₹ {Math.abs(amountVal).toLocaleString('en-IN')}</span>
                 </div>
               );
@@ -1290,7 +1335,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
             {isPaymentPaid
               ? t('campaign_details.payment_settled_badge', '● Payment Settled')
               : !isApproved
-              ? '● Approval Pending (Payment Locked)'
+              ? t('campaign_details.approval_pending_locked', '● Approval Pending (Payment Locked)')
               : `${t('campaign_details.awaiting_payment_badge', 'Awaiting Payment:')} ₹${totalAmount.toLocaleString('en-IN')}`}
           </span>
         </div>
@@ -1321,7 +1366,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     <span className="font-bold text-amber-950 dark:text-amber-200">
-                      {t('ag.advertiser.campaigndetailspage.settled_via_offline_mode', 'Settled via Offline Mode:')} <span className="uppercase text-amber-700 dark:text-amber-300">{campaign.payment?.offline_method || 'Manual Instrument'}</span>
+                      {t('ag.advertiser.campaigndetailspage.settled_via_offline_mode', 'Settled via Offline Mode:')} <span className="uppercase text-amber-700 dark:text-amber-300">{campaign.payment?.offline_method || t('campaign_details.manual_instrument', 'Manual Instrument')}</span>
                     </span>
                   </div>
                   <span className="text-[11px] font-mono font-bold text-amber-900 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-900/40 px-2 py-0.5 rounded">
@@ -1338,7 +1383,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                   {campaign.payment?.cheque_date && (
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('advertiser.campaigns.cheque_date')}</span>
-                      <span className="font-semibold text-slate-800 dark:text-zinc-200">{formatDate(campaign.payment.cheque_date)}</span>
+                      <span className="font-semibold text-slate-800 dark:text-zinc-200">{formatDate(campaign.payment.cheque_date, dateLocale)}</span>
                     </div>
                   )}
                   {campaign.payment?.collector?.name && (
@@ -1349,43 +1394,43 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                   )}
                   <div>
                     <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('advertiser.campaigns.settled_on')}</span>
-                    <span className="font-semibold text-slate-800 dark:text-zinc-200">{formatDateTime(campaign.payment?.paid_at || campaign.payment?.collected_at)}</span>
+                    <span className="font-semibold text-slate-800 dark:text-zinc-200">{formatDateTime(campaign.payment?.paid_at || campaign.payment?.collected_at, dateLocale)}</span>
                   </div>
                   {campaign.payment?.amount != null && (
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Amount</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('common.amount', 'Amount')}</span>
                       <span className="font-semibold text-slate-800 dark:text-zinc-200">₹{Number(campaign.payment.amount).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   {campaign.payment?.transaction_id && (
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Transaction ID</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('campaign_details.transaction_id', 'Transaction ID')}</span>
                       <span className="font-semibold text-slate-800 dark:text-zinc-200 break-all">{campaign.payment.transaction_id}</span>
                     </div>
                   )}
                   {campaign.payment?.verified_by_name && (
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Verified By</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('campaign_details.verified_by', 'Verified By')}</span>
                       <span className="font-semibold text-slate-800 dark:text-zinc-200">{campaign.payment.verified_by_name}</span>
                     </div>
                   )}
                 </div>
                 {campaign.payment?.remarks && (
                   <p className="text-[11px] text-slate-600 dark:text-zinc-400 pt-1">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 mr-1">Remarks:</span>{campaign.payment.remarks}
+                    <span className="text-[10px] uppercase font-bold text-slate-400 mr-1">{t('campaign_details.remarks', 'Remarks:')}</span>{campaign.payment.remarks}
                   </p>
                 )}
                 {campaign.payment?.proof_url ? (
                   <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400">Payment Proof Document</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400">{t('campaign_details.payment_proof_doc', 'Payment Proof Document')}</span>
                       <a
                         href={resolveFileUrl(campaign.payment.proof_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[11px] font-bold text-blue-700 dark:text-blue-400 hover:underline"
                       >
-                        Open / Download
+                        {t('common.open_download', 'Open / Download')}
                       </a>
                     </div>
                     {/\.(png|jpe?g|webp|gif)(\?|$)/i.test(campaign.payment.proof_url) && (
@@ -1399,7 +1444,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                     )}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-slate-400 pt-1">No payment proof document was uploaded.</p>
+                  <p className="text-[11px] text-slate-400 pt-1">{t('campaign_details.no_proof_uploaded', 'No payment proof document was uploaded.')}</p>
                 )}
               </div>
             )}
@@ -1410,7 +1455,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
             <div className="space-y-1">
               <h4 className="font-bold text-amber-900 dark:text-amber-100 uppercase tracking-wider">{t('advertiser.campaigns.approval_required')}</h4>
               <p className="leading-relaxed">
-                {t('ag.advertiser.campaigndetailspage.this_campaign_is_currently', 'This campaign is currently')} <strong className="uppercase font-bold">{campaign?.rawStatus?.replace('_', ' ') || 'Pending Approval'}</strong>{t('ag.advertiser.campaigndetailspage.customer_payment_checkout_links_and_payment_', '. Customer payment checkout links and payment processing are locked until the campaign is reviewed and approved by Super Admin.')}
+                {t('ag.advertiser.campaigndetailspage.this_campaign_is_currently', 'This campaign is currently')} <strong className="uppercase font-bold">{campaign?.rawStatus ? translateCampaignLabel(t, campaign.rawStatus) : t('common.pending_review', 'Pending Approval')}</strong>{t('ag.advertiser.campaigndetailspage.customer_payment_checkout_links_and_payment_', '. Customer payment checkout links and payment processing are locked until the campaign is reviewed and approved by Super Admin.')}
               </p>
             </div>
           </div>
@@ -1436,9 +1481,9 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                   onClick={async () => {
                     const ok = await copyToClipboard(paymentUrl);
                     if (ok) {
-                      toast.success('Payment checkout link copied to clipboard!');
+                      toast.success(t('campaign_details.checkout_link_copied', 'Payment checkout link copied to clipboard!'));
                     } else {
-                      toast.error('Failed to copy link to clipboard');
+                      toast.error(t('campaign_details.failed_to_copy_link', 'Failed to copy link to clipboard'));
                     }
                   }}
                   className="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-2xs cursor-pointer active:scale-[0.98]"
@@ -1561,7 +1606,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                       className="w-full sm:w-auto lg:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer text-center active:scale-[0.98]"
                     >
                       <FleetIcons.Money className="w-4 h-4 text-white shrink-0" />
-                      <span className="whitespace-nowrap">{isGov ? 'Record Treasury / Sanction' : 'Record Offline Payment'}</span>
+                      <span className="whitespace-nowrap">{isGov ? t('gov.billing.record_sanction', 'Record Treasury / Sanction') : t('advertiser.billing.record_offline', 'Record Offline Payment')}</span>
                     </Link>
                   </div>
                 </div>
@@ -1652,37 +1697,42 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
           <div className="min-w-[550px] flex items-center justify-between text-center relative px-4">
             <div className="absolute left-6 right-6 top-3 h-0.5 bg-slate-200 dark:bg-zinc-800 -z-0" />
             {[
-              { label: 'Submitted', date: campaign.submittedAt, done: true },
+              { key: 'submitted', label: t('campaign_details.lifecycle_submitted', 'Submitted'), date: campaign.submittedAt, done: true },
               {
-                label: 'Under Review',
-                date: campaign.verifiedAt || (campaign.status === 'Under Review' ? 'In Progress' : 'Completed'),
+                key: 'under_review',
+                label: t('campaign_details.status_under_review', 'Under Review'),
+                date: campaign.verifiedAt || (campaign.status === 'Under Review' ? t('common.in_progress', 'In Progress') : t('common.status_completed', 'Completed')),
                 done: campaign.status !== 'Draft',
                 isCurrent: campaign.status === 'Under Review',
               },
               {
-                label: 'Approved',
-                date: campaign.approvedAt || (['Approved', 'Running', 'Paused', 'Completed'].includes(campaign.status) ? 'Passed' : 'Pending'),
+                key: 'approved',
+                label: t('common.status_approved', 'Approved'),
+                date: campaign.approvedAt || (['Approved', 'Running', 'Paused', 'Completed'].includes(campaign.status) ? t('campaign_details.lifecycle_passed', 'Passed') : t('common.pending', 'Pending')),
                 done: ['Approved', 'Running', 'Paused', 'Completed'].includes(campaign.status),
               },
               {
-                label: 'Payment',
-                date: campaign.paymentStatus === 'Paid' ? 'Settled' : 'Pending',
+                key: 'payment',
+                label: t('campaign_details.lifecycle_payment', 'Payment'),
+                date: campaign.paymentStatus === 'Paid' ? t('campaign_details.lifecycle_settled', 'Settled') : t('common.pending', 'Pending'),
                 done: campaign.paymentStatus === 'Paid',
                 isCurrent: campaign.status === 'Approved' && campaign.paymentStatus !== 'Paid',
               },
               {
-                label: 'Live Broadcast',
-                date: campaign.status === 'Running' ? 'Active' : (campaign.status === 'Completed' ? 'Finished' : 'Waiting Launch'),
+                key: 'live',
+                label: t('campaign_details.lifecycle_live_broadcast', 'Live Broadcast'),
+                date: campaign.status === 'Running' ? t('common.active', 'Active') : (campaign.status === 'Completed' ? t('campaign_details.lifecycle_finished', 'Finished') : t('campaign_details.lifecycle_waiting_launch', 'Waiting Launch')),
                 done: ['Running', 'Completed'].includes(campaign.status),
                 isCurrent: campaign.status === 'Running',
               },
               {
-                label: 'Completed',
-                date: campaign.status === 'Completed' ? 'Finished' : 'Future',
+                key: 'completed',
+                label: t('common.status_completed', 'Completed'),
+                date: campaign.status === 'Completed' ? t('campaign_details.lifecycle_finished', 'Finished') : t('campaign_details.lifecycle_future', 'Future'),
                 done: campaign.status === 'Completed',
               },
             ].map(step => (
-              <div key={step.label} className="relative z-10 flex flex-col items-center">
+              <div key={step.key} className="relative z-10 flex flex-col items-center">
                 <div
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                     step.done
@@ -1732,15 +1782,15 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-zinc-100 tracking-tight break-words">{campaign.name}</h1>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${statusColors[campaign.status] || 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
-              {campaign.status}
+              {getDisplayStatus(campaign.status)}
             </span>
             <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-mono text-xs font-bold border border-slate-200 dark:border-zinc-700 shrink-0">
               {campaign.code}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1 truncate max-w-2xl">
-            {isGov ? 'Department / Ministry:' : t('campaign_details.brand_label', 'Brand:')} <strong className="text-slate-800 dark:text-zinc-200">{campaign.brandName}</strong>
-            {campaign.clientName ? ` · ${isGov ? 'Nodal Contact' : 'Client'}: ${campaign.clientName} (${campaign.clientCompany || (isGov ? 'Government Department' : 'External')})` : ''}
+            {isGov ? t('campaign_details.department_ministry_label', 'Department / Ministry:') : t('campaign_details.brand_label', 'Brand:')} <strong className="text-slate-800 dark:text-zinc-200">{campaign.brandName}</strong>
+            {campaign.clientName ? ` · ${isGov ? t('campaign_details.nodal_contact_label', 'Nodal Contact') : t('campaign_details.client_label', 'Client')}: ${campaign.clientName} (${campaign.clientCompany || (isGov ? t('campaign_details.government_department', 'Government Department') : t('campaign_details.external', 'External'))})` : ''}
           </p>
         </div>
 
@@ -1814,7 +1864,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
           {isPaymentPaid && !isLive && !isPaused && (
             <div className="h-10 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold inline-flex items-center gap-2">
               <IconClock className="w-4 h-4" />
-              <span>{t('ag.advertiser.campaigndetailspage.automatic_schedule', 'Automatic schedule:')} {campaign.scheduleStatus}{campaign.nextRunAt ? ` · Next ${new Date(campaign.nextRunAt).toLocaleString()}` : ''}</span>
+              <span>{t('ag.advertiser.campaigndetailspage.automatic_schedule', 'Automatic schedule:')} {translateCampaignLabel(t, campaign.scheduleStatus)}{campaign.nextRunAt ? ` · ${t('campaign_details.next_run_prefix', 'Next')} ${new Date(campaign.nextRunAt).toLocaleString(dateLocale)}` : ''}</span>
             </div>
           )}
 
@@ -1884,7 +1934,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
               className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer text-center active:scale-[0.98]"
             >
               <FleetIcons.Money className="w-4 h-4 text-white shrink-0" />
-              <span className="whitespace-nowrap">{isGov ? 'Record Treasury / Sanction' : 'Record Offline Payment'}</span>
+              <span className="whitespace-nowrap">{isGov ? t('gov.billing.record_sanction', 'Record Treasury / Sanction') : t('advertiser.billing.record_offline', 'Record Offline Payment')}</span>
             </Link>
             <button
               type="button"
@@ -2045,7 +2095,7 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
                 <p className="font-bold text-slate-800 dark:text-white">{t('campaign_details.payment_summary', 'Payment Summary')}</p>
                 <div className="flex justify-between text-slate-600 dark:text-zinc-400">
                   <span>{t('campaign.customer_label', 'Customer:')}</span>
-                  <span className="font-semibold text-slate-900 dark:text-zinc-200 break-words">{campaign.clientName || 'Valued Client'}</span>
+                  <span className="font-semibold text-slate-900 dark:text-zinc-200 break-words">{campaign.clientName || t('campaign_details.valued_client', 'Valued Client')}</span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-zinc-400">
                   <span>{t('campaign_details.total_payable_label', 'Total Payable Amount:')}</span>

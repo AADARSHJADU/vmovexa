@@ -153,13 +153,33 @@ export const I18nProvider = ({ children }) => {
   }, [applyLanguage, currentLanguage, savedUserLanguage, updateProfile, user?.id]);
 
   // t('key', 'Fallback text', { param: value })
+  // Smart hybrid: Use local for languages with local translations, database for new languages
   const t = useCallback((key, defaultText = '', params = {}) => {
     if (!key) return '';
+    
+    // Check if current language has local translations available
+    const hasLocalTranslations = LOCAL_TRANSLATIONS[currentLanguage] !== undefined;
+    
+    if (hasLocalTranslations) {
+      // For languages with local translations: prioritize local over database
+      const localVal = LOCAL_TRANSLATIONS[currentLanguage][key];
+      if (localVal !== undefined) {
+        let text = localVal;
+        if (params && typeof params === 'object' && Object.keys(params).length > 0) {
+          Object.entries(params).forEach(([k, v]) => {
+            text = text.replace(new RegExp(`\\{{1,2}\\s*${k}\\s*\\}{1,2}`, 'g'), String(v));
+          });
+        }
+        return text;
+      }
+    }
+    
+    // For new languages without local translations, or keys not in local: use database
     let text = translations[key];
     if (text === undefined) {
-      const localVal = LOCAL_TRANSLATIONS[currentLanguage]?.[key];
-      text = localVal !== undefined ? localVal : (defaultText || key);
+      text = defaultText || key;
     }
+    
     if (params && typeof params === 'object' && Object.keys(params).length > 0) {
       Object.entries(params).forEach(([k, v]) => {
         text = text.replace(new RegExp(`\\{{1,2}\\s*${k}\\s*\\}{1,2}`, 'g'), String(v));

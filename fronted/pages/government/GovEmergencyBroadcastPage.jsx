@@ -1,43 +1,37 @@
 // Vitest's JSX transform for this module expects React in module scope.
 // eslint-disable-next-line no-unused-vars
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FleetIcons } from '../../components/FleetIcons';
 import { Breadcrumb } from '../../components/ui/Breadcrumb';
 import { useGovernmentRole } from '../../hooks/government/useGovernmentRole';
-import { useAdvertiserRole } from '../../hooks/advertiser/useAdvertiserRole';
-import { RouteVehicleScreenPicker } from '../../components/campaign/RouteVehicleScreenPicker';
+import { GeofencePicker } from '../../components/campaign/GeofencePicker';
+import { validGeofence } from '../../utils/geofence';
 import { EmergencyCreativeEditor, uploadEmergencyMedia } from '../../components/campaign/EmergencyCreativeEditor';
 
 export const GovEmergencyBroadcastPage = () => {
   const { t } = useTranslation();
   const { createBroadcast } = useGovernmentRole();
-  const { fleetOptions, loadFleetOptions } = useAdvertiserRole();
   const navigate = useNavigate();
   const location = useLocation();
 
   const isSuperAdmin = location.pathname.startsWith('/superadmin');
   const dashboardPath = isSuperAdmin ? '/superadmin/dashboard' : '/government/dashboard';
-  const parentLabel = isSuperAdmin ? 'Super Admin' : 'Government';
   const listPath = isSuperAdmin ? '/superadmin/government/emergency' : '/government/emergency';
 
   const [headline, setHeadline] = useState('');
   const [emergencyNumber, setEmergencyNumber] = useState('');
   const [severity, setSeverity] = useState('Critical');
   const [targetAllScreens, setTargetAllScreens] = useState(true);
-  const [selectedTargets, setSelectedTargets] = useState([]);
+  const [geofences, setGeofences] = useState([]);
   const [pushNotification, setPushNotification] = useState(true);
   const [autoExpire, setAutoExpire] = useState('6 Hours');
 
   // Media attachment (image/video) shown on screens during the override.
   const [mediaItems, setMediaItems] = useState([]);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    loadFleetOptions().catch(() => {});
-  }, [loadFleetOptions]);
 
   const expireToMinutes = (label) => {
     const map = { '2 Hours': 120, '6 Hours': 360, '12 Hours': 720, '24 Hours': 1440 };
@@ -53,17 +47,10 @@ export const GovEmergencyBroadcastPage = () => {
       toast.error(t('gov.emergency.err_visual', 'Please attach an emergency visual (image, video or PDF).'));
       return;
     }
-    if (!targetAllScreens && selectedTargets.length === 0) {
-      toast.error(t('gov.emergency.err_target', 'Select at least one route/vehicle, or choose "All Screens".'));
+    if (!targetAllScreens && (!geofences.length || !geofences.every(validGeofence))) {
+      toast.error('Add at least one valid location and radius (100m–50km).');
       return;
     }
-    const targets = targetAllScreens ? [] : selectedTargets.map((t) => ({
-      routeId: t.routeId,
-      organizationId: t.organizationId,
-      vehicleIds: t.vehicleIds || [],
-      routeName: t.routeName,
-      city: t.city,
-    }));
     const finalHeadline = headline.trim();
     const payload = {
       title: `${finalHeadline}: Transit Override`,
@@ -71,10 +58,10 @@ export const GovEmergencyBroadcastPage = () => {
       severity,
       emergencyNumber: emergencyNumber.trim() || undefined,
       tickerText: null,
-      targetArea: (targetAllScreens ? 'Entire Network' : (selectedTargets[0]?.city || null)),
-      targetScope: targetAllScreens ? 'all' : 'partial',
+      targetArea: targetAllScreens ? 'Entire Network' : null,
+      targetScope: targetAllScreens ? 'all' : 'geofence',
+      geofences: targetAllScreens ? [] : geofences,
       pushNotification,
-      targets,
       autoExpireMinutes: expireToMinutes(autoExpire),
     };
     setSubmitting(true);
@@ -91,7 +78,7 @@ export const GovEmergencyBroadcastPage = () => {
       setHeadline('');
       setEmergencyNumber('');
       setMediaItems([]);
-      setSelectedTargets([]);
+      setGeofences([]);
       navigate(listPath);
     } catch {
       /* toast surfaced the error */
@@ -104,7 +91,7 @@ export const GovEmergencyBroadcastPage = () => {
     <div className="w-full space-y-6 pb-12">
 
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <Breadcrumb
             items={[
@@ -222,7 +209,7 @@ export const GovEmergencyBroadcastPage = () => {
 
         <EmergencyCreativeEditor items={mediaItems} onChange={setMediaItems} emergencyNumber={emergencyNumber} disabled={submitting} />
 
-        {/* Broadcast Target Scope: All screens OR specific routes/vehicles */}
+        {/* All screens or an edge-evaluated location policy */}
         <div className="space-y-3 pt-2">
           <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">{t('gov.emergency.target_scope')}</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -246,8 +233,8 @@ export const GovEmergencyBroadcastPage = () => {
               <div className="flex items-center gap-3">
                 <span className="p-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400"><FleetIcons.Target className="w-5 h-5" /></span>
                 <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">{t('gov.emergency.specific_routes_opt')}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('gov.emergency.specific_routes_desc')}</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">Location Based</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">Shows only while the bus is inside a selected radius.</p>
                 </div>
               </div>
               <input type="radio" checked={!targetAllScreens} readOnly className="accent-red-600 w-4 h-4 cursor-pointer" />
@@ -257,11 +244,7 @@ export const GovEmergencyBroadcastPage = () => {
           {/* Route → Vehicle → Screen picker (real fleet data) */}
           {!targetAllScreens && (
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30">
-              <RouteVehicleScreenPicker
-                fleetOptions={fleetOptions}
-                value={selectedTargets}
-                onChange={setSelectedTargets}
-              />
+              <GeofencePicker values={geofences} onChange={setGeofences} ariaLabel="Emergency geofence map" />
             </div>
           )}
         </div>

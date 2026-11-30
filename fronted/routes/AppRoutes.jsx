@@ -185,6 +185,7 @@ import { SuperWorkOrderDetailPage } from '../pages/superadmin/SuperWorkOrderDeta
 import { AssignTechnicianPage } from '../pages/superadmin/AssignTechnicianPage';
 import { SuperCampaignsPage } from '../pages/superadmin/campaigns/SuperCampaignsPage';
 import { SuperCampaignDetailsPage } from '../pages/superadmin/campaigns/SuperCampaignDetailsPage';
+import SuperRatingsPage from '../pages/superadmin/campaigns/SuperRatingsPage';
 import { EmergencyBroadcastPage } from '../pages/superadmin/EmergencyBroadcastPage';
 import { SuperAdvertisersPage } from '../pages/superadmin/SuperAdvertisersPage';
 import { OnboardAdvertiserPage } from '../pages/superadmin/OnboardAdvertiserPage';
@@ -509,7 +510,7 @@ const technicianNavLinks = [
   { label: 'Overview Dashboard', path: '/technician/dashboard', iconSvg: Icons.Dashboard, permission: 'technician.dashboard.view' },
 
   { isHeader: true, label: 'Work Orders & Field Tasks' },
-  { label: 'Field Work Orders', path: '/technician/work-orders', iconSvg: Icons.Reports, permission: 'technician.work_orders.view' },
+  { label: 'Assigned Work Orders', path: '/technician/work-orders', iconSvg: Icons.Reports, permission: 'technician.work_orders.view' },
 
   { isHeader: true, label: 'Device Operations' },
   { label: 'Edge Setup', path: '/technician/edge-setup', iconSvg: Icons.Terminal, permission: 'technician.devices.view' },
@@ -562,7 +563,7 @@ const financeNavLinks = [
   { label: 'Bank Reconciliation', path: '/finance/reconciliation', iconSvg: Icons.Tracking, permission: 'finance.reconciliation.view' },
 
   { isHeader: true, label: 'Alerts & Settings' },
-  { label: 'Financial Alerts', path: '/finance/notifications', iconSvg: Icons.Notifications },
+  { label: 'Alerts & Notifications', path: '/finance/notifications', iconSvg: Icons.Notifications },
   { label: 'Finance Settings', path: '/finance/settings', iconSvg: Icons.Settings, permission: 'finance.settings.view' },
   { label: 'Finance Profile', path: '/finance/profile', iconSvg: Icons.Profile },
   { label: 'Help & Documentation', path: '/finance/help', iconSvg: Icons.Help },
@@ -574,6 +575,7 @@ const superAdminNavLinks = [
   { isHeader: true, label: 'Overview' },
   { label: 'Dashboard', path: '/superadmin/dashboard', iconSvg: Icons.Dashboard },
   { label: 'Campaigns', path: '/superadmin/campaigns', iconSvg: Icons.Campaigns },
+  { label: 'Customer Ratings', path: '/superadmin/ratings', iconSvg: Icons.Campaigns },
   { label: 'Report Incident', path: '/superadmin/incident-report', iconSvg: Icons.Emergency },
   { label: 'Emergency Incidents', path: '/superadmin/incidents', iconSvg: Icons.Reports },
 
@@ -622,7 +624,7 @@ const superAdminNavLinks = [
   { label: 'Financial Reconciliation', path: '/superadmin/finance/reconciliation', iconSvg: Icons.Tracking },
 
   { isHeader: true, label: 'Technician Portal' },
-  { label: 'Field Work Orders', path: '/superadmin/technician/work-orders', iconSvg: Icons.Reports },
+  { label: 'Assigned Work Orders', path: '/superadmin/technician/work-orders', iconSvg: Icons.Reports },
   { label: 'Edge Setup', path: '/superadmin/technician/edge-setup', iconSvg: Icons.Terminal },
   { label: 'Edge Devices', path: '/superadmin/technician/devices', iconSvg: Icons.Gps },
   { label: 'Hardware Status', path: '/superadmin/technician/hardware-status', iconSvg: Icons.Analytics },
@@ -1185,7 +1187,7 @@ export const AppRoutes = () => {
       {/* Finance Routes (Full Enterprise Financial Portal) */}
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleRoute allow={[ROLE.FINANCE_OFFICER, ROLE.SUPER_ADMIN]} />}>
-          <Route path="/finance" element={<RoleLayout roleTitle="Finance Officer" navLinks={financeNavLinks} />}>
+          <Route path="/finance" element={<RoleLayout roleTitle="Finance" navLinks={financeNavLinks} />}>
             <Route index element={<Navigate to="/finance/dashboard" replace />} />
 
             <Route element={<PermissionRoute permission="finance.dashboard.view" />}>
@@ -1309,6 +1311,7 @@ export const AppRoutes = () => {
             <Route path="finance/:id/edit" element={<RegisterFinanceOfficerPage />} />
             <Route path="campaigns" element={<SuperCampaignsPage />} />
             <Route path="campaigns/:id" element={<SuperCampaignDetailsPage />} />
+            <Route path="ratings" element={<SuperRatingsPage />} />
             <Route path="campaigns/mapping" element={<AdminCampaignMappingPage />} />
             <Route element={<PermissionRoute />}>
               <Route path="campaigns/emergency" element={<EmergencyBroadcastPage />} />
@@ -1567,6 +1570,7 @@ export const AppRoutes = () => {
 
               <Route element={<PermissionRoute permission="admin.campaign_mapping.view" />}>
                 <Route path="campaigns/mapping" element={<AdminCampaignMappingPage />} />
+                <Route path="campaigns/:id" element={<SuperCampaignDetailsPage portal="admin" />} />
               </Route>
 
               <Route element={<PermissionRoute permission="admin.incidents.view" />}>

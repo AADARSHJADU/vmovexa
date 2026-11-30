@@ -328,13 +328,13 @@ export const TechWorkOrdersPage = () => {
             items={[
               { label: isSuperAdmin ? t('roles.superadmin', 'Super Admin') : t('roles.technician', 'Technician'), path: isSuperAdmin ? '/superadmin/dashboard' : '/technician/dashboard' },
               ...(isSuperAdmin ? [{ label: t('roles.technician', 'Technician'), path: '/superadmin/technician/work-orders' }] : []),
-              { label: t('technician.work_orders', 'Field Work Orders') },
+              { label: t('technician.work_orders', 'Assigned Work Orders') },
             ]}
             className="mb-2"
           />
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {t('technician.work_orders', 'Field Work Orders')}
+              {t('technician.work_orders', 'Assigned Work Orders')}
             </h1>
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               {kpis.total} {t('common.total', 'Total')}
@@ -350,13 +350,6 @@ export const TechWorkOrdersPage = () => {
             onClick={fetchData}
             loading={isLoading}
           />
-          <Link
-            to={`${basePath}/diagnostics`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm shadow-blue-600/20 transition-colors"
-          >
-            <FleetIcons.Target className="w-4 h-4 text-white" />
-            <span>{t('technician.work_orders.diagnostics', 'Diagnostics')}</span>
-          </Link>
         </div>
       </div>
 

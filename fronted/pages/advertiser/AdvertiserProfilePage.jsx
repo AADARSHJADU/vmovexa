@@ -26,7 +26,7 @@ export const AdvertiserProfilePage = () => {
   const handleLogout = async () => {
     try {
       await logout();
-      toast.success('Logged out successfully');
+      toast.success(t('auth.logged_out_success', 'Logged out successfully'));
       navigate('/login');
     } catch {
       navigate('/login');

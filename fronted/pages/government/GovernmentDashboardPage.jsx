@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -8,8 +9,27 @@ import { useAuth } from '../../hooks/useAuth';
 import { governmentService } from '../../api/services/government/government.service';
 import { resolveFileUrl } from '../../api/services/upload.service';
 import { extractYouTubeId } from '../../utils/mediaUtils';
+import { formatTime12h } from '../../utils/slotDisplay';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+
+const DEFAULT_DASHBOARD_CENTER = [23.2380, 77.4180];
+const GOOGLE_ROADMAP_TILES = 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
+const OSM_FALLBACK_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const normalizeTrackingState = (res) => ({
+  vehicles: res?.vehicles || [],
+  mapPins: res?.mapPins || [],
+  stats: res?.stats || { total: 0, broadcasting: 0, withGps: 0 },
+});
 
 const getGovStatusBadge = (status) => {
   const s = String(status || '').toLowerCase();
@@ -114,21 +134,33 @@ export const GovernmentDashboardPage = () => {
   const isSuperAdmin = location.pathname.startsWith('/superadmin');
   const basePath = isSuperAdmin ? '/superadmin/government' : '/government';
 
-  const [tracking, setTracking] = useState({ vehicles: [], stats: { total: 0, broadcasting: 0, withGps: 0 } });
+  const [tracking, setTracking] = useState({ vehicles: [], mapPins: [], stats: { total: 0, broadcasting: 0, withGps: 0 } });
+  const [mapTilesLoaded, setMapTilesLoaded] = useState(false);
+  // Existing analytics is already real dashboard data (for example on a
+  // return navigation), so do not hide it behind an initial skeleton.
+  const [initialLoading, setInitialLoading] = useState(() => Boolean(canView && !analytics));
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersRef = useRef({});
 
   useEffect(() => {
-    if (canView) {
-      loadBroadcasts().catch(() => {});
-      loadCampaigns().catch(() => {});
-      loadAgencyAnalytics().catch(() => {});
-      governmentService.getLiveTracking({ routeId: 'all' })
-        .then((res) => setTracking({ vehicles: res?.vehicles || [], stats: res?.stats || { total: 0, broadcasting: 0, withGps: 0 } }))
-        .catch(() => {});
+    let active = true;
+    if (!canView) {
+      return () => { active = false; };
     }
+    Promise.allSettled([
+      loadBroadcasts(),
+      loadCampaigns(),
+      loadAgencyAnalytics(),
+      governmentService.getLiveTracking({ routeId: 'all' })
+        .then((res) => {
+          if (active) setTracking(normalizeTrackingState(res));
+        }),
+    ]).finally(() => {
+      if (active) setInitialLoading(false);
+    });
+    return () => { active = false; };
   }, [canView, loadBroadcasts, loadCampaigns, loadAgencyAnalytics]);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -141,7 +173,7 @@ export const GovernmentDashboardPage = () => {
         loadCampaigns(),
         loadAgencyAnalytics(),
         governmentService.getLiveTracking({ routeId: 'all' })
-          .then((res) => setTracking({ vehicles: res?.vehicles || [], stats: res?.stats || { total: 0, broadcasting: 0, withGps: 0 } })),
+          .then((res) => setTracking(normalizeTrackingState(res))),
       ]);
     } finally {
       setRefreshing(false);
@@ -149,8 +181,14 @@ export const GovernmentDashboardPage = () => {
   };
 
   const profile = { name: user?.name ?? t('gov.dashboard.authority', 'Government Authority') };
-  const campaignList = Array.isArray(campaigns) ? campaigns : (campaigns?.items || campaigns?.rows || []);
-  const broadcastList = Array.isArray(broadcasts) ? broadcasts : (broadcasts?.items || broadcasts?.rows || []);
+  const campaignList = useMemo(
+    () => (Array.isArray(campaigns) ? campaigns : (campaigns?.items || campaigns?.rows || [])),
+    [campaigns]
+  );
+  const broadcastList = useMemo(
+    () => (Array.isArray(broadcasts) ? broadcasts : (broadcasts?.items || broadcasts?.rows || [])),
+    [broadcasts]
+  );
 
   // Real KPIs — prefer the agency analytics endpoint, fall back to list-derived counts.
   const kpis = useMemo(() => {
@@ -170,35 +208,82 @@ export const GovernmentDashboardPage = () => {
     };
   }, [analytics, campaignList, broadcastList, tracking]);
 
-  // Recent campaigns (real) — any non-draft campaign, newest first.
+  // Recent campaigns (real) — up to 5 non-draft campaigns, newest first.
   const recentCampaigns = useMemo(() => {
     return campaignList
       .filter((c) => String(c.status || '').toLowerCase() !== 'draft')
-      .slice(0, 3);
+      .slice(0, 5);
   }, [campaignList]);
 
-  // Init Leaflet + Google Maps tiles once.
+  // Init Leaflet + Google Maps tiles once the map container mounts (after initialLoading completes).
   useEffect(() => {
-    if (!canView || !mapContainerRef.current || mapInstanceRef.current) return;
-    const map = L.map(mapContainerRef.current, {
-      center: [23.2380, 77.4180], zoom: 11, zoomControl: false, attributionControl: false,
-    });
-    L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-      maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-    }).addTo(map);
-    mapInstanceRef.current = map;
-    return () => {
-      if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null; }
-    };
-  }, [canView]);
+    if (!canView || initialLoading || !mapContainerRef.current || mapInstanceRef.current) {
+      return undefined;
+    }
 
-  // Plot real vehicle GPS markers.
+    const map = L.map(mapContainerRef.current, {
+      center: DEFAULT_DASHBOARD_CENTER,
+      zoom: 11,
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    const tileLayer = L.tileLayer(GOOGLE_ROADMAP_TILES, {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    });
+
+    let hasLoadedTile = false;
+    let tileErrorCount = 0;
+    let switchedToFallback = false;
+
+    tileLayer?.on?.('tileload', () => {
+      hasLoadedTile = true;
+      setMapTilesLoaded(true);
+    });
+
+    tileLayer?.on?.('tileerror', () => {
+      tileErrorCount += 1;
+      if (!hasLoadedTile && !switchedToFallback && tileErrorCount >= 2) {
+        switchedToFallback = true;
+        tileLayer?.setUrl?.(OSM_FALLBACK_TILES);
+      }
+    });
+
+    tileLayer?.addTo?.(map);
+    mapInstanceRef.current = map;
+
+    const rafId = window.requestAnimationFrame?.(() => {
+      mapInstanceRef.current?.invalidateSize?.();
+    });
+    const resizeTimer = setTimeout(() => {
+      mapInstanceRef.current?.invalidateSize?.();
+    }, 250);
+    const onWindowResize = () => {
+      mapInstanceRef.current?.invalidateSize?.();
+    };
+    window.addEventListener('resize', onWindowResize);
+
+    return () => {
+      if (rafId != null) window.cancelAnimationFrame?.(rafId);
+      clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onWindowResize);
+      markersRef.current = {};
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, [canView, initialLoading]);
+
+  // Plot real vehicle GPS markers whenever tracking data updates or the map initializes.
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map) return;
-    Object.values(markersRef.current).forEach((m) => m.remove());
+    if (!map || initialLoading) return;
+    Object.values(markersRef.current).forEach((m) => m?.remove?.());
     markersRef.current = {};
-    const gps = (tracking.vehicles || []).filter((v) => v.lat != null && v.lng != null);
+    const pinSource = tracking.mapPins?.length ? tracking.mapPins : tracking.vehicles;
+    const gps = (pinSource || []).filter((v) => v.lat != null && v.lng != null);
     gps.forEach((v) => {
       const color = v.screenStatus === 'Broadcasting' ? '#10b981' : v.screenStatus === 'Standby' ? '#f59e0b' : '#64748b';
       const icon = L.divIcon({
@@ -208,16 +293,20 @@ export const GovernmentDashboardPage = () => {
             <div style="position:absolute;width:20px;height:20px;background:${color}40;border-radius:50%;animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></div>
             <div style="width:12px;height:12px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>
           </div>
-          <div style="background:rgba(15,23,42,0.92);padding:1px 6px;border-radius:5px;margin-top:2px;"><span style="font-size:9px;font-weight:800;color:#fff;font-family:monospace;">${v.id}</span></div>
+          <div style="background:rgba(15,23,42,0.92);padding:1px 6px;border-radius:5px;margin-top:2px;"><span style="font-size:9px;font-weight:800;color:#fff;font-family:monospace;">${escapeHtml(v.id)}</span></div>
         </div>`,
         iconSize: [110, 40], iconAnchor: [55, 20],
       });
       markersRef.current[v.id] = L.marker([v.lat, v.lng], { icon }).addTo(map);
     });
     if (gps.length > 0) {
-      try { map.fitBounds(L.latLngBounds(gps.map((v) => [v.lat, v.lng])), { padding: [40, 40], maxZoom: 13 }); } catch (_) {}
+      try {
+        map.fitBounds(L.latLngBounds(gps.map((v) => [v.lat, v.lng])), { padding: [40, 40], maxZoom: 13 });
+      } catch {
+        // Ignore bounds calculation before map container layout settles.
+      }
     }
-  }, [tracking]);
+  }, [tracking, canView, initialLoading]);
 
   if (!canView) {
     return (
@@ -229,6 +318,18 @@ export const GovernmentDashboardPage = () => {
         <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
           {t('gov.dashboard.revoked_perm_desc')} (<strong className="font-mono text-xs">{t('ag.government.governmentdashboardpage.government_dashboard_view', 'government.dashboard.view')}</strong>)
         </p>
+      </div>
+    );
+  }
+
+  if (initialLoading) {
+    return (
+      <div className="w-full space-y-6 animate-pulse" aria-label="Loading government dashboard">
+        <div className="h-24 rounded-2xl bg-slate-200/70 dark:bg-zinc-800" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((item) => <div key={item} className="h-36 rounded-2xl bg-slate-200/70 dark:bg-zinc-800" />)}
+        </div>
+        <div className="h-80 rounded-2xl bg-slate-200/70 dark:bg-zinc-800" />
       </div>
     );
   }
@@ -365,10 +466,16 @@ export const GovernmentDashboardPage = () => {
           </Link>
         </div>
 
-        <div className="relative w-full h-72 sm:h-88 rounded-2xl bg-slate-950 border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-inner">
+        <div className="relative w-full h-72 sm:h-88 rounded-2xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-inner">
           <div ref={mapContainerRef} className="w-full h-full z-10" />
+          {!mapTilesLoaded && tracking.stats.withGps > 0 && (
+            <div className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 dark:bg-zinc-900/95 border border-slate-200 dark:border-zinc-800 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:text-zinc-300 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+              <span>{t('gov.dashboard.loading_map', 'Loading map...')}</span>
+            </div>
+          )}
           {tracking.stats.withGps === 0 && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-900/35 backdrop-blur-sm">
               <div className="bg-white/95 dark:bg-zinc-900/95 px-4 py-3 rounded-xl text-center shadow-lg border border-slate-200 dark:border-zinc-800">
                 <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">{t('gov.dashboard.no_gps_positions')}</p>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{t('gov.dashboard.gps_appear_desc')}</p>
@@ -440,7 +547,7 @@ export const GovernmentDashboardPage = () => {
               const totalScreens = (camp.targets || []).reduce((acc, t) => acc + (t.screens_count || 0), 0);
               const totalBuses = (camp.targets || []).reduce((acc, t) => acc + (t.vehicles_count || (Array.isArray(t.vehicle_ids) ? t.vehicle_ids.length : 0) || 1), 0);
               const timeDisplay = camp.broadcast_start_time && camp.broadcast_end_time
-                ? `${String(camp.broadcast_start_time).slice(0, 5)} – ${String(camp.broadcast_end_time).slice(0, 5)} IST`
+                ? `${formatTime12h(camp.broadcast_start_time)} – ${formatTime12h(camp.broadcast_end_time)} IST`
                 : null;
 
               return (

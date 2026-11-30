@@ -209,8 +209,13 @@ export const PaymentDetailsPage = () => {
       <div className="w-full space-y-6 animate-in fade-in duration-200">
         <Breadcrumb
           items={[
-            { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-            { label: 'Payments', path: `${basePath}/payments` },
+            {
+              label: basePath.startsWith('/superadmin')
+                ? t('nav.superadmin', 'Super Admin')
+                : t('nav.headers.finance_portal', 'Finance Portal'),
+              path: `${basePath}/dashboard`,
+            },
+            { label: t('finance.payment_settlements', 'Payments'), path: `${basePath}/payments` },
             { label: `#${id}` },
           ]}
         />
@@ -356,6 +361,10 @@ export const PaymentDetailsPage = () => {
   const cgstNum = pay.invoice?.cgst_amount != null ? Number(pay.invoice.cgst_amount) : 0;
   const sgstNum = pay.invoice?.sgst_amount != null ? Number(pay.invoice.sgst_amount) : 0;
   const igstNum = pay.invoice?.igst_amount != null ? Number(pay.invoice.igst_amount) : 0;
+  const cessNum = pay.invoice?.cess_amount != null ? Number(pay.invoice.cess_amount) : 0;
+  const otherStatutoryTaxNum = pay.invoice?.other_statutory_tax_amount != null
+    ? Number(pay.invoice.other_statutory_tax_amount)
+    : 0;
   const taxAmountNum = pay.invoice?.tax_amount != null ? Number(pay.invoice.tax_amount) : 0;
 
   // Offline settlement detail rows (only populated DB fields)
@@ -397,8 +406,13 @@ export const PaymentDetailsPage = () => {
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
-          { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-          { label: 'Payments', path: `${basePath}/payments` },
+          {
+            label: basePath.startsWith('/superadmin')
+              ? t('nav.superadmin', 'Super Admin')
+              : t('nav.headers.finance_portal', 'Finance Portal'),
+            path: `${basePath}/dashboard`,
+          },
+          { label: t('finance.payment_settlements', 'Payments'), path: `${basePath}/payments` },
           { label: paymentCode || `#${pay.id}` },
         ]}
         className="print:hidden"
@@ -658,7 +672,19 @@ export const PaymentDetailsPage = () => {
                   <span className="font-mono font-medium text-slate-700 dark:text-zinc-300">+ {formatCurrency(igstNum)}</span>
                 </div>
               )}
-              {pay.invoice && taxAmountNum > 0 && cgstNum === 0 && sgstNum === 0 && igstNum === 0 && (
+              {pay.invoice && cessNum > 0 && (
+                <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400">
+                  <span>GST Compensation Cess</span>
+                  <span className="font-mono font-medium text-slate-700 dark:text-zinc-300">+ {formatCurrency(cessNum)}</span>
+                </div>
+              )}
+              {pay.invoice && otherStatutoryTaxNum > 0 && (
+                <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400">
+                  <span>Other Statutory Tax</span>
+                  <span className="font-mono font-medium text-slate-700 dark:text-zinc-300">+ {formatCurrency(otherStatutoryTaxNum)}</span>
+                </div>
+              )}
+              {pay.invoice && taxAmountNum > 0 && cgstNum === 0 && sgstNum === 0 && igstNum === 0 && cessNum === 0 && otherStatutoryTaxNum === 0 && (
                 <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400">
                   <span>Tax</span>
                   <span className="font-mono font-medium text-slate-700 dark:text-zinc-300">+ {formatCurrency(taxAmountNum)}</span>

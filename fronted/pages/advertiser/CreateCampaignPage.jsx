@@ -14,6 +14,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb';
 import { FleetIcons } from '../../components/FleetIcons';
 import { CampaignSuccessModal } from './CampaignSuccessPage';
 import { CampaignInventorySelector } from '../../components/campaigns/CampaignInventorySelector';
+import { CampaignBreakdownEditor } from '../../components/campaign/CampaignBreakdownEditor';
 import {
   IconEye, IconEdit, IconCheckCircle, IconCreditCard, IconRocket,
   IconPlay, IconPause, IconStop, IconBarChart, IconUser,
@@ -31,6 +32,7 @@ import {
   STANDARD_BREAKDOWN_KEY_MAP,
   isTaxKey,
 } from '../../constants/breakdownKeys';
+import { buildFleetScopedCampaignTargets } from '../../utils/campaignTargets';
 
 
 // Date utility helpers for smart schedule defaults
@@ -77,6 +79,9 @@ export const getQrTrackingUrl = (code) => {
   return `${base}/qr/${encodeURIComponent(code)}`;
 };
 
+import { CampaignGeofence, CampaignGeofenceSummary, validGeofence } from '../../components/campaign/CampaignGeofence';
+import { useCampaignTargeting } from '../../hooks/useCampaignTargeting';
+
 export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
   const isGov = ownerType === 'government';
   const portalSegment = isGov ? 'government' : 'advertiser';
@@ -99,6 +104,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     can,
   } = useAdvertiserRole();
   const govRole = useGovernmentRole();
+  const { checkAvailability: checkGeoAvailability } = useCampaignTargeting();
 
   // Owner-aware permissions: government uses government.campaigns.* keys.
   const canCreateCampaign = isGov ? (can?.('government.campaigns.create') ?? true) : advCanCreate;
@@ -169,7 +175,6 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
 
   // Dynamic Fleets from MySQL via Redux & Draft Check
   useEffect(() => {
-    loadFleetOptions().catch(() => {});
     if (!editId) {
       try {
         const saved = localStorage.getItem('vmovexa_draft_campaign');
@@ -184,7 +189,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         }
       } catch (_) {}
     }
-  }, [loadFleetOptions, editId]);
+  }, [editId]);
 
   // Edit Mode: Pre-populate existing campaign data
   useEffect(() => {
@@ -242,8 +247,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
             ...prev,
             name: c.title || c.name || '',
             brandName: c.brand_name || '',
-            type: c.campaign_type || (c.type === 'commercial_ad' ? 'Brand Awareness' : (c.type === 'government_psa' ? 'Public Service Announcement' : (c.type || 'Brand Awareness'))),
-            objective: c.objective || 'Increase Brand Awareness',
+            type: c.campaign_type || (c.type === 'commercial_ad' ? 'Brand Awareness' : (c.type === 'government_psa' ? (isGov ? 'Public Awareness' : 'Public Service Announcement') : (c.type || (isGov ? 'Public Awareness' : 'Brand Awareness')))),
+            objective: c.objective || (isGov ? 'Citizen Awareness' : 'Increase Brand Awareness'),
             category: c.category || 'Retail',
             description: c.description || '',
             clientName: c.client_name || '',
@@ -275,6 +280,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
             qrCode: c.qr_code || (c.qrCodes && c.qrCodes[0]?.code) || `VMX-QR-${c.code || c.id}`,
             qrRedirectUrl: c.qr_redirect_url || (c.qrCodes && c.qrCodes[0]?.redirect_url) || '',
             videoUrl: c.media_url || c.video_url || '',
+            deliveryMode: c.delivery_mode || 'inventory',
+            geofences: Array.isArray(c.geofences) ? c.geofences : [],
             targetingMode: c.targeting_mode || 'All Screens',
             timezone: c.timezone || 'GMT +05:30 India Standard Time',
             selectedTargets: mappedTargets,
@@ -294,7 +301,9 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
               duration: `${m.duration_sec || 15} sec`,
               durationSec: m.duration_sec || 15,
               previewUrl: resolveFileUrl(m.file_url) || m.file_url,
-              videoUrl: m.file_url,
+              videoUrl: m.media_type === 'url' ? m.file_url : '',
+              checksum: m.checksum || null,
+              displayDurationSec: m.display_duration_sec || m.duration_sec || 15,
             })));
           }
         }
@@ -349,13 +358,23 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 totalScreens: actualScreens,
                 screensPerVehicle: avgDisplays || 1,
                 displaysLabel: displaysLabel,
-                vehicles: Array.isArray(r.vehicles) ? [...r.vehicles] : [],
+                vehicles: Array.isArray(r.vehicles) ? r.vehicles.map(v => ({
+                  ...v,
+                  fleetId: fleet.id,
+                  fleetName: fleet.name,
+                  organizationId: fleet.organization_id || fleet.organizationId || null,
+                })) : [],
                 hasVehicles: busCount > 0,
               });
             } else {
               // Route already seen across another fleet - merge any vehicles and screens
               const existing = routeMap.get(rid);
-              const newVehicles = Array.isArray(r.vehicles) ? r.vehicles : [];
+              const newVehicles = Array.isArray(r.vehicles) ? r.vehicles.map(v => ({
+                ...v,
+                fleetId: fleet.id,
+                fleetName: fleet.name,
+                organizationId: fleet.organization_id || fleet.organizationId || null,
+              })) : [];
               if (newVehicles.length > 0) {
                 const existingVehicleIds = new Set(existing.vehicles.map(v => v.id));
                 newVehicles.forEach(v => {
@@ -432,10 +451,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
   const [formData, setFormData] = useState({
     name: '',
     brandName: '',
-    type: 'Brand Awareness',
+    type: isGov ? 'Public Awareness' : 'Brand Awareness',
     description: '',
-    objective: 'Increase Brand Awareness',
-    category: 'Retail',
+    objective: isGov ? 'Citizen Awareness' : 'Increase Brand Awareness',
+    category: isGov ? 'Civic & Public Welfare' : 'Retail',
     // Customer / Client Details (External client on whose behalf the campaign is created)
     clientName: '',
     clientCompany: '',
@@ -458,6 +477,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     previewUrl: '',
     videoUrl: '',
     // Fleets & Screens
+    deliveryMode: 'geofence',
+    geofences: [],
     selectedFleets: [],
     selectedTargets: [],      // new: [{ fleetId, fleetName, organizationId, routeId, routeName, vehicleIds, screensPerVehicle, totalScreens, vehicleCount }]
     targetingMode: 'All Screens',
@@ -491,6 +512,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     qrPlacement: 'Rear Screen',
     qrRedirectUrl: '',
   });
+
+  useEffect(() => {
+    if (formData.deliveryMode === 'inventory') loadFleetOptions().catch(() => {});
+  }, [formData.deliveryMode, loadFleetOptions]);
 
   const handleUrlChange = (url) => {
     const trimmed = url.trim();
@@ -1073,7 +1098,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         return;
       }
       const parsed = JSON.parse(raw);
-      setFormData(prev => ({ ...prev, ...parsed }));
+      setFormData(prev => ({ ...prev, ...parsed, geofences: Array.isArray(parsed.geofences) ? parsed.geofences : (parsed.geofence ? [parsed.geofence] : []), deliveryMode: parsed.deliveryMode || (parsed.selectedTargets?.length ? 'inventory' : 'geofence') }));
 
       if (parsed.savedStep && parsed.savedStep >= 1 && parsed.savedStep <= totalSteps) {
         setCurrentStep(parsed.savedStep);
@@ -1195,7 +1220,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
   const stepLabels = [
     t("campaign_extra.information", "Information"),
     t("ag.government.govemergencylistpage.creative", "Creative"),
-    t("campaign_extra.routes_screens", "Routes & Screens"),
+    formData.deliveryMode === 'geofence' ? t("geofence.title", "Location & Geofencing") : t("campaign_extra.routes_screens", "Routes & Screens"),
     t("common.schedule", "Schedule"),
     t("campaign_extra.budget_qr", "Budget & QR"),
     t("campaign_extra.review_submit", "Review & Submit")
@@ -1285,7 +1310,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       }
     }
 
-    if (currentStep === 3) {
+    if (currentStep === 3 && formData.deliveryMode === 'geofence' && (!formData.geofences?.length || !formData.geofences.every(validGeofence))) {
+      toast.error(t('geofence.invalid', 'Choose one or more map locations and a radius between 0.1 and 50 km for each.')); return;
+    }
+    if (currentStep === 3 && formData.deliveryMode !== 'geofence') {
       const targets = formData.selectedTargets || [];
       const hasRoutes = targets.length > 0;
       const hasLegacyFleets = formData.selectedFleets.length > 0;
@@ -1348,6 +1376,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         return;
       }
       if (slotCheck.data?.conflict) {
+        if (formData.deliveryMode === 'geofence') { toast.error(slotCheck.data.message); return; }
         toast.error(t("campaign_extra.the_selected_route_slot_is_already_booked_for_this_time_window_please_pick_a_different_time_or_route_before_proceeding", "The selected route slot is already booked for this time window. Please pick a different time or route before proceeding."));
         return;
       }
@@ -1420,7 +1449,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     }
     const hasTargets = (formData.selectedTargets && formData.selectedTargets.length > 0);
     const hasFleets = (formData.selectedFleets && formData.selectedFleets.length > 0);
-    if (!hasTargets && !hasFleets) {
+    if (formData.deliveryMode === 'geofence' && (!formData.geofences?.length || !formData.geofences.every(validGeofence))) {
+      toast.error(t('geofence.invalid', 'Choose one or more map locations and a radius between 0.1 and 50 km for each.')); return;
+    }
+    if (formData.deliveryMode !== 'geofence' && !hasTargets && !hasFleets) {
       toast.error(t("campaign_extra.please_select_at_least_one_route_or_fleet_operator", "Please select at least one route or fleet operator"));
       return;
     }
@@ -1435,8 +1467,12 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       return;
     }
 
+    if (formData.deliveryMode === 'geofence' && (creativeItems.some((item) => item.type === 'URL') || formData.videoUrl?.trim())) {
+      toast.error(t('geofence.upload_required', 'Upload image, video or PDF files for reliable location playback. Streaming links are not supported in geofence campaigns.')); return;
+    }
     isSubmittingRef.current = true;
     setSubmitting(true);
+    let submitErrorToastShown = false;
 
     try {
       // 1. Upload creative files at final submit time only (as requested by user)
@@ -1468,7 +1504,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
               display_duration_sec: item.displayDurationSec || item.durationSec || 15,
               is_enabled: true,
             });
-          } else if (item.type === 'URL' || item.videoUrl) {
+          } else if (item.type === 'URL') {
             uploadedMediaList.push({
               file_url: item.videoUrl || item.previewUrl,
               media_type: 'url',
@@ -1480,6 +1516,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
             uploadedMediaList.push({
               file_url: item.previewUrl,
               media_type: item.type?.toLowerCase() || 'image',
+              checksum: item.checksum || null,
+              display_duration_sec: item.displayDurationSec || item.durationSec || 15,
               resolution: item.resolution || '1920 × 1080',
               duration_sec: item.durationSec || 15,
               file_size: item.size || null,
@@ -1511,18 +1549,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       let targets = [];
       const selectedTargetsArr = formData.selectedTargets || [];
       if (selectedTargetsArr.length > 0) {
-        targets = selectedTargetsArr.map(t => ({
-          organizationId: t.organizationId || undefined,
-          fleet_name: t.fleetName,
-          route_id: t.routeId,
-          vehicle_ids: t.vehicleIds || [],
-          screen_ids: t.screenIds || [],
-          fleet_id: t.fleetId || undefined,
-          screens_per_vehicle: t.screensPerVehicle || 1,
-          screens_count: Number(t.totalScreens) || (t.screenIds || []).length || 0,
-          vehicles_count: Number(t.vehicleCount) || (t.vehicleIds || []).length || 0,
-          city: t.city || 'Transit Network',
-        }));
+        targets = buildFleetScopedCampaignTargets(selectedTargetsArr, allTransitRoutes);
       } else {
         // Fallback to old fleet-name-only targets
         targets = formData.selectedFleets.map(fleetName => {
@@ -1538,6 +1565,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       }
 
       const payload = {
+        delivery_mode: formData.deliveryMode || 'inventory',
+        geofences: formData.deliveryMode === 'geofence' ? formData.geofences : undefined,
         title: formData.name.trim(),
         brand_name: formData.brandName.trim() || undefined,
         campaign_type: formData.type,
@@ -1593,12 +1622,12 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         broadcastStartTime: formData.dailySlotStart || '08:00',
         broadcast_end_time: formData.dailySlotEnd || '22:00',
         broadcastEndTime: formData.dailySlotEnd || '22:00',
-        targets,
+        targets: formData.deliveryMode === 'geofence' ? [] : targets,
       };
 
       // Explicit slot booking for all targeted routes (double-booking prevention).
       const routeTargets = (targets || []).filter(t => t.route_id);
-      if (routeTargets.length > 0 && formData.startDate && formData.endDate) {
+      if (formData.deliveryMode !== 'geofence' && routeTargets.length > 0 && formData.startDate && formData.endDate) {
         payload.slots = routeTargets.flatMap((rt) => {
           const base = { routeId: rt.route_id, startDate: formData.startDate, endDate: formData.endDate, startTime: formData.dailySlotStart || '08:00', endTime: formData.dailySlotEnd || '22:00', activeDays: formData.selectedDays };
           if (rt.screen_ids?.length) return rt.screen_ids.map((screenId) => ({ ...base, screenId }));
@@ -1611,7 +1640,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         await toast.promise(updateCampaign(editId, payload), {
           loading: t("campaign_extra.updating_campaign_configurations", "Updating campaign configurations..."),
           success: t("campaign_extra.campaign_updated_successfully", "Campaign updated successfully!"),
-          error: (e) => e?.message || t("campaign_extra.failed_to_update_campaign", "Failed to update campaign"),
+          error: (e) => {
+            submitErrorToastShown = true;
+            return e?.message || t("campaign_extra.failed_to_update_campaign", "Failed to update campaign");
+          },
         });
         await loadCampaigns().catch(() => {});
         isSubmittedRef.current = true;
@@ -1622,7 +1654,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       const created = await toast.promise(createCampaign(payload), {
         loading: t("campaign_extra.publishing_campaign_to_dooh_network", "Publishing campaign to DOOH network..."),
         success: t("campaign_extra.campaign_created_successfully", "Campaign created successfully!"),
-        error: (e) => e?.message || t("campaign_extra.failed_to_create_campaign", "Failed to create campaign"),
+        error: (e) => {
+          submitErrorToastShown = true;
+          return e?.message || t("campaign_extra.failed_to_create_campaign", "Failed to create campaign");
+        },
       });
       if (isGov) {
         await govRole.loadCampaigns().catch(() => {});
@@ -1655,7 +1690,9 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     } catch (err) {
       isSubmittingRef.current = false;
       setSubmitting(false);
-      toast.error(err?.message || t("campaign_extra.failed_to_upload_assets_or_create_campaign", "Failed to upload assets or create campaign"));
+      if (!submitErrorToastShown) {
+        toast.error(err?.message || t("campaign_extra.failed_to_upload_assets_or_create_campaign", "Failed to upload assets or create campaign"));
+      }
     }
   };
 
@@ -1756,8 +1793,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
   const handleAddBreakdownItem = () => {
     const newItem = {
       id: `item_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      key: 'FEE_AIRTIME_BROADCAST',
-      label: 'Airtime Broadcast Fee',
+      key: 'FEE_BASE_PLAN',
+      label: t('superadmin.sub_plans.base_license_fee', 'Base Subscription / License Fee'),
       amount: '',
       type: 'charge',
     };
@@ -1789,7 +1826,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       if (item.id === id) {
         return {
           ...item,
-          [field]: field === 'amount' ? (value === '' ? '' : Math.max(0, Number(value) || 0)) : value,
+          [field]: field === 'amount' ? (value === '' ? '' : value) : value,
         };
       }
       return item;
@@ -1840,8 +1877,30 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     return count > 0 ? count : 1;
   }, [formData.startDate, formData.endDate, formData.selectedDays, durationDaysNumber]);
 
+  const slotRequest = useRef(0);
   // Check route slot availability for all chosen routes in the schedule window.
   const handleCheckSlotAvailability = useCallback(async (isManual = false) => {
+    const request = ++slotRequest.current;
+    if (formData.deliveryMode === 'geofence') {
+      if (!formData.geofences?.length || !formData.geofences.every(validGeofence) || !formData.startDate || !formData.endDate) {
+        setSlotCheck({ loading: false, data: null, error: null });
+        return;
+      }
+      setSlotCheck({ loading: true, data: null, error: null });
+      try {
+        const data = await checkGeoAvailability({ campaign_id: editId || undefined, geofences: formData.geofences,
+          start_date: formData.startDate, end_date: formData.endDate, active_days: formData.selectedDays,
+          broadcast_start_time: formData.dailySlotStart || '08:00', broadcast_end_time: formData.dailySlotEnd || '22:00' });
+        if (request !== slotRequest.current) return;
+        setSlotCheck({ loading: false, data, error: null });
+        if (isManual) (data.conflict ? toast.error : toast.success)(data.message);
+      } catch (error) {
+        if (request !== slotRequest.current) return;
+        setSlotCheck({ loading: false, data: null, error: error?.message });
+        if (isManual) toast.error(error?.message || 'Could not check area availability');
+      }
+      return;
+    }
     const targetsWithRoutes = (formData.selectedTargets || []).filter(t => t.routeId);
     if (!targetsWithRoutes.length) {
       if (isManual) toast.error(t("campaign_extra.select_at_least_one_route_in_the_fleet_screens_step_first", "Select at least one route in the Fleet & Screens step first."));
@@ -1898,6 +1957,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         })
       );
 
+      if (request !== slotRequest.current) return;
       const hasAnyConflict = results.some(r => r.hasConflict);
       const conflictingRoutes = results.filter(r => r.hasConflict);
       const allBooked = results.flatMap(r => r.booked);
@@ -1928,19 +1988,19 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       setSlotCheck({ loading: false, data: null, error: err?.message || t("campaign_extra.could_not_check_availability", "Could not check availability") });
       if (isManual) toast.error(err?.message || t("campaign_extra.could_not_check_slot_availability", "Could not check slot availability"));
     }
-  }, [formData.selectedTargets, formData.selectedDays, formData.startDate, formData.endDate, formData.dailySlotStart, formData.dailySlotEnd, loadSlotAvailability, t]);
+  }, [formData.deliveryMode, formData.geofences, checkGeoAvailability, editId, formData.selectedTargets, formData.selectedDays, formData.startDate, formData.endDate, formData.dailySlotStart, formData.dailySlotEnd, loadSlotAvailability, t]);
 
   // Debounced auto-check: runs automatically when schedule or targets change
   useEffect(() => {
     const targetsWithRoutes = (formData.selectedTargets || []).filter(t => t.routeId);
-    if (!targetsWithRoutes.length || !formData.startDate || !formData.endDate) {
+    if ((formData.deliveryMode !== 'geofence' && !targetsWithRoutes.length) || !formData.startDate || !formData.endDate) {
       setSlotCheck({ loading: false, data: null, error: null });
       return;
     }
     const timer = setTimeout(() => {
       handleCheckSlotAvailability(false);
     }, 500);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); slotRequest.current++; };
   }, [formData.startDate, formData.endDate, formData.dailySlotStart, formData.dailySlotEnd, formData.selectedTargets, handleCheckSlotAvailability]);
 
   const dailyOperatingHours = useMemo(() => {
@@ -2274,12 +2334,17 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
               <div className="space-y-2 md:col-span-2">
                 <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">{t('campaign_create.campaign_type', 'Campaign Type')}</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
+                  {(isGov ? [
+                    { label: 'Public Awareness', icon: IconMegaphone },
+                    { label: 'Policy Promotion', icon: IconDocument },
+                    { label: 'Tourism', icon: IconGlobe },
+                    { label: 'Election Campaign', icon: IconFlag },
+                  ] : [
                     { label: 'Brand Awareness', icon: IconMegaphone },
                     { label: 'Product Promotion', icon: IconBox },
                     { label: 'Event', icon: IconCalendar },
                     { label: 'Offer / Promotion', icon: IconTag },
-                  ].map(type => {
+                  ]).map(type => {
                     const TypeIcon = type.icon;
                     return (
                       <button
@@ -2323,11 +2388,23 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   onChange={e => setFormData({ ...formData, objective: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-300 dark:focus:ring-zinc-600 bg-white dark:bg-zinc-800/80"
                 >
-                  <option value="Increase Brand Awareness">{t('campaign_create.obj_brand_awareness', 'Increase Brand Awareness')}</option>
-                  <option value="Drive Sales">{t('campaign_create.obj_drive_sales', 'Drive Sales')}</option>
-                  <option value="Store Footfall">{t('campaign_create.obj_store_footfall', 'Store Footfall')}</option>
-                  <option value="Product Launch">{t('campaign_create.obj_product_launch', 'Product Launch')}</option>
-                  <option value="Lead Generation">{t('campaign_create.obj_lead_gen', 'Lead Generation')}</option>
+                  {isGov ? (
+                    <>
+                      <option value="Citizen Awareness">{t('campaign_create.obj_citizen_awareness', 'Citizen Awareness')}</option>
+                      <option value="Public Safety & Welfare">{t('campaign_create.obj_public_safety', 'Public Safety & Welfare')}</option>
+                      <option value="Policy & Scheme Dissemination">{t('campaign_create.obj_policy_dissemination', 'Policy & Scheme Dissemination')}</option>
+                      <option value="Tourism & Cultural Promotion">{t('campaign_create.obj_tourism_promotion', 'Tourism & Cultural Promotion')}</option>
+                      <option value="Electoral Participation">{t('campaign_create.obj_electoral_participation', 'Electoral Participation')}</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="Increase Brand Awareness">{t('campaign_create.obj_brand_awareness', 'Increase Brand Awareness')}</option>
+                      <option value="Drive Sales">{t('campaign_create.obj_drive_sales', 'Drive Sales')}</option>
+                      <option value="Store Footfall">{t('campaign_create.obj_store_footfall', 'Store Footfall')}</option>
+                      <option value="Product Launch">{t('campaign_create.obj_product_launch', 'Product Launch')}</option>
+                      <option value="Lead Generation">{t('campaign_create.obj_lead_gen', 'Lead Generation')}</option>
+                    </>
+                  )}
                 </select>
               </div>
 
@@ -2339,15 +2416,29 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   onChange={e => setFormData({ ...formData, category: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-300 dark:focus:ring-zinc-600 bg-white dark:bg-zinc-800/80"
                 >
-                  <option value="Retail">{t('campaign_create.cat_retail', 'Retail')}</option>
-                  <option value="Technology">{t('campaign_create.cat_technology', 'Technology')}</option>
-                  <option value="Fashion">{t('campaign_create.cat_fashion', 'Fashion')}</option>
-                  <option value="Automotive">{t('campaign_create.cat_automotive', 'Automotive')}</option>
-                  <option value="FMCG / Grocery">{t('campaign_create.cat_fmcg', 'FMCG / Grocery')}</option>
-                  <option value="Real Estate">{t('campaign_create.cat_real_estate', 'Real Estate')}</option>
-                  <option value="Entertainment">{t('campaign_create.cat_entertainment', 'Entertainment')}</option>
-                  <option value="Healthcare">{t('campaign_create.cat_healthcare', 'Healthcare')}</option>
-                  <option value="Education">{t('campaign_create.cat_education', 'Education')}</option>
+                  {isGov ? (
+                    <>
+                      <option value="Civic & Public Welfare">{t('campaign_create.cat_civic_welfare', 'Civic & Public Welfare')}</option>
+                      <option value="Healthcare & Sanitation">{t('campaign_create.cat_health_sanitation', 'Healthcare & Sanitation')}</option>
+                      <option value="Traffic & Road Safety">{t('campaign_create.cat_traffic_safety', 'Traffic & Road Safety')}</option>
+                      <option value="Tourism & Culture">{t('campaign_create.cat_tourism_culture', 'Tourism & Culture')}</option>
+                      <option value="Elections & Democracy">{t('campaign_create.cat_elections', 'Elections & Democracy')}</option>
+                      <option value="Education & Skill Development">{t('campaign_create.cat_education_skills', 'Education & Skill Development')}</option>
+                      <option value="Environment & Green Energy">{t('campaign_create.cat_environment', 'Environment & Green Energy')}</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="Retail">{t('campaign_create.cat_retail', 'Retail')}</option>
+                      <option value="Technology">{t('campaign_create.cat_technology', 'Technology')}</option>
+                      <option value="Fashion">{t('campaign_create.cat_fashion', 'Fashion')}</option>
+                      <option value="Automotive">{t('campaign_create.cat_automotive', 'Automotive')}</option>
+                      <option value="FMCG / Grocery">{t('campaign_create.cat_fmcg', 'FMCG / Grocery')}</option>
+                      <option value="Real Estate">{t('campaign_create.cat_real_estate', 'Real Estate')}</option>
+                      <option value="Entertainment">{t('campaign_create.cat_entertainment', 'Entertainment')}</option>
+                      <option value="Healthcare">{t('campaign_create.cat_healthcare', 'Healthcare')}</option>
+                      <option value="Education">{t('campaign_create.cat_education', 'Education')}</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>
@@ -2862,7 +2953,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         )}
 
         {/* STEP 3: compact route -> bus -> screen inventory selector */}
-        {currentStep === 3 && (
+        {currentStep === 3 && formData.deliveryMode === 'geofence' && (
+          <CampaignGeofence values={formData.geofences} campaignId={editId} onChange={(geofences) => setFormData((prev) => ({ ...prev, geofences }))} />
+        )}
+        {currentStep === 3 && formData.deliveryMode !== 'geofence' && (
           <CampaignInventorySelector
             routes={allTransitRoutes}
             selectedTargets={formData.selectedTargets || []}
@@ -3629,14 +3723,14 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                  {t('campaign_create.slot_hint', 'Confirm your route + time window is not already booked by another campaign.')}
+                  {formData.deliveryMode === 'geofence' ? t('geofence.slot_hint', 'Check whether this area and time overlap another exclusive campaign.') : t('campaign_create.slot_hint', 'Confirm your route + time window is not already booked by another campaign.')}
                 </p>
                 {slotCheck.error && (
                   <div className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">{slotCheck.error}</div>
                 )}
                 {slotCheck.data && (
                   <div className={`text-[11px] font-semibold rounded-lg px-2.5 py-1.5 border ${slotCheck.data.conflict ? 'text-rose-700 bg-rose-50 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300' : 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'}`}>
-                    {slotCheck.data.conflict
+                    {formData.deliveryMode === 'geofence' ? slotCheck.data.message : slotCheck.data.conflict
                       ? (slotCheck.data.conflictingRoutes?.length > 0
                           ? t("campaign_extra.slot_already_booked_on_v0_choose_another_time_bus_screen_or_route", "Slot already booked on: {{v0}}. Choose another time, bus, screen, or route.", { v0: slotCheck.data.conflictingRoutes.map(r => r.routeName).join(', ') })
                           : t('campaign_create.slot_conflict', 'This inventory and time window is already booked. Choose another time, bus, screen, or route.'))
@@ -3780,178 +3874,17 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   <p className="text-[11px] text-slate-400 dark:text-zinc-500">{t('campaign_create.base_budget_desc', 'Enter standard base broadcast rate before custom surcharges and taxes.')}</p>
                 </div>
 
-                {/* Dynamic Payment Breakdown Item Builder */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-2xs">
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
-                    <div>
-                      <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{t('campaign_create.itemized_breakdown_builder', 'Itemized Payment Breakdown')}</h3>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('campaign_create.add_custom_key_values', 'Add dynamic custom charges, discounts, and taxes.')}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddBreakdownItem}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-zinc-800 text-white text-xs font-bold hover:bg-slate-800 dark:hover:bg-zinc-700 transition-colors shadow-xs"
-                    >
-                      <IconPlus className="w-3.5 h-3.5" />
-                      <span>{t('campaign_create.add_line_item', 'Add Line Item')}</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {breakdownItems.length === 0 ? (
-                      <div className="p-6 text-center rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/40">
-                        <p className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
-                          {t('campaign_create.no_breakdown_items', 'No custom line items added yet.')}
-                        </p>
-                        <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
-                          {t('campaign_create.no_breakdown_desc', 'Click "+ Add Line Item" above to add taxes (GST / CGST / SGST), custom fees, or discounts.')}
-                        </p>
-                      </div>
-                    ) : (
-                      breakdownItems.map((item, index) => {
-                        const isTax = item.type === 'tax' || isTaxKey(item.key);
-                        return (
-                          <div
-                            key={item.id || index}
-                            className="p-3.5 bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/80 rounded-xl space-y-3 transition-all hover:border-slate-300 dark:hover:border-zinc-600"
-                          >
-                            {/* Top Tier: Item Classification + Type + Delete */}
-                            <div className="flex items-center gap-2.5">
-                              {/* Item Preset Selector */}
-                              <div className="flex-1 min-w-0">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400 block mb-1">
-                                  {t('ag.advertiser.createcampaignpage.item', 'Item')}
-                                </label>
-                                <select
-                                  value={item.key || 'CUSTOM'}
-                                  onChange={e => handleSelectBreakdownPreset(item.id, e.target.value)}
-                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
-                                >
-                                  <optgroup label={t("campaign_extra.statutory_taxes", "── Statutory Taxes ──")}>
-                                    <option value="GST_CGST">{t('advertiser.create.cgst_9')}</option>
-                                    <option value="GST_SGST">{t('advertiser.create.sgst_9')}</option>
-                                    <option value="GST_IGST">{t('advertiser.create.igst_18')}</option>
-                                    <option value="GST_CESS">{t('advertiser.create.gst_cess')}</option>
-                                  </optgroup>
-                                  <optgroup label={t("campaign_extra.commercial_charges", "── Commercial Charges ──")}>
-                                    <option value="FEE_AIRTIME_BROADCAST">{t('advertiser.create.airtime_fee')}</option>
-                                    <option value="FEE_HARDWARE_RENTAL">{t('advertiser.create.hardware_rental')}</option>
-                                    <option value="FEE_CREATIVE_DESIGN">{t('advertiser.create.creative_review')}</option>
-                                    <option value="FEE_ONBOARDING_SETUP">{t('advertiser.create.setup_deployment')}</option>
-                                  </optgroup>
-                                  <optgroup label={t("campaign_extra.discounts", "── Discounts ──")}>
-                                    <option value="DISCOUNT_VOLUME">{t('advertiser.create.volume_discount')}</option>
-                                    <option value="DISCOUNT_PROMO">{t('advertiser.create.promo_discount')}</option>
-                                  </optgroup>
-                                  <optgroup label={t("superadmin.sub_plans.optgroup_custom", "── Custom ──")}>
-                                    <option value="CUSTOM">{t('advertiser.create.custom_item')}</option>
-                                  </optgroup>
-                                </select>
-                              </div>
-
-                              {/* Type Selector */}
-                              <div className="w-28 sm:w-32 shrink-0">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400 block mb-1">
-                                  {t('ag.advertiser.createcampaignpage.type', 'Type')}
-                                </label>
-                                <select
-                                  value={item.type || 'charge'}
-                                  onChange={e => handleUpdateBreakdownItem(item.id, 'type', e.target.value)}
-                                  className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
-                                >
-                                  <option value="charge">{t('advertiser.create.charge_plus')}</option>
-                                  <option value="discount">{t('advertiser.create.discount_minus')}</option>
-                                  <option value="tax">{t('advertiser.create.tax_plus')}</option>
-                                </select>
-                              </div>
-
-                              {/* Action Delete */}
-                              <div className="shrink-0 self-end">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveBreakdownItem(item.id)}
-                                  className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
-                                  title={t('advertiser.create.remove_item')}
-                                >
-                                  <FleetIcons.Close className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Bottom Tier: Description + Amount */}
-                            <div className="flex items-center gap-2.5 pt-2 border-t border-slate-200/60 dark:border-zinc-700/60">
-                              {/* Description Input */}
-                              <div className="flex-1 min-w-0">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400 block mb-1">
-                                  {t('ag.advertiser.createcampaignpage.description', 'Description')}
-                                </label>
-                                <input
-                                  type="text"
-                                  value={item.label}
-                                  placeholder={t('advertiser.create.surcharge_placeholder')}
-                                  onChange={e => handleUpdateBreakdownItem(item.id, 'label', e.target.value)}
-                                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
-                                />
-                              </div>
-
-                              {/* Amount Input & Tax Rate Shortcuts */}
-                              <div className="w-36 sm:w-44 shrink-0">
-                                <div className="flex items-center justify-between mb-1 h-4">
-                                  <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
-                                    {t('ag.advertiser.createcampaignpage.amount', 'Amount (₹)')}
-                                  </label>
-                                  {isTax && (
-                                    <div className="flex gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const base = Number(formData.baseAmount || formData.budget || 0);
-                                          const taxVal = Math.round(base * 0.09);
-                                          handleUpdateBreakdownItem(item.id, 'amount', taxVal);
-                                        }}
-                                        className="text-[9px] font-bold px-1.5 py-0.2 bg-purple-100 hover:bg-purple-200 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 rounded cursor-pointer transition-colors"
-                                        title={t('advertiser.create.auto_cgst')}
-                                      >
-                                        9%
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const base = Number(formData.baseAmount || formData.budget || 0);
-                                          const taxVal = Math.round(base * 0.18);
-                                          handleUpdateBreakdownItem(item.id, 'amount', taxVal);
-                                        }}
-                                        className="text-[9px] font-bold px-1.5 py-0.2 bg-purple-100 hover:bg-purple-200 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 rounded cursor-pointer transition-colors"
-                                        title={t('advertiser.create.auto_sgst')}
-                                      >
-                                        18%
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="relative">
-                                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₹</span>
-                                  <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    pattern="[0-9]*"
-                                    placeholder="0"
-                                    value={item.amount !== undefined ? item.amount : ''}
-                                    onChange={e => {
-                                      const digitsOnly = e.target.value.replace(/\D/g, '');
-                                      handleUpdateBreakdownItem(item.id, 'amount', digitsOnly === '' ? '' : Number(digitsOnly));
-                                    }}
-                                    className="w-full pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
+                {/* Campaign-only shared breakdown editor (Advertiser + Government) */}
+                <CampaignBreakdownEditor
+                  items={breakdownItems}
+                  taxableBase={breakdownCalc.subtotal}
+                  taxTotal={breakdownCalc.taxes}
+                  total={breakdownCalc.finalTotal}
+                  onAddItem={handleAddBreakdownItem}
+                  onSelectPreset={handleSelectBreakdownPreset}
+                  onUpdateItem={handleUpdateBreakdownItem}
+                  onRemoveItem={handleRemoveBreakdownItem}
+                />
               </div>
 
               {/* Right Column (Span 5/4): Live Summary Card & QR Config */}
@@ -4382,6 +4315,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 )}
               </div>
 
+              {formData.deliveryMode === 'geofence' ? <CampaignGeofenceSummary campaign={{ delivery_mode: 'geofence', geofences: formData.geofences }} /> : <>
               {/* 3. Transit Routes & Screen Inventory */}
               <div className="bg-white dark:bg-zinc-900 border-2 border-slate-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-2.5">
@@ -4463,6 +4397,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 )}
               </div>
 
+              </>}
               {/* 4. Broadcast Schedule & Airtime Operating Window */}
               <div className="bg-white dark:bg-zinc-900 border-2 border-slate-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-2.5">
@@ -4666,7 +4601,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   {isGov ? t("campaign_extra.government_psa_broadcast_clearance_workflow", "Government PSA Broadcast Clearance Workflow") : t('campaign_create.verification_payment_workflow', 'Verification & Payment Workflow')}
                 </p>
                 <p className="text-xs text-blue-900 dark:text-zinc-300 mt-1 leading-relaxed break-words">
-                  {isGov ? (
+                  {formData.deliveryMode === 'geofence' ? t('geofence.workflow', 'After approval and required payment, the campaign follows its schedule automatically on eligible buses inside the selected area.') : isGov ? (
                     <>
                       {t('ag.advertiser.createcampaignpage.upon_submission_your_public_awareness_campai', 'Upon submission, your public awareness campaign will be queued for transit authority clearance. Once approved by SuperAdmin or Agency Nodal Officer, the public service announcement will broadcast directly across the')} <strong className="text-slate-900 dark:text-white font-black">{formData.totalScreens}</strong> {t('ag.advertiser.createcampaignpage.selected_transit_screens_with_priority_dispa', 'selected transit screens with priority dispatch. No commercial billing or checkout required.')}
                     </>

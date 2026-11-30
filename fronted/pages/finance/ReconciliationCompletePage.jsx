@@ -27,9 +27,14 @@ export const ReconciliationCompletePage = () => {
       {/* 1. Global Left-Aligned Breadcrumb Navigation */}
       <Breadcrumb
         items={[
-          { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-          { label: 'Reconciliation', path: `${basePath}/reconciliation` },
-          { label: 'Completed' },
+          {
+            label: basePath.startsWith('/superadmin')
+              ? t('nav.superadmin', 'Super Admin')
+              : t('nav.headers.finance_portal', 'Finance Portal'),
+            path: `${basePath}/dashboard`,
+          },
+          { label: t('finance.reconciliation', 'Reconciliation'), path: `${basePath}/reconciliation` },
+          { label: t('common.completed', 'Completed') },
         ]}
         className="mb-2 print:hidden"
       />

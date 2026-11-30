@@ -12,9 +12,9 @@ export const GovPasswordUpdatedPage = () => {
     <div className="w-full max-w-xl mx-auto py-12 space-y-6 text-center animate-in fade-in duration-200">
       <Breadcrumb
         items={[
-          { label: 'Government', path: '/government/dashboard' },
-          { label: 'Profile', path: '/government/profile' },
-          { label: 'Password Updated' },
+          { label: t('nav.government', 'Government'), path: '/government/dashboard' },
+          { label: t('nav.profile', 'Profile'), path: '/government/profile' },
+          { label: t('gov.password.updated_title', 'Password Updated') },
         ]}
         className="mb-4 justify-center"
       />

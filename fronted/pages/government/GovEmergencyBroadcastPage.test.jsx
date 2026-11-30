@@ -5,7 +5,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import L from 'leaflet';
 import { GovEmergencyBroadcastPage } from './GovEmergencyBroadcastPage';
+
+// jsdom has no SVG feature detection; real browser has SVG renderer.
+L.Browser.svg = true;
 
 vi.mock('react-hot-toast', () => ({
   default: {
@@ -184,6 +188,35 @@ describe('GovEmergencyBroadcastPage', () => {
       expect.objectContaining({ name: 'first.png', mediaType: 'image', displayDurationSec: 4 }),
       expect.objectContaining({ name: 'second.pdf', mediaType: 'pdf', displayDurationSec: 9 }),
     ]);
+  });
+
+  it('submits location-based emergency override with targetScope geofence and valid geofences', async () => {
+    render(<MemoryRouter initialEntries={['/government/emergency/new']}><GovEmergencyBroadcastPage /></MemoryRouter>);
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Cyclone Warning/i), {
+      target: { value: 'Vijay Nagar Zone Alert' },
+    });
+    fireEvent.change(document.querySelector('input[type="file"]'), {
+      target: { files: [new File(['img'], 'zone.png', { type: 'image/png' })] },
+    });
+
+    fireEvent.click(screen.getByText('Location Based'));
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '22.7533' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '75.8937' } });
+    fireEvent.change(screen.getByLabelText(/Radius \(km\)/i), { target: { value: '10' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /SUBMIT FOR SUPER ADMIN APPROVAL/i }));
+    await waitFor(() => expect(mockCreateBroadcast).toHaveBeenCalledTimes(1));
+
+    const payload = mockCreateBroadcast.mock.calls[0][0];
+    expect(payload.targetScope).toBe('geofence');
+    expect(payload.geofences).toEqual([
+      expect.objectContaining({
+        latitude: 22.7533,
+        longitude: 75.8937,
+        radius_m: 10000,
+      }),
+    ]);
+    expect(payload).not.toHaveProperty('targets');
   });
 
 });

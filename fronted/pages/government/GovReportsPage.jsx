@@ -232,7 +232,7 @@ export const GovReportsPage = () => {
     <div className="w-full space-y-6 pb-12">
 
       {/* 1. Header Banner */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div className="min-w-0">
           <Breadcrumb
             items={[

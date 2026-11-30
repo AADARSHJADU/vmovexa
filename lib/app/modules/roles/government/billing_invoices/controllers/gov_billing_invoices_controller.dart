@@ -93,11 +93,12 @@ class GovNormalizedCampaign {
         ? parseD(breakdown['totalAmount'])
         : (baseBudget + gstAmount);
 
+    // Strict payment check matching Admin panel BillingPaymentsPage.jsx:
+    // const isPaid = String(c.payment_status).toLowerCase() === 'paid';
     final rawPs = (c.rawJson?['payment_status'] ?? '').toString().toLowerCase().trim();
-    final isPaid = c.isPaid ||
-        rawPs == 'paid' ||
-        (c.paymentStatus ?? '').toString().toLowerCase().contains('paid') ||
-        (c.paymentStatus ?? '').toString().toLowerCase().contains('cleared');
+    final isPaid = rawPs == 'paid' ||
+        rawPs == 'cleared' ||
+        (rawPs != 'unpaid' && rawPs != 'pending' && c.isPaid);
 
     final rawCode = (c.code != null && c.code!.trim().isNotEmpty && c.code != '0')
         ? c.code!.trim()
@@ -265,11 +266,16 @@ class GovBillingInvoicesController extends GetxController {
   /// Approved Campaigns for Government Flow (matches BillingPaymentsPage.jsx)
   List<GovNormalizedCampaign> get approvedCampaigns {
     return normalizedCampaigns.where((c) {
-      final s = c.rawStatus;
+      final s = c.rawStatus.toLowerCase();
+      final ps = (c.rawModel.status ?? '').toLowerCase();
       return s == 'approved' ||
           s == 'live' ||
           s == 'running' ||
           s == 'completed' ||
+          ps == 'approved' ||
+          ps == 'live' ||
+          ps == 'running' ||
+          ps == 'completed' ||
           c.isPaid;
     }).toList();
   }

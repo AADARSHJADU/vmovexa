@@ -130,6 +130,8 @@ export const ReportDetailsPage = () => {
   const cgstTotal = Number(summary.cgstTotal ?? allInvoices.reduce((s, i) => s + Number(i.cgstAmount || 0), 0));
   const sgstTotal = Number(summary.sgstTotal ?? allInvoices.reduce((s, i) => s + Number(i.sgstAmount || 0), 0));
   const igstTotal = Number(summary.igstTotal ?? allInvoices.reduce((s, i) => s + Number(i.igstAmount || 0), 0));
+  const cessTotal = Number(summary.cessTotal ?? allInvoices.reduce((s, i) => s + Number(i.cessAmount || 0), 0));
+  const otherStatutoryTaxTotal = Number(summary.otherStatutoryTaxTotal ?? allInvoices.reduce((s, i) => s + Number(i.otherStatutoryTaxAmount || 0), 0));
   const pendingDues = Number(summary.pendingDues ?? allInvoices.filter((i) => ['issued', 'overdue'].includes(i.status)).reduce((s, i) => s + Number(i.total || 0), 0));
 
   /** Download CSV file matching the table data */
@@ -161,22 +163,35 @@ export const ReportDetailsPage = () => {
         `"CGST (INR)","${cgstTotal}"`,
         `"SGST (INR)","${sgstTotal}"`,
         `"IGST (INR)","${igstTotal}"`,
+        `"GST Compensation Cess (INR)","${cessTotal}"`,
+        `"Other Statutory Tax (INR)","${otherStatutoryTaxTotal}"`,
         `"Outstanding Receivables (INR)","${pendingDues}"`,
         '',
-        `"Invoice Code","Client / Payer Entity","Issue Date","Due Date","Payer Type","Billing Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Amount (INR)","Breakdown Items","Gross Total (INR)","Status"`,
+        `"Invoice ID","Invoice Code","Client / Payer Entity","Customer GSTIN","Billing Address","PO Reference","Place of Supply","Issue Date","Due Date","Paid Date","Payer Type","Billing Type","Currency","GST Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Compensation Cess (INR)","Other Statutory Tax (INR)","Total Tax (INR)","Breakdown Item Count","Complete Itemized Breakdown","Gross Total (INR)","Status"`,
         ...allInvoices.map((inv) => [
+          inv.id || '',
           `"${inv.code || ''}"`,
           `"${(inv.customerName || '').replace(/"/g, '""')}"`,
+          `"${String(inv.gstin || '').replace(/"/g, '""')}"`,
+          `"${String(inv.billingAddress || '').replace(/"/g, '""')}"`,
+          `"${String(inv.poReference || '').replace(/"/g, '""')}"`,
+          `"${String(inv.placeOfSupply || '').replace(/"/g, '""')}"`,
           `"${fmtDate(inv.issuedAt)}"`,
           `"${fmtDate(inv.dueAt)}"`,
+          `"${fmtDate(inv.paidAt)}"`,
           `"${formatPayerType(inv.payerType)}"`,
           `"${formatBillingType(inv.type)}"`,
+          `"${inv.currency || 'INR'}"`,
+          `"${inv.gstType || ''}"`,
           inv.subtotal || 0,
           inv.cgstAmount || 0,
           inv.sgstAmount || 0,
           inv.igstAmount || 0,
+          inv.cessAmount || 0,
+          inv.otherStatutoryTaxAmount || 0,
           inv.taxAmount || 0,
-          `"${(inv.items || []).map((item) => `${item.description}: ${item.amount}`).join(' | ').replace(/"/g, '""')}"`,
+          (inv.items || []).length,
+          `"${(inv.items || []).map((item) => `${item.description} | Qty: ${Number(item.qty || 0)} | Rate: ${Number(item.rate || 0)} | Amount: ${Number(item.amount || 0)}`).join(' || ').replace(/"/g, '""')}"`,
           inv.total || 0,
           `"${(inv.status || '').toUpperCase()}"`,
         ].join(',')),
@@ -206,8 +221,13 @@ export const ReportDetailsPage = () => {
         <div className="min-w-0 flex-1">
           <Breadcrumb
             items={[
-              { label: basePath.startsWith('/superadmin') ? 'Super Admin' : 'Finance Portal', path: `${basePath}/dashboard` },
-              { label: 'Financial Reports', path: `${basePath}/reports` },
+              {
+                label: basePath.startsWith('/superadmin')
+                  ? t('nav.superadmin', 'Super Admin')
+                  : t('nav.headers.finance_portal', 'Finance Portal'),
+                path: `${basePath}/dashboard`,
+              },
+              { label: t('finance.financial_reports', 'Financial Reports'), path: `${basePath}/reports` },
               { label: `Statement REP-${id}` },
             ]}
             className="mb-2"

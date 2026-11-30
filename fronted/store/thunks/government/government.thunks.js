@@ -185,3 +185,19 @@ export const fetchGovAnalyticsThunk = createAsyncThunk(
     catch (err) { return rejectWithValue(normalizeError(err)); }
   }
 );
+
+export const fetchGovLiveTrackingThunk = createAsyncThunk(
+  'government/fetchLiveTracking',
+  async (params = {}, { rejectWithValue }) => {
+    try { return await governmentService.getLiveTracking(params); }
+    catch (err) { return rejectWithValue(normalizeError(err)); }
+  }
+);
+
+export const fetchGovTrackingRoutesThunk = createAsyncThunk(
+  'government/fetchTrackingRoutes',
+  async (_, { rejectWithValue }) => {
+    try { return await governmentService.getTrackingRoutes(); }
+    catch (err) { return rejectWithValue(normalizeError(err)); }
+  }
+);
