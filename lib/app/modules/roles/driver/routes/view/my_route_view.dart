@@ -22,31 +22,39 @@ class MyRouteView extends GetView<MyRouteController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoadingActive.value && controller.rawActiveRoute.value == null) {
-            return const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue));
-          }
-
-          return RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              children: [
-                _buildHeaderBar(),
-                const SizedBox(height: 14),
-                _buildSectionTabs(),
-                const SizedBox(height: 16),
-                if (controller.activeTab.value == 'active')
-                  _buildActiveCorridorCockpit()
-                else
-                  _buildCompletedTripsLog(),
-                const SizedBox(height: 30),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              child: _buildHeaderBar(),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoadingActive.value && controller.rawActiveRoute.value == null) {
+                  return const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue));
+                }
+
+                return RefreshIndicator(
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    children: [
+                      _buildSectionTabs(),
+                      const SizedBox(height: 16),
+                      if (controller.activeTab.value == 'active')
+                        _buildActiveCorridorCockpit()
+                      else
+                        _buildCompletedTripsLog(),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -239,44 +247,58 @@ class MyRouteView extends GetView<MyRouteController> {
             child: GestureDetector(
               onTap: () => controller.switchTab('active'),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  gradient: active == 'active' ? AppTheme.primaryGradient : null,
+                  gradient: active == 'active'
+                      ? AppTheme.primaryGradient
+                      : null,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text(
-                      'driver_routes.active_cockpit'.tr,
-                      style: TextStyle(
-                        color: active == 'active' ? Colors.white : Colors.white60,
-                        fontSize: 12,
-                        fontWeight: active == 'active' ? FontWeight.w800 : FontWeight.w600,
+                    Positioned.fill(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: (inProgress || isCompleted) ? 12 : 0,
+                        ),
+                        child: Center(
+                          child: Text(
+                            'driver_routes.active_cockpit'.tr,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: active == 'active'
+                                  ? Colors.white
+                                  : Colors.white60,
+                              fontSize: 12,
+                              fontWeight: active == 'active'
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    if (inProgress) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF34D399),
-                          shape: BoxShape.circle,
+
+                    if (inProgress || isCompleted)
+                      Positioned(
+                        right: 0,
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: inProgress
+                                ? const Color(0xFF34D399)
+                                : Colors.white,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
-                    ] else if (isCompleted) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -298,12 +320,16 @@ class MyRouteView extends GetView<MyRouteController> {
                   children: [
                     // const Icon(Icons.check_circle_outline, color: Colors.white, size: 14),
                     // const SizedBox(width: 5),
-                    Text(
-                      'driver_routes.completed_trips_log'.tr,
-                      style: TextStyle(
-                        color: active == 'completed' ? Colors.white : Colors.white60,
-                        fontSize: 12,
-                        fontWeight: active == 'completed' ? FontWeight.w800 : FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'driver_routes.completed_trips_log'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: active == 'completed' ? Colors.white : Colors.white60,
+                          fontSize: 12,
+                          fontWeight: active == 'completed' ? FontWeight.w800 : FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -579,14 +605,20 @@ class MyRouteView extends GetView<MyRouteController> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              s.isCompleted && s.duration != null && s.duration != '—'
-                                  ? '${'driver_routes.duration_label'.tr} ${s.duration}'
-                                  : (s.distanceKm != null ? '${s.distanceKm} ${'driver_routes.km'.tr}' : '—'),
-                              style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 9.5),
+                            Expanded(
+                              child: Text(
+                                s.isCompleted && s.duration != null && s.duration != '—'
+                                    ? '${'driver_routes.duration_label'.tr} ${s.duration}'
+                                    : (s.distanceKm != null ? '${s.distanceKm} ${'driver_routes.km'.tr}' : '—'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 9.5),
+                              ),
                             ),
-                            if (isSelected)
+                            if (isSelected) ...[
+                              const SizedBox(width: 4),
                               const Icon(Icons.check_circle, color: Color(0xFF1C68FD), size: 14),
+                            ],
                           ],
                         ),
                       ],
@@ -717,34 +749,35 @@ class MyRouteView extends GetView<MyRouteController> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          busNumber,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
+                        Flexible(
+                          child: Text(
+                            busNumber,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Container(
-                          // padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          // decoration: BoxDecoration(
-                          //   color: kBlue.withOpacity(0.15),
-                          //   borderRadius: BorderRadius.circular(6),
-                          //   border: Border.all(color: kBlue.withOpacity(0.4)),
-                          // ),
                           child: Text(
                             routeCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: kBlue, fontSize: 10, fontWeight: FontWeight.w800),
                           ),
                         ),
-
                       ],
                     ),
                     const SizedBox(height: 3),
                     Text(
                       routeName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
                     ),
                     if (slot?.slotCode != null) ...[
@@ -846,6 +879,8 @@ class MyRouteView extends GetView<MyRouteController> {
                     children: [
                       Text(
                         departureSubtitle.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 8.5, fontWeight: FontWeight.w800),
                         textAlign: TextAlign.center,
                       ),
@@ -864,6 +899,8 @@ class MyRouteView extends GetView<MyRouteController> {
                     children: [
                       Text(
                         isCompleted ? 'driver_routes.trip_ended_at'.tr.toUpperCase() : 'driver_routes.slot_end_time'.tr.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 8.5, fontWeight: FontWeight.w800),
                         textAlign: TextAlign.center,
                       ),
@@ -894,6 +931,8 @@ class MyRouteView extends GetView<MyRouteController> {
                     children: [
                       Text(
                         'driver_routes.corridor_distance'.tr.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 8.5, fontWeight: FontWeight.w800),
                         textAlign: TextAlign.center,
                       ),
@@ -1055,9 +1094,13 @@ class MyRouteView extends GetView<MyRouteController> {
                       children: [
                         const Icon(Icons.assignment_outlined, color: kBlue, size: 14),
                         const SizedBox(width: 5),
-                        Text(
-                          'driver_routes.view_log'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                        Flexible(
+                          child: Text(
+                            'driver_routes.view_log'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ],
                     ),
@@ -1085,9 +1128,13 @@ class MyRouteView extends GetView<MyRouteController> {
                             children: [
                               const Icon(Icons.play_arrow, color: Colors.white, size: 15),
                               const SizedBox(width: 4),
-                              Text(
-                                'driver_routes.start_additional_run'.tr,
-                                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                              Flexible(
+                                child: Text(
+                                  'driver_routes.start_additional_run'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
                               ),
                             ],
                           ),
@@ -1186,9 +1233,13 @@ class MyRouteView extends GetView<MyRouteController> {
                     children: [
                       const Icon(Icons.check_circle_outline, color: Colors.white, size: 17),
                       const SizedBox(width: 6),
-                      Text(
-                        'driver_routes.end_trip_save_run'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                      Flexible(
+                        child: Text(
+                          'driver_routes.end_trip_save_run'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ],
                   ),
@@ -1224,9 +1275,13 @@ class MyRouteView extends GetView<MyRouteController> {
                 children: [
                   const Icon(Icons.play_arrow, color: Colors.white, size: 19),
                   const SizedBox(width: 6),
-                  Text(
-                    'driver_routes.start_trip_btn'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                  Flexible(
+                    child: Text(
+                      'driver_routes.start_trip_btn'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ],
               ),
@@ -1253,18 +1308,24 @@ class MyRouteView extends GetView<MyRouteController> {
             children: [
               const Icon(Icons.location_on_outlined, color: kBlue, size: 17),
               const SizedBox(width: 7),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'driver_routes.route_stations_stops'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    '${stops.length} ${'driver_routes.designated_stations_sub'.tr}',
-                    style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'driver_routes.route_stations_stops'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      '${stops.length} ${'driver_routes.designated_stations_sub'.tr}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1436,8 +1497,18 @@ class MyRouteView extends GetView<MyRouteController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('driver_routes.assigned_bus_depot'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-                    Text('driver_routes.operational_vehicle_depot_sub'.tr, style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10)),
+                    Text(
+                      'driver_routes.assigned_bus_depot'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'driver_routes.operational_vehicle_depot_sub'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
+                    ),
                   ],
                 ),
               ),
@@ -1497,14 +1568,26 @@ class MyRouteView extends GetView<MyRouteController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11)),
-          Text(
-            value,
-            style: TextStyle(
-              color: color ?? Colors.white,
-              fontSize: 11.5,
-              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-              fontFamily: isMono ? 'monospace' : null,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color ?? Colors.white,
+                fontSize: 11.5,
+                fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+                fontFamily: isMono ? 'monospace' : null,
+              ),
             ),
           ),
         ],
@@ -1553,10 +1636,15 @@ class MyRouteView extends GetView<MyRouteController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${'driver_routes.total_completed_trips'.tr} ${controller.totalCompleted.value}',
-                    style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 11, fontWeight: FontWeight.w700),
+                  Expanded(
+                    child: Text(
+                      '${'driver_routes.total_completed_trips'.tr} ${controller.totalCompleted.value}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 11, fontWeight: FontWeight.w700),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   GestureDetector(
                     onTap: controller.navigateToSchedule,
                     child: Row(
@@ -1666,24 +1754,31 @@ class MyRouteView extends GetView<MyRouteController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      fontFamily: 'monospace',
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: 'monospace',
+                      ),
                     ),
-                  ),
-                  Text(
-                    dateStr,
-                    style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 10),
-                  ),
-                ],
+                    Text(
+                      dateStr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 10),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1715,15 +1810,23 @@ class MyRouteView extends GetView<MyRouteController> {
             children: [
               const Icon(Icons.directions_bus, color: Color(0xFF60A5FA), size: 15),
               const SizedBox(width: 6),
-              Text(
-                trip.busNumber ?? '—',
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
+              Flexible(
+                child: Text(
+                  trip.busNumber ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800, fontFamily: 'monospace'),
+                ),
               ),
               if (trip.vehicleModel != null && trip.vehicleModel!.isNotEmpty) ...[
                 const SizedBox(width: 6),
-                Text(
-                  '\u00B7 ${trip.vehicleModel}',
-                  style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11),
+                Flexible(
+                  child: Text(
+                    '\u00B7 ${trip.vehicleModel}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11),
+                  ),
                 ),
               ],
             ],
@@ -1734,6 +1837,8 @@ class MyRouteView extends GetView<MyRouteController> {
           // Route Name
           Text(
             trip.routeName ?? '${trip.origin ?? "—"} \u2794 ${trip.destination ?? "—"}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
 
@@ -1743,19 +1848,26 @@ class MyRouteView extends GetView<MyRouteController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$startTimeStr – $endTimeStr',
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'monospace'),
-                  ),
-                  Text(
-                    '${'driver_routes.duration_label'.tr} $durationStr  \u00B7  ${distanceStr != null ? "$distanceStr km" : "—"}',
-                    style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.w600),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$startTimeStr – $endTimeStr',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                    ),
+                    Text(
+                      '${'driver_routes.duration_label'.tr} $durationStr  \u00B7  ${distanceStr != null ? "$distanceStr km" : "—"}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => _showTripDetailsDialog(trip),
                 borderRadius: BorderRadius.circular(8),
@@ -1879,31 +1991,39 @@ class MyRouteView extends GetView<MyRouteController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                      borderRadius: BorderRadius.circular(8),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.route, color: Colors.white, size: 16),
                     ),
-                    child: const Icon(Icons.route, color: Colors.white, size: 16),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+                          ),
+                          Text(
+                            'driver_routes.trip_summary_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
+                          ),
+                        ],
                       ),
-                      Text(
-                        'driver_routes.trip_summary_title'.tr,
-                        style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
               InkWell(
                 onTap: () {
@@ -1943,7 +2063,7 @@ class MyRouteView extends GetView<MyRouteController> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: kBorder),
                 ),
-                child: Text('driver_routes.close'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                child: Text('driver_routes.close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
             ),
           ),

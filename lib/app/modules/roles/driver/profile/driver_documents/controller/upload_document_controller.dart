@@ -219,7 +219,7 @@ class UploadDocumentController extends GetxController {
       }
 
       if (uploadedUrl == null || uploadedUrl.isEmpty) {
-        uploadedUrl = '/uploads/documents/${fileName.value}';
+        throw Exception('Server did not return a valid file URL for uploaded document.');
       }
 
       // Map doc title to valid API type (license, aadhaar, pan, medical, badge, insurance)

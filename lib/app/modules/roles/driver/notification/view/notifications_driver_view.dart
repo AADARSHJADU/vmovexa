@@ -75,37 +75,15 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Text(
-                    'notifications'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Obx(() {
-                  //   final unread = controller.unreadCount;
-                  //   if (unread <= 0) return const SizedBox.shrink();
-                  //   return Container(
-                  //     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  //     decoration: BoxDecoration(
-                  //       gradient: AppTheme.primaryGradient,
-                  //       borderRadius: BorderRadius.circular(10),
-                  //     ),
-                  //     child: Text(
-                  //       '$unread ${'new_badge'.tr}',
-                  //       style: const TextStyle(
-                  //         color: Colors.white,
-                  //         fontSize: 10,
-                  //         fontWeight: FontWeight.bold,
-                  //       ),
-                  //     ),
-                  //   );
-                  // }),
-                ],
+              Text(
+                'notifications'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
@@ -117,45 +95,47 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
             ],
           ),
         ),
+        const SizedBox(width: 12),
         Obx(() {
           final unread = controller.unreadCount;
           if (unread > 0) {
-            return GestureDetector(
-              onTap: controller.markAllAsRead,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.done_all_rounded, color: Colors.white, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      'mark_all_read'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+            return Tooltip(
+              message: 'mark_all_read'.tr,
+              child: GestureDetector(
+                onTap: controller.markAllAsRead,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.primaryGradient,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.gradientBlue.withValues(alpha: 0.3),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: const Icon(Icons.done_all_rounded, color: Colors.white, size: 20),
                 ),
               ),
             );
           }
-          return GestureDetector(
-            onTap: controller.confirmClearAll,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: kFieldBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: kBorder),
+          return Tooltip(
+            message: 'clear_all'.tr,
+            child: GestureDetector(
+              onTap: controller.confirmClearAll,
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: kFieldBg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: kBorder),
+                ),
+                child: const Icon(Icons.delete_sweep_outlined, color: Colors.white60, size: 20),
               ),
-              child: const Icon(Icons.delete_sweep_outlined, color: Colors.white60, size: 18),
             ),
           );
         }),
@@ -339,6 +319,8 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
           Expanded(
             child: Text(
               'enable_push_notifications_sub'.tr,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white70, fontSize: 11),
             ),
           ),
@@ -353,6 +335,8 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
               ),
               child: Text(
                 'manage_btn'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 11.5,
@@ -481,35 +465,42 @@ class _NotificationCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         // Dynamic Tap-to-Navigate Button with AppTheme.primaryGradient
-                        GestureDetector(
-                          onTap: onTap,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                            decoration: BoxDecoration(
-                              gradient: AppTheme.primaryGradient,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  notification.actionButtonText,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: GestureDetector(
+                            onTap: onTap,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                              decoration: BoxDecoration(
+                                gradient: AppTheme.primaryGradient,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      notification.actionButtonText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: Colors.white,
-                                  size: 11,
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white,
+                                    size: 11,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Row(
                           children: [
                             Text(

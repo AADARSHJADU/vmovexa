@@ -65,9 +65,13 @@ class DriverDrawer extends StatelessWidget {
                       ? user!.organizationName!
                       : 'VMOVEXA Transit');
 
-              final badgeId = user?.id != null
-                  ? 'DRV-${user!.id!.toUpperCase().replaceAll("USR_", "").takeIfValid(12)}'
-                  : 'DRV-MVQBC9OE-EE26';
+              final badgeId = profileCtrl?.driverId.value.isNotEmpty == true && profileCtrl!.driverId.value != '—'
+                  ? profileCtrl.driverId.value
+                  : (homeCtrl?.badgeId.value.isNotEmpty == true && homeCtrl!.badgeId.value != '—'
+                      ? homeCtrl.badgeId.value
+                      : (user?.id != null
+                          ? 'DRV-${user!.id!.toUpperCase().replaceAll("USR_", "").takeIfValid(12)}'
+                          : '—'));
 
               final isVerified = homeCtrl?.isDocumentsVerified.value ?? true;
 
@@ -588,14 +592,18 @@ class DriverDrawer extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              isVerified ? 'verified'.tr : 'doc_verification_pending'.tr,
-                              style: TextStyle(
-                                color: isVerified
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFF59E0B),
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                isVerified ? 'verified'.tr : 'pending'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isVerified
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFFF59E0B),
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -700,6 +708,8 @@ class DriverDrawer extends StatelessWidget {
         ),
         title: Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isSelected ? Colors.white : const Color(0xFFE4E4E7),
             fontSize: 12.5,
@@ -733,13 +743,17 @@ class DriverDrawer extends StatelessWidget {
             children: [
               const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 19),
               const SizedBox(width: 12),
-              Text(
-                'logout_portal'.tr,
-                style: const TextStyle(
-                  color: Color(0xFFEF4444),
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.3,
+              Expanded(
+                child: Text(
+                  'logout_portal'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFEF4444),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
             ],
@@ -773,23 +787,29 @@ class DriverDrawer extends StatelessWidget {
                   child: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 24),
                 ),
                 const SizedBox(width: 14),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'logout_from_portal'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'logout_from_portal'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'end_current_driving_session'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 11),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        'end_current_driving_session'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -809,7 +829,7 @@ class DriverDrawer extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -829,6 +849,8 @@ class DriverDrawer extends StatelessWidget {
                     },
                     child: Text(
                       'yes_logout'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),

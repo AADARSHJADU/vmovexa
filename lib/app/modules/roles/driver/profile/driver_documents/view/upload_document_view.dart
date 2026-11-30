@@ -101,7 +101,7 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text('upload_document'.tr, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
+          child: Text('upload_document'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
         ),
         GestureDetector(
           onTap: controller.onInfoTap,

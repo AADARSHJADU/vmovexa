@@ -21,32 +21,40 @@ class AlertsView extends GetView<AlertsController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value && controller.allAlerts.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: kPurple))
-              : RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
-                      const SizedBox(height: 8),
-                      _buildHeader(),
-                      const SizedBox(height: 16),
-                      _buildStatsGrid(),
-                      const SizedBox(height: 16),
-                      _buildSearchBar(),
-                      const SizedBox(height: 18),
-                      _buildRecentAlertsHeader(),
-                      const SizedBox(height: 10),
-                      _buildAlertsList(),
-                      const SizedBox(height: 14),
-                      _buildLoadMoreButton(),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value && controller.allAlerts.isEmpty
+                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    : RefreshIndicator(
+                        color: kPurple,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          children: [
+                            const SizedBox(height: 6),
+                            _buildStatsGrid(),
+                            const SizedBox(height: 16),
+                            _buildSearchBar(),
+                            const SizedBox(height: 18),
+                            _buildRecentAlertsHeader(),
+                            const SizedBox(height: 10),
+                            _buildAlertsList(),
+                            const SizedBox(height: 14),
+                            _buildLoadMoreButton(),
+                            const SizedBox(height: 12),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );

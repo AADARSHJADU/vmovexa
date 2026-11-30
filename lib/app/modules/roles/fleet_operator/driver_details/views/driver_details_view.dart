@@ -1015,6 +1015,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
+
   Widget _buildNotesCard(DriverItemModel d) {
     return Container(
       width: double.infinity,
@@ -1022,20 +1023,51 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(
+          color: AppColors.cardBorder,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.sticky_note_2_outlined, color: Color(0xFFFBBF24), size: 18),
+              const Icon(
+                Icons.sticky_note_2_outlined,
+                color: Color(0xFFFBBF24),
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Text('notes_instructions_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+
+              Expanded(
+                child: Text(
+                  'notes_instructions_title'.tr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
-          const Divider(color: AppColors.cardBorder, height: 20),
-          Text(d.notes, style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4)),
+
+          const Divider(
+            color: AppColors.cardBorder,
+            height: 20,
+          ),
+
+          Text(
+            d.notes,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
         ],
       ),
     );

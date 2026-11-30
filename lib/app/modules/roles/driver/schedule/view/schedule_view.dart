@@ -84,6 +84,8 @@ class ScheduleView extends GetView<ScheduleController> {
             children: [
               Text(
                 'shift_schedule_timetable'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 17,
@@ -133,6 +135,8 @@ class ScheduleView extends GetView<ScheduleController> {
                 const SizedBox(width: 4),
                 Text(
                   'cockpit'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,
@@ -567,28 +571,36 @@ class ScheduleView extends GetView<ScheduleController> {
           // Date & Shift Type subtitle
           Row(
             children: [
-              Text(
-                shift.date ?? 'today'.tr,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  shift.date ?? 'today'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               if (shift.shiftTypeLabel != null && shift.shiftTypeLabel!.isNotEmpty) ...[
                 const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    shift.shiftTypeLabel!,
-                    style: const TextStyle(
-                      color: Color(0xFFFBBF24),
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      shift.shiftTypeLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFFBBF24),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -687,6 +699,8 @@ class ScheduleView extends GetView<ScheduleController> {
                     child: Center(
                       child: Text(
                         'view_shift_details'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
@@ -733,16 +747,20 @@ class ScheduleView extends GetView<ScheduleController> {
                           color: Colors.white,
                         ),
                         const SizedBox(width: 5),
-                        Text(
-                          isCompleted
-                              ? 'view_shift_summary'.tr
-                              : isInTransit
-                                  ? 'open_live_cockpit'.tr
-                                  : 'dispatch_this_route'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            isCompleted
+                                ? 'view_shift_summary'.tr
+                                : isInTransit
+                                    ? 'open_live_cockpit'.tr
+                                    : 'dispatch_this_route'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -910,92 +928,99 @@ class ScheduleView extends GetView<ScheduleController> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.5)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle Bar
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle Bar
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Modal Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        shift.routeName ?? 'Corridor Route',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
+              // Modal Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          shift.routeName ?? 'Corridor Route',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${shift.startDepot ?? 'Depot'} ➔ ${shift.endDepot ?? 'Terminus'}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
+                        const SizedBox(height: 2),
+                        Text(
+                          '${shift.startDepot ?? 'Depot'} ➔ ${shift.endDepot ?? 'Terminus'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    shift.routeNumber ?? '—',
-                    style: const TextStyle(
-                      color: Color(0xFF818CF8),
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Divider(color: AppColors.cardBorder, height: 1),
-            const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      shift.routeNumber ?? '—',
+                      style: const TextStyle(
+                        color: Color(0xFF818CF8),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(color: AppColors.cardBorder, height: 1),
+              const SizedBox(height: 14),
 
-            // Info Grid
-            _buildModalRow('date'.tr, shift.date ?? 'today'.tr),
-            _buildModalRow('timetable_shift'.tr, '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}'),
-            _buildModalRow('vehicle_assigned'.tr, shift.busNumber ?? '—'),
-            if (shift.slotCode != null) _buildModalRow('slot_code'.tr, shift.slotCode!),
-            if (shift.shiftTypeLabel != null) _buildModalRow('shift_type'.tr, shift.shiftTypeLabel!),
-            if (shift.distance != null) _buildModalRow('corridor_distance'.tr, shift.distance!),
-            _buildModalRow('headway_frequency'.tr, shift.frequency ?? '15 mins'),
+              // Info Grid
+              _buildModalRow('date'.tr, shift.date ?? 'today'.tr),
+              _buildModalRow('timetable_shift'.tr, '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}'),
+              _buildModalRow('vehicle_assigned'.tr, shift.busNumber ?? '—'),
+              if (shift.slotCode != null) _buildModalRow('slot_code'.tr, shift.slotCode!),
+              if (shift.shiftTypeLabel != null) _buildModalRow('shift_type'.tr, shift.shiftTypeLabel!),
+              if (shift.distance != null) _buildModalRow('corridor_distance'.tr, shift.distance!),
+              _buildModalRow('headway_frequency'.tr, shift.frequency ?? '15 mins'),
 
-            const SizedBox(height: 20),
-            CustomButton(
-              text: 'dispatch_this_route'.tr,
-              prefixIcon: const Icon(Icons.speed_rounded, size: 16, color: Colors.white),
-              onTap: () {
-                Get.back();
-                controller.onDispatchRoute(shift);
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
+              const SizedBox(height: 20),
+              CustomButton(
+                text: 'dispatch_this_route'.tr,
+                prefixIcon: const Icon(Icons.speed_rounded, size: 16, color: Colors.white),
+                onTap: () {
+                  Get.back();
+                  controller.onDispatchRoute(shift);
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
       isScrollControlled: true,
@@ -1008,8 +1033,23 @@ class ScheduleView extends GetView<ScheduleController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
         ],
       ),
     );

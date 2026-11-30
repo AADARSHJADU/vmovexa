@@ -85,18 +85,23 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const CustomBackButton(),
-          Obx(() {
-            final code = controller.order.value?.code ?? 'Work Order';
-            return Text(
-              code,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.2,
-              ),
-            );
-          }),
+          Expanded(
+            child: Obx(() {
+              final code = controller.order.value?.code ?? 'Work Order';
+              return Text(
+                code,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.2,
+                ),
+              );
+            }),
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
             onPressed: () => controller.fetchOrderDetails(),
@@ -175,12 +180,18 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      steps[stepIndex]['title'] as String,
-                      style: TextStyle(
-                        color: isDone ? Colors.white : AppColors.textSecondary,
-                        fontSize: 10,
-                        fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                    SizedBox(
+                      width: 58,
+                      child: Text(
+                        steps[stepIndex]['title'] as String,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isDone ? Colors.white : AppColors.textSecondary,
+                          fontSize: 10,
+                          fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -439,13 +450,25 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          Flexible(
+            flex: 2,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+            ),
           ),
-          Text(
-            value,
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

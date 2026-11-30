@@ -19,40 +19,48 @@ class DriverProfileView extends GetView<DriverProfileController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-              () => controller.isLoading.value && controller.documents.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
-              : RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                const SizedBox(height: 8),
-                _buildHeader(),
-                const SizedBox(height: 16),
-                _buildIdentityCard(),
-                // const SizedBox(height: 14),
-                // _buildStatsRow(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('account_caps'.tr),
-                const SizedBox(height: 10),
-                _buildAccountCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('documents_stat'.tr),
-                const SizedBox(height: 10),
-                _buildDocumentsCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('support_caps'.tr),
-                const SizedBox(height: 10),
-                _buildSupportCard(),
-                const SizedBox(height: 20),
-                _buildLogoutButton(),
-                const SizedBox(height: 16),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: _buildHeader(),
             ),
-          ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value && controller.documents.isEmpty
+                    ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
+                    : RefreshIndicator(
+                        color: AppTheme.gradientBlue,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          children: [
+                            const SizedBox(height: 8),
+                            _buildIdentityCard(),
+                            // const SizedBox(height: 14),
+                            // _buildStatsRow(),
+                            const SizedBox(height: 20),
+                            _buildSectionTitle('account_caps'.tr),
+                            const SizedBox(height: 10),
+                            _buildAccountCard(),
+                            const SizedBox(height: 20),
+                            _buildSectionTitle('documents_stat'.tr),
+                            const SizedBox(height: 10),
+                            _buildDocumentsCard(),
+                            const SizedBox(height: 20),
+                            _buildSectionTitle('support_caps'.tr),
+                            const SizedBox(height: 10),
+                            _buildSupportCard(),
+                            const SizedBox(height: 20),
+                            _buildLogoutButton(),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -65,7 +73,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
       children: [
         Expanded(
           child: Center(
-            child: Text('profile'.tr, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text('profile'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -148,12 +156,14 @@ class DriverProfileView extends GetView<DriverProfileController> {
                       () => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(controller.fullName.value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(controller.fullName.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
                         controller.roleLabel.value.isNotEmpty && controller.roleLabel.value != 'Commercial Driver'
                             ? controller.roleLabel.value
                             : 'commercial_driver'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white54, fontSize: 12),
                       ),
                     ],
@@ -183,9 +193,9 @@ class DriverProfileView extends GetView<DriverProfileController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(controller.companyName.value, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          Text(controller.companyName.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text('${'driver'.tr} ${'id_label'.tr}: ${controller.driverId.value}', style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                          Text('${'driver'.tr} ${'id_label'.tr}: ${controller.driverId.value}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
                         ],
                       ),
                     ),
@@ -376,9 +386,9 @@ class _MenuRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
                 ],
               ),
             ),
@@ -424,7 +434,7 @@ class _DocumentRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(document.title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              child: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -434,6 +444,8 @@ class _DocumentRow extends StatelessWidget {
               ),
               child: Text(
                 document.statusLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: document.status.color, fontSize: 10, fontWeight: FontWeight.w600),
               ),
             ),

@@ -280,14 +280,18 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      ticket,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'monospace',
-                        letterSpacing: 0.3,
+                    Flexible(
+                      child: Text(
+                        ticket,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'monospace',
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -522,9 +526,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               const Icon(Icons.wb_sunny_outlined, color: kOrange, size: 17),
               const SizedBox(width: 8),
-              Text(
-                'env_context_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'env_context_title'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -665,34 +673,43 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               const Icon(Icons.location_on_rounded, color: kBlue, size: 18),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'loc_address_label'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 5,),
-                  if (hasCoords)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: kGreen.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: kGreen.withValues(alpha: 0.35)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.gps_fixed, color: kGreen, size: 11),
-                          const SizedBox(width: 4),
-                          Text(
-                            'gps_recorded'.tr,
-                            style: const TextStyle(color: kGreen, fontSize: 9.5, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'loc_address_label'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
-                ],
+                    const SizedBox(height: 5),
+                    if (hasCoords)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: kGreen.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: kGreen.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.gps_fixed, color: kGreen, size: 11),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'gps_recorded'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: kGreen, fontSize: 9.5, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -863,32 +880,38 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               const Icon(Icons.emergency_rounded, color: kRed, size: 18),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'medical_casualty_title'.tr,
-                    style: TextStyle(
-                      color: hasCasualty ? Colors.white : Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 5,),
-                  if (hasCasualty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: kRed.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: kRed),
-                      ),
-                      child: Text(
-                        'casualties_alert'.tr.toUpperCase(),
-                        style: const TextStyle(color: kRed, fontSize: 9.5, fontWeight: FontWeight.w900),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'medical_casualty_title'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: hasCasualty ? Colors.white : Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 5),
+                    if (hasCasualty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: kRed.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: kRed),
+                        ),
+                        child: Text(
+                          'casualties_alert'.tr.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: kRed, fontSize: 9.5, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1021,9 +1044,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               const Icon(Icons.security_rounded, color: kBlue, size: 18),
               const SizedBox(width: 8),
-              Text(
-                'police_assistance_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'police_assistance_title'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -1353,27 +1380,33 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               const Icon(Icons.verified_user_outlined, color: kBlue, size: 18),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'control_room_audit_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 5,),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: stColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: stColor.withValues(alpha: 0.4)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'control_room_audit_title'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
-                    child: Text(
-                      stLabel,
-                      style: TextStyle(color: stColor, fontSize: 10, fontWeight: FontWeight.bold),
+                    const SizedBox(height: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: stColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: stColor.withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        stLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: stColor, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -1671,9 +1704,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               children: [
                 const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 17),
                 const SizedBox(width: 8),
-                Text(
-                  'back_to_incidents'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    'back_to_incidents'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),

@@ -119,30 +119,39 @@ class ScheduleController extends GetxController {
         if (data.schedules.isNotEmpty) {
           todayShifts.assignAll(data.schedules);
           todayCount.value = data.schedules.length;
-        } else if (data.assignedRoute != null) {
-          final single = DriverShiftItem(
-            id: 'today_shift_1',
-            slotId: 'SLT-101',
-            slotCode: 'SLT-101',
-            routeNumber: data.assignedRoute?.routeNumber ?? '102',
-            routeName: data.assignedRoute?.name ?? 'Central Transit Corridor',
-            busNumber: 'DL-01-AB-1234',
-            shiftTypeLabel: data.shift?.shiftType ?? 'Morning Peak',
-            startTime: data.shift?.startTime ?? '06:00 AM',
-            endTime: data.shift?.endTime ?? '02:00 PM',
-            date: 'Today',
-            startDepot: data.assignedRoute?.fromStop ?? 'Depot North',
-            endDepot: data.assignedRoute?.toStop ?? 'Terminal South',
-            distance: '24.5 km',
-            duration: '8h 00m',
-            frequency: '15 mins',
-            status: 'Scheduled',
-            isCompleted: false,
-            isInTransit: false,
-            isToday: true,
-          );
-          todayShifts.assignAll([single]);
-          todayCount.value = 1;
+        } else if (data.upcomingTrips.isNotEmpty) {
+          final mapped = data.upcomingTrips.map((t) {
+            final isComp = t.status == 'completed';
+            final isTransit = t.status == 'in_progress';
+            String sTime = t.scheduledDeparture ?? data.shift?.startTime ?? '—';
+            if (sTime.contains('T')) {
+              try {
+                final parsed = DateTime.parse(sTime).toLocal();
+                final hour12 = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
+                final minute = parsed.minute.toString().padLeft(2, '0');
+                final period = parsed.hour >= 12 ? 'PM' : 'AM';
+                sTime = '$hour12:$minute $period';
+              } catch (_) {}
+            }
+            return DriverShiftItem(
+              id: t.id ?? 'trip_${DateTime.now().millisecondsSinceEpoch}',
+              routeNumber: data.assignedRoute?.routeNumber ?? '—',
+              routeName: data.assignedRoute?.name,
+              busNumber: '—',
+              shiftTypeLabel: data.shift?.shiftType,
+              startTime: sTime,
+              endTime: data.shift?.endTime ?? '—',
+              date: data.date ?? 'Today',
+              startDepot: t.fromStop ?? '—',
+              endDepot: t.toStop ?? '—',
+              status: t.status ?? 'Scheduled',
+              isCompleted: isComp,
+              isInTransit: isTransit,
+              isToday: true,
+            );
+          }).toList();
+          todayShifts.assignAll(mapped);
+          todayCount.value = mapped.length;
         } else {
           todayShifts.clear();
           todayCount.value = 0;
@@ -151,20 +160,26 @@ class ScheduleController extends GetxController {
         // Calculate duration from first shift
         if (todayShifts.isNotEmpty) {
           final first = todayShifts.first;
-          if (first.duration != null && first.duration!.isNotEmpty) {
+          if (first.duration != null && first.duration!.isNotEmpty && first.duration != '—') {
             todayTotalDuration.value = first.duration!;
+          } else if (first.startTime != null && first.endTime != null && first.startTime != '—' && first.endTime != '—') {
+            todayTotalDuration.value = _computeDuration(first.startTime!, first.endTime!);
           } else {
-            todayTotalDuration.value = _computeDuration(first.startTime ?? '06:00', first.endTime ?? '14:00');
+            todayTotalDuration.value = '—';
           }
+        } else {
+          todayTotalDuration.value = '—';
         }
       } else {
         todayShifts.clear();
         todayCount.value = 0;
+        todayTotalDuration.value = '—';
       }
     } catch (e) {
       debugPrint('Error loading today schedule: $e');
       todayShifts.clear();
       todayCount.value = 0;
+      todayTotalDuration.value = '—';
     }
   }
 
@@ -176,8 +191,40 @@ class ScheduleController extends GetxController {
         if (data.schedules.isNotEmpty) {
           upcomingShifts.assignAll(data.schedules);
           upcomingCount.value = data.schedules.length;
+        } else if (data.upcomingTrips.isNotEmpty) {
+          final mapped = data.upcomingTrips.map((t) {
+            final isComp = t.status == 'completed';
+            final isTransit = t.status == 'in_progress';
+            String sTime = t.scheduledDeparture ?? data.shift?.startTime ?? '—';
+            if (sTime.contains('T')) {
+              try {
+                final parsed = DateTime.parse(sTime).toLocal();
+                final hour12 = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
+                final minute = parsed.minute.toString().padLeft(2, '0');
+                final period = parsed.hour >= 12 ? 'PM' : 'AM';
+                sTime = '$hour12:$minute $period';
+              } catch (_) {}
+            }
+            return DriverShiftItem(
+              id: t.id ?? 'upcoming_${DateTime.now().millisecondsSinceEpoch}',
+              routeNumber: data.assignedRoute?.routeNumber ?? '—',
+              routeName: data.assignedRoute?.name,
+              busNumber: '—',
+              shiftTypeLabel: data.shift?.shiftType,
+              startTime: sTime,
+              endTime: data.shift?.endTime ?? '—',
+              date: data.date ?? 'Upcoming',
+              startDepot: t.fromStop ?? '—',
+              endDepot: t.toStop ?? '—',
+              status: t.status ?? 'Scheduled',
+              isCompleted: isComp,
+              isInTransit: isTransit,
+              isToday: false,
+            );
+          }).toList();
+          upcomingShifts.assignAll(mapped);
+          upcomingCount.value = mapped.length;
         } else {
-          // If upcoming endpoint returned empty, check upcomingTrips or create future shifts
           upcomingShifts.clear();
           upcomingCount.value = 0;
         }

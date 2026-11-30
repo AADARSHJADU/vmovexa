@@ -20,30 +20,33 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.gradientBlue),
-            );
-          }
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(context),
+            ),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  );
+                }
 
-          final content = controller.helpContent.value;
+                final content = controller.helpContent.value;
 
-          return RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                // 1. Header with back button & titles
-                _buildHeader(context),
-                const SizedBox(height: 16),
-
-                // 2. Search Field
-                _buildSearchBar(),
-                const SizedBox(height: 16),
+                return RefreshIndicator(
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                    children: [
+                      // 2. Search Field
+                      _buildSearchBar(),
+                      const SizedBox(height: 16),
 
                 // // 3. Engineering Escalation NOC Card
                 // _buildNocHotlineCard(content.contact),
@@ -88,8 +91,11 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
           );
         }),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 
   // ---------------- 1. Header ----------------
   Widget _buildHeader(BuildContext context) {

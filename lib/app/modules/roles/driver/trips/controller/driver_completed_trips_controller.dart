@@ -104,7 +104,7 @@ class DriverCompletedTripsController extends GetxController {
     final m = totalMinutes % 60;
     if (h > 0) return '${h}h ${m}m';
     if (m > 0) return '${m}m';
-    return trips.isNotEmpty ? '${trips.length * 15}m' : '0m';
+    return '0m';
   }
 
   // ---------------- Fetch Trips ----------------

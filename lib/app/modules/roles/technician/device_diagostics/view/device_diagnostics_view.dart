@@ -29,38 +29,46 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value && controller.selectedDevice.value == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: kPurple),
-            );
-          }
-
-          return RefreshIndicator(
-            color: kPurple,
-            backgroundColor: kCardBg,
-            onRefresh: controller.syncTelemetry,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 16),
-                _buildSearchAndDeviceSelector(),
-                const SizedBox(height: 16),
-                _buildSelectedDeviceBanner(),
-                const SizedBox(height: 18),
-                _buildSubsystemMatrix(),
-                const SizedBox(height: 18),
-                _buildRunDiagnosticsAction(),
-                const SizedBox(height: 18),
-                _buildDiagnosticRoutineChecklist(),
-                const SizedBox(height: 20),
-                _buildConsoleTerminalLogs(),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value && controller.selectedDevice.value == null) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: kPurple),
+                  );
+                }
+
+                return RefreshIndicator(
+                  color: kPurple,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.syncTelemetry,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                    children: [
+                      _buildSearchAndDeviceSelector(),
+                      const SizedBox(height: 16),
+                      _buildSelectedDeviceBanner(),
+                      const SizedBox(height: 18),
+                      _buildSubsystemMatrix(),
+                      const SizedBox(height: 18),
+                      _buildRunDiagnosticsAction(),
+                      const SizedBox(height: 18),
+                      _buildDiagnosticRoutineChecklist(),
+                      const SizedBox(height: 20),
+                      _buildConsoleTerminalLogs(),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }

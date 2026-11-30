@@ -34,49 +34,57 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value && controller.vehicleList.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(color: kPurple),
-            );
-          }
-
-          return RefreshIndicator(
-            color: kPurple,
-            backgroundColor: kCardBg,
-            onRefresh: controller.onRefresh,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildHeader(),
-                        const SizedBox(height: 16),
-                        _buildKpiMetricsGrid(),
-                        const SizedBox(height: 18),
-                        _buildFilterTabs(),
-                        const SizedBox(height: 14),
-                        _buildSearchAndToggleRow(),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
-                ),
-                _buildVehicleHardwareList(),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                    child: _buildFooter(),
-                  ),
-                ),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value && controller.vehicleList.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: kPurple),
+                  );
+                }
+
+                return RefreshIndicator(
+                  color: kPurple,
+                  backgroundColor: kCardBg,
+                  onRefresh: controller.onRefresh,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildKpiMetricsGrid(),
+                              const SizedBox(height: 18),
+                              _buildFilterTabs(),
+                              const SizedBox(height: 14),
+                              _buildSearchAndToggleRow(),
+                              const SizedBox(height: 16),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _buildVehicleHardwareList(),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                          child: _buildFooter(),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }

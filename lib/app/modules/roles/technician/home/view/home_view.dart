@@ -18,51 +18,59 @@ class HomeView extends GetView<HomeController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value &&
-              controller.todaysWorkOrders.isEmpty &&
-              controller.totalDevicesCount.value == 0) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.gradientBlue),
-            );
-          }
-
-          return RefreshIndicator(
-            color: AppTheme.gradientBlue,
-            backgroundColor: const Color(0xFF1E293B),
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                const SizedBox(height: 10),
-                _buildTopBar(context),
-                const SizedBox(height: 14),
-
-                // 1. Technician Profile Banner with TOP Rating Pill
-                _buildProfileBanner(),
-                const SizedBox(height: 18),
-
-                // 2. 5 Clean KPI Metrics Cards (Rating, Offline, Online, Faults, Total)
-                _buildKpiMetricsGrid(),
-                const SizedBox(height: 22),
-
-                // 3. Today's Assigned Tasks (Urgent Work Orders)
-                _buildTodaysWorkOrdersSection(context),
-                const SizedBox(height: 22),
-
-                // 4. Technician Rating & Client Reviews Section (Matching Admin Panel)
-                _buildRatingAndReviewsSection(),
-                const SizedBox(height: 22),
-
-                // 5. Quick Actions Grid (6 Field Consoles)
-                _buildQuickActionsHeader(),
-                const SizedBox(height: 10),
-                _buildQuickActionsGrid(),
-                const SizedBox(height: 30),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: _buildTopBar(context),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value &&
+                    controller.todaysWorkOrders.isEmpty &&
+                    controller.totalDevicesCount.value == 0) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  );
+                }
+
+                return RefreshIndicator(
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: const Color(0xFF1E293B),
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      const SizedBox(height: 6),
+
+                      // 1. Technician Profile Banner with TOP Rating Pill
+                      _buildProfileBanner(),
+                      const SizedBox(height: 18),
+
+                      // 2. 5 Clean KPI Metrics Cards (Rating, Offline, Online, Faults, Total)
+                      _buildKpiMetricsGrid(),
+                      const SizedBox(height: 22),
+
+                      // 3. Today's Assigned Tasks (Urgent Work Orders)
+                      _buildTodaysWorkOrdersSection(context),
+                      const SizedBox(height: 22),
+
+                      // 4. Technician Rating & Client Reviews Section (Matching Admin Panel)
+                      _buildRatingAndReviewsSection(),
+                      const SizedBox(height: 22),
+
+                      // 5. Quick Actions Grid (6 Field Consoles)
+                      _buildQuickActionsHeader(),
+                      const SizedBox(height: 10),
+                      _buildQuickActionsGrid(),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -97,8 +105,8 @@ class HomeView extends GetView<HomeController> {
               ),
               if (count > 0)
                 Positioned(
-                  top: -6,
-                  right: -6,
+                  top: 4,
+                  right: 4,
                   child: IgnorePointer(
                     child: Container(
                       constraints: const BoxConstraints(

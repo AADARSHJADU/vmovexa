@@ -149,6 +149,8 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
               children: [
                 Text(
                   'support_ticket_history'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17,
@@ -157,6 +159,8 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                 ),
                 Text(
                   'support_ticket_history_sub'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 11),
                 ),
               ],
@@ -391,20 +395,30 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.access_time_rounded, color: Colors.white38, size: 13),
-                    const SizedBox(width: 4),
-                    Text(
-                      ticket.createdAt ?? 'recently'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10.5),
-                    ),
-                  ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.access_time_rounded, color: Colors.white38, size: 13),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          ticket.createdAt ?? 'recently'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'view_conversation'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.gradientBlue,
                         fontSize: 11,

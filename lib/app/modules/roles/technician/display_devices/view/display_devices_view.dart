@@ -21,43 +21,51 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0C14),
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value &&
-              controller.allDevices.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF6366F1),
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            color: const Color(0xFF6366F1),
-            backgroundColor: const Color(0xFF1E293B),
-            onRefresh: controller.onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                const SizedBox(height: 12),
-                _buildHeader(context),
-                const SizedBox(height: 14),
-                _buildStatsGrid(),
-                const SizedBox(height: 16),
-                _buildSearchBar(),
-                const SizedBox(height: 12),
-                _buildFilterTabs(),
-                const SizedBox(height: 14),
-                _buildSectionTitle(context),
-                const SizedBox(height: 10),
-                _buildDeviceList(context),
-                const SizedBox(height: 16),
-                if (controller.filteredDevices.isNotEmpty)
-                  _buildPaginationFooter(),
-                const SizedBox(height: 24),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(context),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value &&
+                    controller.allDevices.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: Color(0xFF6366F1),
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  color: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF1E293B),
+                  onRefresh: controller.onRefresh,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      const SizedBox(height: 6),
+                      _buildStatsGrid(),
+                      const SizedBox(height: 16),
+                      _buildSearchBar(),
+                      const SizedBox(height: 12),
+                      _buildFilterTabs(),
+                      const SizedBox(height: 14),
+                      _buildSectionTitle(context),
+                      const SizedBox(height: 10),
+                      _buildDeviceList(context),
+                      const SizedBox(height: 16),
+                      if (controller.filteredDevices.isNotEmpty)
+                        _buildPaginationFooter(),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }

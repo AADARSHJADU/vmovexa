@@ -84,6 +84,8 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 'report_incident'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
@@ -479,13 +481,19 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text('live_lock'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
+            child: Text(
+              'live_lock'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -493,13 +501,18 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Footer (Cancel + Next) ----------------
+
   Widget _buildFooterButtons() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
         color: kBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        border: Border(
+          top: BorderSide(
+            color: Colors.white.withValues(alpha: 0.06),
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -511,21 +524,40 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                 decoration: BoxDecoration(
                   color: kFieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.close, color: Colors.white70, size: 16),
+                    const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
-                    Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+                    Flexible(
+                      child: Text(
+                        'cancel'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
           ),
+
           const SizedBox(width: 12),
+
           Expanded(
             flex: 2,
             child: GestureDetector(
@@ -544,14 +576,19 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'driver_incident.next_location_media'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'driver_incident.next_location_media'.tr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

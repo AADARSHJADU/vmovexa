@@ -17,40 +17,48 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value && controller.documents.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
-              : RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      const SizedBox(height: 8),
-                      _buildHeader(),
-                      const SizedBox(height: 12),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value && controller.documents.isEmpty
+                    ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
+                    : RefreshIndicator(
+                        color: AppTheme.gradientBlue,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            const SizedBox(height: 4),
 
-                      // Driver KYC & DL Summary Metric Cards (matching website)
-                      _buildSummaryMetrics(),
+                            // Driver KYC & DL Summary Metric Cards (matching website)
+                            _buildSummaryMetrics(),
 
-                      // Rejection Alert Banner if rejected
-                      if (controller.isRejected.value) ...[
-                        const SizedBox(height: 12),
-                        _buildRejectionBanner(),
-                      ],
+                            // Rejection Alert Banner if rejected
+                            if (controller.isRejected.value) ...[
+                              const SizedBox(height: 12),
+                              _buildRejectionBanner(),
+                            ],
 
-                      const SizedBox(height: 18),
-                      _buildDocumentsHeader(),
-                      const SizedBox(height: 10),
-                      _buildDocumentsList(),
-                      const SizedBox(height: 14),
-                      _buildFormatNote(),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
+                            const SizedBox(height: 18),
+                            _buildDocumentsHeader(),
+                            const SizedBox(height: 10),
+                            _buildDocumentsList(),
+                            const SizedBox(height: 14),
+                            _buildFormatNote(),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -73,7 +81,14 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
             children: [
               Row(
                 children: [
-                  Text('driver_documents'.tr, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                  Flexible(
+                    child: Text(
+                      'driver_documents'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   _buildStatusBadge(),
                 ],
@@ -278,15 +293,22 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          'compliance_legal_attachments'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+        Expanded(
+          child: Text(
+            'compliance_legal_attachments'.tr,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+          ),
         ),
+        const SizedBox(width: 8),
         Obx(() {
           final uploadedCount = controller.documents.where((d) => d.status != DocumentReqStatus.notUploaded).length;
           final totalCount = controller.documents.length;
           return Text(
             '$uploadedCount / $totalCount ${'attached_fraction'.tr}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 11, fontWeight: FontWeight.w600),
           );
         }),

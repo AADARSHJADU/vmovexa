@@ -201,10 +201,16 @@ class ReportIncidentController extends GetxController {
         }
       } catch (_) {}
 
-      // Fallback coordinates if default India center
+      // If active GPS not acquired from vehicle route, notify user to search or pin on map
       if (!foundActiveGps && (targetLat == 20.5937 || targetLat == 0.0)) {
-        targetLat = 19.0760; // Mumbai / Western corridor default
-        targetLng = 72.8777;
+        Get.snackbar(
+          'gps_error'.tr,
+          'could_not_acquire_gps'.trParams({'error': 'No active route coordinates detected. Please search location above or pinpoint on map.'}),
+          backgroundColor: const Color(0xFF15151F),
+          colorText: Colors.orangeAccent,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
       }
 
       await reverseGeocode(targetLat, targetLng);
