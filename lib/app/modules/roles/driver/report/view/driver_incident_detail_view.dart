@@ -251,6 +251,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 1. App Bar ----------------
+
   Widget _buildAppBar(String ticket, String stLabel, Color stColor) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -270,10 +271,15 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: kBorder),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+              child: const Icon(
+                Icons.arrow_back,
+                color: Colors.white,
+                size: 18,
+              ),
             ),
           ),
           const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,17 +300,32 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: stColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: stColor.withValues(alpha: 0.35)),
-                      ),
-                      child: Text(
-                        stLabel,
-                        style: TextStyle(color: stColor, fontSize: 10, fontWeight: FontWeight.bold),
+                    const SizedBox(width: 6),
+
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: stColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: stColor.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Text(
+                          stLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: stColor,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -312,12 +333,19 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 const SizedBox(height: 2),
                 Text(
                   'incident_audit_record'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
           ),
-          // Quick Report New Incident button with Primary Gradient
+
+          const SizedBox(width: 8),
+
           InkWell(
             onTap: () {
               Get.toNamed(Routes.DRIVER_REPORT_INCIDENT)?.then((_) {
@@ -328,7 +356,10 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             },
             borderRadius: BorderRadius.circular(10),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 7,
+              ),
               decoration: BoxDecoration(
                 gradient: AppTheme.primaryGradient,
                 borderRadius: BorderRadius.circular(10),
@@ -343,11 +374,22 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add_alert_rounded, color: Colors.white, size: 14),
+                  const Icon(
+                    Icons.add_alert_rounded,
+                    color: Colors.white,
+                    size: 14,
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     'report_new'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -357,6 +399,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
       ),
     );
   }
+
 
   // ---------------- 2. Hero Summary Banner Card ----------------
   Widget _buildHeroCard(DriverIncidentItem item, String incType, String sev, Color sevColor, String stLabel, Color stColor) {
@@ -1547,25 +1590,46 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.timeline_rounded, color: AppColors.accentPurple, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    'action_timeline_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.timeline_rounded,
+                      color: AppColors.accentPurple,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'action_timeline_title'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${item.activityLogs.length}',
-                style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
+                maxLines: 1,
+                style: const TextStyle(
+                  color: Colors.white38,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
+
           const SizedBox(height: 14),
 
           Column(

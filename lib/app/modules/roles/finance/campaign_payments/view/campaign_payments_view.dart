@@ -95,6 +95,8 @@ class CampaignPaymentsView extends GetView<CampaignPaymentsController> {
               children: [
                 Text(
                   'campaign_payments'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -503,14 +505,19 @@ class CampaignPaymentsView extends GetView<CampaignPaymentsController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            '${'showing'.tr} $start - $end ${'of'.tr} ${controller.filteredCampaigns.length}',
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              '${'showing'.tr} $start - $end ${'of'.tr} ${controller.filteredCampaigns.length}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Row(
             children: [
               IconButton(

@@ -37,28 +37,34 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             );
           }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Header with Back to Reports, Titles, Status & Actions
-                _buildHeaderBar(context),
-                const SizedBox(height: 16),
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: _buildHeaderBar(context),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Executive Financial KPI Cards (Top 4 Boxes matching Admin Panel 1:1)
+                      _buildExecutiveKpis(currencyFormatter),
+                      const SizedBox(height: 16),
 
-                // Executive Financial KPI Cards (Top 4 Boxes matching Admin Panel 1:1)
-                _buildExecutiveKpis(currencyFormatter),
-                const SizedBox(height: 16),
+                      // Metadata Strip (Period, Generated On, Invoice Count, CGST Ledger Note)
+                      _buildMetadataStrip(),
+                      const SizedBox(height: 16),
 
-                // Metadata Strip (Period, Generated On, Invoice Count, CGST Ledger Note)
-                _buildMetadataStrip(),
-                const SizedBox(height: 16),
-
-                // Itemized Transaction Ledger & Invoices Section
-                _buildItemizedLedgerSection(currencyFormatter),
-                const SizedBox(height: 24),
-              ],
-            ),
+                      // Itemized Transaction Ledger & Invoices Section
+                      _buildItemizedLedgerSection(currencyFormatter),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           );
         }),
       ),
@@ -95,12 +101,16 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                       size: 15,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'back_to_reports'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'back_to_reports'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -366,6 +376,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
         children: [
           Text(
             title.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white38,
               fontSize: 9.5,
@@ -374,13 +386,17 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'monospace',
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: valueColor,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'monospace',
+              ),
             ),
           ),
           const SizedBox(height: 4),

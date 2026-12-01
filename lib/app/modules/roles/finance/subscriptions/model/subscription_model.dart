@@ -111,12 +111,13 @@ class TenantDepotItem {
   });
 
   factory TenantDepotItem.fromJson(Map<String, dynamic> json) {
+    final rawId = (json['id'] ?? '').toString();
     return TenantDepotItem(
-      id: (json['id'] ?? '').toString(),
-      name: (json['name'] ?? 'Depot Terminal').toString(),
-      code: (json['code'] ?? 'DEP-001').toString(),
+      id: rawId,
+      name: (json['name'] ?? json['depot_name'] ?? '-').toString(),
+      code: (json['code'] ?? json['depot_code'] ?? (rawId.isNotEmpty ? (rawId.startsWith('DEP-') ? rawId : 'DEP-$rawId') : '-')).toString(),
       status: (json['status'] ?? 'operational').toString(),
-      address: (json['address'] ?? json['location'] ?? 'Address not specified').toString(),
+      address: (json['address'] ?? json['location'] ?? '-').toString(),
       capacity: int.tryParse(json['capacity']?.toString() ?? '') ?? 0,
       currentParked: int.tryParse(json['current_parked']?.toString() ?? json['parked']?.toString() ?? '') ?? 0,
       evChargers: int.tryParse(json['ev_chargers']?.toString() ?? json['ev_bays']?.toString() ?? '') ?? 0,
@@ -143,9 +144,10 @@ class TenantInvoiceItem {
   });
 
   factory TenantInvoiceItem.fromJson(Map<String, dynamic> json) {
+    final rawId = (json['id'] ?? '').toString();
     return TenantInvoiceItem(
-      id: (json['id'] ?? '').toString(),
-      code: (json['code'] ?? json['invoice_number'] ?? 'INV-001').toString(),
+      id: rawId,
+      code: (json['code'] ?? json['invoice_number'] ?? (rawId.isNotEmpty ? (rawId.startsWith('INV-') ? rawId : 'INV-$rawId') : '-')).toString(),
       issuedAt: (json['issued_at'] ?? json['created_at'] ?? '').toString(),
       type: (json['type'] ?? 'saas_subscription').toString(),
       total: double.tryParse(json['total']?.toString() ?? json['amount']?.toString() ?? '') ?? 0.0,
@@ -235,8 +237,9 @@ class Subscription {
       paymentStatus = 'paid';
     }
 
-    final name = (json['name'] ?? json['organization_name'] ?? json['companyName'] ?? json['tenant_name'] ?? 'Tenant Organization').toString();
-    final initials = name.isNotEmpty
+    final rawOrgId = (json['id'] ?? json['_id'] ?? '').toString();
+    final name = (json['name'] ?? json['organization_name'] ?? json['companyName'] ?? json['tenant_name'] ?? (rawOrgId.isNotEmpty ? 'Organization #$rawOrgId' : '-')).toString();
+    final initials = name.isNotEmpty && name != '-'
         ? name.trim().split(' ').map((p) => p.isNotEmpty ? p[0] : '').take(2).join().toUpperCase()
         : 'TO';
 
@@ -292,8 +295,8 @@ class Subscription {
     final colorIdx = initials.hashCode.abs() % colorList.length;
 
     return Subscription(
-      id: (json['id'] ?? '').toString(),
-      subscriptionCode: (json['code'] ?? json['subscription_code'] ?? json['subscriptionCode'] ?? 'ORG-${json['id'] ?? '001'}').toString(),
+      id: rawOrgId,
+      subscriptionCode: (json['code'] ?? json['subscription_code'] ?? json['subscriptionCode'] ?? (rawOrgId.isNotEmpty ? 'ORG-$rawOrgId' : '-')).toString(),
       companyName: name,
       initials: initials.isNotEmpty ? initials : 'TO',
       avatarColor: colorList[colorIdx],

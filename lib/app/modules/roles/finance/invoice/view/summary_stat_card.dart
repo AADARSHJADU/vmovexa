@@ -39,28 +39,36 @@ class SummaryStatCard extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.raleway(
             color: AppColors.textSecondary,
             fontSize: 12,
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: GoogleFonts.raleway(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: GoogleFonts.raleway(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         if (amountLabel != null) ...[
           const SizedBox(height: 2),
-          Text(
-            amountLabel!,
-            style: GoogleFonts.raleway(
-              color: amountColor ?? AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amountLabel!,
+              style: GoogleFonts.raleway(
+                color: amountColor ?? AppColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

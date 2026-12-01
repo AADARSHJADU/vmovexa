@@ -113,12 +113,16 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                                 color: isSelected ? Colors.white : Colors.white60,
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                tabs[index]['title'] as String,
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.white60,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  fontSize: 11.5,
+                              Flexible(
+                                child: Text(
+                                  tabs[index]['title'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isSelected ? Colors.white : Colors.white60,
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    fontSize: 11,
+                                  ),
                                 ),
                               ),
                             ],

@@ -20,7 +20,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppTheme.gradientBlue),
             );
           }
@@ -30,29 +30,43 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
               _buildHeader(context),
               _buildTabBar(),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Column(
-                    children: [
-                      Obx(() {
-                        switch (controller.activeTabIndex.value) {
-                          case 0:
-                            return _buildCorporateInfoTab();
-                          case 1:
-                            return _buildBankAccountTab();
-                          case 2:
-                            return _buildTermsLogoTab();
-                          case 3:
-                            return _buildSignatoryProfileTab();
-                          default:
-                            return _buildCorporateInfoTab();
-                        }
-                      }),
-                      const SizedBox(height: 16),
-                      _buildBottomActionBar(),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final horizontalPadding = constraints.maxWidth < 360 ? 12.0 : 16.0;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                        vertical: 14,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 820),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Obx(() {
+                                switch (controller.activeTabIndex.value) {
+                                  case 0:
+                                    return _buildCorporateInfoTab();
+                                  case 1:
+                                    return _buildBankAccountTab();
+                                  case 2:
+                                    return _buildTermsLogoTab();
+                                  case 3:
+                                    return _buildSignatoryProfileTab();
+                                  default:
+                                    return _buildCorporateInfoTab();
+                                }
+                              }),
+                              const SizedBox(height: 16),
+                              _buildBottomActionBar(),
+                              const SizedBox(height: 24),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -86,6 +100,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
               children: [
                 Text(
                   'finance_settings'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -154,6 +170,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                       ),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           tabs[index]['icon'] as IconData,
@@ -163,6 +180,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                         const SizedBox(width: 6),
                         Text(
                           tabs[index]['title'] as String,
+                          maxLines: 1,
+                          softWrap: false,
                           style: TextStyle(
                             color: isSelected ? Colors.white : kMuted,
                             fontSize: 12,
@@ -198,70 +217,70 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           controller: controller.companyNameController,
           isRequired: true,
           helperText: 'legal_name_help'.tr,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'trade_brand_name'.tr,
           controller: controller.tradeNameController,
           isRequired: true,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildTextField(
-                label: 'corporate_gstin'.tr,
-                controller: controller.gstinController,
-                isRequired: true,
-                textCapitalization: TextCapitalization.characters,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTextField(
-                label: 'income_tax_pan'.tr,
-                controller: controller.panController,
-                isRequired: true,
-                textCapitalization: TextCapitalization.characters,
-              ),
-            ),
-          ],
+        _buildResponsiveFieldPair(
+          _buildTextField(
+            label: 'corporate_gstin'.tr,
+            controller: controller.gstinController,
+            isRequired: true,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.next,
+          ),
+          _buildTextField(
+            label: 'income_tax_pan'.tr,
+            controller: controller.panController,
+            isRequired: true,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.next,
+          ),
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildTextField(
-                label: 'official_billing_email'.tr,
-                controller: controller.emailController,
-                isRequired: true,
-                keyboardType: TextInputType.emailAddress,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTextField(
-                label: 'billing_desk_phone'.tr,
-                controller: controller.phoneController,
-                isRequired: true,
-                keyboardType: TextInputType.phone,
-              ),
-            ),
-          ],
+        _buildResponsiveFieldPair(
+          _buildTextField(
+            label: 'official_billing_email'.tr,
+            controller: controller.emailController,
+            isRequired: true,
+            keyboardType: TextInputType.emailAddress,
+            minLines: 1,
+            maxLines: 2,
+            textInputAction: TextInputAction.next,
+          ),
+          _buildTextField(
+            label: 'billing_desk_phone'.tr,
+            controller: controller.phoneController,
+            isRequired: true,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+          ),
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'corporate_website'.tr,
           controller: controller.websiteController,
           keyboardType: TextInputType.url,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'registered_office_address'.tr,
           controller: controller.addressController,
-          maxLines: 3,
+          minLines: 2,
+          maxLines: 5,
         ),
       ],
     );
@@ -283,12 +302,18 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           label: 'bank_name'.tr,
           controller: controller.bankNameController,
           isRequired: true,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'account_beneficiary_name'.tr,
           controller: controller.accountNameController,
           isRequired: true,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
@@ -296,34 +321,33 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           controller: controller.accountNumberController,
           isRequired: true,
           keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildTextField(
-                label: 'ifsc_code'.tr,
-                controller: controller.ifscCodeController,
-                isRequired: true,
-                textCapitalization: TextCapitalization.characters,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTextField(
-                label: 'branch_location'.tr,
-                controller: controller.branchController,
-                isRequired: true,
-              ),
-            ),
-          ],
+        _buildResponsiveFieldPair(
+          _buildTextField(
+            label: 'ifsc_code'.tr,
+            controller: controller.ifscCodeController,
+            isRequired: true,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.next,
+          ),
+          _buildTextField(
+            label: 'branch_location'.tr,
+            controller: controller.branchController,
+            isRequired: true,
+            minLines: 1,
+            maxLines: 2,
+            textInputAction: TextInputAction.next,
+          ),
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'corporate_upi_id'.tr,
           controller: controller.upiIdController,
           helperText: 'upi_scan_hint'.tr,
+          minLines: 1,
+          maxLines: 2,
         ),
       ],
     );
@@ -341,179 +365,29 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
       badgeText: 'invoice_branding'.tr,
       badgeColor: const Color(0xFFA855F7),
       children: [
-        // Brand Logo Section
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: kInputBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'corporate_brand_logo'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Logo Preview Container
-                  Obx(() {
-                    final raw = controller.logoUrl.value;
-                    final resolved = ApiConstants.resolveFileUrl(raw);
-                    final hasImage = resolved.isNotEmpty;
-
-                    return Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: kBorder),
-                      ),
-                      alignment: Alignment.center,
-                      child: hasImage
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                resolved,
-                                width: 68,
-                                height: 68,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) => const Icon(
-                                  Icons.broken_image_outlined,
-                                  color: Colors.white54,
-                                  size: 28,
-                                ),
-                              ),
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.image_outlined,
-                                  color: Colors.white38,
-                                  size: 24,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'no_logo'.tr,
-                                  style: const TextStyle(
-                                    color: Colors.white38,
-                                    fontSize: 9,
-                                  ),
-                                ),
-                              ],
-                            ),
-                    );
-                  }),
-                  const SizedBox(width: 12),
-                  // Actions
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Obx(() {
-                          final uploading = controller.isUploadingLogo.value;
-                          final hasImage = controller.logoUrl.value.isNotEmpty;
-
-                          return Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              GestureDetector(
-                                onTap: uploading ? null : controller.pickAndUploadLogo,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    gradient: AppTheme.primaryGradient,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (uploading)
-                                        const SizedBox(
-                                          width: 14,
-                                          height: 14,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white,
-                                          ),
-                                        )
-                                      else
-                                        const Icon(
-                                          Icons.file_upload_outlined,
-                                          color: Colors.white,
-                                          size: 16,
-                                        ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        uploading ? 'uploading'.tr : 'choose_logo'.tr,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (hasImage)
-                                GestureDetector(
-                                  onTap: controller.removeLogo,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x22EF4444),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: const Color(0x44EF4444)),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.delete_outline,
-                                          color: Color(0xFFEF4444),
-                                          size: 14,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'remove'.tr,
-                                          style: const TextStyle(
-                                            color: Color(0xFFEF4444),
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // Direct URL Input Field
-              _buildTextField(
-                label: 'url'.tr,
-                controller: controller.logoUrlController,
-                onChanged: (val) => controller.logoUrl.value = val.trim(),
-              ),
-            ],
+        _buildMediaUploadCard(
+          title: 'corporate_brand_logo'.tr,
+          previewWidth: 68,
+          previewHeight: 68,
+          previewBorderRadius: 12,
+          imageUrlObs: controller.logoUrl,
+          isUploadingObs: controller.isUploadingLogo,
+          placeholderIcon: Icons.image_outlined,
+          placeholderLabel: 'no_logo'.tr,
+          uploadLabel: (_) => 'choose_logo'.tr,
+          onUpload: controller.pickAndUploadLogo,
+          onRemove: controller.removeLogo,
+          bottomWidget: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: _buildTextField(
+              label: 'url'.tr,
+              controller: controller.logoUrlController,
+              keyboardType: TextInputType.url,
+              minLines: 1,
+              maxLines: 3,
+              textInputAction: TextInputAction.next,
+              onChanged: (val) => controller.logoUrl.value = val.trim(),
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -521,13 +395,16 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           label: 'standard_terms_conditions'.tr,
           controller: controller.termsAndConditionsController,
           isRequired: true,
-          maxLines: 5,
+          minLines: 4,
+          maxLines: 8,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'invoice_bottom_disclaimer'.tr,
           controller: controller.footerNoteController,
           helperText: 'invoice_bottom_disclaimer_sub'.tr,
+          minLines: 2,
+          maxLines: 4,
         ),
       ],
     );
@@ -549,350 +426,68 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           label: 'authorized_officer_name'.tr,
           controller: controller.signatoryNameController,
           isRequired: true,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'official_designation'.tr,
           controller: controller.signatoryDesignationController,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
         _buildTextField(
           label: 'employee_id_code'.tr,
           controller: controller.signatoryEmpIdController,
+          textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 14),
-        _buildTextField(
-          label: 'corporate_finance_email'.tr,
-          controller: controller.signatoryEmailController,
-          keyboardType: TextInputType.emailAddress,
-        ),
-        const SizedBox(height: 14),
-        _buildTextField(
-          label: 'desk_contact_phone'.tr,
-          controller: controller.signatoryPhoneController,
-          keyboardType: TextInputType.phone,
+        _buildResponsiveFieldPair(
+          _buildTextField(
+            label: 'corporate_finance_email'.tr,
+            controller: controller.signatoryEmailController,
+            keyboardType: TextInputType.emailAddress,
+            minLines: 1,
+            maxLines: 2,
+            textInputAction: TextInputAction.next,
+          ),
+          _buildTextField(
+            label: 'desk_contact_phone'.tr,
+            controller: controller.signatoryPhoneController,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+          ),
         ),
         const SizedBox(height: 16),
-
-        // Signature Upload Box
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: kInputBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'signatory_signature_image'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'override_sig_sub'.tr,
-                style: const TextStyle(
-                  color: kMuted,
-                  fontSize: 10,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Obx(() {
-                    final raw = controller.signatorySignatureUrl.value;
-                    final resolved = ApiConstants.resolveFileUrl(raw);
-                    final hasImage = resolved.isNotEmpty;
-
-                    return Container(
-                      width: 64,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kBorder),
-                      ),
-                      alignment: Alignment.center,
-                      child: hasImage
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                resolved,
-                                width: 64,
-                                height: 52,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) => const Icon(
-                                  Icons.broken_image_outlined,
-                                  color: Colors.white54,
-                                  size: 24,
-                                ),
-                              ),
-                            )
-                          : const Icon(
-                              Icons.draw_outlined,
-                              color: Colors.white38,
-                              size: 24,
-                            ),
-                    );
-                  }),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Obx(() {
-                      final uploading = controller.isUploadingSignature.value;
-                      final hasImage = controller.signatorySignatureUrl.value.isNotEmpty;
-
-                      return Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          GestureDetector(
-                            onTap: uploading ? null : controller.pickAndUploadSignature,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                              decoration: BoxDecoration(
-                                gradient: AppTheme.primaryGradient,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (uploading)
-                                    const SizedBox(
-                                      width: 12,
-                                      height: 12,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  else
-                                    const Icon(
-                                      Icons.file_upload_outlined,
-                                      color: Colors.white,
-                                      size: 15,
-                                    ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    uploading
-                                        ? 'uploading'.tr
-                                        : (hasImage
-                                            ? 'change_signature'.tr
-                                            : 'upload_signature'.tr),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (hasImage)
-                            GestureDetector(
-                              onTap: controller.removeSignature,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: const Color(0x22EF4444),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: const Color(0x44EF4444)),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.delete_outline,
-                                      color: Color(0xFFEF4444),
-                                      size: 14,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'remove'.tr,
-                                      style: const TextStyle(
-                                        color: Color(0xFFEF4444),
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        _buildMediaUploadCard(
+          title: 'signatory_signature_image'.tr,
+          subtitle: 'override_sig_sub'.tr,
+          previewWidth: 68,
+          previewHeight: 54,
+          previewBorderRadius: 10,
+          imageUrlObs: controller.signatorySignatureUrl,
+          isUploadingObs: controller.isUploadingSignature,
+          placeholderIcon: Icons.draw_outlined,
+          uploadLabel: (hasImg) => hasImg ? 'change_signature'.tr : 'upload_signature'.tr,
+          onUpload: controller.pickAndUploadSignature,
+          onRemove: controller.removeSignature,
         ),
         const SizedBox(height: 14),
-
-        // Corporate Stamp / Seal Upload Box
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: kInputBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'corporate_stamp_seal'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'override_stamp_sub'.tr,
-                style: const TextStyle(
-                  color: kMuted,
-                  fontSize: 10,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Obx(() {
-                    final raw = controller.signatorySealUrl.value;
-                    final resolved = ApiConstants.resolveFileUrl(raw);
-                    final hasImage = resolved.isNotEmpty;
-
-                    return Container(
-                      width: 64,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kBorder),
-                      ),
-                      alignment: Alignment.center,
-                      child: hasImage
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                resolved,
-                                width: 64,
-                                height: 52,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) => const Icon(
-                                  Icons.broken_image_outlined,
-                                  color: Colors.white54,
-                                  size: 24,
-                                ),
-                              ),
-                            )
-                          : const Icon(
-                              Icons.verified_outlined,
-                              color: Colors.white38,
-                              size: 24,
-                            ),
-                    );
-                  }),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Obx(() {
-                      final uploading = controller.isUploadingSeal.value;
-                      final hasImage = controller.signatorySealUrl.value.isNotEmpty;
-
-                      return Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          GestureDetector(
-                            onTap: uploading ? null : controller.pickAndUploadSeal,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                              decoration: BoxDecoration(
-                                gradient: AppTheme.primaryGradient,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (uploading)
-                                    const SizedBox(
-                                      width: 12,
-                                      height: 12,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  else
-                                    const Icon(
-                                      Icons.file_upload_outlined,
-                                      color: Colors.white,
-                                      size: 15,
-                                    ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    uploading
-                                        ? 'uploading'.tr
-                                        : (hasImage
-                                            ? 'change_seal'.tr
-                                            : 'upload_stamp'.tr),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (hasImage)
-                            GestureDetector(
-                              onTap: controller.removeSeal,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: const Color(0x22EF4444),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: const Color(0x44EF4444)),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.delete_outline,
-                                      color: Color(0xFFEF4444),
-                                      size: 14,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'remove'.tr,
-                                      style: const TextStyle(
-                                        color: Color(0xFFEF4444),
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        _buildMediaUploadCard(
+          title: 'corporate_stamp_seal'.tr,
+          subtitle: 'override_stamp_sub'.tr,
+          previewWidth: 68,
+          previewHeight: 54,
+          previewBorderRadius: 10,
+          imageUrlObs: controller.signatorySealUrl,
+          isUploadingObs: controller.isUploadingSeal,
+          placeholderIcon: Icons.verified_outlined,
+          uploadLabel: (hasImg) => hasImg ? 'change_seal'.tr : 'upload_stamp'.tr,
+          onUpload: controller.pickAndUploadSeal,
+          onRemove: controller.removeSeal,
         ),
       ],
     );
@@ -902,65 +497,75 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // Bottom Action Bar
   // ==========================================
   Widget _buildBottomActionBar() {
-    return Column(
-      children: [
-        Obx(() {
-          final saving = controller.isSaving.value;
-          return GestureDetector(
-            onTap: saving ? null : controller.saveSettings,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.gradientBlue.withValues(alpha: 0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (saving)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  else
-                    const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
+    Widget buildSaveButton() {
+      return Obx(() {
+        final saving = controller.isSaving.value;
+        return GestureDetector(
+          onTap: saving ? null : controller.saveSettings,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              gradient: AppTheme.primaryGradient,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.gradientBlue.withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (saving)
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                else
+                  const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
                     saving ? 'saving_changes'.tr : 'save_settings_btn'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        }),
-        const SizedBox(height: 12),
-        OutlinedButton(
+          ),
+        );
+      });
+    }
+
+    Widget buildCancelButton() {
+      return SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
           onPressed: controller.onBackPressed,
           style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 14,horizontal: 25),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             side: const BorderSide(color: kBorder),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             backgroundColor: kCardBg,
           ),
           child: Text(
             'cancel'.tr,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white70,
               fontSize: 13,
@@ -968,7 +573,279 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             ),
           ),
         ),
-      ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 360) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildSaveButton(),
+              const SizedBox(height: 10),
+              buildCancelButton(),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(flex: 1, child: buildCancelButton()),
+            const SizedBox(width: 12),
+            Expanded(flex: 2, child: buildSaveButton()),
+          ],
+        );
+      },
+    );
+  }
+
+  // ==========================================
+  // Helper: Responsive 2-Column Field Pair
+  // ==========================================
+  Widget _buildResponsiveFieldPair(Widget first, Widget second) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 480) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              const SizedBox(height: 14),
+              second,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 12),
+            Expanded(child: second),
+          ],
+        );
+      },
+    );
+  }
+
+  // ==========================================
+  // Helper: Media Upload Card (Logo / Sign / Seal)
+  // ==========================================
+  Widget _buildMediaUploadCard({
+    required String title,
+    String? subtitle,
+    required double previewWidth,
+    required double previewHeight,
+    required double previewBorderRadius,
+    required RxString imageUrlObs,
+    required RxBool isUploadingObs,
+    required IconData placeholderIcon,
+    String? placeholderLabel,
+    required String Function(bool hasImage) uploadLabel,
+    required VoidCallback onUpload,
+    required VoidCallback onRemove,
+    Widget? bottomWidget,
+  }) {
+    Widget buildPreview() {
+      return Obx(() {
+        final raw = imageUrlObs.value;
+        final resolved = ApiConstants.resolveFileUrl(raw);
+        final hasImage = resolved.isNotEmpty;
+
+        return Container(
+          width: previewWidth,
+          height: previewHeight,
+          decoration: BoxDecoration(
+            color: Colors.black26,
+            borderRadius: BorderRadius.circular(previewBorderRadius),
+            border: Border.all(color: kBorder),
+          ),
+          alignment: Alignment.center,
+          child: hasImage
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(previewBorderRadius),
+                  child: Image.network(
+                    resolved,
+                    width: previewWidth,
+                    height: previewHeight,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white54,
+                      size: 24,
+                    ),
+                  ),
+                )
+              : (placeholderLabel != null
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(placeholderIcon, color: Colors.white38, size: 22),
+                        const SizedBox(height: 2),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            placeholderLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white38, fontSize: 9),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Icon(placeholderIcon, color: Colors.white38, size: 24)),
+        );
+      });
+    }
+
+    Widget buildActions() {
+      return Obx(() {
+        final uploading = isUploadingObs.value;
+        final hasImage = imageUrlObs.value.isNotEmpty;
+
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            GestureDetector(
+              onTap: uploading ? null : onUpload,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (uploading)
+                      const SizedBox(
+                        width: 13,
+                        height: 13,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    else
+                      const Icon(
+                        Icons.file_upload_outlined,
+                        color: Colors.white,
+                        size: 15,
+                      ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        uploading ? 'uploading'.tr : uploadLabel(hasImage),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (hasImage)
+              GestureDetector(
+                onTap: onRemove,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0x22EF4444),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0x44EF4444)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.delete_outline,
+                        color: Color(0xFFEF4444),
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'remove'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFEF4444),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      });
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: kInputBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: kBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (subtitle != null && subtitle.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: kMuted,
+                fontSize: 10,
+                height: 1.35,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 250) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildPreview(),
+                    const SizedBox(height: 10),
+                    buildActions(),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  buildPreview(),
+                  const SizedBox(width: 12),
+                  Expanded(child: buildActions()),
+                ],
+              );
+            },
+          ),
+          if (bottomWidget != null) bottomWidget,
+        ],
+      ),
     );
   }
 
@@ -1013,40 +890,49 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      headerTitle,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          headerTitle,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            badgeText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: badgeColor,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       headerSub,
                       style: const TextStyle(
                         color: kMuted,
                         fontSize: 11,
+                        height: 1.35,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
-                ),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(
-                    color: badgeColor,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
                 ),
               ),
             ],
@@ -1063,41 +949,51 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // Helper: Text Field
   // ==========================================
+
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
     bool isRequired = false,
     String? helperText,
+    int minLines = 1,
     int maxLines = 1,
     TextInputType? keyboardType,
+    TextInputAction? textInputAction,
     TextCapitalization textCapitalization = TextCapitalization.none,
     void Function(String)? onChanged,
   }) {
+    final effectiveMaxLines = maxLines < minLines ? minLines : maxLines;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                color: Color(0xFFE2E8F0),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+        Text.rich(
+          TextSpan(
+            text: label,
+            style: const TextStyle(
+              color: Color(0xFFE2E8F0),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
-            if (isRequired)
-              const Text(
-                ' *',
-                style: TextStyle(color: Color(0xFFEF4444), fontSize: 12),
-              ),
-          ],
+            children: isRequired
+                ? const [
+                    TextSpan(
+                      text: ' *',
+                      style: TextStyle(
+                        color: Color(0xFFEF4444),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ]
+                : null,
+          ),
         ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
-          maxLines: maxLines,
+          minLines: minLines,
+          maxLines: effectiveMaxLines,
           keyboardType: keyboardType,
+          textInputAction: textInputAction,
           textCapitalization: textCapitalization,
           onChanged: onChanged,
           style: const TextStyle(
@@ -1108,14 +1004,20 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           decoration: InputDecoration(
             filled: true,
             fillColor: kInputBg,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: kBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppTheme.gradientBlue, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppTheme.gradientBlue,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -1126,6 +1028,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             style: const TextStyle(
               color: kMuted,
               fontSize: 10,
+              height: 1.3,
             ),
           ),
         ],

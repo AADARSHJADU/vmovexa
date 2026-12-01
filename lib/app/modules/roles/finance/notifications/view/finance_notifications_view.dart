@@ -90,16 +90,25 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'finance_portal_breadcrumb'.tr,
-                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                        Flexible(
+                          child: Text(
+                            'finance_portal_breadcrumb'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                          ),
                         ),
-                        Text(
-                          'alerts_and_messages'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'alerts_and_messages'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF818CF8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -107,6 +116,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                     const SizedBox(height: 2),
                     Text(
                       'financial_alerts'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -307,6 +318,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                           Expanded(
                             child: Text(
                               item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
@@ -314,19 +327,24 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                               ),
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: item.iconColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: item.iconColor.withValues(alpha: 0.3)),
-                            ),
-                            child: Text(
-                              item.category,
-                              style: TextStyle(
-                                color: item.iconColor,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: item.iconColor.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(color: item.iconColor.withValues(alpha: 0.3)),
+                              ),
+                              child: Text(
+                                item.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: item.iconColor,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),

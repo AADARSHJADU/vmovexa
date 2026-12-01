@@ -48,7 +48,7 @@ class OnboardTenantController extends GetxController {
 
   // ---------------- STEP 1: Company Info ----------------
   final nameCtrl = TextEditingController();
-  final cityCtrl = TextEditingController(text: 'Mumbai');
+  final cityCtrl = TextEditingController();
   final officeAddressCtrl = TextEditingController();
   final pincodeCtrl = TextEditingController();
   final cinCtrl = TextEditingController();
@@ -122,7 +122,7 @@ class OnboardTenantController extends GetxController {
   final Rxn<SubscriptionPlanItem> selectedPlan = Rxn<SubscriptionPlanItem>();
 
   final RxString paymentMode = 'offline'.obs; // 'offline' | 'online'
-  final bankNameCtrl = TextEditingController(text: 'State Bank of India');
+  final bankNameCtrl = TextEditingController();
   final bankRefCtrl = TextEditingController();
   final Rx<DateTime> paymentDate = Rx<DateTime>(DateTime.now());
 

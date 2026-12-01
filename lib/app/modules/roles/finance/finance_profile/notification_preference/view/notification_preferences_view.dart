@@ -21,23 +21,31 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value
-              ? const Center(child: CircularProgressIndicator(color: kPurple))
-              : RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 16),
-                      _buildChannelsCard(),
-                      const SizedBox(height: 32),
-                    ],
-                  ),
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value
+                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    : RefreshIndicator(
+                        color: kPurple,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                          children: [
+                            _buildChannelsCard(),
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -69,16 +77,24 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                 children: [
                   Row(
                     children: [
-                      Text(
-                        'finance_portal_breadcrumb'.tr,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      Flexible(
+                        child: Text(
+                          'finance_portal_breadcrumb'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                        ),
                       ),
-                      Text(
-                        'notification_settings'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF818CF8),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          'notification_settings'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF818CF8),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -86,6 +102,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                   const SizedBox(height: 2),
                   Text(
                     'finance_notification_settings_title'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -104,12 +122,16 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text(
-                  'done_btn'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'done_btn'.tr,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),

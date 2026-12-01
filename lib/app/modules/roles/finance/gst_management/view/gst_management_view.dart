@@ -999,16 +999,19 @@ class GSTManagementView extends GetView<GSTManagementController> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 5),
-          Text(
-            value,
-            style: TextStyle(
-              color: valColor,
-              fontSize: 15.5,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'monospace',
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: valColor,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'monospace',
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
           Text(

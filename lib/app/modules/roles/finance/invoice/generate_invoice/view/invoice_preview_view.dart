@@ -56,6 +56,8 @@ class InvoicePreviewView extends GetView<GenerateInvoiceController> {
             children: [
               Text(
                 'invoice_preview'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 17,
@@ -65,11 +67,14 @@ class InvoicePreviewView extends GetView<GenerateInvoiceController> {
               const SizedBox(height: 2),
               Text(
                 'review_invoice_sub'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 11.5),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: controller.onEditInvoice,
           child: Row(
@@ -77,12 +82,16 @@ class InvoicePreviewView extends GetView<GenerateInvoiceController> {
             children: [
               const Icon(Icons.edit_outlined, color: kPurple, size: 14),
               const SizedBox(width: 4),
-              Text(
-                'edit_invoice'.tr,
-                style: const TextStyle(
-                  color: kPurple,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  'edit_invoice'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: kPurple,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -531,12 +540,16 @@ class InvoicePreviewView extends GetView<GenerateInvoiceController> {
                             size: 18,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'download_invoice'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                          Flexible(
+                            child: Text(
+                              'download_invoice'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -560,12 +573,16 @@ class InvoicePreviewView extends GetView<GenerateInvoiceController> {
                 children: [
                   const Icon(Icons.edit_outlined, color: kPurple, size: 16),
                   const SizedBox(width: 8),
-                  Text(
-                    'edit_invoice'.tr,
-                    style: const TextStyle(
-                      color: kPurple,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      'edit_invoice'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: kPurple,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

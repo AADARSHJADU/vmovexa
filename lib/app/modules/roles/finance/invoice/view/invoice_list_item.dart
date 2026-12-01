@@ -81,6 +81,8 @@ class InvoiceListItem extends StatelessWidget {
                           ),
                           Text(
                             invoice.categoryDisplay,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,
@@ -133,6 +135,8 @@ class InvoiceListItem extends StatelessWidget {
                           ),
                           child: Text(
                             invoice.typeDisplay,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: invoice.type == 'ad_spend'
                                   ? const Color(0xFFC084FC)
@@ -161,20 +165,28 @@ class InvoiceListItem extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'total_amount_inc_gst'.tr,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                          Expanded(
+                            child: Text(
+                              'total_amount_inc_gst'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                          Text(
-                            _formatCurrency(invoice.amount),
-                            style: GoogleFonts.raleway(
-                              color: const Color(0xFF10B981),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          const SizedBox(width: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _formatCurrency(invoice.amount),
+                              style: GoogleFonts.raleway(
+                                color: const Color(0xFF10B981),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -183,13 +195,18 @@ class InvoiceListItem extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'issue_date_label'.tr,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
+                          Expanded(
+                            child: Text(
+                              'issue_date_label'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             _formatDate(invoice.invoiceDate),
                             style: const TextStyle(
@@ -204,13 +221,18 @@ class InvoiceListItem extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'due_date_label'.tr,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
+                          Expanded(
+                            child: Text(
+                              'due_date_label'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             _formatDate(invoice.dueDate),
                             style: TextStyle(
@@ -233,66 +255,78 @@ class InvoiceListItem extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     // Download PDF
-                    InkWell(
-                      onTap: onDownloadPdf,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0x1A3B82F6),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0x403B82F6)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.download_rounded, color: Color(0xFF60A5FA), size: 14),
-                            const SizedBox(width: 4),
-                            Text(
-                              'download_pdf'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFF60A5FA),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: InkWell(
+                        onTap: onDownloadPdf,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0x1A3B82F6),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0x403B82F6)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.download_rounded, color: Color(0xFF60A5FA), size: 14),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  'download_pdf'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF60A5FA),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
 
                     // View Details with primaryGradient
-                    InkWell(
-                      onTap: onTap,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.gradientPink.withValues(alpha: 0.25),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.visibility_outlined, color: Colors.white, size: 14),
-                            const SizedBox(width: 5),
-                            Text(
-                              'view_details'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: InkWell(
+                        onTap: onTap,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.gradientPink.withValues(alpha: 0.25),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.visibility_outlined, color: Colors.white, size: 14),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'view_details'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

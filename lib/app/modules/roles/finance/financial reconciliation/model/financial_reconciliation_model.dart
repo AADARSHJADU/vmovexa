@@ -85,9 +85,9 @@ class ReconciliationAccountModel {
 
     return ReconciliationAccountModel(
       id: (json['id'] ?? json['accountId'] ?? '').toString(),
-      name: (json['name'] ?? json['accountName'] ?? 'Corporate Account').toString(),
-      category: (json['category'] ?? json['accountType'] ?? 'Bank Account').toString(),
-      accountNumber: (json['accountNumber'] ?? json['account_number'] ?? '•••• ••••').toString(),
+      name: (json['name'] ?? json['accountName'] ?? json['account_name'] ?? json['bank_name'] ?? '-').toString(),
+      category: (json['category'] ?? json['accountType'] ?? json['account_type'] ?? '-').toString(),
+      accountNumber: (json['accountNumber'] ?? json['account_number'] ?? '-').toString(),
       totalTxns: (json['totalTxns'] ?? json['total_txns'] ?? 0) is int
           ? (json['totalTxns'] ?? json['total_txns'] ?? 0)
           : int.tryParse((json['totalTxns'] ?? json['total_txns'] ?? 0).toString()) ?? 0,
@@ -132,11 +132,12 @@ class ReconciliationTransactionModel {
     final variance = double.tryParse((json['variance'] ?? (statement - ledger)).toString()) ?? 0.0;
     final status = (json['status'] ?? (variance == 0.0 ? 'Matched' : 'Discrepancy')).toString();
 
+    final rawId = (json['id'] ?? json['_id'] ?? '').toString();
     return ReconciliationTransactionModel(
-      id: (json['id'] ?? '').toString(),
-      date: (json['date'] ?? 'Recent').toString(),
-      refNumber: (json['refNumber'] ?? json['ref_number'] ?? json['reference'] ?? 'TXN-001').toString(),
-      description: (json['description'] ?? 'Transaction Entry').toString(),
+      id: rawId,
+      date: (json['date'] ?? json['created_at'] ?? json['createdAt'] ?? '-').toString().split('T').first,
+      refNumber: (json['refNumber'] ?? json['ref_number'] ?? json['reference'] ?? json['ref'] ?? (rawId.isNotEmpty ? (rawId.startsWith('TXN-') ? rawId : 'TXN-$rawId') : '-')).toString(),
+      description: (json['description'] ?? json['desc'] ?? json['narration'] ?? json['title'] ?? '-').toString(),
       bankStatement: statement,
       bookLedger: ledger,
       variance: variance,

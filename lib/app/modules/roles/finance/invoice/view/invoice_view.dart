@@ -15,34 +15,42 @@ class InvoiceView extends GetView<InvoiceController> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryButtonBlue),
-            );
-          }
-          return RefreshIndicator(
-            color: AppColors.primaryButtonBlue,
-            backgroundColor: AppColors.cardBg,
-            onRefresh: controller.refreshInvoices,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 16),
-                _buildStatusTabs(),
-                const SizedBox(height: 12),
-                _buildSearchBar(),
-                const SizedBox(height: 16),
-                _buildListHeader(),
-                const SizedBox(height: 10),
-                _buildInvoiceList(),
-                const SizedBox(height: 12),
-                _buildPagination(),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
             ),
-          );
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primaryButtonBlue),
+                  );
+                }
+                return RefreshIndicator(
+                  color: AppColors.primaryButtonBlue,
+                  backgroundColor: AppColors.cardBg,
+                  onRefresh: controller.refreshInvoices,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    children: [
+                      _buildStatusTabs(),
+                      const SizedBox(height: 12),
+                      _buildSearchBar(),
+                      const SizedBox(height: 16),
+                      _buildListHeader(),
+                      const SizedBox(height: 10),
+                      _buildInvoiceList(),
+                      const SizedBox(height: 12),
+                      _buildPagination(),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -306,44 +314,64 @@ class InvoiceView extends GetView<InvoiceController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextButton.icon(
-              onPressed: controller.currentPage.value > 1
-                  ? controller.previousPage
-                  : null,
-              icon: const Icon(Icons.chevron_left, size: 16),
-              label: Text(
-                'previous'.tr,
-                style: GoogleFonts.raleway(fontSize: 12),
-              ),
-              style: TextButton.styleFrom(
-                foregroundColor: controller.currentPage.value > 1
-                    ? AppColors.textSecondary
-                    : AppColors.textMuted,
+            Flexible(
+              child: TextButton.icon(
+                onPressed: controller.currentPage.value > 1
+                    ? controller.previousPage
+                    : null,
+                icon: const Icon(Icons.chevron_left, size: 16),
+                label: Flexible(
+                  child: Text(
+                    'previous'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.raleway(fontSize: 12),
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: controller.currentPage.value > 1
+                      ? AppColors.textSecondary
+                      : AppColors.textMuted,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
               ),
             ),
-            Text(
-              '${'page_x_of_y'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages.value}',
-              style: GoogleFonts.raleway(
-                color: AppColors.textSecondary,
-                fontSize: 12,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '${'page_x_of_y'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages.value}',
+                style: GoogleFonts.raleway(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
               ),
             ),
-            TextButton(
-              onPressed: controller.currentPage.value < controller.totalPages.value
-                  ? controller.nextPage
-                  : null,
-              style: TextButton.styleFrom(
-                foregroundColor: controller.currentPage.value < controller.totalPages.value
-                    ? const Color(0xFF60A5FA)
-                    : AppColors.textMuted,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('next'.tr, style: GoogleFonts.raleway(fontSize: 12)),
-                  const SizedBox(width: 2),
-                  const Icon(Icons.chevron_right, size: 16),
-                ],
+            Flexible(
+              child: TextButton(
+                onPressed: controller.currentPage.value < controller.totalPages.value
+                    ? controller.nextPage
+                    : null,
+                style: TextButton.styleFrom(
+                  foregroundColor: controller.currentPage.value < controller.totalPages.value
+                      ? const Color(0xFF60A5FA)
+                      : AppColors.textMuted,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'next'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.raleway(fontSize: 12),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.chevron_right, size: 16),
+                  ],
+                ),
               ),
             ),
           ],

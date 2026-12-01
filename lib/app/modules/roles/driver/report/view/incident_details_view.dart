@@ -221,15 +221,30 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
     );
   }
 
+
   Widget _buildSectionLabel(String text, {required bool required}) {
     return RichText(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       text: TextSpan(
         text: text,
-        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-        children: required ? const [TextSpan(text: ' *', style: TextStyle(color: Color(0xFFFF4D4D)))] : [],
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+        children: required
+            ? const [
+          TextSpan(
+            text: ' *',
+            style: TextStyle(color: Color(0xFFFF4D4D)),
+          ),
+        ]
+            : [],
       ),
     );
   }
+
 
   // ---------------- Incident type grid (8 Categories) ----------------
   Widget _buildIncidentTypeGrid() {
@@ -316,32 +331,53 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Weather & Road Type Row ----------------
+
   Widget _buildContextSelectorsRow() {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Weather Conditions Dropdown
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionLabel('driver_incident.weather_conditions'.tr, required: false),
+              SizedBox(
+                height: 20,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: _buildSectionLabel(
+                    'driver_incident.weather_conditions'.tr,
+                    required: false,
+                  ),
+                ),
+              ),
               const SizedBox(height: 8),
               Obx(
-                () => Container(
+                    () => Container(
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: kCardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.weatherConditions.value,
                       isExpanded: true,
                       dropdownColor: const Color(0xFF1B1B27),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 20),
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white54,
+                        size: 20,
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                       items: controller.weatherOptions.map((opt) {
                         return DropdownMenuItem<String>(
                           value: opt,
@@ -353,7 +389,9 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                         );
                       }).toList(),
                       onChanged: (val) {
-                        if (val != null) controller.weatherConditions.value = val;
+                        if (val != null) {
+                          controller.weatherConditions.value = val;
+                        }
                       },
                     ),
                   ),
@@ -362,30 +400,51 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
             ],
           ),
         ),
+
         const SizedBox(width: 10),
+
         // Road Type Dropdown
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionLabel('driver_incident.road_type'.tr, required: false),
+              SizedBox(
+                height: 20,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: _buildSectionLabel(
+                    'driver_incident.road_type'.tr,
+                    required: false,
+                  ),
+                ),
+              ),
               const SizedBox(height: 8),
               Obx(
-                () => Container(
+                    () => Container(
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: kCardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.roadType.value,
                       isExpanded: true,
                       dropdownColor: const Color(0xFF1B1B27),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 20),
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white54,
+                        size: 20,
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                       items: controller.roadTypeOptions.map((opt) {
                         return DropdownMenuItem<String>(
                           value: opt,
@@ -397,7 +456,9 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                         );
                       }).toList(),
                       onChanged: (val) {
-                        if (val != null) controller.roadType.value = val;
+                        if (val != null) {
+                          controller.roadType.value = val;
+                        }
                       },
                     ),
                   ),
@@ -409,6 +470,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
       ],
     );
   }
+
 
   String _getWeatherLabel(String key) {
     switch (key) {

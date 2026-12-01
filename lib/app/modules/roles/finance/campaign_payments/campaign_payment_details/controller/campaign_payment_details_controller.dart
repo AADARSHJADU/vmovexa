@@ -37,8 +37,8 @@ class CampaignPaymentDetailsController extends GetxController {
     if (id.isEmpty) return;
     if (showSpinner) isLoading.value = true;
     try {
-      final res = await HttpClientService.to.get('/finance/campaign-payments/$id');
-      if (res.statusCode == 200 && res.data != null) {
+      final res = await FinanceService.to.getCampaignPayment(id);
+      if (res.success && res.data != null) {
         dynamic data = res.data;
         if (data is Map && data.containsKey('data')) {
           data = data['data'];

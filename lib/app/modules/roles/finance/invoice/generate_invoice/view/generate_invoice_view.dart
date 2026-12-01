@@ -72,11 +72,15 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               constraints: const BoxConstraints(),
             ),
             const SizedBox(width: 8),
-            const Text(
-              'Finance Portal/Tax Invoices\n/Generate Invoice',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+            const Expanded(
+              child: Text(
+                'Finance Portal / Tax Invoices / Generate',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Obx(
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -87,6 +91,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 ),
                 child: Text(
                   '${'step_x_of_y'.tr} ${controller.currentStep.value} ${'of'.tr} 4',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Color(0xFF93C5FD),
                     fontSize: 11,
@@ -874,9 +880,18 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
+        Flexible(
+          flex: 2,
+          child: Text(
+            label,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(
+        Flexible(
+          flex: 3,
           child: Text(
             value,
             textAlign: TextAlign.end,

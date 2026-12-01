@@ -17,75 +17,81 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F17),
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: controller.onRefresh,
-          color: const Color(0xFF1C68FD),
-          backgroundColor: const Color(0xFF1A1A28),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header: Title, Subtitle, Refresh & Onboard Tenant Button
-                      _buildHeader(context),
-                      const SizedBox(height: 16),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: _buildHeader(context),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: controller.onRefresh,
+                color: const Color(0xFF1C68FD),
+                backgroundColor: const Color(0xFF1A1A28),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 5 Top Stat Cards (Status Breakdown with Live Counts)
+                            _buildStatCardsRow(),
+                            const SizedBox(height: 16),
 
-                      // 5 Top Stat Cards (Status Breakdown with Live Counts)
-                      _buildStatCardsRow(),
-                      const SizedBox(height: 16),
+                            // Search Box + Filter Button (Right side)
+                            _buildSearchAndFilterBar(context),
+                            const SizedBox(height: 10),
 
-                      // Search Box + Filter Button (Right side)
-                      _buildSearchAndFilterBar(context),
-                      const SizedBox(height: 10),
+                            // Active Filter Chips & Reset All Button
+                            _buildActiveFilterChips(),
+                            const SizedBox(height: 12),
 
-                      // Active Filter Chips & Reset All Button
-                      _buildActiveFilterChips(),
-                      const SizedBox(height: 12),
+                            // 5 Status Tabs Row (Exact Admin Panel Parity)
+                            _buildStatusTabsRow(),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
+                    ),
 
-                      // 5 Status Tabs Row (Exact Admin Panel Parity)
-                      _buildStatusTabsRow(),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
+                    // Subscriptions / Tenants List
+                    Obx(() {
+                      if (controller.isLoading.value && controller.allSubscriptions.isEmpty) {
+                        return SliverToBoxAdapter(child: _buildLoadingState());
+                      }
+
+                      final list = controller.filteredSubscriptions;
+                      if (list.isEmpty) {
+                        return SliverToBoxAdapter(child: _buildEmptyState());
+                      }
+
+                      return SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: _buildTenantCard(list[index]),
+                              );
+                            },
+                            childCount: list.length,
+                          ),
+                        ),
+                      );
+                    }),
+
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 32),
+                    ),
+                  ],
                 ),
               ),
-
-              // Subscriptions / Tenants List
-              Obx(() {
-                if (controller.isLoading.value && controller.allSubscriptions.isEmpty) {
-                  return SliverToBoxAdapter(child: _buildLoadingState());
-                }
-
-                final list = controller.filteredSubscriptions;
-                if (list.isEmpty) {
-                  return SliverToBoxAdapter(child: _buildEmptyState());
-                }
-
-                return SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _buildTenantCard(list[index]),
-                        );
-                      },
-                      childCount: list.length,
-                    ),
-                  ),
-                );
-              }),
-
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 32),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -105,6 +111,8 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
                 children: [
                   Text(
                     'tenants_title'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -115,6 +123,8 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
                   const SizedBox(height: 4),
                   Text(
                     'tenants_subtitle'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Color(0xFF94A3B8),
                       fontSize: 12,
@@ -174,12 +184,16 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
                   children: [
                     const Icon(Icons.add, color: Colors.white, size: 16),
                     const SizedBox(width: 4),
-                    Text(
-                      'onboard_tenant'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'onboard_tenant'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -866,12 +880,16 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
                       children: [
                         const Icon(Icons.directions_bus_outlined, size: 13, color: Color(0xFF60A5FA)),
                         const SizedBox(width: 4),
-                        Text(
-                          '${sub.fleetsCount} ${sub.fleetsCount == 1 ? 'fleet_single'.tr : 'fleet_multiple'.tr}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            '${sub.fleetsCount} ${sub.fleetsCount == 1 ? 'fleet_single'.tr : 'fleet_multiple'.tr}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -890,25 +908,31 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
             children: [
               // Approve button if pending approval
               if (sub.status == SubscriptionStatus.pendingApproval || sub.status == SubscriptionStatus.approved) ...[
-                GestureDetector(
-                  onTap: () => controller.approveTenant(sub.id),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0x1E10B981),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.check, color: Color(0xFF10B981), size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          'approve_tenant'.tr,
-                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.w700),
-                        ),
-                      ],
+                Flexible(
+                  child: GestureDetector(
+                    onTap: () => controller.approveTenant(sub.id),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: const Color(0x1E10B981),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.check, color: Color(0xFF10B981), size: 14),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'approve_tenant'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -916,56 +940,68 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
               ],
 
               // Edit Tenant Quick Action Button
-              GestureDetector(
-                onTap: () => controller.onEditTenant(sub),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: const Color(0x18FFFFFF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x28FFFFFF)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.edit_outlined, color: Colors.white70, size: 13),
-                      const SizedBox(width: 4),
-                      Text(
-                        'edit'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
-                      ),
-                    ],
+              Flexible(
+                child: GestureDetector(
+                  onTap: () => controller.onEditTenant(sub),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0x18FFFFFF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0x28FFFFFF)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.edit_outlined, color: Colors.white70, size: 13),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'edit'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
 
               // View Details Button with AppTheme.primaryGradient
-              GestureDetector(
-                onTap: () => controller.onManageSubscription(sub),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF1C68FD).withValues(alpha: 0.35),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.visibility_outlined, color: Colors.white, size: 14),
-                      const SizedBox(width: 5),
-                      Text(
-                        'view_details'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
-                      ),
-                    ],
+              Flexible(
+                child: GestureDetector(
+                  onTap: () => controller.onManageSubscription(sub),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF1C68FD).withValues(alpha: 0.35),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.visibility_outlined, color: Colors.white, size: 14),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            'view_details'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

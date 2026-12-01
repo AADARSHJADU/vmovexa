@@ -32,6 +32,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
 
     return Scaffold(
       backgroundColor: kBg,
+
       body: SafeArea(
         child: Column(
           children: [
@@ -39,6 +40,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(ctrl),
@@ -51,6 +53,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 ],
               ),
             ),
+
             const SizedBox(height: 4),
 
             // Incidents List Content
@@ -58,11 +61,14 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               child: Obx(() {
                 if (ctrl.isLoading.value && ctrl.allIncidents.isEmpty) {
                   return const Center(
-                    child: CircularProgressIndicator(color: AppColors.accentPurple),
+                    child: CircularProgressIndicator(
+                      color: AppColors.accentPurple,
+                    ),
                   );
                 }
 
                 final list = ctrl.filteredIncidents;
+
                 if (list.isEmpty) {
                   return RefreshIndicator(
                     color: AppColors.accentPurple,
@@ -71,7 +77,9 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
-                        SizedBox(height: MediaQuery.of(context).size.height * 0.12),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.12,
+                        ),
                         _buildEmptyState(ctrl, context),
                       ],
                     ),
@@ -84,11 +92,17 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   onRefresh: ctrl.onRefresh,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 85),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: list.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = list[index];
-                      return _buildIncidentCard(context, item, () => ctrl.onIncidentTap(item));
+
+                      return _buildIncidentCard(
+                        context,
+                        item,
+                            () => ctrl.onIncidentTap(item),
+                      );
                     },
                   ),
                 );
@@ -97,6 +111,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
           ],
         ),
       ),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed: ctrl.onReportNewIncident,
         backgroundColor: Colors.transparent,

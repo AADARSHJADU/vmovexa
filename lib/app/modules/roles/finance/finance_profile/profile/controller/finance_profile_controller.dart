@@ -17,8 +17,8 @@ class FinanceProfileController extends GetxController {
   final RxString email = ''.obs;
   final RxString phone = ''.obs;
   final RxString initials = 'F'.obs;
-  final RxString orgName = 'VMOVEXA Private Limited'.obs;
-  final RxString financeId = 'FIN-101'.obs;
+  final RxString orgName = 'VMOVEXA'.obs;
+  final RxString financeId = ''.obs;
   final RxString avatarUrl = ''.obs;
   final RxBool isUploadingAvatar = false.obs;
 

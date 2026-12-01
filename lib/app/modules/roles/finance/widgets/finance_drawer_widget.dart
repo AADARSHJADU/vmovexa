@@ -112,6 +112,8 @@ class FinanceDrawerWidget extends StatelessWidget {
                           ),
                           child: Text(
                             userRole,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
@@ -355,6 +357,8 @@ class FinanceDrawerWidget extends StatelessWidget {
       leading: Icon(icon, color: Colors.white70, size: 20),
       title: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 13.5,
