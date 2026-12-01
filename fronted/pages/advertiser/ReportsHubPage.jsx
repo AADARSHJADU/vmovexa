@@ -33,7 +33,7 @@ export const ReportsHubPage = () => {
 
   // Archive Search, Filter & Pagination
   const [reportSearch, setReportSearch] = useState('');
-  const [formatFilter, setFormatFilter] = useState('all'); // 'all' | 'pdf' | 'csv'
+  const [formatFilter, setFormatFilter] = useState('all'); // 'all' | 'csv'
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -93,12 +93,49 @@ export const ReportsHubPage = () => {
     return filteredReports.slice(from, from + pageSize);
   }, [filteredReports, currentPage, pageSize]);
 
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    if (startDate && endDate && endDate < startDate) setEndDate('');
+  }, [startDate, endDate]);
+
   const getBaseBackendUrl = () => {
     const apiBase = apiClient.defaults?.baseURL || (window.location.origin ? `${window.location.origin.replace(':5173', ':4000')}/api/v1` : 'http://localhost:4000/api/v1');
     return apiBase.replace('/api/v1', '');
   };
 
+  const downloadReportFile = async (fileUrl, reportId, format = 'CSV') => {
+    if (!fileUrl) throw new Error(t('reports.err_file_not_available', 'File link not available for this report.'));
+    const baseUrl = getBaseBackendUrl();
+    const fullUrl = fileUrl.startsWith('http') ? fileUrl : `${baseUrl}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
+    const response = await apiClient.get(fullUrl, { responseType: 'blob' });
+    const blob = response.data instanceof Blob
+      ? response.data
+      : new Blob([response.data], { type: response.headers?.['content-type'] || 'text/csv;charset=utf-8' });
+    const objectUrl = window.URL.createObjectURL(blob);
+    const disposition = response.headers?.['content-disposition'] || '';
+    const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    const plainName = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+    const extension = String(format || 'CSV').toLowerCase() === 'csv' ? 'csv' : 'html';
+    const filename = encodedName
+      ? decodeURIComponent(encodedName)
+      : (plainName || `Campaign_Report_${reportId || Date.now()}.${extension}`);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+  };
+
   const handleExport = async (format) => {
+    if (startDate && endDate && startDate > endDate) {
+      toast.error(t('reports.invalid_date_range', 'End date must be on or after the start date.'));
+      return;
+    }
     setIsGenerating(true);
     const toastId = toast.loading(`Compiling ${format.toUpperCase()} campaign audit report...`);
     try {
@@ -114,25 +151,13 @@ export const ReportsHubPage = () => {
         },
       });
 
+      // Download the generated file as an authenticated blob. This works even
+      // when popups are blocked and preserves the browser's download behavior.
+      if (!result?.file_url) throw new Error(t('reports.err_file_not_available', 'Generated report file is not available.'));
+      await downloadReportFile(result.file_url, result.id, format);
       toast.dismiss(toastId);
-      toast.success(`${format.toUpperCase()} report generated successfully!`);
+      toast.success(`${format.toUpperCase()} report generated and downloaded successfully!`);
       loadReports().catch(() => {});
-
-      // Auto-trigger download if file URL is available
-      if (result?.file_url) {
-        const baseUrl = getBaseBackendUrl();
-        const downloadUrl = result.file_url.startsWith('http') ? result.file_url : `${baseUrl}${result.file_url}`;
-        const win = window.open(downloadUrl, '_blank');
-        if (!win) {
-          const a = document.createElement('a');
-          a.href = downloadUrl;
-          a.download = `Report_${result.id}.${format === 'pdf' ? 'html' : 'csv'}`;
-          a.target = '_blank';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }
-      }
     } catch (err) {
       toast.dismiss(toastId);
       toast.error(err?.message || 'Failed to generate report.');
@@ -141,31 +166,33 @@ export const ReportsHubPage = () => {
     }
   };
 
-  const handleDownloadFile = (fileUrl, format, reportId) => {
+  const handleDownloadFile = async (fileUrl, format, reportId) => {
     if (!fileUrl) {
       toast.error(t('reports.err_file_not_available', 'File link not available for this report.'));
       return;
     }
-    const baseUrl = getBaseBackendUrl();
-    const fullUrl = fileUrl.startsWith('http') ? fileUrl : `${baseUrl}${fileUrl}`;
-    window.open(fullUrl, '_blank', 'noopener,noreferrer');
-    toast.success(t('reports.opening_report', 'Opening report #{{id}}', { id: reportId }));
+    try {
+      await downloadReportFile(fileUrl, reportId, format);
+      toast.success(t('reports.download_started', 'Report #{{id}} download started.', { id: reportId }));
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || t('reports.download_failed', 'Report download failed.'));
+    }
   };
 
   return (
     <div className="w-full space-y-6 pb-16 animate-in fade-in duration-200">
 
       {/* Page Header */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
+          { label: t('nav.campaign_reports', 'Campaign Reports') }
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
-              { label: t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
-              { label: t('advertiser.reports.breadcrumb', 'Campaign Reports') }
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
             {t('ag.advertiser.reportshubpage.campaign_reports', 'Campaign Reports')}
           </h1>
@@ -271,7 +298,7 @@ export const ReportsHubPage = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             {/* Format Filter Tabs */}
             <div className="flex items-center bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl text-xs font-bold">
-              {['all', 'pdf', 'csv'].map((fmt) => (
+              {['all', 'csv'].map((fmt) => (
                 <button
                   key={fmt}
                   type="button"
@@ -312,7 +339,7 @@ export const ReportsHubPage = () => {
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
               {reportSearch
                 ? 'Try adjusting your search criteria or format filter.'
-                : 'Generate a printable HTML or CSV campaign report using the controls above.'}
+                : 'Generate a CSV campaign report using the controls above.'}
             </p>
           </div>
         ) : (

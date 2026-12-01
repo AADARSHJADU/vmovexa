@@ -314,7 +314,6 @@ export const SuperAdvertisersPage = () => {
                   <th className="py-3 px-4">{t('superadmin.advertisers.col_advertiser')}</th>
                   <th className="py-3 px-4">{t('superadmin.advertisers.col_contact_person')}</th>
                   <th className="py-3 px-4">{t('superadmin.advertisers.col_email_phone')}</th>
-                  <th className="py-3 px-4">{t('superadmin.advertisers.col_location')}</th>
                   <th className="py-3 px-4">{t('superadmin.advertisers.col_verification')}</th>
                   <th className="py-3 px-4">{t('common.status') || 'Status'}</th>
                   <th className="py-3 px-4 text-right">{t('common.actions') || 'Actions'}</th>
@@ -335,7 +334,6 @@ export const SuperAdvertisersPage = () => {
                       </td>
                       <td className="py-4 px-4"><div className="h-3 w-24 bg-slate-200 dark:bg-zinc-800 rounded"></div></td>
                       <td className="py-4 px-4"><div className="h-3 w-32 bg-slate-200 dark:bg-zinc-800 rounded"></div></td>
-                      <td className="py-4 px-4"><div className="h-3 w-16 bg-slate-200 dark:bg-zinc-800 rounded"></div></td>
                       <td className="py-4 px-4"><div className="h-5 w-20 bg-slate-200 dark:bg-zinc-800 rounded-full"></div></td>
                       <td className="py-4 px-4"><div className="h-5 w-16 bg-slate-200 dark:bg-zinc-800 rounded-full"></div></td>
                       <td className="py-4 px-4 text-right"><div className="h-6 w-16 bg-slate-200 dark:bg-zinc-800 rounded ml-auto"></div></td>
@@ -343,7 +341,7 @@ export const SuperAdvertisersPage = () => {
                   ))
                 ) : advList.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="py-12 text-center text-slate-400 dark:text-zinc-500">
+                    <td colSpan="6" className="py-12 text-center text-slate-400 dark:text-zinc-500">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <FleetIcons.Broadcast className="w-8 h-8 text-slate-300 dark:text-zinc-600 mb-1" />
                         <span>{t('superadmin.advertisers.no_advertisers')}</span>
@@ -398,19 +396,6 @@ export const SuperAdvertisersPage = () => {
                         <td className="py-3.5 px-4">
                           <div className="text-slate-800 dark:text-zinc-200 font-medium">{email}</div>
                           <div className="text-[10px] text-slate-400 mt-0.5">{phone}</div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="font-medium text-slate-800 dark:text-zinc-200 text-xs flex items-center gap-1.5">
-                            <FleetIcons.Pin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                            <span>{adv.city ? `${adv.city}${adv.state ? `, ${adv.state}` : ''}` : (adv.state || adv.country || 'India')}</span>
-                          </div>
-                          {adv.address ? (
-                            <div className="text-[10px] text-slate-400 dark:text-zinc-500 truncate max-w-[180px] mt-0.5" title={adv.address}>
-                              {adv.address}
-                            </div>
-                          ) : (
-                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">{adv.business_type || t('superadmin.advertisers.commercial_brand')}</div>
-                          )}
                         </td>
                         <td className="py-3.5 px-4">
                           {adv.verified ? (
@@ -650,13 +635,6 @@ export const SuperAdvertisersPage = () => {
                     <span className="text-slate-400 dark:text-zinc-500">{t('superadmin.advertisers.contact_person_label')}</span>
                     <span className="font-semibold text-slate-900 dark:text-white">
                       {contact} {adv.designation ? `(${adv.designation})` : ''}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600 dark:text-zinc-300">
-                    <span className="text-slate-400 dark:text-zinc-500">{t('superadmin.advertisers.location_label')}</span>
-                    <span className="font-semibold text-slate-900 dark:text-white flex items-center gap-1 text-xs">
-                      <FleetIcons.Pin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                      <span>{adv.city ? `${adv.city}${adv.state ? `, ${adv.state}` : ''}` : (adv.state || adv.country || 'India')}</span>
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600 dark:text-zinc-300">

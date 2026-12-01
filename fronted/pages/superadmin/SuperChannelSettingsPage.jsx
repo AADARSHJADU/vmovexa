@@ -103,10 +103,10 @@ export const SuperChannelSettingsPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-zinc-100 mt-1">
-            {t('superadmin.channels.title')}
+            Notification Settings
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            {t('superadmin.channels.subtitle')}
+          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+            Manage notification channels and preferences
           </p>
         </div>
 
@@ -115,10 +115,6 @@ export const SuperChannelSettingsPage = () => {
           <Link to="/superadmin/settings/notifications/channels" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm whitespace-nowrap flex-shrink-0">
             <FleetIcons.Sliders className="w-3.5 h-3.5" />
             <span>{t('superadmin.notifications.tab_master_channels')}</span>
-          </Link>
-          <Link to="/superadmin/settings/notifications/rules" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 whitespace-nowrap flex-shrink-0">
-            <FleetIcons.FileText className="w-3.5 h-3.5" />
-            <span>{t('superadmin.notifications.tab_event_rules')}</span>
           </Link>
           <Link to="/superadmin/settings/notifications/email" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 whitespace-nowrap flex-shrink-0">
             <FleetIcons.Mail className="w-3.5 h-3.5" />
@@ -144,79 +140,95 @@ export const SuperChannelSettingsPage = () => {
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-6 shadow-sm space-y-6">
           <div className="border-b border-slate-100 dark:border-zinc-800 pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-                <span>{t('superadmin.channels.master_toggles')}</span>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                Notification Channels
               </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
-                {t('superadmin.channels.master_toggles_desc')}
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                Control notification delivery across all channels
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
-              {t('superadmin.channels.active_badge')}
-            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Master Toggle */}
+            <div className="p-4 rounded-xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/20 flex items-center justify-between">
+              <div>
+                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">Master Switch</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">Turn all notifications on/off</p>
+              </div>
+              <ToggleSwitch
+                id="master_push"
+                label="Master Notifications"
+                checked={channels.master_push}
+                onChange={(val) => setChannels({ ...channels, master_push: val })}
+              />
+            </div>
+
+            {/* In-App */}
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">{t('superadmin.channels.in_app_alerts')}</span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.channels.header_bell')}</p>
+                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">Web / In-App</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">Browser notifications</p>
               </div>
               <ToggleSwitch
                 id="channel_in_app"
-                label={t('superadmin.channels.lbl_in_app')}
+                label="In-App Notifications"
                 checked={channels.channel_in_app}
                 onChange={(val) => setChannels({ ...channels, channel_in_app: val })}
               />
             </div>
 
+            {/* Email */}
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">{t('superadmin.channels.email_dispatches')}</span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.channels.transactional_emails')}</p>
+                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">Email</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">Email notifications</p>
               </div>
               <ToggleSwitch
                 id="channel_email"
-                label={t('superadmin.channels.lbl_email')}
+                label="Email Notifications"
                 checked={channels.channel_email}
                 onChange={(val) => setChannels({ ...channels, channel_email: val })}
               />
             </div>
 
+            {/* Push */}
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">{t('superadmin.channels.fcm_push')}</span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.channels.mobile_web_banners')}</p>
+                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">Push Notifications</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">Mobile push alerts</p>
               </div>
               <ToggleSwitch
                 id="channel_push"
-                label={t('superadmin.channels.lbl_push')}
+                label="Push Notifications"
                 checked={channels.channel_push}
                 onChange={(val) => setChannels({ ...channels, channel_push: val })}
               />
             </div>
 
+            {/* SMS */}
             <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">{t('superadmin.channels.sms_texts')}</span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.channels.twilio_dlt')}</p>
+                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">SMS</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">Text message alerts</p>
               </div>
               <ToggleSwitch
                 id="channel_sms"
-                label={t('superadmin.channels.lbl_sms')}
+                label="SMS Notifications"
                 checked={channels.channel_sms}
                 onChange={(val) => setChannels({ ...channels, channel_sms: val })}
               />
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-emerald-50/40 dark:bg-emerald-950/20 flex items-center justify-between border-emerald-200 dark:border-emerald-800/50">
+            {/* WhatsApp */}
+            <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">{t('superadmin.channels.whatsapp_alerts')}</span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t('superadmin.channels.meta_twilio_whatsapp')}</p>
+                <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">WhatsApp</span>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">WhatsApp messages</p>
               </div>
               <ToggleSwitch
                 id="channel_whatsapp"
-                label={t('superadmin.channels.lbl_whatsapp')}
+                label="WhatsApp Notifications"
                 checked={channels.channel_whatsapp}
                 onChange={(val) => setChannels({ ...channels, channel_whatsapp: val })}
               />
@@ -227,19 +239,19 @@ export const SuperChannelSettingsPage = () => {
         {/* Quiet Hours / DND Schedule Card */}
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-6 shadow-sm space-y-4">
           <div className="border-b border-slate-100 dark:border-zinc-800 pb-3">
-            <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
               <FleetIcons.Moon className="w-4 h-4 text-indigo-500" />
-              <span>{t('superadmin.channels.quiet_hours_title')}</span>
+              <span>Quiet Hours</span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
-              {t('superadmin.channels.quiet_hours_desc')}
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+              Set time window to pause non-critical notifications
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">
-                {t('superadmin.channels.quiet_start')}
+                Start Time
               </label>
               <input
                 type="time"
@@ -251,7 +263,7 @@ export const SuperChannelSettingsPage = () => {
 
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">
-                {t('superadmin.channels.quiet_end')}
+                End Time
               </label>
               <input
                 type="time"
@@ -268,10 +280,10 @@ export const SuperChannelSettingsPage = () => {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
+            className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-60"
           >
             {saving && <FleetIcons.Spinner className="w-4 h-4 animate-spin text-white" />}
-            <span>{saving ? t('superadmin.channels.saving_btn') : t('superadmin.channels.save_btn')}</span>
+            <span>{saving ? 'Saving...' : 'Save Settings'}</span>
           </button>
         </div>
       </form>

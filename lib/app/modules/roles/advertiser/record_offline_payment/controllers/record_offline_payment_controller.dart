@@ -235,6 +235,17 @@ class RecordOfflinePaymentController extends GetxController {
       );
       if (file == null) return;
 
+      final int fileSize = await file.length();
+      if (fileSize > 15 * 1024 * 1024) {
+        Get.snackbar(
+          'alert_title'.tr,
+          'offline_err_file_size'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+        );
+        return;
+      }
+
       uploadedProofLocalPath.value = file.path;
       uploadedProofFileName.value = file.name;
 
@@ -247,7 +258,7 @@ class RecordOfflinePaymentController extends GetxController {
         duration: const Duration(seconds: 2),
       );
 
-      final res = await _service.uploadCreativeFile(file.path);
+      final res = await _service.uploadDocumentFile(file.path, purpose: 'campaign');
       if (res.success && res.data != null) {
         final url = res.data!['url'] ?? res.data!['file_url'] ?? res.data!['fileUrl'] ?? '';
         if (url.toString().isNotEmpty) {
@@ -286,6 +297,17 @@ class RecordOfflinePaymentController extends GetxController {
     final c = campaign.value;
     if (c == null) {
       Get.snackbar('alert_title'.tr, 'no_campaign_selected_msg'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return;
+    }
+
+    const allowedStatuses = ['approved', 'live', 'paused', 'completed'];
+    if (!allowedStatuses.contains(c.status.toLowerCase()) || c.isPaid) {
+      Get.snackbar(
+        'alert_title'.tr,
+        'offline_payment_not_eligible_err'.tr,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+      );
       return;
     }
 

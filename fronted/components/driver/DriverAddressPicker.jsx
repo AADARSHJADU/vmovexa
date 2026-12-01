@@ -122,7 +122,10 @@ export const DriverAddressPicker = ({
       });
       toast.success(t('campaign_extra.address_resolved', 'Address resolved: {{address}}', { address: geo.city || geo.state || geo.address }));
     } catch {
-      const fallback = `GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      const fallback = t('campaign_create.gps_location_label', 'GPS Location ({{lat}}, {{lng}})', {
+        lat: lat.toFixed(5),
+        lng: lng.toFixed(5),
+      });
       setSearchQuery(fallback);
       onChange({
         ...addressData,
@@ -134,7 +137,7 @@ export const DriverAddressPicker = ({
     } finally {
       setIsReverseGeocoding(false);
     }
-  }, [addressData, onChange]);
+  }, [addressData, onChange, t]);
 
   // Initialize Leaflet Map
   useEffect(() => {

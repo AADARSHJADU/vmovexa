@@ -1762,23 +1762,23 @@ export const CampaignDetailsPage = ({ ownerType = 'advertiser' }) => {
     <div ref={pageTopRef} className="w-full space-y-4 sm:space-y-6 pb-16 px-1 sm:px-0">
 
       {/* Top Header & Breadcrumb */}
+      <Breadcrumb
+        items={[
+          {
+            label: isGov
+              ? (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('nav.headers.government_portal', 'Government'))
+              : (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser')),
+            path: `${basePath}/dashboard`,
+            icon: FleetIcons.Dashboard,
+          },
+          { label: t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
+          { label: campaign.code || campaign.name }
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         {/* Left: Breadcrumb + Title + Badges */}
         <div className="min-w-0">
-          <Breadcrumb
-            items={[
-              {
-                label: isGov
-                  ? (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('nav.headers.government_portal', 'Government'))
-                  : (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser')),
-                path: `${basePath}/dashboard`,
-                icon: FleetIcons.Dashboard,
-              },
-              { label: t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
-              { label: campaign.code || campaign.name }
-            ]}
-            className="mb-2"
-          />
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-zinc-100 tracking-tight break-words">{campaign.name}</h1>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${statusColors[campaign.status] || 'bg-slate-100 text-slate-600 border border-slate-200'}`}>

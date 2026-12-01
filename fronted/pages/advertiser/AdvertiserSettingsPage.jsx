@@ -109,16 +109,16 @@ export const AdvertiserSettingsPage = () => {
   return (
     <div className="w-full space-y-6 pb-20">
       {/* 1. Header Banner */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.profile', 'Profile'), path: `${basePath}/profile` },
+          { label: t('nav.account_settings', 'Account Settings') }
+        ]}
+        className="mb-3"
+      />
       <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm">
         <div>
-          <Breadcrumb
-            items={[
-              { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
-              { label: t('advertiser.profile.breadcrumb', 'Profile'), path: `${basePath}/profile` },
-              { label: t('advertiser.settings.breadcrumb', 'Account Settings') }
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('advertiser.settings.title')}</h1>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{t('advertiser.settings.desc')}</p>
         </div>

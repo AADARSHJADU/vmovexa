@@ -402,6 +402,8 @@ class ApiConstants {
 
   // Uploads & Content Endpoints
   static const String uploads = '/uploads';
+  static const String uploadsVideo = '/uploads/video';
+  static const String uploadsDocument = '/uploads/document';
   static const String uploadAvatar = '/uploads/avatar';
   static const String content = '/content';
   static const String contentFaqs = '/content/faqs';

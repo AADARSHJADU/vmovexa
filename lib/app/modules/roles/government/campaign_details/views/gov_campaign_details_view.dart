@@ -259,14 +259,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
-                  SizedBox(width: 6),
+                  const Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
+                  const SizedBox(width: 6),
                   Text(
-                    'Start Campaign',
-                    style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    'gov_campaign_details.start_campaign'.tr,
+                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -1755,14 +1755,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         child: const Text('RTE-01', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'City Center Transit Corridors',
-                          style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          'gov_campaign_details.city_center_corridors'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ),
                       Text(
-                        '${c.totalBuses} Buses · ${c.totalScreens} Screens',
+                        '${c.totalBuses} ${'buses_unit'.tr} · ${c.totalScreens} ${'screens_unit'.tr}',
                         style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],

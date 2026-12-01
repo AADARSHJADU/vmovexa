@@ -89,16 +89,16 @@ export const AdvertiserSupportHistoryPage = () => {
   return (
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Header */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.help_docs', 'Help & Documentation'), path: `${basePath}/help` },
+          { label: t('nav.support_history', 'Support History') }
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
-              { label: t('advertiser.profile.help_support', 'Help & Support'), path: `${basePath}/help` },
-              { label: t('advertiser.support.breadcrumb', 'Support History') }
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
             {t('advertiser.support.title')}
           </h1>

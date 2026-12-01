@@ -288,6 +288,8 @@ import '../modules/roles/government/billing_invoices/bindings/gov_billing_invoic
 import '../modules/roles/government/billing_invoices/views/gov_billing_invoices_view.dart';
 import '../modules/roles/government/compliance_reports/bindings/gov_compliance_reports_binding.dart';
 import '../modules/roles/government/compliance_reports/views/gov_compliance_reports_view.dart';
+import '../modules/roles/government/live_tracking/bindings/gov_live_tracking_binding.dart';
+import '../modules/roles/government/live_tracking/views/gov_live_tracking_view.dart';
 import '../modules/roles/government/help_support/bindings/gov_help_support_binding.dart';
 import '../modules/roles/government/help_support/views/gov_help_support_view.dart';
 import '../modules/roles/government/help_support/views/gov_raise_ticket_view.dart';
@@ -733,6 +735,12 @@ class AppPages {
       name: Routes.GOV_COMPLIANCE_REPORTS,
       page: () => const GovComplianceReportsView(),
       binding: GovComplianceReportsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.GOV_LIVE_TRACKING,
+      page: () => const GovLiveTrackingView(),
+      binding: GovLiveTrackingBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

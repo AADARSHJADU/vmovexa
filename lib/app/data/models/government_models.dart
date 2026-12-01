@@ -253,6 +253,7 @@ class GovCampaignModel {
   final String? mediaUrl;
   final String? contentType; // 'image', 'video', 'pdf', 'youtube'
   final int? impressions;
+  final int? targetImpressions;
   final int? reach;
   final int? clicks;
   final int? qrScansCount;
@@ -299,6 +300,7 @@ class GovCampaignModel {
     this.mediaUrl,
     this.contentType,
     this.impressions,
+    this.targetImpressions,
     this.reach,
     this.clicks,
     this.qrScansCount,
@@ -437,6 +439,7 @@ class GovCampaignModel {
       mediaUrl: media,
       contentType: json['content_type']?.toString() ?? json['contentType']?.toString() ?? json['media_type']?.toString(),
       impressions: int.tryParse(json['impressions_delivered']?.toString() ?? json['impressions']?.toString() ?? '0'),
+      targetImpressions: int.tryParse(json['target_impressions']?.toString() ?? json['targetImpressions']?.toString() ?? '0'),
       reach: int.tryParse(json['reach']?.toString() ?? '0'),
       clicks: int.tryParse(json['clicks']?.toString() ?? '0'),
       qrScansCount: int.tryParse(json['qr_scans_count']?.toString() ??
@@ -1246,7 +1249,11 @@ class GovAnalyticsModel {
   final int uniqueScans;
   final int totalVehicles;
   final int monitoredBuses;
+  final int networkReachPct;
+  final int activeVehiclesCount;
+  final int totalVehiclesCount;
   final int averageReach;
+  final List<String> availableCategories;
   final Map<String, dynamic> qrDeviceBreakdown;
   final List<dynamic> topCampaigns;
   final List<dynamic> daysTrend;
@@ -1263,7 +1270,11 @@ class GovAnalyticsModel {
     this.uniqueScans = 0,
     this.totalVehicles = 0,
     this.monitoredBuses = 0,
-    this.averageReach = 84,
+    this.networkReachPct = 0,
+    this.activeVehiclesCount = 0,
+    this.totalVehiclesCount = 0,
+    this.averageReach = 0,
+    this.availableCategories = const [],
     this.qrDeviceBreakdown = const {},
     this.topCampaigns = const [],
     this.daysTrend = const [],
@@ -1277,19 +1288,32 @@ class GovAnalyticsModel {
     final deviceMap = json['qrDeviceBreakdown'] is Map ? Map<String, dynamic>.from(json['qrDeviceBreakdown']) : <String, dynamic>{};
     final topList = json['topCampaigns'] is List ? List<dynamic>.from(json['topCampaigns']) : <dynamic>[];
     final trendList = json['daysTrend'] is List ? List<dynamic>.from(json['daysTrend']) : <dynamic>[];
+    final catList = json['availableCategories'] is List
+        ? (json['availableCategories'] as List).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList()
+        : <String>[];
+
+    int? parseI(dynamic v) => v == null ? null : int.tryParse(v.toString());
+
+    final parsedActiveVeh = parseI(kpis['activeVehiclesCount'] ?? kpis['monitoredBuses']) ?? 0;
+    final parsedTotalVeh = parseI(kpis['totalVehiclesCount'] ?? kpis['totalVehicles'] ?? kpis['monitoredBuses']) ?? 0;
+    final parsedNetReach = parseI(kpis['networkReachPct'] ?? kpis['averageReach']) ?? 0;
 
     return GovAnalyticsModel(
-      totalCampaigns: int.tryParse(kpis['totalCampaigns']?.toString() ?? '0') ?? 0,
-      activeCampaigns: int.tryParse(kpis['activeCampaigns']?.toString() ?? '0') ?? 0,
-      pendingApprovals: int.tryParse(kpis['pendingApprovals']?.toString() ?? '0') ?? 0,
-      completedCampaigns: int.tryParse(kpis['completedCampaigns']?.toString() ?? '0') ?? 0,
-      emergencyBroadcasts: int.tryParse(kpis['emergencyBroadcasts']?.toString() ?? '0') ?? 0,
-      totalImpressions: int.tryParse(kpis['totalImpressions']?.toString() ?? '0') ?? 0,
-      totalScans: int.tryParse(kpis['totalScans']?.toString() ?? '0') ?? 0,
-      uniqueScans: int.tryParse(kpis['uniqueScans']?.toString() ?? '0') ?? 0,
-      totalVehicles: int.tryParse(kpis['totalVehicles']?.toString() ?? kpis['monitoredBuses']?.toString() ?? '0') ?? 0,
-      monitoredBuses: int.tryParse(kpis['monitoredBuses']?.toString() ?? '0') ?? 0,
-      averageReach: int.tryParse(kpis['averageReach']?.toString() ?? '84') ?? 84,
+      totalCampaigns: parseI(kpis['totalCampaigns']) ?? 0,
+      activeCampaigns: parseI(kpis['activeCampaigns']) ?? 0,
+      pendingApprovals: parseI(kpis['pendingApprovals']) ?? 0,
+      completedCampaigns: parseI(kpis['completedCampaigns']) ?? 0,
+      emergencyBroadcasts: parseI(kpis['emergencyBroadcasts']) ?? 0,
+      totalImpressions: parseI(kpis['totalImpressions']) ?? 0,
+      totalScans: parseI(kpis['totalScans']) ?? 0,
+      uniqueScans: parseI(kpis['uniqueScans']) ?? 0,
+      totalVehicles: parsedTotalVeh,
+      monitoredBuses: parsedActiveVeh,
+      networkReachPct: parsedNetReach,
+      activeVehiclesCount: parsedActiveVeh,
+      totalVehiclesCount: parsedTotalVeh,
+      averageReach: parsedNetReach,
+      availableCategories: catList,
       qrDeviceBreakdown: deviceMap,
       topCampaigns: topList,
       daysTrend: trendList,
@@ -1301,27 +1325,47 @@ class GovAnalyticsModel {
 /// Represents Live Transit Tracking Vehicle
 class LiveTrackingVehicle {
   final String id;
+  final int? vehicleId;
   final String? registrationNumber;
+  final String? vehicleNumber;
   final double? lat;
   final double? lng;
   final double? speed;
+  final double speedKmh;
+  final String speedText;
   final String screenStatus; // 'Broadcasting', 'Standby', 'Offline'
   final String? routeId;
   final String? routeName;
   final String? driverName;
+  final String? campaign;
+  final String signal;
+  final String? battery;
+  final String? hub;
+  final bool hasGps;
   final String? lastUpdated;
+  final String? lastTelemetryAt;
 
   LiveTrackingVehicle({
     required this.id,
+    this.vehicleId,
     this.registrationNumber,
+    this.vehicleNumber,
     this.lat,
     this.lng,
     this.speed,
+    this.speedKmh = 0,
+    this.speedText = '0 km/h',
     this.screenStatus = 'Broadcasting',
     this.routeId,
     this.routeName,
     this.driverName,
+    this.campaign,
+    this.signal = 'no_fix',
+    this.battery,
+    this.hub,
+    this.hasGps = false,
     this.lastUpdated,
+    this.lastTelemetryAt,
   });
 
   factory LiveTrackingVehicle.fromJson(Map<String, dynamic>? json) {
@@ -1330,20 +1374,65 @@ class LiveTrackingVehicle {
     double? parseD(dynamic v) {
       if (v == null) return null;
       if (v is num) return v.toDouble();
-      return double.tryParse(v.toString());
+      final str = v.toString().trim();
+      final direct = double.tryParse(str);
+      if (direct != null) return direct;
+      final match = RegExp(r'-?\d+(?:\.\d+)?').firstMatch(str);
+      return match != null ? double.tryParse(match.group(0)!) : null;
     }
+
+    int? parseI(dynamic v) {
+      if (v == null) return null;
+      if (v is int) return v;
+      if (v is num) return v.toInt();
+      return int.tryParse(v.toString());
+    }
+
+    final parsedLat = parseD(json['lat'] ?? json['latitude']);
+    final parsedLng = parseD(json['lng'] ?? json['longitude']);
+    final parsedSpeedKmh = parseD(json['speedKmh'] ?? json['speed_kmh'] ?? json['speed']) ?? 0.0;
+    final rawSpeedStr = json['speed']?.toString().trim();
+    final resolvedSpeedText = (rawSpeedStr != null && rawSpeedStr.isNotEmpty && rawSpeedStr.contains('km'))
+        ? rawSpeedStr
+        : '${parsedSpeedKmh.round()} km/h';
+
+    final rawRoute = json['route'] ?? json['routeName'] ?? json['route_name'];
+    final rawDriver = json['driver'] ?? json['driverName'] ?? json['driver_name'];
+    final rawSignal = json['signal']?.toString() ?? json['gps_signal']?.toString() ?? '';
+    final gpsAvailable = (json['hasGps'] == true || json['has_gps'] == true) ||
+        (parsedLat != null && parsedLng != null && parsedLat.isFinite && parsedLng.isFinite);
 
     return LiveTrackingVehicle(
       id: json['id']?.toString() ?? json['vehicle_id']?.toString() ?? 'BUS',
-      registrationNumber: json['registration_number']?.toString() ?? json['registrationNumber']?.toString() ?? json['id']?.toString(),
-      lat: parseD(json['lat'] ?? json['latitude']),
-      lng: parseD(json['lng'] ?? json['longitude']),
-      speed: parseD(json['speed']),
-      screenStatus: json['screenStatus']?.toString() ?? json['screen_status']?.toString() ?? 'Broadcasting',
+      vehicleId: parseI(json['vehicleId'] ?? json['vehicle_id']),
+      registrationNumber: json['registrationNumber']?.toString() ??
+          json['registration_number']?.toString() ??
+          json['registration']?.toString() ??
+          json['vehicleNumber']?.toString() ??
+          json['vehicleNo']?.toString() ??
+          json['id']?.toString(),
+      vehicleNumber: json['vehicleNumber']?.toString() ?? json['vehicleNo']?.toString(),
+      lat: parsedLat,
+      lng: parsedLng,
+      speed: parsedSpeedKmh,
+      speedKmh: parsedSpeedKmh,
+      speedText: resolvedSpeedText,
+      screenStatus: json['screenStatus']?.toString() ??
+          json['screen_status']?.toString() ??
+          json['status']?.toString() ??
+          'Standby',
       routeId: json['routeId']?.toString() ?? json['route_id']?.toString(),
-      routeName: json['routeName']?.toString() ?? json['route_name']?.toString() ?? 'Metro Transit Route',
-      driverName: json['driverName']?.toString() ?? json['driver_name']?.toString(),
+      routeName: (rawRoute != null && rawRoute.toString().trim().isNotEmpty)
+          ? rawRoute.toString().trim()
+          : 'Metro Transit Route',
+      driverName: rawDriver?.toString(),
+      campaign: json['campaign']?.toString(),
+      signal: rawSignal.isNotEmpty ? rawSignal : (gpsAvailable ? 'good' : 'no_fix'),
+      battery: json['battery']?.toString(),
+      hub: json['hub']?.toString(),
+      hasGps: gpsAvailable && parsedLat != null && parsedLng != null,
       lastUpdated: json['lastUpdated']?.toString() ?? json['updated_at']?.toString(),
+      lastTelemetryAt: json['lastTelemetryAt']?.toString() ?? json['last_telemetry_at']?.toString(),
     );
   }
 
@@ -1356,14 +1445,51 @@ class LiveTrackingVehicle {
   String get busNumber => registrationNumber ?? id;
   String get status => screenStatus;
   bool get isActive => screenStatus.toLowerCase() == 'broadcasting' || screenStatus.toLowerCase() == 'active';
-  String get displaySpeed => speed != null ? '${speed!.toStringAsFixed(0)} km/h' : '0 km/h';
-  String get displayDriver => (driverName != null && driverName!.isNotEmpty) ? driverName! : 'Transit Operator';
-  String get displayRoute => (routeName != null && routeName!.isNotEmpty) ? routeName! : 'Metro Transit Corridor';
+  String get displaySpeed => speedText.isNotEmpty ? speedText : (speed != null ? '${speed!.toStringAsFixed(0)} km/h' : '0 km/h');
+  String get displayDriver => (driverName != null && driverName!.trim().isNotEmpty) ? driverName!.trim() : '—';
+  String get displayRoute => (routeName != null && routeName!.trim().isNotEmpty) ? routeName!.trim() : 'Metro Transit Corridor';
+  bool matchesSearch(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return [id, vehicleNumber, registrationNumber, routeName, driverName]
+        .whereType<String>()
+        .any((v) => v.toLowerCase().contains(q));
+  }
+}
+
+/// Pagination metadata for Live Tracking Fleet List
+class LiveTrackingPagination {
+  final int currentPage;
+  final int totalPages;
+  final int totalItems;
+  final int pageSize;
+
+  const LiveTrackingPagination({
+    this.currentPage = 1,
+    this.totalPages = 1,
+    this.totalItems = 0,
+    this.pageSize = 6,
+  });
+
+  factory LiveTrackingPagination.fromJson(Map<String, dynamic>? json, {int fallbackCount = 0}) {
+    if (json == null) {
+      return LiveTrackingPagination(totalItems: fallbackCount);
+    }
+    return LiveTrackingPagination(
+      currentPage: int.tryParse(json['currentPage']?.toString() ?? json['page']?.toString() ?? '1') ?? 1,
+      totalPages: (int.tryParse(json['totalPages']?.toString() ?? '1') ?? 1).clamp(1, 99999),
+      totalItems: int.tryParse(json['totalItems']?.toString() ?? json['total']?.toString() ?? '$fallbackCount') ?? fallbackCount,
+      pageSize: int.tryParse(json['pageSize']?.toString() ?? json['limit']?.toString() ?? '6') ?? 6,
+    );
+  }
 }
 
 /// Represents Live Tracking Aggregate Data
 class LiveTrackingDataModel {
   final List<LiveTrackingVehicle> vehicles;
+  final List<LiveTrackingVehicle> vehicleOptions;
+  final List<LiveTrackingVehicle> mapPins;
+  final LiveTrackingPagination pagination;
   final int total;
   final int broadcasting;
   final int standby;
@@ -1372,6 +1498,9 @@ class LiveTrackingDataModel {
 
   LiveTrackingDataModel({
     this.vehicles = const [],
+    this.vehicleOptions = const [],
+    this.mapPins = const [],
+    this.pagination = const LiveTrackingPagination(),
     this.total = 0,
     this.broadcasting = 0,
     this.standby = 0,
@@ -1382,19 +1511,30 @@ class LiveTrackingDataModel {
   factory LiveTrackingDataModel.fromJson(Map<String, dynamic>? json) {
     if (json == null) return LiveTrackingDataModel();
 
-    final vList = <LiveTrackingVehicle>[];
-    if (json['vehicles'] is List) {
-      for (final item in json['vehicles']) {
-        if (item is Map) {
-          vList.add(LiveTrackingVehicle.fromJson(Map<String, dynamic>.from(item)));
+    List<LiveTrackingVehicle> parseList(dynamic raw) {
+      final list = <LiveTrackingVehicle>[];
+      if (raw is List) {
+        for (final item in raw) {
+          if (item is Map) {
+            list.add(LiveTrackingVehicle.fromJson(Map<String, dynamic>.from(item)));
+          }
         }
       }
+      return list;
     }
 
+    final vList = parseList(json['vehicles']);
+    final optionsList = parseList(json['vehicleOptions'] ?? json['vehicle_options']);
+    final pinsList = parseList(json['mapPins'] ?? json['map_pins']);
+
     final stats = json['stats'] is Map ? Map<String, dynamic>.from(json['stats']) : {};
+    final pagMap = json['pagination'] is Map ? Map<String, dynamic>.from(json['pagination']) : null;
 
     return LiveTrackingDataModel(
       vehicles: vList,
+      vehicleOptions: optionsList,
+      mapPins: pinsList,
+      pagination: LiveTrackingPagination.fromJson(pagMap, fallbackCount: vList.length),
       total: int.tryParse(stats['total']?.toString() ?? vList.length.toString()) ?? vList.length,
       broadcasting: int.tryParse(stats['broadcasting']?.toString() ?? '0') ?? vList.where((v) => v.screenStatus == 'Broadcasting').length,
       standby: int.tryParse(stats['standby']?.toString() ?? '0') ?? vList.where((v) => v.screenStatus == 'Standby').length,

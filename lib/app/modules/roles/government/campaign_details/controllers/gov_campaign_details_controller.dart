@@ -135,8 +135,8 @@ class GovCampaignDetailsController extends GetxController {
     campaign = Rx<GovCampaignModel>(
       GovCampaignModel(
         id: 'GOV-DEFAULT-01',
-        title: 'Public Health & Safety Awareness',
-        description: 'Citizen safety and civic awareness campaign',
+        title: 'gov_campaign_details.fallback_title'.tr,
+        description: 'gov_campaign_details.fallback_desc'.tr,
         category: 'Public Awareness',
         status: 'approved',
         priority: 'high',

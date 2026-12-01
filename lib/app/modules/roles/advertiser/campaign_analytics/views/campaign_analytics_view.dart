@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:vmovexa/app/data/models/campaign_model.dart';
 import '../controllers/campaign_analytics_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../theme/app_colors.dart';
@@ -99,21 +101,33 @@ class CampaignAnalyticsContent extends StatelessWidget {
               _buildKpiMetricsGrid(),
               const SizedBox(height: 20),
 
-              // The 3 Tabs Navigation
+              // The 2 Tabs Navigation (Admin Panel parity)
               _buildTabsNavigation(),
               const SizedBox(height: 16),
 
               // Active Tab Content
               Obx(() {
                 switch (controller.activeTab.value) {
-                  case 'routes':
-                    return _buildRoutesTab();
                   case 'qr':
                     return _buildQrAttributionTab();
                   case 'overview':
                   default:
                     return _buildPerformanceOverviewTab();
                 }
+              }),
+
+              // Customer Reviews Section (Single Campaign Scope - Admin Panel parity)
+              Obx(() {
+                final revs = controller.selectedReviews;
+                if (controller.isOverview || revs == null) {
+                  return const SizedBox.shrink();
+                }
+                return Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    _buildCustomerReviewsCard(revs),
+                  ],
+                );
               }),
 
               const SizedBox(height: 32),
@@ -515,11 +529,12 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           controller.selectedCampaignId.value == c.code;
                       final cTitle = (c.title != null && c.title!.isNotEmpty)
                           ? c.title!
-                          : ((c.name != null && c.name!.isNotEmpty) ? c.name! : 'Untitled Campaign');
+                          : ((c.name != null && c.name!.isNotEmpty) ? c.name! : 'untitled_campaign'.tr);
                       final cCode = (c.code != null && c.code!.isNotEmpty) ? c.code! : '#${c.id}';
                       return _buildPickerItem(
                         title: cTitle,
-                        subtitle: '${'status_label'.tr}: ${c.status.toUpperCase()} • ${'budget_label'.tr}: ${c.budget}',
+                        subtitle:
+                            '${'status_label'.tr}: ${controller.localizedCampaignStatus(c.status)} • ${'budget_label'.tr}: ${c.formattedTotalPayable}',
                         code: cCode,
                         isSelected: isSelected,
                         onTap: () {
@@ -611,54 +626,65 @@ class CampaignAnalyticsContent extends StatelessWidget {
     final kpis = [
       {
         'label': 'impressions_delivered'.tr,
-        'value': controller.impressions.toString(),
+        'value': controller.formattedImpressions,
         'sub': 'audited_dooh_displays'.tr,
         'accent': [const Color(0xFF3B82F6), const Color(0xFF6366F1)],
         'icon': Icons.visibility_rounded,
         'badge': null,
+        'isPositiveStatus': false,
       },
       {
         'label': 'screen_playbacks'.tr,
-        'value': controller.playbacks.toString(),
+        'value': controller.formattedPlaybacks,
         'sub': 'gps_verified_slots'.tr,
         'accent': [const Color(0xFF6366F1), const Color(0xFFA855F7)],
         'icon': Icons.tv_rounded,
         'badge': null,
+        'isPositiveStatus': false,
       },
       {
         'label': 'smart_qr_leads'.tr,
-        'value': controller.scans.toString(),
-        'sub': 'CTR: ${controller.ctr}% ${'scan_rate_text'.tr}',
+        'value': controller.formattedScans,
+        'sub': '${'ctr_label'.tr}: ${controller.ctr}% ${'scan_rate_text'.tr}',
         'accent': [const Color(0xFF10B981), const Color(0xFF14B8A6)],
         'icon': Icons.smartphone_rounded,
         'badge': null,
+        'isPositiveStatus': false,
       },
       {
         'label': 'total_campaign_amount'.tr,
-        'value': '₹${controller.budget.toStringAsFixed(0)}',
+        'value': controller.formattedBudget,
         'sub': '${controller.budgetUtilization}% ${'budget_utilized_text'.tr}',
         'accent': [const Color(0xFFF59E0B), const Color(0xFFEA580C)],
         'icon': Icons.currency_rupee_rounded,
         'badge': controller.status.toUpperCase(),
+        'isPositiveStatus': controller.rawStatus.toLowerCase() == 'live' ||
+            controller.rawStatus.toLowerCase() == 'active',
       },
     ];
 
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(child: _buildKpiCard(kpis[0])),
-            const SizedBox(width: 10),
-            Expanded(child: _buildKpiCard(kpis[1])),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _buildKpiCard(kpis[0])),
+              const SizedBox(width: 10),
+              Expanded(child: _buildKpiCard(kpis[1])),
+            ],
+          ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _buildKpiCard(kpis[2])),
-            const SizedBox(width: 10),
-            Expanded(child: _buildKpiCard(kpis[3])),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _buildKpiCard(kpis[2])),
+              const SizedBox(width: 10),
+              Expanded(child: _buildKpiCard(kpis[3])),
+            ],
+          ),
         ),
       ],
     );
@@ -667,6 +693,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
   Widget _buildKpiCard(Map<String, dynamic> item) {
     final colors = item['accent'] as List<Color>;
     final badge = item['badge'] as String?;
+    final isPositive = item['isPositiveStatus'] == true;
 
     return Container(
       decoration: BoxDecoration(
@@ -687,40 +714,50 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 gradient: LinearGradient(colors: colors),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item['label'] as String,
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item['label'] as String,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.25,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(item['icon'] as IconData, color: colors.first, size: 16),
+                          ],
                         ),
-                      ),
-                      Icon(item['icon'] as IconData, color: colors.first, size: 16),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item['value'] as String,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.3,
+                        const SizedBox(height: 6),
+                        Text(
+                          item['value'] as String,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.only(top: 8),
                     decoration: const BoxDecoration(
@@ -741,12 +778,12 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: badge == 'LIVE' || badge == 'ACTIVE' || badge == 'सक्रिय'
+                              color: isPositive
                                   ? const Color(0xFF10B981).withValues(alpha: 0.15)
                                   : const Color(0xFFF59E0B).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
-                                color: badge == 'LIVE' || badge == 'ACTIVE' || badge == 'सक्रिय'
+                                color: isPositive
                                     ? const Color(0xFF10B981)
                                     : const Color(0xFFF59E0B),
                                 width: 0.8,
@@ -755,7 +792,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             child: Text(
                               badge,
                               style: TextStyle(
-                                color: badge == 'LIVE' || badge == 'ACTIVE' || badge == 'सक्रिय'
+                                color: isPositive
                                     ? const Color(0xFF34D399)
                                     : const Color(0xFFFBBF24),
                                 fontSize: 8.5,
@@ -769,6 +806,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 ],
               ),
             ),
+            ),
           ],
         ),
       ),
@@ -776,28 +814,28 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   // ==========================================================
-  // THE 3 TABS NAVIGATION (USING AppTheme.primaryGradient)
+  // THE 2 TABS NAVIGATION (ADMIN PANEL PARITY + AppTheme.primaryGradient)
   // ==========================================================
   Widget _buildTabsNavigation() {
     final tabs = [
       {'id': 'overview', 'label': 'performance_trend_and_charts'.tr, 'icon': Icons.bar_chart_rounded},
-      {'id': 'routes', 'label': 'transit_route_and_display_nodes'.tr, 'icon': Icons.directions_bus_rounded},
       {'id': 'qr', 'label': 'smart_qr_attribution'.tr, 'icon': Icons.qr_code_2_rounded},
     ];
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: tabs.map((t) {
-          final isSelected = controller.activeTab.value == t['id'];
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
+    return Row(
+      children: tabs.asMap().entries.map((entry) {
+        final idx = entry.key;
+        final t = entry.value;
+        final isSelected = controller.activeTab.value == t['id'];
+        return Expanded(
+          flex: idx == 0 ? 11 : 9,
+          child: Padding(
+            padding: EdgeInsets.only(right: idx == 0 ? 8 : 0),
             child: GestureDetector(
               onTap: () => controller.setActiveTab(t['id'] as String),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
                   color: isSelected ? null : const Color(0xFF1E293B),
@@ -814,28 +852,35 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       : null,
                 ),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       t['icon'] as IconData,
                       color: isSelected ? Colors.white : Colors.white70,
-                      size: 15,
+                      size: 14,
                     ),
-                    const SizedBox(width: 7),
-                    Text(
-                      t['label'] as String,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white70,
-                        fontSize: 11.5,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          t['label'] as String,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : Colors.white70,
+                            fontSize: 11,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -979,7 +1024,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      '$imp',
+                      controller.formatInt(imp),
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 9,
@@ -1104,14 +1149,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    '${r['impressions'] ?? 0}',
+                    controller.formatInt(r['impressions'] as num? ?? 0),
                     style: const TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
-                    '${r['playbacks'] ?? 0}',
+                    controller.formatInt(r['playbacks'] as num? ?? 0),
                     style: const TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                 ),
@@ -1153,231 +1198,11 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   // ==========================================================
-  // TAB 2: TRANSIT ROUTE & DISPLAY NODES
-  // ==========================================================
-  Widget _buildRoutesTab() {
-    final routes = controller.targetRoutes;
-    final paginated = controller.paginatedRoutes;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'targeted_transit_corridors_hdr'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'transit_corridors_sub'.tr,
-                    style: const TextStyle(color: Colors.white54, fontSize: 10.5),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Text(
-                  '${routes.length} ${'corridors_count_label'.tr}',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          if (routes.isEmpty)
-            _buildEmptyState(
-              icon: Icons.directions_bus_rounded,
-              title: 'no_targeted_routes'.tr,
-              sub: 'select_a_specific_campaign_to_view_its_targeted_transit_corridors'.tr,
-            )
-          else ...[
-            ...paginated.map((route) {
-              final name = route['name']?.toString() ?? 'transit_corridor_fallback'.tr;
-              final code = route['code']?.toString() ?? 'RT-NODE';
-              final city = route['city']?.toString() ?? 'metro_city_fallback'.tr;
-              final screens = route['screens'] ?? 1;
-              final vehicles = route['vehicles'] ?? 1;
-              final start = route['startPoint']?.toString();
-              final end = route['endPoint']?.toString();
-              final isLive = controller.status.toLowerCase() == 'live';
-
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  code,
-                                  style: const TextStyle(
-                                    color: Color(0xFF38BDF8),
-                                    fontFamily: 'monospace',
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: isLive
-                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                : const Color(0xFF64748B).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: isLive ? const Color(0xFF10B981) : const Color(0xFF64748B),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Text(
-                            isLive ? 'broadcasting_status'.tr : controller.status.toUpperCase(),
-                            style: TextStyle(
-                              color: isLive ? const Color(0xFF34D399) : Colors.white60,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${'city_text'.tr}: $city${(start != null && end != null) ? ' • ${'from_route_prefix'.tr} $start ➔ $end' : ''}',
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Metrics Strip
-                    Row(
-                      children: [
-                        _buildRouteMetricPill('screens_caps'.tr, screens.toString(), Icons.tv_rounded),
-                        const SizedBox(width: 8),
-                        _buildRouteMetricPill('vehicles_caps'.tr, vehicles.toString(), Icons.directions_bus_rounded),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }),
-
-            // Pagination Controls
-            const SizedBox(height: 14),
-            _buildPaginationControls(
-              currentPage: controller.routesPage.value,
-              totalPages: controller.totalRoutePages,
-              onPrev: controller.routesPage.value > 1
-                  ? () => controller.routesPage.value--
-                  : null,
-              onNext: controller.routesPage.value < controller.totalRoutePages
-                  ? () => controller.routesPage.value++
-                  : null,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRouteMetricPill(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: const Color(0xFF38BDF8), size: 14),
-          const SizedBox(width: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(color: Colors.white38, fontSize: 8, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                value,
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // TAB 3: SMART QR ATTRIBUTION
+  // TAB 2: SMART QR ATTRIBUTION (EXACT ADMIN PANEL PARITY)
   // ==========================================================
   Widget _buildQrAttributionTab() {
-    final hasQr = controller.hasQrCode;
-    final qrCodeStr = hasQr ? controller.analyticsData['qrCode'].toString() : '';
-    final redirectUrl = controller.currentCampaign?.qrRedirectUrl ??
-        controller.analyticsData['qr_redirect_url']?.toString() ??
-        '—';
-    final reviews = controller.reviewsData.value;
+    final showNotConfigured = controller.showQrNotConfigured;
+    final qrCodeStr = controller.qrCodeValue;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1413,7 +1238,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   ],
                 ),
               ),
-              if (hasQr)
+              if (controller.scansNum != null) ...[
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
@@ -1422,7 +1248,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
                   child: Text(
-                    '${controller.scans} ${'conversions_title'.tr}',
+                    '${controller.formattedScans} ${'recorded_scans_label'.tr}',
                     style: const TextStyle(
                       color: Color(0xFF34D399),
                       fontSize: 10,
@@ -1430,238 +1256,141 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 16),
 
-          // If QR code is not configured or in Overview mode -> Show Empty State matching Admin Panel
-          if (!hasQr)
+          // Exact Admin Panel logic:
+          // !isOverview && !analyticsData?.qrCode -> Empty State
+          // Otherwise -> [!isOverview: QR Attribution Code card] + Passenger Scans card
+          if (showNotConfigured)
             _buildEmptyState(
               icon: Icons.qr_code_2_rounded,
               title: 'qr_attribution_is_not_configured'.tr,
               sub: 'no_qr_code_record_is_available_for_the_selec'.tr,
             )
-          else ...[
-            // Visual QR Frame Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
+          else if (!controller.isOverview && qrCodeStr.isNotEmpty)
+            IntrinsicHeight(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Stylized VMOVEXA QR Box
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: Colors.black,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'VMOVEXA',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 7.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Icon(Icons.qr_code_2_rounded, color: Colors.black, size: 54),
-                        const SizedBox(height: 2),
-                        Text(
-                          'scan_to_engage'.tr,
-                          style: const TextStyle(
-                            color: Colors.black54,
-                            fontSize: 6.5,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-
-                  // QR Details
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'dynamic_qr_attr_hdr'.tr,
-                          style: const TextStyle(color: Colors.white38, fontSize: 8.5, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          qrCodeStr,
-                          style: const TextStyle(
-                            color: Color(0xFF38BDF8),
-                            fontFamily: 'monospace',
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Stats mini grid
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'passenger_scans_kpi'.tr,
-                                      style: const TextStyle(color: Colors.white38, fontSize: 8, fontWeight: FontWeight.bold),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      controller.scans.toString(),
-                                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'scan_rate_kpi'.tr,
-                                      style: const TextStyle(color: Colors.white38, fontSize: 8, fontWeight: FontWeight.bold),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${controller.ctr}%',
-                                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    child: _buildQrInfoCard(
+                      label: 'qr_attribution_code_label'.tr.toUpperCase(),
+                      value: qrCodeStr,
+                      isMonospace: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildQrInfoCard(
+                      label: 'passenger_scans_kpi'.tr.toUpperCase(),
+                      value: controller.formattedScans,
                     ),
                   ),
                 ],
               ),
+            )
+          else
+            _buildQrInfoCard(
+              label: 'passenger_scans_kpi'.tr.toUpperCase(),
+              value: controller.formattedScans,
             ),
-            const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
 
-            // Target Redirect URL Box
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'target_dest_redirect_url'.tr,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Text(
-                      redirectUrl,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 10.5,
-                        color: Color(0xFF38BDF8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'every_passenger_scan_desc'.tr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 9.5),
-                  ),
-                ],
-              ),
+  Widget _buildQrInfoCard({
+    required String label,
+    required String value,
+    bool isMonospace = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.4,
             ),
-          ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: isMonospace ? 'monospace' : null,
+              fontSize: isMonospace ? 12.5 : 22,
+              fontWeight: isMonospace ? FontWeight.bold : FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-          // Customer Reviews Section: STRICTLY HIDDEN IN OVERVIEW MODE (matching Admin Panel)
-          if (!controller.isOverview && reviews != null && reviews.count > 0) ...[
-            const SizedBox(height: 18),
-            const Divider(color: AppColors.cardBorder),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
+  // ==========================================================
+  // CUSTOMER REVIEWS CARD (ADMIN PANEL PARITY)
+  // ==========================================================
+  Widget _buildCustomerReviewsCard(CampaignReviewsData reviews) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
                   'customer_reviews_qr_hdr'.tr,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
+                    letterSpacing: 0.4,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${reviews.count} ${'reviews_text'.tr}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 9.5, fontWeight: FontWeight.bold),
-                  ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            // 3 Rating Averages
+                child: Text(
+                  '${reviews.count} ${'reviews_text'.tr}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (reviews.count == 0)
+            Text(
+              'no_reviews_yet'.tr,
+              style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+            )
+          else ...[
             Row(
               children: [
                 Expanded(child: _buildReviewAvgCard('driver_title'.tr, reviews.driverAvg)),
@@ -1672,11 +1401,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-
-            // Individual Review Cards
-            ...reviews.reviews.take(5).map((r) {
+            ...reviews.reviews.take(10).map((r) {
+              String timeStr = '—';
+              if (r.createdAt != null && r.createdAt!.isNotEmpty) {
+                final dt = DateTime.tryParse(r.createdAt!);
+                timeStr = dt != null ? DateFormat('MMM d, h:mm a').format(dt.toLocal()) : r.createdAt!;
+              }
+              final busStr = (r.busNumber != null && r.busNumber!.isNotEmpty) ? r.busNumber! : 'bus_unknown_label'.tr;
+              final devStr = (r.edgeBoxId != null && r.edgeBoxId!.isNotEmpty) ? r.edgeBoxId! : 'device_unknown_label'.tr;
               return Container(
-                margin: const EdgeInsets.only(bottom: 6),
+                margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0F172A),
@@ -1687,16 +1421,21 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${'driver_title'.tr} ${r.driverRating}★ • ${'bus_title'.tr} ${r.busRating}★ • ${'service_title'.tr} ${r.serviceRating}★',
+                      '${'driver_title'.tr} ${r.driverRating.toStringAsFixed(0)}★ • ${'bus_title'.tr} ${r.busRating.toStringAsFixed(0)}★ • ${'service_title'.tr} ${r.serviceRating.toStringAsFixed(0)}★',
                       style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5, fontWeight: FontWeight.bold),
                     ),
                     if (r.comment != null && r.comment!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         r.comment!,
-                        style: const TextStyle(color: Colors.white70, fontSize: 10),
+                        style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                       ),
                     ],
+                    const SizedBox(height: 4),
+                    Text(
+                      '$timeStr · $busStr · $devStr',
+                      style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                    ),
                   ],
                 ),
               );
@@ -1723,7 +1462,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '★ ${val > 0 ? val.toStringAsFixed(1) : "0"}',
+            '★ ${val > 0 ? val.toStringAsFixed(1) : "—"}',
             style: const TextStyle(
               color: Color(0xFFF59E0B),
               fontSize: 14,

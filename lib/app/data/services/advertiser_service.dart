@@ -4,6 +4,7 @@ import '../models/api_response_model.dart';
 import '../models/campaign_model.dart';
 import '../models/advertiser_report_model.dart';
 import '../models/advertiser_billing_model.dart';
+import '../models/fleet_models.dart';
 import '../models/notification_model.dart';
 import 'http_client_service.dart';
 
@@ -88,12 +89,41 @@ class AdvertiserService extends GetxService {
     );
   }
 
-  /// POST /api/v1/uploads (for campaign creative files)
+  /// POST /api/v1/uploads (general campaign media / images / PDF, max 50 MB)
   Future<ApiResponseModel<Map<String, dynamic>>> uploadCreativeFile(String filePath) async {
     return _http.uploadFile(
       filePath: filePath,
+      endpoint: ApiConstants.uploads,
       purpose: 'campaigns',
+      fileField: 'file',
       requiresAuth: true,
+    );
+  }
+
+  /// POST /api/v1/uploads/video (video creative upload, field 'video', max 500 MB)
+  Future<ApiResponseModel<Map<String, dynamic>>> uploadVideoFile(String filePath) async {
+    return _http.uploadFile(
+      filePath: filePath,
+      endpoint: ApiConstants.uploadsVideo,
+      purpose: 'campaigns',
+      fileField: 'video',
+      requiresAuth: true,
+      timeout: const Duration(minutes: 5),
+    );
+  }
+
+  /// POST /api/v1/uploads/document (offline payment proof / compliance documents, field 'file')
+  Future<ApiResponseModel<Map<String, dynamic>>> uploadDocumentFile(
+    String filePath, {
+    String purpose = 'campaign',
+  }) async {
+    return _http.uploadFile(
+      filePath: filePath,
+      endpoint: ApiConstants.uploadsDocument,
+      purpose: purpose,
+      fileField: 'file',
+      requiresAuth: true,
+      timeout: const Duration(minutes: 2),
     );
   }
 
@@ -129,16 +159,6 @@ class AdvertiserService extends GetxService {
         final map = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
         return CampaignModel.fromJson(map);
       },
-    );
-  }
-
-  /// POST /api/v1/campaigns/:id/verify
-  Future<ApiResponseModel<dynamic>> verifyCampaign(String id) async {
-    return _http.post<dynamic>(
-      ApiConstants.campaignVerify(id),
-      body: {},
-      requiresAuth: true,
-      create: (data) => data,
     );
   }
 
@@ -240,21 +260,73 @@ class AdvertiserService extends GetxService {
     );
   }
 
-  /// GET /api/v1/campaigns/tracking/live
-  Future<ApiResponseModel<dynamic>> getLiveTracking() async {
-    return _http.get<dynamic>(
-      ApiConstants.campaignTrackingLive,
-      requiresAuth: true,
-      create: (data) => data,
+  // ==========================================================
+  // SECTION 2B: Geofencing & Place Targeting
+  // ==========================================================
+
+  /// POST /api/v1/google-apis/demo/places (no auth required per API doc)
+  Future<ApiResponseModel<List<GooglePlaceItemModel>>> searchPlaces(String query) async {
+    return _http.post<List<GooglePlaceItemModel>>(
+      ApiConstants.googlePlacesDemo,
+      body: {'query': query},
+      requiresAuth: false,
+      create: (data) {
+        if (data is Map && data['places'] is List) {
+          return (data['places'] as List)
+              .whereType<Map>()
+              .map((p) => GooglePlaceItemModel.fromJson(Map<String, dynamic>.from(p)))
+              .toList();
+        }
+        if (data is List) {
+          return data
+              .whereType<Map>()
+              .map((p) => GooglePlaceItemModel.fromJson(Map<String, dynamic>.from(p)))
+              .toList();
+        }
+        return <GooglePlaceItemModel>[];
+      },
     );
   }
 
-  /// GET /api/v1/campaigns/tracking/routes
-  Future<ApiResponseModel<dynamic>> getTrackingRoutes() async {
-    return _http.get<dynamic>(
-      ApiConstants.campaignTrackingRoutes,
+  /// POST /api/v1/campaigns/targeting/preview
+  Future<ApiResponseModel<CampaignLocationCoverageModel>> previewCampaignTargeting(
+    Map<String, dynamic> data,
+  ) async {
+    return _http.post<CampaignLocationCoverageModel>(
+      ApiConstants.campaignTargetingPreview,
+      body: data,
       requiresAuth: true,
-      create: (data) => data,
+      create: (res) {
+        final map = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
+        return CampaignLocationCoverageModel.fromJson(map);
+      },
+    );
+  }
+
+  /// POST /api/v1/campaigns/targeting/availability
+  Future<ApiResponseModel<GeofenceAvailabilityModel>> checkTargetingAvailability(
+    Map<String, dynamic> data,
+  ) async {
+    return _http.post<GeofenceAvailabilityModel>(
+      ApiConstants.campaignTargetingAvailability,
+      body: data,
+      requiresAuth: true,
+      create: (res) {
+        final map = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
+        return GeofenceAvailabilityModel.fromJson(map);
+      },
+    );
+  }
+
+  /// GET /api/v1/campaigns/:id/locations
+  Future<ApiResponseModel<CampaignLocationCoverageModel>> getCampaignLocations(String id) async {
+    return _http.get<CampaignLocationCoverageModel>(
+      ApiConstants.campaignLocations(id),
+      requiresAuth: true,
+      create: (res) {
+        final map = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
+        return CampaignLocationCoverageModel.fromJson(map);
+      },
     );
   }
 

@@ -147,7 +147,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
             ),
           ),
 
-          // 3 Engine Tabs (Visual Pipeline, Roles & Actions, Status Matrix)
+          // 2 Engine Tabs (Visual Pipeline & Roles & Actions - matching Admin Panel)
           Obx(() {
             if (!controller.showDiagram.value) return const SizedBox.shrink();
 
@@ -157,17 +157,16 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                 // Tab Switcher Pills
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildTabButton('pipeline', 'visual_pipeline_tab'.tr, Icons.rocket_launch_outlined),
-                        const SizedBox(width: 8),
-                        _buildTabButton('roles', 'roles_actions_tab'.tr, Icons.person_outline_rounded),
-                        const SizedBox(width: 8),
-                        _buildTabButton('matrix', 'status_matrix_tab'.tr, Icons.table_chart_outlined),
-                      ],
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildTabButton('pipeline', 'visual_pipeline_tab'.tr, Icons.rocket_launch_outlined),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildTabButton('roles', 'roles_actions_tab'.tr, Icons.person_outline_rounded),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -223,12 +222,9 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
 
   Widget _buildActiveTabContent() {
     switch (controller.activeLifecycleTab.value) {
-      case 'pipeline':
-        return _buildVisualPipelineTab();
       case 'roles':
         return _buildRolesTab();
-      case 'matrix':
-        return _buildStatusMatrixTab();
+      case 'pipeline':
       default:
         return _buildVisualPipelineTab();
     }
@@ -241,92 +237,92 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
     final steps = [
       {
         'id': 1,
-        'title': '1. Advertiser Creates Campaign',
-        'role': 'Commercial Advertiser',
-        'action': 'Configures Creative, Target Screens & Budget',
-        'status': 'pending_approval',
-        'paymentStatus': 'unpaid',
+        'title': 'lc_step1_title'.tr,
+        'role': 'commercial_advertiser'.tr,
+        'action': 'lc_step1_action'.tr,
+        'statusLabel': 'status_under_review'.tr,
+        'paymentLabel': 'unpaid'.tr,
         'icon': Icons.campaign_rounded,
         'color': const Color(0xFF3B82F6),
-        'api': 'POST /api/v1/campaigns',
-        'notification': 'SuperAdmin: "New DOOH Ad Campaign Submitted for Review"',
+        'api': 'POST /campaigns',
+        'notification': 'lc_step1_notif'.tr,
         'details': [
-          'Uploads 1080p/4K video creative (MP4/PNG) or live YouTube demo URL.',
-          'Selects target transit fleets and cities.',
-          'Defines broadcast schedule (active days, operating hours 08:00–22:00).',
-          'Submits campaign to the DOOH network for compliance review.',
+          'lc_step1_d1'.tr,
+          'lc_step1_d2'.tr,
+          'lc_step1_d3'.tr,
+          'lc_step1_d4'.tr,
         ],
       },
       {
         'id': 2,
-        'title': '2. Super Admin Verification',
-        'role': 'Platform Super Admin',
-        'action': 'Reviews Content Compliance & Approves',
-        'status': 'approved',
-        'paymentStatus': 'unpaid',
+        'title': 'lc_step2_title'.tr,
+        'role': 'platform_super_admin'.tr,
+        'action': 'lc_step2_action'.tr,
+        'statusLabel': 'status_approved'.tr,
+        'paymentLabel': 'unpaid'.tr,
         'icon': Icons.verified_user_rounded,
         'color': const Color(0xFF8B5CF6),
-        'api': 'POST /api/v1/campaigns/:id/verify',
-        'notification': 'Advertiser: "Campaign Verified — Payment Required to Launch"',
+        'api': 'POST /campaigns/:id/verify',
+        'notification': 'lc_step2_notif'.tr,
         'details': [
-          'SuperAdmin audits video content against safety & regulatory standards.',
-          'Verifies campaign (status changes to "approved").',
-          'Backend generates cryptographic payment_token.',
-          'Automatic alert dispatched to advertiser with payment link.',
+          'lc_step2_d1'.tr,
+          'lc_step2_d2'.tr,
+          'lc_step2_d3'.tr,
+          'lc_step2_d4'.tr,
         ],
       },
       {
         'id': 3,
-        'title': '3. Send Payment Link to Customer',
-        'role': 'Customer / Client Payer',
-        'action': 'Share Payment Checkout Link via SMS / Email / WhatsApp',
-        'status': 'approved',
-        'paymentStatus': 'unpaid → paid',
+        'title': 'lc_step3_title'.tr,
+        'role': 'lc_step3_role'.tr,
+        'action': 'lc_step3_action'.tr,
+        'statusLabel': 'status_approved'.tr,
+        'paymentLabel': '${'unpaid'.tr} → ${'paid_status_label'.tr}',
         'icon': Icons.share_rounded,
         'color': const Color(0xFF10B981),
-        'api': 'POST /api/v1/campaigns/:id/share-payment-link',
-        'notification': 'Customer: "Payment request for DOOH Campaign via SMS/Email"',
+        'api': 'POST /campaigns/:id/share-payment-link',
+        'notification': 'lc_step3_notif'.tr,
         'details': [
-          'Advertiser dispatches payment checkout link directly to client/customer.',
-          'Dispatched via SMS, Email tax invoice, or WhatsApp interactive pay button.',
-          'Customer opens link in browser and completes payment checkout (18% GST).',
-          'Payment gateway clears transaction and marks payment as paid.',
+          'lc_step3_d1'.tr,
+          'lc_step3_d2'.tr,
+          'lc_step3_d3'.tr,
+          'lc_step3_d4'.tr,
         ],
       },
       {
         'id': 4,
-        'title': '4. Payment Approved & Ready',
-        'role': 'Platform & Billing Gateway',
-        'action': 'Payment Confirmed, QR Generated & Ready to Launch',
-        'status': 'approved',
-        'paymentStatus': 'paid',
+        'title': 'lc_step4_title'.tr,
+        'role': 'lc_step4_role'.tr,
+        'action': 'lc_step4_action'.tr,
+        'statusLabel': 'status_approved'.tr,
+        'paymentLabel': 'paid_status_label'.tr,
         'icon': Icons.check_circle_rounded,
         'color': const Color(0xFFF59E0B),
-        'api': 'POST /api/v1/campaigns/:id/confirm-payment',
-        'notification': 'Advertiser: "Payment Confirmed! Your campaign is ready to Start."',
+        'api': 'POST /campaigns/:id/confirm-payment',
+        'notification': 'lc_step4_notif'.tr,
         'details': [
-          'Razorpay callback confirms funds received; payment ledger updated.',
-          'Dynamic Campaign QR code automatically generated for passenger scan tracking.',
-          'Campaign moves to "Ready" state — Advertiser now has full control to Start.',
-          'GST invoice automatically issued to payer.',
+          'lc_step4_d1'.tr,
+          'lc_step4_d2'.tr,
+          'lc_step4_d3'.tr,
+          'lc_step4_d4'.tr,
         ],
       },
       {
         'id': 5,
-        'title': '5. Advertiser Controls Ad: Start & Stop',
-        'role': 'Advertiser & IoT Fleet Screens',
-        'action': 'Manual Start / Stop Control with Real-Time MQTT Sync',
-        'status': 'live ⟷ paused',
-        'paymentStatus': 'paid',
+        'title': 'lc_step5_title'.tr,
+        'role': 'lc_step5_role'.tr,
+        'action': 'lc_step5_action'.tr,
+        'statusLabel': 'live_paused_status'.tr,
+        'paymentLabel': 'paid_status_label'.tr,
         'icon': Icons.play_arrow_rounded,
         'color': const Color(0xFF06B6D4),
-        'api': 'POST /api/v1/campaigns/:id/start & /stop',
-        'notification': 'Transit Displays: PLAY_CAMPAIGN / STOP_CAMPAIGN via MQTT',
+        'api': 'POST /campaigns/:id/start & /stop',
+        'notification': 'lc_step5_notif'.tr,
         'details': [
-          'Advertiser clicks "Start Ad" anytime to launch broadcast on targeted buses.',
-          'MQTT broker dispatches PLAY_CAMPAIGN message to online Android display boxes.',
-          'Advertiser can click "Stop / Pause Ad" anytime to immediately halt playback.',
-          'Passengers scan on-screen QR code; real-time impressions update live.',
+          'lc_step5_d1'.tr,
+          'lc_step5_d2'.tr,
+          'lc_step5_d3'.tr,
+          'lc_step5_d4'.tr,
         ],
       },
     ];
@@ -526,7 +522,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                         border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
-                        '${'status_label'.tr}: ${step['status']}'.toUpperCase(),
+                        '${'status_label'.tr}: ${step['statusLabel']}'.toUpperCase(),
                         style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -538,7 +534,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                         border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
-                        '${'payment_prefix'.tr}: ${step['paymentStatus']}'.toUpperCase(),
+                        '${'payment_prefix'.tr}: ${step['paymentLabel']}'.toUpperCase(),
                         style: const TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -637,46 +633,46 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
       children: [
         _buildRoleCard(
           title: 'commercial_advertiser'.tr,
-          badge: 'Primary Creator & Manager',
+          badge: 'lc_role1_badge'.tr,
           badgeColor: const Color(0xFF3B82F6),
           icon: Icons.campaign_rounded,
           accentGradient: const [Color(0xFF3B82F6), Color(0xFF6366F1)],
           items: [
-            'Configures creative video (1080p/4K MP4) & live demo links.',
-            'Chooses target transit bus operators, routes, and screen densities.',
-            'Submits campaign for administrative compliance review.',
-            'Payment Options: Pays directly OR sends payment checkout link to Client via SMS, Email, or WhatsApp.',
-            'Full Broadcast Control: Clicks "Start Ad" to broadcast on bus screens or "Stop Ad" to pause playback anytime.',
-            'Monitors passenger QR scans and live Proof-of-Play telemetry.',
+            'lc_role1_i1'.tr,
+            'lc_role1_i2'.tr,
+            'lc_role1_i3'.tr,
+            'lc_role1_i4'.tr,
+            'lc_role1_i5'.tr,
+            'lc_role1_i6'.tr,
           ],
         ),
         const SizedBox(height: 10),
         _buildRoleCard(
           title: 'platform_super_admin'.tr,
-          badge: 'Compliance Authority',
+          badge: 'lc_role2_badge'.tr,
           badgeColor: const Color(0xFF8B5CF6),
           icon: Icons.shield_outlined,
           accentGradient: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
           items: [
-            'Reviews pending queue in SuperAdmin Dashboard.',
-            'Audits video creative against DOOH community guidelines.',
-            'Approves campaign & triggers secure cryptographic payment token.',
-            'Or rejects with custom feedback if guidelines are violated.',
-            'Retains emergency authority to pause or revoke any active ad broadcast.',
+            'lc_role2_i1'.tr,
+            'lc_role2_i2'.tr,
+            'lc_role2_i3'.tr,
+            'lc_role2_i4'.tr,
+            'lc_role2_i5'.tr,
           ],
         ),
         const SizedBox(height: 10),
         _buildRoleCard(
           title: 'transit_screen_iot_node'.tr,
-          badge: 'Edge Display Player',
+          badge: 'lc_role3_badge'.tr,
           badgeColor: const Color(0xFF10B981),
           icon: Icons.directions_bus_rounded,
           accentGradient: const [Color(0xFFF59E0B), Color(0xFF10B981)],
           items: [
-            'Subscribes to MQTT topic: vehicle/{box_id}/campaign.',
-            'Downloads creative file, verifies checksum & caches locally.',
-            'Plays ad video upon PLAY_CAMPAIGN; pauses immediately upon STOP_CAMPAIGN.',
-            'Renders dynamic QR code & streams real-time telemetry back to server.',
+            'lc_role3_i1'.tr,
+            'lc_role3_i2'.tr,
+            'lc_role3_i3'.tr,
+            'lc_role3_i4'.tr,
           ],
         ),
       ],
@@ -770,121 +766,6 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  // ==========================================
-  // TAB 3: STATUS STATE MACHINE MATRIX
-  // ==========================================
-  Widget _buildStatusMatrixTab() {
-    final rows = [
-      {
-        'stage': '1. Creation',
-        'status': 'pending_approval',
-        'statusColor': const Color(0xFFF59E0B),
-        'payment': 'unpaid',
-        'paymentColor': const Color(0xFFEF4444),
-        'actor': 'Commercial Advertiser',
-        'action': 'Submits 6-Step Form (POST /campaigns)',
-      },
-      {
-        'stage': '2. Admin Approval',
-        'status': 'approved',
-        'statusColor': const Color(0xFF3B82F6),
-        'payment': 'unpaid',
-        'paymentColor': const Color(0xFFEF4444),
-        'actor': 'Platform Super Admin',
-        'action': 'Verifies Creative (POST /campaigns/:id/verify)',
-      },
-      {
-        'stage': '3. Customer / Direct Payment',
-        'status': 'approved',
-        'statusColor': const Color(0xFF3B82F6),
-        'payment': 'paid',
-        'paymentColor': const Color(0xFF10B981),
-        'actor': 'Advertiser or Client via SMS/Email',
-        'action': 'Payment Cleared (POST /campaigns/:id/confirm-payment)',
-      },
-      {
-        'stage': '4. Manual Start (Live)',
-        'status': 'live',
-        'statusColor': const Color(0xFF10B981),
-        'payment': 'paid',
-        'paymentColor': const Color(0xFF10B981),
-        'actor': 'Commercial Advertiser',
-        'action': 'Clicks "Start Ad" (POST /campaigns/:id/start)',
-      },
-      {
-        'stage': '5. Manual Stop (Paused)',
-        'status': 'paused',
-        'statusColor': const Color(0xFFF97316),
-        'payment': 'paid',
-        'paymentColor': const Color(0xFF10B981),
-        'actor': 'Commercial Advertiser',
-        'action': 'Clicks "Stop Ad" (POST /campaigns/:id/stop)',
-      },
-      {
-        'stage': '6. Schedule End',
-        'status': 'completed',
-        'statusColor': const Color(0xFF64748B),
-        'payment': 'paid',
-        'paymentColor': const Color(0xFF10B981),
-        'actor': 'Automated Schedule',
-        'action': 'End date reached; final proof-of-play generated',
-      },
-    ];
-
-    return Column(
-      children: rows.map((r) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(r['stage'] as String, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: (r['statusColor'] as Color).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      r['status'] as String,
-                      style: TextStyle(color: r['statusColor'] as Color, fontSize: 9, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Text('${'payment_prefix'.tr} ', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-                  Text(
-                    (r['payment'] as String).toUpperCase(),
-                    style: TextStyle(color: r['paymentColor'] as Color, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                  const Spacer(),
-                  Text(r['actor'] as String, style: const TextStyle(color: Color(0xFF818CF8), fontSize: 10, fontWeight: FontWeight.bold)),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${'action_prefix'.tr} ${r['action']}',
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
     );
   }
 }

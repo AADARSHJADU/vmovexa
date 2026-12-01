@@ -661,7 +661,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       '$broadcasting ${'broadcasting_label'.tr} · $totalVehicles ${'total_label'.tr}',
                   icon: Icons.gps_fixed_rounded,
                   color: const Color(0xFF10B981),
-                  onTap: () => Get.toNamed(Routes.LIVE_TRACKING),
+                  onTap: () => Get.toNamed(Routes.GOV_LIVE_TRACKING),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1067,7 +1067,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 ),
                 const SizedBox(width: 8),
                 InkWell(
-                  onTap: () => Get.toNamed(Routes.LIVE_TRACKING),
+                  onTap: () => Get.toNamed(Routes.GOV_LIVE_TRACKING),
                   borderRadius: BorderRadius.circular(6),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -4241,12 +4241,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.circle, color: Color(0xFF10B981), size: 5),
-            SizedBox(width: 4),
+          children: [
+            const Icon(Icons.circle, color: Color(0xFF10B981), size: 5),
+            const SizedBox(width: 4),
             Text(
-              'LIVE OVERRIDE',
-              style: TextStyle(
+              'gov_emergency.badge_live_override'.tr,
+              style: const TextStyle(
                 color: Color(0xFF10B981),
                 fontSize: 8,
                 fontWeight: FontWeight.bold,
@@ -4260,12 +4260,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withOpacity(0.18),
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: const Text(
-          'PENDING REVIEW',
-          style: TextStyle(
+        child: Text(
+          'gov_emergency.badge_pending_review'.tr,
+          style: const TextStyle(
             color: Color(0xFFF59E0B),
             fontSize: 8,
             fontWeight: FontWeight.bold,
@@ -4277,12 +4277,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF3B82F6).withOpacity(0.18),
+          color: const Color(0xFF3B82F6).withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: const Text(
-          'APPROVED',
-          style: TextStyle(
+        child: Text(
+          'gov_emergency.badge_approved'.tr,
+          style: const TextStyle(
             color: Color(0xFF3B82F6),
             fontSize: 8,
             fontWeight: FontWeight.bold,
@@ -4294,12 +4294,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFEF4444).withOpacity(0.18),
+          color: const Color(0xFFEF4444).withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: const Text(
-          'REVOKED',
-          style: TextStyle(
+        child: Text(
+          'gov_emergency.badge_revoked'.tr,
+          style: const TextStyle(
             color: Color(0xFFEF4444),
             fontSize: 8,
             fontWeight: FontWeight.bold,
@@ -4310,12 +4310,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(
-        'EXPIRED',
-        style: TextStyle(
+      child: Text(
+        'gov_emergency.badge_expired'.tr,
+        style: const TextStyle(
           color: AppColors.textMuted,
           fontSize: 8,
           fontWeight: FontWeight.bold,
@@ -4854,9 +4854,10 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       final activeBuses = controller.analyticsActiveVehiclesCount;
       final totalBuses = controller.analyticsTotalVehiclesCount;
 
-      final reachChange = 'gov_analytics.n_of_n_active_buses'.tr
-          .replaceAll('{{active}}', '$activeBuses')
-          .replaceAll('{{total}}', '$totalBuses');
+      final reachChange = 'gov_analytics.n_of_n_active_buses'.trParams({
+        'active': '$activeBuses',
+        'total': '$totalBuses',
+      });
 
       return GridView.count(
         shrinkWrap: true,
@@ -5496,8 +5497,11 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
+                            gradient: viewMode == 'card'
+                                ? AppTheme.primaryGradient
+                                : null,
                             color: viewMode == 'card'
-                                ? const Color(0xFF3B82F6)
+                                ? null
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(6),
                           ),
@@ -5516,8 +5520,11 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
+                            gradient: viewMode == 'table'
+                                ? AppTheme.primaryGradient
+                                : null,
                             color: viewMode == 'table'
-                                ? const Color(0xFF3B82F6)
+                                ? null
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(6),
                           ),
@@ -5588,146 +5595,150 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             else if (viewMode == 'card')
               Column(
                 children: list.map((item) {
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.black26,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder, width: 1),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Rank Badge with AppTheme.primaryGradient
-                            Container(
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                gradient: AppTheme.primaryGradient,
-                                borderRadius: BorderRadius.circular(7),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(
-                                      0xFF3B82F6,
-                                    ).withValues(alpha: 0.3),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '#${item['rank']}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
+                  return InkWell(
+                    onTap: () => controller.updateNavIndex(1),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.black26,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.cardBorder, width: 1),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Rank Badge with AppTheme.primaryGradient
+                              Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  gradient: AppTheme.primaryGradient,
+                                  borderRadius: BorderRadius.circular(7),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(
+                                        0xFF3B82F6,
+                                      ).withValues(alpha: 0.3),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    '#${item['rank']}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
+                              const SizedBox(width: 10),
 
-                            // Name & Category
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['name']?.toString() ?? '',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold,
+                              // Name & Category
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item['name']?.toString() ?? '',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item['category']?.toString() ?? '',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppColors.textMuted,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w500,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      item['category']?.toString() ?? '',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
+                              const SizedBox(width: 8),
 
-                            // Status Pill
-                            _buildStatusPill(item['status']?.toString() ?? ''),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Metrics (Reach & Impressions)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF0F172A,
-                            ).withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${'gov_analytics.reach'.tr.toUpperCase()}: ',
-                                    style: const TextStyle(
-                                      color: AppColors.textMuted,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    item['reach']?.toString() ?? '',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${'gov_analytics.impressions'.tr.toUpperCase()}: ',
-                                    style: const TextStyle(
-                                      color: AppColors.textMuted,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    item['impressions']?.toString() ?? '',
-                                    style: const TextStyle(
-                                      color: Color(0xFF3B82F6),
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              // Status Pill
+                              _buildStatusPill(item['status']?.toString() ?? ''),
                             ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+
+                          // Metrics (Reach & Impressions)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(
+                                0xFF0F172A,
+                              ).withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${'gov_analytics.reach'.tr.toUpperCase()}: ',
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      item['reach']?.toString() ?? '',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${'gov_analytics.impressions'.tr.toUpperCase()}: ',
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      item['impressions']?.toString() ?? '',
+                                      style: const TextStyle(
+                                        color: Color(0xFF3B82F6),
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }).toList(),
@@ -5743,6 +5754,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   headingRowHeight: 36,
                   dataRowMinHeight: 42,
                   dataRowMaxHeight: 46,
+                  showCheckboxColumn: false,
                   border: TableBorder(
                     horizontalInside: BorderSide(
                       color: AppColors.cardBorder.withValues(alpha: 0.4),
@@ -5803,6 +5815,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   ],
                   rows: list.map((item) {
                     return DataRow(
+                      onSelectChanged: (_) => controller.updateNavIndex(1),
                       cells: [
                         DataCell(
                           Row(
@@ -5902,21 +5915,34 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       bg = const Color(0xFF10B981).withValues(alpha: 0.15);
       border = const Color(0xFF10B981).withValues(alpha: 0.4);
       textColor = const Color(0xFF34D399);
-      label = 'common.active'.tr;
+      label = 'gov_analytics.status_live'.tr;
     } else if (s == 'completed') {
       bg = const Color(0xFF3B82F6).withValues(alpha: 0.15);
       border = const Color(0xFF3B82F6).withValues(alpha: 0.4);
       textColor = const Color(0xFF60A5FA);
-      label = 'common.completed'.tr;
-    } else if (s == 'pending_approval' || s == 'scheduled' || s == 'draft') {
+      label = 'gov_analytics.status_completed'.tr;
+    } else if (s == 'pending_approval' || s == 'pending') {
       bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
       border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
       textColor = const Color(0xFFFBBF24);
-      label = 'pending'.tr;
+      label = 'gov_analytics.status_pending'.tr;
+    } else if (s == 'scheduled') {
+      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
+      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
+      textColor = const Color(0xFFFBBF24);
+      label = 'gov_analytics.scheduled'.tr;
+    } else if (s == 'rejected') {
+      bg = const Color(0xFFEF4444).withValues(alpha: 0.15);
+      border = const Color(0xFFEF4444).withValues(alpha: 0.4);
+      textColor = const Color(0xFFF87171);
+      label = 'gov_analytics.status_rejected'.tr;
     } else {
       bg = const Color(0xFF64748B).withValues(alpha: 0.15);
       border = const Color(0xFF64748B).withValues(alpha: 0.4);
       textColor = const Color(0xFF94A3B8);
+      if (s == 'draft') {
+        label = 'draft'.tr;
+      }
     }
 
     return Container(

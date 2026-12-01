@@ -294,7 +294,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
           if (Array.isArray(c.media) && c.media.length > 0) {
             setCreativeItems(c.media.map((m, idx) => ({
               id: m.id || `edit_media_${idx}`,
-              name: m.file_url ? m.file_url.split('/').pop() : `Asset #${idx + 1}`,
+              name: m.file_url ? m.file_url.split('/').pop() : `${t('campaign_create.asset_label', 'Asset')} #${idx + 1}`,
               type: m.media_type === 'video' ? 'Video' : (m.media_type === 'pdf' ? 'PDF' : (m.media_type === 'url' ? 'URL' : 'Image')),
               size: m.file_size ? `${(Number(m.file_size) / (1024 * 1024)).toFixed(1)} MB` : 'Attached',
               resolution: m.resolution || '1920 × 1080',
@@ -337,18 +337,14 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
             const maxDisplays = displayCounts.length ? Math.max(...displayCounts) : 0;
             const avgDisplays = busCount > 0 ? Math.round(actualScreens / busCount) : (r.vehicles?.[0]?.displaysCount || 0);
 
-            const displaysLabel = (minDisplays > 0 && minDisplays === maxDisplays)
-              ? `${minDisplays} Onboard`
-              : (minDisplays > 0 ? `${minDisplays}–${maxDisplays} Onboard (Avg ${avgDisplays})` : `${avgDisplays} Onboard`);
-
             if (!routeMap.has(rid)) {
               routeMap.set(rid, {
                 id: r.id,
                 routeKey: routeKey,
                 code: r.code || `RTE-${r.id}`,
                 name: r.name ? (r.name.includes('⇄') || r.name.toLowerCase().includes('corridor') ? r.name : `${r.name} Corridor`) : `Route ${r.id}`,
-                startPoint: r.startPoint || r.start_point || 'Station A',
-                endPoint: r.endPoint || r.end_point || 'Station B',
+                startPoint: r.startPoint || r.start_point || '',
+                endPoint: r.endPoint || r.end_point || '',
                 city: r.start_city || r.city || fleet.cities || 'Transit Network',
                 fleetId: fleet.id,
                 fleetName: fleet.name,
@@ -356,8 +352,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 fleetType: fleet.fleetType || 'Transit',
                 vehicleCount: busCount,
                 totalScreens: actualScreens,
+                minDisplays,
+                maxDisplays,
+                avgDisplays,
                 screensPerVehicle: avgDisplays || 1,
-                displaysLabel: displaysLabel,
                 vehicles: Array.isArray(r.vehicles) ? r.vehicles.map(v => ({
                   ...v,
                   fleetId: fleet.id,
@@ -389,10 +387,10 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 const minDisp = dispCounts.length ? Math.min(...dispCounts) : 0;
                 const maxDisp = dispCounts.length ? Math.max(...dispCounts) : 0;
                 const avgDisp = existing.vehicleCount > 0 ? Math.round(existing.totalScreens / existing.vehicleCount) : 0;
+                existing.minDisplays = minDisp;
+                existing.maxDisplays = maxDisp;
+                existing.avgDisplays = avgDisp;
                 existing.screensPerVehicle = avgDisp || 1;
-                existing.displaysLabel = (minDisp > 0 && minDisp === maxDisp)
-                  ? `${minDisp} Onboard`
-                  : (minDisp > 0 ? `${minDisp}–${maxDisp} Onboard (Avg ${avgDisp})` : `${avgDisp} Onboard`);
                 // If this fleet actually has vehicles assigned, update operator info
                 if (!existing.hasVehicles && busCount > 0) {
                   existing.fleetId = fleet.id;
@@ -528,8 +526,8 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         ...prev,
         videoUrl: url,
         fileName: detectedYtId
-          ? `YouTube Video (${detectedYtId})`
-          : (trimmed ? 'Online Video Stream' : (active ? active.name : '')),
+          ? `${t('campaign_create.youtube_video', 'YouTube Video')} (${detectedYtId})`
+          : (trimmed ? t('campaign_extra.online_video_stream', 'Online Video Stream') : (active ? active.name : '')),
         resolution: trimmed ? '1080p Stream' : (active ? active.resolution : ''),
         fileSize: trimmed ? 'Cloud Stream' : (active ? active.size : ''),
         duration: trimmed ? 'Adaptive' : (active ? active.duration : ''),
@@ -628,7 +626,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
     const item = {
       id: `media_url_${Date.now()}`,
       file: null, // Streaming link, no file upload
-      name: detectedId ? `YouTube Video (${detectedId})` : 'Online Video Stream',
+      name: detectedId ? `${t('campaign_create.youtube_video', 'YouTube Video')} (${detectedId})` : t('campaign_extra.online_video_stream', 'Online Video Stream'),
       type: 'URL',
       size: 'Cloud Stream',
       previewUrl: thumb || trimmed,
@@ -1278,7 +1276,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
         const item = {
           id: `media_url_${Date.now()}`,
           file: null,
-          name: detectedId ? `YouTube Video (${detectedId})` : 'Online Video Stream',
+          name: detectedId ? `${t('campaign_create.youtube_video', 'YouTube Video')} (${detectedId})` : t('campaign_extra.online_video_stream', 'Online Video Stream'),
           type: 'URL',
           size: 'Cloud Stream',
           previewUrl: thumb || trimmed,
@@ -2076,31 +2074,24 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
       />
 
       {/* Top Breadcrumb & Header */}
+      <Breadcrumb
+        items={[
+          {
+            label: isSuperAdmin
+              ? t('nav.superadmin', 'Super Admin')
+              : isGov
+              ? t('nav.headers.government_portal', 'Government')
+              : t('roles.advertiser', 'Advertiser'),
+            path: `${basePath}/dashboard`,
+            icon: FleetIcons.Dashboard,
+          },
+          { label: isGov ? t('gov.campaigns.title', 'Public Campaigns') : t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
+          { label: editId ? (isGov ? t('gov.campaigns.edit_broadcast', 'Edit Broadcast') : t('campaign.edit_campaign', 'Edit Campaign')) : (isGov ? t('gov.campaigns.create_broadcast', 'Create Public Broadcast') : t('campaign.create_campaign', 'Create Campaign')) },
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              {
-                label: isSuperAdmin
-                  ? t('nav.superadmin', 'Super Admin')
-                  : isGov
-                  ? t('nav.headers.government_portal', 'Government')
-                  : t('roles.advertiser', 'Advertiser'),
-                path: `${basePath}/dashboard`,
-                icon: FleetIcons.Dashboard,
-              },
-              {
-                label: isGov ? t('gov.campaigns.title', 'Public Campaigns') : t('nav.campaigns', 'Campaigns'),
-                path: `${basePath}/campaigns`,
-              },
-              {
-                label: editId
-                  ? (isGov ? t('gov.campaigns.edit_broadcast', 'Edit Broadcast') : t('campaign.edit_campaign', 'Edit Campaign'))
-                  : (isGov ? t('gov.campaigns.create_broadcast', 'Create Public Broadcast') : t('campaign.create_campaign', 'Create Campaign')),
-              },
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
             {editId
               ? (isGov ? t('gov.campaigns.edit_broadcast_title', 'Edit Public Welfare Broadcast') : t('campaign.edit_campaign', 'Edit Campaign'))
@@ -3129,7 +3120,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                             </span>
                             <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-md flex items-center gap-1">
                               <IconLocation className="w-3 h-3 text-slate-500" />
-                              <span>{route.city || t("ag.superadmin.superemergencydetailspage.transit_corridor", "Transit Corridor")}</span>
+                              <span>{route.city ? translateCampaignLabel(t, route.city) : t("ag.superadmin.superemergencydetailspage.transit_corridor", "Transit Corridor")}</span>
                             </span>
                             {isPartialSelection && (
                               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
@@ -3215,7 +3206,15 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                           <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 shadow-2xs">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t('campaign_create.displays_per_bus', 'Displays / Bus')}</p>
                             <p className="text-xs font-black text-slate-800 mt-0.5">
-                              {route.displaysLabel || `${route.screensPerVehicle ?? 0} ${t('campaign_create.onboard', 'Onboard')}`}
+                              {(() => {
+                                const minD = Number(route.minDisplays ?? 0);
+                                const maxD = Number(route.maxDisplays ?? 0);
+                                const avgD = Number(route.avgDisplays ?? route.screensPerVehicle ?? 0);
+                                const onboardLabel = t('campaign_create.onboard', 'Onboard');
+                                if (minD > 0 && minD === maxD) return `${minD} ${onboardLabel}`;
+                                if (minD > 0) return `${minD}–${maxD} ${onboardLabel} (${t('campaign_create.avg_abbr', 'Avg')} ${avgD})`;
+                                return `${avgD} ${onboardLabel}`;
+                              })()}
                             </p>
                           </div>
                         </div>
@@ -3932,15 +3931,15 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                     })}
 
                     <div className="flex justify-between items-center text-slate-400 pt-1.5 border-t border-slate-800/80">
-                      <span>{t('advertiser.create.subtotal_net')}</span>
+                      <span>{t('advertiser.create.subtotal_net', 'Subtotal (Net Airtime)')}</span>
                       <span className="font-bold text-white font-mono">₹ {breakdownCalc.subtotal.toLocaleString()}</span>
                     </div>
 
                     {/* Final Highlighted Payable Amount */}
                     <div className="border-t-2 border-slate-700 pt-3 flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-black text-emerald-400 uppercase tracking-wider block">{t('advertiser.create.total_payable_amount')}</span>
-                        <span className="text-[10px] text-slate-400">{t('advertiser.create.checkout_amount_desc')}</span>
+                        <span className="text-xs font-black text-emerald-400 uppercase tracking-wider block">{t('advertiser.create.total_payable_amount', 'Total Payable Amount')}</span>
+                        <span className="text-[10px] text-slate-400">{t('advertiser.create.checkout_amount_desc', 'Customer checkout link amount')}</span>
                       </div>
                       <span className="text-2xl font-black text-emerald-400 font-mono">
                         ₹ {breakdownCalc.finalTotal.toLocaleString()}
@@ -3949,7 +3948,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   </div>
 
                   <p className="text-[10px] text-slate-400 bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50 leading-relaxed">
-                    <FleetIcons.Zap className="w-3.5 h-3.5 text-amber-400 inline-block mr-1" /><strong>{t('advertiser.create.notice')}</strong> {t('advertiser.create.exact_breakdown_notice')} <strong>₹ {breakdownCalc.finalTotal.toLocaleString()}</strong> {t('ag.advertiser.createcampaignpage.will_be_saved_to_the_campaign_and_charged_to', 'will be saved to the campaign and charged to the customer upon payment checkout link generation.')}
+                    <FleetIcons.Zap className="w-3.5 h-3.5 text-amber-400 inline-block mr-1" /><strong>{t('advertiser.create.notice', 'Notice:')}</strong> {t('advertiser.create.exact_breakdown_notice', 'This exact breakdown total of')} <strong>₹ {breakdownCalc.finalTotal.toLocaleString()}</strong> {t('ag.advertiser.createcampaignpage.will_be_saved_to_the_campaign_and_charged_to', 'will be saved to the campaign and charged to the customer upon payment checkout link generation.')}
                   </p>
                 </div>
 
@@ -3995,7 +3994,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                 {/* Gateway Summary */}
                 <div className="bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/80 rounded-xl p-2.5 text-[11px] space-y-1">
                   <div className="flex justify-between items-center text-slate-500 dark:text-zinc-400 gap-2">
-                    <span className="font-semibold shrink-0">{t('advertiser.create.tracking_gateway')}</span>
+                    <span className="font-semibold shrink-0">{t('advertiser.create.tracking_gateway', 'Tracking Gateway:')}</span>
                     <span className="font-mono text-blue-600 dark:text-blue-400 font-bold truncate text-right" title={getQrTrackingUrl(formData.qrCode)}>
                       {getQrTrackingUrl(formData.qrCode)}
                     </span>
@@ -4497,11 +4496,11 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                   })}
                   {breakdownItems.length === 0 && Math.abs(breakdownCalc.finalTotal - breakdownCalc.baseAmount) > 0 && (
                     <div className="p-3.5 bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 rounded-xl">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400">{t('advertiser.create.taxes_surcharges')}</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400">{t('advertiser.create.taxes_surcharges', 'Taxes & Surcharges')}</span>
                       <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5 font-mono">
                         + ₹ {(breakdownCalc.finalTotal - breakdownCalc.baseAmount).toLocaleString()}
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.create.addons_discounts_taxes')}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.create.addons_discounts_taxes', 'Addons, Discounts & Taxes')}</p>
                     </div>
                   )}
                   <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-800/80 rounded-xl">
@@ -4515,7 +4514,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
 
                 {/* Itemized Billing Ledger Table in Review Step */}
                 <div className="bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 rounded-xl p-3.5 space-y-2">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-zinc-400 tracking-wider block">{t('advertiser.create.itemized_ledger')}</span>
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-zinc-400 tracking-wider block">{t('advertiser.create.itemized_ledger', 'Itemized Billing Ledger:')}</span>
                   <div className="space-y-1.5 text-xs">
                     {breakdownCalc.formattedItems.map((item, idx) => {
                       const amountVal = Number(item.amount || 0);
@@ -4532,7 +4531,7 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                       );
                     })}
                     <div className="border-t border-slate-200 dark:border-zinc-700 pt-2 flex justify-between font-black text-slate-900 dark:text-white text-sm">
-                      <span>{t('advertiser.create.grand_total_desc')}</span>
+                      <span>{t('advertiser.create.grand_total_desc', 'Grand Total (Customer Checkout Amount)')}</span>
                       <span className="font-mono text-emerald-700 dark:text-emerald-400 text-base">₹ {breakdownCalc.finalTotal.toLocaleString()}</span>
                     </div>
                   </div>
@@ -4579,9 +4578,9 @@ export const CreateCampaignPage = ({ ownerType = 'advertiser' }) => {
                       {t('campaign_create.qr_commuters_scanning_desc', 'Commuters scanning this dynamic QR from bus displays are redirected to the campaign portal. Each scan logs timestamp, transit vehicle ID, device type, and GPS metadata into your live campaign analytics.')}
                     </p>
                     <p className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-semibold break-all">
-                      <span className="block text-slate-500 dark:text-zinc-400 font-sans">{t('advertiser.create.tracking_gateway')} <span className="font-mono text-blue-600 dark:text-blue-400 font-bold">{getQrTrackingUrl(formData.qrCode)}</span></span>
+                      <span className="block text-slate-500 dark:text-zinc-400 font-sans">{t('advertiser.create.tracking_gateway', 'Tracking Gateway:')} <span className="font-mono text-blue-600 dark:text-blue-400 font-bold">{getQrTrackingUrl(formData.qrCode)}</span></span>
                       {formData.qrRedirectUrl && (
-                        <span className="block text-slate-500 dark:text-zinc-400 font-sans mt-0.5">{t('advertiser.create.landing_target')} <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">{formData.qrRedirectUrl}</span></span>
+                        <span className="block text-slate-500 dark:text-zinc-400 font-sans mt-0.5">{t('advertiser.create.landing_target', 'Landing Target:')} <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">{formData.qrRedirectUrl}</span></span>
                       )}
                     </p>
                   </div>

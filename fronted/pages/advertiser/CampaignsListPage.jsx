@@ -1,5 +1,4 @@
 import { translateCampaignLabel } from '../../utils/campaignTranslations';
-import { CampaignGeofenceSummary } from '../../components/campaign/CampaignGeofence';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -266,7 +265,7 @@ export const CampaignsListPage = () => {
   };
 
   const handleDelete = async (campaign) => {
-    if (!window.confirm(t("campaign_extra.are_you_sure_you_want_to_delete_campaign_v0_this_action_cannot_be_undone", "Are you sure you want to delete campaign \"{{v0}}\"? This action cannot be undone.", { v0: campaign.name }))) return;
+    if (!window.confirm(t("campaign_extra.are_you_sure_you_want_to_delete_campaign_v0_this_action_cannot_be_undone", "Are you sure you want to delete campaign \"{{v0}}\"? This action cannot be undone.", { v0: translateCampaignLabel(t, campaign.name) }))) return;
     try {
       await toast.promise(deleteCampaign(campaign.dbId || campaign.id), {
         loading: t("campaign_extra.deleting_campaign", "Deleting campaign..."),
@@ -277,23 +276,25 @@ export const CampaignsListPage = () => {
     } catch (_) {}
   };
 
+  const formatCityLabel = (count) => (
+    count === 1
+      ? t('ag.superadmin.assignedworkorderspage.city', 'City')
+      : t('ag.advertiser.campaignslistpage.cities', 'Cities')
+  );
+
   return (
     <div className="w-full space-y-6 pb-12">
 
       {/* Header */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.campaigns', 'Campaigns') },
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              {
-                label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'),
-                path: `${basePath}/dashboard`,
-                icon: FleetIcons.Dashboard,
-              },
-              { label: t('nav.campaigns', 'Campaigns') },
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">{t('campaigns_list.title', 'Campaigns')}</h1>
           <p className="text-sm text-slate-500 dark:text-zinc-400 mt-0.5">{t('campaigns_list.subtitle', 'Manage, track, and monitor all your transit advertising campaigns.')}</p>
         </div>
@@ -355,6 +356,8 @@ export const CampaignsListPage = () => {
           <ViewModeToggle
             viewMode={viewMode}
             onViewModeChange={setViewMode}
+            tableTitle={t('common.table_view', 'Table View')}
+            cardTitle={t('common.grid_view', 'Grid View')}
             tableValue="table"
             cardValue="card"
           />
@@ -420,7 +423,7 @@ export const CampaignsListPage = () => {
                             setOpenMenuId(openMenuId === campaign.id ? null : campaign.id);
                           }}
                           className="p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 transition-colors border border-slate-200 dark:border-zinc-700 shadow-2xs cursor-pointer"
-                          title={t('advertiser.campaigns.actions_title')}
+                          title={t('advertiser.campaigns.actions_title', 'Campaign Actions')}
                         >
                           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
@@ -583,11 +586,11 @@ export const CampaignsListPage = () => {
 
                   {/* Campaign Title & Customer Info */}
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1" title={campaign.name}>
-                      {campaign.name}
+                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1" title={translateCampaignLabel(t, campaign.name)}>
+                      {translateCampaignLabel(t, campaign.name)}
                     </h3>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500 dark:text-zinc-400 font-medium">
-                      <span className="font-bold text-slate-700 dark:text-zinc-300">{campaign.brandName}</span>
+                      <span className="font-bold text-slate-700 dark:text-zinc-300">{translateCampaignLabel(t, campaign.brandName)}</span>
                       {campaign.clientName && (
                         <>
                           <span className="text-slate-300 dark:text-zinc-600">·</span>
@@ -608,12 +611,12 @@ export const CampaignsListPage = () => {
                         {campaign.mediaType === 'video' ? (
                           <>
                             <IconVideo className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                            <span>{t('advertiser.campaigns.media_video')}</span>
+                            <span>{t('advertiser.campaigns.media_video', 'Video')}</span>
                           </>
                         ) : campaign.mediaType === 'pdf' ? (
                           <>
                             <IconDocument className="w-3 h-3 text-rose-600 dark:text-rose-400" />
-                            <span>{t('advertiser.campaigns.media_pdf')}</span>
+                            <span>{t('advertiser.campaigns.media_pdf', 'PDF')}</span>
                           </>
                         ) : campaign.mediaType === 'url' ? (
                           <>
@@ -623,7 +626,7 @@ export const CampaignsListPage = () => {
                         ) : (
                           <>
                             <IconImage className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span>{t('advertiser.campaigns.media_image')}</span>
+                            <span>{t('advertiser.campaigns.media_image', 'Image')}</span>
                           </>
                         )}
                       </span>
@@ -664,22 +667,12 @@ export const CampaignsListPage = () => {
                   </div>
                 </div>
 
-                {/* Target Screens Pill */}
-                <div className="bg-slate-50 dark:bg-zinc-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 text-center text-xs">
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">{campaign.raw?.delivery_mode === 'geofence' ? t('geofence.title', 'Location & Geofencing') : t('campaigns_list.target_screens', 'Target Screens')}</p>
-                  <p className="font-black text-blue-700 dark:text-blue-400 text-sm mt-0.5 flex items-center justify-center gap-1.5">
-                    <IconScreen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>{campaign.raw?.delivery_mode === 'geofence' ? <CampaignGeofenceSummary compact campaign={campaign.raw} /> : campaign.totalScreens.toLocaleString()}</span>
-                  </p>
-                </div>
-
-
                 {/* Bottom Action Footer */}
                 <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-zinc-800">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="text-[11px] text-slate-600 dark:text-zinc-400 font-medium">
-                      {campaign.cities} {campaign.cities === 1 ? t("ag.superadmin.assignedworkorderspage.city", "City") : t("ag.advertiser.campaignslistpage.cities", "Cities")}
+                      {campaign.cities} {formatCityLabel(campaign.cities)}
                       {campaign.fleetOperators?.[0] ? ` · ${campaign.fleetOperators[0]}` : ''}
                     </span>
                   </div>
@@ -709,7 +702,6 @@ export const CampaignsListPage = () => {
                   <th className="py-3.5 px-4 sm:px-6">{t('campaigns_list.table_campaign', 'Campaign')}</th>
                   <th className="py-3.5 px-4">{t('campaigns_list.table_status', 'Status')}</th>
                   <th className="py-3.5 px-4 hidden md:table-cell">{t('campaigns_list.table_duration', 'Duration')}</th>
-                  <th className="py-3.5 px-4 hidden lg:table-cell">{t('campaigns_list.table_target_screens', 'Target Screens')}</th>
                   <th className="py-3.5 px-4">{t('campaigns_list.table_total_amount', 'Total Amount')}</th>
                   <th className="py-3.5 px-4 hidden sm:table-cell">{t('campaigns_list.table_impressions', 'Impressions')}</th>
                   <th className="py-3.5 px-4 sm:px-6 text-right">{t('campaigns_list.table_actions', 'Actions')}</th>
@@ -738,10 +730,10 @@ export const CampaignsListPage = () => {
                             to={`${basePath}/campaigns/${campaign.id}`}
                             className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate block text-sm transition-colors"
                           >
-                            {campaign.name}
+                            {translateCampaignLabel(t, campaign.name)}
                           </Link>
                           <p className="text-[11px] text-slate-400 dark:text-zinc-500 font-medium truncate mt-0.5">
-                            {campaign.brandName} {campaign.clientName ? `· Client: ${campaign.clientName}` : ''} · <span className="font-mono text-slate-500 dark:text-zinc-400">{campaign.id}</span>
+                            {translateCampaignLabel(t, campaign.brandName)} {campaign.clientName ? `· ${t('campaigns_list.client_prefix', 'Client:')} ${campaign.clientName}` : ''} · <span className="font-mono text-slate-500 dark:text-zinc-400">{campaign.id}</span>
                           </p>
                         </div>
                       </div>
@@ -771,11 +763,6 @@ export const CampaignsListPage = () => {
                       {campaign.startDate} – {campaign.endDate}
                     </td>
 
-                    {/* Target Screens */}
-                    <td className="py-4 px-4 whitespace-nowrap hidden lg:table-cell">
-                      <p className="font-bold text-slate-900 dark:text-white">{campaign.raw?.delivery_mode === 'geofence' ? <CampaignGeofenceSummary compact campaign={campaign.raw} /> : campaign.totalScreens.toLocaleString()} {campaign.raw?.delivery_mode !== 'geofence' && t('ag.advertiser.campaignslistpage.screens', 'Screens')}</p>
-                      <p className="text-[10px] text-slate-400 dark:text-zinc-500">{campaign.cities} {t('ag.advertiser.campaignslistpage.cities', 'Cities')}</p>
-                    </td>
 
                     {/* Total Amount */}
                     <td className="py-4 px-4 whitespace-nowrap font-black text-slate-900 dark:text-white">
@@ -797,7 +784,7 @@ export const CampaignsListPage = () => {
                             setOpenMenuId(openMenuId === campaign.id ? null : campaign.id);
                           }}
                           className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors shadow-sm cursor-pointer"
-                          title={t('advertiser.campaigns.actions_title')}
+                          title={t('advertiser.campaigns.actions_title', 'Campaign Actions')}
                         >
                           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />

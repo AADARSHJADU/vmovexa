@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -145,15 +145,15 @@ export const AdvertiserNotificationsPage = () => {
   return (
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Header */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.notifications_alerts', 'Notifications & Alerts') },
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
-              { label: t('advertiser.notifications.breadcrumb', 'Notifications & Alerts') },
-            ]}
-            className="mb-2"
-          />
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
               {t('ag.advertiser.advertisernotificationspage.notifications_and_alerts', 'Notifications & Alerts')}
@@ -239,8 +239,8 @@ export const AdvertiserNotificationsPage = () => {
           <p className="text-base font-black text-slate-900 dark:text-white">{t('advertiser.notifications.no_notifications')}</p>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
             {searchQuery
-              ? `No alerts match your search query "${searchQuery}".`
-              : "You're all caught up. Campaign, payment, and system alerts will show up here."}
+              ? t('advertiser.notifications.no_search_results', 'No alerts match your search query "{{search}}".', { search: searchQuery })
+              : t('advertiser.notifications.empty_hint', "You're all caught up. Campaign, payment, and system alerts will show up here.")}
           </p>
         </div>
       ) : (
@@ -261,7 +261,7 @@ export const AdvertiserNotificationsPage = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">{n.title}</h3>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
-                        {n.category}
+                        {t(`notifications.tab_${String(n.category).toLowerCase()}`, n.category)}
                       </span>
                       {!n.read && <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>}
                     </div>

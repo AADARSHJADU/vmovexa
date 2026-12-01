@@ -657,9 +657,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                           ],
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Official contact point for municipal transit clearance orders',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        Text(
+                          'gov_create.contact_point_desc'.tr,
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                         ),
                       ],
                     ),
@@ -974,11 +974,11 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                     ),
                   ],
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'Supports YouTube, Shorts, youtu.be, or direct online streaming MP4 links.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+                    'gov_create.supports_stream_links'.tr,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                   ),
                 ),
               ],
@@ -1006,14 +1006,14 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                   child: const Icon(Icons.cloud_upload_rounded, color: Color(0xFF818CF8), size: 28),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Upload Creative Assets',
-                  style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                Text(
+                  'gov_create.upload_creative_assets'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Attach images, videos, or PDF documents to broadcast on screens',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                Text(
+                  'gov_create.attach_assets_desc'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                 ),
                 const SizedBox(height: 14),
 
@@ -1051,9 +1051,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Supported Formats: JPG, PNG, WEBP, MP4, MOV, PDF · Up to 50 MB each',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                Text(
+                  'gov_create.supported_formats_hint'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
                 ),
               ],
             ),
@@ -1075,9 +1075,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                   : active.type == 'PDF'
                       ? 'pdf_document_tab'.tr
                       : active.type == 'URL'
-                          ? 'Online Stream'
-                          : 'PNG / JPG Image')
-              : 'PNG / JPG Image';
+                          ? 'gov_create.online_stream'.tr
+                          : 'gov_create.png_jpg_image'.tr)
+              : 'gov_create.png_jpg_image'.tr;
 
           return Container(
             padding: const EdgeInsets.all(14),
@@ -1181,9 +1181,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
-                  child: const Text(
-                    '● Live YouTube Stream Player',
-                    style: TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  child: Text(
+                    'gov_create.live_yt_player'.tr,
+                    style: const TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.bold),
                   ),
                 )
               else
@@ -1193,9 +1193,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                     color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
-                    'Standby Mockup',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                  child: Text(
+                    'gov_create.standby_mockup'.tr,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
                   ),
                 ),
             ],
@@ -1681,7 +1681,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
         Obx(() => _buildSectionHeader(
           title: controller.deliveryMode.value == 'geofence' ? 'geospatial_loc_geofence'.tr : 'step_transit_routes'.tr,
           subtitle: controller.deliveryMode.value == 'geofence'
-              ? 'Target screens dynamically inside circular geofences (100m to 50km radius).'
+              ? 'gov_create.geofence_step3_sub'.tr
               : 'gov_step3_subtitle'.tr,
         )),
         const SizedBox(height: 12),
@@ -1691,8 +1691,8 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
           children: [
             Expanded(
               child: _buildDeliveryModeTab(
-                title: 'Geofence Targeting',
-                subtitle: 'Location & Radius',
+                title: 'gov_create.geofence_targeting'.tr,
+                subtitle: 'gov_create.location_radius'.tr,
                 icon: Icons.radar_rounded,
                 isSelected: controller.deliveryMode.value == 'geofence',
                 onTap: controller.isEditMode.value
@@ -1706,8 +1706,8 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
             const SizedBox(width: 8),
             Expanded(
               child: _buildDeliveryModeTab(
-                title: 'Transit Inventory',
-                subtitle: 'Buses & Routes',
+                title: 'gov_create.transit_inventory'.tr,
+                subtitle: 'gov_create.buses_routes'.tr,
                 icon: Icons.directions_bus_rounded,
                 isSelected: controller.deliveryMode.value == 'inventory',
                 onTap: controller.isEditMode.value
@@ -2422,12 +2422,12 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                             children: [
                               Icon(Icons.directions_bus_rounded, size: 13, color: isInside ? const Color(0xFF10B981) : Colors.white54),
                               const SizedBox(width: 6),
-                              Text(v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Text(v.busNumber.isNotEmpty ? v.busNumber : 'gov_create.bus_hash'.trParams({'id': '${v.vehicleId}'}), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                             ],
                           ),
                           Row(
                             children: [
-                              Text('${v.distanceM}m away', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                              Text('gov_create.distance_m_away'.trParams({'meters': '${v.distanceM}'}), style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -2833,9 +2833,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Configure campaign flight calendar dates, repeat frequency, active weekly days, and daily bus screen operating hours.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  Text(
+                    'gov_create.schedule_step4_desc'.tr,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -2874,15 +2874,15 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                   children: [
                     const Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFF59E0B)),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Quick Duration Presets',
-                      style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'gov_create.quick_duration_presets'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
-                const Text(
-                  'Click to set flight window instantly',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+                Text(
+                  'gov_create.click_set_window'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                 ),
               ],
             ),
@@ -2999,13 +2999,13 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.refresh_rounded, size: 16, color: Color(0xFF3B82F6)),
-                SizedBox(width: 6),
+                const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFF3B82F6)),
+                const SizedBox(width: 6),
                 Text(
-                  'Repeat Frequency',
-                  style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  'gov_create.repeat_frequency'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -3016,25 +3016,25 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                 {
                   'key': 'Daily',
                   'title': 'repeat_daily_everyday'.tr,
-                  'sub': 'Mon–Sun (All 7 Days)',
+                  'sub': 'gov_create.mon_sun_all_days'.tr,
                   'icon': Icons.sync_rounded,
                 },
                 {
                   'key': 'Weekdays',
                   'title': 'repeat_weekdays_only'.tr,
-                  'sub': 'Mon–Fri (Work Rush)',
+                  'sub': 'gov_create.mon_fri_work_rush'.tr,
                   'icon': Icons.work_outline_rounded,
                 },
                 {
                   'key': 'Weekends',
                   'title': 'repeat_weekends_only'.tr,
-                  'sub': 'Sat–Sun (Leisure)',
+                  'sub': 'gov_create.sat_sun_leisure'.tr,
                   'icon': Icons.weekend_outlined,
                 },
                 {
                   'key': 'Custom',
                   'title': 'repeat_custom_days'.tr,
-                  'sub': 'Handpick Days',
+                  'sub': 'gov_create.handpick_days'.tr,
                   'icon': Icons.calendar_month_rounded,
                 },
               ];
@@ -3417,10 +3417,10 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Slot available for the selected routes, buses, screens, days, and time window.',
-                        style: TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.w600),
+                        'gov_create.slot_available_msg'.tr,
+                        style: const TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -3503,7 +3503,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('IST (UTC+05:30)', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                          Text('gov_create.timezone_ist'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                           Text('edge_iot_sync_note'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
                         ],
                       ),
@@ -3831,9 +3831,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Enter standard base broadcast rate before custom surcharges and taxes.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+            Text(
+              'gov_create.base_rate_desc'.tr,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
             ),
           ],
         ),
@@ -3845,17 +3845,17 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Column(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Itemized Payment Breakdown',
-                      style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      'gov_create.itemized_breakdown'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Add dynamic custom charges, discounts, and taxes.',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+                      'gov_create.itemized_breakdown_desc'.tr,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                     ),
                   ],
                 ),
@@ -4620,7 +4620,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               : 'review_transit_routes'.tr,
           onEdit: () => controller.goToStep(3),
           badge: controller.deliveryMode.value == 'geofence'
-              ? '${controller.targetingPreview.value?.eligibleDevices ?? 0} Eligible Devices'
+              ? 'gov_create.eligible_devices_count'.trParams({'count': '${controller.targetingPreview.value?.eligibleDevices ?? 0}'})
               : '${controller.totalSelectedVehicles} ${'buses_unit'.tr} · ${controller.totalSelectedScreens} ${'screens_unit'.tr}',
           children: controller.deliveryMode.value == 'geofence'
               ? [
@@ -4628,24 +4628,24 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                     children: [
                       Expanded(
                         child: _buildMetricTile(
-                          label: 'Target Zones',
-                          value: '${controller.geofences.length} Zones',
+                          label: 'gov_create.target_zones'.tr,
+                          value: 'gov_create.zones_count'.trParams({'count': '${controller.geofences.length}'}),
                           icon: Icons.radar_rounded,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildMetricTile(
-                          label: 'Buses Inside',
-                          value: '${controller.targetingPreview.value?.insideVehicles ?? 0} Buses',
+                          label: 'gov_create.buses_inside'.tr,
+                          value: '${controller.targetingPreview.value?.insideVehicles ?? 0} ${'buses_unit'.tr}',
                           icon: Icons.directions_bus_rounded,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildMetricTile(
-                          label: 'Supported Devices',
-                          value: '${controller.targetingPreview.value?.supportedDevices ?? 0} Devices',
+                          label: 'geofence_supported'.tr,
+                          value: 'gov_create.devices_count'.trParams({'count': '${controller.targetingPreview.value?.supportedDevices ?? 0}'}),
                           icon: Icons.tv_rounded,
                         ),
                       ),
@@ -4653,8 +4653,8 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                   ),
                   if (controller.geofences.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    const Text('Configured Geofences',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    Text('gov_create.configured_geofences'.tr,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
                     ...controller.geofences.map((gf) {
                       return Container(
@@ -4681,7 +4681,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    gf.label.isNotEmpty ? gf.label : 'Geofence Zone',
+                                    gf.label.isNotEmpty ? gf.label : 'gov_create.geofence_zone'.tr,
                                     style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

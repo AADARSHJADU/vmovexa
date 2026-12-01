@@ -629,6 +629,18 @@
 //   // Quick Campaign Actions
 //   // ==========================================================
 //
+//   Future<void> submitCampaign(String id) async {
+//     final res = await _service.submitCampaign(id);
+//     if (res.success) {
+//       Get.snackbar('success'.tr, 'campaign_submitted_review_msg'.tr,
+//           backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+//       fetchCampaigns();
+//     } else {
+//       Get.snackbar('error_title'.tr, res.message ?? 'campaign_submit_failed_msg'.tr,
+//           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+//     }
+//   }
+//
 //   Future<void> startCampaign(String id) async {
 //     final res = await _service.startCampaign(id);
 //     if (res.success) {
@@ -744,6 +756,7 @@
 // }
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
@@ -902,7 +915,12 @@ class AdvertiserDashboardController extends GetxController {
     try {
       final res = await _service.getCampaigns(ownerType: 'advertiser');
       if (res.success && res.data != null) {
-        allCampaigns.assignAll(res.data!);
+        final commercialOnly = res.data!.where((c) {
+          final isGov = c.ownerType.toLowerCase() == 'government' ||
+              (c.type ?? '').toLowerCase() == 'government_psa';
+          return !isGov;
+        }).toList();
+        allCampaigns.assignAll(commercialOnly);
         _applyFilter();
         _syncReportOptions();
         debugPrint('✅ [Campaigns] loaded ${allCampaigns.length} campaigns');
@@ -981,7 +999,9 @@ class AdvertiserDashboardController extends GetxController {
           });
         }
       }
-      perfSeries.assignAll(list.take(7).toList());
+      list.sort((a, b) => (a['rawDate'] as String).compareTo(b['rawDate'] as String));
+      final lastSeven = list.length > 7 ? list.sublist(list.length - 7) : list;
+      perfSeries.assignAll(lastSeven);
     } else {
       perfSeries.clear();
     }
@@ -1127,12 +1147,23 @@ class AdvertiserDashboardController extends GetxController {
     return sum;
   }
 
-  String formatMoney(num amount) {
+  bool get hasOverviewAnalytics =>
+      overviewStats.isNotEmpty &&
+      (overviewStats['isOverview'] == true ||
+          overviewStats.containsKey('activeCampaigns') ||
+          overviewStats.containsKey('impressionsDelivered') ||
+          overviewStats.containsKey('impressions'));
+
+  String formatCount(num? count) {
+    if (count == null) return '—';
+    return NumberFormat('#,##,###', 'en_IN').format(count.round());
+  }
+
+  String formatMoney(num? amount) {
+    if (amount == null) return '—';
     final v = amount.toDouble();
-    if (v >= 10000000) return '₹ ${(v / 10000000).toStringAsFixed(2)}Cr';
     if (v >= 100000) return '₹ ${(v / 100000).toStringAsFixed(2)}L';
-    if (v >= 1000) return '₹ ${(v / 1000).toStringAsFixed(1)}K';
-    return '₹ ${v.toStringAsFixed(0)}';
+    return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(v)}';
   }
 
   List<CampaignModel> get recentCampaigns => allCampaigns.take(5).toList();
@@ -1142,7 +1173,7 @@ class AdvertiserDashboardController extends GetxController {
   // ==========================================================
 
   void setLifecycleTab(String tab) {
-    activeLifecycleTab.value = tab;
+    activeLifecycleTab.value = tab == 'roles' ? 'roles' : 'pipeline';
   }
 
   void selectPipelineStep(int step) {
@@ -1417,7 +1448,11 @@ class AdvertiserDashboardController extends GetxController {
         final phone = (c.clientPhone ?? '').toLowerCase();
         final email = (c.clientEmail ?? '').toLowerCase();
         final brand = (c.brandName ?? '').toLowerCase();
-        return title.contains(query) ||
+        final matchesGeo = c.geofences.any(
+          (f) => '${f.label} ${f.address}'.toLowerCase().contains(query),
+        );
+        return matchesGeo ||
+            title.contains(query) ||
             client.contains(query) ||
             id.contains(query) ||
             code.contains(query) ||
@@ -1452,39 +1487,93 @@ class AdvertiserDashboardController extends GetxController {
   // Quick Campaign Actions
   // ==========================================================
 
-  Future<void> startCampaign(String id) async {
-    final res = await _service.startCampaign(id);
+  Future<void> submitCampaign(String id) async {
+    final res = await _service.submitCampaign(id);
     if (res.success) {
-      Get.snackbar('success'.tr, 'campaign_started_success'.tr,
+      Get.snackbar('success'.tr, 'campaign_submitted_review_msg'.tr,
           backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
       fetchCampaigns();
     } else {
-      Get.snackbar('error_title'.tr, res.message ?? 'campaign_start_failed'.tr,
+      Get.snackbar('error_title'.tr, res.message ?? 'campaign_submit_failed_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+    }
+  }
+
+  Future<void> startCampaign(String id, {bool isResume = false}) async {
+    if (busyCampaignId.value == id) return;
+    busyCampaignId.value = id;
+    try {
+      final res = await _service.startCampaign(id);
+      if (res.success) {
+        Get.snackbar(
+          'success'.tr,
+          isResume ? 'campaign_resumed_live_msg'.tr : 'campaign_started_success'.tr,
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+        );
+        await fetchCampaigns();
+      } else {
+        Get.snackbar(
+          'error_title'.tr,
+          res.message ?? 'campaign_start_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+        );
+      }
+    } finally {
+      busyCampaignId.value = '';
     }
   }
 
   Future<void> pauseCampaign(String id) async {
-    final res = await _service.pauseCampaign(id);
-    if (res.success) {
-      Get.snackbar('success'.tr, 'campaign_paused_msg'.tr,
-          backgroundColor: const Color(0xFFF97316), colorText: Colors.white);
-      fetchCampaigns();
-    } else {
-      Get.snackbar('error_title'.tr, res.message ?? 'campaign_pause_failed'.tr,
-          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+    if (busyCampaignId.value == id) return;
+    busyCampaignId.value = id;
+    try {
+      final res = await _service.stopCampaign(id);
+      if (res.success) {
+        Get.snackbar(
+          'success'.tr,
+          'campaign_paused_msg'.tr,
+          backgroundColor: const Color(0xFFF97316),
+          colorText: Colors.white,
+        );
+        await fetchCampaigns();
+      } else {
+        Get.snackbar(
+          'error_title'.tr,
+          res.message ?? 'campaign_pause_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+        );
+      }
+    } finally {
+      busyCampaignId.value = '';
     }
   }
 
   Future<void> endCampaign(String id) async {
-    final res = await _service.endCampaign(id);
-    if (res.success) {
-      Get.snackbar('success'.tr, 'campaign_completed_success'.tr,
-          backgroundColor: const Color(0xFF3B82F6), colorText: Colors.white);
-      fetchCampaigns();
-    } else {
-      Get.snackbar('error_title'.tr, res.message ?? 'campaign_complete_failed'.tr,
-          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+    if (busyCampaignId.value == id) return;
+    busyCampaignId.value = id;
+    try {
+      final res = await _service.endCampaign(id);
+      if (res.success) {
+        Get.snackbar(
+          'success'.tr,
+          'campaign_completed_success'.tr,
+          backgroundColor: const Color(0xFF3B82F6),
+          colorText: Colors.white,
+        );
+        await fetchCampaigns();
+      } else {
+        Get.snackbar(
+          'error_title'.tr,
+          res.message ?? 'campaign_complete_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+        );
+      }
+    } finally {
+      busyCampaignId.value = '';
     }
   }
 

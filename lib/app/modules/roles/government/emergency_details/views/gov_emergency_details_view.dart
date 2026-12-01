@@ -1119,7 +1119,12 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                             Text(g.label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                             if (g.address.isNotEmpty)
                               Text(g.address, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text('Lat: ${g.latitude?.toStringAsFixed(4)}, Lng: ${g.longitude?.toStringAsFixed(4)} · ${g.radiusKm.toStringAsFixed(1)} km',
+                            Text(
+                                'gov_emergency.lat_lng_radius'.trParams({
+                                  'lat': g.latitude?.toStringAsFixed(4) ?? '0.0',
+                                  'lng': g.longitude?.toStringAsFixed(4) ?? '0.0',
+                                  'km': g.radiusKm.toStringAsFixed(1),
+                                }),
                                 style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5, fontFamily: 'monospace')),
                           ],
                         ),

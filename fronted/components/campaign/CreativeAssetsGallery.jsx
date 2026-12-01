@@ -85,7 +85,7 @@ export function CreativeAssetsGallery({ creativeItems, selectedPreviewIndex, fil
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <div className="flex items-center gap-1" title={t('advertiser.create.play_duration_hint')}>
+                          <div className="flex items-center gap-1" title={t('advertiser.create.play_duration_hint', 'Seconds this creative plays on screen')}>
                             <span className="text-[10px] font-bold text-slate-500 uppercase">{t('ag.advertiser.createcampaignpage.seq', 'Seq')} {idx + 1}</span>
                             <input
                               type="text"
@@ -104,7 +104,7 @@ export function CreativeAssetsGallery({ creativeItems, selectedPreviewIndex, fil
                               className="w-14 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-xs font-bold text-slate-800 dark:text-white text-center"
                               aria-label={t('gov.emergency.display_seconds_for', 'Display seconds for {{name}}', { name: item.name })}
                             />
-                            <span className="text-[10px] font-bold text-slate-500">{t('advertiser.create.sec')}</span>
+                            <span className="text-[10px] font-bold text-slate-500">{t('advertiser.create.sec', 'sec')}</span>
                           </div>
                           <button
                             type="button"

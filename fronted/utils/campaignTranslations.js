@@ -1,6 +1,7 @@
 // Translate presentation labels without changing saved campaign values.
 const CAMPAIGN_LABEL_KEYS = {
   "All": "admin.drivers.tab_all",
+  "Untitled Campaign": "campaign_extra.untitled_campaign",
   "Approved": "admin.vehicles.approved",
   "Running": "campaigns.status.running",
   "Scheduled": "ag.admin.admincampaignmappingpage.scheduled",

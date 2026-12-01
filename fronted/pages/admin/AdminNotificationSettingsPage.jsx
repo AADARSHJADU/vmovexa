@@ -19,9 +19,9 @@ export const AdminNotificationSettingsPage = () => {
   const settingsObj = remoteSettings?.settings || remoteSettings;
   const webEnabled = Boolean(settingsObj?.channel_in_app ?? true);
   const pushEnabled = Boolean(settingsObj?.channel_push ?? true);
-  const smsEnabled = Boolean(settingsObj?.channel_sms ?? true);
+  const smsEnabled = Boolean(settingsObj?.channel_sms ?? false);
   const emailEnabled = Boolean(settingsObj?.channel_email ?? true);
-  const whatsappEnabled = Boolean(settingsObj?.channel_whatsapp ?? true);
+  const whatsappEnabled = Boolean(settingsObj?.channel_whatsapp ?? false);
   const masterEnabled = Boolean(settingsObj?.master_push ?? true);
 
   // Each toggle persists immediately to the backend (user_notification_settings),

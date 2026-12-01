@@ -55,6 +55,7 @@ export const I18nProvider = ({ children }) => {
   // Initial language: English ('en') is primary default
   const [currentLanguage, setCurrentLanguage] = useState(getInitialLanguage);
   const pendingLanguageRef = useRef(null);
+  const bundleRequestRef = useRef(0);
 
   const [languages, setLanguages]     = useState(DEFAULT_LANGUAGES);
   const [translations, setTranslations] = useState(() => LOCAL_TRANSLATIONS[getInitialLanguage()] || {});
@@ -73,10 +74,14 @@ export const I18nProvider = ({ children }) => {
 
   // Fetch translation bundle for a language via service
   const fetchBundle = useCallback(async (langCode) => {
+    const requestId = ++bundleRequestRef.current;
     try {
       setLoading(true);
       const localFallback = LOCAL_TRANSLATIONS[langCode] || {};
       const data = await i18nService.getBundle(langCode);
+      // A slower response for the previous language must not replace the
+      // bundle selected by a newer click in the header language switcher.
+      if (requestId !== bundleRequestRef.current) return;
       const remoteKeys = data?.keys || {};
       const safeRemoteKeys = langCode === 'en'
         ? Object.fromEntries(
@@ -89,11 +94,14 @@ export const I18nProvider = ({ children }) => {
       document.documentElement.dir  = dir;
       document.documentElement.lang = langCode;
     } catch {
+      if (requestId !== bundleRequestRef.current) return;
       // Keep local fallback on network error
       const localFallback = LOCAL_TRANSLATIONS[langCode] || {};
       setTranslations(localFallback);
+      document.documentElement.dir = 'ltr';
+      document.documentElement.lang = langCode;
     } finally {
-      setLoading(false);
+      if (requestId === bundleRequestRef.current) setLoading(false);
     }
   }, []);
 
@@ -109,6 +117,7 @@ export const I18nProvider = ({ children }) => {
   const applyLanguage = useCallback((langCode, markUserSelected = true) => {
     if (!langCode) return;
     setCurrentLanguage(langCode);
+    document.documentElement.lang = langCode;
     localStorage.setItem('vmovexa_lang', langCode);
     if (markUserSelected) {
       localStorage.setItem('vmovexa_lang_user_selected', 'true');

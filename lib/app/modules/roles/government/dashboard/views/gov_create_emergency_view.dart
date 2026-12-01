@@ -1672,11 +1672,11 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   height: 12,
                                   child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFFEF4444)),
                                 )
-                              : const Row(
+                              : Row(
                                   children: [
-                                    Icon(Icons.refresh_rounded, color: Color(0xFFF87171), size: 12),
-                                    SizedBox(width: 4),
-                                    Text('Refresh', style: TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold)),
+                                    const Icon(Icons.refresh_rounded, color: Color(0xFFF87171), size: 12),
+                                    const SizedBox(width: 4),
+                                    Text('common.refresh'.tr, style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                         ),
@@ -1756,7 +1756,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   ],
                                 ),
                                 Text(
-                                  v.distanceM > 0 ? '${(v.distanceM / 1000).toStringAsFixed(1)} km away' : v.state,
+                                  v.distanceM > 0
+                                      ? 'gov_emergency.km_away'.trParams({'km': (v.distanceM / 1000).toStringAsFixed(1)})
+                                      : v.state,
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
                                 ),
                               ],
@@ -1769,7 +1771,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       child: Center(
                         child: Text(
-                          isLoading ? 'Evaluating GPS & edge devices...' : 'Add a location or tap Refresh Preview to compute targeting reach.',
+                          isLoading ? 'gov_emergency.evaluating_reach'.tr : 'gov_emergency.add_loc_refresh_preview'.tr,
                           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                           textAlign: TextAlign.center,
                         ),

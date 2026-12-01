@@ -386,7 +386,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final chartHeight = constraints.maxHeight - 28;
+                    // final chartHeight = constraints.maxHeight - 28;
+                    final chartHeight = (constraints.maxHeight - 48).clamp(20.0, double.infinity);
                     final isFewItems = daysTrend.length <= 4;
                     final barContainerWidth = isFewItems ? 54.0 : 38.0;
                     final barWidth = isFewItems ? 28.0 : 22.0;
@@ -421,7 +422,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 2),
                                   Container(
                                     width: barWidth,
                                     height: barHeight,
@@ -431,7 +432,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                       borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 3),
                                   Text(
                                     dayLabel,
                                     maxLines: 1,
@@ -728,20 +729,26 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                               style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.bold),
                             ),
                           ),
-                          const SizedBox(width: 6),
+
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            item['name']?.toString() ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
                           Text(
                             item['id']?.toString() ?? '',
                             style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        item['name']?.toString() ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                      ),
+
                     ],
                   ),
                 ),

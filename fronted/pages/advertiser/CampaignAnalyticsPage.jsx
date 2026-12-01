@@ -1,6 +1,6 @@
 import { translateCampaignLabel } from '../../utils/campaignTranslations';
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useAdvertiserRole } from '../../hooks/advertiser/useAdvertiserRole';
@@ -15,6 +15,7 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const isGov = ownerType === 'government' || location.pathname.includes('/government');
   const isSuperAdmin = location.pathname.startsWith('/superadmin');
   const basePath = isSuperAdmin
@@ -41,8 +42,8 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   const campaignAnalytics = advAnalytics;
   const loadCampaignAnalytics = loadAdvAnalytics;
 
-  const selectedFilter = id || 'all';
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'routes' | 'telemetry' | 'qr'
+  const selectedFilter = id || searchParams.get('campaign') || 'all';
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'qr'
   const [isExporting, setIsExporting] = useState(false);
   const [period, setPeriod] = useState('all'); // '7d' | '30d' | 'all'
   const [refreshing, setRefreshing] = useState(false);
@@ -50,10 +51,6 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   // Telemetry table pagination
   const [telemetryPage, setTelemetryPage] = useState(1);
   const [telemetryPageSize, setTelemetryPageSize] = useState(10);
-
-  // Routes table pagination
-  const [routesPage, setRoutesPage] = useState(1);
-  const [routesPageSize, setRoutesPageSize] = useState(10);
 
   // Normalize campaigns array
   const campaigns = useMemo(() => {
@@ -67,15 +64,16 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
     loadCampaigns().catch(() => {});
   }, [loadCampaigns]);
 
-  // Sync selectedFilter with route param :id
+  // Keep analytics in this component. Legacy /campaigns/:id/analytics routes and
+  // the canonical /analytics?campaign=:id filter both resolve through this effect.
   useEffect(() => {
-    if (id) {
-      loadCampaignAnalytics(id).catch(() => {});
-      loadCampaignReviews(id).catch(() => {});
+    if (selectedFilter !== 'all') {
+      loadCampaignAnalytics(selectedFilter).catch(() => {});
+      loadCampaignReviews(selectedFilter).catch(() => {});
     } else {
       loadCampaignAnalytics('all').catch(() => {});
     }
-  }, [id, loadCampaignAnalytics, loadCampaignReviews]);
+  }, [selectedFilter, loadCampaignAnalytics, loadCampaignReviews]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -102,14 +100,10 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   // Handle Campaign Dropdown Selection
   const handleCampaignChange = (newVal) => {
     setTelemetryPage(1);
-    setRoutesPage(1);
     if (!newVal || newVal === 'all') {
       navigate(`${basePath}/analytics`);
-      loadCampaignAnalytics('all').catch(() => {});
     } else {
-      navigate(`${basePath}/campaigns/${newVal}/analytics`);
-      loadCampaignAnalytics(newVal).catch(() => {});
-      loadCampaignReviews(newVal).catch(() => {});
+      navigate(`${basePath}/analytics?campaign=${encodeURIComponent(newVal)}`);
     }
   };
 
@@ -142,7 +136,6 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   const formatMoney = (value) => (value === null ? '—' : `₹ ${value.toLocaleString('en-IN')}`);
 
   const budget = metric(analyticsData?.totalAmount ?? analyticsData?.budget);
-  const spent = metric(analyticsData?.spent);
   const impressions = metric(analyticsData?.impressionsDelivered ?? analyticsData?.impressions);
   const playbacks = metric(analyticsData?.totalPlaybacks);
   const scans = metric(analyticsData?.totalScans);
@@ -150,32 +143,6 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
   const selectedReviews = !isOverview && String(reviewCampaignId ?? '') === String(currentCampaign?.id ?? selectedFilter)
     ? reviews
     : null;
-
-  // Target routes and screens breakdown
-  const targetRoutes = useMemo(() => {
-    if (analyticsData?.routes && Array.isArray(analyticsData.routes)) {
-      return analyticsData.routes;
-    }
-    if (analyticsData?.targets && Array.isArray(analyticsData.targets)) {
-      return analyticsData.targets.map(t => ({
-        name: t.routeName || null,
-        fleetName: t.fleetName || null,
-        code: t.routeCode || null,
-        city: t.city || null,
-        screens: metric(t.screensCount),
-        vehicles: metric(t.vehiclesCount),
-        startPoint: t.startPoint,
-        endPoint: t.endPoint,
-      }));
-    }
-    return [];
-  }, [analyticsData]);
-
-  const totalRoutePages = Math.max(1, Math.ceil(targetRoutes.length / routesPageSize));
-  const paginatedRoutes = useMemo(() => {
-    const from = (routesPage - 1) * routesPageSize;
-    return targetRoutes.slice(from, from + routesPageSize);
-  }, [targetRoutes, routesPage, routesPageSize]);
 
   // Daily telemetry
   const dailyTelemetry = useMemo(() => {
@@ -208,27 +175,105 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
     }
     setIsExporting(true);
     try {
+      const csvValue = (value) => {
+        if (value === null || value === undefined) return '';
+        const text = String(value);
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      };
+      const reportReviews = isOverview ? (analyticsData.reviews || []) : (selectedReviews?.reviews || []);
+      const ratingSummary = isOverview ? analyticsData.reviewSummary : selectedReviews;
+      const ratingDistribution = [1, 2, 3, 4, 5].reduce((result, rating) => {
+        result[rating] = reportReviews.filter((review) => {
+          const overall = (Number(review.driverRating || 0) + Number(review.busRating || 0) + Number(review.serviceRating || 0)) / 3;
+          return Math.round(overall) === rating;
+        }).length;
+        return result;
+      }, {});
+      const campaignDetails = [
+        ['Owner Type', analyticsData.ownerType || currentCampaign?.owner_type || ''],
+        ['Campaign Type', analyticsData.type || currentCampaign?.type || ''],
+        ['Category', analyticsData.category || currentCampaign?.category || ''],
+        ['Brand Name', analyticsData.brandName || currentCampaign?.brand_name || ''],
+        ['Client Name', analyticsData.clientName || currentCampaign?.client_name || ''],
+        ['Client Company', analyticsData.clientCompany || currentCampaign?.client_company || ''],
+        ['Description', analyticsData.description || currentCampaign?.description || ''],
+        ['Objective', analyticsData.objective || currentCampaign?.objective || ''],
+        ['Target Audience', analyticsData.targetAudience || currentCampaign?.target_audience || ''],
+        ['Delivery Mode', analyticsData.deliveryMode || currentCampaign?.delivery_mode || ''],
+        ['Start Date', analyticsData.startDate || currentCampaign?.start_date || ''],
+        ['End Date', analyticsData.endDate || currentCampaign?.end_date || ''],
+        ['Daily Start Time', analyticsData.broadcastStartTime || currentCampaign?.broadcast_start_time || ''],
+        ['Daily End Time', analyticsData.broadcastEndTime || currentCampaign?.broadcast_end_time || ''],
+        ['Active Days', (analyticsData.activeDays || currentCampaign?.active_days || []).join?.(' | ') || ''],
+        ['Priority', analyticsData.priority || currentCampaign?.priority || ''],
+        ['Payment Status', analyticsData.paymentStatus || currentCampaign?.payment_status || ''],
+      ];
       const rows = [
         [t("campaign_extra.campaign_analytics_performance_report", "Campaign Analytics Performance Report"), ''],
         [t("finance.reports.generated_date", "Generated Date"), new Date().toISOString()],
+        ['Scope', isOverview ? 'All Campaigns' : 'Selected Campaign'],
         [t("campaign_create.campaign_title", "Campaign Title"), title],
         [t("public_pay.campaign_code", "Campaign Code"), code || ''],
-        [t("admin.billing.th_status", "Status"), status ? translateCampaignLabel(t, status) : ''],
-        [t("campaign_extra.total_budget_inr", "Total Budget (INR)"), budget],
-        [t("campaign_extra.amount_spent_inr", "Amount Spent (INR)"), spent],
-        [t("advertiser.analytics.th_impressions", "Impressions Delivered"), impressions],
-        [t("advertiser.analytics.th_playbacks", "Screen Playbacks"), playbacks],
-        [t("campaign_extra.smart_qr_scans", "Smart QR Scans"), scans],
+        [t("admin.billing.th_status", "Status"), status || ''],
+        [t("campaign_extra.total_budget_inr", "Total Budget (INR)"), budget ?? 0],
+        [t("advertiser.analytics.th_impressions", "Impressions Delivered"), impressions ?? 0],
+        [t("advertiser.analytics.th_playbacks", "Screen Playbacks"), playbacks ?? 0],
+        [t("campaign_extra.smart_qr_scans", "Smart QR Scans"), scans ?? 0],
+        ...(!isOverview ? campaignDetails : []),
         ['', ''],
+        ['RATING SUMMARY', ''],
+        ['Total Ratings', ratingSummary?.count ?? 0],
+        ['Average Driver Rating', ratingSummary?.averages?.driver ?? 0],
+        ['Average Bus Rating', ratingSummary?.averages?.bus ?? 0],
+        ['Average Service Rating', ratingSummary?.averages?.service ?? 0],
+        ['5 Star Ratings', ratingDistribution[5]],
+        ['4 Star Ratings', ratingDistribution[4]],
+        ['3 Star Ratings', ratingDistribution[3]],
+        ['2 Star Ratings', ratingDistribution[2]],
+        ['1 Star Ratings', ratingDistribution[1]],
+        ['', ''],
+        ['DAILY PERFORMANCE', '', ''],
         [t("admin.activity.date_label", "Date"), t("ag.government.governmentdashboardpage.impressions", "Impressions"), t("campaign_extra.playbacks", "Playbacks")],
-        ...dailyTelemetry.map(d => [d.date, d.impressions, d.playbacks]),
+        ...dailyTelemetry.map(d => [d.rawDate || d.date, d.impressions ?? 0, d.playbacks ?? 0]),
       ];
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
+      if (isOverview) {
+        rows.push(
+          ['', ''],
+          ['CAMPAIGN-WISE DETAILS', ''],
+          ['Campaign ID', 'Code', 'Title', 'Status', 'Type', 'Category', 'Brand', 'Budget (INR)', 'Impressions', 'Playbacks', 'QR Scans', 'Ratings', 'Avg Driver', 'Avg Bus', 'Avg Service', 'Start Date', 'End Date', 'Delivery Mode'],
+          ...(analyticsData.campaigns || []).map((campaign) => [
+            campaign.id, campaign.code, campaign.title, campaign.status, campaign.type, campaign.category,
+            campaign.brandName, campaign.budget ?? 0, campaign.impressions ?? 0, campaign.totalPlaybacks ?? 0,
+            campaign.totalScans ?? 0, campaign.reviewSummary?.count ?? 0,
+            campaign.reviewSummary?.averages?.driver ?? 0, campaign.reviewSummary?.averages?.bus ?? 0,
+            campaign.reviewSummary?.averages?.service ?? 0, campaign.startDate, campaign.endDate, campaign.deliveryMode,
+          ])
+        );
+      }
+
+      rows.push(
+        ['', ''],
+        ['INDIVIDUAL CUSTOMER RATINGS', ''],
+        ['Review ID', 'Campaign ID', 'Campaign', 'Submitted At', 'Driver Rating', 'Bus Rating', 'Service Rating', 'Overall Average', 'Vehicle/Bus', 'Driver ID', 'Edge Device', 'Comment'],
+        ...reportReviews.map((review) => {
+          const reviewCampaign = isOverview
+            ? (analyticsData.campaigns || []).find((campaign) => String(campaign.id) === String(review.campaignId))
+            : currentCampaign;
+          const overall = (Number(review.driverRating || 0) + Number(review.busRating || 0) + Number(review.serviceRating || 0)) / 3;
+          return [review.id, review.campaignId || currentCampaign?.id || '', reviewCampaign?.title || '', review.createdAt || '',
+            review.driverRating, review.busRating, review.serviceRating, Math.round(overall * 10) / 10,
+            review.busNumber || review.vehicleId || '', review.driverName || review.driverId || '',
+            review.edgeBoxId || review.edgeDeviceId || '', review.comment || ''];
+        })
+      );
+
+      const csvText = `\uFEFF${rows.map((row) => row.map(csvValue).join(',')).join('\r\n')}`;
+      const encodedUri = `data:text/csv;charset=utf-8,${encodeURIComponent(csvText)}`;
+      const safeCode = String(code || 'ALL-CAMPAIGNS').replace(/[^a-z0-9_-]+/gi, '_');
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `Analytics_${code}_${Date.now()}.csv`);
+      link.setAttribute('download', `Analytics_${safeCode}_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -244,31 +289,21 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
     <div className="w-full space-y-6 pb-16 animate-in fade-in duration-200">
       
       {/* Page Header */}
+      <Breadcrumb
+        items={[
+          {
+            label: isGov
+              ? (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('nav.headers.government_portal', 'Government'))
+              : (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser')),
+            path: `${basePath}/dashboard`,
+            icon: FleetIcons.Dashboard,
+          },
+          { label: isGov ? t('gov.analytics.title', 'Campaign Analytics') : t('advertiser.analytics.breadcrumb', 'Campaign Analytics') },
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              {
-                label: isGov
-                  ? (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('nav.headers.government_portal', 'Government'))
-                  : (isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser')),
-                path: `${basePath}/dashboard`,
-                icon: FleetIcons.Dashboard,
-              },
-              {
-                label: isGov ? t('gov.campaigns.title', 'Public Campaigns') : t('nav.campaigns', 'Campaigns'),
-                path: `${basePath}/campaigns`,
-              },
-              ...(currentCampaign ? [{
-                label: currentCampaign.code || currentCampaign.name,
-                path: `${basePath}/campaigns/${currentCampaign.code || currentCampaign.id}`,
-              }] : []),
-              {
-                label: isGov ? t('gov.analytics.title', 'Campaign Analytics') : t('advertiser.analytics.breadcrumb', 'Campaign Analytics'),
-              },
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">{t('ag.advertiser.campaignanalyticspage.campaign_analytics', 'Campaign Analytics')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
             {t('ag.advertiser.campaignanalyticspage.reported_campaign_impressions_screen_playbac', 'Reported campaign impressions, screen playbacks, targeting records, and QR scan attribution.')}
@@ -281,7 +316,7 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
           <button
             type="button"
             onClick={handleExportCsv}
-            disabled={isExporting}
+            disabled={isExporting || !analyticsData}
             className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-zinc-800 hover:bg-slate-800 dark:hover:bg-zinc-700 text-white text-xs font-bold transition-all shadow-xs border border-transparent dark:border-zinc-700 inline-flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <FleetIcons.Document className="w-4 h-4 shrink-0" />
@@ -340,7 +375,7 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
           {currentCampaign && (
             <div className="flex items-center gap-2 shrink-0">
               <Link
-                to={`${basePath}/campaigns/${currentCampaign.code || currentCampaign.id}`}
+                to={`${basePath}/campaigns/${currentCampaign.id}`}
                 className="px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-bold text-slate-700 dark:text-zinc-200 transition-colors inline-flex items-center gap-1.5 shadow-xs"
               >
                 <span>{t('advertiser.analytics.view_details')}</span>
@@ -394,7 +429,6 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-2 overflow-x-auto no-scrollbar">
         {[
           { id: 'overview', label: t('advertiser.analytics.tab_trend', 'Performance Trend & Charts'), icon: <FleetIcons.BarChart className="w-3.5 h-3.5" /> },
-          { id: 'routes', label: t('advertiser.analytics.tab_routes', 'Transit Routes & Display Nodes'), icon: <FleetIcons.Bus className="w-3.5 h-3.5" /> },
           { id: 'qr', label: t('advertiser.analytics.tab_qr', 'Smart QR Attribution'), icon: <FleetIcons.QrCode className="w-3.5 h-3.5" /> },
         ].map((tab) => (
           <button
@@ -525,88 +559,7 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
         </div>
       )}
 
-      {/* Tab 2: Transit Routes & Display Nodes */}
-      {activeTab === 'routes' && (
-        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
-            <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-zinc-100 tracking-tight">{t('advertiser.analytics.targeted_corridors')}</h3>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('advertiser.analytics.targeted_corridors_desc')}</p>
-            </div>
-            <span className="text-xs font-bold text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
-              {targetRoutes.length} {t('ag.advertiser.campaignanalyticspage.corridors', 'Corridors')}
-            </span>
-          </div>
-
-          {targetRoutes.length === 0 ? (
-            <div className="py-10 text-center">
-              <FleetIcons.Bus className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
-              <p className="text-sm font-black text-slate-900 dark:text-zinc-100">{t('advertiser.analytics.no_targeted_routes')}</p>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
-                {isOverview ? t("campaign_extra.select_a_specific_campaign_to_view_its_targeted_transit_corridors", "Select a specific campaign to view its targeted transit corridors.") : t("campaign_extra.this_campaign_has_no_route_targets_configured_yet", "This campaign has no route targets configured yet.")}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="divide-y divide-slate-100 dark:divide-zinc-800">
-                {paginatedRoutes.map((route, idx) => (
-                  <div key={idx} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 rounded-xl px-2 transition-colors">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-zinc-100">{route.name || t("campaign_extra.route_name_unavailable", "Route name unavailable")}</span>
-                        {route.code && (
-                          <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-bold border border-blue-100 dark:border-blue-800">
-                            {route.code}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                        {t('ag.advertiser.campaignanalyticspage.city', 'City:')} <span className="font-semibold text-slate-700 dark:text-zinc-300">{route.city || t("campaign_extra.unavailable", "Unavailable")}</span>
-                        {route.fleetName ? ` · Fleet: ${route.fleetName}` : ''}
-                        {route.startPoint && route.endPoint ? t("campaign_extra.from_v0_v1", " · From {{v0}} → {{v1}}", { v0: route.startPoint, v1: route.endPoint }) : ''}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-6 text-xs">
-                      <div className="text-right">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-500">{t('advertiser.analytics.screens')}</span>
-                        <p className="text-sm font-black text-slate-900 dark:text-zinc-100">{formatNumber(route.screens)}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-500">{t('advertiser.analytics.vehicles')}</span>
-                        <p className="text-sm font-black text-slate-900 dark:text-zinc-100">{formatNumber(route.vehicles)}</p>
-                      </div>
-                      {!isOverview && status && (
-                        <div className="text-right">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${status === 'live' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-700'}`}>
-                            {status === 'live' ? t("ag.shared.panindiafleetradarmap.broadcasting", "Broadcasting") : translateCampaignLabel(t, status)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Routes Pagination */}
-              <Pagination
-                currentPage={routesPage}
-                totalPages={totalRoutePages}
-                totalItems={targetRoutes.length}
-                pageSize={routesPageSize}
-                pageSizeOptions={[5, 10, 20, 50]}
-                onPageChange={setRoutesPage}
-                onPageSizeChange={(newSize) => {
-                  setRoutesPageSize(newSize);
-                  setRoutesPage(1);
-                }}
-              />
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Tab 3: Smart QR Telemetry */}
+      {/* Tab 2: Smart QR Telemetry */}
       {activeTab === 'qr' && (
         <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
@@ -621,31 +574,26 @@ export const CampaignAnalyticsPage = ({ ownerType = 'advertiser' }) => {
             )}
           </div>
 
-          {!analyticsData?.qrCode ? (
+          {!isOverview && !analyticsData?.qrCode ? (
             <div className="py-10 text-center">
               <FleetIcons.QrCode className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
               <p className="text-sm font-black text-slate-900 dark:text-zinc-100">{t('ag.advertiser.campaignanalyticspage.qr_attribution_is_not_configured', 'QR attribution is not configured')}</p>
               <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{t('ag.advertiser.campaignanalyticspage.no_qr_code_record_is_available_for_the_selec', 'No QR code record is available for the selected campaign scope.')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase">{t('ag.advertiser.campaignanalyticspage.qr_attribution_code', 'QR attribution code')}</span>
-                <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono mt-2 break-all">{analyticsData.qrCode}</p>
-              </div>
+            <div className={`grid grid-cols-1 ${isOverview ? '' : 'md:grid-cols-2'} gap-4`}>
+              {!isOverview && (
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase">{t('ag.advertiser.campaignanalyticspage.qr_attribution_code', 'QR attribution code')}</span>
+                  <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono mt-2 break-all">{analyticsData?.qrCode}</p>
+                </div>
+              )}
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4">
                   <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                     <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase">{t('advertiser.analytics.passenger_scans')}</span>
                     <p className="text-2xl font-black text-slate-900 dark:text-zinc-100 mt-1">{formatNumber(scans)}</p>
                   </div>
-                </div>
-
-                <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 space-y-2">
-                  <span className="text-xs font-bold text-slate-700 dark:text-zinc-300">{t('advertiser.analytics.target_redirect_url')}</span>
-                  <p className="text-xs font-mono font-medium text-slate-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 p-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 break-all">
-                    {currentCampaign?.qr_redirect_url || t("campaign_extra.destination_url_not_configured", "Destination URL not configured")}
-                  </p>
                 </div>
               </div>
             </div>

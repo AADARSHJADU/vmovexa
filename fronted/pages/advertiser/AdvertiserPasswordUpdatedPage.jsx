@@ -13,16 +13,16 @@ export const AdvertiserPasswordUpdatedPage = () => {
 
   return (
     <div className="w-full space-y-6 pb-20 animate-in fade-in duration-200">
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.profile', 'Profile'), path: `${basePath}/profile` },
+          { label: t('nav.password_updated', 'Password Updated') }
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <Breadcrumb
-            items={[
-              { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
-              { label: t('advertiser.profile.breadcrumb', 'Profile'), path: `${basePath}/profile` },
-              { label: t('advertiser.password.updated_breadcrumb', 'Password Updated') }
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
             {t('ag.advertiser.advertiserpasswordupdatedpage.security_status', 'Security Status')}
           </h1>

@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 List<String> _parseStringList(dynamic raw) {
   if (raw == null) return const [];
@@ -147,9 +149,14 @@ class CampaignTarget {
   final String? displayType;
   final int screensCount;
   final int vehiclesCount;
+  final int screensPerVehicle;
   final int? routeId;
+  final String? routeName;
+  final String? routeCode;
   final List<int> vehicleIds;
   final List<int> screenIds;
+  final List<dynamic> vehicles;
+  final List<dynamic> screens;
 
   CampaignTarget({
     this.organizationId,
@@ -159,39 +166,250 @@ class CampaignTarget {
     this.displayType,
     this.screensCount = 0,
     this.vehiclesCount = 0,
+    this.screensPerVehicle = 1,
     this.routeId,
+    this.routeName,
+    this.routeCode,
     this.vehicleIds = const [],
     this.screenIds = const [],
+    this.vehicles = const [],
+    this.screens = const [],
   });
 
   factory CampaignTarget.fromJson(Map<String, dynamic> json) {
+    final routeObj = json['route'] is Map ? Map<String, dynamic>.from(json['route']) : null;
     return CampaignTarget(
       organizationId: int.tryParse(json['organizationId']?.toString() ?? json['organization_id']?.toString() ?? ''),
       fleetName: json['fleetName']?.toString() ?? json['fleet_name']?.toString(),
       fleetId: int.tryParse(json['fleetId']?.toString() ?? json['fleet_id']?.toString() ?? ''),
-      city: json['city']?.toString(),
+      city: json['city']?.toString() ?? routeObj?['start_point']?.toString(),
       displayType: json['displayType']?.toString() ?? json['display_type']?.toString(),
       screensCount: int.tryParse(json['screensCount']?.toString() ?? json['screens_count']?.toString() ?? '0') ?? 0,
       vehiclesCount: int.tryParse(json['vehiclesCount']?.toString() ?? json['vehicles_count']?.toString() ?? '0') ?? 0,
+      screensPerVehicle: int.tryParse(json['screensPerVehicle']?.toString() ?? json['screens_per_vehicle']?.toString() ?? '1') ?? 1,
       routeId: int.tryParse(json['routeId']?.toString() ?? json['route_id']?.toString() ?? ''),
+      routeName: json['routeName']?.toString() ?? json['route_name']?.toString() ?? routeObj?['name']?.toString(),
+      routeCode: json['routeCode']?.toString() ?? json['route_code']?.toString() ?? routeObj?['code']?.toString(),
       vehicleIds: _parseIntList(json['vehicleIds'] ?? json['vehicle_ids']),
       screenIds: _parseIntList(json['screenIds'] ?? json['screen_ids']),
+      vehicles: json['vehicles'] is List ? List<dynamic>.from(json['vehicles']) : const [],
+      screens: json['screens'] is List ? List<dynamic>.from(json['screens']) : const [],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       if (organizationId != null) 'organizationId': organizationId,
-      if (fleetName != null) 'fleetName': fleetName,
-      if (fleetId != null) 'fleetId': fleetId,
+      if (fleetName != null) 'fleet_name': fleetName,
+      if (fleetId != null) 'fleet_id': fleetId,
       if (city != null) 'city': city,
       if (displayType != null) 'displayType': displayType,
-      'screensCount': screensCount,
-      'vehiclesCount': vehiclesCount,
-      if (routeId != null) 'routeId': routeId,
-      if (vehicleIds.isNotEmpty) 'vehicleIds': vehicleIds,
-      if (screenIds.isNotEmpty) 'screenIds': screenIds,
+      'screens_count': screensCount,
+      'vehicles_count': vehiclesCount,
+      'screens_per_vehicle': screensPerVehicle,
+      if (routeId != null) 'route_id': routeId,
+      if (vehicleIds.isNotEmpty) 'vehicle_ids': vehicleIds,
+      if (screenIds.isNotEmpty) 'screen_ids': screenIds,
     };
+  }
+}
+
+/// Circular geofence location target for `delivery_mode: "geofence"`
+class CampaignGeofenceModel {
+  final String label;
+  final String address;
+  final double? latitude;
+  final double? longitude;
+  final int radiusM;
+
+  CampaignGeofenceModel({
+    this.label = '',
+    this.address = '',
+    this.latitude,
+    this.longitude,
+    this.radiusM = 2000,
+  });
+
+  bool get isValid {
+    if (latitude == null || longitude == null) return false;
+    if (!latitude!.isFinite || !longitude!.isFinite) return false;
+    if (latitude!.abs() > 90 || longitude!.abs() > 180) return false;
+    return radiusM >= 100 && radiusM <= 50000;
+  }
+
+  double get radiusKm => radiusM / 1000.0;
+
+  CampaignGeofenceModel copyWith({
+    String? label,
+    String? address,
+    double? latitude,
+    bool clearLat = false,
+    double? longitude,
+    bool clearLng = false,
+    int? radiusM,
+  }) {
+    return CampaignGeofenceModel(
+      label: label ?? this.label,
+      address: address ?? this.address,
+      latitude: clearLat ? null : (latitude ?? this.latitude),
+      longitude: clearLng ? null : (longitude ?? this.longitude),
+      radiusM: radiusM ?? this.radiusM,
+    );
+  }
+
+  factory CampaignGeofenceModel.fromJson(Map<String, dynamic> json) {
+    return CampaignGeofenceModel(
+      label: json['label']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      latitude: double.tryParse((json['latitude'] ?? json['lat'])?.toString() ?? ''),
+      longitude: double.tryParse((json['longitude'] ?? json['lng'])?.toString() ?? ''),
+      radiusM: int.tryParse((json['radius_m'] ?? json['radiusM'])?.toString() ?? '2000') ?? 2000,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'label': label,
+      'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
+      'radius_m': radiusM,
+    };
+  }
+}
+
+/// Delivery readiness & playback summary returned for geofence campaigns
+class GeofenceDeliverySummaryModel {
+  final int readyDevices;
+  final int insideVehicles;
+  final int playingDevices;
+  final int reportedDevices;
+  final int dispatchedDevices;
+  final String? asOf;
+
+  GeofenceDeliverySummaryModel({
+    this.readyDevices = 0,
+    this.insideVehicles = 0,
+    this.playingDevices = 0,
+    this.reportedDevices = 0,
+    this.dispatchedDevices = 0,
+    this.asOf,
+  });
+
+  factory GeofenceDeliverySummaryModel.fromJson(Map<String, dynamic> json) {
+    return GeofenceDeliverySummaryModel(
+      readyDevices: int.tryParse(json['ready_devices']?.toString() ?? json['readyDevices']?.toString() ?? '0') ?? 0,
+      insideVehicles: int.tryParse(json['inside_vehicles']?.toString() ?? json['insideVehicles']?.toString() ?? '0') ?? 0,
+      playingDevices: int.tryParse(json['playing_devices']?.toString() ?? json['playingDevices']?.toString() ?? '0') ?? 0,
+      reportedDevices: int.tryParse(json['reported_devices']?.toString() ?? json['reportedDevices']?.toString() ?? '0') ?? 0,
+      dispatchedDevices: int.tryParse(json['dispatched_devices']?.toString() ?? json['dispatchedDevices']?.toString() ?? '0') ?? 0,
+      asOf: json['as_of']?.toString() ?? json['asOf']?.toString(),
+    );
+  }
+}
+
+/// Live vehicle proximity & state from `targeting/preview` or `campaigns/:id/locations`
+class CampaignLocationVehicleModel {
+  final int vehicleId;
+  final int edgeDeviceId;
+  final String busNumber;
+  final bool supported;
+  final String state; // inside | outside | gps_unavailable
+  final double? distanceM;
+  final double? lat;
+  final double? lng;
+  final String? recordedAt;
+
+  CampaignLocationVehicleModel({
+    this.vehicleId = 0,
+    this.edgeDeviceId = 0,
+    this.busNumber = '',
+    this.supported = true,
+    this.state = 'outside',
+    this.distanceM,
+    this.lat,
+    this.lng,
+    this.recordedAt,
+  });
+
+  bool get isFreshGps {
+    if (lat == null || lng == null || recordedAt == null || recordedAt!.isEmpty) return false;
+    final dt = DateTime.tryParse(recordedAt!);
+    if (dt == null) return false;
+    return DateTime.now().difference(dt).inSeconds.abs() <= 15;
+  }
+
+  factory CampaignLocationVehicleModel.fromJson(Map<String, dynamic> json) {
+    return CampaignLocationVehicleModel(
+      vehicleId: int.tryParse((json['vehicle_id'] ?? json['vehicleId'])?.toString() ?? '0') ?? 0,
+      edgeDeviceId: int.tryParse((json['edge_device_id'] ?? json['edgeDeviceId'])?.toString() ?? '0') ?? 0,
+      busNumber: (json['bus_number'] ?? json['busNumber'] ?? '').toString(),
+      supported: json['supported'] != false,
+      state: (json['state'] ?? 'outside').toString(),
+      distanceM: double.tryParse((json['distance_m'] ?? json['distanceM'])?.toString() ?? ''),
+      lat: double.tryParse((json['lat'] ?? json['latitude'])?.toString() ?? ''),
+      lng: double.tryParse((json['lng'] ?? json['longitude'])?.toString() ?? ''),
+      recordedAt: (json['recorded_at'] ?? json['recordedAt'])?.toString(),
+    );
+  }
+}
+
+class CampaignLocationCoverageModel {
+  final int eligibleDevices;
+  final int supportedDevices;
+  final int insideVehicles;
+  final List<CampaignLocationVehicleModel> vehicles;
+  final String? asOf;
+
+  CampaignLocationCoverageModel({
+    this.eligibleDevices = 0,
+    this.supportedDevices = 0,
+    this.insideVehicles = 0,
+    this.vehicles = const [],
+    this.asOf,
+  });
+
+  factory CampaignLocationCoverageModel.fromJson(Map<String, dynamic> json) {
+    final vList = json['vehicles'] is List
+        ? (json['vehicles'] as List)
+            .whereType<Map>()
+            .map((e) => CampaignLocationVehicleModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : <CampaignLocationVehicleModel>[];
+
+    return CampaignLocationCoverageModel(
+      eligibleDevices: int.tryParse((json['eligible_devices'] ?? json['eligibleDevices'])?.toString() ?? '0') ?? 0,
+      supportedDevices: int.tryParse((json['supported_devices'] ?? json['supportedDevices'])?.toString() ?? '0') ?? 0,
+      insideVehicles: int.tryParse((json['inside_vehicles'] ?? json['insideVehicles'])?.toString() ?? '0') ?? 0,
+      vehicles: vList,
+      asOf: (json['as_of'] ?? json['asOf'])?.toString(),
+    );
+  }
+}
+
+class GeofenceAvailabilityModel {
+  final bool conflict;
+  final String message;
+  final List<Map<String, dynamic>> booked;
+
+  GeofenceAvailabilityModel({
+    this.conflict = false,
+    this.message = '',
+    this.booked = const [],
+  });
+
+  factory GeofenceAvailabilityModel.fromJson(Map<String, dynamic> json) {
+    final bookedList = json['booked'] is List
+        ? (json['booked'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList()
+        : <Map<String, dynamic>>[];
+    return GeofenceAvailabilityModel(
+      conflict: json['conflict'] == true,
+      message: (json['message'] ?? '').toString(),
+      booked: bookedList,
+    );
   }
 }
 
@@ -271,6 +489,16 @@ class CampaignModel {
   final int? advertiserId;
   final String? category;
   final String? type;
+  final String? campaignType;
+  final String? objective;
+  final String? frequency;
+  final String? timezone;
+  final String? scheduleStatus;
+  final String? nextRunAt;
+  final bool autoScheduleEnabled;
+  final String deliveryMode; // 'geofence' | 'inventory'
+  final List<CampaignGeofenceModel> geofences;
+  final GeofenceDeliverySummaryModel? deliverySummary;
   final String? slotType;
   final int? durationPerPlaySec;
   final int? durationDays;
@@ -279,6 +507,9 @@ class CampaignModel {
   final int? totalPlaysRequested;
   final String? startDate;
   final String? endDate;
+  final String? broadcastStartTime;
+  final String? broadcastEndTime;
+  final List<String> activeDays;
   final String? priority;
   final String status;
   final bool isDraft;
@@ -289,15 +520,23 @@ class CampaignModel {
   final List<CampaignMediaAsset> media;
   final CampaignSlotConfig? slot;
   final List<CampaignTarget> targets;
+  final String? qrCode;
   final String? qrRedirectUrl;
   final String? promoCode;
   final String? budgetType;
   final String paymentStatus;
+  final String? paymentToken;
+  final Map<String, dynamic>? payment;
   final bool manualPause;
   final Map<String, dynamic>? paymentBreakdown;
   final CampaignStats? stats;
   final String? createdAt;
   final String? updatedAt;
+  final String? verifiedAt;
+  final String? approvedAt;
+  final String? rejectedAt;
+  final String? rejectionReason;
+  final String? submittedBy;
 
   CampaignModel({
     required this.id,
@@ -321,6 +560,16 @@ class CampaignModel {
     this.advertiserId,
     this.category,
     this.type,
+    this.campaignType,
+    this.objective,
+    this.frequency,
+    this.timezone,
+    this.scheduleStatus,
+    this.nextRunAt,
+    this.autoScheduleEnabled = false,
+    this.deliveryMode = 'inventory',
+    this.geofences = const [],
+    this.deliverySummary,
     this.slotType,
     this.durationPerPlaySec,
     this.durationDays,
@@ -330,6 +579,9 @@ class CampaignModel {
     this.totalPlaysRequested,
     this.startDate,
     this.endDate,
+    this.broadcastStartTime,
+    this.broadcastEndTime,
+    this.activeDays = const [],
     this.priority,
     this.status = 'draft',
     this.isDraft = false,
@@ -340,15 +592,23 @@ class CampaignModel {
     this.media = const [],
     this.slot,
     this.targets = const [],
+    this.qrCode,
     this.qrRedirectUrl,
     this.promoCode,
     this.budgetType,
     this.paymentStatus = 'unpaid',
+    this.paymentToken,
+    this.payment,
     this.manualPause = false,
     this.paymentBreakdown,
     this.stats,
     this.createdAt,
     this.updatedAt,
+    this.verifiedAt,
+    this.approvedAt,
+    this.rejectedAt,
+    this.rejectionReason,
+    this.submittedBy,
   }) : rawBudget = rawBudget ?? budget;
 
   factory CampaignModel.fromJson(Map<String, dynamic> json) {
@@ -405,6 +665,60 @@ class CampaignModel {
     final payStatusVal = json['payment_status'] ?? json['paymentStatus'];
     final manualPauseVal = json['manual_pause'] ?? json['manualPause'];
     final bool parsedManualPause = manualPauseVal == true || manualPauseVal == 1 || manualPauseVal == '1' || manualPauseVal == 'true';
+    final autoSchedVal = json['auto_schedule_enabled'] ?? json['autoScheduled'];
+    final bool parsedAutoSched = autoSchedVal == true || autoSchedVal == 1 || autoSchedVal == '1' || autoSchedVal == 'true';
+
+    List<CampaignGeofenceModel> parsedGeofences = [];
+    final rawGeofences = json['geofences'];
+    if (rawGeofences is List) {
+      for (final g in rawGeofences) {
+        if (g is Map) {
+          parsedGeofences.add(CampaignGeofenceModel.fromJson(Map<String, dynamic>.from(g)));
+        }
+      }
+    } else if (rawGeofences is String && rawGeofences.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawGeofences);
+        if (decoded is List) {
+          for (final g in decoded) {
+            if (g is Map) {
+              parsedGeofences.add(CampaignGeofenceModel.fromJson(Map<String, dynamic>.from(g)));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    GeofenceDeliverySummaryModel? parsedDeliverySummary;
+    final rawDeliverySummary = json['delivery_summary'] ?? json['deliverySummary'];
+    if (rawDeliverySummary is Map) {
+      parsedDeliverySummary = GeofenceDeliverySummaryModel.fromJson(Map<String, dynamic>.from(rawDeliverySummary));
+    }
+
+    Map<String, dynamic>? parsedPayment;
+    if (json['payment'] is Map) {
+      parsedPayment = Map<String, dynamic>.from(json['payment'] as Map);
+    }
+
+    String? parsedQrCode = json['qrCode']?.toString() ?? json['qr_code']?.toString();
+    String? parsedQrRedirect = json['qrRedirectUrl']?.toString() ?? json['qr_redirect_url']?.toString();
+    if (json['qrCodes'] is List && (json['qrCodes'] as List).isNotEmpty) {
+      final firstQr = (json['qrCodes'] as List).first;
+      if (firstQr is Map) {
+        parsedQrCode ??= firstQr['code']?.toString();
+        parsedQrRedirect ??= firstQr['redirect_url']?.toString();
+      }
+    }
+
+    final creator = json['creator'] is Map ? Map<String, dynamic>.from(json['creator'] as Map) : null;
+    final advObj = json['advertiser'] is Map ? Map<String, dynamic>.from(json['advertiser'] as Map) : null;
+    final advUser = advObj != null && advObj['user'] is Map ? Map<String, dynamic>.from(advObj['user'] as Map) : null;
+    final createdByUser = json['created_by_user'] is Map ? Map<String, dynamic>.from(json['created_by_user'] as Map) : null;
+    final parsedSubmittedBy = creator?['name']?.toString() ??
+        creator?['email']?.toString() ??
+        advUser?['email']?.toString() ??
+        advUser?['name']?.toString() ??
+        createdByUser?['email']?.toString();
 
     return CampaignModel(
       id: json['id']?.toString() ?? '',
@@ -428,6 +742,16 @@ class CampaignModel {
       advertiserId: int.tryParse(json['advertiserId']?.toString() ?? json['advertiser_id']?.toString() ?? ''),
       category: json['category']?.toString(),
       type: json['type']?.toString(),
+      campaignType: json['campaignType']?.toString() ?? json['campaign_type']?.toString(),
+      objective: json['objective']?.toString(),
+      frequency: json['frequency']?.toString(),
+      timezone: json['timezone']?.toString(),
+      scheduleStatus: json['schedule_status']?.toString() ?? json['scheduleStatus']?.toString(),
+      nextRunAt: json['next_run_at']?.toString() ?? json['nextRunAt']?.toString(),
+      autoScheduleEnabled: parsedAutoSched,
+      deliveryMode: json['delivery_mode']?.toString() ?? json['deliveryMode']?.toString() ?? 'inventory',
+      geofences: parsedGeofences,
+      deliverySummary: parsedDeliverySummary,
       slotType: json['slotType']?.toString() ?? json['slot_type']?.toString(),
       durationPerPlaySec: int.tryParse(json['durationPerPlaySec']?.toString() ?? json['duration_per_play_sec']?.toString() ?? ''),
       durationDays: int.tryParse(json['durationDays']?.toString() ?? json['duration_days']?.toString() ?? ''),
@@ -436,6 +760,9 @@ class CampaignModel {
       totalPlaysRequested: int.tryParse(json['totalPlaysRequested']?.toString() ?? json['total_plays_requested']?.toString() ?? ''),
       startDate: json['startDate']?.toString() ?? json['start_date']?.toString(),
       endDate: json['endDate']?.toString() ?? json['end_date']?.toString(),
+      broadcastStartTime: json['broadcastStartTime']?.toString() ?? json['broadcast_start_time']?.toString(),
+      broadcastEndTime: json['broadcastEndTime']?.toString() ?? json['broadcast_end_time']?.toString(),
+      activeDays: _parseStringList(json['activeDays'] ?? json['active_days']),
       priority: json['priority']?.toString(),
       status: json['status']?.toString() ?? 'draft',
       isDraft: parsedDraft,
@@ -446,15 +773,23 @@ class CampaignModel {
       media: mediaAssets,
       slot: slotConfig,
       targets: targetList,
-      qrRedirectUrl: json['qrRedirectUrl']?.toString() ?? json['qr_redirect_url']?.toString(),
+      qrCode: parsedQrCode,
+      qrRedirectUrl: parsedQrRedirect,
       promoCode: json['promoCode']?.toString() ?? json['promo_code']?.toString(),
       budgetType: json['budgetType']?.toString() ?? json['budget_type']?.toString(),
       paymentStatus: payStatusVal?.toString().toLowerCase() ?? 'unpaid',
+      paymentToken: json['payment_token']?.toString() ?? json['paymentToken']?.toString(),
+      payment: parsedPayment,
       manualPause: parsedManualPause,
       paymentBreakdown: paymentBreakdown,
       stats: campaignStats,
       createdAt: json['createdAt']?.toString() ?? json['created_at']?.toString(),
       updatedAt: json['updatedAt']?.toString() ?? json['updated_at']?.toString(),
+      verifiedAt: json['verifiedAt']?.toString() ?? json['verified_at']?.toString(),
+      approvedAt: json['approvedAt']?.toString() ?? json['approved_at']?.toString(),
+      rejectedAt: json['rejectedAt']?.toString() ?? json['rejected_at']?.toString(),
+      rejectionReason: json['rejectionReason']?.toString() ?? json['rejection_reason']?.toString(),
+      submittedBy: parsedSubmittedBy,
     );
   }
 
@@ -541,11 +876,9 @@ class CampaignModel {
   }
 
   String get formattedBudget {
-    if (rawBudget == null || rawBudget == 0) return '₹0';
-    if (rawBudget! >= 10000000) return '₹ ${(rawBudget! / 10000000).toStringAsFixed(2)}Cr';
+    if (rawBudget == null) return '—';
     if (rawBudget! >= 100000) return '₹ ${(rawBudget! / 100000).toStringAsFixed(2)}L';
-    if (rawBudget! >= 1000) return '₹ ${(rawBudget! / 1000).toStringAsFixed(1)}K';
-    return '₹ ${rawBudget!.toStringAsFixed(0)}';
+    return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(rawBudget!)}';
   }
 
   // Compatibility aliases
@@ -558,15 +891,138 @@ class CampaignModel {
   String get imagePath => thumbnailUrl;
   Color get themeColor => statusColor;
 
+  bool get isGeofence => deliveryMode.toLowerCase() == 'geofence';
+
+  double get effectiveTotalBudget {
+    if (paymentBreakdown != null && paymentBreakdown!['totalAmount'] != null) {
+      final t = double.tryParse(paymentBreakdown!['totalAmount'].toString());
+      if (t != null) return t;
+    }
+    return rawBudget ?? 0.0;
+  }
+
+  double get effectiveBaseBudget {
+    if (paymentBreakdown != null && paymentBreakdown!['baseAmount'] != null) {
+      final b = double.tryParse(paymentBreakdown!['baseAmount'].toString());
+      if (b != null) return b;
+    }
+    return rawBudget ?? 0.0;
+  }
+
+  String formatInrAmount(num amount) {
+    return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(amount)}';
+  }
+
+  String get formattedTotalPayable => formatInrAmount(effectiveTotalBudget);
+
+  int get vehiclesCount {
+    if (isGeofence) return 0;
+    int count = 0;
+    for (final t in targets) {
+      count += t.vehiclesCount > 0 ? t.vehiclesCount : t.vehicleIds.length;
+    }
+    return count;
+  }
+
+  String get dailySlotStartStr {
+    final raw = broadcastStartTime ?? slot?.startTime;
+    if (raw != null && raw.trim().length >= 5) return raw.trim().substring(0, 5);
+    return '08:00';
+  }
+
+  String get dailySlotEndStr {
+    final raw = broadcastEndTime ?? slot?.endTime;
+    if (raw != null && raw.trim().length >= 5) return raw.trim().substring(0, 5);
+    return '22:00';
+  }
+
+  int _parseMins(String hhmm) {
+    final parts = hhmm.split(':');
+    final h = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 0) : 0;
+    final m = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    return h * 60 + m;
+  }
+
+  int get startMinutes => _parseMins(dailySlotStartStr);
+
+  int get diffMinutes {
+    final diff = _parseMins(dailySlotEndStr) - startMinutes;
+    return diff > 0 ? diff : 60;
+  }
+
+  double get dailyOperatingHours => double.parse((diffMinutes / 60.0).toStringAsFixed(2));
+
+  String get formattedDailyOperatingHours {
+    final h = diffMinutes / 60.0;
+    return diffMinutes % 60 == 0 ? '${diffMinutes ~/ 60}' : h.toStringAsFixed(1);
+  }
+
+  int get actualDurationDays {
+    if (durationDays != null && durationDays! > 0) return durationDays!;
+    if (startDate != null && endDate != null) {
+      final s = DateTime.tryParse(startDate!.split('T').first);
+      final e = DateTime.tryParse(endDate!.split('T').first);
+      if (s != null && e != null) {
+        final diff = e.difference(s).inDays + 1;
+        if (diff > 0) return diff;
+      }
+    }
+    return 14;
+  }
+
+  List<String> get effectiveActiveDays {
+    if (activeDays.isNotEmpty) return activeDays;
+    if (slot != null && slot!.activeDays.isNotEmpty) return slot!.activeDays;
+    return const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  }
+
+  int get activeBroadcastDaysCount {
+    final sStr = startDate?.split('T').first ?? '';
+    final eStr = endDate?.split('T').first ?? '';
+    final s = DateTime.tryParse(sStr);
+    final e = DateTime.tryParse(eStr);
+    if (s == null || e == null || e.isBefore(s)) return actualDurationDays;
+    final selected = effectiveActiveDays.toSet();
+    const dayMap = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    int count = 0;
+    var cur = DateTime(s.year, s.month, s.day);
+    final end = DateTime(e.year, e.month, e.day);
+    int safety = 0;
+    while (!cur.isAfter(end) && safety < 1000) {
+      if (selected.contains(dayMap[cur.weekday % 7])) count++;
+      cur = cur.add(const Duration(days: 1));
+      safety++;
+    }
+    return count > 0 ? count : actualDurationDays;
+  }
+
+  double get totalAirtimeHours =>
+      double.parse((activeBroadcastDaysCount * dailyOperatingHours).toStringAsFixed(1));
+
+  String get formattedTotalAirtimeHours {
+    final v = totalAirtimeHours;
+    return v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+  }
+
+  String get effectiveRepeatLabel {
+    if (frequency != null && frequency!.trim().isNotEmpty) return frequency!;
+    final days = effectiveActiveDays;
+    if (days.length == 7) return 'Daily';
+    if (days.length == 2 && days.contains('Sat') && days.contains('Sun')) return 'Weekends';
+    if (days.length == 5 && !days.contains('Sat') && !days.contains('Sun')) return 'Weekdays';
+    return 'Custom';
+  }
+
   int get screensCount {
+    if (isGeofence) return 0;
     if (targets.isNotEmpty) {
       int count = 0;
       for (final t in targets) {
         count += t.screensCount;
       }
-      if (count > 0) return count;
+      return count;
     }
-    return 12; // Standard fallback
+    return 0;
   }
 
   String get impressionsCount {
@@ -583,19 +1039,22 @@ class CampaignModel {
       case 'running':
       case 'active':
         return const Color(0xFF10B981); // Emerald Green
+      case 'approved':
+      case 'verified':
+        return const Color(0xFF14B8A6); // Teal
+      case 'scheduled':
+        return const Color(0xFF3B82F6); // Blue
       case 'pending':
       case 'pending_approval':
+      case 'under review':
         return const Color(0xFFF59E0B); // Amber
-      case 'approved':
-      case 'scheduled':
-        return const Color(0xFF6366F1); // Indigo / Purple
       case 'paused':
         return const Color(0xFFF97316); // Orange
       case 'completed':
-        return const Color(0xFF3B82F6); // Blue
+        return const Color(0xFF64748B); // Slate
       case 'rejected':
       case 'suspended':
-        return const Color(0xFFEF4444); // Red
+        return const Color(0xFFEF4444); // Rose / Red
       case 'draft':
       default:
         return const Color(0xFF94A3B8); // Slate Grey
@@ -607,22 +1066,27 @@ class CampaignModel {
     switch (s) {
       case 'live':
       case 'running':
-        return 'RUNNING';
+      case 'active':
+        return 'status_running'.tr;
       case 'pending':
       case 'pending_approval':
-        return 'PENDING';
+      case 'under review':
+        return 'status_under_review'.tr;
       case 'approved':
+      case 'verified':
+        return 'status_approved'.tr;
       case 'scheduled':
-        return 'SCHEDULED';
+        return 'status_scheduled'.tr;
       case 'paused':
-        return 'PAUSED';
+        return 'status_paused'.tr;
       case 'completed':
-        return 'COMPLETED';
+        return 'status_completed'.tr;
       case 'rejected':
-        return 'REJECTED';
+      case 'suspended':
+        return 'status_rejected'.tr;
       case 'draft':
       default:
-        return 'DRAFT';
+        return 'status_draft'.tr;
     }
   }
 
@@ -632,6 +1096,7 @@ class CampaignModel {
   bool get isApproved => status.toLowerCase() == 'approved';
   bool get isCompleted => status.toLowerCase() == 'completed';
   bool get isDraftStatus => status.toLowerCase() == 'draft' || isDraft;
+  bool get isRejected => status.toLowerCase() == 'rejected';
   bool get isPaid => paymentStatus.toLowerCase() == 'paid';
 
   /// Returns stage bucket according to Lifecycle Engine
@@ -644,7 +1109,8 @@ class CampaignModel {
   bool get canStart => isPaused || (isApproved && isPaid);
   bool get canPause => isLive;
   bool get canEnd => isLive || isPaused;
-  bool get canSubmit => isDraftStatus;
+  bool get canSubmit => isDraftStatus || isRejected;
+  bool get canDelete => isDraftStatus;
   bool get canSharePaymentLink => isApproved && !isPaid;
 
   String get thumbnailUrl {
@@ -985,6 +1451,7 @@ class CreativeItemModel {
   final String? localPath;
   final String? videoUrl;
   final String? previewUrl;
+  final String? checksum;
 
   CreativeItemModel({
     required this.id,
@@ -996,44 +1463,69 @@ class CreativeItemModel {
     this.localPath,
     this.videoUrl,
     this.previewUrl,
+    this.checksum,
   });
 
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toJson({int? sequenceOrder}) {
+    final seq = sequenceOrder ?? 1;
+    final dur = durationSec.clamp(1, 300);
     return {
       'file_url': videoUrl ?? previewUrl ?? localPath ?? '',
-      'media_type': type == 'Video' ? 'video' : (type == 'PDF' ? 'pdf' : (type == 'URL' ? 'url' : 'image')),
+      'media_type': type == 'Video'
+          ? 'video'
+          : (type == 'PDF' ? 'pdf' : (type == 'URL' ? 'url' : 'image')),
       'resolution': resolution,
-      'duration_sec': durationSec,
+      'duration_sec': dur,
       'file_size': size,
-      'display_duration_sec': durationSec,
+      'display_duration_sec': dur,
+      'sequence_order': seq,
+      if (checksum != null && checksum!.isNotEmpty) 'checksum': checksum,
       'is_enabled': true,
     };
   }
 }
 
-/// Slot Availability check result model
+/// Slot Availability check result model (aligned with GET /campaigns/slots/availability)
 class SlotAvailabilityModel {
+  final bool conflict;
   final bool available;
+  final int bookedCount;
   final int conflictCount;
   final int availableScreens;
   final int totalScreens;
+  final List<Map<String, dynamic>> booked;
   final String? message;
 
   SlotAvailabilityModel({
+    this.conflict = false,
     this.available = true,
+    this.bookedCount = 0,
     this.conflictCount = 0,
     this.availableScreens = 0,
     this.totalScreens = 0,
+    this.booked = const [],
     this.message,
   });
 
   factory SlotAvailabilityModel.fromJson(Map<String, dynamic> json) {
+    final bookedList = json['booked'] is List
+        ? (json['booked'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    final parsedBookedCount = int.tryParse((json['bookedCount'] ?? json['booked_count'])?.toString() ?? '') ?? bookedList.length;
+    final parsedConflictCount = int.tryParse((json['conflictCount'] ?? json['conflict_count'])?.toString() ?? '') ?? 0;
+    final hasConflict = json['conflict'] == true ||
+        (json['available'] == false) ||
+        parsedConflictCount > 0;
+
     return SlotAvailabilityModel(
-      available: json['available'] ?? (json['conflictCount'] == 0),
-      conflictCount: json['conflictCount'] ?? json['conflict_count'] ?? 0,
-      availableScreens: json['availableScreens'] ?? json['available_screens'] ?? 0,
-      totalScreens: json['totalScreens'] ?? json['total_screens'] ?? 0,
-      message: json['message'],
+      conflict: hasConflict,
+      available: !hasConflict,
+      bookedCount: parsedBookedCount,
+      conflictCount: parsedConflictCount > 0 ? parsedConflictCount : (hasConflict ? parsedBookedCount : 0),
+      availableScreens: int.tryParse((json['availableScreens'] ?? json['available_screens'])?.toString() ?? '0') ?? 0,
+      totalScreens: int.tryParse((json['totalScreens'] ?? json['total_screens'])?.toString() ?? '0') ?? 0,
+      booked: bookedList,
+      message: json['message']?.toString(),
     );
   }
 }
@@ -1105,29 +1597,50 @@ class CampaignReviewsData {
 
 class CampaignReviewItem {
   final String id;
+  final String? campaignId;
   final double driverRating;
   final double busRating;
   final double serviceRating;
   final String? comment;
   final String? createdAt;
+  final String? busNumber;
+  final String? vehicleId;
+  final String? edgeBoxId;
+  final String? edgeDeviceId;
+  final String? driverName;
+  final String? driverId;
 
   CampaignReviewItem({
     required this.id,
+    this.campaignId,
     this.driverRating = 5.0,
     this.busRating = 5.0,
     this.serviceRating = 5.0,
     this.comment,
     this.createdAt,
+    this.busNumber,
+    this.vehicleId,
+    this.edgeBoxId,
+    this.edgeDeviceId,
+    this.driverName,
+    this.driverId,
   });
 
   factory CampaignReviewItem.fromJson(Map<String, dynamic> json) {
     return CampaignReviewItem(
       id: json['id']?.toString() ?? '',
+      campaignId: json['campaignId']?.toString() ?? json['campaign_id']?.toString(),
       driverRating: double.tryParse(json['driverRating']?.toString() ?? json['driver_rating']?.toString() ?? '5.0') ?? 5.0,
       busRating: double.tryParse(json['busRating']?.toString() ?? json['bus_rating']?.toString() ?? '5.0') ?? 5.0,
       serviceRating: double.tryParse(json['serviceRating']?.toString() ?? json['service_rating']?.toString() ?? '5.0') ?? 5.0,
       comment: json['comment']?.toString(),
       createdAt: json['createdAt']?.toString() ?? json['created_at']?.toString(),
+      busNumber: json['busNumber']?.toString() ?? json['bus_number']?.toString(),
+      vehicleId: json['vehicleId']?.toString() ?? json['vehicle_id']?.toString(),
+      edgeBoxId: json['edgeBoxId']?.toString() ?? json['edge_box_id']?.toString(),
+      edgeDeviceId: json['edgeDeviceId']?.toString() ?? json['edge_device_id']?.toString(),
+      driverName: json['driverName']?.toString() ?? json['driver_name']?.toString(),
+      driverId: json['driverId']?.toString() ?? json['driver_id']?.toString(),
     );
   }
 }

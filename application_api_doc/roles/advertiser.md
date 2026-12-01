@@ -1,113 +1,601 @@
-# Advertiser Portal — API Documentation (Commercial Campaign Operations Reference)
+# Commercial Advertiser Portal API Integration Guide
 
-> **Role:** `ROLE-ADVERTISER` (Internal VMOVEXA Campaign Manager)  
-> **Base Path:** `https://api.vmovexa.com/api/v1` (Local: `http://localhost:4000/api/v1`)  
-> **Total Endpoints:** 63 APIs (All 100% verified against backend route manifests)  
-> **Updated:** 2026-10-31  
-> **Public Routes:** Public checkout & dynamic QR scans require **no authentication**  
-> **Protected Routes:** Campaign creation & management require `Authorization: Bearer <access_token>`
+> **Audience:** Commercial Advertiser mobile/web app developers
+>
+> **Role:** `ROLE-ADVERTISER`
+>
+> **Base URL:** `https://api.vmovexa.com/api/v1`
+>
+> **Local URL:** `http://localhost:4000/api/v1`
+>
+> **Authentication:** `Authorization: Bearer <access_token>` (send `X-Client-Type: app` on login/refresh/session operations)
+>
+> **Updated:** 2026-12-01
+>
+> **Source:** Current backend routes, Joi validation schemas, campaign/slot/geofence/review services, and permission registry
 
-See [app developer guide](../APP_DEVELOPER_GUIDE.md) and [complete request reference](../API_REFERENCE.md). For realtime events see [REALTIME_AND_GPS.md](../REALTIME_AND_GPS.md).
+This guide contains **Commercial Advertiser Portal** integration details (plus public checkout and QR landing flows triggered by advertiser campaigns). **Super Admin-only** and non-advertiser routes are explicitly marked and must not be exposed as advertiser actions.
 
----
-
-## 📋 Complete Endpoints Summary (63 APIs)
-
-### 1. Campaigns Lifecycle & Operations (33 APIs)
-| Method | Endpoint | Auth | Permissions | Description | Reference |
-|---|---|---|---|---|---|
-| `GET` | `/api/v1/campaigns` | **Bearer** | `campaigns.view`, `government.campaigns.view` | List campaigns with status, client & type filters | [Reference](../API_REFERENCE.md#get-api-v1-campaigns) |
-| `POST` | `/api/v1/campaigns` | **Bearer** | `campaigns.create`, `government.campaigns.create` | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns) |
-| `DELETE` | `/api/v1/campaigns/:id` | **Bearer** | `campaigns.delete` | Delete draft or cancelled campaign | [Reference](../API_REFERENCE.md#delete-api-v1-campaigns-id) |
-| `GET` | `/api/v1/campaigns/:id` | **Bearer** | `campaigns.view`, `government.campaigns.view` | Detailed campaign profile with media assets | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-id) |
-| `PATCH` | `/api/v1/campaigns/:id` | **Bearer** | `campaigns.update` | Update campaign details, targeting or dates | [Reference](../API_REFERENCE.md#patch-api-v1-campaigns-id) |
-| `PUT` | `/api/v1/campaigns/:id` | **Bearer** | `campaigns.update` | Full update of campaign record | [Reference](../API_REFERENCE.md#put-api-v1-campaigns-id) |
-| `GET` | `/api/v1/campaigns/:id/analytics` | **Bearer** | `campaigns.analytics.view`, `government.analytics.view` | Single campaign impression telemetry | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-id-analytics) |
-| `POST` | `/api/v1/campaigns/:id/approve` | **Bearer** | `campaigns.approve` | SuperAdmin approve campaign | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-approve) |
-| `POST` | `/api/v1/campaigns/:id/complete` | **Bearer** | `campaigns.update` | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-complete) |
-| `POST` | `/api/v1/campaigns/:id/confirm-payment` | **Bearer** | `campaigns.pay` | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-confirm-payment) |
-| `POST` | `/api/v1/campaigns/:id/end` | **Bearer** | `campaigns.update` | End campaign broadcast permanently | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-end) |
-| `POST` | `/api/v1/campaigns/:id/pause` | **Bearer** | `campaigns.update` | Pause broadcast playback | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-pause) |
-| `POST` | `/api/v1/campaigns/:id/pay` | **Bearer** | `campaigns.pay` | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-pay) |
-| `POST` | `/api/v1/campaigns/:id/pay/confirm` | **Bearer** | `campaigns.pay` | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-pay-confirm) |
-| `GET` | `/api/v1/campaigns/:id/public-checkout` | No | None | Public checkout page data for brand client | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-id-public-checkout) |
-| `GET` | `/api/v1/campaigns/:id/public-invoice` | No | None | Public invoice HTML / PDF for brand client | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-id-public-invoice) |
-| `POST` | `/api/v1/campaigns/:id/public-order` | No | None | Create campaign with multi-media assets & client info | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-public-order) |
-| `POST` | `/api/v1/campaigns/:id/public-pay` | No | None | Execute public payment confirmation | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-public-pay) |
-| `POST` | `/api/v1/campaigns/:id/record-offline-payment` | **Bearer** | `campaigns.pay`, `campaigns.update`, `government.campaigns.update` | Record manual offline cheque / RTGS settlement | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-record-offline-payment) |
-| `POST` | `/api/v1/campaigns/:id/reject` | **Bearer** | `campaigns.approve` | SuperAdmin reject campaign | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-reject) |
-| `GET` | `/api/v1/campaigns/:id/reviews` | **Bearer** | `campaigns.view`, `government.campaigns.view` | Detailed campaign profile with media assets | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-id-reviews) |
-| `POST` | `/api/v1/campaigns/:id/share-payment-link` | **Bearer** | `campaigns.update` | Email / SMS payment checkout link to customer | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-share-payment-link) |
-| `POST` | `/api/v1/campaigns/:id/start` | **Bearer** | `campaigns.update` | Manually start broadcast to transit screens | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-start) |
-| `POST` | `/api/v1/campaigns/:id/stop` | **Bearer** | `campaigns.update` | Halt broadcast playback | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-stop) |
-| `POST` | `/api/v1/campaigns/:id/submit` | **Bearer** | `campaigns.submit` | Submit campaign for SuperAdmin review | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-submit) |
-| `POST` | `/api/v1/campaigns/:id/verify` | **Bearer** | `campaigns.verify` | Compliance verify creative media checksums | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-id-verify) |
-| `GET` | `/api/v1/campaigns/analytics` | **Bearer** | `campaigns.analytics.view`, `government.analytics.view` | Single campaign impression telemetry | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-analytics) |
-| `GET` | `/api/v1/campaigns/analytics/overview` | **Bearer** | `campaigns.analytics.view`, `government.analytics.view` | High-level impressions & screen reach analytics | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-analytics-overview) |
-| `GET` | `/api/v1/campaigns/fleet-options` | **Bearer** | `campaigns.view`, `government.campaigns.view` | Detailed campaign profile with media assets | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-fleet-options) |
-| `GET` | `/api/v1/campaigns/mqtt-status` | **Bearer** | `campaigns.view`, `government.campaigns.view` | Check MQTT edge box sync status for campaign | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-mqtt-status) |
-| `GET` | `/api/v1/campaigns/slots/availability` | **Bearer** | `campaigns.view`, `government.campaigns.view` | Query bus display hourly slot capacity | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-slots-availability) |
-| `GET` | `/api/v1/campaigns/tracking/live` | **Bearer** | `fleet.tracking.view`, `government.tracking.view` | Live transit map of buses broadcasting this ad | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-tracking-live) |
-| `GET` | `/api/v1/campaigns/tracking/routes` | **Bearer** | `fleet.tracking.view`, `government.tracking.view` | Corridor route paths active for this campaign | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-tracking-routes) |
-
-### 2. Advertiser CRM Accounts (7 APIs)
-| Method | Endpoint | Auth | Permissions | Description | Reference |
-|---|---|---|---|---|---|
-| `GET` | `/api/v1/advertisers` | **Bearer** | `campaigns.view`, `users.view` | List registered advertiser brand profiles | [Reference](../API_REFERENCE.md#get-api-v1-advertisers) |
-| `POST` | `/api/v1/advertisers` | **Bearer** | `users.create` | Register a new commercial advertiser brand | [Reference](../API_REFERENCE.md#post-api-v1-advertisers) |
-| `DELETE` | `/api/v1/advertisers/:id` | **Bearer** | None | Remove advertiser account | [Reference](../API_REFERENCE.md#delete-api-v1-advertisers-id) |
-| `GET` | `/api/v1/advertisers/:id` | **Bearer** | `campaigns.view`, `users.view` | Get advertiser brand profile details | [Reference](../API_REFERENCE.md#get-api-v1-advertisers-id) |
-| `PATCH` | `/api/v1/advertisers/:id` | **Bearer** | `users.update` | Update brand details, GSTIN, and wallet | [Reference](../API_REFERENCE.md#patch-api-v1-advertisers-id) |
-| `PUT` | `/api/v1/advertisers/:id` | **Bearer** | `users.update` | Full update of brand account | [Reference](../API_REFERENCE.md#put-api-v1-advertisers-id) |
-| `PATCH` | `/api/v1/advertisers/:id/status` | **Bearer** | None | Update advertiser account status | [Reference](../API_REFERENCE.md#patch-api-v1-advertisers-id-status) |
-
-### 3. Dynamic QR Codes & Commuter Reviews (4 APIs)
-| Method | Endpoint | Auth | Permissions | Description | Reference |
-|---|---|---|---|---|---|
-| `GET` | `/api/v1/qr/:code` | No | None | Resolve QR code destination URL | [Reference](../API_REFERENCE.md#get-api-v1-qr-code) |
-| `POST` | `/api/v1/qr/:code/review` | No | None | Submit commuter trip rating & review | [Reference](../API_REFERENCE.md#post-api-v1-qr-code-review) |
-| `GET` | `/api/v1/qr/scan/:code` | No | None | Track dynamic scan hit & redirect to target URL | [Reference](../API_REFERENCE.md#get-api-v1-qr-scan-code) |
-| `GET` | `/api/v1/qr/scan/:code/landing` | No | None | Interactive consumer landing page for scanned ad | [Reference](../API_REFERENCE.md#get-api-v1-qr-scan-code-landing) |
-
-### 4. Router Sub-Mounts (19 APIs)
-| Method | Endpoint | Auth | Description | Reference |
-|---|---|---|---|---|
-| `GET` | `/api/v1/campaigns/advertisers` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-advertisers) |
-| `POST` | `/api/v1/campaigns/advertisers` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-advertisers) |
-| `DELETE` | `/api/v1/campaigns/advertisers/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#delete-api-v1-campaigns-advertisers-id) |
-| `GET` | `/api/v1/campaigns/advertisers/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-advertisers-id) |
-| `PATCH` | `/api/v1/campaigns/advertisers/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#patch-api-v1-campaigns-advertisers-id) |
-| `PUT` | `/api/v1/campaigns/advertisers/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#put-api-v1-campaigns-advertisers-id) |
-| `PATCH` | `/api/v1/campaigns/advertisers/:id/status` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#patch-api-v1-campaigns-advertisers-id-status) |
-| `GET` | `/api/v1/campaigns/government` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government) |
-| `POST` | `/api/v1/campaigns/government` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#post-api-v1-campaigns-government) |
-| `DELETE` | `/api/v1/campaigns/government/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#delete-api-v1-campaigns-government-id) |
-| `GET` | `/api/v1/campaigns/government/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-id) |
-| `PATCH` | `/api/v1/campaigns/government/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#patch-api-v1-campaigns-government-id) |
-| `PUT` | `/api/v1/campaigns/government/:id` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#put-api-v1-campaigns-government-id) |
-| `PATCH` | `/api/v1/campaigns/government/:id/status` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#patch-api-v1-campaigns-government-id-status) |
-| `GET` | `/api/v1/campaigns/government/analytics` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-analytics) |
-| `GET` | `/api/v1/campaigns/government/clearance-levels` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-clearance-levels) |
-| `GET` | `/api/v1/campaigns/government/department-categories` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-department-categories) |
-| `GET` | `/api/v1/campaigns/government/jurisdictions` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-jurisdictions) |
-| `GET` | `/api/v1/campaigns/government/meta/options` | **Bearer** | Secondary router alias for campaigns | [Reference](../API_REFERENCE.md#get-api-v1-campaigns-government-meta-options) |
+For shared conventions, authentication/OTP/refresh tokens, and realtime Socket.IO/MQTT details, see [App Developer Guide](../APP_DEVELOPER_GUIDE.md), [Complete API Reference](../API_REFERENCE.md), [Realtime & GPS Contract](../REALTIME_AND_GPS.md), [Common Services](common-services.md), and [Finance APIs](finance.md).
 
 ---
 
-## 🎯 VMOVEXA Campaign Operations Architecture
+## 1. Response format and errors
 
-### 1. Distinction: Advertiser vs Client
-- **Advertiser:** Internal VMOVEXA employee / campaign operator who configures ads, routes, and schedules.
-- **Client (Customer):** The brand or business paying for the broadcast (e.g. Sharma Traders). Client receives payment link via email/SMS.
+Successful responses generally use:
 
-### 2. Multi-Media Creative Assets
-- Multiple files (`media: [{ media_url, media_type, duration_sec }]`) are supported per campaign.
-- File uploads are staged client-side via Blob previews and submitted at final Step 6 to `POST /api/v1/campaigns`. [Contract](../CONTROLLER_CONTRACTS.md#post-api-v1-campaigns)
+```json
+{
+  "success": true,
+  "message": "Optional message",
+  "data": {},
+  "meta": {
+    "requestId": "<request correlation id>"
+  }
+}
+```
 
-### 3. Public Payment Link Flow
-1. SuperAdmin approves campaign (`POST /api/v1/campaigns/:id/approve`).
-2. System or Advertiser triggers `POST /api/v1/campaigns/:id/share-payment-link`.
-3. Client opens public checkout page (`GET /api/v1/campaigns/:id/public-checkout`) without login.
-4. Client pays (`POST /api/v1/campaigns/:id/public-pay`). Status transitions to `paid`.
-5. Advertiser manually clicks `POST /api/v1/campaigns/:id/start` to push campaign to transit edge devices.
+Paginated list endpoints default to `page=1`, `limit=20` (max `limit=100`). Note that `GET /campaigns` returns `{ rows, meta: { page, limit, total, totalPages } }` wrapped inside the controller success envelope.
 
+Error responses use `code` (never `error`):
+
+```json
+{
+  "success": false,
+  "code": "VALIDATION_FAILED",
+  "message": "Validation failed.",
+  "errors": [{ "in": "body", "field": "title", "message": "\"title\" is required" }],
+  "meta": { "requestId": "<request correlation id>" }
+}
+```
+
+| HTTP status | Meaning |
+|---|---|
+| `400` | Invalid state transition or business rule rejection |
+| `401` | Missing/expired token or invalid OTP |
+| `402` | Subscription/payment required |
+| `403` | Missing capability, tenant mismatch, or campaign ownership violation |
+| `404` | Record unavailable in the current advertiser/tenant scope |
+| `409` | Route/vehicle/screen slot conflict, geofence booking conflict, or locked campaign status |
+| `422` | Joi request validation failure (`errors[].field`) |
+
+**Tenancy & Advertiser Ownership:**
+
+- **VMOVEXA Business Roles:** The `ROLE-ADVERTISER` user is an internal VMOVEXA Campaign Manager creating/managing DOOH transit campaigns on behalf of an external Brand / Client Customer (`clientName`, `clientCompany`, `clientPhone`, `clientEmail`, etc.).
+- Tenant scope and `Advertiser` linkage derive from the authenticated JWT (`Advertiser.user_id === req.user.id`). On `POST /campaigns`, if no `Advertiser` row exists for the signed-in advertiser user yet, the backend auto-provisions one.
+- Advertisers can only read, edit, delete (`draft` only), pay, control, review, and view analytics for **their own campaigns**. Accessing another advertiser's campaign returns `403`.
+
+---
+
+## 2. Advertiser permissions & access boundaries
+
+| Backend capability | Advertiser permission (`ROLE-ADVERTISER`) |
+|---|---|
+| `campaigns.read` | `advertiser.campaigns.view` |
+| `campaigns.create` | `advertiser.campaigns.create` |
+| `campaigns.update` | `advertiser.campaigns.update` |
+| `campaigns.delete` | `advertiser.campaigns.delete` |
+| `campaigns.submit` | `advertiser.campaigns.submit` |
+| `campaigns.run` | `advertiser.campaigns.run` |
+| `campaigns.pay` | `advertiser.campaigns.pay` |
+| `campaigns.analytics` | `advertiser.analytics.view` |
+| `reports.read` / `reports.create` / `reports.delete` | `advertiser.reports.view` / `advertiser.reports.export` |
+| `billing.read` | `advertiser.billing.view` |
+| `dashboard.kpis` | `advertiser.dashboard.view` |
+
+**Important Restrictions (Do Not Expose in Advertiser UI):**
+
+1. **Super Admin-only Campaign Approval & Moderation:**
+   - `POST /campaigns/:id/approve`, `POST /campaigns/:id/reject`, `POST /campaigns/:id/verify` (`requireSuperAdmin`)
+   - `GET /campaigns/reviews/all`, `PATCH /campaigns/reviews/:reviewId/status` (`requireSuperAdmin`)
+2. **Super Admin-only Advertiser Directory Mutations:**
+   - `POST /advertisers`, `PATCH /advertisers/:id`, `PUT /advertisers/:id`, `PATCH /advertisers/:id/status`, `DELETE /advertisers/:id` (`requireSuperAdmin`)
+3. **Fleet / Govt Live Tracking Routes (`tracking.read`):**
+   - `GET /campaigns/tracking/live` and `GET /campaigns/tracking/routes` require `tracking.read` (`fleet.tracking.view` / `government.tracking.view`), which is **not** assigned to `ROLE-ADVERTISER`.
+   - For **Geofence** campaigns, use `GET /campaigns/:id/locations` (`campaigns.read`) to view campaign-scoped vehicle proximity & delivery state.
+
+---
+
+## 3. Campaign & advertiser APIs
+
+All authenticated paths below are prefixed with `/api/v1`.
+
+### 3.1 Campaign CRUD & lifecycle controls
+
+| Method | Endpoint | Guard / Capability | Purpose |
+|---|---|---|---|
+| `GET` | `/campaigns` | `campaigns.read` | List advertiser's campaigns with filters & pagination |
+| `GET` | `/campaigns/:id` | `campaigns.read` | Fetch single campaign by numeric `id` or `code` (including `CMP-...`) |
+| `POST` | `/campaigns` | `campaigns.create` | Create draft or submit commercial campaign (`inventory` or `geofence`) |
+| `PATCH` / `PUT` | `/campaigns/:id` | `campaigns.update` | Update non-live/non-completed campaign (`409` if `live` or `completed`) |
+| `DELETE` | `/campaigns/:id` | `campaigns.delete` | Delete a **`draft`** campaign (`403` for non-draft as Advertiser) |
+| `POST` | `/campaigns/:id/submit` | `campaigns.submit` | Submit `draft` or `rejected` campaign for Super Admin approval |
+| `POST` | `/campaigns/:id/start` | `campaigns.run` | Start/resume eligible paid campaign (inventory or geofence) |
+| `POST` | `/campaigns/:id/stop` | `campaigns.run` | Manually pause/stop broadcast (`status: "paused"`) |
+| `POST` | `/campaigns/:id/pause` | `campaigns.run` | Alias of `/stop` |
+| `POST` | `/campaigns/:id/end` | `campaigns.run` | Permanently end campaign, release slots & stop devices (`status: "completed"`) |
+| `POST` | `/campaigns/:id/complete` | `campaigns.run` | Alias of `/end` |
+| `POST` | `/campaigns/:id/approve` | **Super Admin-only** | Approve & trigger clearance/payment link flow |
+| `POST` | `/campaigns/:id/reject` | **Super Admin-only** | Reject campaign with reason & release slots |
+| `POST` | `/campaigns/:id/verify` | **Super Admin-only** | Verify & approve campaign (`verifyCampaign`) |
+
+### 3.2 Targeting, geofencing, inventory & MQTT
+
+| Method | Endpoint | Guard / Capability | Purpose |
+|---|---|---|---|
+| `POST` | `/campaigns/targeting/preview` | `campaigns.read` | Preview eligible devices & live vehicle positions inside geofences |
+| `POST` | `/campaigns/targeting/availability` | `campaigns.read` | Check geofence + schedule overlap conflict before create/edit |
+| `GET` | `/campaigns/:id/locations` | `campaigns.read` | Live vehicle proximity/state for a geofence campaign (`delivery_mode: "geofence"`) |
+| `GET` | `/campaigns/fleet-options` | `campaigns.read` | Active fleets, routes, assigned vehicles, and registered display screens |
+| `GET` | `/campaigns/slots/availability` | `campaigns.read` | Check booked windows & time/date overlaps on a route (`inventory` mode) |
+| `GET` | `/campaigns/mqtt-status` | `campaigns.read` | Check MQTT broker connectivity, online edge boxes, and recent playbacks |
+| `POST` | `/google-apis/demo/places` | Public (no auth) | Place autocomplete search helper when picking geofence coordinates |
+
+### 3.3 Payments & unauthenticated customer checkout
+
+| Method | Endpoint | Guard / Capability | Purpose |
+|---|---|---|---|
+| `POST` | `/campaigns/:id/share-payment-link` | `campaigns.update` | Queue customer checkout URL via Email / SMS / WhatsApp |
+| `POST` | `/campaigns/:id/pay` | `campaigns.pay` | Initiate authenticated Razorpay payment order for approved unpaid campaign |
+| `POST` | `/campaigns/:id/pay/confirm` | `campaigns.pay` | Verify & confirm gateway payment (creates `Payment`, `Invoice`, `GstRecord`, QR) |
+| `POST` | `/campaigns/:id/confirm-payment` | `campaigns.pay` | Alias of `/pay/confirm` |
+| `POST` | `/campaigns/:id/record-offline-payment` | `campaigns.pay` | Record cash / cheque / DD / NEFT / RTGS / IMPS / UPI manual settlement |
+| `GET` | `/campaigns/:id/public-checkout` | **Public** (`?token=`) | Unauthenticated checkout summary, GST breakdown & active gateways |
+| `GET` | `/campaigns/:id/public-invoice` | **Public** (`?token=`) | Unauthenticated HTML GST invoice (`?autoPrint=1` optional) |
+| `POST` | `/campaigns/:id/public-order` | **Public** (`body.token`) | Unauthenticated gateway order creation for checkout page |
+| `POST` | `/campaigns/:id/public-pay` | **Public** (`body.token`) | Unauthenticated gateway signature verification & payment confirmation |
+
+### 3.4 Analytics, QR reviews & supporting endpoints
+
+| Method | Endpoint | Guard / Capability | Purpose |
+|---|---|---|---|
+| `GET` | `/campaigns/analytics` | `campaigns.analytics` | Aggregate KPIs, daily chart series, campaigns & review summary |
+| `GET` | `/campaigns/analytics/overview` | `campaigns.analytics` | Alias of `/campaigns/analytics` |
+| `GET` | `/campaigns/:id/analytics` | `campaigns.analytics` | Single campaign analytics (owner-scoped) |
+| `GET` | `/campaigns/:id/reviews` | `campaigns.read` | Commuter ratings & comments for a specific campaign (owner-scoped) |
+| `GET` | `/campaigns/reviews/all` | **Super Admin-only** | Platform-wide review moderation list |
+| `PATCH` | `/campaigns/reviews/:reviewId/status` | **Super Admin-only** | Update review status (`new` / `reviewed`) |
+| `GET` | `/qr/:code` | **Public** (rate-limited) | Track scan & redirect `302` to web landing page (`?json=true` returns JSON) |
+| `GET` | `/qr/scan/:code` | **Public** (rate-limited) | Alias of `/qr/:code` |
+| `GET` | `/qr/scan/:code/landing` | **Public** (rate-limited) | Load landing info, `redirectUrl`, `scanToken`, and `qrScanId` |
+| `POST` | `/qr/:code/review` | **Public** (rate-limited) | Submit commuter ratings (`1..5`) using `scanToken` |
+| `GET` | `/advertisers` | `campaigns.read` | List advertiser directory (search, status, pagination) |
+| `GET` | `/advertisers/:id` | `campaigns.read` | View advertiser record details (`/campaigns/advertisers/:id` alias) |
+| `POST` | `/uploads` | Bearer auth | Upload image/media file (field `file`, max **50 MB**) |
+| `POST` | `/uploads/video` | Bearer auth | Upload video ad creative (field `video`, max **500 MB**) |
+| `POST` | `/uploads/document` | Bearer auth | Upload compliance / offline payment proof document (field `file`) |
+| `GET` / `POST` / `DELETE` | `/reports`, `/reports/:id`, `/reports/generate` | `reports.*` | List, generate, view, and delete campaign/analytics reports |
+| `GET` / `POST` | `/billing/wallet`, `/billing/invoices*`, `/billing/transactions`, `/billing/subscription` | `billing.read` | Advertiser wallet, invoices, HTML invoice view, invoice pay & transactions |
+| `GET` | `/dashboard/admin/kpis`, `/dashboard/live-summary` | `dashboard.kpis` | Dashboard KPI summary |
+
+---
+
+## 4. Detailed endpoint contracts
+
+### 4.1 List campaigns (`GET /api/v1/campaigns`)
+
+Query parameters:
+
+- `page` (default `1`), `limit` (default `20`, max `100`)
+- `status`: `draft`, `pending_approval`, `approved`, `live`, `paused`, `rejected`, `completed` (`active` aliases `live`; `scheduled` aliases `approved`)
+- `paymentStatus` or `payment_status`: `unpaid`, `pending`, `paid`, `refunded`
+- `ownerType` or `owner_type`: pass `advertiser` (or `commercial`) to exclude government PSAs
+- `type`: `commercial_ad` | `government_psa`
+- `autoScheduled` or `auto_schedule_enabled`: `true` / `1`
+- `dateFrom`, `dateTo`: `YYYY-MM-DD` date window overlap filter
+- `routeId`, `fleetId`, `organizationId` (filter via targeted routes/fleets)
+- `search`: searches `title`, `code`, `brand_name`, `category`, `client_name`, `client_company`, `client_phone`, `client_email`
+
+When authenticated as `ROLE-ADVERTISER`, results are automatically filtered to the caller's linked `advertiser_id`.
+
+### 4.2 Upload creative media before campaign submit (`POST /uploads`, `POST /uploads/video`)
+
+Per VMOVEXA workflow, keep local previews on device while editing form steps and upload files right before calling `POST /campaigns` (or `PUT/PATCH /campaigns/:id`).
+
+- `POST /api/v1/uploads` (`multipart/form-data`, field name `file`, max **50 MB**): general creative files / images.
+- `POST /api/v1/uploads/video` (`multipart/form-data`, field name `video`, max **500 MB**): `mp4`, `webm`, `ogg`, `mov`, `avi`, `mkv`.
+- `POST /api/v1/uploads/document` (`multipart/form-data`, field name `file`, optional `entityType`, `entityId`, `purpose`): offline payment proof / KYC docs.
+
+Omit manual `Content-Type: application/json` so the HTTP client sets the multipart boundary automatically.
+
+### 4.3 Create or update a campaign (`POST /campaigns`, `PATCH /campaigns/:id`)
+
+`POST /campaigns` accepts two targeting modes controlled by `delivery_mode` (`"inventory"` default vs `"geofence"`):
+
+#### Option A: Inventory mode (`delivery_mode: "inventory"`)
+
+Use `GET /campaigns/fleet-options` and `GET /campaigns/slots/availability` first so routes, vehicles, screens, and time windows are valid and conflict-free.
+
+```json
+{
+  "title": "Summer Hydration Transit Ad",
+  "brandName": "AquaPure Beverages",
+  "campaignType": "video",
+  "category": "FMCG",
+  "objective": "Brand Awareness",
+  "description": "High-frequency commuter video ad across Tier-1 city routes",
+  "targetAudience": "Daily Metro & Bus Commuters",
+  "placement": "Rear Screen",
+  "priority": "normal",
+  "delivery_mode": "inventory",
+  "slotType": "exclusive",
+  "timezone": "GMT +05:30 India Standard Time",
+  "startDate": "2026-12-05",
+  "endDate": "2026-12-20",
+  "broadcastStartTime": "08:00:00",
+  "broadcastEndTime": "22:00:00",
+  "activeDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "durationPerPlaySec": 15,
+  "budget": 45000,
+  "dailyBudget": 3000,
+  "promoCode": "WINTER10",
+  "qrRedirectUrl": "https://example.com/aquapure-offer",
+  "clientName": "Rohan Sharma",
+  "clientCompany": "Sharma Beverages Pvt Ltd",
+  "clientEmail": "rohan@sharmabev.example",
+  "clientPhone": "+919876543210",
+  "clientCity": "Pune",
+  "clientState": "Maharashtra",
+  "clientPincode": "411001",
+  "clientAddress": "MG Road, Camp, Pune",
+  "targets": [
+    {
+      "fleetId": 2,
+      "fleetName": "PMPML Metro Feeder",
+      "routeId": 10,
+      "vehicleIds": [101, 102],
+      "screenIds": [501, 502]
+    }
+  ],
+  "media": [
+    {
+      "file_url": "/uploads/videos/1796020841299-sample-5s.mp4",
+      "media_type": "video",
+      "sequence_order": 1,
+      "display_duration_sec": 15,
+      "is_enabled": true,
+      "resolution": "1920 x 1080"
+    },
+    {
+      "file_url": "/uploads/campaigns/banner.jpg",
+      "media_type": "image",
+      "sequence_order": 2,
+      "display_duration_sec": 10,
+      "is_enabled": true,
+      "resolution": "1920 x 1080"
+    }
+  ],
+  "status": "pending_approval"
+}
+```
+
+#### Option B: Geofence mode (`delivery_mode: "geofence"`)
+
+In `geofence` mode, delivery is triggered dynamically when GPS-tracked vehicles enter any configured circular geofence. Send `geofences` (1 to N circles; `targets` are omitted/ignored in `geofence` mode):
+
+```json
+{
+  "title": "Hinjewadi IT Park Lunch Promo",
+  "brandName": "FreshBox",
+  "delivery_mode": "geofence",
+  "geofences": [
+    {
+      "label": "Hinjewadi Phase 1 Circle",
+      "address": "Hinjewadi Phase 1, Pune",
+      "latitude": 18.5912716,
+      "longitude": 73.738909,
+      "radius_m": 2000
+    }
+  ],
+  "startDate": "2026-12-05",
+  "endDate": "2026-12-15",
+  "broadcastStartTime": "11:00:00",
+  "broadcastEndTime": "16:00:00",
+  "activeDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+  "budget": 25000,
+  "clientName": "Anita Verma",
+  "clientPhone": "+919822001122",
+  "clientEmail": "anita@freshbox.example",
+  "media": [
+    {
+      "file_url": "/uploads/campaigns/lunch-promo.jpg",
+      "media_type": "image",
+      "sequence_order": 1,
+      "display_duration_sec": 15,
+      "is_enabled": true
+    }
+  ],
+  "isDraft": false
+}
+```
+
+**Important Payload & Validation Rules:**
+
+1. **Draft vs Submit on Create:** Pass `"status": "draft"` or `"isDraft": true` to save a draft without past-date rejection. Submitting directly (`status` omitted or `"pending_approval"`) rejects start/end windows already in the past (`400`) and queues Super Admin approval + registration SMS to `clientPhone`.
+2. **Double-Submission Guard:** Creating two campaigns with the exact same `title` by the same user within **15 seconds** returns the existing campaign instead of creating a duplicate.
+3. **Media Types & Sequencing:**
+   - `media[].media_type` supports `"video"`, `"image"`, `"html"`, `"pdf"`, `"url"`.
+   - `media[].display_duration_sec` must be an integer `1..300`.
+   - `media[].sequence_order` must be unique integers `1..N` across `media[]`.
+4. **Role Ownership Enforcement:** A `ROLE-ADVERTISER` cannot spoof a Government PSA path — backend forces `owner_type = "advertiser"` for `ROLE-ADVERTISER`.
+5. **Booking Locks:** Slot reservation (`inventory`) and geofence overlap checks (`geofence`) run atomically inside a transaction; any overlap returns `409 CONFLICT`.
+
+### 4.4 Geofencing preview, availability & locations
+
+| Parameter / Rule | Value |
+|---|---|
+| `latitude` | `-90` to `90` |
+| `longitude` | `-180` to `180` |
+| `radius_m` | `100` to `50000` meters (100 m to 50 km) |
+| Allowed booking overlap | None within overlapping dates, weekdays (`active_days`), IST time ranges, and intersecting geofence circles for active/holding bookings |
+
+**Preview Eligible Vehicles (`POST /api/v1/campaigns/targeting/preview`):**
+
+```json
+{
+  "geofences": [
+    {
+      "label": "Hinjewadi Phase 1",
+      "address": "Pune, Maharashtra",
+      "latitude": 18.5912716,
+      "longitude": 73.738909,
+      "radius_m": 2000
+    }
+  ],
+  "campaign_id": 42
+}
+```
+
+Response `data`:
+
+```json
+{
+  "eligible_devices": 12,
+  "supported_devices": 10,
+  "inside_vehicles": 2,
+  "vehicles": [
+    {
+      "vehicle_id": 101,
+      "edge_device_id": 18,
+      "bus_number": "MH-12-AB-1234",
+      "supported": true,
+      "state": "inside",
+      "distance_m": 480,
+      "lat": 18.5931,
+      "lng": 73.7412,
+      "recorded_at": "2026-12-01T08:45:10.000Z"
+    }
+  ],
+  "as_of": "2026-12-01T08:45:30.000Z"
+}
+```
+
+`vehicles[].state` can be `"inside"`, `"outside"`, or `"gps_unavailable"` (when coordinates are absent/stale; `lat` and `lng` are `null`).
+
+**Check Geofence Conflict (`POST /api/v1/campaigns/targeting/availability`):**
+
+Send the same `geofences` array plus schedule window (`start_date`, `end_date`, `broadcast_start_time`, `broadcast_end_time`, `active_days`, optional `campaign_id` when editing).
+
+Available response:
+
+```json
+{ "conflict": false, "message": "Area and schedule are available." }
+```
+
+Conflicting response:
+
+```json
+{ "conflict": true, "message": "..." }
+```
+
+**Live Geofence Campaign Locations (`GET /api/v1/campaigns/:id/locations`):**
+
+- If `delivery_mode === "geofence"`, returns the same vehicle coverage & proximity payload (`eligible_devices`, `supported_devices`, `inside_vehicles`, `vehicles`, `as_of`).
+- If `delivery_mode !== "geofence"`, returns `{ "vehicles": [] }`.
+- Campaign detail responses (`GET /campaigns/:id` and `GET /campaigns`) also include `delivery_summary` (`ready_devices`, `inside_vehicles`, `playing_devices`, `reported_devices`, `dispatched_devices`, `as_of`) for geofence campaigns.
+
+### 4.5 Fleet options & inventory slot availability
+
+**Fleet Options (`GET /api/v1/campaigns/fleet-options`):**
+
+Returns active fleets nested with `routes[]`, `vehicles[]` (`id`, `busNumber`, `edgeDeviceId`, `displaysCount`, `registeredScreensCount`, `displayLayout`, `screens[]`), and `totalScreens`.
+
+**Slot Availability (`GET /api/v1/campaigns/slots/availability`):**
+
+Query parameters:
+
+- `routeId` (required)
+- `startDate` (required, `YYYY-MM-DD`)
+- `endDate` (required, `YYYY-MM-DD`, span `1..365` days)
+- `startTime`, `endTime` (`HH:mm` or `HH:mm:ss`, optional — required to evaluate boolean `conflict`)
+- `vehicleIds` (optional comma-separated IDs, e.g. `101,102`)
+- `screenIds` (optional comma-separated IDs)
+- `activeDays` (optional comma-separated days, e.g. `Mon,Tue,Wed`)
+- `excludeCampaignId` (or `campaignId`, optional when editing an existing campaign)
+
+Response `data`:
+
+```json
+{
+  "routeId": 10,
+  "startDate": "2026-12-05",
+  "endDate": "2026-12-20",
+  "bookedCount": 1,
+  "conflict": false,
+  "booked": [
+    {
+      "campaignId": 19,
+      "campaignCode": "CMP-XYZ-1A",
+      "campaignTitle": "Existing Brand",
+      "vehicleId": 101,
+      "screenId": null,
+      "bookingScope": "vehicle",
+      "activeDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-10",
+      "startTime": "08:00:00",
+      "endTime": "11:00:00"
+    }
+  ]
+}
+```
+
+### 4.6 Sharing payment links & customer payment flows
+
+Once a Super Admin approves/verifies the campaign (`status: "approved"`, `payment_status: "unpaid"`):
+
+#### A. Share checkout link with customer (`POST /api/v1/campaigns/:id/share-payment-link`)
+
+```json
+{
+  "channel": "all",
+  "recipientEmail": "rohan@sharmabev.example",
+  "recipientPhone": "+919876543210",
+  "recipientName": "Rohan Sharma"
+}
+```
+
+- `channel`: `"all"` (queues Email + SMS if email/phone exist), `"email"`, `"sms"`, or `"whatsapp"`.
+- Returns `{ success, campaignId, campaignCode, title, paymentToken, paymentUrl, amount, emailSent, smsSent, whatsappSent, message }`.
+
+#### B. Public Customer Checkout (No Bearer Token — Authenticated by `payment_token`)
+
+1. `GET /api/v1/campaigns/:id/public-checkout?token=<payment_token>`
+   Returns campaign details, customer billing fields, GST-inclusive amounts (`budget`, `gstAmount`, `totalAmount`, `paymentBreakdown`), `lastPayment` (when already `paid`), and active `gateways[]` (`code`, `name`, `provider`, `mode`, `publishableKey`, `supportedMethods`).
+2. `GET /api/v1/campaigns/:id/public-invoice?token=<payment_token>[&autoPrint=1]`
+   Returns HTML GST invoice for preview/printing.
+3. `POST /api/v1/campaigns/:id/public-order`
+   Body: `{ "token": "<payment_token>", "gateway": "razorpay", "successUrl": "...", "cancelUrl": "..." }`.
+   Returns `{ campaignId, code, title, gateway, orderId, amount, amountInPaise, currency: "INR", order, ... }`.
+4. `POST /api/v1/campaigns/:id/public-pay`
+   Verifies Razorpay signature, creates `Payment`, marks `Invoice` + `GstRecord` paid, ensures active `CampaignQrCode` exists, notifies Advertiser & Customer, and sets `payment_status: "paid"`, `schedule_status: "scheduled"`, while **`status` stays `"approved"`** (ready for IST schedule window or manual `POST /campaigns/:id/start`).
+
+```json
+{
+  "token": "<payment_token>",
+  "gateway": "razorpay",
+  "razorpayOrderId": "order_...",
+  "razorpayPaymentId": "pay_...",
+  "razorpaySignature": "..."
+}
+```
+
+#### C. Authenticated Direct Online Payment (Optional In-Portal Checkout)
+
+- `POST /api/v1/campaigns/:id/pay` -> returns `{ campaignId, code, title, orderId, amount, currency: "INR", razorpayKey, paymentToken, status, paymentStatus }`.
+- `POST /api/v1/campaigns/:id/pay/confirm` (alias `POST /api/v1/campaigns/:id/confirm-payment`) -> accepts `razorpayOrderId`, `razorpayPaymentId`, `razorpaySignature` (plus optional `gateway`, `paymentMethod`, `transactionId`, `amount`, `redirectUrl`).
+
+#### D. Record Offline Payment (`POST /api/v1/campaigns/:id/record-offline-payment`)
+
+Allowed when `status` is `approved`, `live`, `paused`, or `completed` and not already settled offline/online with `payment_id`.
+
+```json
+{
+  "amount": 53100,
+  "currency": "INR",
+  "offlineMethod": "neft",
+  "referenceNumber": "NEFT-99881122",
+  "utrNumber": "AXISCN00998811",
+  "bankName": "Axis Bank",
+  "branchName": "MG Road",
+  "accountHolder": "Sharma Beverages Pvt Ltd",
+  "chequeNumber": null,
+  "chequeDate": null,
+  "transactionId": "TXN-OFF-001",
+  "verifiedByName": "Finance Desk",
+  "proofUrl": "/uploads/documents/receipt-9988.pdf",
+  "remarks": "Verified against bank statement"
+}
+```
+
+`offlineMethod` supported values in `Payment.model`: `"cash"`, `"cheque"`, `"demand_draft"`, `"neft"`, `"rtgs"`, `"imps"`, `"upi_manual"`, `"bank_transfer"`, `"other"`.
+
+### 4.7 Broadcast execution & manual controls
+
+Payment clearance does **not** bypass schedule or manual start controls:
+
+- **`POST /campaigns/:id/start`** (`campaigns.run`):
+  - Requires `payment_status === "paid"` and `status` in `["approved", "paused", "live"]`.
+  - In `inventory` mode (`auto_schedule_enabled: true`): clears `manual_pause`, sets `schedule_status: "scheduled"`, and triggers the IST schedule monitor once. If currently inside `startDate..endDate`, `activeDays`, and `broadcastStartTime..broadcastEndTime`, it publishes `PLAY_CAMPAIGN` via MQTT and updates `status: "live"` (provided at least one edge device received dispatch). Otherwise it stays `approved` (`schedule_status: "outside_window"` / `"scheduled"`) until the window begins.
+  - In `geofence` mode: sets `manual_pause = false`, `auto_schedule_enabled = true`, `status: "approved"`, `schedule_status: "scheduled"`, and runs geofence sync (publishes policy within 10 minutes of window start; transitions to `live` during active window).
+- **`POST /campaigns/:id/stop`** or **`POST /campaigns/:id/pause`** (`campaigns.run`):
+  - Sets `status: "paused"`, `manual_pause: true`, `schedule_status: "manually_paused"`, and sends `STOP_CAMPAIGN` to targeted edge devices.
+  - The automatic IST scheduler will **not** auto-restart a campaign while `manual_pause === true`. Call `/start` to resume.
+- **`POST /campaigns/:id/end`** or **`POST /campaigns/:id/complete`** (`campaigns.run`):
+  - Permanently sets `status: "completed"`, `schedule_status: "completed"`, `next_run_at: null`, releases all active `CampaignSlot` reservations, and sends `STOP_CAMPAIGN` to edge devices.
+
+### 4.8 Analytics & commuter reviews
+
+**Campaign Overview Analytics (`GET /api/v1/campaigns/analytics` or `/analytics/overview`):**
+
+- Optional query: `ownerType` (`advertiser` | `government`)
+- Returns: `isOverview: true`, `totalCampaigns`, `activeCampaigns`, `budget`, `spent`, `impressionsDelivered`, `totalPlaybacks`, `totalScans`, `routes[]`, `daily[]`, `campaigns[]`, `reviewSummary`, `reviews[]`, and `kpis`.
+
+**Single Campaign Analytics (`GET /api/v1/campaigns/:id/analytics`):**
+
+- Enforces ownership (`403 AUTH_FORBIDDEN` if caller is not the campaign's advertiser/creator or admin).
+- Returns KPIs (`totalBudget`, `spent`, `impressions`, `totalPlaybacks`, `totalQrScans`, `status`, `paymentStatus`), `daily[]`, `targets[]`, `qrCode`, `deliveryMode`, and schedule metadata.
+
+**Campaign Commuter Reviews (`GET /api/v1/campaigns/:id/reviews`):**
+
+- Owner-scoped (`campaigns.read`).
+- Returns `{ count, averages: { driver, bus, service }, reviews: [{ id, campaignId, driverRating, busRating, serviceRating, comment, createdAt, vehicleId, busNumber, edgeDeviceId, edgeBoxId, driverId }] }`.
+
+### 4.9 Public QR scan & commuter feedback (`/api/v1/qr`, rate-limited 100 req / 15 min, no auth)
+
+When transit screens display the campaign QR code (`https://<api-origin>/api/v1/qr/<qrCode>`):
+
+1. `GET /api/v1/qr/:code` (or `/qr/scan/:code`) logs the `QrScan`, increments `scan_count`, and redirects (`302`) to `<FRONTEND_URL>/qr/:code?scan=<scanToken>`. Append `?json=true` (or `?json=1`) for a JSON response: `{ success: true, campaignId, campaignCode, redirectUrl, scanCount }`.
+2. `GET /api/v1/qr/scan/:code/landing[?scan=<scanToken>]` returns landing metadata: `campaign` (`brandName`, `title`, `description`), `redirectUrl`, `scanToken`, `qrScanId`.
+3. `POST /api/v1/qr/:code/review` submits public passenger feedback:
+
+```json
+{
+  "driverRating": 5,
+  "busRating": 4,
+  "serviceRating": 5,
+  "comment": "Clean bus and clear screen.",
+  "qrScanId": 88,
+  "scanToken": "<token from landing response>"
+}
+```
+
+- `driverRating`, `busRating`, `serviceRating` must be integers `1..5`.
+- `scanToken` is required (`comment` optional, max 1000 characters).
+
+---
+
+## 5. Recommended app integration flow
+
+1. Authenticate as `ROLE-ADVERTISER` (`POST /auth/login-email` or `/login-phone` + OTP if challenged; fetch `GET /auth/me`).
+2. **Inventory targeting:** Call `GET /campaigns/fleet-options` to pick fleets/routes/vehicles/screens and call `GET /campaigns/slots/availability` for date/time conflict validation.
+   **OR Geofence targeting:** Optionally search places via `POST /google-apis/demo/places`, then validate coverage & conflicts via `POST /campaigns/targeting/preview` and `POST /campaigns/targeting/availability`.
+3. Capture external Customer/Client billing details (`clientName`, `clientCompany`, `clientPhone`, `clientEmail`, address) and queue local media selections on-device.
+4. At final submission, upload media via `POST /uploads` / `POST /uploads/video`, then call `POST /campaigns` (`status: "pending_approval"` or `"draft"` followed by `POST /campaigns/:id/submit`).
+5. **Wait for Super Admin approval** (`status` moves `pending_approval -> approved`).
+6. Send customer checkout link via `POST /campaigns/:id/share-payment-link`, record offline settlement via `POST /campaigns/:id/record-offline-payment`, or process customer payment on the public `/campaigns/:id/public-checkout` flow (`public-order` -> `public-pay`).
+7. Verify `payment_status === "paid"`, then start/pause/resume/end broadcast via `POST /campaigns/:id/start`, `/stop`, `/end`.
+8. Monitor performance with `GET /campaigns/analytics`, `GET /campaigns/:id/analytics`, `GET /campaigns/:id/locations` (geofence), `GET /campaigns/:id/reviews`, `/reports`, and `/billing/*`.
+
+---
+
+## 6. Campaign status transitions
+
+```text
+draft ──(POST /submit)──▶ pending_approval
+                             │
+          ┌──────────────────┴──────────────────┐
+          ▼ (Super Admin reject)                ▼ (Super Admin approve/verify)
+       rejected                              approved (payment_status: unpaid)
+          │                                     │
+          └──(POST /submit after edit)          ├──(public-pay / pay/confirm / offline pay)
+                                                ▼
+                                             approved (payment_status: paid, scheduled)
+                                                │
+                             ┌──────────────────┴──────────────────┐
+                             ▼ (IST window auto-start or /start)   │
+                           live ◀─────────(POST /start)────────▶ paused
+                             │                                     │
+                             └──────▶ completed ◀──────────────────┘
+                            (POST /end, /complete, or flight end_date/time passed)
+```

@@ -637,17 +637,211 @@
 //   }
 // }
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
+
+class NormalizedCampaignMedia {
+  final String id;
+  final String type; // 'Image' | 'Video' | 'PDF' | 'URL'
+  final String url;
+  final String rawUrl;
+  final String name;
+  final String size;
+  final String resolution;
+  final String duration;
+  final String? youtubeId;
+  final String thumbUrl;
+
+  const NormalizedCampaignMedia({
+    required this.id,
+    required this.type,
+    required this.url,
+    required this.rawUrl,
+    required this.name,
+    required this.size,
+    required this.resolution,
+    required this.duration,
+    this.youtubeId,
+    required this.thumbUrl,
+  });
+}
 
 class CampaignDetailsController extends GetxController {
   late Rx<CampaignModel> campaign;
   final RxBool isNotFound = false.obs;
 
-  // Active section tab: 'overview', 'media_fleet', 'schedule_budget', 'payment_qr'
-  final RxString activeSectionTab = 'overview'.obs;
+  // Active section tab: 'all', 'overview', 'media_fleet', 'schedule_budget', 'payment_qr'
+  final RxString activeSectionTab = 'all'.obs;
+  static const List<String> singleTabOrder = [
+    'overview',
+    'media_fleet',
+    'schedule_budget',
+    'payment_qr',
+  ];
+
+  String? get prevTabKey {
+    final idx = singleTabOrder.indexOf(activeSectionTab.value);
+    return idx > 0 ? singleTabOrder[idx - 1] : null;
+  }
+
+  String? get nextTabKey {
+    final idx = singleTabOrder.indexOf(activeSectionTab.value);
+    return (idx >= 0 && idx < singleTabOrder.length - 1) ? singleTabOrder[idx + 1] : null;
+  }
+
+  List<NormalizedCampaignMedia> get mediaItems {
+    final c = campaign.value;
+    final rawList = <CampaignMediaAsset>[];
+    if (c.media.isNotEmpty) {
+      rawList.addAll(c.media);
+    } else if ((c.mediaUrl ?? c.videoUrl ?? '').trim().isNotEmpty) {
+      rawList.add(
+        CampaignMediaAsset(
+          fileUrl: (c.mediaUrl?.trim().isNotEmpty == true) ? c.mediaUrl : c.videoUrl,
+          mediaType: c.mediaType ?? (c.videoUrl?.trim().isNotEmpty == true ? 'video' : 'image'),
+          resolution: '1920 × 1080',
+          durationSec: c.durationPerPlaySec ?? 15,
+        ),
+      );
+    }
+
+    final result = <NormalizedCampaignMedia>[];
+    for (int i = 0; i < rawList.length; i++) {
+      final m = rawList[i];
+      final rawUrl = (m.fileUrl ?? '').trim();
+      final fullUrl = ApiConstants.resolveFileUrl(rawUrl);
+      final rawType = (m.mediaType ?? 'image').toLowerCase();
+      final lowerUrl = rawUrl.toLowerCase();
+      final isVideo = rawType == 'video' ||
+          lowerUrl.endsWith('.mp4') ||
+          lowerUrl.endsWith('.mov') ||
+          lowerUrl.endsWith('.webm');
+      final isPdf = rawType == 'pdf' || lowerUrl.endsWith('.pdf');
+      final isUrl = rawType == 'url' ||
+          lowerUrl.contains('youtube.com') ||
+          lowerUrl.contains('youtu.be');
+      final type = isVideo ? 'Video' : isPdf ? 'PDF' : isUrl ? 'URL' : 'Image';
+      final ytId = isUrl ? _extractYouTubeId(rawUrl) : null;
+
+      String sizeText = 'standard_size_label'.tr;
+      final sizeBytes = num.tryParse(m.fileSize ?? '');
+      if (sizeBytes != null && sizeBytes > 0) {
+        sizeText = '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+      } else if (m.fileSize != null && m.fileSize!.trim().isNotEmpty) {
+        sizeText = m.fileSize!;
+      }
+
+      final uriName = rawUrl.split('/').where((s) => s.isNotEmpty).isNotEmpty
+          ? rawUrl.split('/').where((s) => s.isNotEmpty).last.split('?').first
+          : '';
+
+      result.add(
+        NormalizedCampaignMedia(
+          id: '${m.checksum ?? i}',
+          type: type,
+          url: fullUrl.isNotEmpty ? fullUrl : rawUrl,
+          rawUrl: rawUrl,
+          name: uriName.isNotEmpty ? uriName : '${'asset_fallback_prefix'.tr} #${i + 1}',
+          size: sizeText,
+          resolution: m.resolution?.isNotEmpty == true ? m.resolution! : '1920 × 1080',
+          duration: isVideo
+              ? '${m.durationSec ?? 15} ${'sec_abbr'.tr}'
+              : (isPdf ? 'static_pdf_label'.tr : 'static_image_label'.tr),
+          youtubeId: ytId,
+          thumbUrl: ytId != null
+              ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg'
+              : (type == 'Image' ? (fullUrl.isNotEmpty ? fullUrl : rawUrl) : ''),
+        ),
+      );
+    }
+    return result;
+  }
+
+  String? _extractYouTubeId(String url) {
+    final regExp = RegExp(
+      r'(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})',
+      caseSensitive: false,
+    );
+    return regExp.firstMatch(url)?.group(1);
+  }
+
+  String get effectiveQrCode {
+    final c = campaign.value;
+    if (c.qrCode != null && c.qrCode!.trim().isNotEmpty) return c.qrCode!.trim();
+    if (c.promoCode != null && c.promoCode!.trim().isNotEmpty) return c.promoCode!.trim();
+    return 'VMX-QR-${c.code ?? c.id}';
+  }
+
+  String get qrTrackingUrl => '${ApiConstants.baseUrl}/qr/$effectiveQrCode';
+
+  String get checkoutPaymentUrl {
+    final c = campaign.value;
+    final origin = ApiConstants.baseUrl.replaceAll(RegExp(r'/api/v1/?$'), '');
+    final token = (c.paymentToken != null && c.paymentToken!.trim().isNotEmpty) ? c.paymentToken! : 'token';
+    return '$origin/campaigns/${c.id}/pay?token=$token';
+  }
+
+  bool get isPaymentApproved =>
+      campaign.value.isApproved ||
+      campaign.value.isLive ||
+      campaign.value.isPaused ||
+      campaign.value.isPaid;
+
+  String formatInr(num amount) => '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(amount)}';
+
+  String formatDisplayDate(String? rawDate) {
+    if (rawDate == null || rawDate.trim().isEmpty) return '—';
+    final d = DateTime.tryParse(rawDate);
+    if (d == null) return rawDate.split('T').first;
+    return DateFormat('dd MMM yyyy').format(d);
+  }
+
+  String formatDisplayDateTime(String? rawDate) {
+    if (rawDate == null || rawDate.trim().isEmpty) return '—';
+    final d = DateTime.tryParse(rawDate);
+    if (d == null) return rawDate;
+    return DateFormat('dd MMM yyyy, hh:mm a').format(d.toLocal());
+  }
+
+  Future<void> copyToClipboard(String value, String successMessage) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    Get.snackbar(
+      'success'.tr,
+      successMessage,
+      backgroundColor: const Color(0xFF10B981),
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  Future<void> openExternalUrl(String rawUrl) async {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return;
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> shareViaWhatsApp() async {
+    final c = campaign.value;
+    final cleanPhone = (smsPhoneController.text.isNotEmpty ? smsPhoneController.text : (c.clientPhone ?? ''))
+        .replaceAll(RegExp(r'[^0-9]'), '');
+    final waPhone = cleanPhone.length == 10 ? '91$cleanPhone' : cleanPhone;
+    final msg = Uri.encodeComponent(
+      'Hello ${c.clientName ?? 'Customer'}, please complete payment of ${formatInr(c.effectiveTotalBudget)} for VMOVEXA transit ad campaign "${c.displayTitle}". Click here to pay securely: $checkoutPaymentUrl',
+    );
+    final url = waPhone.isNotEmpty
+        ? 'https://api.whatsapp.com/send?phone=$waPhone&text=$msg'
+        : 'https://api.whatsapp.com/send?text=$msg';
+    await openExternalUrl(url);
+  }
 
   final RxInt qrScans = 0.obs;
   final RxInt vmovexaLeads = 0.obs;
@@ -656,6 +850,8 @@ class CampaignDetailsController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isActionLoading = false.obs;
   final RxList<CampaignReviewModel> reviews = <CampaignReviewModel>[].obs;
+  final Rx<CampaignReviewsData?> reviewsData = Rx<CampaignReviewsData?>(null);
+  final RxMap<String, dynamic> mqttStatus = <String, dynamic>{}.obs;
 
   // Share Payment Dialog Form Controllers
   final smsPhoneController = TextEditingController();
@@ -726,11 +922,25 @@ class CampaignDetailsController extends GetxController {
         }
       }
 
-      // Fetch reviews
+      // Fetch reviews (structured summary + comments) and MQTT status
+      try {
+        final revDataRes = await _service.getCampaignReviewsData(campaign.value.id);
+        if (revDataRes.success && revDataRes.data != null) {
+          reviewsData.value = revDataRes.data;
+        }
+      } catch (_) {}
+
       final reviewsRes = await _service.getCampaignReviews(campaign.value.id);
       if (reviewsRes.success && reviewsRes.data != null) {
         reviews.assignAll(reviewsRes.data!);
       }
+
+      try {
+        final mqttRes = await _service.getMqttStatus();
+        if (mqttRes.success && mqttRes.data != null) {
+          mqttStatus.assignAll(mqttRes.data!);
+        }
+      } catch (_) {}
 
       // Fetch live analytics metrics if stats are 0
       if (qrScans.value == 0) {
@@ -751,6 +961,27 @@ class CampaignDetailsController extends GetxController {
       debugPrint('Error refreshing campaign details: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// POST /api/v1/campaigns/:id/submit
+  Future<void> submitCampaign() async {
+    if (isActionLoading.value) return;
+    isActionLoading.value = true;
+    try {
+      final res = await _service.submitCampaign(campaign.value.id);
+      if (res.success) {
+        Get.snackbar('success'.tr, 'campaign_submitted_review_msg'.tr,
+            backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+        await refreshCampaignDetails();
+      } else {
+        Get.snackbar('error_title'.tr, res.message ?? 'campaign_submit_failed_msg'.tr,
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      }
+    } catch (e) {
+      debugPrint('Error submitting campaign: $e');
+    } finally {
+      isActionLoading.value = false;
     }
   }
 
@@ -775,12 +1006,12 @@ class CampaignDetailsController extends GetxController {
     }
   }
 
-  /// POST /api/v1/campaigns/:id/pause
+  /// POST /api/v1/campaigns/:id/stop
   Future<void> pauseCampaign() async {
     if (isActionLoading.value) return;
     isActionLoading.value = true;
     try {
-      final res = await _service.pauseCampaign(campaign.value.id);
+      final res = await _service.stopCampaign(campaign.value.id);
       if (res.success) {
         Get.snackbar('success'.tr, 'campaign_paused_msg'.tr,
             backgroundColor: const Color(0xFFF97316), colorText: Colors.white);

@@ -14,7 +14,7 @@ export const CampaignSuccessModal = ({
   basePath = '/advertiser',
   onReset,
 }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -46,13 +46,16 @@ export const CampaignSuccessModal = ({
   const endDate = data.endDate || '';
   const totalScreens = data.totalScreens || 0;
 
-  const submittedAt = data.submittedAt || new Date().toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const submittedAt = data.submittedAt || new Date().toLocaleString(
+    currentLanguage && currentLanguage !== 'en' ? `${currentLanguage}-IN` : 'en-IN',
+    {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    },
+  );
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(String(campaignId));
@@ -104,12 +107,14 @@ export const CampaignSuccessModal = ({
             {/* Heading */}
             <div className="space-y-1">
               <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                {isGov ? 'Government PSA Campaign Submitted!' : 'Campaign Submitted Successfully!'}
+                {isGov
+                  ? t('campaign_create.success_title_gov', 'Government PSA Campaign Submitted!')
+                  : t('campaign_create.success_title_advertiser', 'Campaign Submitted Successfully!')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
                 {isGov
-                  ? 'Your public service announcement has been registered and scheduled for transit screen broadcast review.'
-                  : 'Your DOOH transit campaign has been registered and submitted for SuperAdmin verification review.'}
+                  ? t('campaign_create.success_desc_gov', 'Your public service announcement has been registered and scheduled for transit screen broadcast review.')
+                  : t('campaign_create.success_desc_advertiser', 'Your DOOH transit campaign has been registered and submitted for SuperAdmin verification review.')}
               </p>
             </div>
 
@@ -117,7 +122,7 @@ export const CampaignSuccessModal = ({
             <div className="bg-slate-50 dark:bg-zinc-950/60 border border-slate-200 dark:border-zinc-800 rounded-xl p-3.5 sm:p-4 text-left space-y-2.5 text-xs">
               {/* Campaign ID */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('public_pay.campaign_code')}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('public_pay.campaign_code', 'Campaign Code')}</span>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-mono font-black text-blue-700 dark:text-blue-400">{campaignId}</span>
                   <button
@@ -142,7 +147,7 @@ export const CampaignSuccessModal = ({
 
               {/* Campaign Title */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('public_pay.campaign_name')}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('public_pay.campaign_name', 'Campaign Title')}</span>
                 <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[240px]" title={campaignName}>
                   {campaignName}
                 </span>
@@ -153,7 +158,11 @@ export const CampaignSuccessModal = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1">
                     <IconUser className="w-3 h-3 text-slate-400" />
-                    <span>{isGov ? 'Department / Authority' : 'Customer / Brand'}</span>
+                    <span>
+                      {isGov
+                        ? t('campaign_create.dept_authority_label', 'Department / Authority')
+                        : t('campaign_create.customer_brand_label', 'Customer / Brand')}
+                    </span>
                   </span>
                   <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-[240px]">
                     {clientName} {clientPhone ? `(${clientPhone})` : ''}
@@ -166,10 +175,10 @@ export const CampaignSuccessModal = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1">
                     <IconCalendar className="w-3 h-3 text-slate-400" />
-                    <span>{t('advertiser.campaigns.flight_schedule')}</span>
+                    <span>{t('advertiser.campaigns.flight_schedule', 'Flight Schedule')}</span>
                   </span>
                   <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
-                    {durationDays ? `${durationDays} Days · ` : ''}{startDate} → {endDate}
+                    {durationDays ? `${durationDays} ${t('campaign_create.days_unit', 'Days')} · ` : ''}{startDate} → {endDate}
                   </span>
                 </div>
               )}
@@ -179,7 +188,7 @@ export const CampaignSuccessModal = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1">
                     <IconScreen className="w-3 h-3 text-slate-400" />
-                    <span>{t('advertiser.campaigns.dooh_screens')}</span>
+                    <span>{t('advertiser.campaigns.dooh_screens', 'DOOH Screens')}</span>
                   </span>
                   <span className="text-xs font-bold text-purple-700 dark:text-purple-400">
                     {totalScreens} {t('ag.advertiser.campaignsuccesspage.transit_screens_booked', 'Transit Screens Booked')}
@@ -192,7 +201,7 @@ export const CampaignSuccessModal = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1">
                     <IconRupee className="w-3 h-3 text-slate-400" />
-                    <span>{t('advertiser.campaigns.flight_investment')}</span>
+                    <span>{t('advertiser.campaigns.flight_investment', 'Flight Investment')}</span>
                   </span>
                   <span className="text-xs font-mono font-black text-emerald-600 dark:text-emerald-400">
                     ₹ {Number(budget).toLocaleString('en-IN')}
@@ -202,13 +211,13 @@ export const CampaignSuccessModal = ({
 
               {/* Submitted On */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.campaigns.submitted_on')}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.campaigns.submitted_on', 'Submitted On')}</span>
                 <span className="text-[11px] font-medium text-slate-600 dark:text-zinc-400">{submittedAt}</span>
               </div>
 
               {/* Current Status */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-zinc-800/60">
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.campaigns.current_status')}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.campaigns.current_status', 'Current Status')}</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 text-[10px] font-bold uppercase tracking-wider">
                   {t('ag.advertiser.campaignsuccesspage.superadmin_review', 'SuperAdmin Review')}
                 </span>
@@ -220,11 +229,11 @@ export const CampaignSuccessModal = ({
               <p className="text-xs text-blue-950 dark:text-blue-300 leading-relaxed font-medium">
                 {isGov ? (
                   <>
-                    <FleetIcons.Alert className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline mr-1 shrink-0" /> <strong className="font-bold">{t('advertiser.campaigns.next_step')}</strong> {t('ag.advertiser.campaignsuccesspage.upon_superadmin_compliance_approval_your_pub', 'Upon SuperAdmin compliance approval, your public service awareness campaign will be cleared and dispatched directly to the transit screens network.')}
+                    <FleetIcons.Alert className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline mr-1 shrink-0" /> <strong className="font-bold">{t('advertiser.campaigns.next_step', 'Next Step:')}</strong> {t('ag.advertiser.campaignsuccesspage.upon_superadmin_compliance_approval_your_pub', 'Upon SuperAdmin compliance approval, your public service awareness campaign will be cleared and dispatched directly to the transit screens network.')}
                   </>
                 ) : (
                   <>
-                    <FleetIcons.Alert className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline mr-1 shrink-0" /> <strong className="font-bold">{t('advertiser.campaigns.next_step')}</strong> {t('ag.advertiser.campaignsuccesspage.upon_superadmin_compliance_approval_the_secu', 'Upon SuperAdmin compliance approval, the secure payment checkout link will be automatically dispatched to the customer via SMS & Email.')}
+                    <FleetIcons.Alert className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline mr-1 shrink-0" /> <strong className="font-bold">{t('advertiser.campaigns.next_step', 'Next Step:')}</strong> {t('ag.advertiser.campaignsuccesspage.upon_superadmin_compliance_approval_the_secu', 'Upon SuperAdmin compliance approval, the secure payment checkout link will be automatically dispatched to the customer via SMS & Email.')}
                   </>
                 )}
               </p>
@@ -238,7 +247,7 @@ export const CampaignSuccessModal = ({
                 to={`${basePath}/campaigns/${dbId}`}
                 className="w-full sm:flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span>{t('advertiser.campaigns.view_details')}</span>
+                <span>{t('advertiser.campaigns.view_details', 'View Campaign Details')}</span>
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
@@ -249,7 +258,7 @@ export const CampaignSuccessModal = ({
               to={`${basePath}/campaigns`}
               className={`w-full ${dbId ? 'sm:w-auto' : 'sm:flex-1'} py-2.5 px-3.5 rounded-xl bg-slate-900 dark:bg-zinc-800 hover:bg-slate-800 dark:hover:bg-zinc-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer`}
             >
-              <span>{t('advertiser.campaigns.all_campaigns')}</span>
+              <span>{t('advertiser.campaigns.all_campaigns', 'All Campaigns')}</span>
             </Link>
 
             <button

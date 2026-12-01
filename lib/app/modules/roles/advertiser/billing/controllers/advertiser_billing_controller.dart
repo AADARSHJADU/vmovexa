@@ -163,6 +163,9 @@ class AdvertiserBillingController extends GetxController {
       if (!isCampaignRelated) {
         continue;
       }
+      if (matchedCamp == null && inv.payerType == 'government') {
+        continue;
+      }
 
       if (resolvedCode != null) {
         seenCampaignCodes.add(resolvedCode.toLowerCase());

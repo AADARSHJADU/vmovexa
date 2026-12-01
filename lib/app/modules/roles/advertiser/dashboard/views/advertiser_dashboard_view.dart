@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../../widgets/advertiser_drawer_widget.dart';
 import 'campaign_lifecycle_flow_widget.dart';
 import '../../campaign_analytics/controllers/campaign_analytics_controller.dart';
 import '../../campaign_analytics/views/campaign_analytics_view.dart';
+import '../../create_campaign/widgets/campaign_geofence_widget.dart';
 import '../../profile/controllers/advertiser_profile_controller.dart';
 import '../../profile/views/advertiser_profile_view.dart';
 import '../../help_support/controllers/advertiser_help_support_controller.dart';
@@ -247,7 +249,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     _buildDashboardHeader(),
                     const SizedBox(height: 20),
 
-                    // 4 Real KPI Cards (from API)
+                    // 3 Real KPI Cards (matching Admin Panel)
                     _buildKpiGrid(),
                     const SizedBox(height: 24),
 
@@ -382,47 +384,39 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildKpiGrid() {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.32,
+    final bool hasStats = controller.hasOverviewAnalytics;
+    final String unavailable = 'analytics_unavailable'.tr;
+    return Column(
       children: [
         _buildKpiCard(
           label: 'active_campaigns'.tr,
-          value: '${controller.activeCampaignsCount}',
-          sub: '${controller.totalCampaignsCount} total campaigns',
-          icon: Icons.campaign_rounded,
+          value: hasStats ? controller.formatCount(controller.activeCampaignsCount) : '—',
+          sub: hasStats
+              ? '${controller.formatCount(controller.totalCampaignsCount)} ${'total_campaigns_sub'.tr}'
+              : unavailable,
+          icon: Icons.trending_up_rounded,
           iconColor: const Color(0xFF6366F1),
-          bgColor: const Color(0xFF6366F1).withValues(alpha: 0.12),
+          bgColor: const Color(0xFF6366F1).withValues(alpha: 0.14),
         ),
+        const SizedBox(height: 12),
         _buildKpiCard(
-          label: 'impressions'.tr,
-          value: controller.impressionsDeliveredCount >= 1000
-              ? '${(controller.impressionsDeliveredCount / 1000).toStringAsFixed(1)}K'
-              : '${controller.impressionsDeliveredCount}',
-          sub: '${controller.screenPlaybacksCount} screen playbacks',
+          label: 'impressions_delivered'.tr,
+          value: hasStats ? controller.formatCount(controller.impressionsDeliveredCount) : '—',
+          sub: hasStats
+              ? '${controller.formatCount(controller.screenPlaybacksCount)} ${'reported_playbacks_sub'.tr}'
+              : unavailable,
           icon: Icons.remove_red_eye_rounded,
           iconColor: const Color(0xFF0EA5E9),
-          bgColor: const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+          bgColor: const Color(0xFF0EA5E9).withValues(alpha: 0.14),
         ),
+        const SizedBox(height: 12),
         _buildKpiCard(
-          label: 'qr_scans'.tr,
-          value: '${controller.qrScansCount}',
-          sub: 'Passenger engagements',
+          label: 'qr_scan_leads'.tr,
+          value: hasStats ? controller.formatCount(controller.qrScansCount) : '—',
+          sub: hasStats ? 'recorded_qr_scans_sub'.tr : unavailable,
           icon: Icons.qr_code_scanner_rounded,
           iconColor: const Color(0xFF10B981),
-          bgColor: const Color(0xFF10B981).withValues(alpha: 0.12),
-        ),
-        _buildKpiCard(
-          label: 'budget_spent'.tr,
-          value: controller.formatMoney(controller.totalSpentAmount),
-          sub: 'of ${controller.formatMoney(controller.totalBudgetAmount)} total',
-          icon: Icons.currency_rupee_rounded,
-          iconColor: const Color(0xFFF59E0B),
-          bgColor: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+          bgColor: const Color(0xFF10B981).withValues(alpha: 0.14),
         ),
       ],
     );
@@ -437,7 +431,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     required Color bgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(16),
@@ -445,7 +440,6 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -455,50 +449,49 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   label.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.textMuted,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.4,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 10),
               Container(
-                width: 32,
-                height: 32,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: iconColor.withValues(alpha: 0.28)),
                 ),
-                child: Icon(icon, color: iconColor, size: 16),
+                child: Icon(icon, color: iconColor, size: 18),
               ),
             ],
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                sub,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 9,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.5,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            sub,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -618,63 +611,101 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               ),
             )
           else ...[
-            SizedBox(
-              height: 140,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: controller.perfSeries.map((d) {
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
                   final int maxVal = controller.perfSeries
                       .map((p) => (p['impressions'] as int?) ?? 0)
                       .fold(1, (a, b) => a > b ? a : b);
-                  final int val = (d['impressions'] as int?) ?? 0;
-                  final double ratio = maxVal > 0 ? (val / maxVal).clamp(0.08, 1.0) : 0.08;
-                  final String date = d['date']?.toString() ?? '';
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: controller.perfSeries.map((d) {
+                          final int val = (d['impressions'] as int?) ?? 0;
+                          final int playbacks = (d['playbacks'] as int?) ?? 0;
+                          final double ratio = maxVal > 0 ? (val / maxVal).clamp(0.06, 1.0) : 0.06;
+                          final String date = d['date']?.toString() ?? '';
+                          const double trackHeight = 148.0;
+                          final double fillHeight = ((trackHeight - 4) * ratio).clamp(8.0, trackHeight - 4);
 
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            val >= 1000 ? '${(val / 1000).toStringAsFixed(1)}k' : '$val',
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
+                          return Container(
+                            width: 48,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Text(
+                                  controller.formatCount(val),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 6),
+                                Tooltip(
+                                  message:
+                                      '$date: ${controller.formatCount(val)} ${'impressions_unit'.tr}, ${controller.formatCount(playbacks)} ${'playbacks_unit'.tr}',
+                                  child: Container(
+                                    width: 28,
+                                    height: trackHeight,
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF1E293B),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      width: double.infinity,
+                                      height: fillHeight,
+                                      decoration: BoxDecoration(
+                                        gradient: AppTheme.primaryGradient,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  date,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            height: 80 * ratio,
-                            decoration: BoxDecoration(
-                              gradient: AppTheme.primaryGradient,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            date,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 9,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          );
+                        }).toList(),
                       ),
                     ),
                   );
-                }).toList(),
+                },
               ),
             ),
             const SizedBox(height: 10),
             Center(
-              child: Text('daily_impressions_fleet_sub'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+              child: Text(
+                'daily_impressions_fleet_sub'.tr,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
               ),
             ),
           ],
@@ -916,10 +947,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${c.displayClient} • ${c.dateRangeText}',
+                    '${c.displayCode} · ${c.dateRangeText}',
                     style: const TextStyle(
                       color: AppColors.textMuted,
-                      fontSize: 9.5,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -932,27 +964,28 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  c.formattedBudget,
+                  '${'budget_label'.tr}: ${c.formattedBudget}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: c.statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: c.statusColor.withValues(alpha: 0.3)),
+                    color: c.statusColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: c.statusColor.withValues(alpha: 0.35)),
                   ),
                   child: Text(
-                    c.statusLabel,
+                    c.statusLabel.toUpperCase(),
                     style: TextStyle(
                       color: c.statusColor,
-                      fontSize: 8.5,
+                      fontSize: 9,
                       fontWeight: FontWeight.bold,
+                      letterSpacing: 0.4,
                     ),
                   ),
                 ),
@@ -967,17 +1000,43 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 // ==========================================
 // LIFECYCLE & FLOW TAB (Index 2)
 // ==========================================
+  String _stageDisplayLabel(String stage) {
+    switch (stage.toLowerCase()) {
+      case 'all':
+        return 'all'.tr;
+      case 'draft':
+        return 'draft'.tr;
+      case 'pending_approval':
+      case 'pending':
+        return 'status_under_review'.tr;
+      case 'approved':
+        return 'status_approved'.tr;
+      case 'paid':
+        return 'paid_ready_status'.tr;
+      case 'live':
+        return 'live_status'.tr;
+      case 'paused':
+        return 'status_paused'.tr;
+      case 'completed':
+        return 'status_completed'.tr;
+      case 'rejected':
+        return 'status_rejected'.tr;
+      default:
+        return stage.replaceAll('_', ' ');
+    }
+  }
+
   Widget _buildLifecycleFlowTab() {
     final stages = [
-      {'key': 'all', 'label': 'All'},
-      {'key': 'draft', 'label': 'Draft'},
-      {'key': 'pending_approval', 'label': 'Pending Approval'},
-      {'key': 'approved', 'label': 'Approved'},
-      {'key': 'paid', 'label': 'Paid (Ready)'},
-      {'key': 'live', 'label': 'Live'},
-      {'key': 'paused', 'label': 'Paused'},
-      {'key': 'completed', 'label': 'Completed'},
-      {'key': 'rejected', 'label': 'Rejected'},
+      {'key': 'all', 'label': 'all'.tr},
+      {'key': 'draft', 'label': 'draft'.tr},
+      {'key': 'pending_approval', 'label': 'status_under_review'.tr},
+      {'key': 'approved', 'label': 'status_approved'.tr},
+      {'key': 'paid', 'label': 'paid_ready_status'.tr},
+      {'key': 'live', 'label': 'live_status'.tr},
+      {'key': 'paused', 'label': 'status_paused'.tr},
+      {'key': 'completed', 'label': 'status_completed'.tr},
+      {'key': 'rejected', 'label': 'status_rejected'.tr},
     ];
 
     return Column(
@@ -1067,7 +1126,60 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
               children: [
-                // 1. Featured Lifecycle Diagram / Engine Widget (Visual Pipeline, Roles & Actions, Status Matrix)
+                // 0. Subtitle & Create Campaign CTA (Admin Panel parity)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'lifecycle_board_sub'.tr,
+                          style: const TextStyle(
+                            color: Color(0xFF94A3B8),
+                            fontSize: 11.5,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: controller.goToCreateCampaign,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF6366F1).withValues(alpha: 0.25),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add_rounded, color: Colors.white, size: 15),
+                              const SizedBox(width: 4),
+                              Text(
+                                'create_campaign'.tr,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // 1. Featured Lifecycle Diagram / Engine Widget (Visual Pipeline, Roles & Actions)
                 CampaignLifecycleFlowWidget(controller: controller),
 
                 const SizedBox(height: 12),
@@ -1293,7 +1405,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           const Icon(Icons.rocket_launch_outlined, color: AppColors.textMuted, size: 44),
                           const SizedBox(height: 10),
                           Text(
-                            'no_campaigns_in_stage_msg'.trParams({'stage': controller.activeLifecycleStage.value.replaceAll('_', ' ')}),
+                            'no_campaigns_in_stage_msg'.trParams({'stage': _stageDisplayLabel(controller.activeLifecycleStage.value)}),
                             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
@@ -1363,7 +1475,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       border: Border.all(color: c.statusColor.withValues(alpha: 0.3)),
                     ),
                     child: Text(
-                      stage.replaceAll('_', ' ').toUpperCase(),
+                      _stageDisplayLabel(stage).toUpperCase(),
                       style: TextStyle(color: c.statusColor, fontSize: 9, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -1415,8 +1527,19 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const Icon(Icons.currency_rupee_rounded, size: 12, color: Color(0xFFF59E0B)),
                   const SizedBox(width: 2),
                   Text(
-                    '${'budget_label'.tr}: ${c.formattedBudget}',
+                    '${'budget_label'.tr}: ${c.formattedTotalPayable}',
                     style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.payments_outlined, size: 12, color: Color(0xFF10B981)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${'spent_prefix'.tr}: ${c.formatInrAmount(c.stats?.spend ?? 0)}',
+                    style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -1426,9 +1549,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const Icon(Icons.remove_red_eye_outlined, size: 12, color: Color(0xFF0EA5E9)),
                   const SizedBox(width: 4),
                   Text(
-                    '${c.impressionsCount} ${'impressions_abbr'.tr}',
+                    '${NumberFormat.decimalPattern('en_IN').format(num.tryParse(c.impressionsCount.toString()) ?? 0)} ${'impressions_unit'.tr}',
                     style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
                   ),
+                  /*Text(
+                    '${NumberFormat.decimalPattern('en_IN').format(c.impressionsCount)} ${'impressions_unit'.tr}',
+                    style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
+                  ),*/
                 ],
               ),
               Row(
@@ -1437,7 +1564,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const Icon(Icons.tv_rounded, size: 12, color: Color(0xFF818CF8)),
                   const SizedBox(width: 4),
                   Text(
-                    '${c.screensCount} ${'screens_suffix'.tr}',
+                    c.isGeofence
+                        ? (c.geofences.isNotEmpty
+                            ? '${c.geofences.first.label.isNotEmpty ? c.geofences.first.label : 'geofence_selected_location'.tr} · ${c.geofences.length}'
+                            : 'geofence_title'.tr)
+                        : '${c.screensCount} ${'screens_suffix'.tr}',
                     style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
                   ),
                 ],
@@ -1449,139 +1580,232 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           const Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 10),
 
-          // Contextual Action Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              // 1. Send Payment link (when approved & unpaid)
-              if (c.canSharePaymentLink)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => controller.openSharePaymentLinkDialog(c),
-                    child: Container(
+          // Contextual Action Buttons (Admin Panel renderActions parity)
+          Obx(() {
+            final bool isBusy = controller.busyCampaignId.value == c.id;
+            return Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                alignment: WrapAlignment.end,
+                children: [
+                  // 1. Send Payment link (when approved & unpaid)
+                  if (c.canSharePaymentLink)
+                    Opacity(
+                      opacity: isBusy ? 0.55 : 1.0,
+                      child: GestureDetector(
+                        onTap: isBusy ? null : () => controller.openSharePaymentLinkDialog(c),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.share_rounded, color: Color(0xFF60A5FA), size: 13),
+                              const SizedBox(width: 4),
+                              Text(
+                                'send_payment_link'.tr,
+                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 2. Start Ad (when approved & paid)
+                  if (c.isApproved && c.isPaid)
+                    Opacity(
+                      opacity: isBusy ? 0.55 : 1.0,
+                      child: GestureDetector(
+                        onTap: isBusy ? null : () => controller.startCampaign(c.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isBusy)
+                                const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                )
+                              else
+                                const Icon(Icons.play_arrow_rounded, color: Color(0xFF34D399), size: 14),
+                              const SizedBox(width: 3),
+                              Text(
+                                'start_ad'.tr,
+                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 3. Pause Ad (when live)
+                  if (c.canPause)
+                    Opacity(
+                      opacity: isBusy ? 0.55 : 1.0,
+                      child: GestureDetector(
+                        onTap: isBusy ? null : () => controller.pauseCampaign(c.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF97316).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFF97316).withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isBusy)
+                                const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFFFB923C)),
+                                )
+                              else
+                                const Icon(Icons.pause_rounded, color: Color(0xFFFB923C), size: 14),
+                              const SizedBox(width: 3),
+                              Text(
+                                'pause_ad'.tr,
+                                style: const TextStyle(color: Color(0xFFFB923C), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 4a. Resume Schedule (when paused manually)
+                  if (c.isPaused && c.manualPause)
+                    Opacity(
+                      opacity: isBusy ? 0.55 : 1.0,
+                      child: GestureDetector(
+                        onTap: isBusy ? null : () => controller.startCampaign(c.id, isResume: true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isBusy)
+                                const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                )
+                              else
+                                const Icon(Icons.play_arrow_rounded, color: Color(0xFF34D399), size: 14),
+                              const SizedBox(width: 3),
+                              Text(
+                                'resume_schedule_btn'.tr,
+                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 4b. Outside Window badge (when paused automatically by schedule)
+                  if (c.isPaused && !c.manualPause)
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.share_rounded, color: Color(0xFF60A5FA), size: 13),
+                          const Icon(Icons.schedule_rounded, color: Color(0xFFFBBF24), size: 13),
                           const SizedBox(width: 4),
-                          Text('send_payment_link'.tr, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold)),
+                          Text(
+                            'outside_window_label'.tr,
+                            style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                ),
 
-              // 2. Start Ad (when approved & paid or paused)
-              if (c.canStart)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => controller.startCampaign(c.id),
+                  // 5. End broadcast (when live or paused)
+                  if (c.canEnd)
+                    Opacity(
+                      opacity: isBusy ? 0.55 : 1.0,
+                      child: GestureDetector(
+                        onTap: isBusy ? null : () => controller.confirmEndCampaign(c),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.stop_rounded, color: Color(0xFFF87171), size: 14),
+                              const SizedBox(width: 2),
+                              Text(
+                                'end_action'.tr,
+                                style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 6. View Details
+                  GestureDetector(
+                    onTap: () => controller.goToCampaignDetails(c),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                        gradient: AppTheme.primaryGradient,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.play_arrow_rounded, color: Color(0xFF34D399), size: 14),
-                          const SizedBox(width: 2),
-                          Text('start_ad'.tr, style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold)),
-                        ],
+                      child: Text(
+                        'view_arrow_action'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
-                ),
 
-              // 3. Pause Ad (when live)
-              if (c.canPause)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => controller.pauseCampaign(c.id),
+                  // 7. Analytics
+                  GestureDetector(
+                    onTap: () => controller.goToCampaignAnalytics(c),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF97316).withValues(alpha: 0.15),
+                        color: const Color(0xFF1E293B),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFF97316).withValues(alpha: 0.5)),
+                        border: Border.all(color: AppColors.cardBorder),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.pause_rounded, color: Color(0xFFFB923C), size: 14),
-                          const SizedBox(width: 2),
-                          Text('pause_ad'.tr, style: const TextStyle(color: Color(0xFFFB923C), fontSize: 10, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
+                      child: const Icon(Icons.bar_chart_rounded, color: Color(0xFF818CF8), size: 15),
                     ),
                   ),
-                ),
-
-              // 4. End broadcast (when live or paused)
-              if (c.canEnd)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => controller.confirmEndCampaign(c),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.stop_rounded, color: Color(0xFFF87171), size: 14),
-                          const SizedBox(width: 2),
-                          Text('end_action'.tr, style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-              // 5. View Details
-              GestureDetector(
-                onTap: () => controller.goToCampaignDetails(c),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text('view_arrow_action'.tr, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                ),
+                ],
               ),
-              const SizedBox(width: 6),
-
-              // 6. Analytics
-              GestureDetector(
-                onTap: () => controller.goToCampaignAnalytics(c),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: const Icon(Icons.bar_chart_rounded, color: Color(0xFF818CF8), size: 15),
-                ),
-              ),
-            ],
-          ),
+            );
+          }),
         ],
       ),
     );
@@ -1883,7 +2107,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           child: CustomButton(
             width: 175,
             height: 48,
-            text: 'Create Campaign',
+            text: 'create_campaign'.tr,
             isGradient: true,
             onTap: controller.goToCreateCampaign,
             prefixIcon: const Icon(Icons.add, color: Colors.white, size: 20),
@@ -2031,6 +2255,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         onSelected: (action) {
                           if (action == 'view_details') {
                             controller.goToCampaignDetails(c);
+                          } else if (action == 'submit_campaign') {
+                            controller.submitCampaign(c.id);
                           } else if (action == 'edit_campaign') {
                             controller.goToEditCampaign(c);
                           } else if (action == 'start_broadcast' || action == 'resume_ad') {
@@ -2056,6 +2282,19 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               ],
                             ),
                           ),
+                          if (c.canSubmit)
+                            PopupMenuItem<String>(
+                              value: 'submit_campaign',
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.send_rounded, size: 16, color: Color(0xFF38BDF8)),
+                                  const SizedBox(width: 10),
+                                  Text('submit_for_review_btn'.tr,
+                                      style: const TextStyle(
+                                          color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
                           if (isEditable)
                             PopupMenuItem<String>(
                               value: 'edit_campaign',
@@ -2067,7 +2306,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                 ],
                               ),
                             ),
-                          if (isApproved)
+                          if (isApproved && c.isPaid)
                             PopupMenuItem<String>(
                               value: 'start_broadcast',
                               child: Row(
@@ -2129,7 +2368,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               ],
                             ),
                           ),
-                          if (isEditable)
+                          if (c.canDelete)
                             PopupMenuItem<String>(
                               value: 'delete_campaign',
                               child: Row(
@@ -2297,42 +2536,50 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Target screens pill
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.cardBorder),
+                  // Target screens pill OR Geofence compact summary
+                  if (c.isGeofence)
+                    CampaignGeofenceSummaryWidget(
+                      compact: true,
+                      deliveryMode: 'geofence',
+                      geofences: c.geofences,
+                      deliverySummary: c.deliverySummary,
+                    )
+                  else
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.tv_rounded, size: 13, color: Color(0xFF8B5CF6)),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${c.screensCount} ${'target_screens'.tr}',
+                                style: const TextStyle(
+                                    color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${c.targets.length} ${'cities_count'.tr}',
+                                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.tv_rounded, size: 13, color: Color(0xFF8B5CF6)),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${c.screensCount} ${'target_screens'.tr}',
-                              style: const TextStyle(
-                                  color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${c.targets.isNotEmpty ? c.targets.length : 1} ${'cities_count'.tr}',
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -2349,9 +2596,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // ANALYTICS & HEATMAPS TAB (Index 3)
   // ==========================================
   Widget _buildAnalyticsTab() {
-    final analyticsCtrl = Get.isRegistered<CampaignAnalyticsController>()
-        ? Get.find<CampaignAnalyticsController>()
-        : Get.put(CampaignAnalyticsController());
+    final analyticsCtrl = Get.isRegistered<CampaignAnalyticsController>(tag: 'tab_analytics')
+        ? Get.find<CampaignAnalyticsController>(tag: 'tab_analytics')
+        : Get.put(CampaignAnalyticsController(), tag: 'tab_analytics');
 
     return Column(
       children: [
@@ -2617,23 +2864,23 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   Widget _buildQuickHelpGrid() {
     final items = [
       {
-        'title': 'FAQs',
-        'desc': 'Find answers to common questions',
+        'title': 'help_faqs_title'.tr,
+        'desc': 'help_faqs_desc'.tr,
         'icon': 'assets/icons/advertiser_ic/faqsA.svg',
       },
       {
-        'title': 'Guides',
-        'desc': 'Step-by-step user guides',
+        'title': 'help_guides_title'.tr,
+        'desc': 'help_guides_desc'.tr,
         'icon': 'assets/icons/advertiser_ic/guidesA.svg',
       },
       {
-        'title': 'Video Tutorials',
-        'desc': 'Watch tutorials and learn',
+        'title': 'help_tutorials_title'.tr,
+        'desc': 'help_tutorials_desc'.tr,
         'icon': 'assets/icons/advertiser_ic/videoTutorial.svg',
       },
       {
-        'title': 'Best Practices',
-        'desc': 'Tips to get the best results',
+        'title': 'help_best_practices_title'.tr,
+        'desc': 'help_best_practices_desc'.tr,
         'icon': 'assets/icons/advertiser_ic/pratices.svg',
       },
     ];

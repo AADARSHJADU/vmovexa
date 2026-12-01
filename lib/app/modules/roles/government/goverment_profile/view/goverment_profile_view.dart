@@ -371,7 +371,7 @@ class GovernmentProfileView extends StatelessWidget {
               iconColor: const Color(0xFF3B82F6),
               icon: Icons.directions_bus_rounded,
               onTap: () {
-                Get.toNamed(Routes.LIVE_TRACKING);
+                Get.toNamed(Routes.GOV_LIVE_TRACKING);
               },
             ),
           ),

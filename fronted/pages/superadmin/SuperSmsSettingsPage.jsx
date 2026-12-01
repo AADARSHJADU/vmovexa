@@ -144,10 +144,6 @@ export const SuperSmsSettingsPage = () => {
             <FleetIcons.Sliders className="w-3.5 h-3.5" />
             <span>{t('superadmin.sms.nav_master_channels')}</span>
           </Link>
-          <Link to="/superadmin/settings/notifications/rules" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 whitespace-nowrap flex-shrink-0">
-            <FleetIcons.FileText className="w-3.5 h-3.5" />
-            <span>{t('superadmin.sms.nav_event_rules')}</span>
-          </Link>
           <Link to="/superadmin/settings/notifications/email" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 whitespace-nowrap flex-shrink-0">
             <FleetIcons.Mail className="w-3.5 h-3.5" />
             <span>{t('superadmin.sms.nav_email_smtp')}</span>
@@ -196,7 +192,7 @@ export const SuperSmsSettingsPage = () => {
                     required
                     value={smsForm.twilio_account_sid}
                     onChange={(e) => setSmsForm({ ...smsForm, twilio_account_sid: e.target.value })}
-                    placeholder="ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+                    placeholder="AC..."
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-purple-500"
                   />
                 </div>

@@ -104,7 +104,7 @@ export const CampaignBreakdownEditor = ({
                     onChange={(event) => onSelectPreset(item.id, event.target.value)}
                     className="w-full px-2.5 py-2 border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
                   >
-                    {isLegacyKey && <option value={item.key}>{item.label || item.key} (Existing)</option>}
+                    {isLegacyKey && <option value={item.key}>{item.label || item.key} ({t('campaign_create.existing_suffix', 'Existing')})</option>}
                     <optgroup label={t('superadmin.sub_plans.optgroup_statutory_gst', '── Statutory GST Taxes ──')}>
                       <option value="GST_CGST">{t('superadmin.sub_plans.cgst_label', 'CGST (Central GST)')}</option>
                       <option value="GST_SGST">{t('superadmin.sub_plans.sgst_label', 'SGST (State GST)')}</option>

@@ -16,7 +16,7 @@ class CampaignAnalyticsController extends GetxController {
   // Active state & filters matching CampaignAnalyticsPage.jsx
   final RxList<CampaignModel> campaigns = <CampaignModel>[].obs;
   final RxString selectedCampaignId = 'all'.obs;
-  final RxString activeTab = 'overview'.obs; // 'overview' | 'routes' | 'qr'
+  final RxString activeTab = 'overview'.obs; // 'overview' | 'qr'
   final RxString period = 'all'.obs; // '7d' | '30d' | 'all'
 
   // Loading & Action states
@@ -24,15 +24,15 @@ class CampaignAnalyticsController extends GetxController {
   final RxBool refreshing = false.obs;
   final RxBool isExporting = false.obs;
 
-  // Analytics response & reviews from backend
+  // Analytics response & reviews from backend (with scope guard)
   final RxMap<String, dynamic> analyticsData = <String, dynamic>{}.obs;
+  final RxString loadedScope = ''.obs;
   final Rx<CampaignReviewsData?> reviewsData = Rx<CampaignReviewsData?>(null);
+  final RxString reviewsScope = ''.obs;
 
   // Pagination states
   final RxInt telemetryPage = 1.obs;
   final RxInt telemetryPageSize = 10.obs;
-  final RxInt routesPage = 1.obs;
-  final RxInt routesPageSize = 10.obs;
 
   @override
   void onInit() {
@@ -59,8 +59,10 @@ class CampaignAnalyticsController extends GetxController {
   Future<void> initLoad() async {
     isLoading.value = true;
     try {
-      await loadCampaigns();
-      await loadCampaignAnalytics(selectedCampaignId.value);
+      await Future.wait([
+        loadCampaigns(),
+        loadCampaignAnalytics(selectedCampaignId.value),
+      ]);
     } finally {
       isLoading.value = false;
     }
@@ -80,26 +82,36 @@ class CampaignAnalyticsController extends GetxController {
 
   /// Load live analytics & reviews
   Future<void> loadCampaignAnalytics(String targetId) async {
+    final normalizedTarget = targetId.trim().isEmpty ? 'all' : targetId.trim();
     try {
-      final res = await _service.getCampaignAnalyticsMap(targetId);
+      final analyticsFuture = _service.getCampaignAnalyticsMap(normalizedTarget);
+      final reviewsFuture = normalizedTarget != 'all'
+          ? _service.getCampaignReviewsData(normalizedTarget)
+          : Future.value(null);
+
+      final res = await analyticsFuture;
       if (res.success && res.data != null) {
         analyticsData.assignAll(res.data!);
+        loadedScope.value = normalizedTarget;
       } else {
         analyticsData.clear();
+        loadedScope.value = '';
       }
 
-      if (targetId.isNotEmpty && targetId != 'all') {
-        final revRes = await _service.getCampaignReviewsData(targetId);
-        if (revRes.success && revRes.data != null) {
+      if (normalizedTarget != 'all') {
+        final revRes = await reviewsFuture;
+        reviewsScope.value = normalizedTarget;
+        if (revRes != null && revRes.success && revRes.data != null) {
           reviewsData.value = revRes.data;
         } else {
-          reviewsData.value = null;
+          reviewsData.value = CampaignReviewsData();
         }
       } else {
         reviewsData.value = null;
+        reviewsScope.value = '';
       }
     } catch (e) {
-      debugPrint('Error loading campaign analytics ($targetId): $e');
+      debugPrint('Error loading campaign analytics ($normalizedTarget): $e');
     }
   }
 
@@ -121,12 +133,11 @@ class CampaignAnalyticsController extends GetxController {
   void handleCampaignChange(String newVal) {
     selectedCampaignId.value = newVal;
     telemetryPage.value = 1;
-    routesPage.value = 1;
     loadCampaignAnalytics(newVal);
   }
 
   void setActiveTab(String tab) {
-    activeTab.value = tab;
+    activeTab.value = tab == 'qr' ? 'qr' : 'overview';
   }
 
   void setPeriod(String p) {
@@ -138,31 +149,115 @@ class CampaignAnalyticsController extends GetxController {
   // RESOLVED GETTERS (STRICT ADMIN PANEL ALIGNMENT)
   // ==========================================================
 
+  bool get isOverview =>
+      selectedCampaignId.value.trim().isEmpty || selectedCampaignId.value == 'all';
+
   CampaignModel? get currentCampaign {
-    if (selectedCampaignId.value == 'all') return null;
+    if (isOverview) return null;
     return campaigns.firstWhereOrNull(
-          (c) => c.id == selectedCampaignId.value || c.code == selectedCampaignId.value,
+      (c) => c.id == selectedCampaignId.value || c.code == selectedCampaignId.value,
     );
   }
 
-  bool get isOverview => selectedCampaignId.value == 'all' || currentCampaign == null;
+  /// Prevents stale previous-scope data from showing while switching campaigns
+  Map<String, dynamic>? get scopedAnalytics {
+    if (analyticsData.isEmpty) return null;
+    if (isOverview) {
+      if (analyticsData['isOverview'] == true || loadedScope.value == 'all') {
+        return analyticsData;
+      }
+      return null;
+    }
+    if (analyticsData['isOverview'] == true) return null;
+    final requested = currentCampaign?.id ?? selectedCampaignId.value;
+    final payloadId = analyticsData['campaignId']?.toString();
+    if (loadedScope.value == selectedCampaignId.value ||
+        loadedScope.value == requested ||
+        payloadId == requested) {
+      return analyticsData;
+    }
+    return null;
+  }
+
+  CampaignReviewsData? get selectedReviews {
+    if (isOverview) return null;
+    final requested = currentCampaign?.id ?? selectedCampaignId.value;
+    if (reviewsScope.value == selectedCampaignId.value || reviewsScope.value == requested) {
+      return reviewsData.value;
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? get _kpisMap {
+    final kpis = scopedAnalytics?['kpis'];
+    return kpis is Map ? Map<String, dynamic>.from(kpis) : null;
+  }
+
+  num? _metric(dynamic value) {
+    if (value == null) return null;
+    final parsed = num.tryParse(value.toString());
+    if (parsed == null || !parsed.isFinite) return null;
+    return parsed;
+  }
+
+  String formatInt(num? value) {
+    if (value == null) return '—';
+    return NumberFormat('#,##,##0', 'en_IN').format(value.round());
+  }
+
+  String formatMoney(num? value) {
+    if (value == null) return '—';
+    return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(value)}';
+  }
+
+  String localizedCampaignStatus(String raw) {
+    switch (raw.toLowerCase().trim()) {
+      case 'live':
+        return 'live_status'.tr;
+      case 'approved':
+        return 'status_approved'.tr;
+      case 'pending_approval':
+      case 'pending':
+        return 'status_under_review'.tr;
+      case 'paused':
+        return 'status_paused'.tr;
+      case 'completed':
+        return 'status_completed'.tr;
+      case 'rejected':
+        return 'status_rejected'.tr;
+      case 'draft':
+        return 'draft'.tr;
+      case 'active':
+        return 'active_status_label'.tr;
+      case 'idle':
+        return 'idle_status_label'.tr;
+      default:
+        return raw.isEmpty ? '—' : raw.replaceAll('_', ' ');
+    }
+  }
 
   String get title {
     if (isOverview) return 'all_campaigns_overview'.tr;
-    return currentCampaign?.title ?? analyticsData['title']?.toString() ?? 'campaign_analytics'.tr;
+    final t = scopedAnalytics?['title']?.toString() ?? currentCampaign?.title;
+    if (t != null && t.trim().isNotEmpty) return t;
+    return 'campaign_analytics'.tr;
   }
 
   String get code {
     if (isOverview) return 'ALL-CAMPAIGNS';
-    return currentCampaign?.code ?? analyticsData['code']?.toString() ?? selectedCampaignId.value;
+    return scopedAnalytics?['code']?.toString() ??
+        currentCampaign?.code ??
+        selectedCampaignId.value;
   }
 
-  String get status {
+  String get rawStatus {
     if (isOverview) {
-      return campaigns.any((c) => c.isLive) ? 'active_status_label'.tr : 'idle_status_label'.tr;
+      return campaigns.any((c) => c.isLive) ? 'live' : 'idle';
     }
-    return currentCampaign?.status ?? analyticsData['status']?.toString() ?? 'live';
+    return scopedAnalytics?['status']?.toString() ?? currentCampaign?.status ?? '';
   }
+
+  String get status => localizedCampaignStatus(rawStatus);
 
   double _getCampTotal(CampaignModel? c) {
     if (c == null) return 0.0;
@@ -173,54 +268,82 @@ class CampaignAnalyticsController extends GetxController {
     return c.rawBudget ?? 0.0;
   }
 
-  double get budget {
-    final dynamic val = analyticsData['totalAmount'] ?? analyticsData['budget'];
-    if (val != null) {
-      return double.tryParse(val.toString()) ?? 0.0;
+  double? get budgetNum {
+    final s = scopedAnalytics;
+    if (s != null) {
+      final val = _metric(
+        s['totalAmount'] ??
+            s['totalBudget'] ??
+            s['budget'] ??
+            _kpisMap?['totalAmount'] ??
+            _kpisMap?['totalBudget'] ??
+            _kpisMap?['budget'],
+      );
+      if (val != null) return val.toDouble();
     }
-    if (currentCampaign != null) {
+    if (!isOverview && currentCampaign != null) {
       return _getCampTotal(currentCampaign);
     }
-    return campaigns.fold<double>(0.0, (sum, c) => sum + _getCampTotal(c));
+    if (isOverview && scopedAnalytics == null && campaigns.isEmpty) return null;
+    return null;
   }
 
-  double get spent {
-    final dynamic val = analyticsData['spent'];
-    if (val != null) {
-      return double.tryParse(val.toString()) ?? 0.0;
-    }
-    if (currentCampaign != null) {
-      return currentCampaign!.stats?.spend ?? 0.0;
-    }
-    return campaigns.fold<double>(0.0, (sum, c) => sum + (c.stats?.spend ?? 0.0));
+  double get budget => budgetNum ?? 0.0;
+
+  double? get spentNum {
+    final s = scopedAnalytics;
+    if (s == null) return null;
+    return _metric(s['spent'] ?? s['amountSpent'] ?? _kpisMap?['spent'])?.toDouble();
   }
 
-  int get impressions {
-    final dynamic val = analyticsData['impressionsDelivered'] ?? analyticsData['impressions'];
-    if (val != null) {
-      return int.tryParse(val.toString()) ?? 0;
-    }
-    if (currentCampaign != null) {
-      return currentCampaign!.stats?.impressions ?? 0;
-    }
-    return campaigns.fold<int>(0, (sum, c) => sum + (c.stats?.impressions ?? 0));
+  double get spent => spentNum ?? 0.0;
+
+  int? get impressionsNum {
+    final s = scopedAnalytics;
+    if (s == null) return null;
+    return _metric(
+      s['impressionsDelivered'] ??
+          s['impressions'] ??
+          _kpisMap?['impressionsDelivered'] ??
+          _kpisMap?['impressions'],
+    )?.round();
   }
 
-  int get playbacks {
-    final dynamic val = analyticsData['totalPlaybacks'] ?? analyticsData['playbacks'];
-    if (val != null) {
-      return int.tryParse(val.toString()) ?? 0;
-    }
-    return currentCampaign?.stats?.playbacks ?? (impressions > 0 ? (impressions ~/ 6) : 0);
+  int get impressions => impressionsNum ?? 0;
+
+  int? get playbacksNum {
+    final s = scopedAnalytics;
+    if (s == null) return null;
+    return _metric(
+      s['totalPlaybacks'] ??
+          s['playbacks'] ??
+          s['screensPlayed'] ??
+          _kpisMap?['totalPlaybacks'] ??
+          _kpisMap?['playbacks'],
+    )?.round();
   }
 
-  int get scans {
-    final dynamic val = analyticsData['totalScans'] ?? analyticsData['qrScans'] ?? analyticsData['scans'];
-    if (val != null) {
-      return int.tryParse(val.toString()) ?? 0;
-    }
-    return currentCampaign?.stats?.qrScans ?? 0;
+  int get playbacks => playbacksNum ?? 0;
+
+  int? get scansNum {
+    final s = scopedAnalytics;
+    if (s == null) return null;
+    return _metric(
+      s['totalScans'] ??
+          s['totalQrScans'] ??
+          s['qrScans'] ??
+          s['scans'] ??
+          _kpisMap?['totalScans'] ??
+          _kpisMap?['totalQrScans'],
+    )?.round();
   }
+
+  int get scans => scansNum ?? 0;
+
+  String get formattedImpressions => formatInt(impressionsNum);
+  String get formattedPlaybacks => formatInt(playbacksNum);
+  String get formattedScans => formatInt(scansNum);
+  String get formattedBudget => formatMoney(budgetNum);
 
   int get budgetUtilization {
     if (budget <= 0) return 0;
@@ -244,39 +367,55 @@ class CampaignAnalyticsController extends GetxController {
     return '0.00';
   }
 
-  /// Whether current scope has a valid configured QR code (overview never has individual QR)
-  bool get hasQrCode =>
-      !isOverview &&
-      analyticsData['qrCode'] != null &&
-      analyticsData['qrCode'].toString().trim().isNotEmpty;
+  String get qrCodeValue {
+    final raw = scopedAnalytics?['qrCode'] ?? scopedAnalytics?['qr_code'];
+    if (raw == null) return '';
+    final str = raw.toString().trim();
+    return str == 'null' ? '' : str;
+  }
+
+  /// Whether single-campaign scope has a valid configured QR code
+  bool get hasQrCode => !isOverview && qrCodeValue.isNotEmpty;
+
+  /// True only in single-campaign mode when analytics finished loading without qrCode
+  bool get showQrNotConfigured => !isOverview && scopedAnalytics != null && qrCodeValue.isEmpty;
+
+  String get qrRedirectUrl {
+    final raw = (scopedAnalytics?['qrRedirectUrl'] ??
+            scopedAnalytics?['qr_redirect_url'] ??
+            currentCampaign?.qrRedirectUrl ??
+            '')
+        .toString()
+        .trim();
+    return raw.isEmpty ? '—' : raw;
+  }
 
   // ==========================================================
-  // TAB 1: DAILY TELEMETRY
+  // TAB 1: DAILY TELEMETRY (WORKS IN BOTH OVERVIEW & SINGLE CAMPAIGN)
   // ==========================================================
 
   List<Map<String, dynamic>> get dailyTelemetry {
-    // In overview mode, Admin Panel shows empty state for telemetry
-    if (isOverview) return [];
+    final s = scopedAnalytics;
+    if (s == null) return [];
 
-    final rawDaily = analyticsData['daily'];
+    final rawDaily = s['daily'];
     final list = <Map<String, dynamic>>[];
 
     if (rawDaily is List && rawDaily.isNotEmpty) {
       for (final item in rawDaily) {
         if (item is Map) {
           final dStr = item['date']?.toString() ?? '';
-          String formattedDate = dStr;
-          try {
-            if (dStr.isNotEmpty) {
-              final parsed = DateTime.parse(dStr);
-              formattedDate = DateFormat('MMM d').format(parsed);
-            }
-          } catch (_) {}
+          final parsedDate = dStr.isNotEmpty ? DateTime.tryParse(dStr) : null;
+          final formattedDate = parsedDate != null ? DateFormat('MMM d').format(parsedDate) : (dStr.isEmpty ? '—' : dStr);
+          final impNum = _metric(item['impressions'] ?? item['impressions_delivered']);
+          final playNum = _metric(item['screens_played'] ?? item['playbacks'] ?? item['plays']);
+
           list.add({
             'date': formattedDate,
             'rawDate': dStr,
-            'impressions': int.tryParse((item['impressions'] ?? item['impressions_delivered'])?.toString() ?? '0') ?? 0,
-            'playbacks': int.tryParse((item['screens_played'] ?? item['playbacks'] ?? item['plays'])?.toString() ?? '0') ?? 0,
+            'sortMs': parsedDate?.millisecondsSinceEpoch ?? 0,
+            'impressions': impNum?.round() ?? 0,
+            'playbacks': playNum?.round() ?? 0,
           });
         }
       }
@@ -284,7 +423,12 @@ class CampaignAnalyticsController extends GetxController {
 
     if (list.isEmpty) return [];
 
-    list.sort((a, b) => (a['rawDate'] as String).compareTo(b['rawDate'] as String));
+    list.sort((a, b) {
+      final ma = a['sortMs'] as int;
+      final mb = b['sortMs'] as int;
+      if (ma != 0 || mb != 0) return ma.compareTo(mb);
+      return (a['rawDate'] as String).compareTo(b['rawDate'] as String);
+    });
 
     if (period.value == '7d') {
       return list.length > 7 ? list.sublist(list.length - 7) : list;
@@ -308,85 +452,156 @@ class CampaignAnalyticsController extends GetxController {
       : ((dailyTelemetry.length + telemetryPageSize.value - 1) ~/ telemetryPageSize.value);
 
   // ==========================================================
-  // TAB 2: TRANSIT ROUTES & DISPLAY NODES
-  // ==========================================================
-
-  List<Map<String, dynamic>> get targetRoutes {
-    // In overview mode, Admin Panel shows empty state for targeted routes
-    if (isOverview) return [];
-
-    final routes = analyticsData['routes'];
-    if (routes is List && routes.isNotEmpty) {
-      return routes.whereType<Map>().map((r) => Map<String, dynamic>.from(r)).toList();
-    }
-    final targets = analyticsData['targets'];
-    if (targets is List && targets.isNotEmpty) {
-      return targets.whereType<Map>().map((t) {
-        return {
-          'name': t['routeName'] ?? t['fleetName'] ?? 'Transit Route',
-          'code': t['routeCode'] ?? (t['id'] != null ? 'RT-${t['id']}' : '—'),
-          'city': t['city'] ?? '—',
-          'screens': int.tryParse(t['screensCount']?.toString() ?? '0') ?? 0,
-          'vehicles': int.tryParse(t['vehiclesCount']?.toString() ?? '0') ?? 0,
-          'startPoint': t['startPoint']?.toString(),
-          'endPoint': t['endPoint']?.toString(),
-        };
-      }).toList();
-    }
-    if (currentCampaign?.targets != null && currentCampaign!.targets.isNotEmpty) {
-      return currentCampaign!.targets.map((t) {
-        return {
-          'name': t.fleetName ?? (t.routeId != null ? 'Route ${t.routeId}' : 'Transit Corridor'),
-          'code': t.routeId != null ? 'RT-${t.routeId}' : '—',
-          'city': t.city ?? '—',
-          'screens': t.screensCount,
-          'vehicles': t.vehiclesCount,
-          'startPoint': null,
-          'endPoint': null,
-        };
-      }).toList();
-    }
-    return [];
-  }
-
-  List<Map<String, dynamic>> get paginatedRoutes {
-    final all = targetRoutes;
-    final from = (routesPage.value - 1) * routesPageSize.value;
-    if (from >= all.length) return [];
-    final to = (from + routesPageSize.value).clamp(0, all.length);
-    return all.sublist(from, to);
-  }
-
-  int get totalRoutePages => (targetRoutes.isEmpty)
-      ? 1
-      : ((targetRoutes.length + routesPageSize.value - 1) ~/ routesPageSize.value);
-
-  // ==========================================================
   // EXPORT CSV HANDLER (EXACT ADMIN PANEL SCHEMA)
   // ==========================================================
 
   Future<void> handleExportCsv() async {
+    final s = scopedAnalytics;
+    if (s == null) {
+      Get.snackbar(
+        'export_failed_title'.tr,
+        'analytics_data_not_available_msg'.tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
     isExporting.value = true;
     try {
-      final rows = [
+      final rawOverviewReviews = s['reviews'] is List
+          ? (s['reviews'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+          : <Map<String, dynamic>>[];
+      final reportReviews = isOverview
+          ? rawOverviewReviews
+          : (selectedReviews?.reviews ?? <CampaignReviewItem>[])
+              .map((r) => {
+                    'id': r.id,
+                    'campaignId': r.campaignId ?? currentCampaign?.id ?? '',
+                    'createdAt': r.createdAt ?? '',
+                    'driverRating': r.driverRating,
+                    'busRating': r.busRating,
+                    'serviceRating': r.serviceRating,
+                    'busNumber': r.busNumber ?? r.vehicleId ?? '',
+                    'driverName': r.driverName ?? r.driverId ?? '',
+                    'edgeBoxId': r.edgeBoxId ?? r.edgeDeviceId ?? '',
+                    'comment': r.comment ?? '',
+                  })
+              .toList();
+
+      final rawSummary = s['reviewSummary'] is Map ? Map<String, dynamic>.from(s['reviewSummary']) : null;
+      final rawSummaryAvgs = rawSummary?['averages'] is Map ? Map<String, dynamic>.from(rawSummary!['averages']) : null;
+
+      final ratingDist = <int, int>{1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+      for (final r in reportReviews) {
+        final d = double.tryParse(r['driverRating']?.toString() ?? '0') ?? 0;
+        final b = double.tryParse(r['busRating']?.toString() ?? '0') ?? 0;
+        final sv = double.tryParse(r['serviceRating']?.toString() ?? '0') ?? 0;
+        final avg = ((d + b + sv) / 3).round();
+        if (avg >= 1 && avg <= 5) {
+          ratingDist[avg] = (ratingDist[avg] ?? 0) + 1;
+        }
+      }
+
+      final rows = <List<dynamic>>[
         ['Campaign Analytics Performance Report', ''],
         ['Generated Date', DateTime.now().toIso8601String()],
+        ['Scope', isOverview ? 'All Campaigns' : 'Selected Campaign'],
         ['Campaign Title', title],
         ['Campaign Code', code],
         ['Status', status],
-        ['Total Budget (INR)', budget.toStringAsFixed(2)],
-        ['Amount Spent (INR)', spent.toStringAsFixed(2)],
-        ['Impressions Delivered', impressions.toString()],
-        ['Screen Playbacks', playbacks.toString()],
-        ['Smart QR Scans', scans.toString()],
+        ['Total Budget (INR)', budgetNum ?? 0],
+        ['Amount Spent (INR)', spentNum ?? 0],
+        ['Impressions Delivered', impressionsNum ?? 0],
+        ['Screen Playbacks', playbacksNum ?? 0],
+        ['Smart QR Scans', scansNum ?? 0],
+        if (!isOverview) ...[
+          ['Owner Type', s['ownerType'] ?? currentCampaign?.ownerType ?? ''],
+          ['Campaign Type', s['type'] ?? currentCampaign?.type ?? ''],
+          ['Category', s['category'] ?? currentCampaign?.category ?? ''],
+          ['Brand Name', s['brandName'] ?? currentCampaign?.brandName ?? ''],
+          ['Client Name', s['clientName'] ?? currentCampaign?.clientName ?? ''],
+          ['Client Company', s['clientCompany'] ?? currentCampaign?.clientCompany ?? ''],
+          ['Description', s['description'] ?? currentCampaign?.description ?? ''],
+          ['Objective', s['objective'] ?? currentCampaign?.objective ?? ''],
+          ['Target Audience', s['targetAudience'] ?? currentCampaign?.targetAudience ?? ''],
+          ['Delivery Mode', s['deliveryMode'] ?? currentCampaign?.deliveryMode ?? ''],
+          ['Start Date', s['startDate'] ?? currentCampaign?.startDate ?? ''],
+          ['End Date', s['endDate'] ?? currentCampaign?.endDate ?? ''],
+          ['Daily Start Time', s['broadcastStartTime'] ?? currentCampaign?.broadcastStartTime ?? ''],
+          ['Daily End Time', s['broadcastEndTime'] ?? currentCampaign?.broadcastEndTime ?? ''],
+          ['Active Days', (s['activeDays'] is List ? (s['activeDays'] as List).join(' | ') : currentCampaign?.activeDays.join(' | ') ?? '')],
+          ['Priority', s['priority'] ?? currentCampaign?.priority ?? ''],
+          ['Payment Status', s['paymentStatus'] ?? currentCampaign?.paymentStatus ?? ''],
+        ],
         ['', ''],
+        ['RATING SUMMARY', ''],
+        ['Total Ratings', isOverview ? (rawSummary?['count'] ?? 0) : (selectedReviews?.count ?? 0)],
+        ['Average Driver Rating', isOverview ? (rawSummaryAvgs?['driver'] ?? 0) : (selectedReviews?.driverAvg ?? 0)],
+        ['Average Bus Rating', isOverview ? (rawSummaryAvgs?['bus'] ?? 0) : (selectedReviews?.busAvg ?? 0)],
+        ['Average Service Rating', isOverview ? (rawSummaryAvgs?['service'] ?? 0) : (selectedReviews?.serviceAvg ?? 0)],
+        ['5 Star Ratings', ratingDist[5]],
+        ['4 Star Ratings', ratingDist[4]],
+        ['3 Star Ratings', ratingDist[3]],
+        ['2 Star Ratings', ratingDist[2]],
+        ['1 Star Ratings', ratingDist[1]],
+        ['', ''],
+        ['DAILY PERFORMANCE', '', ''],
         ['Date', 'Impressions', 'Playbacks'],
         ...dailyTelemetry.map((d) => [
-          d['date']?.toString() ?? '',
-          d['impressions']?.toString() ?? '0',
-          d['playbacks']?.toString() ?? '0',
-        ]),
+              d['rawDate']?.toString() ?? d['date']?.toString() ?? '',
+              d['impressions']?.toString() ?? '0',
+              d['playbacks']?.toString() ?? '0',
+            ]),
       ];
+
+      final overviewCampaigns = s['campaigns'] is List ? s['campaigns'] as List : <dynamic>[];
+      if (isOverview && overviewCampaigns.isNotEmpty) {
+        rows.add(['', '']);
+        rows.add(['CAMPAIGN-WISE DETAILS', '']);
+        rows.add([
+          'Campaign ID', 'Code', 'Title', 'Status', 'Type', 'Category', 'Brand',
+          'Budget (INR)', 'Impressions', 'Playbacks', 'QR Scans', 'Start Date', 'End Date', 'Delivery Mode',
+        ]);
+        for (final item in overviewCampaigns.whereType<Map>()) {
+          rows.add([
+            item['id'] ?? '',
+            item['code'] ?? '',
+            item['title'] ?? '',
+            item['status'] ?? '',
+            item['type'] ?? '',
+            item['category'] ?? '',
+            item['brandName'] ?? '',
+            item['budget'] ?? 0,
+            item['impressions'] ?? 0,
+            item['totalPlaybacks'] ?? 0,
+            item['totalScans'] ?? 0,
+            item['startDate'] ?? '',
+            item['endDate'] ?? '',
+            item['deliveryMode'] ?? '',
+          ]);
+        }
+      }
+
+      if (reportReviews.isNotEmpty) {
+        rows.add(['', '']);
+        rows.add(['INDIVIDUAL CUSTOMER RATINGS', '']);
+        rows.add(['Review ID', 'Campaign ID', 'Submitted At', 'Driver Rating', 'Bus Rating', 'Service Rating', 'Vehicle/Bus', 'Driver', 'Edge Device', 'Comment']);
+        for (final r in reportReviews) {
+          rows.add([
+            r['id'] ?? '',
+            r['campaignId'] ?? '',
+            r['createdAt'] ?? '',
+            r['driverRating'] ?? '',
+            r['busRating'] ?? '',
+            r['serviceRating'] ?? '',
+            r['busNumber'] ?? r['vehicleId'] ?? '',
+            r['driverName'] ?? r['driverId'] ?? '',
+            r['edgeBoxId'] ?? r['edgeDeviceId'] ?? '',
+            r['comment'] ?? '',
+          ]);
+        }
+      }
 
       final csvContent = rows
           .map((r) => r.map((c) => '"${c.toString().replaceAll('"', '""')}"').join(','))
@@ -463,7 +678,9 @@ class CampaignAnalyticsController extends GetxController {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          filePath != null ? 'Saved to: $filePath' : 'CSV telemetry report generated successfully.',
+                          filePath != null
+                              ? 'csv_saved_to_msg'.trParams({'path': filePath})
+                              : 'csv_generated_msg'.tr,
                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

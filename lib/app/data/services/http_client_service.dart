@@ -157,7 +157,7 @@ class HttpClientService extends GetxService {
     );
   }
 
-  /// Multipart File Upload (e.g. POST /uploads or POST /uploads/avatar)
+  /// Multipart File Upload (e.g. POST /uploads, /uploads/video, /uploads/document)
   Future<ApiResponseModel<Map<String, dynamic>>> uploadFile({
     required String filePath,
     String endpoint = ApiConstants.uploads,
@@ -165,6 +165,7 @@ class HttpClientService extends GetxService {
     String fileField = 'file',
     Map<String, String>? additionalFields,
     bool requiresAuth = true,
+    Duration timeout = const Duration(seconds: 45),
   }) async {
     final uri = _buildUri(endpoint);
     final request = http.MultipartRequest('POST', uri);
@@ -177,7 +178,9 @@ class HttpClientService extends GetxService {
     }
     request.headers['Accept'] = 'application/json';
 
-    request.fields['purpose'] = purpose;
+    if (purpose.isNotEmpty) {
+      request.fields['purpose'] = purpose;
+    }
     if (additionalFields != null) {
       request.fields.addAll(additionalFields);
     }
@@ -186,7 +189,7 @@ class HttpClientService extends GetxService {
       final file = File(filePath);
       if (!await file.exists()) {
         return ApiResponseModel.failure(
-          message: 'Selected image was not found on device.',
+          message: 'Selected file was not found on device.',
           error: 'FILE_NOT_FOUND',
         );
       }
@@ -194,10 +197,10 @@ class HttpClientService extends GetxService {
       request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
 
       if (kDebugMode) {
-        debugPrint('➡️ [MULTIPART POST] $uri (file: $filePath, purpose: $purpose)');
+        debugPrint('➡️ [MULTIPART POST] $uri (file: $filePath, field: $fileField, purpose: $purpose)');
       }
 
-      final streamedResponse = await request.send().timeout(const Duration(seconds: 45));
+      final streamedResponse = await request.send().timeout(timeout);
       final response = await http.Response.fromStream(streamedResponse);
 
       if (kDebugMode) {

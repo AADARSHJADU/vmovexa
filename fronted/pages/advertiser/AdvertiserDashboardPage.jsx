@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useAdvertiserRole } from '../../hooks/advertiser/useAdvertiserRole';
 import { RefreshButton } from '../../components/ui/RefreshButton';
 import { FleetIcons } from '../../components/FleetIcons';
+import { translateCampaignLabel } from '../../utils/campaignTranslations';
 
 const getAdvertiserStatusBadge = (status) => {
   const s = String(status || '').toLowerCase();
@@ -33,7 +34,7 @@ const getAdvertiserStatusBadge = (status) => {
 };
 
 export const AdvertiserDashboardPage = () => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const { user, hasPermission } = useAuth();
   const { campaigns, campaignAnalytics, loadCampaigns, loadCampaignAnalytics } = useAdvertiserRole();
   const canView = hasPermission('advertiser.dashboard.view');
@@ -71,31 +72,32 @@ export const AdvertiserDashboardPage = () => {
       available: true,
       active: Number(a.activeCampaigns ?? 0),
       totalCampaigns: Number(a.totalCampaigns ?? 0),
-      totalSpent: Number(a.spent ?? 0),
       impressions: Number(a.impressionsDelivered ?? a.impressions ?? 0),
       playbacks: Number(a.totalPlaybacks ?? 0),
       scans: Number(a.totalScans ?? 0),
     };
   }, [campaignAnalytics]);
 
-  const displayTotalSpent = (stats.available && stats.totalSpent > 0)
-    ? stats.totalSpent
-    : campaignsList.reduce((acc, c) => acc + Number(c.spent ?? 0), 0);
-
   // Real 7-day performance series returned by the analytics API.
+  const dateLocale = currentLanguage && currentLanguage !== 'en' ? `${currentLanguage}-IN` : 'en-US';
   const perfSeries = useMemo(() => {
     const daily = campaignAnalytics?.daily;
     if (!Array.isArray(daily) || daily.length === 0) return [];
     return [...daily]
       .map((d) => ({
         rawDate: d.date,
-        date: d.date ? new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—',
+        date: d.date ? new Date(d.date).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' }) : '—',
         impressions: Number(d.impressions || 0),
         playbacks: Number(d.screens_played ?? d.playbacks ?? 0),
       }))
       .sort((x, y) => new Date(x.rawDate) - new Date(y.rawDate))
       .slice(-7);
-  }, [campaignAnalytics]);
+  }, [campaignAnalytics, dateLocale]);
+
+  const maxPerfImpressions = useMemo(
+    () => Math.max(...perfSeries.map((p) => p.impressions || 0), 1),
+    [perfSeries],
+  );
 
   const fmtMoney = (n) => {
     if (n === null || n === undefined) return '—';
@@ -109,12 +111,24 @@ export const AdvertiserDashboardPage = () => {
     ? '—'
     : Number(n).toLocaleString('en-IN'));
 
+  const formatCampaignStatus = (status) => {
+    if (!status) return '—';
+    const raw = String(status).trim();
+    const translatedExact = translateCampaignLabel(t, raw);
+    if (translatedExact !== raw) return translatedExact;
+    const lower = raw.toLowerCase();
+    const translatedLower = translateCampaignLabel(t, lower);
+    return translatedLower !== lower ? translatedLower : raw;
+  };
+
   if (!canView) {
     return (
       <div className="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-12 text-center shadow-sm space-y-3">
         <div className="flex justify-center"><FleetIcons.Lock className="w-10 h-10 text-rose-500" /></div>
-        <h2 className="text-lg font-black text-slate-900 dark:text-white">{t('advertiser.dashboard.access_revoked')}</h2>
-        <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">{t('advertiser.dashboard.permission_revoked_desc')}</p>
+        <h2 className="text-lg font-black text-slate-900 dark:text-white">{t('advertiser.dashboard.access_revoked', 'Access Revoked')}</h2>
+        <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+          {t('advertiser.dashboard.permission_revoked_desc', 'Your administrator has revoked your permission to view the advertiser dashboard overview.')}
+        </p>
       </div>
     );
   }
@@ -133,12 +147,12 @@ export const AdvertiserDashboardPage = () => {
                   <span className="text-blue-600 dark:text-blue-400">{user.name}!</span>
                 </>
               ) : (
-                t('ag.advertiser.advertiserdashboardpage.welcome_back', 'Welcome back!')
+                t('advertiser.dashboard.welcome_back_generic', 'Welcome back!')
               )}
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1 font-medium">
-            {t('advertiser.dashboard.overview_sub')}
+            {t('advertiser.dashboard.overview_sub', "Here's an overview of your transit advertising campaigns.")}
           </p>
         </div>
 
@@ -146,13 +160,13 @@ export const AdvertiserDashboardPage = () => {
           <RefreshButton
             onClick={handleRefresh}
             loading={refreshing}
-            title={t('advertiser.dashboard.refresh_title')}
+            title={t('advertiser.dashboard.refresh_title', 'Refresh campaigns overview')}
           />
         </div>
       </div>
 
-      {/* 4 KPI Cards (real aggregate analytics) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* 3 KPI Cards (real aggregate analytics) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           {
             label: t('advertiser.dashboard.kpi_active', 'Active Campaigns'),
@@ -181,15 +195,6 @@ export const AdvertiserDashboardPage = () => {
             badgeBg: 'bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400',
             icon: <FleetIcons.QrCode className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
           },
-          {
-            label: t('advertiser.dashboard.kpi_spend', 'Budget Spent'),
-            value: fmtMoney(displayTotalSpent),
-            sub: stats.available
-              ? t('advertiser.dashboard.total_spend_sub', 'Actual spend across all campaigns')
-              : t('advertiser.dashboard.analytics_unavailable', 'Analytics unavailable'),
-            badgeBg: 'bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-amber-600 dark:text-amber-400',
-            icon: <FleetIcons.Money className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
-          },
         ].map((card) => (
           <div key={card.label} className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -211,14 +216,14 @@ export const AdvertiserDashboardPage = () => {
         <div className="xl:col-span-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t('advertiser.dashboard.performance')}</h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('advertiser.dashboard.last_7_days')}</p>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t('advertiser.dashboard.performance', 'Campaign Performance')}</h2>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{t('advertiser.dashboard.last_7_days', 'Last 7 Days')}</p>
             </div>
             <Link
               to="/advertiser/campaigns"
               className="text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-semibold border border-slate-200 dark:border-zinc-800 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors"
             >
-              {t('common.view_all', 'View All')}
+              {t('advertiser.dashboard.view_all', 'View All')}
             </Link>
           </div>
 
@@ -227,32 +232,33 @@ export const AdvertiserDashboardPage = () => {
               <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center mb-3">
                 <FleetIcons.BarChart className="w-6 h-6 text-slate-400 dark:text-zinc-500" />
               </div>
-              <p className="text-sm font-bold text-slate-700 dark:text-zinc-300">{t('advertiser.dashboard.no_performance')}</p>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">{t('advertiser.dashboard.no_performance_sub')}</p>
+              <p className="text-sm font-bold text-slate-700 dark:text-zinc-300">{t('advertiser.dashboard.no_performance', 'No performance data yet')}</p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
+                {t('advertiser.dashboard.no_performance_sub', 'Verified impression telemetry will appear here once your campaigns go live on transit screens.')}
+              </p>
             </div>
           ) : (
             <>
-              <div className="flex items-end gap-2 h-40 pt-2">
+              <div className="bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-5 flex items-end justify-around gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
                 {perfSeries.map((d, idx) => {
-                  const maxVal = Math.max(...perfSeries.map((p) => p.impressions || 0), 1);
-                  const heightPct = Math.max(6, Math.round(((d.impressions || 0) / maxVal) * 100));
+                  const heightPct = Math.max(6, Math.round(((d.impressions || 0) / maxPerfImpressions) * 100));
                   return (
-                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
-                      <span className="text-[10px] font-bold text-slate-600 dark:text-zinc-300">{d.impressions}</span>
-                      <div className="w-full bg-slate-100 dark:bg-zinc-800 rounded-lg overflow-hidden flex flex-col justify-end" style={{ height: '110px' }}>
+                    <div key={idx} className="flex-1 max-w-[56px] min-w-[36px] flex flex-col items-center gap-2 group">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300">{d.impressions}</span>
+                      <div className="w-full max-w-[30px] h-52 sm:h-56 bg-slate-100 dark:bg-zinc-800 rounded-xl overflow-hidden flex flex-col justify-end p-0.5">
                         <div
-                          className="w-full bg-gradient-to-t from-blue-600 to-indigo-500 rounded-md transition-all"
+                          className="w-full bg-gradient-to-t from-blue-600 to-indigo-500 rounded-lg transition-all duration-300 group-hover:from-blue-500 group-hover:to-indigo-400"
                           style={{ height: `${heightPct}%` }}
-                          title={`${d.date}: ${d.impressions} impressions, ${d.playbacks} playbacks`}
+                          title={`${d.date}: ${d.impressions} ${t('advertiser.dashboard.impressions_unit', 'impressions')}, ${d.playbacks} ${t('advertiser.dashboard.playbacks_unit', 'playbacks')}`}
                         />
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">{d.date}</span>
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">{d.date}</span>
                     </div>
                   );
                 })}
               </div>
               <p className="text-center text-[11px] text-slate-400 dark:text-zinc-500 font-medium mt-3">
-                {t('advertiser.dashboard.daily_impressions')}
+                {t('advertiser.dashboard.daily_impressions', 'Daily verified impressions across active transit screens')}
               </p>
             </>
           )}
@@ -260,7 +266,7 @@ export const AdvertiserDashboardPage = () => {
 
         {/* Quick Actions */}
         <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-4">{t('advertiser.dashboard.quick_actions')}</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-4">{t('advertiser.dashboard.quick_actions', 'Quick Actions')}</h2>
           <div className="space-y-2">
             {[
               {
@@ -318,12 +324,12 @@ export const AdvertiserDashboardPage = () => {
       {/* Recent Campaigns Table/List */}
       <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t('advertiser.dashboard.recent_campaigns')}</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t('advertiser.dashboard.recent_campaigns', 'Recent Campaigns')}</h2>
           <Link
             to="/advertiser/campaigns"
             className="text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-semibold border border-slate-200 dark:border-zinc-700 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1"
           >
-            <span>{t('common.view_all', 'View All')}</span>
+            <span>{t('advertiser.dashboard.view_all', 'View All')}</span>
             <FleetIcons.ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -352,11 +358,11 @@ export const AdvertiserDashboardPage = () => {
 
                 <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 dark:border-zinc-800">
                   <div className="hidden md:block text-right">
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.dashboard.budget')}</p>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">{t('advertiser.dashboard.budget', 'Budget')}</p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{fmtMoney(campaign.budget)}</p>
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getAdvertiserStatusBadge(campaign.status)}`}>
-                    {campaign.status ?? '—'}
+                    {formatCampaignStatus(campaign.status)}
                   </span>
                   <FleetIcons.ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-zinc-300 hidden sm:block transition-colors" />
                 </div>
@@ -366,8 +372,8 @@ export const AdvertiserDashboardPage = () => {
         ) : (
           <div className="px-6 py-12 text-center">
             <FleetIcons.Campaigns className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
-            <p className="text-sm font-bold text-slate-700 dark:text-zinc-300">{t('advertiser.dashboard.no_campaigns')}</p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{t('advertiser.dashboard.no_campaigns_sub')}</p>
+            <p className="text-sm font-bold text-slate-700 dark:text-zinc-300">{t('advertiser.dashboard.no_campaigns', 'No campaigns yet')}</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{t('advertiser.dashboard.no_campaigns_sub', 'Create your first campaign to get started.')}</p>
           </div>
         )}
       </div>

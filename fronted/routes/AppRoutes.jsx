@@ -214,7 +214,6 @@ import { SuperAccountSettingsPage } from '../pages/superadmin/SuperAccountSettin
 import { SuperChangePasswordPage } from '../pages/superadmin/SuperChangePasswordPage';
 import { SuperPasswordUpdatedPage } from '../pages/superadmin/SuperPasswordUpdatedPage';
 import { SuperChannelSettingsPage } from '../pages/superadmin/SuperChannelSettingsPage';
-import { SuperNotificationRulesPage } from '../pages/superadmin/SuperNotificationRulesPage';
 import { SuperSmtpSettingsPage } from '../pages/superadmin/SuperSmtpSettingsPage';
 import { SuperSmsSettingsPage } from '../pages/superadmin/SuperSmsSettingsPage';
 import { SuperWhatsappSettingsPage } from '../pages/superadmin/SuperWhatsappSettingsPage';
@@ -234,6 +233,7 @@ import { NotificationDeliveryLogsPage } from '../pages/superadmin/NotificationDe
 import { LiveServerLogsPage } from '../pages/superadmin/LiveServerLogsPage';
 import { SuperGoogleApisPage } from '../pages/superadmin/SuperGoogleApisPage';
 import { SuperGoogleApisPlaygroundPage } from '../pages/superadmin/SuperGoogleApisPlaygroundPage';
+import { ProjectOverviewPage } from '../pages/superadmin/ProjectOverviewPage';
 
 // Organization Admin Pages
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
@@ -461,18 +461,18 @@ const advertiserNavLinks = [
   { label: 'Overview Dashboard', path: '/advertiser/dashboard', iconSvg: Icons.Dashboard, permission: 'advertiser.dashboard.view' },
 
   { isHeader: true, label: 'Campaigns' },
-  { label: 'Campaigns Hub', path: '/advertiser/campaigns', iconSvg: Icons.Campaigns, permission: 'advertiser.campaigns.view' },
-  { label: 'Create New Campaign', path: '/advertiser/campaigns/create', iconSvg: Icons.Campaigns, permission: 'advertiser.campaigns.create' },
+  { label: 'Campaigns', path: '/advertiser/campaigns', iconSvg: Icons.Campaigns, permission: 'advertiser.campaigns.view' },
+  { label: 'Create Campaign', path: '/advertiser/campaigns/create', iconSvg: Icons.Campaigns, permission: 'advertiser.campaigns.create' },
   { label: 'Lifecycle & Flow', path: '/advertiser/campaigns/flow', iconSvg: Icons.Campaigns, permission: 'advertiser.campaigns.view' },
   { label: 'Campaign Analytics', path: '/advertiser/analytics', iconSvg: Icons.Analytics, permission: 'advertiser.analytics.view' },
   { label: 'Campaign Reports', path: '/advertiser/reports', iconSvg: Icons.Reports, permission: 'advertiser.reports.view' },
 
   { isHeader: true, label: 'Billing & Alerts' },
-  { label: 'Billing & Wallet', path: '/advertiser/billing', iconSvg: Icons.Fleets, permission: 'advertiser.billing.view' },
-  { label: 'Alerts & Messages', path: '/advertiser/notifications', iconSvg: Icons.Notifications },
+  { label: 'Billing', path: '/advertiser/billing', iconSvg: Icons.Fleets, permission: 'advertiser.billing.view' },
+  { label: 'Notifications & Alerts', path: '/advertiser/notifications', iconSvg: Icons.Notifications },
 
   { isHeader: true, label: 'Account & Legal' },
-  { label: 'Brand Profile', path: '/advertiser/profile', iconSvg: Icons.Profile },
+  { label: 'Profile', path: '/advertiser/profile', iconSvg: Icons.Profile },
   { label: 'Account Settings', path: '/advertiser/settings', iconSvg: Icons.Terms },
   { label: 'Help & Documentation', path: '/advertiser/help', iconSvg: Icons.Help },
   { label: 'Privacy Policy', path: '/advertiser/privacy', iconSvg: Icons.Privacy },
@@ -574,6 +574,7 @@ const financeNavLinks = [
 const superAdminNavLinks = [
   { isHeader: true, label: 'Overview' },
   { label: 'Dashboard', path: '/superadmin/dashboard', iconSvg: Icons.Dashboard },
+  { label: 'Project Overview', path: '/superadmin/project-overview', iconSvg: Icons.Reports },
   { label: 'Campaigns', path: '/superadmin/campaigns', iconSvg: Icons.Campaigns },
   { label: 'Customer Ratings', path: '/superadmin/ratings', iconSvg: Icons.Campaigns },
   { label: 'Report Incident', path: '/superadmin/incident-report', iconSvg: Icons.Emergency },
@@ -596,32 +597,35 @@ const superAdminNavLinks = [
   { isHeader: true, label: 'Hardware & Displays' },
   { label: 'Edge Devices', path: '/superadmin/devices', iconSvg: Icons.Gps },
 
-  { isHeader: true, label: 'Advertiser' },
-  { label: 'Campaigns Hub', path: '/superadmin/advertiser/campaigns', iconSvg: Icons.Campaigns },
-  { label: 'Create New Campaign', path: '/superadmin/advertiser/campaigns/create', iconSvg: Icons.Campaigns },
+  { isHeader: true, label: 'Advertiser Portal' },
+  { label: 'Campaigns', path: '/superadmin/advertiser/campaigns', iconSvg: Icons.Campaigns },
+  { label: 'Create Campaign', path: '/superadmin/advertiser/campaigns/create', iconSvg: Icons.Campaigns },
+  { label: 'Lifecycle & Flow', path: '/superadmin/advertiser/campaigns/flow', iconSvg: Icons.Campaigns },
   { label: 'Campaign Analytics', path: '/superadmin/advertiser/analytics', iconSvg: Icons.Analytics },
   { label: 'Campaign Reports', path: '/superadmin/advertiser/reports', iconSvg: Icons.Reports },
-  { label: 'Billing & Wallet', path: '/superadmin/advertiser/billing', iconSvg: Icons.Fleets },
+  { label: 'Billing', path: '/superadmin/advertiser/billing', iconSvg: Icons.Fleets },
 
-  { isHeader: true, label: 'Government' },
+  { isHeader: true, label: 'Government Portal' },
   { label: 'Public Campaigns', path: '/superadmin/government/campaigns', iconSvg: Icons.Campaigns },
-  { label: 'Broadcast Campaign', path: '/superadmin/government/campaigns/create', iconSvg: Icons.Campaigns },
+  { label: 'Launch New Campaign', path: '/superadmin/government/campaigns/create', iconSvg: Icons.Campaigns },
   { label: 'Billing & Invoices', path: '/superadmin/government/billing', iconSvg: Icons.Fleets },
   { label: 'Emergency Approvals', path: '/superadmin/emergency-approvals', iconSvg: Icons.Approvals },
   { label: 'Emergency Broadcast', path: '/superadmin/government/emergency', iconSvg: Icons.Emergency },
-  { label: 'Sovereign Tracking', path: '/superadmin/government/tracking', iconSvg: Icons.Tracking },
+  { label: 'Sovereign Fleet Tracking', path: '/superadmin/government/tracking', iconSvg: Icons.Tracking },
   { label: 'Transit Analytics', path: '/superadmin/government/analytics', iconSvg: Icons.Analytics },
   { label: 'Compliance Reports', path: '/superadmin/government/reports', iconSvg: Icons.Reports },
+  { label: 'Billing & Invoices', path: '/superadmin/government/billing', iconSvg: Icons.Billing },
 
   { isHeader: true, label: 'Finance Portal' },
   { label: 'Finance Dashboard', path: '/superadmin/finance/dashboard', iconSvg: Icons.Dashboard },
   { label: 'Tenants', path: '/superadmin/finance/subscriptions', iconSvg: Icons.Ticket },
-  { label: 'Invoices & Billing', path: '/superadmin/finance/invoices', iconSvg: Icons.Reports },
+  { label: 'Invoices', path: '/superadmin/finance/invoices', iconSvg: Icons.Reports },
   { label: 'Campaign Payments', path: '/superadmin/finance/campaign-payments', iconSvg: Icons.Campaigns },
   { label: 'Payments Hub', path: '/superadmin/finance/payments', iconSvg: Icons.Analytics },
   { label: 'Revenue Reports', path: '/superadmin/finance/reports', iconSvg: Icons.Reports },
   { label: 'GST & Tax Compliance', path: '/superadmin/finance/gst', iconSvg: Icons.Fleets },
   { label: 'Financial Reconciliation', path: '/superadmin/finance/reconciliation', iconSvg: Icons.Tracking },
+  { label: 'Finance Settings', path: '/superadmin/finance/settings', iconSvg: Icons.Settings },
 
   { isHeader: true, label: 'Technician Portal' },
   { label: 'Assigned Work Orders', path: '/superadmin/technician/work-orders', iconSvg: Icons.Reports },
@@ -645,7 +649,6 @@ const superAdminNavLinks = [
   { label: 'Google Maps & APIs', path: '/superadmin/settings/google-apis', iconSvg: Icons.Tracking },
   { label: 'Test Google APIs', path: '/superadmin/test-google-apis', iconSvg: Icons.Gps },
   { label: 'Master Channels & DND', path: '/superadmin/settings/notifications/channels', iconSvg: Icons.Notifications },
-  { label: 'Notification Event Rules', path: '/superadmin/settings/notifications/rules', iconSvg: Icons.Fleets },
   { label: 'Email (SMTP) Gateway', path: '/superadmin/settings/notifications/email', iconSvg: Icons.Reports },
   { label: 'SMS & Twilio Gateway', path: '/superadmin/settings/notifications/sms', iconSvg: Icons.Gps },
   { label: 'Push (Firebase) Gateway', path: '/superadmin/settings/notifications/push', iconSvg: Icons.Emergency },
@@ -1275,6 +1278,7 @@ export const AppRoutes = () => {
           <Route path="/superadmin" element={<RoleLayout roleTitle="Super Admin" navLinks={superAdminNavLinks} />}>
             <Route index element={<Navigate to="/superadmin/dashboard" replace />} />
             <Route path="dashboard" element={<SuperadminDashboard />} />
+            <Route path="project-overview" element={<ProjectOverviewPage />} />
             <Route element={<PermissionRoute />}>
               <Route path="emergency-approvals" element={<SuperEmergencyApprovalsPage />} />
               <Route path="emergency-approvals/:id" element={<SuperEmergencyDetailsPage />} />
@@ -1462,7 +1466,6 @@ export const AppRoutes = () => {
               <Route path="settings" element={<SuperAccountSettingsPage />} />
               <Route path="settings/payment-gateways" element={<SuperPaymentGatewaysPage />} />
               <Route path="payment-gateways" element={<Navigate to="/superadmin/settings/payment-gateways" replace />} />
-              <Route path="settings/notifications/rules" element={<SuperNotificationRulesPage />} />
             </Route>
             <Route path="settings/security" element={<SuperChangePasswordPage />} />
             <Route path="settings/security/success" element={<SuperPasswordUpdatedPage />} />

@@ -223,7 +223,7 @@ class GovSideDrawer extends StatelessWidget {
                       badgeColor: const Color(0xFF10B981),
                       onTap: () {
                         Get.back();
-                        Get.toNamed(Routes.LIVE_TRACKING);
+                        Get.toNamed(Routes.GOV_LIVE_TRACKING);
                       },
                     ),
 

@@ -336,7 +336,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      g.label.isNotEmpty ? g.label : 'Geofence Zone',
+                                      g.label.isNotEmpty ? g.label : 'gov_create.geofence_zone'.tr,
                                       style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                                     ),
                                     Text(

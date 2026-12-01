@@ -34,7 +34,7 @@ export const advertiserService = {
   // Campaign reviews (advertiser view)
   getCampaignReviews: (id) => call(apiClient.get(ENDPOINTS.CAMPAIGNS.REVIEWS(id))),
   generateReport: (data) => call(apiClient.post(ENDPOINTS.REPORTS.GENERATE, data)),
-  getReports: () => call(apiClient.get(ENDPOINTS.REPORTS.LIST)),
+  getReports: (params = { page: 1, limit: 100 }) => call(apiClient.get(ENDPOINTS.REPORTS.LIST, { params })),
 };
 
 export default advertiserService;

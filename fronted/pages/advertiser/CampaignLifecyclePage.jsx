@@ -99,7 +99,7 @@ export const CampaignLifecyclePage = () => {
       toast.success(successMsg);
       await refresh();
     } catch (err) {
-      toast.error(err?.message || 'Action failed');
+      toast.error(err?.message || t('campaign_lifecycle.action_failed', 'Action failed.'));
     } finally {
       setBusyId(null);
     }
@@ -109,7 +109,7 @@ export const CampaignLifecyclePage = () => {
     setBusyId(c.id);
     try {
       await sharePaymentLink(c.id, { channel: 'all' });
-      toast.success(t('campaign_lifecycle.payment_link_dispatched', 'Payment link dispatched to the customer.'));
+      toast.success(t('campaign_lifecycle.payment_link_dispatched', 'Payment link sent to the customer.'));
     } catch (err) {
       toast.error(err?.message || t('campaign_lifecycle.could_not_send_link', 'Could not send payment link'));
     } finally {
@@ -132,17 +132,17 @@ export const CampaignLifecyclePage = () => {
         )}
         {/* Start when paid+approved or paused→resume */}
         {((st === 'approved' && paid)) && (
-          <button disabled={busy} onClick={() => runAction(startCampaign, c.id, t('ag.advertiser.campaignlifecyclepage.campaign_live_on_screens', 'Campaign is now LIVE on screens.'))} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+          <button disabled={busy} onClick={() => runAction(startCampaign, c.id, t('campaign_lifecycle.campaign_live', 'Campaign is now live on screens.'))} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
             <IconPlay className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.start_ad', 'Start Ad')}
           </button>
         )}
         {st === 'live' && (
-          <button disabled={busy} onClick={() => runAction(stopCampaign, c.id, 'Campaign paused.')} className={`${btn} bg-orange-500 text-white hover:bg-orange-600`}>
+          <button disabled={busy} onClick={() => runAction(stopCampaign, c.id, t('campaign_lifecycle.campaign_paused', 'Campaign paused.'))} className={`${btn} bg-orange-500 text-white hover:bg-orange-600`}>
             <IconPause className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.pause_ad', 'Pause Ad')}
           </button>
         )}
         {st === 'paused' && c.manual_pause && (
-          <button disabled={busy} onClick={() => runAction(startCampaign, c.id, 'Campaign resumed — LIVE.')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+          <button disabled={busy} onClick={() => runAction(startCampaign, c.id, t('campaign_lifecycle.campaign_resumed', 'Campaign resumed and is live.'))} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
             <IconPlay className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.resume_schedule', 'Resume Schedule')}
           </button>
         )}
@@ -150,7 +150,7 @@ export const CampaignLifecyclePage = () => {
           <span className={`${btn} bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300`}><IconClock className="w-3.5 h-3.5" /> {t('advertiser.campaigns.outside_window')}</span>
         )}
         {(st === 'live' || st === 'paused') && (
-          <button disabled={busy} onClick={() => runAction(endCampaign, c.id, 'Campaign ended.')} className={`${btn} bg-rose-600 text-white hover:bg-rose-700`}>
+          <button disabled={busy} onClick={() => runAction(endCampaign, c.id, t('campaign_lifecycle.campaign_ended', 'Campaign ended.'))} className={`${btn} bg-rose-600 text-white hover:bg-rose-700`}>
             <IconStop className="w-3.5 h-3.5" /> {t('ag.advertiser.campaignlifecyclepage.end', 'End')}
           </button>
         )}
@@ -165,26 +165,19 @@ export const CampaignLifecyclePage = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 pb-16 animate-in fade-in duration-200">
+    <div className="w-full min-w-0 space-y-6 pb-16 animate-in fade-in duration-200">
 
       {/* Header */}
+      <Breadcrumb
+        items={[
+          { label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'), path: `${basePath}/dashboard`, icon: FleetIcons.Dashboard },
+          { label: t('nav.campaigns', 'Campaigns'), path: `${basePath}/campaigns` },
+          { label: t('nav.lifecycle___flow', 'Lifecycle & Flow') },
+        ]}
+        className="mb-3"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-5">
         <div>
-          <Breadcrumb
-            items={[
-              {
-                label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'),
-                path: `${basePath}/dashboard`,
-                icon: FleetIcons.Dashboard,
-              },
-              {
-                label: t('nav.campaigns', 'Campaigns'),
-                path: `${basePath}/campaigns`,
-              },
-              { label: t('advertiser.campaigns.lifecycle_title', 'Lifecycle & Pipeline Flow') },
-            ]}
-            className="mb-2"
-          />
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{t('advertiser.campaigns.lifecycle_title')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1 max-w-2xl leading-relaxed">
             {t('ag.advertiser.campaignlifecyclepage.live_board_of_every_campaign_by_stage_send_p', 'Live board of every campaign by stage. Send payment links, start/pause/resume/end broadcast — all in one place.')}
@@ -268,10 +261,10 @@ export const CampaignLifecyclePage = () => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{c.title || c.name}</h3>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${STATUS_STYLE[c.status] || STATUS_STYLE.draft}`}>
-                      {stageOf(c).replace('_', ' ')}
+                      {t(`campaign_flow.stage_${stageOf(c)}`, stageOf(c).replaceAll('_', ' '))}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.payment_status === 'paid' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-zinc-700'}`}>
-                      {c.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
+                      {c.payment_status === 'paid' ? t('campaign_lifecycle.paid', 'Paid') : t('campaign_lifecycle.unpaid', 'Unpaid')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">{c.code}</p>

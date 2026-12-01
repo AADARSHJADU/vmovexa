@@ -239,23 +239,23 @@ export const CampaignLifecycleFlow = ({ currentStage = 1, showDetails = true, on
                         ? 'bg-indigo-600 text-white border-transparent shadow-xs'
                         : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-700'
                     }`}>
-                      {isPast ? '✓ Completed' : isCurrent ? '● Active Step' : `Step ${step.id}`}
+                      {isPast ? `✓ ${t('campaign_flow.completed', 'Completed')}` : isCurrent ? `● ${t('campaign_flow.active_step', 'Active Step')}` : t('campaign_flow.step_number', 'Step {{number}}', { number: step.id })}
                     </span>
                   </div>
 
                   {/* Title & Role */}
                   <div className="mt-3.5 space-y-1">
                     <h4 className="text-xs font-black text-slate-900 dark:text-zinc-100 leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {step.title}
+                      {t(`campaign_flow.step_${step.id}_title`, step.title)}
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug line-clamp-2">
-                      {step.action}
+                      {t(`campaign_flow.step_${step.id}_action`, step.action)}
                     </p>
                   </div>
 
                   {/* Bottom Role Tag */}
                   <div className="mt-3.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-600 dark:text-zinc-400 font-bold truncate">{step.role}</span>
+                    <span className="text-slate-600 dark:text-zinc-400 font-bold truncate">{t(`campaign_flow.step_${step.id}_role`, step.role)}</span>
                     <span className="font-mono text-indigo-600 dark:text-indigo-400 font-black group-hover:translate-x-1 transition-transform">➔</span>
                   </div>
                 </div>
@@ -273,19 +273,19 @@ export const CampaignLifecycleFlow = ({ currentStage = 1, showDetails = true, on
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                      {t('ag.shared.campaignlifecycleflow.stage', 'Stage')} {selectedStep}: {steps[selectedStep - 1].title}
+                      {t('ag.shared.campaignlifecycleflow.stage', 'Stage')} {selectedStep}: {t(`campaign_flow.step_${selectedStep}_title`, steps[selectedStep - 1].title)}
                     </h3>
                     <p className="text-xs text-indigo-700 dark:text-indigo-400 font-bold mt-0.5">
-                      {t('ag.shared.campaignlifecycleflow.primary_actor', 'Primary Actor:')} {steps[selectedStep - 1].role}
+                      {t('ag.shared.campaignlifecycleflow.primary_actor', 'Primary Actor:')} {t(`campaign_flow.step_${selectedStep}_role`, steps[selectedStep - 1].role)}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                   <span className="text-[11px] font-mono px-3 py-1 rounded-xl bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 shadow-2xs">
-                    {t('ag.shared.campaignlifecycleflow.status', 'Status:')} <span className="text-amber-700 dark:text-amber-400 font-black uppercase">{steps[selectedStep - 1].status}</span>
+                    {t('ag.shared.campaignlifecycleflow.status', 'Status:')} <span className="text-amber-700 dark:text-amber-400 font-black uppercase">{selectedStep === 5 ? t('campaign_flow.step_5_status', 'live / paused') : t(`campaign_flow.status_${steps[selectedStep - 1].status}`, steps[selectedStep - 1].status)}</span>
                   </span>
                   <span className="text-[11px] font-mono px-3 py-1 rounded-xl bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 shadow-2xs">
-                    {t('ag.shared.campaignlifecycleflow.payment', 'Payment:')} <span className="text-emerald-700 dark:text-emerald-400 font-black uppercase">{steps[selectedStep - 1].paymentStatus}</span>
+                    {t('ag.shared.campaignlifecycleflow.payment', 'Payment:')} <span className="text-emerald-700 dark:text-emerald-400 font-black uppercase">{selectedStep === 3 ? t('campaign_flow.payment_unpaid_to_paid', 'unpaid → paid') : t(`campaign_flow.status_${steps[selectedStep - 1].paymentStatus}`, steps[selectedStep - 1].paymentStatus)}</span>
                   </span>
                 </div>
               </div>
@@ -303,7 +303,7 @@ export const CampaignLifecycleFlow = ({ currentStage = 1, showDetails = true, on
                         <span className="w-5 h-5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">
                           ✓
                         </span>
-                        <span className="text-slate-700 dark:text-zinc-300 font-medium leading-relaxed">{item}</span>
+                        <span className="text-slate-700 dark:text-zinc-300 font-medium leading-relaxed">{t(`campaign_flow.step_${selectedStep}_detail_${idx + 1}`, item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -322,7 +322,7 @@ export const CampaignLifecycleFlow = ({ currentStage = 1, showDetails = true, on
                     <span className="text-[10px] uppercase font-black text-slate-400 dark:text-zinc-400 tracking-wider block">{t('ag.shared.campaignlifecycleflow.automated_dispatch_notification', 'Automated Dispatch Notification:')}</span>
                     <div className="mt-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-zinc-900/90 dark:to-zinc-900/90 border border-blue-100 dark:border-zinc-700 p-3 rounded-xl text-slate-800 dark:text-zinc-200 text-xs font-semibold leading-relaxed flex items-start gap-2 shadow-inner">
                       <FleetIcons.Megaphone className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                      <span>{steps[selectedStep - 1].notification}</span>
+                      <span>{t(`campaign_flow.step_${selectedStep}_notification`, steps[selectedStep - 1].notification)}</span>
                     </div>
                   </div>
                   <div className="pt-2 border-t border-slate-100 dark:border-zinc-700/80 text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center justify-between">

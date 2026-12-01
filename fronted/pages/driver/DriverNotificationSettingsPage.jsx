@@ -67,14 +67,14 @@ export const DriverNotificationSettingsPage = () => {
       id: 'channel_email',
       title: 'Mail Notifications',
       desc: 'Email summaries, reports, and critical system notices',
-      icon: <FleetIcons.Help className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
+      icon: <FleetIcons.Mail className="w-5 h-5 text-purple-600 dark:text-purple-400" />,
       enabled: emailEnabled,
     },
     {
       id: 'channel_whatsapp',
       title: 'WhatsApp Notifications',
       desc: 'Instant WhatsApp message alerts and dispatch updates',
-      icon: <FleetIcons.Check className="w-5 h-5 text-teal-600 dark:text-teal-400" />,
+      icon: <FleetIcons.Chat className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
       enabled: whatsappEnabled,
     },
   ];

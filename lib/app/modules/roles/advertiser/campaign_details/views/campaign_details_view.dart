@@ -1181,6 +1181,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/campaign_details_controller.dart';
+import '../../create_campaign/widgets/campaign_geofence_widget.dart';
+import '../../../../../data/constants/api_constants.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../../../../../theme/app_colors.dart';
@@ -1272,33 +1274,70 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                       _buildHeaderBanner(c),
                       const SizedBox(height: 16),
 
-                      // Dynamic Status & Approval Compliance Banner
+                      // Dynamic Status Banner (Approval Pending OR Live Broadcast - Matching Admin Panel)
                       if (c.isApproved && !c.isPaid) ...[
                         _buildApprovalPaymentBanner(c),
                         const SizedBox(height: 16),
+                      ] else if (c.isLive) ...[
+                        _buildLiveBroadcastBanner(c),
+                        const SizedBox(height: 16),
                       ],
 
-                      // Quick Action Buttons
+                      // Quick Action Buttons (Matching Admin Panel - no View Analytics)
                       _buildQuickActionButtons(c),
                       const SizedBox(height: 18),
 
-                      // 4 Section Navigation Tabs
-                      _buildSectionTabs(),
+                      // 5 Section Navigation Tabs (All Details + 4 consolidated sections)
+                      _buildSectionTabs(c),
                       const SizedBox(height: 16),
 
                       // Dynamic Tab Body
                       Obx(() {
-                        switch (controller.activeSectionTab.value) {
+                        final activeTab = controller.activeSectionTab.value;
+                        if (activeTab == 'all') {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildOverviewSection(c),
+                              const SizedBox(height: 18),
+                              _buildMediaFleetSection(c),
+                              const SizedBox(height: 18),
+                              _buildScheduleBudgetSection(c),
+                              const SizedBox(height: 18),
+                              _buildPaymentQrSection(c),
+                            ],
+                          );
+                        }
+
+                        Widget body;
+                        switch (activeTab) {
                           case 'media_fleet':
-                            return _buildMediaFleetSection(c);
+                            body = _buildMediaFleetSection(c);
+                            break;
                           case 'schedule_budget':
-                            return _buildScheduleBudgetSection(c);
+                            body = _buildScheduleBudgetSection(c);
+                            break;
                           case 'payment_qr':
-                            return _buildPaymentQrSection(c);
+                            body = _buildPaymentQrSection(c);
+                            break;
                           case 'overview':
                           default:
-                            return _buildOverviewSection(c);
+                            body = _buildOverviewSection(c);
+                            break;
                         }
+
+                        final prevKey = controller.prevTabKey;
+                        final nextKey = controller.nextTabKey;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            body,
+                            const SizedBox(height: 18),
+                            const Divider(color: AppColors.cardBorder),
+                            const SizedBox(height: 12),
+                            _buildTabFooterNavigation(prevKey, nextKey),
+                          ],
+                        );
                       }),
 
                       const SizedBox(height: 32),
@@ -1318,7 +1357,6 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   // ==========================================================
   Widget _buildHeaderBanner(CampaignModel c) {
     final statusColor = c.statusColor;
-    final isPaid = c.isPaid;
 
     return Container(
       decoration: BoxDecoration(
@@ -1353,7 +1391,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                         border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
-                        c.id.isNotEmpty ? (c.id.startsWith('CMP-') ? c.id : '#${c.id}') : '#CMP',
+                        c.displayCode,
                         style: const TextStyle(
                           color: Colors.white70,
                           fontFamily: 'monospace',
@@ -1362,44 +1400,22 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: statusColor.withOpacity(0.4)),
-                          ),
-                          child: Text(
-                            c.status.toUpperCase(),
-                            style: TextStyle(
-                              color: statusColor,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        c.statusLabel.toUpperCase(),
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
                         ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: (isPaid ? const Color(0xFF10B981) : const Color(0xFFEF4444)).withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                                color: (isPaid ? const Color(0xFF10B981) : const Color(0xFFEF4444)).withOpacity(0.4)),
-                          ),
-                          child: Text(
-                            isPaid ? 'PAID' : 'UNPAID',
-                            style: TextStyle(
-                              color: isPaid ? const Color(0xFF34D399) : const Color(0xFFF87171),
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -1409,22 +1425,75 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       c.brandName?.isNotEmpty == true ? c.brandName! : c.displayClient,
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     if (c.clientName != null && c.clientName!.isNotEmpty) ...[
-                      const SizedBox(width: 8),
                       const Text('·', style: TextStyle(color: AppColors.textMuted)),
-                      const SizedBox(width: 8),
-                      Text('${'client_prefix'.tr} ${c.clientName}',
-                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text(
+                        '${'client_prefix'.tr} ${c.clientName}${c.clientCompany?.isNotEmpty == true ? ' (${c.clientCompany})' : ''}',
+                        style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ],
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLiveBroadcastBanner(CampaignModel c) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF10B981).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'broadcasting_live_banner_title'.tr,
+                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 12.5, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${'operating_slot_label'.tr} ${c.dailySlotStartStr} – ${c.dailySlotEndStr} · ${c.isGeofence ? (c.deliverySummary?.insideVehicles ?? 0) : c.screensCount} ${c.isGeofence ? 'vehicles_label'.tr : 'active_screens_label'.tr}',
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 36,
+            child: ElevatedButton.icon(
+              onPressed: controller.pauseCampaign,
+              icon: const Icon(Icons.pause_rounded, color: Colors.white, size: 15),
+              label: Text('pause_ad'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF59E0B),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
             ),
           ),
         ],
@@ -1539,43 +1608,25 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   Widget _buildQuickActionButtons(CampaignModel c) {
     final isRunning = c.isLive;
     final isPaused = c.isPaused;
-    final isApproved = c.status.toLowerCase() == 'approved';
+    final isApprovedPendingPayment = c.isApproved && !c.isPaid;
     final isEditable = ['draft', 'pending_approval', 'rejected', 'pending'].contains(c.status.toLowerCase());
 
     return Wrap(
       spacing: 8,
       runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (c.canStart)
+        if (c.canSubmit)
           CustomButton(
-            width: 150,
+            width: 165,
             height: 38,
-            text: 'start_broadcast'.tr,
+            text: 'submit_for_review_btn'.tr,
             isGradient: true,
-            onTap: controller.startCampaign,
-            prefixIcon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
-          ),
-        if (isApproved && !c.isPaid)
-          SizedBox(
-            width: 180,
-            height: 38,
-            child: ElevatedButton.icon(
-              onPressed: controller.goToRecordOfflinePayment,
-              icon: const Icon(Icons.payments_rounded, color: Colors.white, size: 16),
-              label: Text(
-                'record_offline_payment_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF59E0B),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
+            onTap: controller.submitCampaign,
+            prefixIcon: const Icon(Icons.send_rounded, color: Colors.white, size: 15),
           ),
         if (isRunning)
           SizedBox(
-            width: 140,
             height: 38,
             child: ElevatedButton.icon(
               onPressed: controller.pauseCampaign,
@@ -1589,26 +1640,55 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           ),
         if (isPaused)
           SizedBox(
-            width: 140,
             height: 38,
             child: ElevatedButton.icon(
               onPressed: controller.startCampaign,
               icon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
-              label: Text('resume_ad'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('resume_automatic_schedule'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF10B981),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
+        if (c.isPaid && !isRunning && !isPaused)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.schedule_rounded, color: Color(0xFF34D399), size: 14),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    '${'automatic_schedule_prefix'.tr} ${c.scheduleStatus ?? 'awaiting_clearance'.tr}${c.nextRunAt != null ? ' · ${'next_run_prefix'.tr} ${controller.formatDisplayDateTime(c.nextRunAt)}' : ''}',
+                    style: const TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (isApprovedPendingPayment)
+          CustomButton(
+            width: 135,
+            height: 38,
+            text: 'share_link_action'.tr,
+            isGradient: true,
+            onTap: controller.showSharePaymentModal,
+            prefixIcon: const Icon(Icons.share_outlined, color: Colors.white, size: 15),
+          ),
         if (isRunning || isPaused)
           SizedBox(
-            width: 140,
             height: 38,
             child: ElevatedButton.icon(
               onPressed: controller.confirmEndCampaign,
               icon: const Icon(Icons.stop_rounded, color: Colors.white, size: 16),
-              label: Text('end_broadcast'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('end_ad_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1617,7 +1697,6 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           ),
         if (isEditable)
           SizedBox(
-            width: 130,
             height: 38,
             child: OutlinedButton.icon(
               onPressed: controller.goToEdit,
@@ -1629,22 +1708,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               ),
             ),
           ),
-        SizedBox(
-          width: 145,
-          height: 38,
-          child: ElevatedButton.icon(
-            onPressed: controller.goToAnalytics,
-            icon: const Icon(Icons.bar_chart_rounded, color: Colors.white, size: 16),
-            label: Text('view_analytics'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          ),
-        ),
-        if (isEditable)
+        if (c.canDelete)
           SizedBox(
-            width: 110,
             height: 38,
             child: OutlinedButton.icon(
               onPressed: controller.confirmDeleteCampaign,
@@ -1661,73 +1726,66 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   }
 
   // ==========================================================
-  // 4 SECTION NAVIGATION TABS
+  // 5 SECTION NAVIGATION TABS (All Details + 4 Core Sections)
   // ==========================================================
-  // Widget _buildSectionTabs() {
-  //   final tabs = [
-  //     {'key': 'overview', 'label': 'Overview & Client'},
-  //     {'key': 'media_fleet', 'label': 'Media & Fleet'},
-  //     {'key': 'schedule_budget', 'label': 'Schedule & Budget'},
-  //     {'key': 'payment_qr', 'label': 'Payment & QR'},
-  //   ];
-  //
-  //   return SizedBox(
-  //     height: 38,
-  //     child: ListView.builder(
-  //       scrollDirection: Axis.horizontal,
-  //       itemCount: tabs.length,
-  //       itemBuilder: (context, idx) {
-  //         final t = tabs[idx];
-  //         final isSelected = controller.activeSectionTab.value == t['key'];
-  //         return GestureDetector(
-  //           onTap: () => controller.setSectionTab(t['key']!),
-  //           child: Container(
-  //             margin: const EdgeInsets.only(right: 8),
-  //             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-  //             decoration: BoxDecoration(
-  //               gradient: isSelected ? AppTheme.primaryGradient : null,
-  //               color: isSelected ? null : AppColors.cardBg,
-  //               borderRadius: BorderRadius.circular(10),
-  //               border: Border.all(color: isSelected ? Colors.transparent : AppColors.cardBorder, width: 1),
-  //             ),
-  //             child: Center(
-  //               child: Text(
-  //                 t['label']!,
-  //                 style: TextStyle(
-  //                   color: isSelected ? Colors.white : AppColors.textSecondary,
-  //                   fontSize: 11,
-  //                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         );
-  //       },
-  //     ),
-  //   );
-  // }
-  Widget _buildSectionTabs() {
+  String _tabTitle(String key) {
+    switch (key) {
+      case 'all':
+        return 'tab_all_details'.tr;
+      case 'overview':
+        return 'tab_overview_client'.tr;
+      case 'media_fleet':
+        return 'tab_creatives_fleet'.tr;
+      case 'schedule_budget':
+        return 'tab_schedule_budget'.tr;
+      case 'payment_qr':
+        return 'tab_payment_qr'.tr;
+      default:
+        return key;
+    }
+  }
+
+  Widget _buildSectionTabs(CampaignModel c) {
     final tabs = [
-      {'key': 'overview', 'label': 'tab_overview_client'.tr},
-      {'key': 'media_fleet', 'label': 'tab_media_fleet'.tr},
-      {'key': 'schedule_budget', 'label': 'tab_schedule_budget'.tr},
-      {'key': 'payment_qr', 'label': 'tab_payment_qr'.tr},
+      {'key': 'all', 'label': 'tab_all_details'.tr, 'badge': null},
+      {
+        'key': 'overview',
+        'label': 'tab_overview_client'.tr,
+        'badge': (c.clientName?.isNotEmpty == true) ? 'badge_client'.tr : null,
+      },
+      {
+        'key': 'media_fleet',
+        'label': 'tab_creatives_fleet'.tr,
+        'badge': c.screensCount > 0 ? '${c.screensCount} ${'displays_label'.tr}' : null,
+      },
+      {
+        'key': 'schedule_budget',
+        'label': 'tab_schedule_budget'.tr,
+        'badge': controller.formatInr(c.effectiveTotalBudget),
+      },
+      {
+        'key': 'payment_qr',
+        'label': 'tab_payment_qr'.tr,
+        'badge': c.isPaid ? 'paid_status_label'.tr : 'checkout_badge'.tr,
+      },
     ];
 
     return SizedBox(
-      height: 38,
+      height: 40,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: tabs.length,
         itemBuilder: (context, idx) {
           final t = tabs[idx];
+          final key = t['key'] as String;
+          final label = t['label'] as String;
+          final badge = t['badge'];
 
-          // Obx wraps each tab so the Rx value is read inside its own builder
           return Obx(() {
-            final isSelected = controller.activeSectionTab.value == t['key'];
+            final isSelected = controller.activeSectionTab.value == key;
 
             return GestureDetector(
-              onTap: () => controller.setSectionTab(t['key']!),
+              onTap: () => controller.setSectionTab(key),
               child: Container(
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1740,21 +1798,111 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     width: 1,
                   ),
                 ),
-                child: Center(
-                  child: Text(
-                    t['label']!,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        fontSize: 11,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      ),
                     ),
-                  ),
+                    if (badge != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.white.withValues(alpha: 0.22) : const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          badge,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : AppColors.textMuted,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             );
           });
         },
       ),
+    );
+  }
+
+  Widget _buildTabFooterNavigation(String? prevKey, String? nextKey) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            if (prevKey != null)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => controller.setSectionTab(prevKey),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.cardBorder),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  ),
+                  child: Text(
+                    '← ${_tabTitle(prevKey)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            if (prevKey != null && nextKey != null) const SizedBox(width: 8),
+            if (nextKey != null)
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.primaryGradient,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ElevatedButton(
+                    onPressed: () => controller.setSectionTab(nextKey),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                    ),
+                    child: Text(
+                      '${_tabTitle(nextKey)} →',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () => controller.setSectionTab('all'),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppColors.cardBorder),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+            ),
+            child: Text(
+              'view_all_details_btn'.tr,
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+      ],
     );
   }
   // ==========================================================
@@ -1776,19 +1924,48 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.info_outline_rounded, color: Color(0xFF8B5CF6), size: 16),
-                  const SizedBox(width: 8),
-                  Text('campaign_info_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Row(
+                    children: [
+                      const Icon(Icons.info_outline_rounded, color: Color(0xFF8B5CF6), size: 16),
+                      const SizedBox(width: 8),
+                      Text('campaign_info_title'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E293B),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Text(
+                      'step_1_info_badge'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               _buildTwoColInfo('campaign_name_text'.tr, c.displayTitle, 'brand_company_label'.tr, c.brandName ?? 'commercial_brand_fallback'.tr),
               const SizedBox(height: 10),
-              _buildTwoColInfo('campaign_type_label'.tr, c.type ?? 'commercial_dooh_fallback'.tr, 'filter_category'.tr, c.category ?? 'retail_category_fallback'.tr),
+              _buildTwoColInfo('campaign_type_label'.tr, c.campaignType ?? c.type ?? 'commercial_dooh_fallback'.tr, 'filter_category'.tr, c.category ?? 'retail_category_fallback'.tr),
               const SizedBox(height: 10),
-              _buildTwoColInfo('objective_text'.tr, c.targetAudience ?? 'brand_awareness_obj'.tr, 'created_at_label'.tr, c.createdAt?.split('T').first ?? '—'),
+              _buildTwoColInfo(
+                'objective_text'.tr,
+                (c.objective != null && c.objective!.isNotEmpty) ? c.objective! : (c.targetAudience ?? 'brand_awareness_obj'.tr),
+                'submitted_on_label'.tr,
+                controller.formatDisplayDateTime(c.createdAt),
+              ),
+              const SizedBox(height: 10),
+              _buildTwoColInfo(
+                'submitted_by_label'.tr,
+                c.submittedBy?.isNotEmpty == true ? c.submittedBy! : 'operations_staff_fallback'.tr,
+                'created_at_label'.tr,
+                controller.formatDisplayDate(c.createdAt),
+              ),
               if (c.description != null && c.description!.trim().isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text('brief_description_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
@@ -1816,9 +1993,9 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B).withOpacity(0.5),
+            color: const Color(0xFF1E293B).withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3)),
+            border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1826,26 +2003,47 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.person_outline_rounded, color: Color(0xFF60A5FA), size: 16),
-                      const SizedBox(width: 8),
-                      Text('customer_client_details_title'.tr,
-                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.person_outline_rounded, color: Color(0xFF60A5FA), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'customer_client_details_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      'payment_link_recipient_badge'.tr,
+                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              _buildTwoColInfo('contact_person_label'.tr, c.clientName ?? '—', 'company_name_label'.tr, c.clientCompany ?? '—'),
+              _buildTwoColInfo('contact_person_label'.tr, c.clientName?.isNotEmpty == true ? c.clientName! : '—', 'company_name_label'.tr, c.clientCompany?.isNotEmpty == true ? c.clientCompany! : '—'),
               const SizedBox(height: 10),
               _buildTwoColInfo(
                 'mobile_phone_sms_label'.tr,
-                c.clientPhone ?? '—',
+                c.clientPhone?.isNotEmpty == true ? c.clientPhone! : '—',
                 'email_address_invoice_label'.tr,
-                c.clientEmail ?? '—',
-                isPhone: c.clientPhone != null,
-                isEmail: c.clientEmail != null,
+                c.clientEmail?.isNotEmpty == true ? c.clientEmail! : '—',
+                isPhone: c.clientPhone != null && c.clientPhone!.isNotEmpty,
+                isEmail: c.clientEmail != null && c.clientEmail!.isNotEmpty,
               ),
               const SizedBox(height: 10),
               _buildTwoColInfo(
@@ -1854,13 +2052,39 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     ? '—'
                     : [c.clientCity, c.clientState].whereType<String>().where((s) => s.isNotEmpty).join(', '),
                 'pincode_label'.tr,
-                c.clientPincode ?? '—',
+                c.clientPincode?.isNotEmpty == true ? c.clientPincode! : '—',
               ),
               const SizedBox(height: 10),
               Text('billing_address'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
               const SizedBox(height: 3),
-              Text(c.clientAddress ?? '—',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(
+                c.clientAddress?.isNotEmpty == true ? c.clientAddress! : '—',
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+              if (c.clientLatitude != null && c.clientLongitude != null) ...[
+                const SizedBox(height: 6),
+                GestureDetector(
+                  onTap: () => controller.openExternalUrl(
+                    'https://www.google.com/maps/search/?api=1&query=${c.clientLatitude},${c.clientLongitude}',
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.location_on_outlined, color: Color(0xFF60A5FA), size: 13),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${'view_map_pin_label'.tr} (${c.clientLatitude!.toStringAsFixed(4)}, ${c.clientLongitude!.toStringAsFixed(4)})',
+                        style: const TextStyle(
+                          color: Color(0xFF60A5FA),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -1869,166 +2093,629 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   }
 
   // ==========================================================
-  // TAB 2: MEDIA & FLEET TARGETING
+  // TAB 2: CREATIVES & FLEET TARGETING
   // ==========================================================
   Widget _buildMediaFleetSection(CampaignModel c) {
+    final mediaList = controller.mediaItems;
+    final mqtt = controller.mqttStatus;
+    final isMqttConnected = mqtt['mqttConnected'] == true || mqtt['brokerConnected'] == true;
+    final onlineEdge = int.tryParse((mqtt['onlineEdgeDevices'] ?? mqtt['onlineDevices'] ?? 0).toString()) ?? 0;
+    final totalEdge = int.tryParse((mqtt['totalEdgeDevices'] ?? mqtt['totalDevices'] ?? 0).toString()) ?? 0;
+
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-    // 2A. Creative Assets Gallery / Preview
-    Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-    color: AppColors.cardBg,
-    borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: AppColors.cardBorder),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Row(
-    children: [
-    const Icon(Icons.video_collection_outlined, color: Color(0xFF8B5CF6), size: 16),
-    const SizedBox(width: 8),
-    Text('creative_media_assets_title'.tr,
-    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-    ],
-    ),
-    const SizedBox(height: 14),
-    Container(
-    height: 160,
-    width: double.infinity,
-    decoration: BoxDecoration(
-    color: const Color(0xFF0F172A),
-    borderRadius: BorderRadius.circular(12),
-    border: Border.all(color: AppColors.cardBorder),
-    ),
-    child: Center(
-    child: Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-    Icon(
-    (c.mediaType ?? '').toLowerCase().contains('video')
-    ? Icons.play_circle_fill_rounded
-        : Icons.image_rounded,
-    color: const Color(0xFF8B5CF6),
-    size: 48,
-    ),
-    const SizedBox(height: 8),
-    Text(
-    '${'format_prefix'.tr}: ${(c.mediaType ?? 'Video').toUpperCase()}',
-    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-    ),
-    if (c.videoUrl != null && c.videoUrl!.isNotEmpty)
-    Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    child: Text(
-    c.videoUrl!,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10),
-    ),
-    ),
-    ],
-    ),
-    ),
-    ),
-    ],
-    ),
-    ),
-    const SizedBox(height: 16),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 2A. Creative Assets Gallery (Real media items from c.media / mediaUrl / videoUrl)
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.video_collection_outlined, color: Color(0xFF8B5CF6), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'creative_media_assets_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      '${mediaList.length} ${'attached_assets_suffix'.tr}',
+                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (mediaList.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Text(
+                    'no_creative_assets_msg'.tr,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  ),
+                )
+              else
+                Column(
+                  children: mediaList.map((item) => _buildMediaAssetCard(item)).toList(),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
 
-    // 2B. Targeted Transit Inventory
-    Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-    color: AppColors.cardBg,
-    borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: AppColors.cardBorder),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-    Row(
-    children: [
-    const Icon(Icons.directions_bus_outlined, color: Color(0xFF10B981), size: 16),
-    const SizedBox(width: 8),
-    Text('targeted_fleet_screens_title'.tr,
-    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-    ],
-    ),
-    Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-    color: const Color(0xFF10B981).withOpacity(0.15),
-    borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-    '${c.screensCount} ${'screens_total_suffix'.tr}',
-    style: const TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.bold),
-    ),
-    ),
-    ],
-    ),
-    const SizedBox(height: 14),
-
-    if (c.targets.isEmpty)
-    Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Center(
-    child: Text('all_city_transit_routes_desc'.tr,
-    style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-    ),
-    )
-    else
-      ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: c.targets.length,
-        itemBuilder: (context, idx) {
-          final target = c.targets[idx];
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
+        // 2B. Geofence Locations OR Targeted Transit Inventory
+        if (c.isGeofence)
+          Container(
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CampaignGeofenceWidget(
+                  values: c.geofences,
+                  readOnly: true,
+                  campaignId: c.id,
+                ),
+                if (c.deliverySummary != null) ...[
+                  const SizedBox(height: 10),
+                  CampaignGeofenceSummaryWidget(
+                    deliveryMode: 'geofence',
+                    geofences: c.geofences,
+                    deliverySummary: c.deliverySummary,
+                  ),
+                ],
+              ],
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.route_outlined, size: 16, color: Color(0xFF8B5CF6)),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(Icons.directions_bus_outlined, color: Color(0xFF10B981), size: 16),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'targeted_fleet_screens_title'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          target.fleetName ?? '${'city_transit_route_prefix'.tr} #${idx + 1}',
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                        ),
-                        if (target.city != null && target.city!.isNotEmpty)
-                          Text(target.city!, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                      ),
+                      child: Text(
+                        '${c.vehiclesCount} ${'buses_label'.tr} · ${c.screensCount} ${'screens_label'.tr}',
+                        style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
-                Text('${target.screensCount} ${'screens_suffix'.tr}',
-                    style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 14),
+
+                // 4 Fleet Metrics Grid (Matching Admin Panel)
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: 2.35,
+                  children: [
+                    _buildFleetMetricTile('${c.targets.length} ${'corridors_suffix'.tr}', 'selected_routes_label'.tr, Colors.white),
+                    _buildFleetMetricTile('${c.vehiclesCount} ${'buses_label'.tr}', 'transit_fleet_label'.tr, const Color(0xFF60A5FA)),
+                    _buildFleetMetricTile('${c.screensCount} ${'displays_label'.tr}', 'dooh_screens_label'.tr, const Color(0xFFC4B5FD)),
+                    _buildFleetMetricTile('~${controller.formatInr(c.screensCount * 1200).replaceAll('₹ ', '')}', 'daily_commuters_label'.tr, const Color(0xFF34D399)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Live MQTT Transit Network Status Bar
+                if (mqtt.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: isMqttConnected ? const Color(0xFF34D399) : const Color(0xFFEF4444),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        Text(
+                          '${'transit_telemetry_net_label'.tr} ${isMqttConnected ? 'active_ready_label'.tr : 'connecting_label'.tr}',
+                          style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          '${'connected_displays_label'.tr} $onlineEdge / $totalEdge',
+                          style: const TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                if (c.targets.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: Text(
+                        'all_city_transit_routes_desc'.tr,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: List.generate(c.targets.length, (idx) {
+                      final target = c.targets[idx];
+                      final vCount = target.vehiclesCount > 0 ? target.vehiclesCount : target.vehicleIds.length;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: ExpansionTile(
+                          tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                          iconColor: Colors.white70,
+                          collapsedIconColor: AppColors.textMuted,
+                          title: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  gradient: AppTheme.primaryGradient,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  target.routeCode?.isNotEmpty == true ? target.routeCode! : 'RTE-${target.routeId ?? idx + 1}',
+                                  style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 9.5, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  target.routeName ?? target.fleetName ?? '${'city_transit_route_prefix'.tr} #${idx + 1}',
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              '${[target.city, target.fleetName].whereType<String>().where((s) => s.isNotEmpty).join(' · ')} · $vCount ${'buses_label'.tr} · ${target.screensCount} ${'screens_label'.tr}',
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          children: [
+                            if (target.vehicles.isEmpty)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'vehicle_details_unavailable'.tr,
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                                ),
+                              )
+                            else
+                              Column(
+                                children: target.vehicles.map((vRaw) {
+                                  final v = vRaw is Map ? Map<String, dynamic>.from(vRaw) : <String, dynamic>{};
+                                  final busNo = (v['bus_number'] ?? v['busNumber'] ?? '${'bus_hash_prefix'.tr} #${v['id'] ?? ''}').toString();
+                                  final edge = v['edgeDevice'] is Map ? Map<String, dynamic>.from(v['edgeDevice']) : null;
+                                  final edgeOnline = edge?['status']?.toString().toLowerCase() == 'online';
+                                  final vId = v['id']?.toString();
+                                  final eId = v['edge_device_id']?.toString();
+                                  final matchedScreens = target.screens.where((sRaw) {
+                                    if (sRaw is! Map) return false;
+                                    return (vId != null && sRaw['vehicle_id']?.toString() == vId) ||
+                                        (eId != null && sRaw['edge_device_id']?.toString() == eId);
+                                  }).toList();
+
+                                  return Container(
+                                    width: double.infinity,
+                                    margin: const EdgeInsets.only(bottom: 6),
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.cardBg,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: AppColors.cardBorder),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(busNo, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                            Text(
+                                              '${'edge_prefix'.tr} ${edge?['box_id'] ?? 'not_linked_label'.tr} · ${(edge?['status'] ?? 'offline').toString()}',
+                                              style: TextStyle(
+                                                color: edgeOnline ? const Color(0xFF34D399) : AppColors.textMuted,
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        if (matchedScreens.isEmpty)
+                                          Text('whole_bus_screens_note'.tr, style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 9.5))
+                                        else
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 4,
+                                            children: matchedScreens.map((s) {
+                                              final m = Map<String, dynamic>.from(s as Map);
+                                              return Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.14),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.35)),
+                                                ),
+                                                child: Text(
+                                                  '${m['code'] ?? ''} · ${m['type'] ?? ''} · ${m['status'] ?? ''}',
+                                                  style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
               ],
             ),
-          );
-        },
+          ),
+      ],
+    );
+  }
+
+  Widget _buildMediaAssetCard(NormalizedCampaignMedia item) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.cardBorder),
       ),
-    ],
-    ),
-    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  item.type.toUpperCase(),
+                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${item.resolution} · ${item.duration} · ${item.size}',
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+          ),
+          const SizedBox(height: 10),
+          if (item.type == 'Image')
+            GestureDetector(
+              onTap: () {
+                if (item.url.isEmpty) return;
+                Get.dialog(
+                  Dialog(
+                    backgroundColor: const Color(0xFF0F172A),
+                    insetPadding: const EdgeInsets.all(16),
+                    child: Stack(
+                      children: [
+                        InteractiveViewer(
+                          child: Image.network(item.url, fit: BoxFit.contain),
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton(
+                            icon: const Icon(Icons.close, color: Colors.white),
+                            onPressed: () => Get.back(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  color: Colors.black,
+                  child: Image.network(
+                    item.url,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (ctx, child, prog) => prog == null
+                        ? child
+                        : const SizedBox(
+                            height: 140,
+                            child: Center(child: CircularProgressIndicator(color: Color(0xFF8B5CF6))),
+                          ),
+                    errorBuilder: (_, _, _) => SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.broken_image_outlined, color: AppColors.textMuted, size: 32),
+                            const SizedBox(height: 6),
+                            TextButton.icon(
+                              onPressed: () => controller.openExternalUrl(item.url),
+                              icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                              label: Text('open_media_btn'.tr, style: const TextStyle(fontSize: 11)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if (item.type == 'Video')
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF8B5CF6), size: 46),
+                  const SizedBox(height: 8),
+                  if (item.url.isNotEmpty)
+                    Text(
+                      item.url,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10),
+                    ),
+                  const SizedBox(height: 10),
+                  CustomButton(
+                    width: 185,
+                    height: 36,
+                    text: 'play_open_video_btn'.tr,
+                    isGradient: true,
+                    onTap: () => controller.openExternalUrl(item.url),
+                    prefixIcon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
+                  ),
+                ],
+              ),
+            )
+          else if (item.type == 'PDF')
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFF43F5E), size: 40),
+                  const SizedBox(height: 6),
+                  Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 2),
+                  Text('${item.size} · ${'vector_doc_displays_label'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                  const SizedBox(height: 10),
+                  CustomButton(
+                    width: 175,
+                    height: 36,
+                    text: 'open_pdf_btn'.tr,
+                    isGradient: true,
+                    onTap: () => controller.openExternalUrl(item.url),
+                    prefixIcon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
+                  ),
+                ],
+              ),
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.youtubeId != null && item.thumbUrl.isNotEmpty) ...[
+                  GestureDetector(
+                    onTap: () => controller.openExternalUrl(item.rawUrl),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Image.network(
+                            item.thumbUrl,
+                            width: double.infinity,
+                            height: 165,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.72),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.link_rounded, color: Color(0xFF60A5FA), size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.rawUrl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () => controller.openExternalUrl(item.rawUrl),
+                        child: Text(
+                          item.youtubeId != null ? 'watch_on_youtube_btn'.tr : 'visit_link_btn'.tr,
+                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFleetMetricTile(String value, String label, Color valueColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: valueColor, fontSize: 13, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2037,15 +2724,20 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   // ==========================================================
   Widget _buildScheduleBudgetSection(CampaignModel c) {
     final pb = c.paymentBreakdown;
-    final baseAmount = pb != null && pb['baseAmount'] != null
-        ? double.tryParse(pb['baseAmount'].toString()) ?? (c.rawBudget ?? 0.0)
-        : (c.rawBudget ?? 0.0);
-    final items = pb != null && pb['items'] is List ? (pb['items'] as List) : [];
+    final baseAmount = c.effectiveBaseBudget;
+    final totalAmount = c.effectiveTotalBudget;
+    final rawItems = pb != null && pb['items'] is List ? (pb['items'] as List) : <dynamic>[];
+    final items = rawItems.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    final baseItemList = items.where((it) => it['type']?.toString() == 'base' || it['key']?.toString() == 'base_amount').toList();
+    final baseItem = baseItemList.isNotEmpty ? baseItemList.first : null;
+    final nonBaseItems = items.where((it) => it != baseItem && it['key']?.toString() != 'base_amount' && it['type']?.toString() != 'base').toList();
+    final double startFraction = (c.startMinutes / 1440.0).clamp(0.0, 1.0);
+    final double widthFraction = (c.diffMinutes / 1440.0).clamp(0.02, (1.0 - startFraction).clamp(0.02, 1.0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 3A. Broadcast Schedule
+        // 3A. Broadcast Schedule & Airtime Operating Window
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2057,66 +2749,155 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.calendar_today_outlined, color: Color(0xFF3B82F6), size: 16),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today_outlined, color: Color(0xFF3B82F6), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'broadcast_schedule_airtime_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Text('broadcast_schedule_airtime_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      '${c.actualDurationDays} ${'days_suffix'.tr} (${c.formattedDailyOperatingHours} ${'hours_per_day_short'.tr})',
+                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
-              _buildTwoColInfo('flight_dates'.tr, c.dateRangeText, 'duration'.tr, '${c.durationDays ?? 14} ${'days_suffix'.tr}'),
+              _buildTwoColInfo(
+                'broadcast_start_label'.tr,
+                '${controller.formatDisplayDate(c.startDate)} · ${c.dailySlotStartStr}',
+                'broadcast_end_label'.tr,
+                '${controller.formatDisplayDate(c.endDate)} · ${c.dailySlotEndStr}',
+              ),
               const SizedBox(height: 10),
               _buildTwoColInfo(
-                'operating_window'.tr,
-                '${c.slot?.startTime ?? '08:00'} - ${c.slot?.endTime ?? '22:00'}',
-                'active_days'.tr,
-                c.slot?.activeDays.isNotEmpty == true ? c.slot!.activeDays.join(', ') : 'daily_all_days'.tr,
+                'repeat_active_days_label'.tr,
+                '${c.effectiveRepeatLabel} (${c.effectiveActiveDays.join(', ')})',
+                'daily_slot_hours_label'.tr,
+                '${c.dailySlotStartStr} – ${c.dailySlotEndStr} (${c.formattedDailyOperatingHours} ${'hours_per_day_short'.tr})',
               ),
               const SizedBox(height: 14),
 
-              // Visual 24-hr Airtime Window Bar
-              Text('active_daily_airtime_visualizer'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-              const SizedBox(height: 6),
+              // Dynamic Visual 24-Hour Airtime Bar (exact startMinutes / diffMinutes)
               Container(
-                height: 8,
-                width: double.infinity,
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Spacer(flex: 8),
-                    Expanded(
-                      flex: 14,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
-                          borderRadius: BorderRadius.circular(4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('00:00 (${'time_night_label'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                        Flexible(
+                          child: Text(
+                            '${'active_slot_prefix'.tr} ${c.dailySlotStartStr} ${'to_word'.tr} ${c.dailySlotEndStr} (${c.formattedDailyOperatingHours} ${'hours_per_day_short'.tr})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                          ),
                         ),
+                        Text('24:00 (${'time_midnight_label'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 10,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (ctx, constraints) {
+                          final totalW = constraints.maxWidth;
+                          return Stack(
+                            children: [
+                              Positioned(
+                                left: totalW * startFraction,
+                                width: (totalW * widthFraction).clamp(6.0, totalW),
+                                top: 0,
+                                bottom: 0,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: AppTheme.primaryGradient,
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
-                    const Spacer(flex: 2),
                   ],
                 ),
               ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('time_night_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8)),
-                  Text('time_active_window_label'.tr, style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 8, fontWeight: FontWeight.bold)),
-                  Text('time_midnight_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8)),
-                ],
+              const SizedBox(height: 10),
+
+              // Timezone & Total Airtime Footer
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.public_rounded, size: 13, color: AppColors.textMuted),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${'timezone_label'.tr} ${c.timezone ?? 'gmt_05_30_india_standard_time'.tr}',
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${'total_airtime_label'.tr}: ~${c.formattedTotalAirtimeHours} ${'hours_label'.tr} (${c.activeBroadcastDaysCount} ${'active_days_label'.tr})',
+                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
 
-        // 3B. Budget & Itemized Tax Invoice Breakdown
+        // 3B. Budget & Itemized Tax Invoice Breakdown (Real paymentBreakdown from API - no fake GST)
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2130,23 +2911,32 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.receipt_long_outlined, color: Color(0xFF10B981), size: 16),
-                      const SizedBox(width: 8),
-                      Text('budget_invoice_breakdown_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.receipt_long_outlined, color: Color(0xFF10B981), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'budget_invoice_breakdown_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(6),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
                     ),
                     child: Text(
-                      'Pay:${c.budget}',
-                      // 'Payable: ${c.budget}',
+                      '${'total_payable_colon'.tr} ${controller.formatInr(totalAmount)}',
                       style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -2154,35 +2944,99 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               ),
               const SizedBox(height: 14),
 
-              // Base amount row
-              _buildBreakdownRow('Campaign Base Budget', '₹ ${baseAmount.toStringAsFixed(0)}', isBold: true),
-              const Divider(color: AppColors.cardBorder, height: 16),
-
-              // Itemized rows from backend
-              if (items.isNotEmpty)
-                ...items.map((it) {
-                  if (it is! Map) return const SizedBox.shrink();
-                  final label = it['label']?.toString() ?? 'Fee';
-                  final amt = double.tryParse(it['amount']?.toString() ?? '0') ?? 0.0;
-                  final type = it['type']?.toString() ?? 'charge';
-                  final isDiscount = type == 'discount';
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: _buildBreakdownRow(
-                      label,
-                      '${isDiscount ? '- ' : '+ '}₹ ${amt.toStringAsFixed(0)}',
-                      isNegative: isDiscount,
+              // Summary Cards
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 1.8,
+                children: [
+                  _buildBudgetSummaryCard(
+                    title: baseItem?['label']?.toString() ?? 'campaign_base_budget_label'.tr,
+                    amount: controller.formatInr(baseAmount),
+                    sub: 'total_flight_investment_sub'.tr,
+                  ),
+                  ...nonBaseItems.map((it) {
+                    final amt = double.tryParse(it['amount']?.toString() ?? '0') ?? 0.0;
+                    final type = it['type']?.toString() ?? 'charge';
+                    final isDiscount = type == 'discount' || amt < 0;
+                    final subLabel = isDiscount
+                        ? 'special_discount_sub'.tr
+                        : (type == 'tax' ? 'statutory_tax_sub'.tr : 'addon_service_fee_sub'.tr);
+                    return _buildBudgetSummaryCard(
+                      title: it['label']?.toString() ?? 'fee_label'.tr,
+                      amount: '${isDiscount ? '- ' : '+ '}${controller.formatInr(amt.abs())}',
+                      sub: subLabel,
+                      amountColor: isDiscount ? const Color(0xFF34D399) : Colors.white,
+                    );
+                  }),
+                  if (nonBaseItems.isEmpty && (totalAmount - baseAmount).abs() > 0.5)
+                    _buildBudgetSummaryCard(
+                      title: 'taxes_surcharges_label'.tr,
+                      amount: '+ ${controller.formatInr(totalAmount - baseAmount)}',
+                      sub: 'addons_gst_sub'.tr,
                     ),
-                  );
-                })
-              else ...[
-                _buildBreakdownRow('Central GST (CGST 9%)', '+ ₹ ${(baseAmount * 0.09).toStringAsFixed(0)}'),
-                const SizedBox(height: 8),
-                _buildBreakdownRow('State GST (SGST 9%)', '+ ₹ ${(baseAmount * 0.09).toStringAsFixed(0)}'),
-              ],
+                  _buildBudgetSummaryCard(
+                    title: 'total_payable_label'.tr,
+                    amount: controller.formatInr(totalAmount),
+                    sub: 'client_checkout_amount_sub'.tr,
+                    amountColor: const Color(0xFF34D399),
+                    isHighlight: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
 
-              const Divider(color: AppColors.cardBorder, height: 20),
-              _buildBreakdownRow('Total Amount Payable', c.budget, isBold: true, highlightColor: Colors.white),
+              // Itemized Billing Ledger Table
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'itemized_billing_ledger_label'.tr.toUpperCase(),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
+                    const SizedBox(height: 10),
+                    if (items.isNotEmpty)
+                      ...items.map((it) {
+                        final label = it['label']?.toString() ?? 'fee_label'.tr;
+                        final amt = double.tryParse(it['amount']?.toString() ?? '0') ?? 0.0;
+                        final type = it['type']?.toString() ?? 'charge';
+                        final isBase = type == 'base' || it['key']?.toString() == 'base_amount';
+                        final isDiscount = type == 'discount' || amt < 0;
+                        final prefix = isBase ? '' : (isDiscount ? '- ' : '+ ');
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: _buildBreakdownRow(
+                            label,
+                            '$prefix${controller.formatInr(amt.abs())}',
+                            isNegative: isDiscount,
+                          ),
+                        );
+                      })
+                    else
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 7),
+                        child: _buildBreakdownRow('campaign_base_budget_label'.tr, controller.formatInr(baseAmount)),
+                      ),
+                    const Divider(color: AppColors.cardBorder, height: 18),
+                    _buildBreakdownRow(
+                      'grand_total_checkout_label'.tr,
+                      controller.formatInr(totalAmount),
+                      isBold: true,
+                      highlightColor: const Color(0xFF34D399),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -2190,14 +3044,67 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     );
   }
 
+  Widget _buildBudgetSummaryCard({
+    required String title,
+    required String amount,
+    required String sub,
+    Color amountColor = Colors.white,
+    bool isHighlight = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isHighlight ? const Color(0xFF10B981).withValues(alpha: 0.10) : const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isHighlight ? const Color(0xFF10B981).withValues(alpha: 0.45) : AppColors.cardBorder,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            title.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isHighlight ? const Color(0xFF34D399) : AppColors.textMuted,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            amount,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: amountColor, fontSize: 13.5, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            sub,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 9),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ==========================================================
-  // TAB 4: PAYMENT & QR ATTRIBUTION
+  // TAB 4: PAYMENT & QR ATTRIBUTION & LIFECYCLE
   // ==========================================================
   Widget _buildPaymentQrSection(CampaignModel c) {
+    final bool isApproved = controller.isPaymentApproved;
+    final bool isPaid = c.isPaid;
+    final double totalAmount = c.effectiveTotalBudget;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 4A. Payment Status & Share Checkout Link
+        // 4A. Customer Payment Checkout & Link Dispatch
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2209,55 +3116,304 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.payment_outlined, color: Color(0xFF6366F1), size: 16),
-                      const SizedBox(width: 8),
-                      Text('payment_status_checkout_token_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: (c.isPaid ? const Color(0xFF10B981) : const Color(0xFFEF4444)).withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(6),
+                      gradient: AppTheme.primaryGradient,
+                      borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Text(
-                      c.isPaid ? 'PAID' : 'UNPAID',
-                      style: TextStyle(
-                        color: c.isPaid ? const Color(0xFF34D399) : const Color(0xFFF87171),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: const Icon(Icons.share_rounded, color: Colors.white, size: 15),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'payment_checkout_dispatch_title'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'payment_checkout_dispatch_sub'.tr,
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                'Checkout Token: ${c.id.isNotEmpty ? c.id : 'VMX-TOKEN-AUTO'}',
-                style: const TextStyle(color: Colors.white70, fontFamily: 'monospace', fontSize: 11),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (isPaid ? const Color(0xFF10B981) : !isApproved ? const Color(0xFFF59E0B) : const Color(0xFFF59E0B))
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: (isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B)).withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Text(
+                  isPaid
+                      ? 'payment_settled_badge'.tr
+                      : !isApproved
+                          ? 'approval_pending_locked_badge'.tr
+                          : '${'awaiting_payment_badge_prefix'.tr} ${controller.formatInr(totalAmount)}',
+                  style: TextStyle(
+                    color: isPaid ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
-              CustomButton(
-                width: double.infinity,
-                height: 42,
-                text: 'Share Payment Checkout Link',
-                isGradient: true,
-                onTap: controller.showSharePaymentModal,
-                // prefixIcon: const Icon(Icons.share_outlined, color: Colors.white, size: 16),
-              ),
-              if (c.isApproved && !c.isPaid) ...[
+
+              if (isPaid) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF34D399), size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${'payment_of_prefix'.tr} ${controller.formatInr(totalAmount)} ${'payment_cleared_ready_suffix'.tr}',
+                              style: const TextStyle(color: Color(0xFF34D399), fontSize: 11.5, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (!c.isLive && !c.isPaused) ...[
+                        const SizedBox(height: 10),
+                        CustomButton(
+                          width: 155,
+                          height: 36,
+                          text: 'launch_live_btn'.tr,
+                          isGradient: true,
+                          onTap: controller.startCampaign,
+                          prefixIcon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 15),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (c.payment != null &&
+                    (c.payment!['payment_mode'] == 'offline' || c.payment!['offline_method'] != null)) ...[
+                  const SizedBox(height: 12),
+                  _buildOfflineSettlementCard(c),
+                ],
+              ] else if (!isApproved) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.info_outline_rounded, color: Color(0xFFFBBF24), size: 18),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'approval_required_heading'.tr.toUpperCase(),
+                              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${'campaign_currently_prefix'.tr} ${c.statusLabel}. ${'payment_locked_until_approved'.tr}',
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.35),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                // Approved & Unpaid: Public Checkout URL + Inline SMS / Email / WhatsApp + Offline Mode
+                Text(
+                  'public_checkout_url_label'.tr,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          controller.checkoutPaymentUrl,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF60A5FA), fontFamily: 'monospace', fontSize: 10.5),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => controller.copyToClipboard(
+                          controller.checkoutPaymentUrl,
+                          'checkout_link_copied_msg'.tr,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.copy_rounded, color: Colors.white, size: 13),
+                              const SizedBox(width: 4),
+                              Text('copy_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Inline SMS Dispatch
+                Text('send_sms_checkout_link'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: TextField(
+                          controller: controller.smsPhoneController,
+                          keyboardType: TextInputType.phone,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'enter_client_mobile_hint'.tr,
+                            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() => SizedBox(
+                          height: 42,
+                          child: ElevatedButton.icon(
+                            onPressed: controller.isSharingPayment.value
+                                ? null
+                                : () => controller.sharePaymentLink(
+                                      channel: 'sms',
+                                      recipient: controller.smsPhoneController.text,
+                                    ),
+                            icon: const Icon(Icons.sms_outlined, color: Colors.white, size: 14),
+                            label: Text('send_sms'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF10B981),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Inline Email Dispatch
+                Text('send_email_invoice_checkout'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: TextField(
+                          controller: controller.emailInvoiceController,
+                          keyboardType: TextInputType.emailAddress,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'enter_client_email_hint'.tr,
+                            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() => SizedBox(
+                          height: 42,
+                          child: ElevatedButton.icon(
+                            onPressed: controller.isSharingPayment.value
+                                ? null
+                                : () => controller.sharePaymentLink(
+                                      channel: 'email',
+                                      recipient: controller.emailInvoiceController.text,
+                                    ),
+                            icon: const Icon(Icons.mail_outline_rounded, color: Colors.white, size: 14),
+                            label: Text('send_email'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2563EB),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // WhatsApp Share CTA
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
+                  child: ElevatedButton.icon(
+                    onPressed: controller.shareViaWhatsApp,
+                    icon: const Icon(Icons.chat_rounded, color: Colors.white, size: 16),
+                    label: Text('share_via_whatsapp_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF16A34A),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 14),
+
+                // Offline Payment Recording Section
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withOpacity(0.12),
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.4)),
+                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.38)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2275,9 +3431,9 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B).withOpacity(0.2),
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.5)),
+                              border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
                             ),
                             child: Text(
                               'offline_mode_badge'.tr,
@@ -2292,22 +3448,13 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
+                      CustomButton(
                         width: double.infinity,
                         height: 40,
-                        child: ElevatedButton.icon(
-                          onPressed: controller.goToRecordOfflinePayment,
-                          icon: const Icon(Icons.payments_rounded, color: Colors.white, size: 16),
-                          label: Text(
-                            'record_offline_payment_title'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            elevation: 2,
-                          ),
-                        ),
+                        text: 'record_offline_payment_title'.tr,
+                        isGradient: true,
+                        onTap: controller.goToRecordOfflinePayment,
+                        prefixIcon: const Icon(Icons.payments_rounded, color: Colors.white, size: 16),
                       ),
                     ],
                   ),
@@ -2318,7 +3465,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
         ),
         const SizedBox(height: 16),
 
-        // 4B. QR Attribution Metrics
+        // 4B. Dynamic QR Code Identity
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2330,32 +3477,59 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.qr_code_2_rounded, color: Color(0xFF10B981), size: 16),
-                  const SizedBox(width: 8),
-                  Text('dynamic_qr_lead_attribution_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.qr_code_2_rounded, color: Color(0xFF10B981), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'dynamic_qr_lead_attribution_title'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      '● ${'live_attribution_engine_badge'.tr}',
+                      style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 68,
-                    height: 68,
-                    padding: const EdgeInsets.all(4),
+                    width: 86,
+                    height: 86,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: Image.network(
-                        'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${Uri.encodeComponent(c.qrRedirectUrl?.isNotEmpty == true ? c.qrRedirectUrl! : (c.promoCode?.isNotEmpty == true ? 'http://vmovexa.com/api/v1/qr/${c.promoCode}' : 'http://vmovexa.com/api/v1/qr/${c.id}'))}',
-                        width: 60,
-                        height: 60,
+                        'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${Uri.encodeComponent(controller.qrTrackingUrl)}',
+                        width: 74,
+                        height: 74,
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.qr_code_2_rounded, size: 48, color: Colors.black),
+                        errorBuilder: (_, _, _) => const Icon(Icons.qr_code_2_rounded, size: 54, color: Colors.black),
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
                           return const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF8B5CF6))));
@@ -2368,39 +3542,121 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text('qr_code_id_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                        const SizedBox(height: 2),
                         Text(
-                          'Code: ${c.promoCode?.isNotEmpty == true ? c.promoCode! : (c.code?.isNotEmpty == true ? c.code! : 'VMX-QR-${c.id}')}',
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                          controller.effectiveQrCode,
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 6),
+                        Text('gateway_redirect_link_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                        const SizedBox(height: 2),
                         Text(
-                          'Redirect: ${c.qrRedirectUrl?.isNotEmpty == true ? c.qrRedirectUrl! : 'http://vmovexa.com/api/v1/qr/${c.promoCode ?? c.id}'}',
-                          maxLines: 1,
+                          controller.qrTrackingUrl,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10),
+                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontFamily: 'monospace'),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              const Divider(color: AppColors.cardBorder, height: 1),
               const SizedBox(height: 12),
-              Obx(() => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              Row(
                 children: [
-                  _buildMetricStat('QR Scans', '${controller.qrScans.value}'),
-                  _buildMetricStat('Leads Generated', '${controller.vmovexaLeads.value}'),
-                  _buildMetricStat('Conversion', '${controller.qrConversion.value}%'),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Obx(() => Column(
+                            children: [
+                              Text('total_scans_label'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 3),
+                              Text(
+                                controller.formatInr(controller.qrScans.value).replaceAll('₹ ', ''),
+                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 15, fontWeight: FontWeight.w900),
+                              ),
+                            ],
+                          )),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Column(
+                        children: [
+                          Text('attribution_status_label'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 3),
+                          Text(
+                            'gps_iot_active_label'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
-              )),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => controller.copyToClipboard(controller.qrTrackingUrl, 'qr_link_copied_msg'.tr),
+                      icon: const Icon(Icons.share_outlined, color: Colors.white70, size: 14),
+                      label: Text('share_qr_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: ElevatedButton.icon(
+                        onPressed: () => controller.openExternalUrl(controller.qrTrackingUrl),
+                        icon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
+                        label: Text('open_qr_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
 
-        // 4C. Customer Reviews & Ratings
+        // 4C. Campaign Lifecycle & Verification Track (6 steps matching Admin Panel)
+        _buildLifecycleTrackCard(c),
+        const SizedBox(height: 16),
+
+        // 4D. Customer Reviews & Ratings
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2427,7 +3683,6 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                 ],
               ),
               const SizedBox(height: 14),
-
               if (controller.reviews.isEmpty)
                 Center(
                   child: Padding(
@@ -2462,7 +3717,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                               Row(
                                 children: List.generate(
                                   5,
-                                      (i) => Icon(
+                                  (i) => Icon(
                                     i < r.rating ? Icons.star_rounded : Icons.star_border_rounded,
                                     size: 13,
                                     color: const Color(0xFFF59E0B),
@@ -2485,6 +3740,249 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildOfflineSettlementCard(CampaignModel c) {
+    final p = c.payment!;
+    final proofUrl = p['proof_url']?.toString() ?? '';
+    final resolvedProof = proofUrl.isNotEmpty ? ApiConstants.resolveFileUrl(proofUrl) : '';
+    final isProofImage = RegExp(r'\.(png|jpe?g|webp|gif)(\?|$)', caseSensitive: false).hasMatch(proofUrl);
+    final collector = p['collector'] is Map ? Map<String, dynamic>.from(p['collector']) : null;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF59E0B).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFF59E0B), shape: BoxShape.circle)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${'settled_via_offline_prefix'.tr} ${(p['offline_method'] ?? p['payment_mode'] ?? 'manual_instrument'.tr).toString().toUpperCase()}',
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '${'ref_prefix'.tr} ${p['reference_number'] ?? p['cheque_number'] ?? p['utr_number'] ?? 'N/A'}',
+                  style: const TextStyle(color: Color(0xFFFBBF24), fontFamily: 'monospace', fontSize: 9.5, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildTwoColInfo(
+            'amount_label'.tr,
+            p['amount'] != null ? controller.formatInr(num.tryParse(p['amount'].toString()) ?? 0) : controller.formatInr(c.effectiveTotalBudget),
+            'settled_on_label'.tr,
+            controller.formatDisplayDateTime((p['paid_at'] ?? p['collected_at'])?.toString()),
+          ),
+          if (p['bank_name'] != null || p['cheque_date'] != null) ...[
+            const SizedBox(height: 8),
+            _buildTwoColInfo(
+              'bank_name_label'.tr,
+              (p['bank_name'] ?? '—').toString(),
+              'cheque_date_label'.tr,
+              controller.formatDisplayDate(p['cheque_date']?.toString()),
+            ),
+          ],
+          if (p['transaction_id'] != null || p['verified_by_name'] != null) ...[
+            const SizedBox(height: 8),
+            _buildTwoColInfo(
+              'transaction_id_label'.tr,
+              (p['transaction_id'] ?? p['utr_number'] ?? p['reference_number'] ?? '—').toString(),
+              'verified_by_label'.tr,
+              (p['verified_by_name'] ?? collector?['name'] ?? '—').toString(),
+            ),
+          ],
+          if (p['remarks'] != null && p['remarks'].toString().trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text('${'remarks_label'.tr}: ${p['remarks']}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5)),
+          ],
+          if (resolvedProof.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            if (isProofImage) ...[
+              GestureDetector(
+                onTap: () => controller.openExternalUrl(resolvedProof),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(resolvedProof, height: 140, width: double.infinity, fit: BoxFit.contain),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              onPressed: () => controller.openExternalUrl(resolvedProof),
+              icon: const Icon(Icons.open_in_new_rounded, size: 14, color: Color(0xFF60A5FA)),
+              label: Text('open_payment_proof_btn'.tr, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold)),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFF3B82F6)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLifecycleTrackCard(CampaignModel c) {
+    final bool isApprovedOrBeyond = c.isApproved || c.isLive || c.isPaused || c.isCompleted;
+    final steps = [
+      {
+        'label': 'lifecycle_submitted_label'.tr,
+        'date': controller.formatDisplayDate(c.createdAt),
+        'done': true,
+        'current': false,
+      },
+      {
+        'label': 'status_under_review'.tr,
+        'date': c.verifiedAt != null
+            ? controller.formatDisplayDate(c.verifiedAt)
+            : (c.isPending ? 'status_in_progress'.tr : (c.isDraftStatus ? 'pending'.tr : 'status_completed'.tr)),
+        'done': !c.isDraftStatus,
+        'current': c.isPending,
+      },
+      {
+        'label': 'status_approved'.tr,
+        'date': c.approvedAt != null
+            ? controller.formatDisplayDate(c.approvedAt)
+            : (isApprovedOrBeyond ? 'status_passed'.tr : 'pending'.tr),
+        'done': isApprovedOrBeyond,
+        'current': false,
+      },
+      {
+        'label': 'lifecycle_payment_label'.tr,
+        'date': c.isPaid ? 'status_settled'.tr : 'pending'.tr,
+        'done': c.isPaid,
+        'current': c.isApproved && !c.isPaid,
+      },
+      {
+        'label': 'lifecycle_live_broadcast_label'.tr,
+        'date': c.isLive
+            ? 'active'.tr
+            : (c.isCompleted ? 'status_finished'.tr : 'status_waiting_launch'.tr),
+        'done': c.isLive || c.isCompleted,
+        'current': c.isLive,
+      },
+      {
+        'label': 'status_completed'.tr,
+        'date': c.isCompleted ? 'status_finished'.tr : 'status_future'.tr,
+        'done': c.isCompleted,
+        'current': false,
+      },
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'campaign_lifecycle_track_title'.tr.toUpperCase(),
+            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          ),
+          const SizedBox(height: 14),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: List.generate(steps.length, (i) {
+                final s = steps[i];
+                final done = s['done'] as bool;
+                final current = s['current'] as bool;
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: 82,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              gradient: done ? AppTheme.primaryGradient : null,
+                              color: done
+                                  ? null
+                                  : (current ? const Color(0xFFF59E0B) : const Color(0xFF0F172A)),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: done
+                                    ? Colors.transparent
+                                    : (current ? const Color(0xFFFBBF24) : AppColors.cardBorder),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Icon(
+                              done
+                                  ? Icons.check_rounded
+                                  : (current ? Icons.bolt_rounded : Icons.circle_outlined),
+                              size: 14,
+                              color: (done || current) ? Colors.white : AppColors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            s['label'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: current ? const Color(0xFFFBBF24) : (done ? Colors.white : AppColors.textMuted),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            s['date'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 9),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (i < steps.length - 1)
+                      Container(
+                        width: 20,
+                        height: 2,
+                        margin: const EdgeInsets.only(bottom: 24),
+                        color: done ? const Color(0xFF10B981) : AppColors.cardBorder,
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2563,16 +4061,6 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             fontFamily: 'monospace',
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildMetricStat(String label, String value) {
-    return Column(
-      children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
       ],
     );
   }

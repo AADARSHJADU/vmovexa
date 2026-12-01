@@ -724,7 +724,12 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(g.label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-                        Text('Lat: ${g.latitude?.toStringAsFixed(3)}, Lng: ${g.longitude?.toStringAsFixed(3)} · ${g.radiusKm.toStringAsFixed(1)} km',
+                        Text(
+                            'gov_emergency.lat_lng_radius'.trParams({
+                              'lat': g.latitude?.toStringAsFixed(3) ?? '0.0',
+                              'lng': g.longitude?.toStringAsFixed(3) ?? '0.0',
+                              'km': g.radiusKm.toStringAsFixed(1),
+                            }),
                             style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5)),
                       ],
                     ),

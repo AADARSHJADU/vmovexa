@@ -357,15 +357,31 @@ export const BillingPaymentsPage = ({ ownerType = 'advertiser', showTransactions
         list = rtkTransactions.filter((tx) => tx.payer_type !== 'government');
       }
 
-      return list.map((tx) => ({
-        id: tx.code || `TXN-${tx.id}`,
-        date: tx.created_at ? new Date(tx.created_at).toLocaleDateString() : '—',
-        description: tx.description || `Settlement (${tx.method || 'wire'})`,
-        campaign: tx.invoice?.code || tx.gateway_ref || '—',
-        amount: Number(tx.amount) || 0,
-        type: Number(tx.amount) >= 0 ? 'Debit' : 'Credit',
-        status: tx.status === 'completed' || tx.status === 'success' ? 'Completed' : 'Pending',
-      }));
+      return list.map((tx) => {
+        const rawDate =
+          tx.paid_at ||
+          tx.paidAt ||
+          tx.created_at ||
+          tx.createdAt ||
+          tx.collected_at ||
+          tx.settled_at ||
+          tx.date;
+        const parsedDate = rawDate ? new Date(rawDate) : null;
+        const formattedDate =
+          parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate.toLocaleDateString()
+            : '—';
+
+        return {
+          id: tx.code || `TXN-${tx.id}`,
+          date: formattedDate,
+          description: tx.description || `Settlement (${tx.method || 'wire'})`,
+          campaign: tx.invoice?.code || tx.campaign?.code || tx.gateway_ref || '—',
+          amount: Number(tx.amount) || 0,
+          type: Number(tx.amount) >= 0 ? 'Debit' : 'Credit',
+          status: tx.status === 'completed' || tx.status === 'success' ? 'Completed' : 'Pending',
+        };
+      });
     }
     return [];
   }, [rtkTransactions, isGov, campaigns]);
@@ -433,9 +449,22 @@ export const BillingPaymentsPage = ({ ownerType = 'advertiser', showTransactions
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
 
       {/* Header Banner */}
+      {!isGov && (
+        <Breadcrumb
+          items={[
+            {
+              label: isSuperAdmin ? t('nav.superadmin', 'SuperAdmin') : t('roles.advertiser', 'Advertiser'),
+              path: `${basePath}/dashboard`,
+              icon: FleetIcons.Dashboard,
+            },
+            { label: t('nav.billing_wallet', 'Billing') },
+          ]}
+          className="mb-3"
+        />
+      )}
       <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isGov ? 'border-b border-slate-200 dark:border-zinc-800 pb-4' : 'p-4 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm'}`}>
         <div className="min-w-0">
-          <Breadcrumb
+          {isGov && <Breadcrumb
             items={[
               {
                 label: isGov
@@ -447,16 +476,16 @@ export const BillingPaymentsPage = ({ ownerType = 'advertiser', showTransactions
               {
                 label: isGov
                   ? t('gov.billing.breadcrumb', 'Government Invoices & Sanctions')
-                  : t('advertiser_billing.breadcrumb', 'Campaign Billing & Invoices'),
+                  : t('nav.billing_wallet', 'Billing & Wallet'),
               },
             ]}
             className="mb-2"
-          />
+          />}
           <div className="flex items-center gap-2.5 flex-wrap mt-1">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
               {isGov
                 ? t('gov.billing.title', 'Government Invoices & Sanction Billing')
-                : t('advertiser_billing.title', 'Campaign Billing & Invoices')}
+                : t('nav.billing_wallet', 'Billing & Wallet')}
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               {isGov

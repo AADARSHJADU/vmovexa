@@ -389,9 +389,19 @@ class GovernmentService extends GetxService {
   }
 
   /// 12. GET /api/v1/campaigns/tracking/live — Live vehicle telemetry & screen status
-  Future<ApiResponseModel<LiveTrackingDataModel>> getLiveTracking({String? routeId}) async {
+  Future<ApiResponseModel<LiveTrackingDataModel>> getLiveTracking({
+    String? routeId,
+    String? status,
+    String? search,
+    int? page,
+    int? limit,
+  }) async {
     final query = <String, dynamic>{
-      if (routeId != null && routeId.isNotEmpty && routeId != 'all') 'routeId': routeId,
+      if (routeId != null && routeId.isNotEmpty) 'routeId': routeId,
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (page != null) 'page': page,
+      if (limit != null) 'limit': limit,
     };
 
     return _http.get<LiveTrackingDataModel>(
@@ -404,6 +414,43 @@ class GovernmentService extends GetxService {
         }
         return LiveTrackingDataModel();
       },
+    );
+  }
+
+  /// POST /api/v1/google-apis/demo/geocode — Forward or reverse geocode
+  Future<ApiResponseModel<Map<String, dynamic>>> geocodeLocation({
+    String? address,
+    double? lat,
+    double? lng,
+  }) async {
+    final body = <String, dynamic>{
+      if (address != null && address.trim().isNotEmpty) 'address': address.trim(),
+      if (lat != null && lng != null) ...{'lat': lat, 'lng': lng},
+    };
+    return _http.post<Map<String, dynamic>>(
+      ApiConstants.googleGeocodeDemo,
+      body: body,
+      requiresAuth: true,
+      create: (data) => data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{},
+    );
+  }
+
+  /// POST /api/v1/google-apis/demo/routes — Compute driving route & ETA
+  Future<ApiResponseModel<Map<String, dynamic>>> computeTrackingRoute({
+    required double originLat,
+    required double originLng,
+    required double destLat,
+    required double destLng,
+  }) async {
+    return _http.post<Map<String, dynamic>>(
+      ApiConstants.googleRoutesDemo,
+      body: {
+        'origin': {'lat': originLat, 'lng': originLng},
+        'destination': {'lat': destLat, 'lng': destLng},
+        'travelMode': 'DRIVE',
+      },
+      requiresAuth: true,
+      create: (data) => data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{},
     );
   }
 

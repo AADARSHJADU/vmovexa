@@ -334,7 +334,7 @@ export const SuperBillingPage = () => {
                         <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors">
                           <td className="py-3.5 px-4 font-mono font-bold text-blue-600 dark:text-blue-400">{s.code || `SET-${s.id}`}</td>
                           <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{s.organization?.name || 'Transit Authority'}</td>
-                          <td className="py-3.5 px-4 font-black text-emerald-600 dark:text-emerald-400">₹{Number(s.amount || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-3.5 px-4 font-black text-emerald-600 dark:text-emerald-400">{Number(s.amount || 0).toLocaleString('en-IN')}</td>
                           <td className="py-3.5 px-4">
                             <span className={`text-[11px] font-bold ${s.status === 'settled' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                               {s.status === 'settled' ? `Settled (UTR: ${s.utr_ref || 'Verified'})` : (s.status || 'Pending')}
@@ -387,7 +387,7 @@ export const SuperBillingPage = () => {
 
                       <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-zinc-800">
                         <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-                          ₹{Number(s.amount || 0).toLocaleString('en-IN')}
+                          {Number(s.amount || 0).toLocaleString('en-IN')}
                         </div>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                           s.status === 'settled'
@@ -434,7 +434,7 @@ export const SuperBillingPage = () => {
                             {tItem.organization?.code || `ORG-${tItem.organization_id || 'PLATFORM'}`}
                           </td>
                           <td className="py-3.5 px-4 text-right font-black text-blue-600 dark:text-blue-400">
-                            ₹{Number(tItem.total_paid || 0).toLocaleString('en-IN')}
+                            {Number(tItem.total_paid || 0).toLocaleString('en-IN')}
                           </td>
                         </tr>
                       ))
@@ -464,7 +464,7 @@ export const SuperBillingPage = () => {
                         </div>
                       </div>
                       <div className="text-sm font-black text-blue-600 dark:text-blue-400">
-                        ₹{Number(tItem.total_paid || 0).toLocaleString('en-IN')}
+                        {Number(tItem.total_paid || 0).toLocaleString('en-IN')}
                       </div>
                     </div>
                   ))

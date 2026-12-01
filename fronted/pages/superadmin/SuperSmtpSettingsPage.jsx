@@ -146,10 +146,6 @@ export const SuperSmtpSettingsPage = () => {
             <FleetIcons.Sliders className="w-3.5 h-3.5" />
             <span>{t('superadmin.notifications.tab_master_channels')}</span>
           </Link>
-          <Link to="/superadmin/settings/notifications/rules" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 whitespace-nowrap flex-shrink-0">
-            <FleetIcons.FileText className="w-3.5 h-3.5" />
-            <span>{t('superadmin.notifications.tab_event_rules')}</span>
-          </Link>
           <Link to="/superadmin/settings/notifications/email" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm whitespace-nowrap flex-shrink-0">
             <FleetIcons.Mail className="w-3.5 h-3.5" />
             <span>{t('superadmin.notifications.tab_smtp')}</span>

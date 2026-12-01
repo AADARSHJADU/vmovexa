@@ -1405,7 +1405,7 @@ class GovernmentDashboardController extends GetxController {
   }
 
   int get calculatedTotalQrScans {
-    if (analytics.value.totalScans > 0) return analytics.value.totalScans;
+    if (analytics.value.rawJson != null) return analytics.value.totalScans;
     int total = 0;
     for (final c in campaigns) {
       total += (c.qrScansCount ?? 0);
@@ -1628,36 +1628,40 @@ class GovernmentDashboardController extends GetxController {
     } catch (_) {}
   }
 
-  int get analyticsTotalCampaigns => analytics.value.totalCampaigns > 0 ? analytics.value.totalCampaigns : campaigns.length;
-  int get analyticsActiveCampaigns => analytics.value.activeCampaigns > 0
+  bool get _hasAnalyticsKpis => analytics.value.rawJson != null;
+
+  int get analyticsTotalCampaigns => _hasAnalyticsKpis ? analytics.value.totalCampaigns : campaigns.length;
+  int get analyticsActiveCampaigns => _hasAnalyticsKpis
       ? analytics.value.activeCampaigns
       : campaigns.where((c) => ['live', 'active'].contains((c.status ?? '').toLowerCase())).length;
-  int get analyticsScheduledCampaigns => analytics.value.pendingApprovals > 0
+  int get analyticsScheduledCampaigns => _hasAnalyticsKpis
       ? analytics.value.pendingApprovals
       : campaigns.where((c) => ['pending_approval', 'scheduled', 'draft'].contains((c.status ?? '').toLowerCase())).length;
-  int get analyticsCompletedCampaigns => analytics.value.completedCampaigns > 0
+  int get analyticsCompletedCampaigns => _hasAnalyticsKpis
       ? analytics.value.completedCampaigns
       : campaigns.where((c) => (c.status ?? '').toLowerCase() == 'completed').length;
-  int get analyticsEmergencyAlerts => analytics.value.emergencyBroadcasts > 0 ? analytics.value.emergencyBroadcasts : emergencyBroadcasts.length;
-  int get analyticsTotalImpressions => analytics.value.totalImpressions > 0
+  int get analyticsEmergencyAlerts => _hasAnalyticsKpis ? analytics.value.emergencyBroadcasts : emergencyBroadcasts.length;
+  int get analyticsTotalImpressions => _hasAnalyticsKpis
       ? analytics.value.totalImpressions
       : campaigns.fold(0, (acc, c) => acc + (c.impressions ?? 0));
   int get analyticsTotalScans => calculatedTotalQrScans;
-  int get analyticsUniqueScans {
-    if (analytics.value.uniqueScans > 0) return analytics.value.uniqueScans;
-    return analyticsTotalScans;
-  }
-  int get analyticsNetworkReachPct => liveTracking.value.total > 0
-      ? ((liveTracking.value.broadcasting / liveTracking.value.total) * 100).round()
-      : (analytics.value.averageReach > 0 ? analytics.value.averageReach : 85);
-  int get analyticsActiveVehiclesCount => liveTracking.value.broadcasting > 0
-      ? liveTracking.value.broadcasting
-      : (analytics.value.monitoredBuses > 0 ? analytics.value.monitoredBuses : 24);
-  int get analyticsTotalVehiclesCount => liveTracking.value.total > 0
-      ? liveTracking.value.total
-      : (analytics.value.totalVehicles > 0 ? analytics.value.totalVehicles : 32);
+  int get analyticsUniqueScans => _hasAnalyticsKpis ? analytics.value.uniqueScans : analyticsTotalScans;
+  int get analyticsNetworkReachPct => _hasAnalyticsKpis
+      ? analytics.value.networkReachPct
+      : (liveTracking.value.total > 0
+          ? ((liveTracking.value.broadcasting / liveTracking.value.total) * 100).round()
+          : 0);
+  int get analyticsActiveVehiclesCount => _hasAnalyticsKpis
+      ? analytics.value.activeVehiclesCount
+      : liveTracking.value.broadcasting;
+  int get analyticsTotalVehiclesCount => _hasAnalyticsKpis
+      ? analytics.value.totalVehiclesCount
+      : liveTracking.value.total;
 
   List<String> get analyticsAvailableCategories {
+    if (analytics.value.availableCategories.isNotEmpty) {
+      return ['all', ...analytics.value.availableCategories];
+    }
     final set = <String>{};
     for (final c in campaigns) {
       if (c.category != null && c.category!.trim().isNotEmpty) {
@@ -1704,7 +1708,7 @@ class GovernmentDashboardController extends GetxController {
     final trend = analyticsDaysTrend;
     int maxVal = 1;
     for (final d in trend) {
-      final c = (d['count'] as int? ?? 0);
+      final c = int.tryParse(d['count']?.toString() ?? '0') ?? 0;
       if (c > maxVal) maxVal = c;
     }
     return maxVal;
@@ -1712,33 +1716,108 @@ class GovernmentDashboardController extends GetxController {
 
   int get analyticsTotalPlaysInWindow {
     final trend = analyticsDaysTrend;
-    return trend.fold(0, (acc, d) => acc + (d['count'] as int? ?? 0));
+    return trend.fold(0, (acc, d) => acc + (int.tryParse(d['count']?.toString() ?? '0') ?? 0));
   }
 
+  /// Top Performing Campaigns (Exact match with Admin panel GovAnalyticsDashboardPage.jsx lines 114-150)
   List<Map<String, dynamic>> get analyticsTopCampaigns {
+    final numFmt = NumberFormat('#,##,###');
+    final apiTop = analytics.value.topCampaigns;
+
+    if (apiTop.isNotEmpty) {
+      final result = <Map<String, dynamic>>[];
+      for (int i = 0; i < apiTop.length; i++) {
+        final raw = apiTop[i];
+        if (raw is! Map) continue;
+        final c = Map<String, dynamic>.from(raw);
+        final completionPct = c['completionPct'];
+        final busesCount = int.tryParse(c['busesCount']?.toString() ?? '0') ?? 0;
+        final delivered = int.tryParse(
+              c['impressions']?.toString() ?? c['impressions_delivered']?.toString() ?? '0',
+            ) ??
+            0;
+
+        String reachStr;
+        if (completionPct != null) {
+          reachStr = '$completionPct%';
+        } else if (busesCount > 0) {
+          reachStr = 'gov_analytics.n_buses'.trParams({'count': '$busesCount'});
+        } else {
+          reachStr = '—';
+        }
+
+        final campId = c['id']?.toString() ?? '${i + 1}';
+        result.add({
+          'id': campId,
+          'rank': int.tryParse(c['rank']?.toString() ?? '') ?? (i + 1),
+          'name': c['name']?.toString() ??
+              c['title']?.toString() ??
+              'gov_analytics.campaign_v0'.trParams({'v0': campId}),
+          'category': (c['category'] != null && c['category'].toString().trim().isNotEmpty)
+              ? c['category'].toString()
+              : 'PSA',
+          'status': (c['status']?.toString() ?? 'draft').toLowerCase(),
+          'reach': reachStr,
+          'impressions': numFmt.format(delivered),
+          'busesCount': busesCount,
+        });
+      }
+      if (result.isNotEmpty) return result;
+    }
+
+    // Fallback when analytics.topCampaigns is empty (matches GovAnalyticsDashboardPage.jsx lines 131-149)
     final list = List<GovCampaignModel>.from(campaigns);
     if (analyticsCategory.value != 'all') {
       list.retainWhere((c) => (c.category ?? '').toLowerCase() == analyticsCategory.value.toLowerCase());
     }
 
-    list.sort((a, b) => (b.impressions ?? 0).compareTo(a.impressions ?? 0));
     final top = list.take(5).toList();
     final result = <Map<String, dynamic>>[];
 
     for (int i = 0; i < top.length; i++) {
       final c = top[i];
+      final targetImp = (c.targetImpressions != null && c.targetImpressions! > 0)
+          ? c.targetImpressions!.toDouble()
+          : (c.budget ?? 0.0);
       final delivered = c.impressions ?? 0;
-      final target = c.budget != null && c.budget! > 0 ? (c.budget! * 10).round() : 10000;
-      final reachPct = target > 0 ? ((delivered / target) * 100).round().clamp(10, 100) : 75;
+      final int? completion = targetImp > 0
+          ? ((delivered / targetImp) * 100).round().clamp(0, 100)
+          : null;
+
+      int buses = 0;
+      if (c.targets != null) {
+        for (final t in c.targets!) {
+          final vc = int.tryParse(t['vehicles_count']?.toString() ?? '');
+          if (vc != null) {
+            buses += vc;
+          } else if (t['vehicle_ids'] is List) {
+            buses += (t['vehicle_ids'] as List).length;
+          } else {
+            buses += 1;
+          }
+        }
+      }
+
+      String reachStr;
+      if (completion != null) {
+        reachStr = '$completion%';
+      } else if (buses > 0) {
+        reachStr = 'gov_analytics.n_buses'.trParams({'count': '$buses'});
+      } else {
+        reachStr = '—';
+      }
 
       result.add({
         'id': c.id ?? 'camp_$i',
         'rank': i + 1,
         'name': c.displayName,
-        'category': c.category ?? 'General PSA',
-        'status': (c.status ?? 'active').toLowerCase(),
-        'reach': '$reachPct%',
-        'impressions': delivered, // Real impressions without dummy additions
+        'category': (c.category != null && c.category!.trim().isNotEmpty)
+            ? c.category!
+            : 'gov_analytics.cat_general_psa'.tr,
+        'status': (c.status ?? 'draft').toLowerCase(),
+        'reach': reachStr,
+        'impressions': numFmt.format(delivered),
+        'busesCount': buses,
       });
     }
     return result;
@@ -1748,9 +1827,6 @@ class GovernmentDashboardController extends GetxController {
   /// Matches Admin panel GovAnalyticsDashboardPage.jsx lines 152-171
   List<Map<String, dynamic>> get analyticsQrByCampaign {
     final total = analyticsTotalScans;
-    final sorted = List<GovCampaignModel>.from(campaigns)
-      ..sort((a, b) => (b.qrScansCount ?? b.clicks ?? 0).compareTo(a.qrScansCount ?? a.clicks ?? 0));
-
     final colors = [
       const Color(0xFF3B82F6),
       const Color(0xFFEF4444),
@@ -1760,13 +1836,46 @@ class GovernmentDashboardController extends GetxController {
     ];
 
     final result = <Map<String, dynamic>>[];
-    // Strictly filter campaigns with actual scans > 0 (exact match with Admin web .filter(c => c.scans > 0))
-    final activeScans = sorted.where((c) => (c.qrScansCount ?? c.clicks ?? 0) > 0).take(5).toList();
+    final apiTop = analytics.value.topCampaigns;
+
+    if (apiTop.isNotEmpty) {
+      for (int i = 0; i < apiTop.length; i++) {
+        final raw = apiTop[i];
+        if (raw is! Map) continue;
+        final c = Map<String, dynamic>.from(raw);
+        final sc = int.tryParse(
+              c['qrScans']?.toString() ??
+                  c['qr_scans_count']?.toString() ??
+                  c['qr_scans']?.toString() ??
+                  '0',
+            ) ??
+            0;
+        if (sc <= 0) continue;
+        final pct = total > 0 ? ((sc / total) * 100).round().clamp(0, 100) : 0;
+        final campId = c['id']?.toString() ?? 'c_$i';
+        result.add({
+          'id': campId,
+          'name': c['name']?.toString() ??
+              c['title']?.toString() ??
+              'gov_analytics.campaign_v0'.trParams({'v0': campId}),
+          'scans': sc,
+          'scansFormatted': NumberFormat('#,##,###').format(sc),
+          'pct': pct,
+          'color': colors[i % colors.length],
+        });
+      }
+      return result;
+    }
+
+    final sorted = List<GovCampaignModel>.from(campaigns)
+      ..sort((a, b) => (b.qrScansCount ?? b.clicks ?? 0).compareTo(a.qrScansCount ?? a.clicks ?? 0));
+
+    final activeScans = sorted.where((c) => (c.qrScansCount ?? c.clicks ?? 0) > 0).toList();
 
     for (int i = 0; i < activeScans.length; i++) {
       final c = activeScans[i];
       final sc = c.qrScansCount ?? c.clicks ?? 0;
-      final pct = total > 0 ? ((sc / total) * 100).round().clamp(1, 100) : 0;
+      final pct = total > 0 ? ((sc / total) * 100).round().clamp(0, 100) : 0;
       result.add({
         'id': c.id ?? 'c_$i',
         'name': c.displayName,
