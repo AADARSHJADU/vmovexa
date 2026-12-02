@@ -7069,4 +7069,15 @@ const Map<String, String> knIN = {
   'mark_read_failed': 'ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿದಂತೆ ಗುರುತಿಸಲು ವಿಫಲವಾಗಿದೆ',
   'notification_marked_read': 'ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿದಂತೆ ಗುರುತಿಸಲಾಗಿದೆ',
   'billing': 'ಬಿಲ್ಲಿಂಗ್',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'ಲಭ್ಯವಿಲ್ಲ',
+  'receipt_ad_space_line': 'ಜಾಹೀರಾತು ಪ್ರಸಾರ ಮತ್ತು ಟ್ರಾನ್ಸಿಟ್ ವಿತರಣೆ',
+  'receipt_base_amount': 'ಮೂಲ ಮೊತ್ತ',
+  'receipt_billed_to': 'ಬಿಲ್ ಮಾಡಿದವರು',
+  'receipt_certified_footer': 'VMOVEXA ಜಾಹೀರಾತು ವೇದಿಕೆಯಿಂದ ನೀಡಲಾದ ಪ್ರಮಾಣೀಕೃತ ಡಿಜಿಟಲ್ ತೆರಿಗೆ ದಾಖಲೆ.',
+  'receipt_date_label': 'ದಿನಾಂಕ',
+  'receipt_line_items': 'ಅಂಶಗಳು ಮತ್ತು ಶುಲ್ಕಗಳು',
+  'receipt_official_gst_header': 'ಅಧಿಕೃತ ಜಿಎಸ್‌ಟಿ ತೆರಿಗೆ ಇನ್‌ವಾಯ್ಸ್ - VMOVEXA',
+  'receipt_payment_status_label': 'ಪಾವತಿ ಸ್ಥಿತಿ',
 };

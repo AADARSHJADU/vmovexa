@@ -762,6 +762,7 @@ import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class AdvertiserDashboardController extends GetxController {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
@@ -1011,12 +1012,7 @@ class AdvertiserDashboardController extends GetxController {
     if (rawDate.isEmpty) return '—';
     try {
       final parsed = DateTime.parse(rawDate);
-      final months = [
-        'month_jan'.tr, 'month_feb'.tr, 'month_mar'.tr, 'month_apr'.tr,
-        'month_may'.tr, 'month_jun'.tr, 'month_jul'.tr, 'month_aug'.tr,
-        'month_sep'.tr, 'month_oct'.tr, 'month_nov'.tr, 'month_dec'.tr,
-      ];
-      return '${months[parsed.month - 1]} ${parsed.day}';
+      return AdvertiserL10n.formatShortDate(parsed);
     } catch (_) {
       return rawDate.length > 5 ? rawDate.substring(5) : rawDate;
     }

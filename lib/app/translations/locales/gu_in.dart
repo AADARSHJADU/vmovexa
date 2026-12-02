@@ -7069,4 +7069,15 @@ const Map<String, String> guIN = {
   'mark_read_failed': 'સૂચનાને વાંચેલી ચિહ્નિત કરવામાં નિષ્ફળ',
   'notification_marked_read': 'સૂચના વાંચેલી તરીકે ચિહ્નિત થઈ',
   'billing': 'બિલિંગ',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'ઉપલબ્ધ નથી',
+  'receipt_ad_space_line': 'જાહેરાત પ્રસારણ અને ટ્રાન્ઝિટ ડિલિવરી',
+  'receipt_base_amount': 'મૂળ રકમ',
+  'receipt_billed_to': 'બિલ મેળવનાર',
+  'receipt_certified_footer': 'VMOVEXA જાહેરાત પ્લેટફોર્મ દ્વારા જારી કરાયેલ પ્રમાણિત ડિજિટલ કર દસ્તાવેજ.',
+  'receipt_date_label': 'તારીખ',
+  'receipt_line_items': 'આઇટમ્સ અને શુલ્ક',
+  'receipt_official_gst_header': 'સત્તાવાર GST ટેક્સ ઇનવોઇસ - VMOVEXA',
+  'receipt_payment_status_label': 'ચુકવણીની સ્થિતિ',
 };

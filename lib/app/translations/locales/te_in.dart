@@ -7069,4 +7069,15 @@ const Map<String, String> teIN = {
   'mark_read_failed': 'నోటిఫికేషన్‌ను చదివినట్లు గుర్తించడం విఫలమైంది',
   'notification_marked_read': 'నోటిఫికేషన్ చదివినట్లు గుర్తించబడింది',
   'billing': 'బిల్లింగ్',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'అందుబాటులో లేదు',
+  'receipt_ad_space_line': 'ప్రకటన ప్రసారం & ట్రాన్సిట్ డెలివరీ',
+  'receipt_base_amount': 'ప్రాథమిక మొత్తం',
+  'receipt_billed_to': 'బిల్లు చేయబడినవారు',
+  'receipt_certified_footer': 'VMOVEXA ప్రకటనల వేదిక జారీ చేసిన ధృవీకరించబడిన డిజిటల్ పన్ను పత్రం.',
+  'receipt_date_label': 'తేదీ',
+  'receipt_line_items': 'అంశాలు & ఛార్జీలు',
+  'receipt_official_gst_header': 'అధికారిక GST పన్ను ఇన్‌వాయిస్ - VMOVEXA',
+  'receipt_payment_status_label': 'చెల్లింపు స్థితి',
 };

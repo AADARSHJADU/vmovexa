@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class CampaignAnalyticsController extends GetxController {
   static CampaignAnalyticsController get to => Get.find<CampaignAnalyticsController>();
@@ -406,7 +407,7 @@ class CampaignAnalyticsController extends GetxController {
         if (item is Map) {
           final dStr = item['date']?.toString() ?? '';
           final parsedDate = dStr.isNotEmpty ? DateTime.tryParse(dStr) : null;
-          final formattedDate = parsedDate != null ? DateFormat('MMM d').format(parsedDate) : (dStr.isEmpty ? '—' : dStr);
+          final formattedDate = parsedDate != null ? AdvertiserL10n.formatShortDate(parsedDate) : (dStr.isEmpty ? '—' : dStr);
           final impNum = _metric(item['impressions'] ?? item['impressions_delivered']);
           final playNum = _metric(item['screens_played'] ?? item['playbacks'] ?? item['plays']);
 

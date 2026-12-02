@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../controllers/create_campaign_controller.dart';
 import '../widgets/campaign_geofence_widget.dart';
@@ -2772,8 +2773,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
 
         // Live DOOH Broadcast Intelligence Summary Card
         Obx(() {
-          final startDisplay = DateFormat('dd MMM yyyy').format(controller.startDate.value);
-          final endDisplay = DateFormat('dd MMM yyyy').format(controller.endDate.value);
+          final startDisplay = AdvertiserL10n.formatDate(controller.startDate.value);
+          final endDisplay = AdvertiserL10n.formatDate(controller.endDate.value);
           return Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -3804,7 +3805,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           stepIndex: 4,
           title: 'flight_calendar_section'.tr,
           items: [
-            {'label': 'flight_dates'.tr, 'value': '${DateFormat('dd MMM yyyy').format(controller.startDate.value)} – ${DateFormat('dd MMM yyyy').format(controller.endDate.value)}'},
+            {'label': 'flight_dates'.tr, 'value': '${AdvertiserL10n.formatDate(controller.startDate.value)} – ${AdvertiserL10n.formatDate(controller.endDate.value)}'},
             {'label': 'duration'.tr, 'value': '${controller.durationDaysNumber} ${'days_flight_suffix'.tr} (${controller.activeBroadcastDaysCount} ${'active_days_label'.tr})'},
             {'label': 'active_days'.tr, 'value': controller.selectedDays.map((d) => controller.getDayLabel(d)).join(', ')},
             {'label': 'operating_hours_label'.tr, 'value': '${controller.dailySlotStart.value} – ${controller.dailySlotEnd.value} (${controller.formattedDailyOperatingHours} ${'hours_label'.tr})'},
@@ -4137,7 +4138,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   const SizedBox(width: 5),
                   Expanded(
                     child: Obx(() => Text(
-                      DateFormat('dd MMM yyyy').format(date.value),
+                      AdvertiserL10n.formatDate(date.value),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 10.5,
@@ -4189,7 +4190,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             final h = time.value.hour.toString().padLeft(2, '0');
             final m = time.value.minute.toString().padLeft(2, '0');
             return Text(
-              '${DateFormat('dd MMM yyyy').format(date.value)} · $h:$m',
+              '${AdvertiserL10n.formatDate(date.value)} · $h:$m',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
             );
           }),

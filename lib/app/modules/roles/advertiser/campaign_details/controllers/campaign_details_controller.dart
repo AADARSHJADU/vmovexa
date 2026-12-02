@@ -645,6 +645,7 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class NormalizedCampaignMedia {
   final String id;
@@ -799,14 +800,14 @@ class CampaignDetailsController extends GetxController {
     if (rawDate == null || rawDate.trim().isEmpty) return '—';
     final d = DateTime.tryParse(rawDate);
     if (d == null) return rawDate.split('T').first;
-    return DateFormat('dd MMM yyyy').format(d);
+    return AdvertiserL10n.formatDate(d);
   }
 
   String formatDisplayDateTime(String? rawDate) {
     if (rawDate == null || rawDate.trim().isEmpty) return '—';
     final d = DateTime.tryParse(rawDate);
     if (d == null) return rawDate;
-    return DateFormat('dd MMM yyyy, hh:mm a').format(d.toLocal());
+    return AdvertiserL10n.formatDateTime(d);
   }
 
   String getRepeatLabel(String preset) {

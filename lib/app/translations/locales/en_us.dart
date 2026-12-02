@@ -7069,4 +7069,15 @@ const Map<String, String> enUS = {
   'mark_read_failed': 'Failed to mark notification as read',
   'notification_marked_read': 'Notification marked as read',
   'billing': 'Billing',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'N/A',
+  'receipt_ad_space_line': 'Ad Space Broadcast & Transit Delivery',
+  'receipt_base_amount': 'Base Amount',
+  'receipt_billed_to': 'Billed To',
+  'receipt_certified_footer': 'Certified digital tax document issued by VMOVEXA Advertising Platform.',
+  'receipt_date_label': 'Date',
+  'receipt_line_items': 'Line Items & Charges',
+  'receipt_official_gst_header': 'OFFICIAL GST TAX INVOICE - VMOVEXA',
+  'receipt_payment_status_label': 'Payment Status',
 };

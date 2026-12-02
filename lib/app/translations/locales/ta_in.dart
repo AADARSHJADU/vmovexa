@@ -7069,4 +7069,15 @@ const Map<String, String> taIN = {
   'mark_read_failed': 'அறிவிப்பை படித்ததாகக் குறிக்க முடியவில்லை',
   'notification_marked_read': 'அறிவிப்பு படித்ததாகக் குறிக்கப்பட்டது',
   'billing': 'பில்லிங்',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'கிடைக்கவில்லை',
+  'receipt_ad_space_line': 'விளம்பர ஒளிபரப்பு & டிரான்சிட் விநியோகம்',
+  'receipt_base_amount': 'அடிப்படைத் தொகை',
+  'receipt_billed_to': 'பில் பெறப்பட்டவர்',
+  'receipt_certified_footer': 'VMOVEXA விளம்பரத் தளத்தால் வழங்கப்பட்ட சான்றளிக்கப்பட்ட டிஜிட்டல் வரி ஆவணம்.',
+  'receipt_date_label': 'தேதி',
+  'receipt_line_items': 'உருப்படிகள் & கட்டணங்கள்',
+  'receipt_official_gst_header': 'அதிகாரப்பூர்வ ஜிஎஸ்டி வரி விலைப்பட்டியல் - VMOVEXA',
+  'receipt_payment_status_label': 'கட்டண நிலை',
 };

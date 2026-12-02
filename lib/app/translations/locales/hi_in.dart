@@ -7069,4 +7069,15 @@ const Map<String, String> hiIN = {
   'mark_read_failed': 'सूचना को पठित चिह्नित करने में विफल',
   'notification_marked_read': 'सूचना को पठित के रूप में चिह्नित किया गया',
   'billing': 'बिलिंग',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'उपलब्ध नहीं',
+  'receipt_ad_space_line': 'विज्ञापन प्रसारण एवं ट्रांज़िट डिलीवरी',
+  'receipt_base_amount': 'मूल राशि',
+  'receipt_billed_to': 'बिल प्राप्तकर्ता',
+  'receipt_certified_footer': 'VMOVEXA विज्ञापन प्लेटफ़ॉर्म द्वारा जारी प्रमाणित डिजिटल कर दस्तावेज़।',
+  'receipt_date_label': 'दिनांक',
+  'receipt_line_items': 'मदें और शुल्क',
+  'receipt_official_gst_header': 'आधिकारिक जीएसटी कर चालान - VMOVEXA',
+  'receipt_payment_status_label': 'भुगतान स्थिति',
 };

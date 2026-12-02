@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import '../controllers/record_offline_payment_controller.dart';
 
 class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
@@ -410,7 +410,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                method.toUpperCase(),
+                AdvertiserL10n.offlineMethod(method).toUpperCase(),
                 style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontFamily: 'monospace', fontWeight: FontWeight.bold),
               ),
             ),
@@ -1013,7 +1013,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    DateFormat('dd MMM yyyy').format(date.value),
+                    AdvertiserL10n.formatDate(date.value),
                     style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const Icon(Icons.calendar_today_rounded, size: 16, color: Color(0xFFF59E0B)),

@@ -7069,4 +7069,15 @@ const Map<String, String> bnIN = {
   'mark_read_failed': 'বিজ্ঞপ্তি পঠিত হিসেবে চিহ্নিত করা যায়নি',
   'notification_marked_read': 'বিজ্ঞপ্তি পঠিত হিসেবে চিহ্নিত হয়েছে',
   'billing': 'বিলিং',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'প্রযোজ্য নয়',
+  'receipt_ad_space_line': 'বিজ্ঞাপন সম্প্রচার ও ট্রানজিট ডেলিভারি',
+  'receipt_base_amount': 'মূল পরিমাণ',
+  'receipt_billed_to': 'যার নামে বিল',
+  'receipt_certified_footer': 'VMOVEXA বিজ্ঞাপন প্ল্যাটফর্ম কর্তৃক ইস্যুকৃত সনদপ্রাপ্ত ডিজিটাল কর নথি।',
+  'receipt_date_label': 'তারিখ',
+  'receipt_line_items': 'বিবরণ ও চার্জসমূহ',
+  'receipt_official_gst_header': 'অফিশিয়াল জিএসটি ট্যাক্স ইনভয়েস - VMOVEXA',
+  'receipt_payment_status_label': 'পেমেন্টের অবস্থা',
 };

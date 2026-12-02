@@ -7069,4 +7069,15 @@ const Map<String, String> paIN = {
   'mark_read_failed': 'ਸੂਚਨਾ ਨੂੰ ਪੜ੍ਹੇ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰਨ ਵਿੱਚ ਅਸਫਲ',
   'notification_marked_read': 'ਸੂਚਨਾ ਨੂੰ ਪੜ੍ਹੇ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕੀਤਾ ਗਿਆ',
   'billing': 'ਬਿਲਿੰਗ',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'ਉਪਲਬਧ ਨਹੀਂ',
+  'receipt_ad_space_line': 'ਵਿਗਿਆਪਨ ਪ੍ਰਸਾਰਣ ਅਤੇ ਟ੍ਰਾਂਜ਼ਿਟ ਡਿਲੀਵਰੀ',
+  'receipt_base_amount': 'ਮੂਲ ਰਕਮ',
+  'receipt_billed_to': 'ਬਿੱਲ ਪ੍ਰਾਪਤਕਰਤਾ',
+  'receipt_certified_footer': 'VMOVEXA ਵਿਗਿਆਪਨ ਪਲੇਟਫਾਰਮ ਵੱਲੋਂ ਜਾਰੀ ਪ੍ਰਮਾਣਿਤ ਡਿਜੀਟਲ ਟੈਕਸ ਦਸਤਾਵੇਜ਼।',
+  'receipt_date_label': 'ਮਿਤੀ',
+  'receipt_line_items': 'ਮੱਦਾਂ ਅਤੇ ਖਰਚੇ',
+  'receipt_official_gst_header': 'ਅਧਿਕਾਰਤ ਜੀਐਸਟੀ ਟੈਕਸ ਇਨਵੌਇਸ - VMOVEXA',
+  'receipt_payment_status_label': 'ਭੁਗਤਾਨ ਸਥਿਤੀ',
 };

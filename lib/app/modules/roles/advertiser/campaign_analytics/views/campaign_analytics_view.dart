@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import '../controllers/campaign_analytics_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class CampaignAnalyticsView extends GetView<CampaignAnalyticsController> {
   const CampaignAnalyticsView({super.key});
@@ -1405,7 +1405,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
               String timeStr = '—';
               if (r.createdAt != null && r.createdAt!.isNotEmpty) {
                 final dt = DateTime.tryParse(r.createdAt!);
-                timeStr = dt != null ? DateFormat('MMM d, h:mm a').format(dt.toLocal()) : r.createdAt!;
+                timeStr = dt != null ? AdvertiserL10n.formatDateTime(dt, includeYear: false) : r.createdAt!;
               }
               final busStr = (r.busNumber != null && r.busNumber!.isNotEmpty) ? r.busNumber! : 'bus_unknown_label'.tr;
               final devStr = (r.edgeBoxId != null && r.edgeBoxId!.isNotEmpty) ? r.edgeBoxId! : 'device_unknown_label'.tr;

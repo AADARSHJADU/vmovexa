@@ -8,6 +8,7 @@ import '../../../../../data/models/advertiser_billing_model.dart';
 import '../../../../../data/models/campaign_model.dart';
 import '../../../../../data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class AdvertiserBillingController extends GetxController {
   final AdvertiserService _service = AdvertiserService.to;
@@ -296,13 +297,7 @@ class AdvertiserBillingController extends GetxController {
   }
 
   String _monthName(int month) {
-    final m = [
-      'month_jan'.tr, 'month_feb'.tr, 'month_mar'.tr, 'month_apr'.tr,
-      'month_may'.tr, 'month_jun'.tr, 'month_jul'.tr, 'month_aug'.tr,
-      'month_sep'.tr, 'month_oct'.tr, 'month_nov'.tr, 'month_dec'.tr,
-    ];
-    if (month >= 1 && month <= 12) return m[month - 1];
-    return '';
+    return AdvertiserL10n.shortMonth(month);
   }
 
   // ==========================================================
@@ -481,28 +476,28 @@ class AdvertiserBillingController extends GetxController {
     return '''
 %PDF-1.4
 %=======================================================
-% OFFICIAL GST TAX INVOICE - VMOVEXA
+% ${'receipt_official_gst_header'.tr}
 %=======================================================
-INVOICE ID: ${inv.id}
-DATE: ${inv.date}
-DUE DATE: ${inv.dueDate ?? 'N/A'}
-STATUS: ${inv.status.toUpperCase()}
-PAYMENT STATUS: ${inv.isPaid ? 'status_paid_cleared'.tr.toUpperCase() : 'status_awaiting_payment'.tr.toUpperCase()}
+${'invoice_id_col'.tr.toUpperCase()}: ${inv.id}
+${'receipt_date_label'.tr.toUpperCase()}: ${inv.date}
+${'due_date'.tr.toUpperCase()}: ${inv.dueDate ?? 'not_available_short'.tr}
+${'status_col'.tr.toUpperCase()}: ${AdvertiserL10n.scheduleStatus(inv.status).toUpperCase()}
+${'receipt_payment_status_label'.tr.toUpperCase()}: ${inv.isPaid ? 'status_paid_cleared'.tr.toUpperCase() : 'status_awaiting_payment'.tr.toUpperCase()}
 
-BILLED TO:
-Client: ${inv.clientBrand}
-Campaign: ${inv.campaign} (${inv.campaignCode})
+${'receipt_billed_to'.tr.toUpperCase()}:
+${'client_prefix'.tr} ${inv.clientBrand}
+${'campaign_prefix'.tr}: ${inv.campaign} (${inv.campaignCode})
 
-LINE ITEMS & CHARGES:
-1. Ad Space Broadcast & Transit Delivery
-   Base Amount: INR ${inv.baseAmount.toStringAsFixed(2)}
-   CGST (9.0%): INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
-   SGST (9.0%): INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
-   Total GST (18.0%): INR ${inv.gstAmount.toStringAsFixed(2)}
+${'receipt_line_items'.tr.toUpperCase()}:
+1. ${'receipt_ad_space_line'.tr}
+   ${'receipt_base_amount'.tr}: INR ${inv.baseAmount.toStringAsFixed(2)}
+   ${'cgst_rate_label'.tr}: INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
+   ${'sgst_rate_label'.tr}: INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
+   ${'total_gst'.tr} (18.0%): INR ${inv.gstAmount.toStringAsFixed(2)}
 -------------------------------------------------------
-TOTAL PAYABLE: INR ${inv.amount.toStringAsFixed(2)}
+${'total_payable'.tr.toUpperCase()}: INR ${inv.amount.toStringAsFixed(2)}
 -------------------------------------------------------
-Certified digital tax document issued by VMOVEXA Advertising Platform.
+${'receipt_certified_footer'.tr}
 ''';
   }
 

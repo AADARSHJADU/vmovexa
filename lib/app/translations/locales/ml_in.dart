@@ -7080,4 +7080,15 @@ const Map<String, String> mlIN = {
   'mark_read_failed': 'അറിയിപ്പ് വായിച്ചതായി അടയാളപ്പെടുത്താനായില്ല',
   'notification_marked_read': 'അറിയിപ്പ് വായിച്ചതായി അടയാളപ്പെടുത്തി',
   'billing': 'ബില്ലിംഗ്',
+
+  // Advertiser Invoice Receipt & Date Localization
+  'not_available_short': 'ലഭ്യമല്ല',
+  'receipt_ad_space_line': 'പരസ്യ പ്രക്ഷേപണവും ട്രാൻസിറ്റ് ഡെലിവറിയും',
+  'receipt_base_amount': 'അടിസ്ഥാന തുക',
+  'receipt_billed_to': 'ബിൽ ചെയ്തത്',
+  'receipt_certified_footer': 'VMOVEXA പരസ്യ പ്ലാറ്റ്‌ഫോം പുറപ്പെടുവിച്ച സാക്ഷ്യപ്പെടുത്തിയ ഡിജിറ്റൽ നികുതി രേഖ.',
+  'receipt_date_label': 'തീയതി',
+  'receipt_line_items': 'ഇനങ്ങളും നിരക്കുകളും',
+  'receipt_official_gst_header': 'ഔദ്യോഗിക ജിഎസ്ടി ടാക്സ് ഇൻവോയ്സ് - VMOVEXA',
+  'receipt_payment_status_label': 'പേയ്‌മെന്റ് നില',
 };

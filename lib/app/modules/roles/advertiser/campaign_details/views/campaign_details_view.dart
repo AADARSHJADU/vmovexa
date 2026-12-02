@@ -1188,6 +1188,7 @@ import '../../../../../widgets/custom_button.dart';
 import '../../../../../theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class CampaignDetailsView extends GetView<CampaignDetailsController> {
   const CampaignDetailsView({super.key});
@@ -1666,7 +1667,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    '${'automatic_schedule_prefix'.tr} ${c.scheduleStatus ?? 'awaiting_clearance'.tr}${c.nextRunAt != null ? ' · ${'next_run_prefix'.tr} ${controller.formatDisplayDateTime(c.nextRunAt)}' : ''}',
+                    '${'automatic_schedule_prefix'.tr} ${AdvertiserL10n.scheduleStatus(c.scheduleStatus)}${c.nextRunAt != null ? ' · ${'next_run_prefix'.tr} ${controller.formatDisplayDateTime(c.nextRunAt)}' : ''}',
                     style: const TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -2484,7 +2485,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  item.type.toUpperCase(),
+                  AdvertiserL10n.mediaType(item.type).toUpperCase(),
                   style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -3770,7 +3771,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${'settled_via_offline_prefix'.tr} ${(p['offline_method'] ?? p['payment_mode'] ?? 'manual_instrument'.tr).toString().toUpperCase()}',
+                        '${'settled_via_offline_prefix'.tr} ${AdvertiserL10n.offlineMethod((p['offline_method'] ?? p['payment_mode'])?.toString()).toUpperCase()}',
                         style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                       ),
                     ),
