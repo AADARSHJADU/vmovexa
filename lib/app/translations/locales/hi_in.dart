@@ -7068,4 +7068,5 @@ const Map<String, String> hiIN = {
   'mark_as_read': 'पठित के रूप में चिह्नित करें',
   'mark_read_failed': 'सूचना को पठित चिह्नित करने में विफल',
   'notification_marked_read': 'सूचना को पठित के रूप में चिह्नित किया गया',
+  'billing': 'बिलिंग',
 };

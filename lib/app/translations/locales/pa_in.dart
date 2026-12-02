@@ -7068,4 +7068,5 @@ const Map<String, String> paIN = {
   'mark_as_read': 'ਪੜ੍ਹੇ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰੋ',
   'mark_read_failed': 'ਸੂਚਨਾ ਨੂੰ ਪੜ੍ਹੇ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰਨ ਵਿੱਚ ਅਸਫਲ',
   'notification_marked_read': 'ਸੂਚਨਾ ਨੂੰ ਪੜ੍ਹੇ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕੀਤਾ ਗਿਆ',
+  'billing': 'ਬਿਲਿੰਗ',
 };

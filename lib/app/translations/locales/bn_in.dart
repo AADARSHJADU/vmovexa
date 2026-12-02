@@ -7068,4 +7068,5 @@ const Map<String, String> bnIN = {
   'mark_as_read': 'পঠিত হিসেবে চিহ্নিত করুন',
   'mark_read_failed': 'বিজ্ঞপ্তি পঠিত হিসেবে চিহ্নিত করা যায়নি',
   'notification_marked_read': 'বিজ্ঞপ্তি পঠিত হিসেবে চিহ্নিত হয়েছে',
+  'billing': 'বিলিং',
 };

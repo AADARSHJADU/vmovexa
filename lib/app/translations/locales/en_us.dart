@@ -7068,4 +7068,5 @@ const Map<String, String> enUS = {
   'mark_as_read': 'Mark as read',
   'mark_read_failed': 'Failed to mark notification as read',
   'notification_marked_read': 'Notification marked as read',
+  'billing': 'Billing',
 };

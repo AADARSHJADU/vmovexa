@@ -7068,4 +7068,5 @@ const Map<String, String> teIN = {
   'mark_as_read': 'చదివినట్లు గుర్తించండి',
   'mark_read_failed': 'నోటిఫికేషన్‌ను చదివినట్లు గుర్తించడం విఫలమైంది',
   'notification_marked_read': 'నోటిఫికేషన్ చదివినట్లు గుర్తించబడింది',
+  'billing': 'బిల్లింగ్',
 };

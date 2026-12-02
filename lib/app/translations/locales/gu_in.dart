@@ -7068,4 +7068,5 @@ const Map<String, String> guIN = {
   'mark_as_read': 'વાંચેલા તરીકે ચિહ્નિત કરો',
   'mark_read_failed': 'સૂચનાને વાંચેલી ચિહ્નિત કરવામાં નિષ્ફળ',
   'notification_marked_read': 'સૂચના વાંચેલી તરીકે ચિહ્નિત થઈ',
+  'billing': 'બિલિંગ',
 };

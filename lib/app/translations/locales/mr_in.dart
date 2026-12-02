@@ -7068,4 +7068,5 @@ const Map<String, String> mrIN = {
   'mark_as_read': 'वाचलेले म्हणून चिन्हांकित करा',
   'mark_read_failed': 'सूचना वाचलेली म्हणून चिन्हांकित करण्यात अयशस्वी',
   'notification_marked_read': 'सूचना वाचलेली म्हणून चिन्हांकित केली',
+  'billing': 'बिलिंग',
 };

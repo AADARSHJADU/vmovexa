@@ -7079,4 +7079,5 @@ const Map<String, String> mlIN = {
   'mark_as_read': 'വായിച്ചതായി അടയാളപ്പെടുത്തുക',
   'mark_read_failed': 'അറിയിപ്പ് വായിച്ചതായി അടയാളപ്പെടുത്താനായില്ല',
   'notification_marked_read': 'അറിയിപ്പ് വായിച്ചതായി അടയാളപ്പെടുത്തി',
+  'billing': 'ബില്ലിംഗ്',
 };

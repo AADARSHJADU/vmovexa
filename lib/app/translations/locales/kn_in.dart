@@ -7068,4 +7068,5 @@ const Map<String, String> knIN = {
   'mark_as_read': 'ಓದಿದಂತೆ ಗುರುತಿಸಿ',
   'mark_read_failed': 'ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿದಂತೆ ಗುರುತಿಸಲು ವಿಫಲವಾಗಿದೆ',
   'notification_marked_read': 'ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿದಂತೆ ಗುರುತಿಸಲಾಗಿದೆ',
+  'billing': 'ಬಿಲ್ಲಿಂಗ್',
 };

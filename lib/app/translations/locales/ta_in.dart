@@ -7068,4 +7068,5 @@ const Map<String, String> taIN = {
   'mark_as_read': 'படித்ததாகக் குறிக்கவும்',
   'mark_read_failed': 'அறிவிப்பை படித்ததாகக் குறிக்க முடியவில்லை',
   'notification_marked_read': 'அறிவிப்பு படித்ததாகக் குறிக்கப்பட்டது',
+  'billing': 'பில்லிங்',
 };

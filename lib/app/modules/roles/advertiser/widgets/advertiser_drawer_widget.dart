@@ -234,7 +234,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   _buildSectionHeader('billing_and_alerts'.tr),
                   _buildMenuItem(
                     icon: Icons.account_balance_wallet_outlined,
-                    label: 'billing_and_wallet'.tr,
+                    label: 'billing'.tr,
                     onTap: () {
                       Navigator.pop(context);
                       Get.toNamed(Routes.ADVERTISER_BILLING);
