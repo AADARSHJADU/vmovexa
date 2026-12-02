@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
@@ -477,7 +478,7 @@ class AdvertiserService extends GetxService {
   Future<ApiResponseModel<List<AdvertiserReportModel>>> getReports([Map<String, dynamic>? queryParams]) async {
     return _http.get<List<AdvertiserReportModel>>(
       ApiConstants.reports,
-      queryParams: queryParams,
+      queryParams: queryParams ?? {'page': 1, 'limit': 100},
       requiresAuth: true,
       create: (data) {
         if (data is List) {
@@ -485,8 +486,12 @@ class AdvertiserService extends GetxService {
               .whereType<Map>()
               .map((item) => AdvertiserReportModel.fromJson(Map<String, dynamic>.from(item)))
               .toList();
-        } else if (data is Map && (data['rows'] is List || data['items'] is List || data['data'] is List)) {
-          final list = (data['rows'] ?? data['items'] ?? data['data']) as List;
+        } else if (data is Map &&
+            (data['rows'] is List ||
+                data['items'] is List ||
+                data['reports'] is List ||
+                data['data'] is List)) {
+          final list = (data['rows'] ?? data['items'] ?? data['reports'] ?? data['data']) as List;
           return list
               .whereType<Map>()
               .map((item) => AdvertiserReportModel.fromJson(Map<String, dynamic>.from(item)))
@@ -509,12 +514,19 @@ class AdvertiserService extends GetxService {
         }
         return AdvertiserReportModel(
           id: '${DateTime.now().millisecondsSinceEpoch}',
-          title: 'Proof-of-Play Performance Audit',
+          title: (body['reportType'] ?? 'campaign_performance').toString(),
           format: (body['format'] ?? 'csv').toString().toUpperCase(),
-          generatedOn: 'Just now',
+          generatedOn: '—',
         );
       },
     );
+  }
+
+  /// Download real generated report file from backend `file_url`
+  Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})> downloadReportFile(
+    String fileUrl,
+  ) {
+    return _http.downloadBinary(fileUrl, requiresAuth: true);
   }
 
   // ==========================================================

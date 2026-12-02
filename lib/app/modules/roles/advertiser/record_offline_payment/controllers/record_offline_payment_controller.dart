@@ -182,7 +182,7 @@ class RecordOfflinePaymentController extends GetxController {
       if (user != null) {
         verifiedByNameController.text = (user.name != null && user.name!.isNotEmpty)
             ? user.name!
-            : (user.organizationName ?? 'VMOVEXA Staff');
+            : (user.organizationName ?? 'vmovexa_staff_fallback'.tr);
       }
     } catch (_) {}
 

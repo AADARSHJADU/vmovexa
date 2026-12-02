@@ -211,7 +211,7 @@ class AdvertiserBillingController extends GetxController {
         amount: total,
         baseAmount: base,
         gstAmount: gst,
-        status: isPaid ? 'Paid' : 'Pending',
+        status: isPaid ? 'paid_status_label'.tr : 'pending'.tr,
         isPaid: isPaid,
         paymentToken: matchedCamp?.paymentBreakdown?['paymentToken']?.toString(),
         matchedCamp: matchedCamp,
@@ -243,7 +243,7 @@ class AdvertiserBillingController extends GetxController {
           amount: calc['total']!,
           baseAmount: calc['base']!,
           gstAmount: calc['gst']!,
-          status: isPaid ? 'Paid' : 'Pending',
+          status: isPaid ? 'paid_status_label'.tr : 'pending'.tr,
           isPaid: isPaid,
           paymentToken: camp.paymentBreakdown?['paymentToken']?.toString(),
           matchedCamp: camp,
@@ -296,7 +296,11 @@ class AdvertiserBillingController extends GetxController {
   }
 
   String _monthName(int month) {
-    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final m = [
+      'month_jan'.tr, 'month_feb'.tr, 'month_mar'.tr, 'month_apr'.tr,
+      'month_may'.tr, 'month_jun'.tr, 'month_jul'.tr, 'month_aug'.tr,
+      'month_sep'.tr, 'month_oct'.tr, 'month_nov'.tr, 'month_dec'.tr,
+    ];
     if (month >= 1 && month <= 12) return m[month - 1];
     return '';
   }
@@ -483,7 +487,7 @@ INVOICE ID: ${inv.id}
 DATE: ${inv.date}
 DUE DATE: ${inv.dueDate ?? 'N/A'}
 STATUS: ${inv.status.toUpperCase()}
-PAYMENT STATUS: ${inv.isPaid ? 'PAID & CLEARED' : 'AWAITING PAYMENT'}
+PAYMENT STATUS: ${inv.isPaid ? 'status_paid_cleared'.tr.toUpperCase() : 'status_awaiting_payment'.tr.toUpperCase()}
 
 BILLED TO:
 Client: ${inv.clientBrand}

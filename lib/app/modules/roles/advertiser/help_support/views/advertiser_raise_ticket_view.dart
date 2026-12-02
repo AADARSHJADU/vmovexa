@@ -299,7 +299,7 @@ class AdvertiserRaiseTicketView extends GetView<AdvertiserRaiseTicketController>
                               runSpacing: 8,
                               children: List.generate(c.attachments.length, (idx) {
                                 final att = c.attachments[idx];
-                                final name = att['fileName']?.toString() ?? 'Attachment #${idx + 1}';
+                                final name = att['fileName']?.toString() ?? 'attachment_num_label'.trParams({'num': '${idx + 1}'});
 
                                 return Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

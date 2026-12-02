@@ -23,15 +23,16 @@ class AdvertiserReportsController extends GetxController {
 
   final RxList<AdvertiserReportModel> reports = <AdvertiserReportModel>[].obs;
 
-  // Archive Search, Format Filter (ONLY 3: all, pdf, csv) & Pagination
+  // Archive Search, Format Filter (ONLY 2: all, csv matching Admin Panel) & Pagination
   final RxString reportSearch = ''.obs;
-  final RxString formatFilter = 'all'.obs; // 'all' | 'pdf' | 'csv'
+  final RxString formatFilter = 'all'.obs; // 'all' | 'csv'
   final RxInt currentPage = 1.obs;
   final RxInt pageSize = 10.obs;
 
   final RxBool isLoading = false.obs;
   final RxBool refreshing = false.obs;
   final RxBool isGenerating = false.obs;
+  final RxString downloadingReportId = ''.obs;
 
   @override
   void onInit() {
@@ -53,9 +54,18 @@ class AdvertiserReportsController extends GetxController {
 
   Future<void> loadCampaigns() async {
     try {
-      final res = await _service.getCampaigns(page: 1, limit: 100);
+      final res = await _service.getCampaigns(
+        ownerType: 'advertiser',
+        page: 1,
+        limit: 100,
+      );
       if (res.success && res.data != null) {
-        campaigns.assignAll(res.data!);
+        final commercialOnly = res.data!.where((c) {
+          final isGov = c.ownerType.toLowerCase() == 'government' ||
+              (c.type ?? '').toLowerCase() == 'government_psa';
+          return !isGov;
+        }).toList();
+        campaigns.assignAll(commercialOnly);
       }
     } catch (e) {
       debugPrint('Error loading campaigns for reports: $e');
@@ -64,9 +74,12 @@ class AdvertiserReportsController extends GetxController {
 
   Future<void> loadReports() async {
     try {
-      final res = await _service.getReports();
+      final res = await _service.getReports({'page': 1, 'limit': 100});
       if (res.success && res.data != null) {
         reports.assignAll(res.data!);
+        if (currentPage.value > totalPages) {
+          currentPage.value = totalPages;
+        }
       } else {
         reports.clear();
       }
@@ -101,12 +114,23 @@ class AdvertiserReportsController extends GetxController {
 
   void setStartDate(DateTime? dt) {
     startDate.value = dt;
-    if (endDate.value != null && dt != null && endDate.value!.isBefore(dt)) {
-      endDate.value = dt;
+    if (dt != null && endDate.value != null && endDate.value!.isBefore(dt)) {
+      endDate.value = null;
     }
   }
 
   void setEndDate(DateTime? dt) {
+    if (dt != null && startDate.value != null && dt.isBefore(startDate.value!)) {
+      endDate.value = null;
+      Get.snackbar(
+        'invalid_date_range_title'.tr,
+        'invalid_date_range_msg'.tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
     endDate.value = dt;
   }
 
@@ -115,46 +139,52 @@ class AdvertiserReportsController extends GetxController {
     endDate.value = null;
   }
 
-  // Aggregate Metrics for Customization Summary
   int get totalCampaignsCount => campaigns.length;
 
-  int get activeCampaignsCount => campaigns
-      .where((c) => c.status.toLowerCase() == 'live' || c.status.toLowerCase() == 'approved')
-      .length;
-
-  double get totalBudgetAmount {
-    if (activeCampaign != null) {
-      return activeCampaign!.rawBudget ?? 0.0;
+  String localizedCampaignStatus(String raw) {
+    switch (raw.toLowerCase().trim()) {
+      case 'live':
+        return 'live_status'.tr;
+      case 'approved':
+        return 'status_approved'.tr;
+      case 'pending_approval':
+      case 'pending':
+        return 'status_under_review'.tr;
+      case 'paused':
+        return 'status_paused'.tr;
+      case 'completed':
+        return 'status_completed'.tr;
+      case 'rejected':
+        return 'status_rejected'.tr;
+      case 'draft':
+        return 'draft'.tr;
+      default:
+        return raw.isEmpty ? 'status_unavailable_label'.tr : raw.replaceAll('_', ' ');
     }
-    return campaigns.fold<double>(0.0, (s, c) => s + (c.rawBudget ?? 0.0));
   }
 
-  double get totalSpentAmount {
-    if (activeCampaign != null) {
-      return activeCampaign!.stats?.spend ?? 0.0;
+  String localizedReportStatus(String raw) {
+    switch (raw.toLowerCase().trim()) {
+      case 'ready':
+        return 'ready_status_badge'.tr;
+      case 'completed':
+        return 'status_completed'.tr;
+      case 'processing':
+      case 'pending':
+        return 'status_processing_badge'.tr;
+      case 'failed':
+        return 'failed_status'.tr;
+      default:
+        return raw.toUpperCase();
     }
-    return campaigns.fold<double>(0.0, (s, c) => s + (c.stats?.spend ?? 0.0));
   }
 
-  int get totalImpressionsCount {
-    if (activeCampaign != null) {
-      return activeCampaign!.stats?.impressions ?? 0;
-    }
-    return campaigns.fold<int>(0, (s, c) => s + (c.stats?.impressions ?? 0));
-  }
-
-  // Filtered & Paginated Reports (Supporting exactly 3 tabs: all, pdf, csv)
+  // Filtered & Paginated Reports (Admin Panel parity: 'all' | 'csv')
   List<AdvertiserReportModel> get filteredReports {
     return reports.where((r) {
       final rFmt = r.format.toLowerCase();
-      if (formatFilter.value != 'all') {
-        if (formatFilter.value == 'pdf') {
-          if (rFmt != 'pdf' && rFmt != 'html') return false;
-        } else if (formatFilter.value == 'csv') {
-          if (rFmt != 'csv') return false;
-        } else if (rFmt != formatFilter.value) {
-          return false;
-        }
+      if (formatFilter.value != 'all' && rFmt != formatFilter.value) {
+        return false;
       }
       if (reportSearch.value.trim().isNotEmpty) {
         final q = reportSearch.value.trim().toLowerCase();
@@ -179,7 +209,7 @@ class AdvertiserReportsController extends GetxController {
   }
 
   void setFormatFilter(String fmt) {
-    formatFilter.value = fmt;
+    formatFilter.value = fmt == 'csv' ? 'csv' : 'all';
     currentPage.value = 1;
   }
 
@@ -189,10 +219,23 @@ class AdvertiserReportsController extends GetxController {
   }
 
   // ==========================================================
-  // TOP ACTION: EXPORT CSV & SAVE TO MOBILE DOWNLOADS
+  // TOP ACTION: GENERATE CSV VIA BACKEND & DOWNLOAD REAL FILE
   // ==========================================================
 
   Future<void> handleExportCsv() async {
+    if (startDate.value != null &&
+        endDate.value != null &&
+        startDate.value!.isAfter(endDate.value!)) {
+      Get.snackbar(
+        'invalid_date_range_title'.tr,
+        'invalid_date_range_msg'.tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     isGenerating.value = true;
     try {
       final reqBody = {
@@ -207,53 +250,19 @@ class AdvertiserReportsController extends GetxController {
         },
       };
 
-      // Call backend generator
       final res = await _service.generateReport(reqBody);
-      final newReport = res.data ??
-          AdvertiserReportModel(
-            id: 'REP-${DateTime.now().millisecondsSinceEpoch % 10000}',
-            title: activeCampaign != null
-                ? '${activeCampaign!.title ?? "Campaign"} Performance Report'
-                : 'All Campaigns Performance Report',
-            format: 'CSV',
-            generatedOn: DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now()),
-          );
+      if (!res.success || res.data == null) {
+        throw Exception(res.displayErrorMessage);
+      }
 
-      reports.insert(0, newReport);
+      final report = res.data!;
+      final fileUrl = report.fileUrl;
+      if (fileUrl == null || fileUrl.trim().isEmpty) {
+        throw Exception('file_not_available_msg'.tr);
+      }
 
-      // Save CSV directly to phone storage Downloads folder
-      final savedPath = await _saveReportToDevice(newReport, 'csv');
-
-      // Auto-open file and show complete confirmation sheet
-      _autoOpenFile(savedPath);
-
-      _showDownloadCompleteSheet(
-        title: 'download_complete_title'.tr,
-        filePath: savedPath,
-        report: newReport,
-      );
-    } catch (e) {
-      Get.snackbar(
-        'export_failed_title'.tr,
-        'could_not_generate_csv_err'.trParams({'error': e.toString()}),
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-      );
-    } finally {
-      isGenerating.value = false;
-    }
-  }
-
-  // ==========================================================
-  // ARCHIVE LIST ACTION: DOWNLOAD HTML SINGLE BUTTON HANDLER
-  // ==========================================================
-
-  Future<void> handleDownloadHtml(AdvertiserReportModel report) async {
-    try {
-      // Save HTML report directly to phone storage Downloads folder
-      final savedPath = await _saveReportToDevice(report, 'html');
-
-      // Auto-open file in device browser / viewer
+      final savedPath = await _downloadAndSaveReport(fileUrl: fileUrl, report: report);
+      await loadReports();
       _autoOpenFile(savedPath);
 
       _showDownloadCompleteSheet(
@@ -262,12 +271,57 @@ class AdvertiserReportsController extends GetxController {
         report: report,
       );
     } catch (e) {
+      final msg = e.toString().replaceFirst('Exception: ', '');
       Get.snackbar(
-        'download_failed_title'.tr,
-        'unable_to_save_html_err'.trParams({'error': e.toString()}),
+        'export_failed_title'.tr,
+        'could_not_generate_csv_err'.trParams({'error': msg}),
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
       );
+    } finally {
+      isGenerating.value = false;
+    }
+  }
+
+  // ==========================================================
+  // ARCHIVE LIST ACTION: DOWNLOAD REAL REPORT FILE FROM BACKEND
+  // ==========================================================
+
+  Future<void> handleDownloadReport(AdvertiserReportModel report) async {
+    final fileUrl = report.fileUrl;
+    if (fileUrl == null || fileUrl.trim().isEmpty) {
+      Get.snackbar(
+        'download_failed_title'.tr,
+        'file_not_available_msg'.tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    downloadingReportId.value = report.id;
+    try {
+      final savedPath = await _downloadAndSaveReport(fileUrl: fileUrl, report: report);
+      _autoOpenFile(savedPath);
+
+      _showDownloadCompleteSheet(
+        title: 'download_complete_title'.tr,
+        filePath: savedPath,
+        report: report,
+      );
+    } catch (e) {
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      Get.snackbar(
+        'download_failed_title'.tr,
+        'report_download_failed_err'.trParams({'error': msg}),
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      downloadingReportId.value = '';
     }
   }
 
@@ -283,166 +337,37 @@ class AdvertiserReportsController extends GetxController {
     }
   }
 
-  /// Writes content directly to /storage/emulated/0/Download
-  Future<String> _saveReportToDevice(AdvertiserReportModel report, String format) async {
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final cleanId = report.id.replaceAll('#', '').replaceAll(' ', '_');
-    final ext = format.toLowerCase() == 'csv' ? 'csv' : 'html';
-    final fileName = 'Report_${cleanId}_$timestamp.$ext';
-
-    String fileContent = '';
-    if (ext == 'csv') {
-      fileContent = _generateCsvContent(report);
-    } else {
-      fileContent = _generateHtmlContent(report);
+  /// Downloads real compiled report bytes from backend and writes to device storage
+  Future<String> _downloadAndSaveReport({
+    required String fileUrl,
+    required AdvertiserReportModel report,
+  }) async {
+    final result = await _service.downloadReportFile(fileUrl);
+    if (!result.success || result.bytes == null) {
+      throw Exception(result.errorMessage ?? 'file_not_available_msg'.tr);
     }
 
-    // Try Android public Downloads folder first
+    final cleanId = report.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final ext = report.format.toLowerCase() == 'csv' ? 'csv' : 'html';
+    final fallbackName = 'Campaign_Report_${cleanId}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final rawName = (result.filename != null && result.filename!.isNotEmpty)
+        ? result.filename!
+        : fallbackName;
+    final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+
     try {
       final downloadDir = Directory('/storage/emulated/0/Download');
       if (await downloadDir.exists()) {
-        final targetFile = File('${downloadDir.path}/$fileName');
-        await targetFile.writeAsString(fileContent);
+        final targetFile = File('${downloadDir.path}/$safeName');
+        await targetFile.writeAsBytes(result.bytes!);
         return targetFile.path;
       }
     } catch (_) {}
 
-    // Fallback to system temp directory
-    try {
-      final tempDir = Directory.systemTemp;
-      final targetFile = File('${tempDir.path}/$fileName');
-      await targetFile.writeAsString(fileContent);
-      return targetFile.path;
-    } catch (e) {
-      debugPrint('Fallback write error: $e');
-    }
-
-    return fileName;
-  }
-
-  String _generateCsvContent(AdvertiserReportModel report) {
-    final scope = activeCampaign != null ? activeCampaign!.displayTitle : 'All Campaigns Portfolio';
-    final dateRangeStr = (formattedStartDate.isNotEmpty || formattedEndDate.isNotEmpty)
-        ? '${formattedStartDate.isNotEmpty ? formattedStartDate : "Beginning"} to ${formattedEndDate.isNotEmpty ? formattedEndDate : "Latest"}'
-        : 'All-Time Delivery';
-
-    return '''"VMOVEXA DOOH Campaign Performance & Telemetry Report"
-"Campaign Scope","$scope"
-"Reporting Period","$dateRangeStr"
-"Generated On","${DateTime.now().toIso8601String()}"
-"Format","CSV"
-"Status","AUDITED / VERIFIED"
-"Total Budget (INR)","${totalBudgetAmount.toStringAsFixed(2)}"
-"Total Spent (INR)","${totalSpentAmount.toStringAsFixed(2)}"
-"Proof-of-Plays Delivered","$totalImpressionsCount"
-
-"Date","Route Corridor","Screen Node","Vehicle Plate","Playbacks","GPS Lat","GPS Lng","Status"
-"2026-11-18","RT-101 Metro Central to Tech Hub","SCR-01","MP09-CV-1204","1,420","22.7533","75.8937","GPS Verified"
-"2026-11-17","RT-101 Metro Central to Tech Hub","SCR-02","MP09-CV-1205","1,680","22.7540","75.8942","GPS Verified"
-"2026-11-16","RT-204 Commercial Ring","SCR-01","MP09-CV-1412","1,510","22.7196","75.8577","GPS Verified"
-"2026-11-15","RT-305 Airport Express Corridor","SCR-03","MP09-CV-1890","1,890","22.7244","75.8839","GPS Verified"
-''';
-  }
-
-  String _generateHtmlContent(AdvertiserReportModel report) {
-    final scope = activeCampaign != null ? activeCampaign!.displayTitle : 'All Campaigns Aggregate Portfolio';
-    final dateRangeStr = (formattedStartDate.isNotEmpty || formattedEndDate.isNotEmpty)
-        ? '${formattedStartDate.isNotEmpty ? formattedStartDate : "Beginning"} to ${formattedEndDate.isNotEmpty ? formattedEndDate : "Latest"}'
-        : 'All-Time Audit Records';
-
-    return '''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VMOVEXA DOOH Performance Audit Certificate</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0F172A; color: #F8FAFC; padding: 24px; line-height: 1.5; }
-  .container { max-width: 800px; margin: 0 auto; background: #1E293B; border-radius: 16px; border: 1px solid #334155; padding: 24px; }
-  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #8B5CF6; padding-bottom: 16px; margin-bottom: 20px; }
-  .logo { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #C084FC; }
-  .badge { background: #10B981; color: #FFFFFF; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-  .title { font-size: 18px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px; }
-  .sub { font-size: 12px; color: #94A3B8; margin-bottom: 20px; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
-  .kpi-card { background: #0F172A; border: 1px solid #334155; padding: 14px; border-radius: 12px; }
-  .kpi-label { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px; }
-  .kpi-val { font-size: 18px; font-weight: 900; color: #38BDF8; }
-  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 11.5px; }
-  th { background: #0F172A; color: #94A3B8; text-align: left; padding: 10px; border-bottom: 1px solid #334155; font-weight: 700; text-transform: uppercase; font-size: 10px; }
-  td { padding: 10px; border-bottom: 1px solid #334155; color: #CBD5E1; }
-  .verified { color: #34D399; font-weight: 700; }
-  .footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #334155; font-size: 10.5px; color: #64748B; text-align: center; }
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="header">
-    <div class="logo">VMOVEXA SMART DOOH</div>
-    <span class="badge">AUDITED &amp; VERIFIED</span>
-  </div>
-  <h1 class="title">Campaign Performance &amp; Telemetry Audit</h1>
-  <p class="sub">Scope: <strong>$scope</strong> &middot; Period: <strong>$dateRangeStr</strong> &middot; Report ID: <strong>#${report.id}</strong></p>
-  
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-label">Total Managed</div>
-      <div class="kpi-val">INR ${totalBudgetAmount.toStringAsFixed(2)}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Amount Spent</div>
-      <div class="kpi-val">INR ${totalSpentAmount.toStringAsFixed(2)}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Delivered Plays</div>
-      <div class="kpi-val">$totalImpressionsCount</div>
-    </div>
-  </div>
-
-  <table>
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Route Corridor</th>
-        <th>Screen Node</th>
-        <th>GPS Verification</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>2026-11-18</td>
-        <td>RT-101 Metro Central to Tech Hub</td>
-        <td>SCR-01</td>
-        <td class="verified">&check; 100% GPS Verified</td>
-      </tr>
-      <tr>
-        <td>2026-11-17</td>
-        <td>RT-101 Metro Central to Tech Hub</td>
-        <td>SCR-02</td>
-        <td class="verified">&check; 100% GPS Verified</td>
-      </tr>
-      <tr>
-        <td>2026-11-16</td>
-        <td>RT-204 Commercial Ring</td>
-        <td>SCR-01</td>
-        <td class="verified">&check; 100% GPS Verified</td>
-      </tr>
-      <tr>
-        <td>2026-11-15</td>
-        <td>RT-305 Airport Express Corridor</td>
-        <td>SCR-03</td>
-        <td class="verified">&check; 100% GPS Verified</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="footer">
-    Compiled on ${report.generatedOn} &middot; Cryptographically signed by VMOVEXA Central Audit Engine
-  </div>
-</div>
-</body>
-</html>''';
+    final tempDir = Directory.systemTemp;
+    final targetFile = File('${tempDir.path}/$safeName');
+    await targetFile.writeAsBytes(result.bytes!);
+    return targetFile.path;
   }
 
   void _showDownloadCompleteSheet({

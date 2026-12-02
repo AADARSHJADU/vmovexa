@@ -9,6 +9,8 @@ import '../../../../../data/services/advertiser_service.dart';
 import '../../../../../data/services/http_client_service.dart';
 import '../../../../../data/services/storage_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../../../../translations/models/language_model.dart';
+import '../../../../../translations/services/localization_service.dart';
 
 class AdvertiserProfileController extends GetxController {
   final AuthService _authService = AuthService.to;
@@ -24,7 +26,7 @@ class AdvertiserProfileController extends GetxController {
   // User Profile Reactive Data
   final Rx<UserModel?> user = Rx<UserModel?>(null);
   final RxString displayName = ''.obs;
-  final RxString displayRole = 'COMMERCIAL ADVERTISER'.obs;
+  final RxString displayRole = 'role_commercial_advertiser'.tr.obs;
   final RxString orgName = ''.obs;
   final RxString advId = ''.obs;
   final RxString avatarUrl = ''.obs;
@@ -50,6 +52,7 @@ class AdvertiserProfileController extends GetxController {
   late final TextEditingController companyController;
   late final TextEditingController branchController;
   late final TextEditingController addressController;
+  Worker? _localeWorker;
 
   @override
   void onInit() {
@@ -61,12 +64,22 @@ class AdvertiserProfileController extends GetxController {
     branchController = TextEditingController();
     addressController = TextEditingController();
 
+    if (Get.isRegistered<LocalizationService>()) {
+      _localeWorker = ever<LanguageModel>(
+        LocalizationService.to.currentLanguage,
+        (lang) {
+          language.value = _normalizeLanguageCode(lang.languageCode);
+        },
+      );
+    }
+
     _loadFromLocalSession();
     loadProfileData();
   }
 
   @override
   void onClose() {
+    _localeWorker?.dispose();
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
@@ -86,8 +99,8 @@ class AdvertiserProfileController extends GetxController {
 
   void _applyUserData(UserModel u) {
     user.value = u;
-    displayName.value = u.name ?? 'Advertiser';
-    displayRole.value = u.role ?? 'COMMERCIAL ADVERTISER';
+    displayName.value = u.name ?? 'commercial_advertiser_title'.tr;
+    displayRole.value = u.role ?? 'role_commercial_advertiser'.tr;
 
     final advMap = u.advertiser;
     final cName = (u.companyName != null && u.companyName!.isNotEmpty)
@@ -102,7 +115,7 @@ class AdvertiserProfileController extends GetxController {
 
     final branchVal = (u.branch != null && u.branch!.isNotEmpty)
         ? u.branch!
-        : (advMap?['branch']?.toString() ?? advMap?['city']?.toString() ?? 'Regional Advertising Desk');
+        : (advMap?['branch']?.toString() ?? advMap?['city']?.toString() ?? 'regional_advertising_desk'.tr);
     branch.value = branchVal;
 
     final addrVal = (u.officeAddress != null && u.officeAddress!.isNotEmpty)
@@ -110,8 +123,18 @@ class AdvertiserProfileController extends GetxController {
         : (advMap?['address']?.toString() ?? advMap?['office_address']?.toString() ?? '');
     address.value = addrVal;
 
-    language.value = u.language ?? 'en';
-    timeZone.value = u.timezone ?? 'Asia/Kolkata';
+    final activeLocaleCode = Get.isRegistered<LocalizationService>()
+        ? LocalizationService.to.currentLanguage.value.languageCode
+        : (Get.isRegistered<StorageService>() ? StorageService.to.getLanguageCode() : 'en');
+    final rawLang = u.language;
+    language.value = Get.isRegistered<LocalizationService>()
+        ? _normalizeLanguageCode(activeLocaleCode)
+        : ((rawLang != null && rawLang.trim().isNotEmpty)
+            ? _normalizeLanguageCode(rawLang)
+            : _normalizeLanguageCode(activeLocaleCode));
+    timeZone.value = (u.timezone != null && u.timezone!.trim().isNotEmpty)
+        ? u.timezone!
+        : 'Asia/Kolkata';
 
     // Populate controllers for Edit Profile
     nameController.text = u.name ?? '';
@@ -251,6 +274,9 @@ class AdvertiserProfileController extends GetxController {
         }
       }
 
+      final selectedLang = _normalizeLanguageCode(language.value);
+      final selectedTz = timeZone.value.trim().isNotEmpty ? timeZone.value : 'Asia/Kolkata';
+
       // 2. Prepare payload matching AdvertiserSettingsPage.jsx
       final patchData = <String, dynamic>{
         'name': nameController.text.trim(),
@@ -261,21 +287,38 @@ class AdvertiserProfileController extends GetxController {
         'companyName': companyController.text.trim(),
         'branch': branchController.text.trim(),
         'address': addressController.text.trim(),
-        'language': language.value,
-        'timezone': timeZone.value,
-        'timeZone': timeZone.value,
+        'language': selectedLang,
+        'timezone': selectedTz,
+        'timeZone': selectedTz,
       };
 
       // 3. Call PATCH /auth/me
       final response = await _authService.updateMe(patchData);
-      if (response.success && response.data != null) {
-        final updatedUser = response.data!;
-        _applyUserData(updatedUser);
-        await StorageService.to.saveUser(updatedUser);
+      if (response.success) {
+        final baseUser = response.data ?? user.value;
+        final updatedUser = baseUser?.copyWith(
+          name: nameController.text.trim().isNotEmpty ? nameController.text.trim() : baseUser.name,
+          email: emailController.text.trim().isNotEmpty ? emailController.text.trim() : baseUser.email,
+          phone: phoneController.text.trim(),
+          avatarUrl: finalAvatarUrl,
+          companyName: companyController.text.trim(),
+          branch: branchController.text.trim(),
+          officeAddress: addressController.text.trim(),
+          language: selectedLang,
+          timezone: selectedTz,
+          advertiser: baseUser.advertiser,
+        );
+
+        if (updatedUser != null) {
+          _applyUserData(updatedUser);
+          await StorageService.to.saveUser(updatedUser);
+        }
+        language.value = selectedLang;
+        timeZone.value = selectedTz;
         selectedImageFile.value = null;
 
         // Also sync to advertiser profile endpoint if ID available
-        final advIdVal = updatedUser.advertiser?['id']?.toString() ?? user.value?.advertiser?['id']?.toString();
+        final advIdVal = updatedUser?.advertiser?['id']?.toString() ?? user.value?.advertiser?['id']?.toString();
         if (advIdVal != null && advIdVal.isNotEmpty) {
           try {
             await _advService.updateAdvertiserProfile(advIdVal, {
@@ -288,6 +331,12 @@ class AdvertiserProfileController extends GetxController {
           } catch (_) {}
         }
 
+        // Apply selected language live & persist in StorageService
+        await _applyLanguageLocale(selectedLang);
+
+        // Pop Edit Profile BEFORE showing snackbar so Get.back() closes the route, not the snackbar
+        Get.back(result: true);
+
         Get.snackbar(
           'success'.tr,
           'profile_updated_success_msg'.tr,
@@ -296,8 +345,6 @@ class AdvertiserProfileController extends GetxController {
           colorText: Colors.white,
           duration: const Duration(seconds: 3),
         );
-
-        Get.back();
       } else {
         Get.snackbar(
           'profile_update_failed'.tr,
@@ -359,6 +406,38 @@ class AdvertiserProfileController extends GetxController {
         ],
       ),
     );
+  }
+
+  String _normalizeLanguageCode(String raw) {
+    final lower = raw.trim().toLowerCase();
+    for (final lang in LanguageModel.supportedLanguages) {
+      if (lang.languageCode.toLowerCase() == lower ||
+          lang.localeKey.toLowerCase() == lower ||
+          lang.name.toLowerCase() == lower ||
+          lang.nativeName.toLowerCase() == lower ||
+          lower.startsWith('${lang.languageCode.toLowerCase()}_') ||
+          lower.startsWith('${lang.languageCode.toLowerCase()}-')) {
+        return lang.languageCode;
+      }
+    }
+    if (lower.contains('beng') || lower.contains('bang')) return 'bn';
+    return 'en';
+  }
+
+  Future<void> _applyLanguageLocale(String langCode) async {
+    final normalized = _normalizeLanguageCode(langCode);
+    final langModel = LanguageModel.supportedLanguages.firstWhere(
+      (l) => l.languageCode == normalized,
+      orElse: () => LanguageModel.supportedLanguages.first,
+    );
+    if (Get.isRegistered<LocalizationService>()) {
+      await LocalizationService.to.changeLanguage(langModel, syncBackend: false);
+    } else {
+      await Get.updateLocale(langModel.locale);
+      if (Get.isRegistered<StorageService>()) {
+        await StorageService.to.saveLanguage(langModel.languageCode, langModel.countryCode);
+      }
+    }
   }
 
   String get resolvedAvatarUrl {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
@@ -97,39 +98,44 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
               children: [
                 Row(
                   children: [
-                    Text('notifications_alerts_title'.tr,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'notifications_alerts_title'.tr,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    // const SizedBox(width: 8),
-                    // Obx(() {
-                    //   final unread = controller.unreadCount;
-                    //   if (unread == 0) return const SizedBox.shrink();
-                    //   return Container(
-                    //     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    //     decoration: BoxDecoration(
-                    //       color: const Color(0xFF1D4ED8).withValues(alpha: 0.25),
-                    //       borderRadius: BorderRadius.circular(12),
-                    //       border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
-                    //     ),
-                    //     child: Text(
-                    //       '$unread New',
-                    //       style: const TextStyle(
-                    //         color: Color(0xFF93C5FD),
-                    //         fontSize: 10,
-                    //         fontWeight: FontWeight.bold,
-                    //       ),
-                    //     ),
-                    //   );
-                    // }),
+                    const SizedBox(width: 8),
+                    Obx(() {
+                      final unread = controller.unreadCount;
+                      if (unread == 0) return const SizedBox.shrink();
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1D4ED8).withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                        ),
+                        child: Text(
+                          '$unread ${'new_badge'.tr}',
+                          style: const TextStyle(
+                            color: Color(0xFF93C5FD),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    }),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text('notifications_alerts_sub'.tr,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xFF94A3B8),
                     fontSize: 11,
                   ),
@@ -141,11 +147,11 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
           // Actions: Preferences & Mark All Read
           Row(
             children: [
-              // IconButton(
-              //   icon: const Icon(Icons.tune_rounded, color: Colors.white70, size: 20),
-              //   tooltip: 'Notification Preferences',
-              //   onPressed: () => Get.toNamed(Routes.ADVERTISER_NOTIFICATION_SETTINGS),
-              // ),
+              IconButton(
+                icon: const Icon(Icons.tune_rounded, color: Colors.white70, size: 20),
+                tooltip: 'notification_preferences'.tr,
+                onPressed: () => Get.toNamed(Routes.ADVERTISER_NOTIFICATION_SETTINGS),
+              ),
               Obx(() {
                 if (controller.unreadCount == 0) return const SizedBox.shrink();
                 return IconButton(
@@ -361,7 +367,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                                 border: Border.all(color: const Color(0xFF334155)),
                               ),
                               child: Text(
-                                item.category,
+                                controller.getCategoryLabel(item.category),
                                 style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -399,34 +405,21 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                                 fontFamily: 'monospace',
                               ),
                             ),
-                            Row(
-                              children: [
-                                if (!isRead)
-                                  InkWell(
-                                    onTap: () => controller.markAsRead(item),
-                                    borderRadius: BorderRadius.circular(6),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 14),
-                                          const SizedBox(width: 2),
-                                          Text('read_status_badge'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(width: 8),
-                                InkWell(
-                                  onTap: () => controller.deleteItem(item),
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                    child: Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 14),
+                            if (!isRead)
+                              InkWell(
+                                onTap: () => controller.markAsRead(item),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 14),
+                                      const SizedBox(width: 2),
+                                      Text('mark_as_read'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
                           ],
                         ),
                       ],
@@ -449,6 +442,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
       final current = controller.currentPage.value;
       final total = controller.totalPages;
       final totalFiltered = controller.filteredNotifications.length;
+      final size = controller.pageSize.value;
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -457,8 +451,11 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.cardBorder),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             Text(
               'showing_alerts_pagination'.trParams({
@@ -468,7 +465,35 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
               style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
             ),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
+                Text(
+                  'per_page_label'.tr,
+                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 10.5),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFF334155)),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<int>(
+                      value: size,
+                      isDense: true,
+                      dropdownColor: const Color(0xFF1E293B),
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      items: controller.pageSizeOptions
+                          .map((opt) => DropdownMenuItem<int>(value: opt, child: Text('$opt')))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) controller.setPageSize(v);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded, size: 20),
                   color: current > 1 ? Colors.white : const Color(0xFF475569),

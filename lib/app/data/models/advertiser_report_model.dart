@@ -1,11 +1,14 @@
+import 'package:intl/intl.dart';
+
 class AdvertiserReportModel {
   final String id;
   final String title;
-  final String format; // 'PDF' | 'XLSX' | 'CSV'
+  final String format; // 'CSV' (or legacy 'HTML'/'PDF')
   final String generatedOn;
-  final String status; // 'ready' | 'processing'
+  final String status; // 'ready' | 'completed' | 'processing' | 'failed'
   final String? fileUrl;
   final Map<String, dynamic> summary;
+  final Map<String, dynamic> params;
 
   AdvertiserReportModel({
     required this.id,
@@ -15,6 +18,7 @@ class AdvertiserReportModel {
     this.status = 'ready',
     this.fileUrl,
     this.summary = const {},
+    this.params = const {},
   });
 
   factory AdvertiserReportModel.fromJson(Map<String, dynamic> json) {
@@ -22,20 +26,22 @@ class AdvertiserReportModel {
     final dateVal = json['created_at'] ?? json['createdAt'] ?? json['generatedOn'];
     String formattedDate = '—';
     if (dateVal != null) {
-      try {
-        final parsed = DateTime.parse(dateVal.toString());
-        formattedDate =
-            '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year} ${parsed.hour.toString().padLeft(2, '0')}:${parsed.minute.toString().padLeft(2, '0')}';
-      } catch (_) {
+      final parsed = DateTime.tryParse(dateVal.toString());
+      if (parsed != null) {
+        formattedDate = DateFormat('dd/MM/yyyy, hh:mm a').format(parsed.toLocal());
+      } else {
         formattedDate = dateVal.toString();
       }
     }
 
+    final parsedParams = json['params'] is Map
+        ? Map<String, dynamic>.from(json['params'])
+        : <String, dynamic>{};
+
     final rawType = json['report_type'] ?? json['reportType'] ?? json['type'];
     final title = json['title'] ??
-        (rawType == 'campaign_performance'
-            ? 'Proof-of-Play Performance Audit'
-            : (rawType?.toString() ?? 'Proof-of-Play Performance Audit'));
+        parsedParams['title'] ??
+        (rawType?.toString().isNotEmpty == true ? rawType.toString() : '—');
 
     return AdvertiserReportModel(
       id: json['id']?.toString() ?? '—',
@@ -43,8 +49,9 @@ class AdvertiserReportModel {
       format: formatVal,
       generatedOn: formattedDate,
       status: json['status']?.toString() ?? 'ready',
-      fileUrl: json['file_url']?.toString() ?? json['fileUrl']?.toString(),
+      fileUrl: (json['file_url'] ?? json['fileUrl'])?.toString(),
       summary: json['summary'] is Map ? Map<String, dynamic>.from(json['summary']) : {},
+      params: parsedParams,
     );
   }
 
@@ -57,6 +64,7 @@ class AdvertiserReportModel {
       'status': status,
       if (fileUrl != null) 'file_url': fileUrl,
       'summary': summary,
+      'params': params,
     };
   }
 }

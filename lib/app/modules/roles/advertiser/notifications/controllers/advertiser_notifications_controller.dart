@@ -41,9 +41,10 @@ class AdvertiserNotificationsController extends GetxController {
   // Search state
   final RxString searchQuery = ''.obs;
 
-  // Pagination state (Admin panel defaults: 6 items per page)
+  // Pagination state (Admin panel defaults: 6 items per page, options [6, 10, 20, 50])
   final RxInt currentPage = 1.obs;
-  final int pageSize = 6;
+  final RxInt pageSize = 6.obs;
+  final List<int> pageSizeOptions = const [6, 10, 20, 50];
 
   @override
   void onInit() {
@@ -77,14 +78,20 @@ class AdvertiserNotificationsController extends GetxController {
   }
 
   int get totalPages =>
-      max(1, (filteredNotifications.length / pageSize).ceil());
+      max(1, (filteredNotifications.length / pageSize.value).ceil());
 
   List<AdvertiserNotificationItem> get paginatedNotifications {
     final filtered = filteredNotifications;
-    final startIndex = (currentPage.value - 1) * pageSize;
+    final size = pageSize.value;
+    final startIndex = (currentPage.value - 1) * size;
     if (startIndex >= filtered.length) return [];
-    final endIndex = min(startIndex + pageSize, filtered.length);
+    final endIndex = min(startIndex + size, filtered.length);
     return filtered.sublist(startIndex, endIndex);
+  }
+
+  void setPageSize(int newSize) {
+    pageSize.value = newSize;
+    currentPage.value = 1;
   }
 
   void setTab(String tab) {
@@ -149,7 +156,31 @@ class AdvertiserNotificationsController extends GetxController {
     item.isRead.value = true;
 
     try {
-      await _service.markNotificationRead(item.id);
+      final res = await _service.markNotificationRead(item.id);
+      if (res.success) {
+        await loadNotifications();
+        Get.snackbar(
+          'success'.tr,
+          'notification_marked_read'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+          margin: const EdgeInsets.all(16),
+          borderRadius: 10,
+        );
+      } else {
+        item.isRead.value = false;
+        Get.snackbar(
+          'error'.tr,
+          res.message ?? 'mark_read_failed'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 10,
+        );
+      }
     } catch (e) {
       debugPrint('[AdvertiserNotifications] Error marking read: $e');
     }
@@ -164,6 +195,7 @@ class AdvertiserNotificationsController extends GetxController {
     try {
       final res = await _service.markAllNotificationsRead();
       if (res.success) {
+        await loadNotifications();
         Get.snackbar('updated_title'.tr,
           'all_notifications_marked_read'.tr,
           snackPosition: SnackPosition.BOTTOM,
@@ -179,76 +211,52 @@ class AdvertiserNotificationsController extends GetxController {
     }
   }
 
-  /// Delete single notification: DELETE /api/v1/notifications/:id
-  Future<void> deleteItem(AdvertiserNotificationItem item) async {
-    allNotifications.remove(item);
-    if (currentPage.value > totalPages) {
-      currentPage.value = max(1, totalPages);
-    }
-
-    try {
-      await _service.deleteNotification(item.id);
-      Get.snackbar('dismissed_title'.tr,
-        'notification_removed_msg'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF334155),
-        colorText: Colors.white,
-        duration: const Duration(seconds: 2),
-        margin: const EdgeInsets.all(16),
-        borderRadius: 10,
-      );
-    } catch (e) {
-      debugPrint('[AdvertiserNotifications] Error delete: $e');
-    }
-  }
+  static const Set<String> _validIcons = {
+    'check',
+    'live',
+    'payment',
+    'invoice',
+    'alert',
+    'report',
+    'complete',
+  };
 
   AdvertiserNotificationItem _mapFromApiModel(AppNotificationModel n) {
-    final cat = _inferCategory(n.title, n.body, n.type);
-    final iconType = _inferIconType(n.title, n.body, n.severity);
+    final rawCat = (n.category ?? '').trim();
+    String category = 'System';
+    if (rawCat.toLowerCase() == 'campaigns') {
+      category = 'Campaigns';
+    } else if (rawCat.toLowerCase() == 'payments') {
+      category = 'Payments';
+    } else if (rawCat.toLowerCase() == 'system') {
+      category = 'System';
+    } else if (rawCat.isNotEmpty) {
+      category = rawCat;
+    }
+
+    final rawIcon = (n.rawType ?? '').trim().toLowerCase();
+    final iconType = _validIcons.contains(rawIcon) ? rawIcon : 'alert';
 
     return AdvertiserNotificationItem(
       id: n.id,
       title: n.title,
-      desc: n.body,
-      category: cat,
+      desc: n.body.trim().isNotEmpty ? n.body : '—',
+      category: category,
       icon: iconType,
-      time: n.formattedTime,
+      time: n.createdAt.trim().isNotEmpty ? n.formattedTime : 'just_now'.tr,
       isRead: n.isRead.value,
     );
   }
 
-  String _inferCategory(String title, String body, String type) {
-    final t = '$title $body $type'.toLowerCase();
-    if (t.contains('campaign') ||
-        t.contains('creative') ||
-        t.contains('slot') ||
-        t.contains('broadcast') ||
-        t.contains('flight') ||
-        t.contains('playback')) {
-      return 'Campaigns';
+  String getCategoryLabel(String category) {
+    switch (category.toLowerCase()) {
+      case 'campaigns':
+        return 'campaigns_tab'.tr;
+      case 'payments':
+        return 'payments_tab'.tr;
+      case 'system':
+      default:
+        return 'system_tab'.tr;
     }
-    if (t.contains('payment') ||
-        t.contains('invoice') ||
-        t.contains('wallet') ||
-        t.contains('gst') ||
-        t.contains('billing') ||
-        t.contains('deposit') ||
-        t.contains('deduction')) {
-      return 'Payments';
-    }
-    return 'System';
-  }
-
-  String _inferIconType(String title, String body, String severity) {
-    final t = '$title $body $severity'.toLowerCase();
-    if (t.contains('live') || t.contains('broadcasting')) return 'live';
-    if (t.contains('approved') || t.contains('verified')) return 'check';
-    if (t.contains('payment') || t.contains('wallet')) return 'payment';
-    if (t.contains('invoice') || t.contains('tax') || t.contains('gst'))
-      return 'invoice';
-    if (t.contains('report') || t.contains('audit') || t.contains('analytics'))
-      return 'report';
-    if (t.contains('completed') || t.contains('concluded')) return 'complete';
-    return 'alert';
   }
 }

@@ -155,9 +155,25 @@ class UserModel {
     // Parse language
     String? parsedLang;
     if (json['language'] is Map) {
-      parsedLang = json['language']['name']?.toString() ?? json['language']['code']?.toString();
+      parsedLang = json['language']['code']?.toString() ?? json['language']['name']?.toString();
     } else if (json['language'] != null) {
       parsedLang = json['language']?.toString();
+    } else if (json['settings'] is Map && json['settings']['locale'] != null) {
+      parsedLang = json['settings']['locale']?.toString();
+    } else if (json['language_id'] != null) {
+      const langIdMap = {
+        '1': 'en',
+        '2': 'hi',
+        '3': 'mr',
+        '4': 'kn',
+        '5': 'te',
+        '6': 'ta',
+        '7': 'ml',
+        '8': 'gu',
+        '9': 'bn',
+        '10': 'pa',
+      };
+      parsedLang = langIdMap[json['language_id'].toString()];
     }
 
     // Parse timezone
@@ -293,6 +309,7 @@ class UserModel {
     String? language,
     String? timezone,
     String? companyName,
+    Map<String, dynamic>? advertiser,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -314,6 +331,7 @@ class UserModel {
       language: language ?? this.language,
       timezone: timezone ?? this.timezone,
       companyName: companyName ?? this.companyName,
+      advertiser: advertiser ?? this.advertiser,
     );
   }
 }

@@ -90,13 +90,9 @@ class AdvertiserReportsContent extends StatelessWidget {
 
               // Report Customization Card (Target Campaign + Start Date & End Date Calendars)
               _buildCustomizationCard(context),
-              const SizedBox(height: 14),
-
-              // Active Scope Financial & Performance Snapshot
-              _buildScopeFinancialSnapshot(),
               const SizedBox(height: 16),
 
-              // Generated Reports Archive (Search + EXACTLY 3 Tabs: All, PDF, CSV + Single Download HTML Button)
+              // Generated Reports Archive (Search + 2 Tabs: All, CSV + Real Backend CSV Download)
               _buildReportsArchiveSection(),
               const SizedBox(height: 32),
             ],
@@ -181,59 +177,56 @@ class AdvertiserReportsContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
-                    ),
-                    child: const Icon(Icons.tune_rounded, color: Color(0xFFC084FC), size: 16),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'report_customization_hdr'.tr,
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      Text(
-                        'select_audit_parameters_sub'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.cardBorder),
-                        ),
-                        child: Text(
-                          '${controller.totalCampaignsCount} ${'campaigns_in_portfolio'.tr}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+                ),
+                child: const Icon(Icons.tune_rounded, color: Color(0xFFC084FC), size: 16),
               ),
-
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'report_customization_hdr'.tr,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    Text(
+                      'select_audit_parameters_sub'.tr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        '${controller.totalCampaignsCount} ${'campaigns_in_portfolio'.tr}',
+                        style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -260,18 +253,18 @@ class AdvertiserReportsContent extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      controller.activeCampaign != null
-                          ? '${controller.activeCampaign!.displayTitle} — [${controller.activeCampaign!.displayCode}] (${controller.activeCampaign!.status.toUpperCase()})'
-                          : 'all_campaigns_dropdown'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                child: Text(
+                  controller.activeCampaign != null
+                      ? '${controller.activeCampaign!.displayTitle} — [${controller.activeCampaign!.displayCode}] (${controller.localizedCampaignStatus(controller.activeCampaign!.status).toUpperCase()})'
+                      : 'all_campaigns_dropdown'.tr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                   ),
                   const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 20),
                 ],
@@ -510,8 +503,9 @@ class AdvertiserReportsContent extends StatelessWidget {
                     ...controller.campaigns.map((c) {
                       final isSelected = controller.selectedCampaignId.value == c.id;
                       return _buildPickerItem(
-                        title: c.displayTitle,
-                        subtitle: '${'status_label'.tr}: ${c.status.toUpperCase()} • ${'budget_label'.tr}: ${c.formattedBudget}',
+                        title: '${c.displayTitle} [${c.displayCode}]',
+                        subtitle:
+                            '${'status_label'.tr}: ${controller.localizedCampaignStatus(c.status)} • ${'budget_label'.tr}: ${c.formattedTotalPayable}',
                         isSelected: isSelected,
                         onTap: () {
                           controller.selectedCampaignId.value = c.id;
@@ -569,179 +563,7 @@ class AdvertiserReportsContent extends StatelessWidget {
   }
 
   // ==========================================================
-  // ACTIVE SCOPE FINANCIAL & PERFORMANCE SNAPSHOT
-  // ==========================================================
-  Widget _buildScopeFinancialSnapshot() {
-    final active = controller.activeCampaign;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'active_scope_snapshot_lbl'.tr,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 2),
-
-                    Text(
-                      'summary_metrics_desc'.tr,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 10,
-                      ),
-                    ),
-
-                    const SizedBox(height: 2),
-
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: AppColors.cardBorder,
-                        ),
-                      ),
-                      child: Text(
-                        active != null
-                            ? active.displayCode
-                            : 'ALL-CAMPAIGNS',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
-                          fontFamily: 'monospace',
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          /*Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'active_scope_snapshot_lbl'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'summary_metrics_desc'.tr,
-                    style: const TextStyle(color: Colors.white54, fontSize: 10),
-                  ),
-                  const SizedBox(height: 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Text(
-                      active != null ? active.displayCode : 'ALL-CAMPAIGNS',
-                      style: const TextStyle(
-                        color: Color(0xFF38BDF8),
-                        fontFamily: 'monospace',
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-            ],
-          ),*/
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildSnapshotPill(
-                  label: 'total_managed_lbl'.tr,
-                  value: '₹${controller.totalBudgetAmount.toStringAsFixed(0)}',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildSnapshotPill(
-                  label: 'amount_spent_lbl'.tr,
-                  value: '₹${controller.totalSpentAmount.toStringAsFixed(0)}',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildSnapshotPill(
-                  label: 'delivered_lbl'.tr,
-                  value: controller.totalImpressionsCount.toString(),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSnapshotPill({required String label, required String value}) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.white38, fontSize: 8, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // GENERATED REPORTS ARCHIVE (EXACTLY 3 TABS: ALL, PDF, CSV)
-  // SINGLE DOWNLOAD HTML BUTTON ON RIGHT SIDE
+  // GENERATED REPORTS ARCHIVE (2 TABS: ALL, CSV - ADMIN PANEL PARITY)
   // ==========================================================
   Widget _buildReportsArchiveSection() {
     final reports = controller.paginatedReports;
@@ -760,10 +582,13 @@ class AdvertiserReportsContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'generated_reports_archive_hdr'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'generated_reports_archive_hdr'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -785,7 +610,7 @@ class AdvertiserReportsContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Format Filter Tabs - EXACTLY 3 TABS: All, PDF, CSV (with AppTheme.primaryGradient on active)
+          // Format Filter Tabs - ONLY 2 TABS: All, CSV (matching Admin Panel)
           _buildFormatFilterTabs(),
           const SizedBox(height: 12),
 
@@ -835,27 +660,28 @@ class AdvertiserReportsContent extends StatelessWidget {
     );
   }
 
-  /// Exactly 3 tabs: all, pdf, csv
+  /// Exactly 2 tabs matching Admin Panel: All & CSV (using AppTheme.primaryGradient)
   Widget _buildFormatFilterTabs() {
     final formats = [
       {'key': 'all', 'label': 'format_all_tab'.tr},
-      {'key': 'pdf', 'label': 'format_pdf_tab'.tr},
       {'key': 'csv', 'label': 'format_csv_tab'.tr},
     ];
 
     return Row(
-      children: formats.map((fmt) {
+      children: formats.asMap().entries.map((entry) {
+        final idx = entry.key;
+        final fmt = entry.value;
         final key = fmt['key'] as String;
         final isSelected = controller.formatFilter.value == key;
 
         return Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+            padding: EdgeInsets.only(right: idx == 0 ? 8 : 0),
             child: GestureDetector(
               onTap: () => controller.setFormatFilter(key),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
                   color: isSelected ? null : const Color(0xFF0F172A),
@@ -876,7 +702,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                     fmt['label'] as String,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.white60,
-                      fontSize: 11,
+                      fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                     ),
                   ),
@@ -889,14 +715,22 @@ class AdvertiserReportsContent extends StatelessWidget {
     );
   }
 
-  /// Archive Card with Single "Download HTML" button on the right side
+  /// Archive Card with real backend file download button
   Widget _buildReportItemCard(AdvertiserReportModel rep) {
+    final String displayFormat = rep.format == 'PDF' ? 'HTML' : rep.format;
     Color formatBadgeColor = const Color(0xFF8B5CF6);
     if (rep.format == 'PDF' || rep.format == 'HTML') {
       formatBadgeColor = const Color(0xFFF43F5E);
     } else if (rep.format == 'CSV') {
       formatBadgeColor = const Color(0xFF38BDF8);
     }
+
+    final statusLower = rep.status.toLowerCase();
+    final Color statusColor = (statusLower == 'ready' || statusLower == 'completed')
+        ? const Color(0xFF10B981)
+        : (statusLower == 'failed' ? const Color(0xFFEF4444) : const Color(0xFFF59E0B));
+
+    final bool isDownloading = controller.downloadingReportId.value == rep.id;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -936,7 +770,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                         border: Border.all(color: formatBadgeColor.withValues(alpha: 0.4)),
                       ),
                       child: Text(
-                        rep.format == 'PDF' ? 'HTML' : rep.format,
+                        displayFormat,
                         style: TextStyle(
                           color: formatBadgeColor,
                           fontFamily: 'monospace',
@@ -952,18 +786,22 @@ class AdvertiserReportsContent extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.circle, color: Color(0xFF10B981), size: 5),
+                    Icon(Icons.circle, color: statusColor, size: 5),
                     const SizedBox(width: 4),
                     Text(
-                      'ready_status_badge'.tr,
-                      style: const TextStyle(color: Color(0xFF34D399), fontSize: 8.5, fontWeight: FontWeight.bold),
+                      controller.localizedReportStatus(rep.status),
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -985,25 +823,33 @@ class AdvertiserReportsContent extends StatelessWidget {
               ),
               const SizedBox(width: 8),
 
-              // Single "Download HTML" Button on right side
+              // Real Download CSV / Report Button
               GestureDetector(
-                onTap: () => controller.handleDownloadHtml(rep),
+                onTap: isDownloading ? null : () => controller.handleDownloadReport(rep),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    gradient: AppTheme.primaryGradient,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.5)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.download_rounded, color: Color(0xFF38BDF8), size: 14),
+                      if (isDownloading)
+                        const SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white),
+                        )
+                      else
+                        const Icon(Icons.download_rounded, color: Colors.white, size: 14),
                       const SizedBox(width: 5),
                       Text(
-                        'download_html_btn'.tr,
+                        displayFormat == 'CSV'
+                            ? 'download_csv_btn'.tr
+                            : '${'download_action'.tr} $displayFormat',
                         style: const TextStyle(
-                          color: Color(0xFF38BDF8),
+                          color: Colors.white,
                           fontSize: 10.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1114,7 +960,7 @@ class AdvertiserReportsContent extends StatelessWidget {
           Text(
             controller.reportSearch.value.isNotEmpty
                 ? 'no_reports_search_sub'.tr
-                : 'no_reports_generate_sub'.tr,
+                : 'no_reports_csv_generate_sub'.tr,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white38, fontSize: 10.5),
           ),

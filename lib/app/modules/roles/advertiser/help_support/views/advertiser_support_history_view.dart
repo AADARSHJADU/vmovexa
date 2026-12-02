@@ -264,7 +264,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
 
     final code = ticket['code'] ?? ticket['id'] ?? 'TICKET';
     final subject = ticket['subject'] ?? 'no_subject_fallback'.tr;
-    final category = ticket['category'] ?? 'general_category_fallback'.tr;
+    final category = c.getCategoryLabel(ticket['category']?.toString());
     final desc = ticket['description'] ?? '';
     final createdAt = ticket['createdAt'] ?? ticket['created_at'] ?? '';
 
@@ -546,8 +546,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
 
     final code = ticket['code'] ?? ticket['id'] ?? 'TICKET';
     final subject = ticket['subject'] ?? 'no_subject_fallback'.tr;
-    final category = ticket['category'] ?? 'general_category_fallback'.tr;
-    final priority = (ticket['priority'] ?? 'medium').toString().toUpperCase();
+    final category = c.getCategoryLabel(ticket['category']?.toString());
+    final priority = c.getPriorityLabel(ticket['priority']?.toString());
     final desc = ticket['description'] ?? 'no_description_provided'.tr;
     final attachments = ticket['attachments'];
 

@@ -809,6 +809,49 @@ class CampaignDetailsController extends GetxController {
     return DateFormat('dd MMM yyyy, hh:mm a').format(d.toLocal());
   }
 
+  String getRepeatLabel(String preset) {
+    switch (preset) {
+      case 'Daily':
+        return 'preset_daily'.tr;
+      case 'Weekdays':
+        return 'preset_weekdays'.tr;
+      case 'Weekends':
+        return 'preset_weekends'.tr;
+      case 'Custom':
+        return 'preset_custom'.tr;
+      default:
+        return preset;
+    }
+  }
+
+  String getDayLabel(String day) {
+    switch (day) {
+      case 'Mon':
+        return 'day_mon'.tr;
+      case 'Tue':
+        return 'day_tue'.tr;
+      case 'Wed':
+        return 'day_wed'.tr;
+      case 'Thu':
+        return 'day_thu'.tr;
+      case 'Fri':
+        return 'day_fri'.tr;
+      case 'Sat':
+        return 'day_sat'.tr;
+      case 'Sun':
+        return 'day_sun'.tr;
+      default:
+        return day;
+    }
+  }
+
+  String getEdgeStatusLabel(String? rawStatus) {
+    final normalized = (rawStatus ?? 'offline').trim().toLowerCase();
+    if (normalized == 'online') return 'online_status'.tr;
+    if (normalized == 'offline' || normalized.isEmpty) return 'offline_status'.tr;
+    return rawStatus!;
+  }
+
   Future<void> copyToClipboard(String value, String successMessage) async {
     await Clipboard.setData(ClipboardData(text: value));
     Get.snackbar(
@@ -835,7 +878,12 @@ class CampaignDetailsController extends GetxController {
         .replaceAll(RegExp(r'[^0-9]'), '');
     final waPhone = cleanPhone.length == 10 ? '91$cleanPhone' : cleanPhone;
     final msg = Uri.encodeComponent(
-      'Hello ${c.clientName ?? 'Customer'}, please complete payment of ${formatInr(c.effectiveTotalBudget)} for VMOVEXA transit ad campaign "${c.displayTitle}". Click here to pay securely: $checkoutPaymentUrl',
+      'wa_payment_share_msg'.trParams({
+        'name': c.clientName ?? 'customer_fallback'.tr,
+        'amount': formatInr(c.effectiveTotalBudget),
+        'title': c.displayTitle,
+        'url': checkoutPaymentUrl,
+      }),
     );
     final url = waPhone.isNotEmpty
         ? 'https://api.whatsapp.com/send?phone=$waPhone&text=$msg'

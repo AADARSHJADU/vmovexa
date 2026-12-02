@@ -50,12 +50,12 @@ class AdvertiserHelpSupportController extends GetxController {
   final AdvertiserService _service = AdvertiserService.to;
 
   // Header and Contact Details
-  final RxString pageTitle = 'Advertiser Help & Documentation'.obs;
-  final RxString pageSummary = 'Find answers to campaign creation, target route selection, creative specs, and live ROI telemetry.'.obs;
-  final RxString deskBadge = 'Advertiser Growth Desk'.obs;
+  final RxString pageTitle = ''.obs;
+  final RxString pageSummary = ''.obs;
+  final RxString deskBadge = ''.obs;
   final RxString contactPhone = '+91 98765 43210'.obs;
   final RxString contactEmail = 'support@vmovexa.com'.obs;
-  final RxString deskDesc = 'Dedicated campaign strategist and creative verification desk. 4-hour SLA response.'.obs;
+  final RxString deskDesc = ''.obs;
 
   // Data Collections
   final RxList<AdvertiserHelpGuideItem> guides = <AdvertiserHelpGuideItem>[].obs;
@@ -81,6 +81,8 @@ class AdvertiserHelpSupportController extends GetxController {
   }
 
   void _loadDefaults() {
+    pageTitle.value = 'advertiser_help_title'.tr;
+    pageSummary.value = 'advertiser_help_summary'.tr;
     deskBadge.value = 'advertiser_growth_desk'.tr;
     deskDesc.value = 'four_hour_sla_desk_desc'.tr;
 

@@ -434,20 +434,20 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               _buildInputField(
                 label: 'bank_name_label'.tr,
                 controller: controller.bankNameController,
-                placeholder: 'e.g. State Bank of India, HDFC',
+                placeholder: 'bank_name_ph'.tr,
                 isRequired: true,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'branch_ifsc_label'.tr,
                 controller: controller.branchNameController,
-                placeholder: 'e.g. Connaught Place / SBIN0001234',
+                placeholder: 'branch_ifsc_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'drawer_holder_label'.tr,
                 controller: controller.accountHolderController,
-                placeholder: 'e.g. Acme Commercial Retail Ltd',
+                placeholder: 'drawer_holder_ph'.tr,
               ),
             ] else if (controller.isBankTransfer) ...[
               _buildInputField(
@@ -461,19 +461,19 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               _buildInputField(
                 label: 'remitter_bank_label'.tr,
                 controller: controller.bankNameController,
-                placeholder: 'e.g. ICICI Bank, Axis Bank',
+                placeholder: 'remitter_bank_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'remitter_branch_label'.tr,
                 controller: controller.branchNameController,
-                placeholder: 'e.g. Mumbai Corporate / ICIC0000004',
+                placeholder: 'remitter_branch_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'remitter_entity_label'.tr,
                 controller: controller.accountHolderController,
-                placeholder: 'e.g. Enterprise Client Ltd',
+                placeholder: 'remitter_entity_ph'.tr,
               ),
             ] else if (controller.isUpi) ...[
               _buildInputField(
@@ -487,7 +487,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               _buildInputField(
                 label: 'payer_vpa_label'.tr,
                 controller: controller.accountHolderController,
-                placeholder: 'e.g. merchant@okhdfcbank',
+                placeholder: 'payer_vpa_ph'.tr,
               ),
             ] else if (controller.isSanction) ...[
               _buildInputField(
@@ -501,19 +501,19 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               _buildInputField(
                 label: 'sanctioning_dept_label'.tr,
                 controller: controller.bankNameController,
-                placeholder: 'e.g. Department of Transport / DIPR',
+                placeholder: 'sanctioning_dept_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'treasury_budget_label'.tr,
                 controller: controller.branchNameController,
-                placeholder: 'e.g. State Treasury / Head 2026-ADV',
+                placeholder: 'treasury_budget_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'nodal_officer_label'.tr,
                 controller: controller.accountHolderController,
-                placeholder: 'e.g. Dr. Rajesh Sharma, Joint Director',
+                placeholder: 'nodal_officer_ph'.tr,
               ),
             ] else ...[
               // Cash
@@ -528,13 +528,13 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               _buildInputField(
                 label: 'collection_counter_label'.tr,
                 controller: controller.branchNameController,
-                placeholder: 'e.g. Central Depot Cash Counter, Counter 2',
+                placeholder: 'collection_counter_ph'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
                 label: 'depositor_name_label'.tr,
                 controller: controller.accountHolderController,
-                placeholder: 'e.g. Client representative name',
+                placeholder: 'depositor_name_ph'.tr,
               ),
             ],
           ],
@@ -586,7 +586,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
           _buildInputField(
             label: 'verified_by_label'.tr,
             controller: controller.verifiedByNameController,
-            placeholder: 'Staff / Officer name',
+            placeholder: 'verified_by_ph'.tr,
             isRequired: true,
           ),
           const SizedBox(height: 12),
@@ -672,7 +672,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                   return const SizedBox.shrink();
                 }
 
-                final displayTitle = fileName ?? (hasUrl ? (url.split('/').last) : 'Attached Instrument');
+                final displayTitle = fileName ?? (hasUrl ? (url.split('/').last) : 'attached_instrument_label'.tr);
                 final isLocalImage = hasLocal && (localPath.endsWith('.jpg') || localPath.endsWith('.jpeg') || localPath.endsWith('.png') || localPath.endsWith('.webp'));
                 final isNetworkImage = hasUrl && (url.toLowerCase().contains('.jpg') || url.toLowerCase().contains('.jpeg') || url.toLowerCase().contains('.png') || url.toLowerCase().contains('.webp'));
 

@@ -376,13 +376,13 @@ class CreateCampaignController extends GetxController {
       creativeItems.add(
         CreativeItemModel(
           id: 'media_${i + 1}',
-          name: m.fileUrl?.split('/').last ?? 'Creative Asset ${i + 1}',
+          name: m.fileUrl?.split('/').last ?? 'creative_asset_num'.trParams({'num': '${i + 1}'}),
           previewUrl: m.fileUrl,
           videoUrl: itemType == 'URL' ? m.fileUrl : null,
           type: itemType,
           resolution: m.resolution ?? '1920x1080',
           durationSec: m.displayDurationSec ?? m.durationSec ?? 15,
-          size: m.fileSize ?? 'Attached',
+          size: m.fileSize ?? 'attached_status_label'.tr,
           checksum: m.checksum,
         ),
       );
@@ -411,12 +411,12 @@ class CreateCampaignController extends GetxController {
       selectedTargets.add(
         SelectedTargetModel(
           fleetId: t.fleetId ?? 1,
-          fleetName: t.fleetName ?? 'City Transit',
+          fleetName: t.fleetName ?? 'city_transit_fallback'.tr,
           organizationId: t.organizationId,
           routeId: t.routeId ?? 1,
-          routeName: t.routeName ?? t.fleetName ?? 'Target Route',
+          routeName: t.routeName ?? t.fleetName ?? 'target_route_fallback'.tr,
           routeCode: t.routeCode ?? 'RT-${t.routeId ?? 1}',
-          city: t.city ?? 'All',
+          city: t.city ?? 'all'.tr,
           vehicleCount: t.vehiclesCount > 0 ? t.vehiclesCount : t.vehicleIds.length,
           totalScreens: t.screensCount > 0 ? t.screensCount : t.screenIds.length,
           screensPerVehicle: t.screensPerVehicle,
@@ -484,7 +484,7 @@ class CreateCampaignController extends GetxController {
             BreakdownItemModel(
               id: it['id']?.toString() ?? 'item_${DateTime.now().millisecondsSinceEpoch}',
               key: it['key']?.toString() ?? 'CUSTOM',
-              label: it['label']?.toString() ?? 'Fee',
+              label: it['label']?.toString() ?? 'fee_label'.tr,
               type: it['type']?.toString() ?? 'charge',
               amount: double.tryParse(it['amount']?.toString() ?? '0') ?? 0.0,
             ),
@@ -645,10 +645,12 @@ class CreateCampaignController extends GetxController {
     creativeItems.add(
       CreativeItemModel(
         id: 'url_${DateTime.now().millisecondsSinceEpoch}',
-        name: ytId.isNotEmpty ? 'YouTube ($ytId)' : 'Online Video Stream',
+        name: ytId.isNotEmpty
+            ? 'youtube_stream_id_title'.trParams({'id': ytId})
+            : 'online_video_stream_title'.tr,
         type: 'URL',
-        size: 'Cloud Stream',
-        resolution: '1080p Stream',
+        size: 'cloud_stream_label'.tr,
+        resolution: '1080p',
         durationSec: 15,
         videoUrl: url,
         previewUrl: thumb.isNotEmpty ? thumb : url,
@@ -698,8 +700,8 @@ class CreateCampaignController extends GetxController {
         final synthRoute = TransitRouteModel(
           id: fleet.id,
           code: 'FLEET-${fleet.id}',
-          name: '${fleet.name} Transit Network',
-          city: fleet.city ?? 'Transit Network',
+          name: '${fleet.name} ${'transit_network_fallback'.tr}',
+          city: fleet.city ?? 'transit_network_fallback'.tr,
           fleetId: fleet.id,
           fleetName: fleet.name,
           organizationId: fleet.organizationId,
@@ -1539,7 +1541,12 @@ class CreateCampaignController extends GetxController {
   void shareQrCode() {
     final trackingUrl = trackingGatewayUrl;
     final landing = qrRedirectUrlController.text.trim();
-    final text = 'Transit Campaign QR: ${qrCodeId.value}\nTracking Gateway: $trackingUrl${landing.isNotEmpty ? "\nLanding Target: $landing" : ""}';
+    final landingLine = landing.isNotEmpty ? '\n${'landing_target_line'.trParams({'url': landing})}' : '';
+    final text = 'qr_share_details_msg'.trParams({
+      'qr': qrCodeId.value,
+      'gateway': trackingUrl,
+      'landing': landingLine,
+    });
     Get.snackbar(
       'share_qr_btn'.tr,
       text,
@@ -2202,7 +2209,7 @@ class CreateCampaignController extends GetxController {
             creativeItems.add(
               CreativeItemModel(
                 id: c['id']?.toString() ?? 'restored_${DateTime.now().millisecondsSinceEpoch}',
-                name: c['name']?.toString() ?? 'Media',
+                name: c['name']?.toString() ?? 'creative_asset'.tr,
                 type: c['type']?.toString() ?? 'Video',
                 size: c['size']?.toString() ?? '0 MB',
                 resolution: c['resolution']?.toString() ?? '1920x1080',
@@ -2241,7 +2248,7 @@ class CreateCampaignController extends GetxController {
                 routeId: (t['routeId'] as num?)?.toInt() ?? (t['route_id'] as num?)?.toInt() ?? 0,
                 routeName: t['routeName']?.toString() ?? t['route_name']?.toString() ?? '',
                 routeCode: t['routeCode']?.toString() ?? t['route_code']?.toString() ?? '',
-                city: t['city']?.toString() ?? 'Transit Network',
+                city: t['city']?.toString() ?? 'transit_network_fallback'.tr,
                 vehicleIds: (t['vehicleIds'] as List?)?.map((e) => (e as num).toInt()).toList() ??
                     (t['vehicle_ids'] as List?)?.map((e) => (e as num).toInt()).toList() ?? [],
                 screenIds: (t['screenIds'] as List?)?.map((e) => (e as num).toInt()).toList() ??

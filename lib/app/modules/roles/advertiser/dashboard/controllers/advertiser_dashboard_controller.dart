@@ -1011,7 +1011,11 @@ class AdvertiserDashboardController extends GetxController {
     if (rawDate.isEmpty) return '—';
     try {
       final parsed = DateTime.parse(rawDate);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      final months = [
+        'month_jan'.tr, 'month_feb'.tr, 'month_mar'.tr, 'month_apr'.tr,
+        'month_may'.tr, 'month_jun'.tr, 'month_jul'.tr, 'month_aug'.tr,
+        'month_sep'.tr, 'month_oct'.tr, 'month_nov'.tr, 'month_dec'.tr,
+      ];
       return '${months[parsed.month - 1]} ${parsed.day}';
     } catch (_) {
       return rawDate.length > 5 ? rawDate.substring(5) : rawDate;
@@ -1067,7 +1071,7 @@ class AdvertiserDashboardController extends GetxController {
         }
       }
     } catch (_) {}
-    return 'Advertiser';
+    return 'commercial_advertiser_title'.tr;
   }
 
   bool get isMqttConnected {
@@ -1206,7 +1210,7 @@ class AdvertiserDashboardController extends GetxController {
       final res = await _service.sharePaymentLink(c.id, {'channel': channel});
       if (res.success) {
         Get.snackbar('success'.tr,
-          'Payment link dispatched to the customer via $channel.',
+          'payment_link_dispatched_channel'.trParams({'channel': channel}),
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,

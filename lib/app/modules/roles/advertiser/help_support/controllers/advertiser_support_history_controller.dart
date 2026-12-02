@@ -176,4 +176,42 @@ class AdvertiserSupportHistoryController extends GetxController {
         return 'ticket_status_open'.tr;
     }
   }
+
+  String getCategoryLabel(String? rawCategory) {
+    final cat = (rawCategory ?? '').trim();
+    switch (cat.toLowerCase()) {
+      case '':
+      case 'general':
+        return 'category_general'.tr;
+      case 'technical':
+        return 'category_technical'.tr;
+      case 'fastag & tolls':
+        return 'category_fastag_tolls'.tr;
+      case 'billing & payouts':
+        return 'category_billing_payouts'.tr;
+      case 'hardware & telematics':
+        return 'category_hardware_telematics'.tr;
+      case 'driver & fleet roster':
+        return 'category_driver_roster'.tr;
+      case 'route & schedule':
+        return 'category_route_schedule'.tr;
+      default:
+        return cat;
+    }
+  }
+
+  String getPriorityLabel(String? rawPriority) {
+    final p = (rawPriority ?? 'medium').trim().toLowerCase();
+    switch (p) {
+      case 'low':
+        return 'priority_low'.tr;
+      case 'high':
+        return 'priority_high'.tr;
+      case 'urgent':
+        return 'priority_urgent'.tr;
+      case 'medium':
+      default:
+        return 'priority_medium'.tr;
+    }
+  }
 }

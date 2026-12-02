@@ -2405,7 +2405,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                           children: [
                                             Text(busNo, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                                             Text(
-                                              '${'edge_prefix'.tr} ${edge?['box_id'] ?? 'not_linked_label'.tr} · ${(edge?['status'] ?? 'offline').toString()}',
+                                              '${'edge_prefix'.tr} ${edge?['box_id'] ?? 'not_linked_label'.tr} · ${controller.getEdgeStatusLabel(edge?['status']?.toString())}',
                                               style: TextStyle(
                                                 color: edgeOnline ? const Color(0xFF34D399) : AppColors.textMuted,
                                                 fontSize: 9.5,
@@ -2792,7 +2792,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               const SizedBox(height: 10),
               _buildTwoColInfo(
                 'repeat_active_days_label'.tr,
-                '${c.effectiveRepeatLabel} (${c.effectiveActiveDays.join(', ')})',
+                '${controller.getRepeatLabel(c.effectiveRepeatLabel)} (${c.effectiveActiveDays.map(controller.getDayLabel).join(', ')})',
                 'daily_slot_hours_label'.tr,
                 '${c.dailySlotStartStr} – ${c.dailySlotEndStr} (${c.formattedDailyOperatingHours} ${'hours_per_day_short'.tr})',
               ),

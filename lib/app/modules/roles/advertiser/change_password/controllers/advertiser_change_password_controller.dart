@@ -12,7 +12,7 @@ class AdvertiserChangePasswordController extends GetxController {
   final RxBool confirmObscure = true.obs;
 
   final RxInt passedCount = 0.obs;
-  final RxString strengthText = 'Weak'.obs;
+  final RxString strengthText = ''.obs;
   final Rx<Color> strengthColor = const Color(0xFFEF4444).obs;
 
   final RxBool hasMinLength = false.obs;
@@ -25,6 +25,7 @@ class AdvertiserChangePasswordController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    strengthText.value = 'password_strength_weak'.tr;
     newPasswordController.addListener(_evaluateStrength);
   }
 

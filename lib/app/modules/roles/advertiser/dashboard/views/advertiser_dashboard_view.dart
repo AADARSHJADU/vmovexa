@@ -2943,22 +2943,22 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   Widget _buildSupportChannelsGrid() {
     final channels = [
       {
-        'title': 'Live Chat',
-        'sub': 'Chat with our support team',
-        'info': 'Available Now',
+        'title': 'live_chat_title'.tr,
+        'sub': 'live_chat_sub'.tr,
+        'info': 'available_now_status'.tr,
         'icon':'assets/icons/fleet_operator_icons/smsNotificationA.svg',
         'col': const Color(0xFF10B981),
       },
       {
-        'title': 'Call Support',
-        'sub': 'Speak with our support executive',
+        'title': 'call_support_title'.tr,
+        'sub': 'call_support_sub'.tr,
         'info': '+91 98765 43210',
         'icon': 'assets/icons/fleet_operator_icons/mobileNumberA.svg',
         'col': const Color(0xFF8B5CF6),
       },
       {
-        'title': 'Email Support',
-        'sub': 'Send us an email anytime',
+        'title': 'email_support_title'.tr,
+        'sub': 'email_support_sub'.tr,
         'info': 'support@vmovexa.com',
         'icon': 'assets/icons/fleet_operator_icons/emailA.svg',
         'col': Colors.blueAccent,
@@ -3079,6 +3079,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             final title = (t['subject'] ?? t['title'] ?? 'support_inquiry_fallback'.tr).toString();
             final date = (t['created_at'] ?? t['date'] ?? 'recent_fallback'.tr).toString();
             final status = (t['status'] ?? 'open').toString().toLowerCase();
+            final statusLabel = status == 'resolved'
+                ? 'status_resolved'.tr
+                : (status == 'closed' ? 'status_closed'.tr : 'status_open'.tr);
             final col = status == 'resolved'
                 ? const Color(0xFF10B981)
                 : (status == 'closed' ? AppColors.textMuted : const Color(0xFFF59E0B));
@@ -3137,7 +3140,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        status.toUpperCase(),
+                        statusLabel.toUpperCase(),
                         style: TextStyle(
                           color: col,
                           fontSize: 8,
@@ -3170,9 +3173,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       final list = helpCtrl.allFaqs.isNotEmpty
           ? helpCtrl.allFaqs.take(3).map((f) => f.q).toList()
           : [
-        'How to create and launch a campaign?',
-        'What are the best practices for creatives?',
-        'How billing and payments work?',
+        'faq_create_campaign_q'.tr,
+        'faq_creative_specs_q'.tr,
+        'faq_billing_gst_q'.tr,
       ];
 
       return Container(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'app/data/services/advertiser_service.dart';
 import 'app/data/services/driver_service.dart';
@@ -17,6 +18,10 @@ import 'app/translations/services/localization_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   await Get.putAsync(() => StorageService().init());
   Get.put(LocalizationService());
   Get.put(HttpClientService());

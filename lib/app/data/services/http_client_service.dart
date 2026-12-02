@@ -465,4 +465,107 @@ class HttpClientService extends GetxService {
     }
     _refreshCompleter = null;
   }
+
+  /// Resolves a backend file path (e.g. `/uploads/reports/file.csv`) against the backend origin
+  Uri resolveBackendFileUri(String pathOrUrl) {
+    final trimmed = pathOrUrl.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return Uri.parse(trimmed);
+    }
+    final origin = ApiConstants.baseUrl.replaceFirst(RegExp(r'/api/v1/?$'), '');
+    final cleanOrigin = origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
+    final cleanPath = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+    return Uri.parse('$cleanOrigin$cleanPath');
+  }
+
+  /// Authenticated raw file download returning bytes and parsed filename from Content-Disposition
+  Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})> downloadBinary(
+    String pathOrUrl, {
+    bool requiresAuth = true,
+    bool isRetry = false,
+  }) async {
+    try {
+      final uri = resolveBackendFileUri(pathOrUrl);
+      final headers = <String, String>{'Accept': '*/*'};
+      if (requiresAuth && Get.isRegistered<StorageService>()) {
+        final token = StorageService.to.getAccessToken();
+        if (token != null && token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+      }
+
+      final response = await _client
+          .get(uri, headers: headers)
+          .timeout(ApiConstants.receiveTimeout);
+
+      if (response.statusCode == 401 && requiresAuth && !isRetry) {
+        final refreshed = await _handleTokenRefresh();
+        if (refreshed) {
+          return await downloadBinary(pathOrUrl, requiresAuth: requiresAuth, isRetry: true);
+        }
+        return (
+          success: false,
+          bytes: null,
+          filename: null,
+          errorMessage: 'Session expired. Please log in again.',
+        );
+      }
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        String? serverMsg;
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map) serverMsg = decoded['message']?.toString();
+        } catch (_) {}
+        return (
+          success: false,
+          bytes: null,
+          filename: null,
+          errorMessage: serverMsg ?? 'HTTP ${response.statusCode}',
+        );
+      }
+
+      String? parsedName;
+      final disp = response.headers['content-disposition'] ?? '';
+      if (disp.isNotEmpty) {
+        final utf8Match = RegExp(r"filename\*=UTF-8''([^;]+)", caseSensitive: false).firstMatch(disp);
+        if (utf8Match != null && utf8Match.group(1) != null) {
+          parsedName = Uri.decodeComponent(utf8Match.group(1)!).trim();
+        } else {
+          final plainMatch = RegExp(r'filename="?([^";]+)"?', caseSensitive: false).firstMatch(disp);
+          if (plainMatch != null && plainMatch.group(1) != null) {
+            parsedName = plainMatch.group(1)!.trim();
+          }
+        }
+      }
+
+      return (
+        success: true,
+        bytes: response.bodyBytes,
+        filename: parsedName,
+        errorMessage: null,
+      );
+    } on SocketException {
+      return (
+        success: false,
+        bytes: null,
+        filename: null,
+        errorMessage: 'Cannot connect to server. Please check your network connection.',
+      );
+    } on TimeoutException {
+      return (
+        success: false,
+        bytes: null,
+        filename: null,
+        errorMessage: 'Request timed out. Please check your connection and retry.',
+      );
+    } catch (e) {
+      return (
+        success: false,
+        bytes: null,
+        filename: null,
+        errorMessage: e.toString(),
+      );
+    }
+  }
 }

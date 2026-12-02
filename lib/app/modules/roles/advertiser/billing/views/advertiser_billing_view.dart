@@ -940,7 +940,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                 ),
                 child: Text(
-                  tx.status ?? 'Completed',
+                  tx.status ?? 'status_completed'.tr,
                   style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
                 ),
               ),
