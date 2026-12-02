@@ -17,38 +17,46 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value && controller.recentInvoices.isEmpty && controller.kpis.value.totalRevenue == 0
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    color: AppTheme.gradientBlue,
-                  ),
-                )
-              : RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: kDarkCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      _buildTopGreetingHeader(context),
-                      const SizedBox(height: 16),
-                      _buildPeriodFilterRow(),
-                      const SizedBox(height: 18),
-                      _build4PrimaryKpiCards(),
-                      const SizedBox(height: 18),
-                      _buildRevenueBySourceCard(),
-                      const SizedBox(height: 18),
-                      _buildSavedTaxBreakdownCard(),
-                      const SizedBox(height: 18),
-                      _buildRecentInvoicesCard(),
-                      const SizedBox(height: 18),
-                      _buildActiveSubscriptionsCard(),
-                      const SizedBox(height: 28),
-                    ],
-                  ),
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: _buildTopGreetingHeader(context),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value && controller.recentInvoices.isEmpty && controller.kpis.value.totalRevenue == 0
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.gradientBlue,
+                        ),
+                      )
+                    : RefreshIndicator(
+                        color: AppTheme.gradientBlue,
+                        backgroundColor: kDarkCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            _buildPeriodFilterRow(),
+                            const SizedBox(height: 18),
+                            _build4PrimaryKpiCards(),
+                            const SizedBox(height: 18),
+                            _buildRevenueBySourceCard(),
+                            const SizedBox(height: 18),
+                            _buildSavedTaxBreakdownCard(),
+                            const SizedBox(height: 18),
+                            _buildRecentInvoicesCard(),
+                            const SizedBox(height: 18),
+                            _buildActiveSubscriptionsCard(),
+                            const SizedBox(height: 28),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -517,16 +525,21 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                // Left Side Title
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'saved_tax_breakdown'.tr,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -537,6 +550,9 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                       const SizedBox(height: 2),
                       Text(
                         'saved_tax_breakdown_sub'.tr,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
@@ -545,19 +561,33 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                     ],
                   ),
                 ),
-                InkWell(
-                  onTap: () => Get.toNamed(Routes.GST_MANAGEMENT),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => AppTheme.primaryGradient.createShader(bounds),
-                      child: Text(
-                        'gst_ledger_arrow'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
+
+                const SizedBox(width: 8),
+
+                // Right Side Action
+                Flexible(
+                  child: InkWell(
+                    onTap: () => Get.toNamed(Routes.GST_MANAGEMENT),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: ShaderMask(
+                        shaderCallback: (bounds) =>
+                            AppTheme.primaryGradient.createShader(bounds),
+                        child: Text(
+                          'gst_ledger_arrow'.tr,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
@@ -577,14 +607,19 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'total_collected'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
+                Expanded(
+                  child: Text(
+                    'total_collected'.tr,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   controller.formatCurrency(k.totalRevenue),
                   style: const TextStyle(
@@ -606,14 +641,19 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           value,
           style: const TextStyle(
@@ -656,6 +696,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -664,10 +706,13 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         color: AppColors.textMuted,
                         fontSize: 11,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => controller.navigateToTab(1),
                 borderRadius: BorderRadius.circular(8),
@@ -735,13 +780,17 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  inv.code,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    fontFamily: 'monospace',
+                                Flexible(
+                                  child: Text(
+                                    inv.code,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'monospace',
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -831,6 +880,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -870,6 +921,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -878,10 +931,13 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         color: AppColors.textMuted,
                         fontSize: 11,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => controller.navigateToTab(3),
                 borderRadius: BorderRadius.circular(8),
@@ -944,19 +1000,23 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF6366F1).withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35)),
-                                  ),
-                                  child: Text(
-                                    sub.planName,
-                                    style: const TextStyle(
-                                      color: Color(0xFFA5B4FC),
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.bold,
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF6366F1).withValues(alpha: 0.18),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35)),
+                                    ),
+                                    child: Text(
+                                      sub.planName,
+                                      style: const TextStyle(
+                                        color: Color(0xFFA5B4FC),
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ),

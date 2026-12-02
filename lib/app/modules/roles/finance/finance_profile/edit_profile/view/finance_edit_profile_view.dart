@@ -22,23 +22,31 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
           children: [
-            _buildHeader(),
-            const SizedBox(height: 16),
-            _buildPhotoSection(),
-            const SizedBox(height: 14),
-            _buildCorporateSettingsQuickNav(),
-            const SizedBox(height: 16),
-            _buildPersonalInformationSection(),
-            const SizedBox(height: 16),
-            _buildCorporateDepartmentSection(),
-            const SizedBox(height: 16),
-            _buildPreferencesSection(),
-            const SizedBox(height: 24),
-            _buildActionButtons(),
-            const SizedBox(height: 32),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                children: [
+                  _buildPhotoSection(),
+                  const SizedBox(height: 14),
+                  _buildCorporateSettingsQuickNav(),
+                  const SizedBox(height: 16),
+                  _buildPersonalInformationSection(),
+                  const SizedBox(height: 16),
+                  _buildCorporateDepartmentSection(),
+                  const SizedBox(height: 16),
+                  _buildPreferencesSection(),
+                  const SizedBox(height: 24),
+                  _buildActionButtons(),
+                  const SizedBox(height: 32),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -71,6 +79,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                 children: [
                   Text(
                     'finance_officer_title'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -486,6 +496,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
           Row(
             children: [
               Container(
@@ -497,13 +508,18 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'finance_officer_sec3_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  'finance_officer_sec3_title'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
@@ -627,12 +643,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   else
                     const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
-                  Text(
-                    saving ? 'saving_changes'.tr : 'finance_officer_save_btn'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      saving ? 'saving_changes'.tr : 'finance_officer_save_btn'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],

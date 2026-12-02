@@ -195,35 +195,49 @@ class CampaignPaymentCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'total_amount_inc_gst'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF94A3B8),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'total_amount_inc_gst'.tr,
+                            style: const TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '₹${campaign.totalPayable.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            color: Color(0xFF10B981),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '₹${campaign.totalPayable.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                color: Color(0xFF10B981),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    Text(
-                      '${'base'.tr}: ₹${campaign.budget.toStringAsFixed(0)} + ${'gst'.tr}: ₹${campaign.taxAmount.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '${'base'.tr}: ₹${campaign.budget.toStringAsFixed(0)} + ${'gst'.tr}: ₹${campaign.taxAmount.toStringAsFixed(0)}',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -243,12 +257,16 @@ class CampaignPaymentCard extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () => controller.openShareModal(campaign),
                           icon: const Icon(Icons.share_outlined, size: 14, color: Color(0xFF818CF8)),
-                          label: Text(
-                            'share_link'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF818CF8),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'share_link'.tr,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: Color(0xFF818CF8),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -266,12 +284,16 @@ class CampaignPaymentCard extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () => controller.openRecordPaymentModal(campaign),
                           icon: const Icon(Icons.payments_outlined, size: 14, color: Color(0xFF10B981)),
-                          label: Text(
-                            'record_payment'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF10B981),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'record_payment'.tr,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: Color(0xFF10B981),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -309,12 +331,18 @@ class CampaignPaymentCard extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    'view_details'.tr,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'view_details'.tr,
+                                        maxLines: 1,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 4),

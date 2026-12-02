@@ -88,7 +88,7 @@ class FinanceEditProfileController extends GetxController {
     fullNameController.text = u.name ?? '';
     emailController.text = u.email ?? '';
     phoneController.text = u.phone ?? '';
-    badgeIdController.text = u.enrollmentNo ?? u.code ?? (u.id != null ? 'FIN-${u.id}' : 'FIN-101');
+    badgeIdController.text = u.enrollmentNo ?? u.code ?? (u.id != null ? 'FIN-${u.id}' : '');
 
     // 1. Organization Legal Entity
     final orgName = (u.organization?.name != null && u.organization!.name!.trim().isNotEmpty)
@@ -97,17 +97,15 @@ class FinanceEditProfileController extends GetxController {
             ? u.companyName!.trim()
             : (u.organizationName != null && u.organizationName!.trim().isNotEmpty)
                 ? u.organizationName!.trim()
-                : 'VMOVEXA Private Limited';
+                : 'VMOVEXA';
     companyNameController.text = orgName;
 
-    // 2. Assigned Branch / Division: user.branch || user.division || 'Corporate Finance & Accounts Wing'
+    // 2. Assigned Branch / Division
     String b = u.branch ?? '';
     if (b == 'Regional Advertising Desk' || b.trim().toLowerCase() == 'jabalpur') {
       b = '';
     }
-    final branchName = b.trim().isNotEmpty
-        ? b.trim()
-        : 'Corporate Finance & Accounts Wing';
+    final branchName = b.trim();
     branchController.text = branchName;
 
     // 3. Official Office Address
@@ -115,7 +113,7 @@ class FinanceEditProfileController extends GetxController {
         ? u.organization!.officeAddress!.trim()
         : (u.officeAddress != null && u.officeAddress!.trim().isNotEmpty)
             ? u.officeAddress!.trim()
-            : '101, Business Hub, Bandra Kurla Complex, Mumbai, Maharashtra - 400051';
+            : '';
     addressController.text = addr;
 
     avatarUrl.value = u.avatarUrl ?? '';

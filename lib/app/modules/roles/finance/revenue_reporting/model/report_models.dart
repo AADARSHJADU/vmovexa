@@ -250,7 +250,7 @@ class RecentReport {
     final dateText = json['created_at'] != null
         ? json['created_at'].toString().split('T').first
         : (json['generatedOn'] ?? json['dateText'] ?? '—').toString();
-    final fileSizeText = (json['file_size'] ?? json['fileSize'] ?? json['fileSizeText'] ?? '24.8 KB').toString();
+    final fileSizeText = (json['file_size'] ?? json['fileSize'] ?? json['fileSizeText'] ?? '—').toString();
     final content = json['content']?.toString();
     final fileUrl = json['file_url']?.toString();
     final status = (json['status'] ?? 'ready').toString();

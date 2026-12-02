@@ -1120,12 +1120,16 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
               onPressed: () => Get.back(),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFF28283E)),
-                padding: const EdgeInsets.symmetric(vertical: 13),
+                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(
-                'back_to_payments'.tr,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'back_to_payments'.tr,
+                  maxLines: 1,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ),
@@ -1149,19 +1153,24 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Obx(
-                      () => Text(
-                        controller.isSendingReminder.value
-                            ? 'dispatching_label'.tr
-                            : (pay.statusKind == PaymentStatusKind.failed
-                                ? 'send_overdue_notice'.tr
-                                : 'send_payment_reminder'.tr),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                      () => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          controller.isSendingReminder.value
+                              ? 'dispatching_label'.tr
+                              : (pay.statusKind == PaymentStatusKind.failed
+                                  ? 'send_overdue_notice'.tr
+                                  : 'send_payment_reminder'.tr),
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
@@ -1402,20 +1411,28 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: isMuted ? Colors.white54 : Colors.white70,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isMuted ? Colors.white54 : Colors.white70,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        Text(
-          value,
-          style: GoogleFonts.firaCode(
-            color: isMuted ? Colors.white60 : Colors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: 8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: GoogleFonts.firaCode(
+              color: isMuted ? Colors.white60 : Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

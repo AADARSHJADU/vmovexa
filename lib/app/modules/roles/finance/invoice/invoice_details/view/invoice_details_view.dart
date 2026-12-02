@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -57,14 +58,22 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          return Column(
             children: [
-              _buildTopBar(),
-              const SizedBox(height: 14),
-              _buildHeaderSection(inv),
-              const SizedBox(height: 18),
-              _buildTaxInvoiceDocument(inv),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: _buildTopBar(),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  children: [
+                    _buildHeaderSection(inv),
+                    const SizedBox(height: 18),
+                    _buildTaxInvoiceDocument(inv),
+                  ],
+                ),
+              ),
             ],
           );
         }),
@@ -90,10 +99,16 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
         const SizedBox(width: 4),
         const Text('›', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
         const SizedBox(width: 4),
-        Obx(() => Text(
+        Expanded(
+          child: Obx(
+            () => Text(
               controller.invoice.value?.code ?? 'invoice_details'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
-            )),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -140,10 +155,10 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
-                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -153,6 +168,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                           ),
                           child: Text(
                             inv.status.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: inv.status.color,
                               fontSize: 11,
@@ -160,7 +177,6 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -170,6 +186,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                           ),
                           child: Text(
                             inv.typeDisplay,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Color(0xFF93C5FD),
                               fontSize: 10,
@@ -243,6 +261,21 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
 
   // ---------------- High-Fidelity GST Tax Invoice Document ----------------
   Widget _buildTaxInvoiceDocument(InvoiceModel inv) {
+    final user = StorageService.to.getUser();
+    final supplierName = (inv.rawData['supplier_name'] ?? inv.rawData['supplierName'] ?? user?.organization?.name ?? user?.companyName ?? 'vmovexa_pvt_ltd'.tr).toString();
+    final supplierAddress = (inv.rawData['supplier_address'] ?? inv.rawData['supplierAddress'] ?? user?.organization?.officeAddress ?? user?.officeAddress ?? '').toString();
+    final supplierGstin = (inv.rawData['supplier_gstin'] ?? inv.rawData['supplierGstin'] ?? user?.advertiser?['gstin'] ?? '').toString();
+    final supplierPan = (inv.rawData['supplier_pan'] ?? inv.rawData['supplierPan'] ?? user?.advertiser?['pan'] ?? '').toString();
+    final supplierState = (inv.rawData['supplier_state'] ?? inv.rawData['supplierState'] ?? user?.advertiser?['state'] ?? '').toString();
+
+    final bankName = (inv.rawData['bank_name'] ?? inv.rawData['bankName'] ?? '').toString();
+    final accountName = (inv.rawData['account_name'] ?? inv.rawData['accountName'] ?? supplierName).toString();
+    final accountNumber = (inv.rawData['account_number'] ?? inv.rawData['accountNumber'] ?? '').toString();
+    final ifscCode = (inv.rawData['ifsc_code'] ?? inv.rawData['ifscCode'] ?? '').toString();
+    final branch = (inv.rawData['branch_name'] ?? inv.rawData['branch'] ?? '').toString();
+    final upiVpa = (inv.rawData['upi_vpa'] ?? inv.rawData['upi_id'] ?? inv.rawData['upiId'] ?? '').toString();
+    final hasBankDetails = bankName.isNotEmpty || accountNumber.isNotEmpty || ifscCode.isNotEmpty || upiVpa.isNotEmpty;
+
     return Container(
       decoration: BoxDecoration(
         color: kDocBg,
@@ -260,62 +293,91 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Doc Header
+
           Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0x22FFFFFF), width: 1.5)),
+              border: Border(
+                bottom: BorderSide(
+                  color: Color(0x22FFFFFF),
+                  width: 1.5,
+                ),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'vmovexa_pvt_ltd'.tr,
-                      style: GoogleFonts.raleway(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.2,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'vmovexa_pvt_ltd'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.raleway(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'vmovexa_corporate_sub'.tr,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'tax_invoice_caps'.tr,
-                          style: GoogleFonts.raleway(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'original_for_recipient'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '#${inv.code}',
-                          style: GoogleFonts.firaCode(
-                            color: const Color(0xFF60A5FA),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      const SizedBox(height: 2),
 
+                      Text(
+                        'vmovexa_corporate_sub'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
+                      ),
+
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'tax_invoice_caps'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.raleway(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+
+                          Text(
+                            'original_for_recipient'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+
+                          Text(
+                            '#${inv.code}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.firaCode(
+                              color: const Color(0xFF60A5FA),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -343,23 +405,33 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'vmovexa_pvt_ltd'.tr,
+                        supplierName,
                         style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        '101, Business Hub, Bandra Kurla Complex, Mumbai, Maharashtra - 400051',
-                        style: TextStyle(color: Colors.white70, fontSize: 11.5),
-                      ),
-                      const SizedBox(height: 3),
-                      const Text(
-                        'GSTIN: 27M4BCY934D12S • PAN: AACCV1234F',
-                        style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
-                      ),
-                      const Text(
-                        'State: Maharashtra (Code: 27)',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
+                      if (supplierAddress.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          supplierAddress,
+                          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                        ),
+                      ],
+                      if (supplierGstin.isNotEmpty || supplierPan.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          [
+                            if (supplierGstin.isNotEmpty) 'GSTIN: $supplierGstin',
+                            if (supplierPan.isNotEmpty) 'PAN: $supplierPan',
+                          ].join(' • '),
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                      if (supplierState.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'State: $supplierState',
+                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -583,16 +655,24 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'total_amount_inc_gst'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+                          Expanded(
+                            child: Text(
+                              'total_amount_inc_gst'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+                            ),
                           ),
-                          Text(
-                            _formatCurrency(inv.amount),
-                            style: GoogleFonts.raleway(
-                              color: const Color(0xFF10B981),
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                          const SizedBox(width: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _formatCurrency(inv.amount),
+                              style: GoogleFonts.raleway(
+                                color: const Color(0xFF10B981),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                           ),
                         ],
@@ -605,34 +685,47 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
           ),
           const SizedBox(height: 16),
 
-          // Bank Settlement & Signatory Section
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x14FFFFFF),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0x1AFFFFFF)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'bank_settlement_remittance'.tr,
-                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('${'bank_name_label'.tr}: HDFC Bank Ltd', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-                  Text('${'account_name_label'.tr}: VMOVEXA PRIVATE LIMITED', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-                  Text('${'account_number_label'.tr}: 50200088219012', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                  Text('${'ifsc_code_label'.tr}: HDFC0000123 • ${'branch_label'.tr}: BKC, Mumbai', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-                  Text('${'upi_vpa_label'.tr}: vmovexa@hdfcbank', style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                ],
+          // Bank Settlement & Remittance Section (Only if details exist)
+          if (hasBankDetails) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0x14FFFFFF),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0x1AFFFFFF)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'bank_settlement_remittance'.tr,
+                      style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    if (bankName.isNotEmpty)
+                      Text('${'bank_name_label'.tr}: $bankName', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                    if (accountName.isNotEmpty)
+                      Text('${'account_name_label'.tr}: $accountName', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                    if (accountNumber.isNotEmpty)
+                      Text('${'account_number_label'.tr}: $accountNumber', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+                    if (ifscCode.isNotEmpty || branch.isNotEmpty)
+                      Text(
+                        [
+                          if (ifscCode.isNotEmpty) '${'ifsc_code_label'.tr}: $ifscCode',
+                          if (branch.isNotEmpty) '${'branch_label'.tr}: $branch',
+                        ].join(' • '),
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                      ),
+                    if (upiVpa.isNotEmpty)
+                      Text('${'upi_vpa_label'.tr}: $upiVpa', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
+          ],
 
           // Computer generated notice
           Container(

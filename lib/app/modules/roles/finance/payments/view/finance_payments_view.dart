@@ -28,65 +28,73 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: RefreshIndicator(
-          color: kPurple,
-          backgroundColor: kCardBg,
-          onRefresh: controller.onRefresh,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 14),
-                      _buildStatusTabs(),
-                      const SizedBox(height: 14),
-                      _buildSearchAndFilterBar(context),
-                      const SizedBox(height: 12),
-                      _buildActiveFilterChips(),
-                    ],
-                  ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: kPurple,
+                backgroundColor: kCardBg,
+                onRefresh: controller.onRefresh,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildStatusTabs(),
+                            const SizedBox(height: 14),
+                            _buildSearchAndFilterBar(context),
+                            const SizedBox(height: 12),
+                            _buildActiveFilterChips(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Obx(() {
+                      if (controller.isLoading.value && controller.payments.isEmpty) {
+                        return const SliverFillRemaining(
+                          child: Center(
+                            child: CircularProgressIndicator(color: kPurple),
+                          ),
+                        );
+                      }
+
+                      if (controller.payments.isEmpty) {
+                        return SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _buildEmptyState(),
+                        );
+                      }
+
+                      return SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              if (index < controller.payments.length) {
+                                final item = controller.payments[index];
+                                return _buildPaymentCard(context, item);
+                              } else {
+                                return _buildPaginationControls();
+                              }
+                            },
+                            childCount: controller.payments.length + 1,
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
-              Obx(() {
-                if (controller.isLoading.value && controller.payments.isEmpty) {
-                  return const SliverFillRemaining(
-                    child: Center(
-                      child: CircularProgressIndicator(color: kPurple),
-                    ),
-                  );
-                }
-
-                if (controller.payments.isEmpty) {
-                  return SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _buildEmptyState(),
-                  );
-                }
-
-                return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        if (index < controller.payments.length) {
-                          final item = controller.payments[index];
-                          return _buildPaymentCard(context, item);
-                        } else {
-                          return _buildPaginationControls();
-                        }
-                      },
-                      childCount: controller.payments.length + 1,
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -134,28 +142,32 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         // const SizedBox(height: 2),
         Row(
           children: [
-            Text(
-              'payment_settlements'.tr,
-              style: GoogleFonts.raleway(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+            Expanded(
+              child: Text(
+                'payment_settlements'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.raleway(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Obx(
-                  () => IconButton(
+              () => IconButton(
                 onPressed: controller.onRefresh,
                 icon: controller.isRefreshing.value
                     ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white70,
-                  ),
-                )
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white70,
+                        ),
+                      )
                     : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
                 tooltip: 'refresh_settlements'.tr,
               ),
@@ -165,6 +177,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         const SizedBox(height: 3),
         Text(
           'audit_inward_sub'.tr,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.raleway(
             color: Colors.white54,
             fontSize: 12,
@@ -722,62 +736,80 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Amount
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'settlement_amount_caps'.tr,
-                            style: const TextStyle(
-                              color: Colors.white38,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            formattedAmount,
-                            style: GoogleFonts.firaCode(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Method & Date
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            methodLabel.toUpperCase(),
-                            style: const TextStyle(
-                              color: Color(0xFF93C5FD),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today_rounded,
-                                size: 10,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'settlement_amount_caps'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
                                 color: Colors.white38,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                settlementDate,
-                                style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
+                            ),
+                            const SizedBox(height: 3),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                formattedAmount,
+                                style: GoogleFonts.firaCode(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+
+                      // Method & Date
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              methodLabel.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF93C5FD),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today_rounded,
+                                  size: 10,
+                                  color: Colors.white38,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    settlementDate,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white54,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -799,12 +831,16 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         style: const TextStyle(color: Colors.white38, fontSize: 10),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        (invoice?['code'] ?? campaign?['code']).toString(),
-                        style: GoogleFonts.firaCode(
-                          color: const Color(0xFF60A5FA),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          (invoice?['code'] ?? campaign?['code']).toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.firaCode(
+                            color: const Color(0xFF60A5FA),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -835,12 +871,16 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     ),
                   ),
                   icon: const Icon(Icons.visibility_rounded, size: 15, color: Colors.white),
-                  label: Text(
-                    'view_details'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                  label: Flexible(
+                    child: Text(
+                      'view_details'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -872,14 +912,19 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '${'page_indicator'.tr} $current / $totalP ($totalI)',
-              style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                '${'page_indicator'.tr} $current / $totalP ($totalI)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white60,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Row(
               children: [
                 IconButton(

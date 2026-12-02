@@ -18,6 +18,8 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         status.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: GoogleFonts.raleway(
           color: color,
           fontSize: 11,

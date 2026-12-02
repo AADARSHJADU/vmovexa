@@ -744,39 +744,31 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header with GPS Auto-Detect Button
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildSectionHeader(
-                title: 'step2_header_title'.tr,
-                subtitle: 'step2_header_sub'.tr,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Obx(() {
-              return ElevatedButton.icon(
-                onPressed: controller.isDetectingGps.value ? null : () => controller.detectCurrentGps(),
-                icon: controller.isDetectingGps.value
-                    ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.my_location_rounded, size: 15, color: Colors.white),
-                label: Text(
-                  controller.isDetectingGps.value ? 'detecting_gps'.tr : 'auto_detect_gps'.tr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF059669),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              );
-            }),
-          ],
+        _buildSectionHeader(
+          title: 'step2_header_title'.tr,
+          subtitle: 'step2_header_sub'.tr,
         ),
+        const SizedBox(height: 10),
+        Obx(() {
+          return ElevatedButton.icon(
+            onPressed: controller.isDetectingGps.value ? null : () => controller.detectCurrentGps(),
+            icon: controller.isDetectingGps.value
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Icon(Icons.my_location_rounded, size: 15, color: Colors.white),
+            label: Text(
+              controller.isDetectingGps.value ? 'detecting_gps'.tr : 'auto_detect_gps'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF059669),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          );
+        }),
         const SizedBox(height: 14),
 
         // Google Places Autocomplete Search Box

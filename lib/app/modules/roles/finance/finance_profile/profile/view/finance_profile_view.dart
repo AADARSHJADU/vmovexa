@@ -30,22 +30,27 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Obx(
-          () => controller.isLoading.value
-              ? const Center(child: CircularProgressIndicator(color: kPurple,))
-              : RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
-                  onRefresh: controller.onRefresh,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 16),
-                      _buildIdentityHeroCard(),
-                      const SizedBox(height: 14),
-                      _build3CoreStatPills(),
-                      const SizedBox(height: 22),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: _buildHeader(),
+            ),
+            Expanded(
+              child: Obx(
+                () => controller.isLoading.value
+                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    : RefreshIndicator(
+                        color: kPurple,
+                        backgroundColor: kCardBg,
+                        onRefresh: controller.onRefresh,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            _buildIdentityHeroCard(),
+                            const SizedBox(height: 14),
+                            _build3CoreStatPills(),
+                            const SizedBox(height: 22),
 
                       // Section 1: Account & Security (Admin Panel Mirror)
                       Text(
@@ -157,6 +162,9 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                     ],
                   ),
                 ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -200,6 +208,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                 children: [
                   Text(
                     'profile_finance_account'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 19,
@@ -210,6 +220,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                   const SizedBox(height: 2),
                   Text(
                     'manage_finance_credentials'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],
@@ -428,6 +440,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
         children: [
           Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Color(0xFF94A3B8),
               fontSize: 9.5,
@@ -436,15 +450,17 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w900,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: valueColor,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w900,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

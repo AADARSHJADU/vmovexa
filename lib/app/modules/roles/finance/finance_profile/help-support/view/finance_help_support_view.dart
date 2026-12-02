@@ -101,20 +101,28 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'finance_help.portal_breadcrumb'.tr,
-                          style: const TextStyle(color: kMuted, fontSize: 11),
+                        Flexible(
+                          child: Text(
+                            'finance_help.portal_breadcrumb'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: kMuted, fontSize: 11),
+                          ),
                         ),
                         const Text(
                           '  /  ',
                           style: TextStyle(color: kMuted, fontSize: 11),
                         ),
-                        Text(
-                          'finance_help.help_breadcrumb'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            'finance_help.help_breadcrumb'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF818CF8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -165,12 +173,16 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       children: [
                         const Icon(Icons.add_circle_outline, color: Colors.white, size: 15),
                         const SizedBox(width: 6),
-                        Text(
-                          'finance_help.raise_ticket'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'finance_help.raise_ticket'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -194,12 +206,16 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       children: [
                         const Icon(Icons.confirmation_number_outlined, color: kMuted, size: 15),
                         const SizedBox(width: 6),
-                        Text(
-                          'finance_help.ticket_history'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'finance_help.ticket_history'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -235,12 +251,19 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     ),
                   ),
                   child: Center(
-                    child: Text(
-                      '${'finance_help.faqs'.tr} & ${'finance_help.user_guides'.tr}',
-                      style: TextStyle(
-                        color: controller.activeTabIndex.value == 0 ? Colors.white : kMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${'finance_help.faqs'.tr} & ${'finance_help.user_guides'.tr}',
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: controller.activeTabIndex.value == 0 ? Colors.white : kMuted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),

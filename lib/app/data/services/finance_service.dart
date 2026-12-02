@@ -221,6 +221,15 @@ class FinanceService extends GetxService {
     );
   }
 
+  /// GET /finance/campaign-payments/:id
+  Future<ApiResponseModel<Map<String, dynamic>>> getCampaignPayment(String id) async {
+    return _http.get<Map<String, dynamic>>(
+      ApiConstants.financeCampaignPaymentOne(id),
+      requiresAuth: true,
+      create: (data) => data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{},
+    );
+  }
+
   /// POST /finance/campaign-payments/:id/share-link
   Future<ApiResponseModel<dynamic>> shareCampaignPaymentLink(
     String id, [

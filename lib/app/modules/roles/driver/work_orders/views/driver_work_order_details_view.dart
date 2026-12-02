@@ -233,19 +233,29 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'assigned_technician_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'assigned_technician_title'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: hasTech
                       ? const Color(0xFF10B981).withValues(alpha: 0.15)
@@ -254,8 +264,13 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                 ),
                 child: Text(
                   hasTech ? 'assigned'.tr : 'pending_dispatch'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                   style: TextStyle(
-                    color: hasTech ? const Color(0xFF10B981) : Colors.orangeAccent,
+                    color: hasTech
+                        ? const Color(0xFF10B981)
+                        : Colors.orangeAccent,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -489,16 +504,25 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+
             Row(
               children: [
-                const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 20),
+                const Icon(
+                  Icons.star_rounded,
+                  color: Color(0xFFF59E0B),
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
-                Text(
-                  'rate_technician_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'rate_technician_title'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

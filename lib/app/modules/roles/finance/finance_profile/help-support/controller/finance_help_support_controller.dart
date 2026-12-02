@@ -303,10 +303,17 @@ class FinanceHelpSupportController extends GetxController {
 
           if (items.isNotEmpty) {
             myTickets.assignAll(items.map((e) => SupportTicketItem.fromJson(Map<String, dynamic>.from(e as Map))).toList());
+          } else {
+            myTickets.clear();
           }
+        } else {
+          myTickets.clear();
         }
+      } else {
+        myTickets.clear();
       }
     } catch (e) {
+      myTickets.clear();
       debugPrint('Error loading finance support tickets: $e');
     }
   }

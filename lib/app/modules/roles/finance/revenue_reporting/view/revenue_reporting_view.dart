@@ -288,16 +288,19 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               ),
             ],
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'monospace',
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'monospace',
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           Text(
             sub,
@@ -1633,10 +1636,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          '${'total'.tr}: $totalItems',
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+        Expanded(
+          child: Text(
+            '${'total'.tr}: $totalItems',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white38, fontSize: 11),
+          ),
         ),
+        const SizedBox(width: 8),
         Row(
           children: [
             IconButton(

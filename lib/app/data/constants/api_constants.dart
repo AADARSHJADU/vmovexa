@@ -235,6 +235,7 @@ class ApiConstants {
   static String financePaymentOne(String id) => '/finance/payments/$id';
   static String financePaymentReminder(String id) => '/finance/payments/$id/send-reminder';
   static const String financeCampaignPayments = '/finance/campaign-payments';
+  static String financeCampaignPaymentOne(String id) => '/finance/campaign-payments/$id';
   static String financeCampaignPaymentShare(String id) => '/finance/campaign-payments/$id/share-link';
   static String financeCampaignPaymentManual(String id) => '/finance/campaign-payments/$id/manual-pay';
   static const String financeReconciliationSummary = '/finance/reconciliation/summary';
