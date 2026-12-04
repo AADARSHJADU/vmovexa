@@ -567,7 +567,23 @@ class AddDriverView extends GetView<AddDriverController> {
                         subtitle: 'status_notes_desc'.tr,
                         children: [
                           _buildLabel('duty_status'.tr),
-                          Obx(
+                          Obx(() {
+                            final current = controller.status.value;
+                            final safeValue = controller.statuses.contains(current) ? current : null;
+
+                            return CustomTextField(
+                              hintText: 'select_duty_status'.tr,
+                              prefixSvg: 'assets/icons/shield.svg',
+                              isDropdown: true,
+                              dropdownValue: safeValue,
+                              dropdownItems: controller.statuses,
+                              dropdownLabelBuilder: _statusLabel,
+                              onDropdownChanged: (val) {
+                                if (val != null) controller.status.value = val;
+                              },
+                            );
+                          }),
+                          /* Obx(
                             () => CustomTextField(
                               hintText: 'select_duty_status'.tr,
                               prefixSvg: 'assets/icons/shield.svg',
@@ -579,7 +595,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 if (val != null) controller.status.value = val;
                               },
                             ),
-                          ),
+                          ),*/
                           const SizedBox(height: 14),
 
                           _buildLabel('internal_notes_opt'.tr),

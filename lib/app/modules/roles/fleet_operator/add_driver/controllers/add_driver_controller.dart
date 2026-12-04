@@ -128,9 +128,16 @@ class AddDriverController extends GetxController {
     'Other',
   ];
 
+  // final RxString status = 'available'.obs;
+  // final List<String> statuses = const ['available', 'on_duty', 'off_duty', 'pending_approval'];
   final RxString status = 'available'.obs;
-  final List<String> statuses = const ['available', 'on_duty', 'off_duty', 'pending_approval'];
-
+  final List<String> statuses = const [
+    'available',
+    'on_duty',
+    'off_duty',
+    'pending_approval',
+    'compliance_blocked',
+  ];
   // Dynamic Dropdown Lists from API
   final RxList<DepotItemModel> depotsList = <DepotItemModel>[].obs;
   final RxnString selectedDepotId = RxnString();
