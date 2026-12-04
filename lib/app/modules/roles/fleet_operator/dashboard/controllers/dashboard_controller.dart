@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/data/services/auth_service.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/user_model.dart';
@@ -277,10 +277,8 @@ class FleetOpDashboardController extends GetxController {
     );
   }
 
-  void logout() async {
-    try {
-      await AuthService.to.logout();
-    } catch (_) {}
-    Get.offAllNamed(Routes.LOGIN);
-  }
+  /// Shows logout confirmation dialog before logging out.
+  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performFleetOpLogout();
 }

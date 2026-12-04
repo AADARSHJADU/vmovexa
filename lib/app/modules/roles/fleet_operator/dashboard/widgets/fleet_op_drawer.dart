@@ -231,6 +231,7 @@ class FleetOpDrawer extends StatelessWidget {
                   const SizedBox(height: 12),
                   // --- SECTION 3: ANALYTICS & ALERTS ---
                   _buildSectionHeader('analytics_alerts'.tr.toUpperCase()),
+                 /* _buildSectionHeader('analytics_alerts'.tr.toUpperCase()),
                   _buildDrawerItem(
                     icon: Icons.bar_chart_rounded,
                     title: 'analytics_reports'.tr,
@@ -239,16 +240,16 @@ class FleetOpDrawer extends StatelessWidget {
                       Get.back();
                       Get.toNamed(Routes.VEHICLE_ANALYTICS);
                     },
-                  ),
-                  // _buildDrawerItem(
-                  //   icon: Icons.history_rounded,
-                  //   title: 'activity_logs'.tr,
-                  //   color: const Color(0xFF06B6D4),
-                  //   onTap: () {
-                  //     Get.back();
-                  //     Get.toNamed(Routes.ACTIVITY_LOGS);
-                  //   },
-                  // ),
+                  ),*/
+                 /* _buildDrawerItem(
+                    icon: Icons.history_rounded,
+                    title: 'activity_logs'.tr,
+                    color: const Color(0xFF06B6D4),
+                    onTap: () {
+                      Get.back();
+                      Get.toNamed(Routes.ACTIVITY_LOGS);
+                    },
+                  ),*/
                   _buildDrawerItem(
                     icon: Icons.notifications_active_outlined,
                     title: 'alerts_events'.tr,
@@ -314,7 +315,7 @@ class FleetOpDrawer extends StatelessWidget {
                     color: Colors.redAccent,
                     onTap: () {
                       Get.back();
-                      controller.logout();
+                      controller.confirmLogout();
                     },
                   ),
                   const SizedBox(height: 20),
