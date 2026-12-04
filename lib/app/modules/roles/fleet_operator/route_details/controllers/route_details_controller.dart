@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../data/models/fleet_models.dart';
+import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_theme.dart';
@@ -13,9 +14,41 @@ class RouteDetailsController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool actionLoading = false.obs;
   final RxBool assignLoading = false.obs;
-  final RxInt activeTab = 0.obs; // 0: Stops Sequence, 1: Vehicle Deployments
+  final RxInt activeTab = 0.obs; // 0: Interactive Route Map, 1: Stops Timeline, 2: Assigned Vehicles
 
   dynamic routeId;
+
+  // Admin-panel aligned RBAC permission helpers
+  bool can(String rel) {
+    final user = Get.isRegistered<AuthService>() ? AuthService.to.currentUser : null;
+    if (user == null) return false;
+    final perms = user.permissions;
+    final roleUpper = (user.role ?? '').toUpperCase();
+    if (perms.isEmpty) {
+      if (rel == 'routes.approve') {
+        return roleUpper.contains('ADMIN') ||
+            roleUpper.contains('SUPER') ||
+            roleUpper.contains('TENANT');
+      }
+      return true;
+    }
+    if (perms.contains('*')) return true;
+    String portal = 'fleet';
+    if (roleUpper.contains('SUPER')) {
+      portal = 'superadmin';
+    } else if (roleUpper.contains('TENANT') || roleUpper.contains('ADMIN')) {
+      portal = 'admin';
+    } else if (roleUpper.contains('FLEET')) {
+      portal = 'fleet';
+    }
+    return perms.contains(rel) || perms.contains('$portal.$rel');
+  }
+
+  bool get canUpdate => can('routes.update');
+  bool get canDelete => can('routes.delete');
+  bool get canApprove => can('routes.approve');
+  bool get canViewVehicles => can('vehicles.view');
+  bool get canAssign => can('routes.assign') && canViewVehicles;
 
   @override
   void onInit() {
@@ -42,7 +75,7 @@ class RouteDetailsController extends GetxController {
       await Future.wait([
         _loadRouteDetails(),
         _loadRouteVehicles(),
-        _loadAvailableVehicles(),
+        if (canAssign) _loadAvailableVehicles(),
       ]);
     } catch (e) {
       debugPrint('Error loading route details: $e');
@@ -62,6 +95,8 @@ class RouteDetailsController extends GetxController {
     final res = await FleetService.to.getRouteVehicles(routeId.toString());
     if (res.success && res.data != null) {
       routeVehicles.assignAll(res.data!);
+    } else if (route.value != null && route.value!.assignments.isNotEmpty) {
+      routeVehicles.assignAll(route.value!.assignments);
     } else {
       routeVehicles.clear();
     }
@@ -90,7 +125,7 @@ class RouteDetailsController extends GetxController {
       if (res.success) {
         Get.snackbar(
           'success'.tr,
-          'Route is now active and operational.',
+          'route_approved_activated_msg'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -111,7 +146,7 @@ class RouteDetailsController extends GetxController {
   void openRejectDialog() {
     final reasonController = TextEditingController();
     Get.defaultDialog(
-      title: 'reject_btn'.tr,
+      title: 'reject_transit_route'.tr,
       titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
       backgroundColor: const Color(0xFF1E293B),
       radius: 12,
@@ -119,9 +154,9 @@ class RouteDetailsController extends GetxController {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           children: [
-            const Text(
-              'Enter rejection feedback for this route corridor:',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            Text(
+              'reject_route_feedback_prompt'.tr,
+              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -143,7 +178,11 @@ class RouteDetailsController extends GetxController {
         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF43F5E)),
         onPressed: () async {
           final r = reasonController.text.trim();
-          if (r.isEmpty) return;
+          if (r.isEmpty) {
+            Get.snackbar('error'.tr, 'please_enter_rejection_reason'.tr,
+                snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
+            return;
+          }
           Get.back();
           actionLoading.value = true;
           try {
@@ -152,6 +191,9 @@ class RouteDetailsController extends GetxController {
               Get.snackbar('success'.tr, 'route_marked_as_rejected'.tr,
                   snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFFF43F5E), colorText: Colors.white);
               _loadRouteDetails();
+            } else {
+              Get.snackbar('error'.tr, res.message ?? 'failed_to_reject_route'.tr,
+                  snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
             }
           } catch (e) {
             Get.snackbar('error'.tr, e.toString(),
@@ -160,7 +202,7 @@ class RouteDetailsController extends GetxController {
             actionLoading.value = false;
           }
         },
-        child: Text('reject_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        child: Text('confirm_rejection'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),
@@ -171,15 +213,15 @@ class RouteDetailsController extends GetxController {
 
   void confirmDelete() {
     Get.defaultDialog(
-      title: 'delete'.tr,
+      title: 'delete_route'.tr,
       titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
       backgroundColor: const Color(0xFF1E293B),
       radius: 12,
-      content: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
-          'Are you sure you want to delete this route?\nAll waypoint stops and schedules will be permanently removed.',
-          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          'confirm_delete_route_msg'.tr,
+          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
           textAlign: TextAlign.center,
         ),
       ),
@@ -194,11 +236,14 @@ class RouteDetailsController extends GetxController {
               Get.back(result: true);
               Get.snackbar(
                 'success'.tr,
-                'Route removed successfully',
+                'route_deleted_success'.tr,
                 snackPosition: SnackPosition.BOTTOM,
                 backgroundColor: const Color(0xFF10B981),
                 colorText: Colors.white,
               );
+            } else {
+              Get.snackbar('error'.tr, res.message ?? 'failed_to_delete_route'.tr,
+                  snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
             }
           } catch (e) {
             Get.snackbar('error'.tr, e.toString(),
@@ -240,10 +285,10 @@ class RouteDetailsController extends GetxController {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                          gradient: AppTheme.primaryGradient,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.directions_bus_rounded, color: Color(0xFF818CF8), size: 22),
+                        child: const Icon(Icons.directions_bus_rounded, color: Colors.white, size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -251,12 +296,14 @@ class RouteDetailsController extends GetxController {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'deploy_vehicle_to_route'.tr,
+                              'allocate_vehicle_to_route'.tr,
                               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                             ),
-                            const Text(
-                              'Allocate a bus onto this corridor schedule',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                            Text(
+                              '${'bind_bus_to_corridor'.tr} "${route.value?.name ?? ''}"',
+                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
@@ -287,9 +334,14 @@ class RouteDetailsController extends GetxController {
                         dropdownColor: const Color(0xFF1E293B),
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         items: availableVehicles.map((v) {
+                          final modelLabel = v.model.isNotEmpty ? v.model : 'bus_label'.tr;
                           return DropdownMenuItem<String>(
                             value: v.id.toString(),
-                            child: Text('${v.registrationNumber} • ${v.make} ${v.model} (${v.fuelType})'),
+                            child: Text(
+                              '${v.registrationNumber} ($modelLabel - ${'status'.tr}: ${v.status})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -388,9 +440,13 @@ class RouteDetailsController extends GetxController {
                             };
                             final res = await FleetService.to.assignVehicleToRoute(routeId.toString(), payload);
                             if (res.success) {
+                              final rawStatus = (res.data is Map ? res.data['status']?.toString() : null) ?? '';
+                              final isPendingApproval = rawStatus.toLowerCase() == 'pending_approval';
                               Get.snackbar(
                                 'success'.tr,
-                                'Bus has been deployed onto route schedule.',
+                                isPendingApproval
+                                    ? 'vehicle_allocation_submitted_admin_msg'.tr
+                                    : 'vehicle_allocated_route_success_msg'.tr,
                                 snackPosition: SnackPosition.BOTTOM,
                                 backgroundColor: const Color(0xFF10B981),
                                 colorText: Colors.white,
@@ -438,16 +494,123 @@ class RouteDetailsController extends GetxController {
     );
   }
 
+  Future<void> approveAssignment(RouteAssignmentModel assign) async {
+    assignLoading.value = true;
+    try {
+      final res = await FleetService.to.approveRouteAssignment(assign.id.toString());
+      if (res.success) {
+        Get.snackbar(
+          'success'.tr,
+          'vehicle_assignment_approved_msg'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+        );
+        _loadRouteVehicles();
+        _loadRouteDetails();
+      } else {
+        Get.snackbar(
+          'error'.tr,
+          res.message ?? 'failed_to_approve_assignment'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar('error'.tr, e.toString(),
+          snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
+    } finally {
+      assignLoading.value = false;
+    }
+  }
+
+  void rejectAssignment(RouteAssignmentModel assign) {
+    final reasonController = TextEditingController();
+    Get.defaultDialog(
+      title: 'reject_assignment_title'.tr,
+      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: const Color(0xFF1E293B),
+      radius: 12,
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          children: [
+            Text(
+              'enter_rejection_reason_label'.tr,
+              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              maxLines: 3,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                hintText: 'enter_reason_hint'.tr,
+                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                filled: true,
+                fillColor: const Color(0xFF0F172A),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      confirm: ElevatedButton(
+        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF43F5E)),
+        onPressed: () async {
+          final reason = reasonController.text.trim().isNotEmpty
+              ? reasonController.text.trim()
+              : 'assignment_rejected_by_admin'.tr;
+          Get.back();
+          assignLoading.value = true;
+          try {
+            final res = await FleetService.to.rejectRouteAssignment(assign.id.toString(), reason);
+            if (res.success) {
+              Get.snackbar(
+                'success'.tr,
+                'vehicle_assignment_rejected_msg'.tr,
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: const Color(0xFFF43F5E),
+                colorText: Colors.white,
+              );
+              _loadRouteVehicles();
+              _loadRouteDetails();
+            } else {
+              Get.snackbar(
+                'error'.tr,
+                res.message ?? 'failed_to_reject_assignment'.tr,
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: Colors.redAccent,
+                colorText: Colors.white,
+              );
+            }
+          } catch (e) {
+            Get.snackbar('error'.tr, e.toString(),
+                snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
+          } finally {
+            assignLoading.value = false;
+          }
+        },
+        child: Text('reject_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
+      cancel: TextButton(
+        onPressed: () => Get.back(),
+        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+      ),
+    );
+  }
+
   Future<void> removeAssignment(RouteAssignmentModel assign) async {
     final confirmed = await Get.defaultDialog<bool>(
-      title: 'remove_action'.tr,
+      title: 'remove_assignment'.tr,
       titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
       backgroundColor: const Color(0xFF1E293B),
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
-          'Remove vehicle "${assign.vehicleRegNo}" from this route corridor?',
+          '${'confirm_remove_vehicle_assignment'.tr} (${assign.vehicleRegNo})',
           style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
           textAlign: TextAlign.center,
         ),

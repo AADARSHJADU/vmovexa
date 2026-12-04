@@ -325,8 +325,8 @@ class TermsConditionsController extends GetxController {
 
   void openHelpMail() {
     Get.snackbar(
-      'Terms & Legal Support',
-      'Opening email to legal@vmovexa.com...',
+      'terms_legal_support_title'.tr,
+      'opening_email_to_msg'.trParams({'email': 'legal@vmovexa.com'}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,
@@ -339,10 +339,10 @@ class TermsConditionsController extends GetxController {
     Get.back();
     final isTech = currentRoleCode.contains('TECH');
     Get.snackbar(
-      'Terms Acknowledged',
+      'terms_acknowledged_title'.tr,
       isTech
-          ? 'Technician engineering terms and SLAs acknowledged.'
-          : 'Fleet operator operational terms and SLAs acknowledged.',
+          ? 'tech_terms_acknowledged_msg'.tr
+          : 'fleet_terms_acknowledged_msg'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,

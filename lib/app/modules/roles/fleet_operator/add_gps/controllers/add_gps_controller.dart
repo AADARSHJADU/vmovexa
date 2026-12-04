@@ -183,8 +183,8 @@ class AddGpsController extends GetxController {
       serialNoController.text = 'SN-${randomDigits.substring(7)}';
     }
     Get.snackbar(
-      'IMEI Captured',
-      'Captured 15-digit IMEI code: $randomDigits',
+      'imei_captured_title'.tr,
+      'imei_captured_msg'.trParams({'code': randomDigits}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
@@ -201,7 +201,7 @@ class AddGpsController extends GetxController {
         _uploadImage(File(picked.path));
       }
     } catch (e) {
-      Get.snackbar('Image Error', 'Failed to pick image: $e');
+      Get.snackbar('image_error_title'.tr, '${'failed_pick_image'.tr}: $e');
     }
   }
 
@@ -218,8 +218,8 @@ class AddGpsController extends GetxController {
         if (url != null) {
           imageUrl.value = url.toString();
           Get.snackbar(
-            'Photo Uploaded',
-            'Hardware photo uploaded successfully',
+            'photo_uploaded_title'.tr,
+            'hardware_photo_uploaded_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -234,8 +234,8 @@ class AddGpsController extends GetxController {
   Future<void> submitForm() async {
     if (imeiController.text.trim().isEmpty) {
       Get.snackbar(
-        'Required Field Missing',
-        'Please enter or scan the 15-digit GPS IMEI code.',
+        'required_field_missing'.tr,
+        'enter_scan_imei_msg'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -289,16 +289,16 @@ class AddGpsController extends GetxController {
           }
           Get.back(result: true);
           Get.snackbar(
-            'Updated',
-            'Edge Device configuration updated successfully!',
+            'updated_title'.tr,
+            'edge_device_updated_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
           Get.snackbar(
-            'Error',
-            res.message ?? 'Failed to update Edge Device',
+            'error'.tr,
+            res.message ?? 'failed_update_edge'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
@@ -315,16 +315,16 @@ class AddGpsController extends GetxController {
           }
           Get.back(result: true);
           Get.snackbar(
-            'Registered',
-            'Edge Device registered successfully!',
+            'registered_title'.tr,
+            'edge_device_registered_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
           Get.snackbar(
-            'Error',
-            res.message ?? 'Failed to register Edge Device',
+            'error'.tr,
+            res.message ?? 'failed_register_edge'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
@@ -332,7 +332,7 @@ class AddGpsController extends GetxController {
         }
       }
     } catch (e) {
-      Get.snackbar('Error', 'Submission failed: $e');
+      Get.snackbar('error'.tr, '${'submission_failed'.tr}: $e');
     } finally {
       isSubmitting.value = false;
     }

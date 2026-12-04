@@ -311,8 +311,8 @@ class LiveTrackingController extends GetxController {
         await launchUrl(uri);
       } else {
         Get.snackbar(
-          'Phone Call',
-          'Dialing $phone',
+          'phone_call_title'.tr,
+          'dialing_number_msg'.trParams({'phone': phone}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF6366F1),
           colorText: Colors.white,
@@ -320,8 +320,8 @@ class LiveTrackingController extends GetxController {
       }
     } catch (_) {
       Get.snackbar(
-        'Phone Call',
-        'Dialing $phone',
+        'phone_call_title'.tr,
+        'dialing_number_msg'.trParams({'phone': phone}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -337,7 +337,7 @@ class LiveTrackingController extends GetxController {
       if (await canLaunchUrl(url)) {
         await launchUrl(url, mode: LaunchMode.externalApplication);
       } else {
-        Get.snackbar('Navigation', 'Google Maps opening for $lat, $lng');
+        Get.snackbar('navigation_title'.tr, 'opening_gmaps_msg'.trParams({'lat': '$lat', 'lng': '$lng'}));
       }
     } catch (_) {}
   }

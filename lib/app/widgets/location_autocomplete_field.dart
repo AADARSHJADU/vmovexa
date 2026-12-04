@@ -17,6 +17,11 @@ class LocationAutocompleteField extends StatefulWidget {
   final VoidCallback? onCleared;
   final Color accentColor;
   final bool required;
+  final bool showCoordsToggle;
+  final String? editCoordsLabel;
+  final String? hideCoordsLabel;
+  final String? latitudeLabel;
+  final String? longitudeLabel;
 
   const LocationAutocompleteField({
     super.key,
@@ -33,6 +38,11 @@ class LocationAutocompleteField extends StatefulWidget {
     this.onCleared,
     this.accentColor = const Color(0xFF6366F1),
     this.required = false,
+    this.showCoordsToggle = true,
+    this.editCoordsLabel,
+    this.hideCoordsLabel,
+    this.latitudeLabel,
+    this.longitudeLabel,
   });
 
   @override
@@ -169,7 +179,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                 ],
               ),
             ),
-            if (widget.latController != null &&
+            if (widget.showCoordsToggle &&
+                widget.latController != null &&
                 widget.lngController != null)
               InkWell(
                 onTap: () {
@@ -194,7 +205,9 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        _showManualCoords ? 'Hide Coords' : 'Edit Coords',
+                        _showManualCoords
+                            ? (widget.hideCoordsLabel ?? 'Hide Coords')
+                            : (widget.editCoordsLabel ?? 'Edit Coords'),
                         style: TextStyle(
                           color: widget.accentColor,
                           fontSize: 11,
@@ -370,7 +383,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Latitude', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text(widget.latitudeLabel ?? 'Latitude', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       TextField(
                         controller: widget.latController,
@@ -394,7 +407,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Longitude', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text(widget.longitudeLabel ?? 'Longitude', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       TextField(
                         controller: widget.lngController,

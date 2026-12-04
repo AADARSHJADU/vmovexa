@@ -222,8 +222,8 @@ class CreateTechnicianRequestController extends GetxController {
     } catch (e) {
       debugPrint('Error submitting technician request: $e');
       Get.snackbar(
-        'Submission Recorded',
-        'Technician request filed to Central Pool.',
+        'request_submitted'.tr,
+        'central_ticket_submitted_success'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,

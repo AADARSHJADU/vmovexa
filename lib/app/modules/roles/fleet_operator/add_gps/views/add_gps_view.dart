@@ -232,14 +232,14 @@ class AddGpsView extends GetView<AddGpsController> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFF1E293B), strokeAlign: BorderSide.strokeAlignInside),
       ),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add_a_photo_outlined, color: AppColors.textMuted, size: 30),
-          SizedBox(height: 6),
+          const Icon(Icons.add_a_photo_outlined, color: AppColors.textMuted, size: 30),
+          const SizedBox(height: 6),
           Text(
-            'Upload Edge Hardware Unit Photo',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
+            'upload_edge_photo'.tr,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -258,7 +258,7 @@ class AddGpsView extends GetView<AddGpsController> {
       child: Column(
         children: [
           _buildTextField(
-            label: 'Box ID / Hardware Code *',
+            label: 'box_id_hardware_code_req'.tr,
             controller: controller.codeController,
             hint: 'e.g. EDGE-10492',
           ),
@@ -268,9 +268,9 @@ class AddGpsView extends GetView<AddGpsController> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'MAC Address / IMEI *',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+              Text(
+                'mac_address_imei_req'.tr,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Row(
@@ -309,14 +309,14 @@ class AddGpsView extends GetView<AddGpsController> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFF6366F1)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF818CF8), size: 18),
-                          SizedBox(width: 4),
+                          const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF818CF8), size: 18),
+                          const SizedBox(width: 4),
                           Text(
-                            'Scan',
-                            style: TextStyle(color: Color(0xFF818CF8), fontWeight: FontWeight.bold, fontSize: 12),
+                            'scan_btn'.tr,
+                            style: const TextStyle(color: Color(0xFF818CF8), fontWeight: FontWeight.bold, fontSize: 12),
                           ),
                         ],
                       ),
@@ -334,7 +334,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
-                    label: 'Vendor',
+                    label: 'vendor_label'.tr,
                     value: controller.selectedVendor.value,
                     items: controller.vendors,
                     onChanged: (val) {
@@ -347,7 +347,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
-                    label: 'Model',
+                    label: 'model_label'.tr,
                     value: controller.selectedModel.value,
                     items: controller.models,
                     onChanged: (val) {
@@ -404,6 +404,7 @@ class AddGpsView extends GetView<AddGpsController> {
                     label: 'sim_provider'.tr,
                     value: controller.selectedProvider.value,
                     items: controller.providers,
+                    labelBuilder: _providerLabel,
                     onChanged: (val) {
                       if (val != null) controller.selectedProvider.value = val;
                     },
@@ -417,6 +418,7 @@ class AddGpsView extends GetView<AddGpsController> {
                     label: 'network_type'.tr,
                     value: controller.selectedNetworkType.value,
                     items: controller.networkTypes,
+                    labelBuilder: _networkTypeLabel,
                     onChanged: (val) {
                       if (val != null) controller.selectedNetworkType.value = val;
                     },
@@ -489,9 +491,9 @@ class AddGpsView extends GetView<AddGpsController> {
                       dropdownColor: const Color(0xFF1E293B),
                       icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
                       style: const TextStyle(color: Colors.white, fontSize: 13),
-                      hint: const Text(
-                        'Unassigned (Keep in Stock Inventory)',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      hint: Text(
+                        'unassigned_in_stock'.tr,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
@@ -526,6 +528,7 @@ class AddGpsView extends GetView<AddGpsController> {
               label: 'mounting_position'.tr,
               value: controller.selectedMountingPosition.value,
               items: controller.mountingPositions,
+              labelBuilder: _mountingLabel,
               onChanged: (val) {
                 if (val != null) controller.selectedMountingPosition.value = val;
               },
@@ -539,6 +542,7 @@ class AddGpsView extends GetView<AddGpsController> {
               label: 'power_wiring_source'.tr,
               value: controller.selectedPowerWire.value,
               items: controller.powerWires,
+              labelBuilder: _powerWireLabel,
               onChanged: (val) {
                 if (val != null) controller.selectedPowerWire.value = val;
               },
@@ -575,9 +579,9 @@ class AddGpsView extends GetView<AddGpsController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Installation / Technician Notes',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+          Text(
+            'install_tech_notes_label'.tr,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Container(
@@ -703,6 +707,7 @@ class AddGpsView extends GetView<AddGpsController> {
     required String value,
     required List<String> items,
     required ValueChanged<String?> onChanged,
+    String Function(String)? labelBuilder,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,7 +735,7 @@ class AddGpsView extends GetView<AddGpsController> {
               items: items.map((item) {
                 return DropdownMenuItem<String>(
                   value: item,
-                  child: Text(item, overflow: TextOverflow.ellipsis),
+                  child: Text(labelBuilder?.call(item) ?? item, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               onChanged: onChanged,
@@ -739,5 +744,45 @@ class AddGpsView extends GetView<AddGpsController> {
         ),
       ],
     );
+  }
+
+  String _providerLabel(String val) {
+    if (val == 'International') return 'provider_international'.tr;
+    return val;
+  }
+
+  String _networkTypeLabel(String val) {
+    if (val == '2G/GPRS Legacy') return 'network_2g_legacy'.tr;
+    return val;
+  }
+
+  String _mountingLabel(String val) {
+    switch (val) {
+      case 'Behind Driver Dashboard':
+        return 'mount_behind_dash'.tr;
+      case 'Under Glove Compartment':
+        return 'mount_under_glove'.tr;
+      case 'Under Front Bumper':
+        return 'mount_front_bumper'.tr;
+      case 'Roof Box':
+        return 'mount_roof_box'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _powerWireLabel(String val) {
+    switch (val) {
+      case 'Direct Battery Constant (+12V/24V)':
+        return 'power_direct_battery'.tr;
+      case 'Switched Ignition ACC':
+        return 'power_switched_acc'.tr;
+      case 'OBD-II Port Passthrough':
+        return 'power_obd_passthrough'.tr;
+      case 'Solar Trickle Charger':
+        return 'power_solar_trickle'.tr;
+      default:
+        return val;
+    }
   }
 }

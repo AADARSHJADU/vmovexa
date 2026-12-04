@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/utils/polyline_decoder.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -235,8 +236,8 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        SizedBox(
+                      children: [
+                        const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -244,10 +245,10 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                             strokeWidth: 2.2,
                           ),
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Text(
-                          'Calculating Driving Route...',
-                          style: TextStyle(
+                          'calculating_driving_route'.tr,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -275,9 +276,9 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildTypeButton('Map', 'roadmap'),
-                    _buildTypeButton('Sat', 'satellite'),
-                    _buildTypeButton('OSM', 'osm'),
+                    _buildTypeButton('map_type_roadmap'.tr, 'roadmap'),
+                    _buildTypeButton('map_type_satellite'.tr, 'satellite'),
+                    _buildTypeButton('map_type_osm'.tr, 'osm'),
                   ],
                 ),
               ),
@@ -308,7 +309,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '${_collectAllKeyPoints().length} Route Points',
+                      '${_collectAllKeyPoints().length} ${'route_points_label'.tr}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -339,7 +340,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     const Icon(Icons.alt_route_rounded, color: Color(0xFF38BDF8), size: 14),
                     const SizedBox(width: 6),
                     Text(
-                      '${widget.distanceKm!.toStringAsFixed(1)} km',
+                      '${widget.distanceKm!.toStringAsFixed(1)} ${'km_short'.tr}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -349,7 +350,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     if (widget.durationMinutes != null && widget.durationMinutes! > 0) ...[
                       const Text(' • ', style: TextStyle(color: Color(0xFF64748B))),
                       Text(
-                        '~${widget.durationMinutes} mins',
+                        '~${widget.durationMinutes} ${'mins_short'.tr}',
                         style: const TextStyle(
                           color: Color(0xFF34D399),
                           fontSize: 12,
@@ -406,12 +407,12 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(Icons.refresh_rounded, color: Colors.white, size: 14),
-                            SizedBox(width: 4),
+                          children: [
+                            const Icon(Icons.refresh_rounded, color: Colors.white, size: 14),
+                            const SizedBox(width: 4),
                             Text(
-                              'Recalculate',
-                              style: TextStyle(
+                              'recalculate_btn'.tr,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -578,7 +579,8 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
+          gradient: isSelected ? AppTheme.primaryGradient : null,
+          color: isSelected ? null : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
@@ -600,21 +602,22 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.alt_route_rounded, color: Color(0xFF475569), size: 40),
-            SizedBox(height: 10),
+          children: [
+            const Icon(Icons.alt_route_rounded, color: Color(0xFF475569), size: 40),
+            const SizedBox(height: 10),
             Text(
-              'Interactive Corridor Map Preview',
-              style: TextStyle(
+              'interactive_corridor_map_preview'.tr,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
+              textAlign: TextAlign.center,
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
-              'Select Origin & Destination stations to automatically draw the real-world driving corridor and calculate distance.',
-              style: TextStyle(
+              'map_preview_empty_desc'.tr,
+              style: const TextStyle(
                 color: Color(0xFF94A3B8),
                 fontSize: 11,
               ),

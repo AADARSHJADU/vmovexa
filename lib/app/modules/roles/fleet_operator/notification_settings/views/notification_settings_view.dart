@@ -99,14 +99,14 @@ class NotificationSettingsView extends StatelessWidget {
                       _buildChannelsCard(controller),
                       const SizedBox(height: 24),
 
-                      // Alert Preferences Section
+                     /* // Alert Preferences Section
                       Text(
                         'alert_preferences'.tr,
                         style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       _buildAlertPreferencesCard(controller),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 36),*/
 
                       // Save Button (manual override)
                       Obx(

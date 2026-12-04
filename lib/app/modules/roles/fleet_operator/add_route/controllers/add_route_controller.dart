@@ -412,8 +412,8 @@ class AddRouteController extends GetxController {
     if (sLat == null || sLng == null || eLat == null || eLng == null) {
       if (isManual) {
         Get.snackbar(
-          'Coordinates Needed',
-          'Please select or enter valid GPS coordinates for both Origin and Destination.',
+          'coordinates_needed_title'.tr,
+          'select_valid_coords_msg'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.amber,
           colorText: Colors.black,
@@ -485,8 +485,11 @@ class AddRouteController extends GetxController {
 
         if (isManual) {
           Get.snackbar(
-            'Google Routes Computed',
-            'Driving corridor: ${data.distanceKm} km, ~${data.durationMinutes} mins travel time.',
+            'google_routes_computed_title'.tr,
+            'driving_corridor_metrics_msg'.trParams({
+              'km': '${data.distanceKm}',
+              'mins': '${data.durationMinutes}',
+            }),
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -510,8 +513,8 @@ class AddRouteController extends GetxController {
 
     if (sLat == null || sLng == null || eLat == null || eLng == null) {
       Get.snackbar(
-        'Coordinates Needed',
-        'Please enter valid Latitude & Longitude for both Origin and Destination first.',
+        'coordinates_needed_title'.tr,
+        'enter_valid_lat_lng_first_msg'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.amber,
         colorText: Colors.black,
@@ -557,8 +560,11 @@ class AddRouteController extends GetxController {
     durationController.text = estTotalMins.toString();
 
     Get.snackbar(
-      'Estimated Route Metrics',
-      'Corridor distance: ${totalKm.toStringAsFixed(1)} km, ~$estTotalMins mins travel time.',
+      'estimated_route_metrics_title'.tr,
+      'corridor_distance_metrics_msg'.trParams({
+        'km': totalKm.toStringAsFixed(1),
+        'mins': '$estTotalMins',
+      }),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
@@ -669,16 +675,16 @@ class AddRouteController extends GetxController {
         if (res.success) {
           Get.back(result: true);
           Get.snackbar(
-            'Route Updated',
-            'Transit Route "$name" was successfully updated.',
+            'route_updated_title'.tr,
+            'transit_route_updated_msg'.trParams({'name': name}),
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
           Get.snackbar(
-            'Update Failed',
-            res.message ?? 'Failed to update route',
+            'update_failed_title'.tr,
+            res.message ?? 'failed_update_route'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
@@ -689,16 +695,16 @@ class AddRouteController extends GetxController {
         if (res.success) {
           Get.back(result: true);
           Get.snackbar(
-            'Route Created',
-            'Transit Route "$name" has been created and registered.',
+            'route_created_title'.tr,
+            'transit_route_created_msg'.trParams({'name': name}),
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
           Get.snackbar(
-            'Create Failed',
-            res.message ?? 'Failed to create route',
+            'create_failed_title'.tr,
+            res.message ?? 'failed_create_route'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
@@ -707,7 +713,7 @@ class AddRouteController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,

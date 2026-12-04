@@ -362,7 +362,7 @@ class VehicleAnalyticsController extends GetxController {
               ),
               const SizedBox(height: 6),
               Text(
-                'File: $fileName',
+                'file_name_label'.trParams({'name': fileName}),
                 style: const TextStyle(color: Color(0xFF6366F1), fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),

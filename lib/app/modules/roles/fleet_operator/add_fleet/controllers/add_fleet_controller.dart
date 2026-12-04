@@ -196,7 +196,7 @@ class AddFleetController extends GetxController {
         _populateFromMap(data);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load fleet details: $e',
+      Get.snackbar('error'.tr, '${'failed_load_fleet_details'.tr}: $e',
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
     } finally {
       isLoadingData.value = false;
@@ -312,14 +312,14 @@ class AddFleetController extends GetxController {
       if (res.success && res.data != null) {
         final url = res.data?['url'] ?? res.data?['file_url'] ?? res.data?['filePath'] ?? '';
         avatarUrl.value = url.toString();
-        Get.snackbar('Success', 'Fleet logo uploaded successfully!',
+        Get.snackbar('success'.tr, 'fleet_logo_uploaded_msg'.tr,
             snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
       } else {
-        Get.snackbar('Upload Failed', res.message ?? 'Failed to upload fleet logo',
+        Get.snackbar('upload_failed'.tr, res.message ?? 'failed_upload_fleet_logo'.tr,
             snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to pick image: $e',
+      Get.snackbar('error'.tr, '${'failed_pick_image'.tr}: $e',
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
     } finally {
       isUploadingLogo.value = false;
@@ -333,7 +333,7 @@ class AddFleetController extends GetxController {
       if (file == null) return;
 
       isUploadingDoc.value = true;
-      Get.snackbar('Uploading', 'Uploading $category...',
+      Get.snackbar('uploading'.tr, 'uploading_category'.trParams({'category': category}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.blueAccent.withValues(alpha: 0.8),
           colorText: Colors.white);
@@ -362,14 +362,14 @@ class AddFleetController extends GetxController {
           documentsList.add(newDoc);
         }
 
-        Get.snackbar('Success', '$category uploaded successfully!',
+        Get.snackbar('success'.tr, 'category_uploaded_success'.trParams({'category': category}),
             snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
       } else {
-        Get.snackbar('Upload Failed', res.message ?? 'Failed to upload document',
+        Get.snackbar('upload_failed'.tr, res.message ?? 'failed_upload_document'.tr,
             snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Error uploading document: $e',
+      Get.snackbar('error'.tr, '${'error_uploading_document'.tr}: $e',
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
     } finally {
       isUploadingDoc.value = false;
@@ -379,7 +379,7 @@ class AddFleetController extends GetxController {
   void removeDocument(int index) {
     if (index >= 0 && index < documentsList.length) {
       final removed = documentsList.removeAt(index);
-      Get.snackbar('Removed', '${removed.category} removed',
+      Get.snackbar('removed_title'.tr, 'category_removed_msg'.trParams({'category': removed.category}),
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.black87, colorText: Colors.white);
     }
   }
@@ -389,51 +389,51 @@ class AddFleetController extends GetxController {
     fieldErrors.clear();
 
     if (nameController.text.trim().isEmpty) {
-      fieldErrors['name'] = 'Fleet Operator / Company Name is required';
+      fieldErrors['name'] = 'err_fleet_name_required'.tr;
     } else if (nameController.text.trim().length < 2) {
-      fieldErrors['name'] = 'Company Name must be at least 2 characters';
+      fieldErrors['name'] = 'err_company_name_min2'.tr;
     }
 
     final email = emailController.text.trim();
     if (email.isEmpty) {
-      fieldErrors['email'] = 'Email Address is required';
+      fieldErrors['email'] = 'err_email_required'.tr;
     } else if (!GetUtils.isEmail(email)) {
-      fieldErrors['email'] = 'Please enter a valid email address';
+      fieldErrors['email'] = 'enter_valid_email'.tr;
     }
 
     final phone = phoneController.text.replaceAll(RegExp(r'\D'), '');
     if (phone.isEmpty) {
-      fieldErrors['phone'] = 'Mobile Phone number is required';
+      fieldErrors['phone'] = 'err_mobile_phone_required'.tr;
     } else if (phone.length < 10 || phone.length > 15) {
-      fieldErrors['phone'] = 'Please enter a valid 10 to 15 digit phone number';
+      fieldErrors['phone'] = 'err_valid_phone_10_15'.tr;
     }
 
     if (!isEditMode.value && passwordController.text.isNotEmpty && passwordController.text.length < 6) {
-      fieldErrors['password'] = 'Password must be at least 6 characters';
+      fieldErrors['password'] = 'err_password_min6'.tr;
     }
 
     if (selectedDepotId.value == null && depotsList.isNotEmpty) {
-      fieldErrors['depotId'] = 'Please select an assigned home depot base';
+      fieldErrors['depotId'] = 'err_select_home_depot'.tr;
     }
 
     if (locationController.text.trim().isEmpty) {
-      fieldErrors['location'] = 'Primary Hub Location is required';
+      fieldErrors['location'] = 'err_hub_location_required'.tr;
     }
 
     final buses = int.tryParse(assignedBusesController.text.trim());
     if (buses == null || buses < 0 || buses > 10000) {
-      fieldErrors['assignedBuses'] = 'Assigned buses must be a number (0 - 10,000)';
+      fieldErrors['assignedBuses'] = 'err_assigned_buses_range'.tr;
     }
 
     final drivers = int.tryParse(activeDriversController.text.trim());
     if (drivers == null || drivers < 0 || drivers > 10000) {
-      fieldErrors['activeDriversCount'] = 'Active drivers must be a number (0 - 10,000)';
+      fieldErrors['activeDriversCount'] = 'err_active_drivers_range'.tr;
     }
 
     if (fieldErrors.isNotEmpty) {
       Get.snackbar(
-        'Validation Errors',
-        'Please correct the highlighted fields before submitting.',
+        'validation_errors_title'.tr,
+        'correct_highlighted_fields_msg'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
         colorText: Colors.white,
@@ -502,8 +502,8 @@ class AddFleetController extends GetxController {
         if (res.success) {
           Get.back(result: true);
           final successMsg = isPlatformAdmin.value
-              ? 'Fleet created & auto-approved!'
-              : 'Fleet submitted! Admin will review and approve.';
+              ? 'fleet_created_auto_approved'.tr
+              : 'fleet_submitted_admin_review'.tr;
           Get.snackbar('success'.tr, successMsg,
               snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
         } else {
@@ -512,7 +512,7 @@ class AddFleetController extends GetxController {
         }
       }
     } catch (e) {
-      Get.snackbar('Error', 'An unexpected error occurred: $e',
+      Get.snackbar('error'.tr, '${'unexpected_error_occurred'.tr}: $e',
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
     } finally {
       isSubmitting.value = false;

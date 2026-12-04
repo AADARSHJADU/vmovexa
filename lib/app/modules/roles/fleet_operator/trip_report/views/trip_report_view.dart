@@ -160,7 +160,7 @@ class TripReportView extends GetView<TripReportController> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Trip ID', style: TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                        Text('trip_id_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
                         const SizedBox(height: 2),
                         Text(
                           controller.tripId,

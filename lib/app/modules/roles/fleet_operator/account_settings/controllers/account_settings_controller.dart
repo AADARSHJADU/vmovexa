@@ -127,7 +127,7 @@ class AccountSettingsController extends GetxController {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Edit $title',
+                  'edit_field_title'.trParams({'field': title}),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -223,9 +223,9 @@ class AccountSettingsController extends GetxController {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Upload Profile Photo',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  'upload_profile_photo_title'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
@@ -234,9 +234,9 @@ class AccountSettingsController extends GetxController {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Select photo source to update your fleet operator avatar:',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            Text(
+              'select_photo_source_avatar_desc'.tr,
+              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -317,8 +317,8 @@ class AccountSettingsController extends GetxController {
 
       isUploadingPhoto.value = true;
       Get.snackbar(
-        'Uploading Avatar',
-        'Uploading image to server...',
+        'uploading_avatar_title'.tr,
+        'uploading_image_server_msg'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -393,8 +393,8 @@ class AccountSettingsController extends GetxController {
           }
 
           Get.snackbar(
-            'Success',
-            'Profile photo updated successfully!',
+            'success'.tr,
+            'profile_photo_updated_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -403,8 +403,8 @@ class AccountSettingsController extends GetxController {
         }
       } else {
         Get.snackbar(
-          'Upload Failed',
-          res.message ?? 'Unable to upload photo to server.',
+          'upload_failed'.tr,
+          res.message ?? 'unable_upload_photo_server'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
@@ -412,8 +412,8 @@ class AccountSettingsController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Upload Error',
-        'Could not complete photo upload: $e',
+        'upload_error_title'.tr,
+        '${'could_not_complete_upload'.tr}: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,
@@ -436,14 +436,14 @@ class AccountSettingsController extends GetxController {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Enter Avatar URL',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                'enter_avatar_url_title'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Enter image web URL or photo link for your operator avatar:',
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              Text(
+                'enter_avatar_url_desc'.tr,
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
               ),
               const SizedBox(height: 14),
               TextField(

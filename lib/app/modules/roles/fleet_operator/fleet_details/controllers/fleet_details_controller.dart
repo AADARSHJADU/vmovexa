@@ -78,7 +78,7 @@ class FleetDetailsController extends GetxController {
         status: args.status.toLowerCase(),
         assignedBuses: args.vehicleCount,
         activeDriversCount: args.driverCount,
-        depotName: args.depotName ?? 'Central Base Depot',
+        depotName: args.depotName ?? 'central_base_depot'.tr,
       );
     } else if (args is FleetDetailModel) {
       fleetId.value = args.id;
@@ -150,7 +150,7 @@ class FleetDetailsController extends GetxController {
         hasChanges = true;
         Get.snackbar(
           'status_updated'.tr,
-          'Fleet operation set to ${newStatus.toUpperCase()}',
+          'fleet_op_set_status'.trParams({'status': newStatus.toUpperCase()}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -159,7 +159,7 @@ class FleetDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Failed to update fleet status',
+          res.message ?? 'failed_update_fleet_status'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -168,7 +168,7 @@ class FleetDetailsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Could not update status: $e',
+        '${'could_not_update_status'.tr}: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -187,7 +187,7 @@ class FleetDetailsController extends GetxController {
         hasChanges = true;
         Get.snackbar(
           'status_updated'.tr,
-          'Fleet operation approved and activated!',
+          'fleet_op_approved_msg'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -196,7 +196,7 @@ class FleetDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Failed to approve fleet',
+          res.message ?? 'failed_approve_fleet'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -205,7 +205,7 @@ class FleetDetailsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Could not approve fleet: $e',
+        '${'could_not_approve_fleet'.tr}: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -224,7 +224,7 @@ class FleetDetailsController extends GetxController {
         hasChanges = true;
         Get.snackbar(
           'status_updated'.tr,
-          'Fleet operation rejected.',
+          'fleet_op_rejected_msg'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
@@ -233,7 +233,7 @@ class FleetDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Failed to reject fleet',
+          res.message ?? 'failed_reject_fleet'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -242,7 +242,7 @@ class FleetDetailsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Could not reject fleet: $e',
+        '${'could_not_reject_fleet'.tr}: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -253,7 +253,7 @@ class FleetDetailsController extends GetxController {
   }
 
   void showRejectDialog(BuildContext context) {
-    final reasonController = TextEditingController(text: 'Requirements not fulfilled');
+    final reasonController = TextEditingController(text: 'requirements_not_fulfilled'.tr);
 
     Get.dialog(
       Dialog(

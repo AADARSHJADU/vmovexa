@@ -163,14 +163,14 @@ class AssignGpsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Failed to assign GPS device',
+          res.message ?? 'failed_assign_gps'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
         );
       }
     } catch (e) {
-      Get.snackbar('error'.tr, 'Assignment failed: $e');
+      Get.snackbar('error'.tr, '${'assignment_failed'.tr}: $e');
     } finally {
       isSubmitting.value = false;
     }
@@ -181,7 +181,9 @@ class AssignGpsController extends GetxController {
     final d = device.value;
     final busLabel = d?.vehicle?.busNumber.isNotEmpty == true
         ? d!.vehicle!.busNumber
-        : (d?.vehicleId != null ? 'Bus #${d!.vehicleId}' : 'current vehicle');
+        : (d?.vehicleId != null
+            ? 'bus_num_hash'.trParams({'id': '${d!.vehicleId}'})
+            : 'current_vehicle_fallback'.tr);
 
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
@@ -189,7 +191,10 @@ class AssignGpsController extends GetxController {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('unassign_gps_tracker_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(
-          'Unassign GPS device ${d?.displayCode} from $busLabel?',
+          'unassign_gps_confirm_msg'.trParams({
+            'device': d?.displayCode ?? '',
+            'bus': busLabel,
+          }),
           style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
         ),
         actions: [
@@ -222,14 +227,14 @@ class AssignGpsController extends GetxController {
         } else {
           Get.snackbar(
             'error'.tr,
-            res.message ?? 'Failed to unassign GPS device',
+            res.message ?? 'failed_unassign_gps'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
           );
         }
       } catch (e) {
-        Get.snackbar('error'.tr, 'Unassignment failed: $e');
+        Get.snackbar('error'.tr, '${'unassignment_failed'.tr}: $e');
       } finally {
         isSubmitting.value = false;
       }

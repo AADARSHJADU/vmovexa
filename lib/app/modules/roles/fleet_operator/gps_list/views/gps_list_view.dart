@@ -68,13 +68,13 @@ class GpsListView extends GetView<GpsListController> {
         children: [
           const CustomBackButton(),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Edge & GPS IoT Devices',
-                  style: TextStyle(
+                  'edge_gps_iot_devices'.tr,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -82,8 +82,8 @@ class GpsListView extends GetView<GpsListController> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  'Edge computing hardware and onboard telematics directory',
-                  style: TextStyle(
+                  'edge_gps_iot_sub'.tr,
+                  style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
                   ),
@@ -95,7 +95,7 @@ class GpsListView extends GetView<GpsListController> {
           OutlinedButton.icon(
             onPressed: controller.fetchDevices,
             icon: const Icon(Icons.refresh_rounded, size: 14, color: Colors.white70),
-            label: const Text('Refresh', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+            label: Text('refresh'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               side: const BorderSide(color: AppColors.cardBorder, width: 1.2),
@@ -125,9 +125,9 @@ class GpsListView extends GetView<GpsListController> {
               // Card 1: Total Edge Devices
               Expanded(
                 child: _buildStatCard(
-                  title: 'TOTAL EDGE DEVICES',
+                  title: 'total_edge_devices_cap'.tr,
                   value: total.toString(),
-                  sub: 'Edge boxes allocated to your fleet',
+                  sub: 'edge_boxes_allocated_sub'.tr,
                   icon: Icons.memory_rounded,
                   iconColor: const Color(0xFF38BDF8),
                   bgTint: const Color(0xFF0284C7).withValues(alpha: 0.12),
@@ -140,9 +140,9 @@ class GpsListView extends GetView<GpsListController> {
               // Card 2: Connected to Buses
               Expanded(
                 child: _buildStatCard(
-                  title: 'CONNECTED TO BUSES',
+                  title: 'connected_to_buses_cap'.tr,
                   value: assigned.toString(),
-                  sub: 'Active buses with live edge & GPS link',
+                  sub: 'active_buses_edge_link_sub'.tr,
                   icon: Icons.directions_bus_rounded,
                   iconColor: const Color(0xFF10B981),
                   bgTint: const Color(0xFF10B981).withValues(alpha: 0.12),
@@ -155,9 +155,9 @@ class GpsListView extends GetView<GpsListController> {
               // Card 3: Available (Spare)
               Expanded(
                 child: _buildStatCard(
-                  title: 'AVAILABLE (SPARE)',
+                  title: 'available_spare_cap'.tr,
                   value: spare.toString(),
-                  sub: 'Spare edge hardware ready for bus installation',
+                  sub: 'spare_edge_ready_sub'.tr,
                   icon: Icons.sync_rounded,
                   iconColor: const Color(0xFFF59E0B),
                   bgTint: const Color(0xFFF59E0B).withValues(alpha: 0.12),
@@ -256,13 +256,13 @@ class GpsListView extends GetView<GpsListController> {
             child: TextField(
               controller: controller.searchController,
               style: const TextStyle(color: Colors.white, fontSize: 13),
-              decoration: const InputDecoration(
-                icon: Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 18),
-                hintText: 'Search by Box ID, MAC, Bus, Fleet, Org...',
-                hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              decoration: InputDecoration(
+                icon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 18),
+                hintText: 'search_edge_devices_hint'.tr,
+                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -458,15 +458,15 @@ class GpsListView extends GetView<GpsListController> {
             child: const Icon(Icons.memory_rounded, color: Color(0xFF38BDF8), size: 36),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No Edge Devices Found',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            'no_edge_devices_found'.tr,
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Text(
             controller.searchQuery.isNotEmpty
-                ? 'No bus or Edge Device matched your filter criteria.'
-                : 'No Edge Devices currently available in this category.',
+                ? 'no_edge_devices_filter_match'.tr
+                : 'no_edge_devices_in_cat'.tr,
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
             textAlign: TextAlign.center,
           ),
@@ -637,11 +637,11 @@ class GpsListView extends GetView<GpsListController> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        'Unlink',
+                      child: Text(
+                        'unlink_btn'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     )
                   else
@@ -655,7 +655,7 @@ class GpsListView extends GetView<GpsListController> {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                       ),
-                      child: const Text('Assign', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      child: Text('assign_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                     ),
                 ],
               ),
@@ -814,9 +814,9 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'TENANT ORG',
-                      style: TextStyle(
+                    Text(
+                      'tenant_org_cap'.tr,
+                      style: const TextStyle(
                         color: Color(0xFF38BDF8),
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
@@ -836,9 +836,9 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'FLEET',
-                      style: TextStyle(
+                    Text(
+                      'fleet_cap'.tr,
+                      style: const TextStyle(
                         color: Color(0xFF38BDF8),
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
@@ -859,8 +859,8 @@ class GpsListView extends GetView<GpsListController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'DEPOT',
+                      Text(
+                        'depot_cap'.tr,
                         style: TextStyle(
                           color: Color(0xFF94A3B8),
                           fontSize: 9,
@@ -896,7 +896,7 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('BOX ID', style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('box_id_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -914,7 +914,7 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('MAC / IMEI', style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('mac_imei_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Text(
                       g.displayMacOrImei,
                       style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, fontFamily: 'monospace'),
@@ -925,7 +925,7 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('MODEL', style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('model_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Text(
                       '${g.model} (v${g.agentVersion})',
                       style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
@@ -936,7 +936,7 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('SIM / 4G', style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('sim_4g_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Text(
                       g.sim.isNotEmpty ? g.sim : (g.network.isNotEmpty ? g.network : '4G IoT'),
                       style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
@@ -949,13 +949,13 @@ class GpsListView extends GetView<GpsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('CONNECTED GPS', style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('connected_gps_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Row(
                       children: [
                         const Icon(Icons.gps_fixed_rounded, color: Colors.amberAccent, size: 12),
                         const SizedBox(width: 4),
                         Text(
-                          isAssigned ? 'Streaming Telemetry' : 'Receiver Linked',
+                          isAssigned ? 'streaming_telemetry'.tr : 'receiver_linked'.tr,
                           style: const TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -984,7 +984,7 @@ class GpsListView extends GetView<GpsListController> {
                         side: const BorderSide(color: Color(0xFF334155)),
                       ),
                     ),
-                    child: const Text('Reassign Bus', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Text('reassign_bus'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1000,7 +1000,7 @@ class GpsListView extends GetView<GpsListController> {
                       side: const BorderSide(color: Colors.amber),
                     ),
                   ),
-                  child: const Text('Unlink', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  child: Text('unlink_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(width: 8),
                 Container(
@@ -1012,7 +1012,7 @@ class GpsListView extends GetView<GpsListController> {
                   child: IconButton(
                     icon: const Icon(Icons.map_rounded, color: Color(0xFF34D399), size: 18),
                     onPressed: () => controller.goToLiveTracking(g.vehicleId ?? g.vehicle?.id, g.vehicle?.busNumber),
-                    tooltip: 'Live Track',
+                    tooltip: 'live_track'.tr,
                     padding: const EdgeInsets.all(8),
                     constraints: const BoxConstraints(),
                   ),
@@ -1033,7 +1033,7 @@ class GpsListView extends GetView<GpsListController> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text('Assign to Bus', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text('assign_to_bus'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ),
@@ -1066,14 +1066,14 @@ class GpsListView extends GetView<GpsListController> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(radius: 3, backgroundColor: Color(0xFF10B981)),
-            SizedBox(width: 4),
+            const CircleAvatar(radius: 3, backgroundColor: Color(0xFF10B981)),
+            const SizedBox(width: 4),
             Text(
-              'Online',
-              style: TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
+              'online'.tr,
+              style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -1086,9 +1086,9 @@ class GpsListView extends GetView<GpsListController> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
         ),
-        child: const Text(
-          'Maintenance',
-          style: TextStyle(color: Colors.amberAccent, fontSize: 9, fontWeight: FontWeight.bold),
+        child: Text(
+          'maintenance'.tr,
+          style: const TextStyle(color: Colors.amberAccent, fontSize: 9, fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -1099,9 +1099,9 @@ class GpsListView extends GetView<GpsListController> {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: const Color(0xFF334155)),
       ),
-      child: const Text(
-        'Standby',
-        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
+      child: Text(
+        'standby'.tr,
+        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -1115,14 +1115,14 @@ class GpsListView extends GetView<GpsListController> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle_outline_rounded, color: Color(0xFF34D399), size: 12),
-            SizedBox(width: 4),
+            const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF34D399), size: 12),
+            const SizedBox(width: 4),
             Text(
-              'Assigned',
-              style: TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+              'assigned'.tr,
+              style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -1135,14 +1135,14 @@ class GpsListView extends GetView<GpsListController> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_2_outlined, color: Colors.amberAccent, size: 12),
-          SizedBox(width: 4),
+          const Icon(Icons.inventory_2_outlined, color: Colors.amberAccent, size: 12),
+          const SizedBox(width: 4),
           Text(
-            'Spare Unit',
-            style: TextStyle(color: Colors.amberAccent, fontSize: 10, fontWeight: FontWeight.bold),
+            'spare_unit'.tr,
+            style: const TextStyle(color: Colors.amberAccent, fontSize: 10, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -1195,7 +1195,7 @@ class GpsListView extends GetView<GpsListController> {
               _buildSheetAction(
                 icon: Icons.visibility_outlined,
                 iconColor: const Color(0xFF818CF8),
-                title: 'View Device Details',
+                title: 'view_device_details'.tr,
                 onTap: () {
                   Get.back();
                   controller.goToDetails(g);
@@ -1207,7 +1207,7 @@ class GpsListView extends GetView<GpsListController> {
                 _buildSheetAction(
                   icon: Icons.directions_bus_rounded,
                   iconColor: const Color(0xFF60A5FA),
-                  title: 'View Bus Profile',
+                  title: 'view_bus_profile'.tr,
                   onTap: () {
                     Get.back();
                     controller.goToVehicleDetails(g.vehicleId ?? g.vehicle?.id);
@@ -1219,7 +1219,7 @@ class GpsListView extends GetView<GpsListController> {
                 _buildSheetAction(
                   icon: Icons.map_rounded,
                   iconColor: const Color(0xFF34D399),
-                  title: 'Live Telematics Track',
+                  title: 'live_telematics_track'.tr,
                   onTap: () {
                     Get.back();
                     controller.goToLiveTracking(g.vehicleId ?? g.vehicle?.id, g.vehicle?.busNumber);
@@ -1230,7 +1230,7 @@ class GpsListView extends GetView<GpsListController> {
               _buildSheetAction(
                 icon: Icons.directions_bus_rounded,
                 iconColor: const Color(0xFF38BDF8),
-                title: g.isAssigned ? 'Reassign to Another Bus' : 'Assign to Bus',
+                title: g.isAssigned ? 'reassign_another_bus'.tr : 'assign_to_bus'.tr,
                 onTap: () {
                   Get.back();
                   controller.goToAssign(g);
@@ -1242,7 +1242,7 @@ class GpsListView extends GetView<GpsListController> {
                 _buildSheetAction(
                   icon: Icons.link_off_rounded,
                   iconColor: Colors.amberAccent,
-                  title: 'Unlink from Vehicle',
+                  title: 'unlink_from_vehicle'.tr,
                   onTap: () {
                     Get.back();
                     controller.handleUnlink(g);
@@ -1253,7 +1253,7 @@ class GpsListView extends GetView<GpsListController> {
               _buildSheetAction(
                 icon: Icons.restart_alt_rounded,
                 iconColor: const Color(0xFF34D399),
-                title: 'Reboot Edge Device Hardware',
+                title: 'reboot_edge_hardware'.tr,
                 onTap: () {
                   Get.back();
                   controller.handleReboot(g);

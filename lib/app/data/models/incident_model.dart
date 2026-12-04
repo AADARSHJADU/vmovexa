@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 class IncidentItemModel {
@@ -33,6 +34,7 @@ class IncidentItemModel {
   final String? recoveredAt;
   final String? resolutionNotes;
   final String? resolvedAt;
+  final String? reportedAt;
   final String? createdAt;
   final String? updatedAt;
   final Map<String, dynamic>? driver;
@@ -71,6 +73,7 @@ class IncidentItemModel {
     this.recoveredAt,
     this.resolutionNotes,
     this.resolvedAt,
+    this.reportedAt,
     this.createdAt,
     this.updatedAt,
     this.driver,
@@ -78,21 +81,8 @@ class IncidentItemModel {
   });
 
   factory IncidentItemModel.fromJson(Map<String, dynamic> json) {
-    // Parse photos list
-    List<String> photoList = [];
-    if (json['photos'] is List) {
-      photoList = (json['photos'] as List).map((p) => p.toString()).toList();
-    } else if (json['media_urls'] is List) {
-      photoList = (json['media_urls'] as List).map((p) => p.toString()).toList();
-    } else if (json['photos'] is String && json['photos'].toString().trim().isNotEmpty) {
-      photoList = json['photos'].toString().split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-    }
-
-    // Parse videos list
-    List<String> videoList = [];
-    if (json['videos'] is List) {
-      videoList = (json['videos'] as List).map((v) => v.toString()).toList();
-    }
+    final photoList = _parseMediaList(json['photos'] ?? json['media_urls']);
+    final videoList = _parseMediaList(json['videos']);
 
     // Parse lat / long
     double? lat;
@@ -109,6 +99,8 @@ class IncidentItemModel {
       lng = double.tryParse(json['lng'].toString());
     }
 
+    final rawStatus = json['status']?.toString().trim().toLowerCase() ?? '';
+
     return IncidentItemModel(
       id: json['id']?.toString() ?? '',
       organizationId: json['organization_id'] ?? json['organizationId'],
@@ -119,7 +111,7 @@ class IncidentItemModel {
           json['type']?.toString() ??
           'Accident',
       severity: json['severity']?.toString().toLowerCase() ?? 'low',
-      status: json['status']?.toString().toLowerCase() ?? 'reported',
+      status: rawStatus.isNotEmpty ? rawStatus : 'open',
       description: json['description']?.toString() ?? '',
       location: json['location']?.toString() ?? json['address']?.toString(),
       landmark: json['landmark']?.toString(),
@@ -145,11 +137,39 @@ class IncidentItemModel {
       recoveredAt: json['recovered_at']?.toString() ?? json['recoveredAt']?.toString(),
       resolutionNotes: json['resolution_notes']?.toString() ?? json['resolutionNotes']?.toString(),
       resolvedAt: json['resolved_at']?.toString() ?? json['resolvedAt']?.toString(),
+      reportedAt: json['reported_at']?.toString() ??
+          json['reportedAt']?.toString() ??
+          json['created_at']?.toString() ??
+          json['createdAt']?.toString(),
       createdAt: json['created_at']?.toString() ?? json['createdAt']?.toString(),
       updatedAt: json['updated_at']?.toString() ?? json['updatedAt']?.toString(),
       driver: json['driver'] is Map ? Map<String, dynamic>.from(json['driver'] as Map) : null,
       vehicle: json['vehicle'] is Map ? Map<String, dynamic>.from(json['vehicle'] as Map) : null,
     );
+  }
+
+  static List<String> _parseMediaList(dynamic raw) {
+    if (raw == null) return [];
+    if (raw is List) {
+      return raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return [];
+      if (trimmed.startsWith('[')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is List) {
+            return decoded
+                .map((e) => e.toString().trim())
+                .where((s) => s.isNotEmpty)
+                .toList();
+          }
+        } catch (_) {}
+      }
+      return trimmed.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    }
+    return [];
   }
 
   static int _toInt(dynamic val) {
@@ -220,11 +240,13 @@ class IncidentItemModel {
       case 'resolved':
       case 'closed':
         return const Color(0xFF10B981);
+      case 'in_progress':
       case 'investigating':
       case 'recovering':
         return const Color(0xFFF59E0B);
       case 'contacted':
-        return const Color(0xFF3B82F6);
+      case 'open':
+        return const Color(0xFF6366F1);
       case 'reported':
       default:
         return const Color(0xFFEF4444);
@@ -233,8 +255,12 @@ class IncidentItemModel {
 
   String get formattedStatus {
     switch (status.toLowerCase()) {
+      case 'open':
+        return 'Open';
       case 'contacted':
         return 'Contacted';
+      case 'in_progress':
+        return 'In Progress';
       case 'investigating':
         return 'Investigating';
       case 'recovering':

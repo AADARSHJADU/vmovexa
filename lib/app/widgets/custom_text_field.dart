@@ -26,6 +26,7 @@ class CustomTextField extends StatelessWidget {
   final bool isDropdown;
   final String? dropdownValue;
   final List<String>? dropdownItems;
+  final String Function(String)? dropdownLabelBuilder;
   final ValueChanged<String?>? onDropdownChanged;
   final int maxLines;
   final double? height;
@@ -60,6 +61,7 @@ class CustomTextField extends StatelessWidget {
     this.isDropdown = false,
     this.dropdownValue,
     this.dropdownItems,
+    this.dropdownLabelBuilder,
     this.onDropdownChanged,
     this.maxLines = 1,
     this.height,
@@ -240,7 +242,7 @@ class CustomTextField extends StatelessWidget {
                     return DropdownMenuItem<String>(
                       value: value,
                       child: Text(
-                        value,
+                        dropdownLabelBuilder?.call(value) ?? value,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 14,

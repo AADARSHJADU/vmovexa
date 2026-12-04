@@ -314,9 +314,9 @@ class ReportsView extends StatelessWidget {
                     children: [
                       Text('top_location'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 7.5)),
                       const SizedBox(height: 4),
-                      const Text('Bhopal', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('bhopal_city'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 2),
-                      const Text('1,842 Scans', style: TextStyle(color: AppColors.textSecondary, fontSize: 7.5)),
+                      Text('scans_count_value'.trParams({'count': '1,842'}), style: const TextStyle(color: AppColors.textSecondary, fontSize: 7.5)),
                     ],
                   ),
                 ),

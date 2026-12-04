@@ -1,13 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../../../../data/models/incident_model.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
+import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/emergency_incidents_controller.dart';
 
 class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
   const EmergencyIncidentsListView({super.key});
+
+  String _getCategoryLabel(String cat) {
+    switch (cat.trim().toLowerCase()) {
+      case 'all':
+        return 'all_short'.tr;
+      case 'accident':
+        return 'incident_accident'.tr;
+      case 'breakdown':
+        return 'incident_breakdown'.tr;
+      case 'road condition':
+        return 'incident_road_condition'.tr;
+      case 'traffic issue':
+        return 'incident_traffic_issue'.tr;
+      case 'safety concern':
+        return 'incident_safety_concern'.tr;
+      case 'passenger issue':
+        return 'incident_passenger_issue'.tr;
+      case 'infrastructure':
+        return 'incident_infrastructure'.tr;
+      case 'other':
+        return 'incident_other'.tr;
+      default:
+        return cat;
+    }
+  }
+
+  String _getSeverityOptionLabel(String option) {
+    switch (option.trim().toLowerCase()) {
+      case 'all':
+        return 'all_severities'.tr;
+      case 'critical':
+        return 'critical_disruption'.tr;
+      case 'high':
+        return 'high_disruption'.tr;
+      case 'medium':
+        return 'medium_disruption'.tr;
+      case 'low':
+        return 'low_disruption'.tr;
+      default:
+        return option;
+    }
+  }
+
+  String _getSeverityBadgeLabel(String sev) {
+    switch (sev.trim().toLowerCase()) {
+      case 'critical':
+        return 'critical'.tr.toUpperCase();
+      case 'high':
+        return 'high'.tr.toUpperCase();
+      case 'medium':
+        return 'medium'.tr.toUpperCase();
+      case 'low':
+      default:
+        return 'low'.tr.toUpperCase();
+    }
+  }
+
+  String _getStatusOptionLabel(String option) {
+    switch (option.trim().toLowerCase()) {
+      case 'all':
+        return 'all_statuses'.tr;
+      case 'open':
+        return 'incident_status_open'.tr;
+      case 'contacted':
+        return 'incident_status_contacted'.tr;
+      case 'in_progress':
+        return 'in_progress'.tr.toUpperCase();
+      case 'investigating':
+        return 'incident_status_investigating'.tr;
+      case 'recovering':
+        return 'incident_status_recovering'.tr;
+      case 'resolved':
+        return 'incident_status_resolved'.tr;
+      case 'closed':
+        return 'incident_status_closed'.tr;
+      case 'reported':
+        return 'incident_status_reported'.tr;
+      default:
+        return option.toUpperCase();
+    }
+  }
+
+  String _formatTimestamp(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return 'recorded'.tr;
+    final dt = DateTime.tryParse(raw.trim());
+    if (dt == null) {
+      return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    }
+    return DateFormat('dd MMM yyyy, hh:mm a').format(dt.toLocal());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,30 +111,26 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
             _buildTopAppBar(),
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFFEF4444),
+                color: AppTheme.gradientPink,
                 backgroundColor: AppColors.cardBg,
                 onRefresh: () => controller.fetchIncidents(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header Banner
                       _buildHeaderBanner(),
                       const SizedBox(height: 16),
-
-                      // 4 Top KPI Metric Cards
                       _buildKpiMetricsGrid(),
                       const SizedBox(height: 16),
-
-                      // Search Bar & Filter Tabs
                       _buildSearchAndFilterSection(),
                       const SizedBox(height: 16),
-
-                      // Incidents List
                       _buildIncidentsList(),
-                      const SizedBox(height: 80),
+                      const SizedBox(height: 88),
                     ],
                   ),
                 ),
@@ -51,17 +139,44 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFEF4444),
-        icon: const Icon(Icons.add_alert_rounded, color: Colors.white),
-        label: Text(
-          'report_incident'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        onPressed: () {
+      floatingActionButton: _buildGradientFab(),
+    );
+  }
+
+  Widget _buildGradientFab() {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      elevation: 6,
+      shadowColor: AppTheme.gradientBlue.withValues(alpha: 0.35),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
           controller.loadReportResources();
           Get.toNamed(Routes.FLEET_REPORT_INCIDENT);
         },
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          decoration: BoxDecoration(
+            gradient: AppTheme.primaryGradient,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add_alert_rounded, color: Colors.white, size: 19),
+              const SizedBox(width: 8),
+              Text(
+                'report_incident'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -104,19 +219,19 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEF4444).withValues(alpha: 0.3),
-          width: 1.2,
-        ),
         gradient: LinearGradient(
           colors: [
-            const Color(0xFFEF4444).withValues(alpha: 0.12),
+            AppTheme.gradientBlue.withValues(alpha: 0.16),
+            AppTheme.gradientPink.withValues(alpha: 0.14),
             AppColors.cardBg,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppTheme.gradientPink.withValues(alpha: 0.35),
+          width: 1.2,
         ),
       ),
       child: Row(
@@ -124,13 +239,19 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+              gradient: AppTheme.primaryGradient,
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.gradientBlue.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                ),
+              ],
             ),
             child: const Icon(
               Icons.warning_amber_rounded,
-              color: Color(0xFFEF4444),
-              size: 28,
+              color: Colors.white,
+              size: 24,
             ),
           ),
           const SizedBox(width: 14),
@@ -148,11 +269,11 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'safety_desk_sub'.tr,
+                  'incident_cmd_center_desc'.tr,
                   style: TextStyle(
-                    color: Colors.grey.shade400,
+                    color: Colors.grey.shade300,
                     fontSize: 11.5,
-                    height: 1.3,
+                    height: 1.35,
                   ),
                 ),
               ],
@@ -165,46 +286,57 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
 
   Widget _buildKpiMetricsGrid() {
     return Obx(() {
-      return Row(
+      return Column(
         children: [
-          Expanded(
-            child: _buildMetricCard(
-              label: 'total_reports'.tr,
-              value: controller.totalCount.toString(),
-              icon: Icons.shield_outlined,
-              iconColor: const Color(0xFF6366F1),
-              borderColor: AppColors.cardBorder,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'total_incident_reports'.tr,
+                  value: controller.totalCount.toString(),
+                  icon: Icons.shield_outlined,
+                  useGradientIcon: true,
+                  borderColor: AppColors.cardBorder,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'critical_disruptions'.tr,
+                  value: controller.criticalCount.toString(),
+                  icon: Icons.error_outline_rounded,
+                  iconColor: const Color(0xFFEF4444),
+                  valueColor: const Color(0xFFF87171),
+                  borderColor: const Color(0xFFEF4444).withValues(alpha: 0.35),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _buildMetricCard(
-              label: 'critical_sos'.tr,
-              value: controller.criticalCount.toString(),
-              icon: Icons.error_outline_rounded,
-              iconColor: const Color(0xFFEF4444),
-              borderColor: const Color(0xFFEF4444).withValues(alpha: 0.3),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _buildMetricCard(
-              label: 'investigating'.tr,
-              value: controller.investigatingCount.toString(),
-              icon: Icons.pending_actions_rounded,
-              iconColor: const Color(0xFFF59E0B),
-              borderColor: AppColors.cardBorder,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _buildMetricCard(
-              label: 'resolved'.tr,
-              value: controller.resolvedCount.toString(),
-              icon: Icons.check_circle_outline_rounded,
-              iconColor: const Color(0xFF10B981),
-              borderColor: AppColors.cardBorder,
-            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'driver_contacted'.tr,
+                  value: controller.contactedCount.toString(),
+                  icon: Icons.phone_in_talk_rounded,
+                  iconColor: const Color(0xFF10B981),
+                  valueColor: const Color(0xFF34D399),
+                  borderColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'active_open_requests'.tr,
+                  value: controller.openCount.toString(),
+                  icon: Icons.pending_actions_rounded,
+                  iconColor: const Color(0xFFF59E0B),
+                  valueColor: const Color(0xFFFBBF24),
+                  borderColor: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                ),
+              ),
+            ],
           ),
         ],
       );
@@ -215,14 +347,16 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
     required String label,
     required String value,
     required IconData icon,
-    required Color iconColor,
+    Color iconColor = Colors.white,
+    Color valueColor = Colors.white,
+    bool useGradientIcon = false,
     required Color borderColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
       ),
       child: Column(
@@ -231,26 +365,35 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: iconColor, size: 18),
+              useGradientIcon
+                  ? Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 15),
+                    )
+                  : Icon(icon, color: iconColor, size: 20),
               Text(
                 value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                style: TextStyle(
+                  color: valueColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Colors.grey.shade400,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -258,188 +401,233 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  String _getCategoryLabel(String cat) {
-    switch (cat) {
-      case 'ALL':
-        return 'all_incidents'.tr;
-      case 'Accident':
-        return 'incident_accident'.tr;
-      case 'Breakdown':
-        return 'incident_breakdown'.tr;
-      case 'Road Condition':
-        return 'incident_road_condition'.tr;
-      case 'Traffic Issue':
-        return 'incident_traffic_issue'.tr;
-      case 'Safety Concern':
-        return 'incident_safety_concern'.tr;
-      case 'Passenger Issue':
-        return 'incident_passenger_issue'.tr;
-      case 'Infrastructure':
-        return 'incident_infrastructure'.tr;
-      case 'Other':
-        return 'incident_other'.tr;
-      default:
-        return cat;
-    }
-  }
-
   Widget _buildSearchAndFilterSection() {
-    return Column(
-      children: [
-        // Search Input
-        Container(
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.inputBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.inputBorder),
-          ),
-          child: TextField(
-            controller: controller.searchController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: 'search_incidents_hint'.tr,
-              hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 12),
-              prefixIcon: const Icon(Icons.search_rounded, color: Colors.grey, size: 20),
-              suffixIcon: Obx(() {
-                if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
-                return IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 18),
-                  onPressed: () => controller.searchController.clear(),
-                );
-              }),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Search Input (Admin 9-field search)
+          Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.inputBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.inputBorder),
+            ),
+            child: TextField(
+              controller: controller.searchController,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                hintText: 'search_incidents_admin_hint'.tr,
+                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppTheme.gradientPink,
+                  size: 20,
+                ),
+                suffixIcon: Obx(() {
+                  if (controller.searchQuery.value.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return IconButton(
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.grey,
+                      size: 18,
+                    ),
+                    onPressed: () => controller.searchController.clear(),
+                  );
+                }),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 12),
 
-        // Quick Category Filter Bar
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          // All Severities & All Statuses Dropdowns (Admin Parity)
+          Obx(() {
+            return Row(
               children: [
-                const Icon(Icons.category_outlined, size: 13, color: Colors.grey),
-                const SizedBox(width: 4),
-                Text(
-                  'quick_category_label'.tr,
-                  style: TextStyle(
-                    color: Colors.grey.shade400,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
+                Expanded(
+                  child: _buildDropdownFilter(
+                    value: controller.selectedSeverity.value,
+                    options: controller.severityFilterOptions,
+                    labelBuilder: _getSeverityOptionLabel,
+                    onChanged: (val) {
+                      if (val != null) controller.selectedSeverity.value = val;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildDropdownFilter(
+                    value: controller.selectedStatus.value,
+                    options: controller.statusFilterOptions,
+                    labelBuilder: _getStatusOptionLabel,
+                    onChanged: (val) {
+                      if (val != null) controller.selectedStatus.value = val;
+                    },
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 6),
-            Obx(() {
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: controller.quickCategories.map((cat) {
-                    final isSelected = controller.selectedCategory.value == cat;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => controller.selectedCategory.value = cat,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
+            );
+          }),
+          const SizedBox(height: 12),
+          const Divider(color: AppColors.cardBorder, height: 1),
+          const SizedBox(height: 10),
+
+          // Quick Category Header + Reset All Filters
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.category_outlined,
+                    size: 13,
+                    color: Colors.grey,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    'quick_category_label'.tr,
+                    style: TextStyle(
+                      color: Colors.grey.shade400,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              Obx(() {
+                if (!controller.hasActiveFilters) {
+                  return const SizedBox.shrink();
+                }
+                return GestureDetector(
+                  onTap: () => controller.resetFilters(),
+                  child: Text(
+                    'reset_all_filters'.tr,
+                    style: const TextStyle(
+                      color: Color(0xFFF87171),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Color(0xFFF87171),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // 6 Quick Category Pills (exact Admin set + PrimaryGradient active)
+          Obx(() {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: controller.quickCategories.map((cat) {
+                  final isSelected = controller.selectedCategory.value == cat;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => controller.selectedCategory.value = cat,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: isSelected ? AppTheme.primaryGradient : null,
+                          color: isSelected ? null : AppColors.inputBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF2563EB).withValues(alpha: 0.2)
-                                : AppColors.cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
-                              width: isSelected ? 1.4 : 1.0,
-                            ),
+                                ? AppTheme.gradientPink.withValues(alpha: 0.7)
+                                : AppColors.inputBorder,
+                            width: isSelected ? 1.3 : 1.0,
                           ),
-                          child: Text(
-                            _getCategoryLabel(cat),
-                            style: TextStyle(
-                              color: isSelected ? const Color(0xFF60A5FA) : Colors.grey.shade400,
-                              fontSize: 11,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            ),
+                        ),
+                        child: Text(
+                          _getCategoryLabel(cat),
+                          style: TextStyle(
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.grey.shade400,
+                            fontSize: 11.5,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.w500,
                           ),
                         ),
                       ),
-                    );
-                  }).toList(),
-                ),
-              );
-            }),
-          ],
-        ),
-        const SizedBox(height: 10),
-
-        // Status Filter Pills
-        Obx(() {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildFilterPill('ALL', 'all_incidents'.tr, null),
-                const SizedBox(width: 8),
-                _buildFilterPill('critical', 'critical_sos'.tr, const Color(0xFFEF4444)),
-                const SizedBox(width: 8),
-                _buildFilterPill('investigating', 'under_investigation'.tr, const Color(0xFFF59E0B)),
-                const SizedBox(width: 8),
-                _buildFilterPill('resolved', 'resolved_and_cleared'.tr, const Color(0xFF10B981)),
-              ],
-            ),
-          );
-        }),
-      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
-  Widget _buildFilterPill(String key, String label, Color? indicatorColor) {
-    final isSelected = controller.selectedFilter.value == key;
-    return GestureDetector(
-      onTap: () => controller.selectedFilter.value = key,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (indicatorColor?.withValues(alpha: 0.2) ?? const Color(0xFF6366F1).withValues(alpha: 0.2))
-              : AppColors.cardBg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected
-                ? (indicatorColor ?? const Color(0xFF6366F1))
-                : AppColors.cardBorder,
-            width: isSelected ? 1.5 : 1.0,
-          ),
+  Widget _buildDropdownFilter({
+    required String value,
+    required List<String> options,
+    required String Function(String) labelBuilder,
+    required ValueChanged<String?> onChanged,
+  }) {
+    final isFiltered = value != 'ALL';
+    final effectiveValue = options.contains(value) ? value : options.first;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      decoration: BoxDecoration(
+        color: AppColors.inputBg,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: isFiltered
+              ? AppTheme.gradientPink.withValues(alpha: 0.75)
+              : AppColors.inputBorder,
+          width: isFiltered ? 1.3 : 1.0,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (indicatorColor != null) ...[
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: indicatorColor,
-                  shape: BoxShape.circle,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: effectiveValue,
+          dropdownColor: const Color(0xFF1E293B),
+          isExpanded: true,
+          iconEnabledColor:
+              isFiltered ? AppTheme.gradientPink : Colors.grey.shade400,
+          style: const TextStyle(color: Colors.white, fontSize: 12),
+          items: options.map((opt) {
+            return DropdownMenuItem<String>(
+              value: opt,
+              child: Text(
+                labelBuilder(opt),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: opt == effectiveValue && isFiltered
+                      ? Colors.white
+                      : Colors.grey.shade200,
+                  fontWeight:
+                      opt == effectiveValue ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? Colors.white : Colors.grey.shade400,
-                fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-            ),
-          ],
+            );
+          }).toList(),
+          onChanged: onChanged,
         ),
       ),
     );
@@ -451,7 +639,7 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
-            child: CircularProgressIndicator(color: Color(0xFFEF4444)),
+            child: CircularProgressIndicator(color: AppTheme.gradientPink),
           ),
         );
       }
@@ -469,16 +657,24 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.check_circle_outline_rounded, size: 48, color: Colors.grey.shade600),
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 48,
+                color: Colors.redAccent.withValues(alpha: 0.8),
+              ),
               const SizedBox(height: 12),
               Text(
                 'no_incidents_found_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
-                controller.searchQuery.value.isNotEmpty
-                    ? 'no_incidents_match_search'.tr
+                controller.hasActiveFilters
+                    ? 'no_incidents_match_filter'.tr
                     : 'all_fleet_safe'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
@@ -494,14 +690,23 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
         itemCount: list.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final inc = list[index];
-          return _buildIncidentCard(inc);
+          return _buildIncidentCard(list[index]);
         },
       );
     });
   }
 
   Widget _buildIncidentCard(IncidentItemModel inc) {
+    final driverText = inc.displayDriverName;
+    final vehicleText = inc.displayVehicleNumber;
+    final locationText = (inc.location != null && inc.location!.trim().isNotEmpty)
+        ? inc.location!.trim()
+        : 'location_not_specified'.tr;
+    final landmarkText =
+        (inc.landmark != null && inc.landmark!.trim().isNotEmpty)
+            ? ' (${inc.landmark!.trim()})'
+            : '';
+
     return GestureDetector(
       onTap: () {
         controller.selectIncidentForDetail(inc);
@@ -511,10 +716,10 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: inc.isCritical
-                ? const Color(0xFFEF4444).withValues(alpha: 0.4)
+                ? const Color(0xFFEF4444).withValues(alpha: 0.45)
                 : AppColors.cardBorder,
             width: inc.isCritical ? 1.4 : 1.0,
           ),
@@ -522,25 +727,208 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Row: Type, Severity badge & Status badge
+            // Header: #INC-id, Category, Driver | Vehicle
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputBg,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.inputBorder),
+                  ),
+                  child: Text(
+                    '#INC-${inc.id}',
+                    style: TextStyle(
+                      color: Colors.grey.shade200,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _getCategoryLabel(inc.incidentType),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${'driver_colon'.tr} $driverText | ${'vehicle_colon'.tr} $vehicleText',
+                        style: TextStyle(
+                          color: Colors.grey.shade400,
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // 3 Badges: Severity, Driver Contact Status, Incident Status
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                // Severity Pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: inc.severityColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: inc.severityColor.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Text(
+                    '● ${_getSeverityBadgeLabel(inc.severity)}',
+                    style: TextStyle(
+                      color: inc.severityColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                // Driver Contact Pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: inc.contactedDriver
+                        ? LinearGradient(
+                            colors: [
+                              AppTheme.gradientBlue.withValues(alpha: 0.22),
+                              AppTheme.gradientPink.withValues(alpha: 0.22),
+                            ],
+                          )
+                        : null,
+                    color: inc.contactedDriver
+                        ? null
+                        : Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: inc.contactedDriver
+                          ? AppTheme.gradientPink.withValues(alpha: 0.55)
+                          : AppColors.cardBorder,
+                    ),
+                  ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.warning_amber_rounded,
-                        color: inc.severityColor,
-                        size: 18,
+                        inc.contactedDriver
+                            ? Icons.phone_in_talk_rounded
+                            : Icons.schedule_rounded,
+                        size: 11,
+                        color: inc.contactedDriver
+                            ? Colors.white
+                            : Colors.grey.shade400,
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
+                      const SizedBox(width: 4),
+                      Text(
+                        inc.contactedDriver
+                            ? 'contacted'.tr
+                            : 'pending_call'.tr,
+                        style: TextStyle(
+                          color: inc.contactedDriver
+                              ? Colors.white
+                              : Colors.grey.shade300,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Status Pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: inc.statusColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: inc.statusColor.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Text(
+                    _getStatusOptionLabel(inc.status).toUpperCase(),
+                    style: TextStyle(
+                      color: inc.statusColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Description & Location Box
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: AppColors.background.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    inc.description.trim().isNotEmpty
+                        ? inc.description.trim()
+                        : 'no_detailed_desc_provided'.tr,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.grey.shade200,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 14,
+                        color: AppTheme.gradientPink,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
                         child: Text(
-                          _getCategoryLabel(inc.incidentType),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                          '$locationText$landmarkText',
+                          style: TextStyle(
+                            color: Colors.grey.shade300,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -548,102 +936,25 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
                       ),
                     ],
                   ),
-                ),
-                // Severity Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: inc.severityColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: inc.severityColor.withValues(alpha: 0.5)),
-                  ),
-                  child: Text(
-                    inc.severity.toUpperCase(),
-                    style: TextStyle(
-                      color: inc.severityColor,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                // Status Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: inc.statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: inc.statusColor.withValues(alpha: 0.5)),
-                  ),
-                  child: Text(
-                    inc.formattedStatus.toUpperCase(),
-                    style: TextStyle(
-                      color: inc.statusColor,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            // Description
-            Text(
-              inc.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.grey.shade300,
-                fontSize: 12,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Metadata row: Vehicle, Driver, Location
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.background.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.directions_bus_rounded, size: 14, color: Color(0xFF6366F1)),
-                      const SizedBox(width: 5),
-                      Text(
-                        inc.displayVehicleNumber,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Icon(Icons.person_rounded, size: 14, color: Colors.grey),
-                      const SizedBox(width: 4),
-                      Text(
-                        inc.displayDriverName,
-                        style: TextStyle(
-                          color: Colors.grey.shade300,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (inc.location != null && inc.location!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                  if (inc.latitude != null && inc.longitude != null) ...[
+                    const SizedBox(height: 5),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 13, color: Colors.redAccent),
-                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.my_location_rounded,
+                          size: 13,
+                          color: Color(0xFF10B981),
+                        ),
+                        const SizedBox(width: 5),
                         Expanded(
                           child: Text(
-                            inc.location!,
-                            style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
+                            '${'gps_pin_colon'.tr}${inc.latitude}, ${inc.longitude}',
+                            style: const TextStyle(
+                              color: Color(0xFF34D399),
+                              fontSize: 10.5,
+                              fontFamily: 'monospace',
+                              fontWeight: FontWeight.bold,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -654,30 +965,140 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
                 ],
               ),
             ),
+            const SizedBox(height: 10),
 
-            // Casualties / Injury Warning Chip if present
-            if (inc.deadCasualty > 0 || inc.injuredCount > 0) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+            // Medical Emergency Status Block (Admin Parity)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEF4444).withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.28),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.local_hospital_rounded, size: 13, color: Color(0xFFEF4444)),
-                    const SizedBox(width: 5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.local_hospital_rounded,
+                            size: 14,
+                            color: Color(0xFFF87171),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'medical_status'.tr,
+                            style: const TextStyle(
+                              color: Color(0xFFFCA5A5),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (inc.ambulanceAssigned)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444).withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'ambulance'.tr,
+                            style: const TextStyle(
+                              color: Color(0xFFFCA5A5),
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'casualties_injured_count'.trParams({
+                      'dead': inc.deadCasualty.toString(),
+                      'injured': inc.injuredCount.toString(),
+                    }),
+                    style: TextStyle(
+                      color: Colors.grey.shade200,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (inc.hospitalName != null &&
+                      inc.hospitalName!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 3),
                     Text(
-                      'casualties_injured_count'.trParams({
-                        'dead': inc.deadCasualty.toString(),
-                        'injured': inc.injuredCount.toString(),
-                      }),
-                      style: const TextStyle(
-                        color: Color(0xFFEF4444),
+                      '${'hospital_label'.tr} ${inc.hospitalName!.trim()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.grey.shade400,
                         fontSize: 10.5,
-                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // Final Control Room Resolution Report Banner (if saved)
+            if (inc.resolutionNotes != null &&
+                inc.resolutionNotes!.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.description_outlined,
+                          size: 13,
+                          color: Color(0xFF34D399),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            'final_resolution_report'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF34D399),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inc.resolutionNotes!.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.grey.shade200,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -685,34 +1106,141 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
               ),
             ],
 
-            const SizedBox(height: 8),
-            // Bottom Action Prompt
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            const SizedBox(height: 12),
+            const Divider(color: AppColors.cardBorder, height: 1),
+            const SizedBox(height: 10),
+
+            // Footer Metadata Row (Media counts + Reported Timestamp)
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                if (inc.photos.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.photo_camera_outlined,
+                        size: 13,
+                        color: AppTheme.gradientPink,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${inc.photos.length} ${'photos'.tr}',
+                        style: TextStyle(
+                          color: Colors.grey.shade300,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                if (inc.videos.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.videocam_outlined,
+                        size: 13,
+                        color: Color(0xFFA855F7),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${inc.videos.length} ${'videos'.tr}',
+                        style: TextStyle(
+                          color: Colors.grey.shade300,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 Text(
-                  inc.createdAt != null && inc.createdAt!.length >= 10
-                      ? inc.createdAt!.substring(0, 10)
-                      : 'recorded'.tr,
+                  _formatTimestamp(inc.reportedAt ?? inc.createdAt),
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 10.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Footer Action Buttons Row
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      controller.selectIncidentForDetail(inc);
+                      Get.toNamed(Routes.FLEET_INCIDENT_DETAILS);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.cardBorder),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      '${'view_details'.tr} →',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
-                ),
-                Row(
-                  children: [
-                    const Icon(Icons.phone_in_talk_rounded, size: 13, color: Color(0xFF60A5FA)),
-                    const SizedBox(width: 4),
-                    Text(
-                      'voice_contact_notes_action'.tr,
                       style: const TextStyle(
-                        color: Color(0xFF60A5FA),
-                        fontSize: 11,
+                        color: Colors.white,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(width: 2),
-                    const Icon(Icons.chevron_right_rounded, size: 15, color: Color(0xFF60A5FA)),
-                  ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () {
+                        controller.selectIncidentForDetail(inc);
+                        Get.toNamed(Routes.FLEET_INCIDENT_DETAILS);
+                      },
+                      child: Ink(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.phone_in_talk_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                'voice_contact_notes_action'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

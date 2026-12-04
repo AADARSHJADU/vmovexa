@@ -64,12 +64,12 @@ class DepotsListView extends GetView<DepotsListController> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const CustomBackButton(),
-          const Expanded(
+          Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Depots & Maintenance Yards',
-                style: TextStyle(
+                'depots_maintenance_yards'.tr,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -99,14 +99,14 @@ class DepotsListView extends GetView<DepotsListController> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.add, color: Colors.white, size: 20),
-                      SizedBox(width: 6),
+                    children: [
+                      const Icon(Icons.add, color: Colors.white, size: 20),
+                      const SizedBox(width: 6),
                       Text(
-                        'Add Depot',
+                        'add_depot'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -273,11 +273,11 @@ class DepotsListView extends GetView<DepotsListController> {
           final current = controller.statusFilter.value;
           return Row(
             children: [
-              _buildFilterChip('All Facilities', 'all', current),
+              _buildFilterChip('all_facilities_tab'.tr, 'all', current),
               const SizedBox(width: 8),
-              _buildFilterChip('Operational Only', 'operational', current),
+              _buildFilterChip('operational_only_tab'.tr, 'operational', current),
               const SizedBox(width: 8),
-              _buildFilterChip('Closed', 'closed', current),
+              _buildFilterChip('closed_label'.tr, 'closed', current),
             ],
           );
         }),
@@ -349,19 +349,19 @@ class DepotsListView extends GetView<DepotsListController> {
                 child: const Icon(Icons.warehouse_rounded, color: Colors.amberAccent, size: 32),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'No Depot Facilities Found',
-                style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+              Text(
+                'no_depot_facilities_found'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'No maintenance depot facilities match your active search or status criteria.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              Text(
+                'no_depot_match_criteria'.tr,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               CustomButton(
-                text: 'Add First Depot',
+                text: 'add_first_depot_btn'.tr,
                 prefixIcon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                 onTap: controller.goToAddDepot,
                 width: 200,
@@ -520,12 +520,16 @@ class DepotsListView extends GetView<DepotsListController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Parking Bays Occupancy',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                    Text(
+                      'parking_bays_occupancy'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
                     ),
                     Text(
-                      '${dep.currentParked} / ${dep.capacity} Bays ($fillPct%)',
+                      'bays_occupancy_ratio'.trParams({
+                        'parked': '${dep.currentParked}',
+                        'capacity': '${dep.capacity}',
+                        'pct': '$fillPct',
+                      }),
                       style: TextStyle(color: fillBarColor, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ],

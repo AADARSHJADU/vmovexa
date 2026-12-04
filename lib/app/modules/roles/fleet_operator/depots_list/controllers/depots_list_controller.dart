@@ -65,10 +65,10 @@ class DepotsListController extends GetxController {
 
   Future<void> toggleDepotStatus(DepotItemModel dep) async {
     final newStatus = dep.isOperational ? 'closed' : 'operational';
-    final actionLabel = dep.isOperational ? 'Closing' : 'Reopening';
+    final actionLabel = dep.isOperational ? 'closing_action'.tr : 'reopening_action'.tr;
 
     Get.snackbar(
-      '$actionLabel Depot',
+      '$actionLabel ${'depot_label'.tr}',
       '$actionLabel ${dep.name}...',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF1E293B),
@@ -79,8 +79,8 @@ class DepotsListController extends GetxController {
       final res = await FleetService.to.updateDepotStatus(dep.id.toString(), newStatus);
       if (res.success) {
         Get.snackbar(
-          'Success',
-          'Depot ${dep.name} is now ${newStatus.toUpperCase()}',
+          'success'.tr,
+          'depot_status_now'.trParams({'name': dep.name, 'status': newStatus.toUpperCase()}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -88,8 +88,8 @@ class DepotsListController extends GetxController {
         fetchDepots();
       } else {
         Get.snackbar(
-          'Error',
-          res.message ?? 'Failed to update depot status',
+          'error'.tr,
+          res.message ?? 'failed_update_depot_status'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -97,7 +97,7 @@ class DepotsListController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
@@ -122,17 +122,16 @@ class DepotsListController extends GetxController {
               child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 22),
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Delete Depot Facility',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                'delete_depot_title'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${dep.name}" (${dep.displayCode})?\n\n'
-          'Note: This action cannot be undone. If vehicles or buses are currently stationed here, relocation is required first.',
+          'delete_depot_confirm_msg'.trParams({'name': dep.name, 'code': dep.displayCode}),
           style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
         ),
         actions: [
@@ -161,8 +160,8 @@ class DepotsListController extends GetxController {
       final res = await FleetService.to.deleteDepot(dep.id.toString());
       if (res.success) {
         Get.snackbar(
-          'Depot Deleted',
-          'Facility ${dep.name} has been removed.',
+          'depot_deleted_title'.tr,
+          'facility_removed_msg'.trParams({'name': dep.name}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -170,8 +169,8 @@ class DepotsListController extends GetxController {
         fetchDepots();
       } else {
         Get.snackbar(
-          'Delete Failed',
-          res.message ?? 'Unable to delete depot. Please verify no active vehicles are stationed.',
+          'delete_failed_title'.tr,
+          res.message ?? 'unable_delete_depot_msg'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -179,7 +178,7 @@ class DepotsListController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,

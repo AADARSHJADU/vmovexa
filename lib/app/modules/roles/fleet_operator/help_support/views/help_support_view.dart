@@ -297,7 +297,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                     children: [
                       Flexible(
                         child: Text(
-                          guide.title,
+                          _guideTitleLabel(guide.title),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -330,7 +330,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    guide.desc,
+                    _guideDescLabel(guide.desc),
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 9.5,
@@ -566,5 +566,35 @@ class HelpSupportView extends GetView<HelpSupportController> {
         ),
       ),
     );
+  }
+
+  String _guideTitleLabel(String val) {
+    switch (val) {
+      case 'Fleet SOP Manual':
+        return 'guide_fleet_sop_title'.tr;
+      case 'IoT GPS Pairing Guide':
+        return 'guide_iot_gps_title'.tr;
+      case 'Emergency Protocols':
+        return 'guide_emergency_protocols_title'.tr;
+      case 'Ad Screen Uptime SOP':
+        return 'guide_ad_screen_uptime_title'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _guideDescLabel(String val) {
+    switch (val) {
+      case 'Depot dispatch & driver shifts':
+        return 'guide_fleet_sop_desc'.tr;
+      case 'CAN-bus & OBD-II telemetry binding':
+        return 'guide_iot_gps_desc'.tr;
+      case 'Accident and breakdown management':
+        return 'guide_emergency_protocols_desc'.tr;
+      case 'HDMI player & cache troubleshooting':
+        return 'guide_ad_screen_uptime_desc'.tr;
+      default:
+        return val;
+    }
   }
 }

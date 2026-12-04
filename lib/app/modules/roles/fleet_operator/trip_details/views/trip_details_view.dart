@@ -45,18 +45,18 @@ class TripDetailsView extends GetView<TripDetailsController> {
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.trip.value == null) {
-                  return const Center(
+                  return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(
+                        const CircularProgressIndicator(
                           color: Color(0xFF3B82F6),
                           strokeWidth: 3,
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Text(
-                          'Loading trip telemetry...',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          'loading_trip_telemetry'.tr,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                         ),
                       ],
                     ),
@@ -74,19 +74,19 @@ class TripDetailsView extends GetView<TripDetailsController> {
                         children: [
                           const Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 48),
                           const SizedBox(height: 14),
-                          const Text(
-                            'Trip Details Not Found',
-                            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                          Text(
+                            'trip_details_not_found'.tr,
+                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'The requested trip could not be loaded or is unavailable.',
+                          Text(
+                            'trip_unavailable_desc'.tr,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                           ),
                           const SizedBox(height: 20),
                           CustomButton(
-                            text: 'Back',
+                            text: 'back'.tr,
                             width: 140,
                             height: 42,
                             onTap: () => Get.back(),
@@ -212,14 +212,14 @@ class TripDetailsView extends GetView<TripDetailsController> {
                               width: 1.2,
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
-                              SizedBox(width: 8),
+                              const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
+                              const SizedBox(width: 8),
                               Text(
-                                'Trip Concluded & Archived',
-                                style: TextStyle(
+                                'trip_concluded_archived'.tr,
+                                style: const TextStyle(
                                   color: Color(0xFF10B981),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -611,11 +611,14 @@ class TripDetailsView extends GetView<TripDetailsController> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Progress: ${controller.progressPercent}% Completed',
+                    'progress_completed_pct'.trParams({'pct': '${controller.progressPercent}'}),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
                   ),
                   Text(
-                    '${controller.coveredDistance.toStringAsFixed(1)} km of ${controller.totalDistance > 0 ? controller.totalDistance.toStringAsFixed(1) : '—'} km',
+                    'covered_of_total_km'.trParams({
+                      'covered': controller.coveredDistance.toStringAsFixed(1),
+                      'total': controller.totalDistance > 0 ? controller.totalDistance.toStringAsFixed(1) : '—',
+                    }),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                   ),
                 ],

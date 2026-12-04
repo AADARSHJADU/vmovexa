@@ -109,7 +109,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                             color: Colors.white,
                             size: 22,
                           ),
-                          tooltip: 'Search & Switch Vehicle',
+                          tooltip: 'search_switch_vehicle_tooltip'.tr,
                           onPressed: () => _showVehiclePickerSheet(context),
                         ),
 
@@ -124,7 +124,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                             color: Colors.white,
                             size: 22,
                           ),
-                          tooltip: 'Select Vehicle',
+                          tooltip: 'select_vehicle_tooltip'.tr,
                           onPressed: () => _showVehiclePickerSheet(context),
                         ),
                       ],
@@ -182,16 +182,16 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        SizedBox(
+                      children: [
+                        const SizedBox(
                           width: 14,
                           height: 14,
                           child: CircularProgressIndicator(color: Color(0xFF38BDF8), strokeWidth: 2),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Text(
-                          'Connecting Realtime GPS Stream...',
-                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          'connecting_realtime_gps'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -903,7 +903,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                         const SizedBox(height: 8),
 
                         Text(
-                          '${controller.etaMinutes.value > 0 ? controller.etaMinutes.value : "15"} mins',
+                          '${controller.etaMinutes.value > 0 ? controller.etaMinutes.value : "15"} ${'mins_unit'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -937,7 +937,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Last GPS ping: ${controller.lastUpdated.value}',
+                      'last_gps_ping_label'.trParams({'time': controller.lastUpdated.value}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -953,7 +953,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       color: Color(0xFF10B981),
                       size: 16,
                     ),
-                    tooltip: 'Refresh Telemetry',
+                    tooltip: 'refresh_telemetry_tooltip'.tr,
                     onPressed: controller.initLiveTracking,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
@@ -1234,14 +1234,14 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   children: [
                     const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 20),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Fleet Vehicle Radar',
-                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    Text(
+                      'fleet_vehicle_radar'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 Obx(() => Text(
-                      '${filtered.length} Vehicles',
+                      'vehicles_count_label'.trParams({'count': '${filtered.length}'}),
                       style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                     )),
               ],
@@ -1268,7 +1268,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 }
               },
               decoration: InputDecoration(
-                hintText: 'Search by bus reg no, driver, or make...',
+                hintText: 'search_bus_reg_driver_hint'.tr,
                 hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
                 prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 18),
                 filled: true,
@@ -1290,10 +1290,10 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             Expanded(
               child: Obx(() {
                 if (filtered.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'No matching vehicles found',
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                      'no_matching_vehicles'.tr,
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
                     ),
                   );
                 }
@@ -1389,7 +1389,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    '${v.make} ${v.model} • Driver: ${v.assignedDriverName ?? "Unassigned"}',
+                                    '${v.make} ${v.model} • ${'driver_label'.tr}: ${v.assignedDriverName ?? 'unassigned'.tr}',
                                     style: const TextStyle(
                                       color: Color(0xFF94A3B8),
                                       fontSize: 10,

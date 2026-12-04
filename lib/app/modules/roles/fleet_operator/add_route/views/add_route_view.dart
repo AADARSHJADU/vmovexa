@@ -34,9 +34,9 @@ class AddRouteView extends GetView<AddRouteController> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const Text(
-                'Corridor lines, stops & waypoints',
-                style: TextStyle(
+              Text(
+                'corridor_lines_stops_sub'.tr,
+                style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                 ),
@@ -324,12 +324,12 @@ class AddRouteView extends GetView<AddRouteController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                children: const [
-                  Icon(Icons.trip_origin_rounded, color: Color(0xFF10B981), size: 16),
-                  SizedBox(width: 8),
+                children: [
+                  const Icon(Icons.trip_origin_rounded, color: Color(0xFF10B981), size: 16),
+                  const SizedBox(width: 8),
                   Text(
-                    'ORIGIN (START TERMINAL)',
-                    style: TextStyle(
+                    'origin_start_terminal_cap'.tr,
+                    style: const TextStyle(
                       color: Color(0xFF10B981),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -341,7 +341,7 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(height: 10),
               LocationAutocompleteField(
                 label: 'origin_station_name'.tr,
-                hint: 'Search Google Places or type origin station...',
+                hint: 'search_places_origin_hint'.tr,
                 controller: controller.startPointController,
                 addressController: controller.startAddressController,
                 latController: controller.startLatController,
@@ -364,7 +364,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.startLatController,
-                      label: 'Latitude',
+                      label: 'latitude_label'.tr,
                       hint: 'e.g. 22.7188',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
@@ -373,7 +373,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.startLngController,
-                      label: 'Longitude',
+                      label: 'longitude_label'.tr,
                       hint: 'e.g. 75.8560',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
@@ -386,7 +386,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.startCityController,
-                      label: 'City',
+                      label: 'city_label'.tr,
                       hint: 'e.g. Indore',
                     ),
                   ),
@@ -394,7 +394,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.startStateController,
-                      label: 'State',
+                      label: 'state_label'.tr,
                       hint: 'e.g. Madhya Pradesh',
                     ),
                   ),
@@ -417,12 +417,12 @@ class AddRouteView extends GetView<AddRouteController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                children: const [
-                  Icon(Icons.pin_drop_rounded, color: Color(0xFFEF4444), size: 16),
-                  SizedBox(width: 8),
+                children: [
+                  const Icon(Icons.pin_drop_rounded, color: Color(0xFFEF4444), size: 16),
+                  const SizedBox(width: 8),
                   Text(
-                    'DESTINATION (END TERMINAL)',
-                    style: TextStyle(
+                    'dest_end_terminal_cap'.tr,
+                    style: const TextStyle(
                       color: Color(0xFFEF4444),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -434,7 +434,7 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(height: 10),
               LocationAutocompleteField(
                 label: 'destination_station_name'.tr,
-                hint: 'Search Google Places or type destination station...',
+                hint: 'search_places_dest_hint'.tr,
                 controller: controller.endPointController,
                 addressController: controller.endAddressController,
                 latController: controller.endLatController,
@@ -457,7 +457,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.endLatController,
-                      label: 'Latitude',
+                      label: 'latitude_label'.tr,
                       hint: 'e.g. 22.7533',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
@@ -466,7 +466,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.endLngController,
-                      label: 'Longitude',
+                      label: 'longitude_label'.tr,
                       hint: 'e.g. 75.8937',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
@@ -479,7 +479,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.endCityController,
-                      label: 'City',
+                      label: 'city_label'.tr,
                       hint: 'e.g. Indore',
                     ),
                   ),
@@ -487,7 +487,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Expanded(
                     child: _buildTextField(
                       controller: controller.endStateController,
-                      label: 'State',
+                      label: 'state_label'.tr,
                       hint: 'e.g. Madhya Pradesh',
                     ),
                   ),
@@ -587,11 +587,11 @@ class AddRouteView extends GetView<AddRouteController> {
           child: TextButton.icon(
             onPressed: controller.autoEstimateMetrics,
             icon: const Icon(Icons.calculate_outlined, size: 14, color: AppColors.textSecondary),
-            label: const Text(
-              'Estimate via Direct Coordinates (Haversine Fallback)',
+            label: Text(
+              'estimate_haversine_btn'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
           ),
         ),
@@ -661,14 +661,14 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   const Icon(Icons.alt_route_rounded, color: AppColors.textMuted, size: 28),
                   const SizedBox(height: 8),
-                  const Text(
-                    'No Intermediate Stops Added',
-                    style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  Text(
+                    'no_intermediate_stops_added'.tr,
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Tap "+ Add Stop" to specify transit boarding points between origin and destination.',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                  Text(
+                    'tap_add_stop_hint'.tr,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
@@ -759,7 +759,7 @@ class AddRouteView extends GetView<AddRouteController> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Waypoint Stop #${index + 1}',
+                'waypoint_stop_num'.trParams({'num': '${index + 1}'}),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -770,7 +770,7 @@ class AddRouteView extends GetView<AddRouteController> {
               IconButton(
                 icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFF43F5E), size: 18),
                 onPressed: () => controller.removeStop(index),
-                tooltip: 'Remove stop',
+                tooltip: 'remove_stop_tooltip'.tr,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),
@@ -781,7 +781,7 @@ class AddRouteView extends GetView<AddRouteController> {
           // Stop Name (Google Places Search Autocomplete)
           LocationAutocompleteField(
             label: 'stop_station_name'.tr,
-            hint: 'Search Google Places or enter station name...',
+            hint: 'search_places_stop_hint'.tr,
             controller: stop.nameController,
             addressController: stop.addressController,
             latController: stop.latController,
@@ -804,7 +804,7 @@ class AddRouteView extends GetView<AddRouteController> {
               Expanded(
                 child: _buildTextField(
                   controller: stop.latController,
-                  label: 'Latitude',
+                  label: 'latitude_label'.tr,
                   hint: 'e.g. 22.7244',
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => controller.recalculateAllStopMetrics(),
@@ -814,7 +814,7 @@ class AddRouteView extends GetView<AddRouteController> {
               Expanded(
                 child: _buildTextField(
                   controller: stop.lngController,
-                  label: 'Longitude',
+                  label: 'longitude_label'.tr,
                   hint: 'e.g. 75.8839',
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => controller.recalculateAllStopMetrics(),

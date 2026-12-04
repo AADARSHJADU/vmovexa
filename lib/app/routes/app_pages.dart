@@ -188,6 +188,10 @@ import '../modules/roles/fleet_operator/trips_list/bindings/trips_list_binding.d
 import '../modules/roles/fleet_operator/trips_list/views/trips_list_view.dart';
 import '../modules/roles/fleet_operator/vehicle_slots/bindings/vehicle_slots_binding.dart';
 import '../modules/roles/fleet_operator/vehicle_slots/views/vehicle_slots_view.dart';
+import '../modules/roles/fleet_operator/vehicle_slot_details/bindings/vehicle_slot_details_binding.dart';
+import '../modules/roles/fleet_operator/vehicle_slot_details/views/vehicle_slot_details_view.dart';
+import '../modules/roles/fleet_operator/schedule_slot/bindings/schedule_slot_binding.dart';
+import '../modules/roles/fleet_operator/schedule_slot/views/schedule_slot_view.dart';
 
 import '../modules/roles/fleet_operator/trip_details/bindings/trip_details_binding.dart';
 import '../modules/roles/fleet_operator/trip_details/views/trip_details_view.dart';
@@ -489,6 +493,18 @@ class AppPages {
       name: Routes.FLEET_VEHICLE_SLOTS,
       page: () => const VehicleSlotsView(),
       binding: VehicleSlotsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.FLEET_VEHICLE_SLOT_DETAILS,
+      page: () => const VehicleSlotDetailsView(),
+      binding: VehicleSlotDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.FLEET_SCHEDULE_SLOT,
+      page: () => const ScheduleSlotView(),
+      binding: ScheduleSlotBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

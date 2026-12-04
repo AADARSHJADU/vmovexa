@@ -779,7 +779,7 @@ class AddVehicleController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'An unexpected error occurred: $e',
+        '${'unexpected_error_occurred'.tr}: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,

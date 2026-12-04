@@ -492,9 +492,9 @@ class TripDetailsController extends GetxController {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Fleet Dispatch & Emergency Alert',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      Text(
+                        'fleet_dispatch_emergency_alert'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         '$vehicleName • $driverName',
@@ -510,9 +510,9 @@ class TripDetailsController extends GetxController {
               ],
             ),
             const SizedBox(height: 20),
-            const Text(
-              'SELECT ACTION',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+            Text(
+              'select_action_caps'.tr,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
             ),
             const SizedBox(height: 12),
 
@@ -520,8 +520,8 @@ class TripDetailsController extends GetxController {
             _buildAlertOptionTile(
               icon: Icons.notifications_active_rounded,
               iconColor: const Color(0xFF3B82F6),
-              title: 'Send In-Cab Telematics Alert',
-              subtitle: 'Broadcast real-time alert tone & text to vehicle display',
+              title: 'send_incab_telematics_alert'.tr,
+              subtitle: 'broadcast_alert_display_desc'.tr,
               onTap: () {
                 Get.back();
                 _showQuickAlertBottomSheet();
@@ -533,8 +533,8 @@ class TripDetailsController extends GetxController {
             _buildAlertOptionTile(
               icon: Icons.emergency_rounded,
               iconColor: Colors.redAccent,
-              title: 'Report Emergency / Incident',
-              subtitle: 'Open full emergency incident workflow for this vehicle',
+              title: 'report_emergency_incident_btn'.tr,
+              subtitle: 'open_incident_workflow_desc'.tr,
               onTap: () {
                 Get.back();
                 Get.toNamed(Routes.FLEET_REPORT_INCIDENT, arguments: {
@@ -605,10 +605,10 @@ class TripDetailsController extends GetxController {
 
   void _showQuickAlertBottomSheet() {
     final alerts = [
-      {'title': 'Overspeed Warning', 'desc': 'Speed limit exceeded. Please reduce speed.', 'icon': Icons.speed_rounded, 'color': Colors.redAccent},
-      {'title': 'Corridor Deviation', 'desc': 'Vehicle moved off assigned route corridor.', 'icon': Icons.alt_route_rounded, 'color': Colors.orangeAccent},
-      {'title': 'Depot Recall', 'desc': 'Return vehicle to depot station yard immediately.', 'icon': Icons.warehouse_rounded, 'color': const Color(0xFF8B5CF6)},
-      {'title': 'Traffic Advisory', 'desc': 'Heavy congestion reported along transit path.', 'icon': Icons.traffic_rounded, 'color': const Color(0xFF3B82F6)},
+      {'title': 'alert_overspeed_title'.tr, 'desc': 'alert_overspeed_desc'.tr, 'icon': Icons.speed_rounded, 'color': Colors.redAccent},
+      {'title': 'alert_corridor_deviation_title'.tr, 'desc': 'alert_corridor_deviation_desc'.tr, 'icon': Icons.alt_route_rounded, 'color': Colors.orangeAccent},
+      {'title': 'alert_depot_recall_title'.tr, 'desc': 'alert_depot_recall_desc'.tr, 'icon': Icons.warehouse_rounded, 'color': const Color(0xFF8B5CF6)},
+      {'title': 'alert_traffic_advisory_title'.tr, 'desc': 'alert_traffic_advisory_desc'.tr, 'icon': Icons.traffic_rounded, 'color': const Color(0xFF3B82F6)},
     ];
 
     Get.bottomSheet(
@@ -625,9 +625,9 @@ class TripDetailsController extends GetxController {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Select Telematics Alert Preset',
-                  style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                Text(
+                  'select_telematics_alert_preset'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white70),
@@ -665,8 +665,12 @@ class TripDetailsController extends GetxController {
 
   void _broadcastAlertToVehicle(String title, String message) {
     Get.snackbar(
-      'Alert Transmitted',
-      'Pushed to $vehicleName: "$title - $message"',
+      'alert_transmitted_title'.tr,
+      'pushed_to_vehicle_msg'.trParams({
+        'vehicle': vehicleName,
+        'title': title,
+        'message': message,
+      }),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
@@ -799,9 +803,9 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Trip Sheet PDF Exported',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      Text(
+                        'trip_sheet_pdf_exported'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         tripId,

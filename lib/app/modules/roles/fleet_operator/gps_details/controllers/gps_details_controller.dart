@@ -37,37 +37,67 @@ class GpsDetailsController extends GetxController {
       final res = await FleetService.to.getGpsDevice(deviceId);
       if (res.success && res.data != null) {
         device.value = res.data;
+      } else if (device.value == null) {
+        Get.snackbar(
+          'error'.tr,
+          res.displayErrorMessage,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white,
+        );
       }
     } catch (e) {
-      debugPrint('Error fetching Edge device details: $e');
+      if (device.value == null) {
+        Get.snackbar(
+          'error'.tr,
+          'failed_load_edge_spec'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white,
+        );
+      }
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Unlink Edge Device & GPS from vehicle (matching frontend handleUnassign)
+  /// Unlink Edge Device & GPS from vehicle (matching GpsDeviceDetailsPage.jsx handleUnassign)
   Future<void> handleUnassign() async {
     final d = device.value;
     final busLabel = d?.vehicle?.busNumber.isNotEmpty == true
         ? d!.vehicle!.busNumber
-        : (d?.vehicleId != null ? 'Bus #${d!.vehicleId}' : 'vehicle');
+        : (d?.vehicleId != null
+            ? '${'bus_hash_prefix'.tr}${d!.vehicleId}'
+            : 'vehicle_word'.tr);
+    final boxLabel = d?.displayCode ?? '${'edge_unit_prefix'.tr}$deviceId';
 
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
         backgroundColor: const Color(0xFF161922),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Unlink Edge Device',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFF334155)),
+        ),
+        title: Text(
+          'unlink_edge_device'.tr,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Are you sure you want to unbind Edge Device ${d?.displayCode} from $busLabel? (Connected GPS stream will also be detached)',
+          'unlink_edge_confirm_msg'.trParams({
+            'box': boxLabel,
+            'bus': busLabel,
+          }),
           style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+            child: Text(
+              'cancel'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -75,7 +105,12 @@ class GpsDetailsController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Get.back(result: true),
-            child: const Text('Unlink', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              'unassign_btn'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -86,8 +121,8 @@ class GpsDetailsController extends GetxController {
         final res = await FleetService.to.assignGpsVehicle(deviceId, null);
         if (res.success) {
           Get.snackbar(
-            'Success',
-            'Edge Device & GPS unlinked successfully!',
+            'success'.tr,
+            'edge_unlinked_success'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -95,119 +130,32 @@ class GpsDetailsController extends GetxController {
           fetchDeviceDetails();
         } else {
           Get.snackbar(
-            'Error',
-            res.message ?? 'Failed to unlink Edge Device',
+            'error'.tr,
+            res.message ?? 'edge_unlink_failed'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
           );
         }
       } catch (e) {
-        Get.snackbar('Error', 'Failed to unlink: $e');
-      }
-    }
-  }
-
-  /// Reboot Edge Device Hardware
-  Future<void> handleReboot() async {
-    final d = device.value;
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        backgroundColor: const Color(0xFF161922),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Reboot Device: ${d?.displayCode}',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: const Text(
-          'Send hardware reboot signal to the onboard Edge unit? Telemetry may pause for ~60 seconds.',
-          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () => Get.back(result: true),
-            child: const Text('Reboot', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      try {
-        final res = await FleetService.to.rebootEdgeDevice(deviceId);
-        if (res.success) {
-          Get.snackbar(
-            'Reboot Signal Sent',
-            'Reboot signal successfully sent to ${d?.displayCode}.',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: const Color(0xFF10B981),
-            colorText: Colors.white,
-          );
-        } else {
-          Get.snackbar(
-            'Error',
-            res.message ?? 'Failed to send reboot signal',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.redAccent,
-            colorText: Colors.white,
-          );
-        }
-      } catch (e) {
-        Get.snackbar('Error', 'Failed to reboot: $e');
-      }
-    }
-  }
-
-  /// Connectivity Test / Ping
-  Future<void> handleTestConnectivity() async {
-    final d = device.value;
-    Get.snackbar(
-      'Testing Connectivity',
-      'Pinging Edge Device ${d?.displayCode} over cellular telematic bus...',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xFF1E293B),
-      colorText: Colors.white,
-    );
-
-    try {
-      final res = await FleetService.to.testEdgeDeviceConnectivity(deviceId);
-      if (res.success) {
         Get.snackbar(
-          'Connectivity Healthy',
-          'Edge Device ${d?.displayCode} responded with latency < 45ms. Telemetry active.',
+          'error'.tr,
+          '${'edge_unlink_failed'.tr}: $e',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFF10B981),
-          colorText: Colors.white,
-        );
-      } else {
-        Get.snackbar(
-          'Ping Result',
-          res.message ?? 'Device responded on standby channel.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.amber.shade800,
+          backgroundColor: Colors.redAccent,
           colorText: Colors.white,
         );
       }
-    } catch (e) {
-      Get.snackbar('Ping Completed', 'Telemetry heartbeat acknowledged.');
     }
   }
 
-  /// Delete Edge Device record (if unassigned)
+  /// Delete Edge Device record (if unassigned, matching GpsDeviceDetailsPage.jsx handleDelete)
   Future<void> handleDelete() async {
     final d = device.value;
     if (d?.isAssigned == true) {
       Get.snackbar(
-        'Action Prohibited',
-        'Cannot delete an Edge Device that is currently assigned to a vehicle.',
+        'action_prohibited'.tr,
+        'cannot_delete_assigned_edge'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent.shade700,
         colorText: Colors.white,
@@ -215,19 +163,31 @@ class GpsDetailsController extends GetxController {
       return;
     }
 
+    final boxLabel = d?.displayCode ?? deviceId;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
         backgroundColor: const Color(0xFF161922),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('delete'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFF334155)),
+        ),
+        title: Text(
+          'delete'.tr,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         content: Text(
-          'Delete Edge Device record ${d?.displayCode}?',
+          'delete_edge_confirm_msg'.trParams({'box': boxLabel}),
           style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+            child: Text(
+              'cancel'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -235,7 +195,12 @@ class GpsDetailsController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Get.back(result: true),
-            child: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              'delete'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -245,38 +210,40 @@ class GpsDetailsController extends GetxController {
       try {
         final res = await FleetService.to.deleteGpsDevice(deviceId);
         if (res.success) {
-          Get.back(); // Pop details screen
+          Get.back(result: true);
           Get.snackbar(
-            'Success',
-            'Edge Device deleted successfully.',
+            'success'.tr,
+            'edge_deleted_success'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
           Get.snackbar(
-            'Error',
-            res.message ?? 'Failed to delete Edge Device',
+            'error'.tr,
+            res.message ?? 'edge_delete_failed'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent,
             colorText: Colors.white,
           );
         }
       } catch (e) {
-        Get.snackbar('Error', 'Failed to delete: $e');
+        Get.snackbar(
+          'error'.tr,
+          '${'edge_delete_failed'.tr}: $e',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white,
+        );
       }
     }
   }
 
-  void goToEdit() async {
-    final updated = await Get.toNamed(Routes.ADD_GPS, arguments: {'id': deviceId, 'device': device.value});
-    if (updated != null) {
-      fetchDeviceDetails();
-    }
-  }
-
   void goToAssign() async {
-    final result = await Get.toNamed(Routes.ASSIGN_GPS, arguments: {'id': deviceId, 'gpsDevice': device.value});
+    final result = await Get.toNamed(
+      Routes.ASSIGN_GPS,
+      arguments: {'id': deviceId, 'gpsDevice': device.value},
+    );
     if (result != null) {
       fetchDeviceDetails();
     }
@@ -286,17 +253,6 @@ class GpsDetailsController extends GetxController {
     final vId = device.value?.vehicleId;
     if (vId != null && vId.toString().isNotEmpty) {
       Get.toNamed(Routes.VEHICLE_DETAILS, arguments: {'id': vId.toString()});
-    }
-  }
-
-  void goToLiveTracking() {
-    final vId = device.value?.vehicleId;
-    if (vId != null && vId.toString().isNotEmpty) {
-      Get.toNamed(Routes.LIVE_TRACKING, arguments: {
-        'vehicleId': vId.toString(),
-        if (device.value?.vehicle?.busNumber != null && device.value!.vehicle!.busNumber.isNotEmpty)
-          'vehicleName': device.value!.vehicle!.busNumber,
-      });
     }
   }
 }

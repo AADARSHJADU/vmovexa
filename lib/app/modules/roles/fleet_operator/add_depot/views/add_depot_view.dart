@@ -77,6 +77,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                         isDropdown: true,
                                         dropdownValue: controller.selectedStatus.value,
                                         dropdownItems: controller.statuses,
+                                        dropdownLabelBuilder: _getDepotStatusLabel,
                                         onDropdownChanged: (val) {
                                           if (val != null) controller.selectedStatus.value = val;
                                         },
@@ -649,6 +650,19 @@ class AddDepotView extends GetView<AddDepotController> {
         style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
+  }
+
+  String _getDepotStatusLabel(String val) {
+    switch (val) {
+      case 'operational':
+        return 'operational'.tr;
+      case 'maintenance':
+        return 'maintenance'.tr;
+      case 'closed':
+        return 'closed_label'.tr;
+      default:
+        return val;
+    }
   }
 
   String _getDepotTypeLabel(String value) {

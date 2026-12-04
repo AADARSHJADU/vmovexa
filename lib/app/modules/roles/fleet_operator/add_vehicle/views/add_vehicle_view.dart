@@ -741,13 +741,13 @@ class AddVehicleView extends GetView<AddVehicleController> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         height: 200,
                         color: Colors.black26,
-                        child: const Center(
+                        child: Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.broken_image_rounded, color: Colors.white38, size: 48),
-                              SizedBox(height: 8),
-                              Text('Failed to load document', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                              const Icon(Icons.broken_image_rounded, color: Colors.white38, size: 48),
+                              const SizedBox(height: 8),
+                              Text('failed_load_document'.tr, style: const TextStyle(color: Colors.white38, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -1274,13 +1274,13 @@ class AddVehicleView extends GetView<AddVehicleController> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         height: 200,
                         color: Colors.black26,
-                        child: const Center(
+                        child: Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.broken_image_rounded, color: Colors.white38, size: 48),
-                              SizedBox(height: 8),
-                              Text('Failed to load photo', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                              const Icon(Icons.broken_image_rounded, color: Colors.white38, size: 48),
+                              const SizedBox(height: 8),
+                              Text('failed_load_photo'.tr, style: const TextStyle(color: Colors.white38, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -1516,7 +1516,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Upload $title',
+                        'upload_category_title'.trParams({'category': title}),
                         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),

@@ -63,7 +63,7 @@ class DepotDetailsController extends GetxController {
       if (res.success) {
         Get.snackbar(
           'status_updated'.tr,
-          'Facility is now ${newStatus.toUpperCase()}',
+          'facility_status_now'.trParams({'status': newStatus.toUpperCase()}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -72,7 +72,7 @@ class DepotDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Failed to update depot status',
+          res.message ?? 'failed_update_depot_status'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -119,8 +119,10 @@ class DepotDetailsController extends GetxController {
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${current.name}" (${current.displayCode})?\n\n'
-          'This action cannot be undone. Active buses must be relocated before deletion.',
+          'delete_depot_detail_confirm'.trParams({
+            'name': current.name,
+            'code': current.displayCode,
+          }),
           style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
         ),
         actions: [
@@ -154,7 +156,7 @@ class DepotDetailsController extends GetxController {
         Get.back(result: true);
         Get.snackbar(
           'status_updated'.tr,
-          'Facility ${current.name} was removed.',
+          'facility_removed_msg'.trParams({'name': current.name}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -162,7 +164,7 @@ class DepotDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'error'.tr,
-          res.message ?? 'Unable to delete depot facility.',
+          res.message ?? 'unable_delete_depot_facility'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,

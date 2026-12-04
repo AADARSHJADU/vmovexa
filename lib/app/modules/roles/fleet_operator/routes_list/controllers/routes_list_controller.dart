@@ -101,8 +101,8 @@ class RoutesListController extends GetxController {
       final res = await FleetService.to.approveRoute(route.id.toString());
       if (res.success) {
         Get.snackbar(
-          'Route Approved',
-          'Route "${route.name}" is now active and operational.',
+          'route_approved_title'.tr,
+          'route_approved_active_msg'.trParams({'name': route.name}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -110,8 +110,8 @@ class RoutesListController extends GetxController {
         fetchRoutes();
       } else {
         Get.snackbar(
-          'Error',
-          res.message ?? 'Failed to approve route',
+          'error'.tr,
+          res.message ?? 'failed_approve_route'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -119,7 +119,7 @@ class RoutesListController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
@@ -192,14 +192,14 @@ class RoutesListController extends GetxController {
             if (res.success) {
               Get.snackbar(
                 'route_rejected_title'.tr,
-                'Route "${route.name}" has been marked as rejected.',
+                'route_marked_rejected_msg'.trParams({'name': route.name}),
                 snackPosition: SnackPosition.BOTTOM,
                 backgroundColor: const Color(0xFFF43F5E),
                 colorText: Colors.white,
               );
               fetchRoutes();
             } else {
-              Get.snackbar('error'.tr, res.message ?? 'Failed to reject route',
+              Get.snackbar('error'.tr, res.message ?? 'failed_reject_route'.tr,
                   snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
             }
           } catch (e) {
@@ -227,7 +227,7 @@ class RoutesListController extends GetxController {
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
-          'Are you sure you want to delete route "${route.name}" (${route.displayCode})?\nThis action cannot be undone.',
+          'delete_route_confirm_msg'.trParams({'name': route.name, 'code': route.displayCode}),
           style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
           textAlign: TextAlign.center,
         ),
@@ -245,7 +245,7 @@ class RoutesListController extends GetxController {
             if (res.success) {
               Get.snackbar(
                 'route_deleted_title'.tr,
-                'Route "${route.name}" was permanently removed.',
+                'route_permanently_removed_msg'.trParams({'name': route.name}),
                 snackPosition: SnackPosition.BOTTOM,
                 backgroundColor: const Color(0xFF10B981),
                 colorText: Colors.white,
@@ -254,7 +254,7 @@ class RoutesListController extends GetxController {
             } else {
               Get.snackbar(
                 'delete_failed'.tr,
-                res.message ?? 'Failed to delete route',
+                res.message ?? 'failed_delete_route'.tr,
                 snackPosition: SnackPosition.BOTTOM,
                 backgroundColor: Colors.redAccent,
                 colorText: Colors.white,

@@ -51,7 +51,7 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
                     onPressed: c.loadTermsContent,
-                    tooltip: 'Refresh Terms',
+                    tooltip: 'refresh_terms_tooltip'.tr,
                   ),
                 ],
               ),

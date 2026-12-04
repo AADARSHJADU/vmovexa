@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_theme.dart';
+import '../../../../../data/constants/api_constants.dart';
+import '../../../../../data/models/fleet_models.dart';
+import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
+import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
-import '../../../../../data/models/fleet_models.dart';
-import '../../../../../data/constants/api_constants.dart';
-import '../../../../../routes/app_routes.dart';
 import '../controllers/vehicle_details_controller.dart';
 
 class VehicleDetailsView extends GetView<VehicleDetailsController> {
@@ -42,62 +42,100 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined, color: Colors.white70, size: 22),
-                        tooltip: 'edit_vehicle'.tr,
-                        onPressed: controller.goToEditVehicle,
-                      ),
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 24),
-                        color: const Color(0xFF1E293B),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        onSelected: (value) {
-                          if (value == 'edit') {
-                            controller.goToEditVehicle();
-                          } else if (value == 'tracking') {
-                            controller.startLiveTracking();
-                          } else if (value == 'delete') {
-                            controller.confirmDeleteVehicle();
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.edit_rounded, color: Color(0xFF60A5FA), size: 18),
-                                const SizedBox(width: 10),
-                                Text('edit_specs'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                              ],
-                            ),
+                  Obx(() {
+                    final v = controller.vehicle.value;
+                    if (!controller.canView || v == null) {
+                      return const SizedBox(width: 40);
+                    }
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (controller.canUpdate)
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, color: Colors.white70, size: 22),
+                            tooltip: 'edit_vehicle'.tr,
+                            onPressed: controller.goToEditVehicle,
                           ),
-                          PopupMenuItem(
-                            value: 'tracking',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.radar_rounded, color: Color(0xFF10B981), size: 18),
-                                const SizedBox(width: 10),
-                                Text('live_radar_tracking'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                              ],
+                        PopupMenuButton<String>(
+                          icon: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 24),
+                          color: const Color(0xFF1E293B),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              controller.goToEditVehicle();
+                            } else if (value == 'tracking') {
+                              controller.startLiveTracking();
+                            } else if (value == 'approve') {
+                              controller.approveVehicle();
+                            } else if (value == 'reject') {
+                              controller.openRejectModal();
+                            } else if (value == 'delete') {
+                              controller.confirmDeleteVehicle();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            if (controller.canUpdate)
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.edit_rounded, color: Color(0xFF60A5FA), size: 18),
+                                    const SizedBox(width: 10),
+                                    Text('edit_specs'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                  ],
+                                ),
+                              ),
+                            PopupMenuItem(
+                              value: 'tracking',
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.radar_rounded, color: Color(0xFF10B981), size: 18),
+                                  const SizedBox(width: 10),
+                                  Text('live_radar_tracking'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                ],
+                              ),
                             ),
-                          ),
-                          const PopupMenuDivider(height: 1),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
-                                const SizedBox(width: 10),
-                                Text('delete_vehicle'.tr, style: const TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                            if (controller.canApprove && controller.isPending) ...[
+                              const PopupMenuDivider(height: 1),
+                              PopupMenuItem(
+                                value: 'approve',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 18),
+                                    const SizedBox(width: 10),
+                                    Text('approve_vehicle'.tr, style: const TextStyle(color: Color(0xFF34D399), fontSize: 13, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: 'reject',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.cancel_outlined, color: Color(0xFFF43F5E), size: 18),
+                                    const SizedBox(width: 10),
+                                    Text('reject_vehicle_title'.tr, style: const TextStyle(color: Color(0xFFF43F5E), fontSize: 13, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            if (controller.canDelete) ...[
+                              const PopupMenuDivider(height: 1),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                                    const SizedBox(width: 10),
+                                    Text('delete_vehicle'.tr, style: const TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
             ),
@@ -105,9 +143,64 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
             // Main Content Area
             Expanded(
               child: Obx(() {
-                if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                if (!controller.canView) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: AppColors.cardBg,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.shield_outlined, color: Color(0xFFF43F5E), size: 42),
+                            const SizedBox(height: 12),
+                            Text(
+                              'access_restricted_title'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'vehicles_permission_revoked_msg'.tr,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            CustomButton(
+                              text: 'vehicles'.tr,
+                              onTap: () => Get.back(),
+                              width: 140,
+                              height: 40,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                if (controller.isLoading.value && controller.vehicle.value == null) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(color: AppTheme.gradientBlue),
+                          const SizedBox(height: 14),
+                          Text(
+                            'loading_vehicle_specs'.tr,
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
 
@@ -118,7 +211,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                       children: [
                         const Icon(Icons.directions_bus_filled_outlined, size: 56, color: Colors.white24),
                         const SizedBox(height: 12),
-                        Text('vehicle_info_unavailable'.tr, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                        Text('vehicle_not_found'.tr, style: const TextStyle(color: Colors.white70, fontSize: 14)),
                         const SizedBox(height: 16),
                         CustomButton(
                           text: 'retry_btn'.tr,
@@ -132,103 +225,82 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                   );
                 }
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Bus Photo Banner Header Card
-                      _buildBusBannerCard(),
-                      const SizedBox(height: 18),
+                return RefreshIndicator(
+                  onRefresh: controller.loadVehicleDetails,
+                  color: AppTheme.gradientBlue,
+                  backgroundColor: AppColors.cardBg,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 1. Header Banner Card (Reg No, Status, Live Telemetry, Fleet • Type)
+                        _buildBusBannerCard(),
+                        const SizedBox(height: 14),
 
-                      // Stats summary grid
-                      _buildStatsSummaryRow(),
-                      const SizedBox(height: 20),
+                        // 2. Status Warning Banners (Pending Fleet / Pending Admin / Rejected Reason)
+                        if (controller.isPending && !controller.canApprove) ...[
+                          _buildPendingFleetBanner(),
+                          const SizedBox(height: 14),
+                        ],
+                        if (controller.isPending && controller.canApprove) ...[
+                          _buildPendingAdminBanner(),
+                          const SizedBox(height: 14),
+                        ],
+                        if (controller.isRejected) ...[
+                          _buildRejectedBanner(),
+                          const SizedBox(height: 14),
+                        ],
 
-                      // Current Location Card with interactive map representation
-                      _buildCurrentLocationCard(),
-                      const SizedBox(height: 20),
+                        // 3. Top 3 Stat Gauges (Assigned Fleet, Assigned Driver, GPS Device Serial / ID)
+                        _buildTopGaugesSection(),
+                        const SizedBox(height: 12),
 
-                      // Display Screen Configuration (IoT Matrix matching Admin Panel)
-                      _buildDisplayScreenConfigCard(),
-                      const SizedBox(height: 20),
+                        // Live Speed / Fuel Telemetry Row
+                        _buildTelemetryRow(),
+                        const SizedBox(height: 18),
 
-                      // Vehicle Info details
-                      _buildSectionHeader('vehicle_spec_sheet'.tr),
-                      const SizedBox(height: 10),
-                      _buildVehicleInfoGrid(),
-                      const SizedBox(height: 20),
+                        // 4. Assigned Route & Corridor Card
+                        _buildRouteCorridorCard(),
+                        const SizedBox(height: 18),
 
-                      // Driver info details
-                      _buildSectionHeader('driver_info_title'.tr),
-                      const SizedBox(height: 10),
-                      _buildDriverInfoCard(),
-                      const SizedBox(height: 20),
+                        // 5. Vehicle Specification Sheet
+                        _buildVehicleSpecSheetCard(),
+                        const SizedBox(height: 18),
 
-                      // GPS device details
-                      _buildSectionHeader('gps_device_info_title'.tr),
-                      const SizedBox(height: 10),
-                      _buildGpsDeviceCard(),
-                      const SizedBox(height: 20),
+                        // 6. Display Screen Configuration (IoT Matrix)
+                        _buildDisplayScreenConfigCard(),
+                        const SizedBox(height: 18),
 
-                      // Compliance Documents Section
-                      _buildSectionHeader('${'compliance_docs_title'.tr} (${controller.documents.length})'),
-                      const SizedBox(height: 10),
-                      _buildComplianceDocsList(),
-                      const SizedBox(height: 20),
-
-                      // Bus Photos Gallery (if any)
-                      if (controller.photos.isNotEmpty) ...[
-                        _buildSectionHeader('${'bus_photos_gallery'.tr} (${controller.photos.length})'),
+                        // 7. Driver & GPS Actions
+                        _buildSectionHeader('driver_info_title'.tr),
                         const SizedBox(height: 10),
-                        _buildPhotosGallery(),
-                        const SizedBox(height: 20),
+                        _buildDriverInfoCard(),
+                        const SizedBox(height: 18),
+
+                        _buildSectionHeader('gps_device_info_title'.tr),
+                        const SizedBox(height: 10),
+                        _buildGpsDeviceCard(),
+                        const SizedBox(height: 18),
+
+                        // 8. Vehicle Compliance Documents (Filtered — excludes bus_photo to match Admin Panel)
+                        _buildComplianceDocsCard(),
+                        const SizedBox(height: 18),
+
+                        // 9. Vehicle Exterior & Interior Photos Gallery
+                        if (controller.photos.isNotEmpty) ...[
+                          _buildPhotosGalleryCard(),
+                          const SizedBox(height: 18),
+                        ],
+
+                        // 10. Quick Actions
+                        _buildSectionHeader('quick_actions'.tr),
+                        const SizedBox(height: 12),
+                        _buildQuickActionsGrid(),
+                        const SizedBox(height: 30),
                       ],
-
-                      // Quick Actions
-                      Text(
-                        'quick_actions'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 14),
-                      _buildQuickActionsGrid(),
-                      const SizedBox(height: 30),
-
-                      // // Bottom Action buttons
-                      // Row(
-                      //   children: [
-                      //     Expanded(
-                      //       child: CustomButton(
-                      //         text: 'track_live'.tr,
-                      //         onTap: controller.startLiveTracking,
-                      //       ),
-                      //     ),
-                      //     const SizedBox(width: 12),
-                      //     Expanded(
-                      //       child: CustomButton(
-                      //         text: 'edit_vehicle'.tr,
-                      //         isOutlined: true,
-                      //         onTap: controller.goToEditVehicle,
-                      //       ),
-                      //     ),
-                      //     const SizedBox(width: 12),
-                      //     IconButton(
-                      //       onPressed: controller.confirmDeleteVehicle,
-                      //       icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                      //       tooltip: 'delete_vehicle'.tr,
-                      //       style: IconButton.styleFrom(
-                      //         backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
-                      //         shape: RoundedRectangleBorder(
-                      //           borderRadius: BorderRadius.circular(12),
-                      //           side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
-                      //         ),
-                      //         padding: const EdgeInsets.all(12),
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // const SizedBox(height: 24),
-                    ],
+                    ),
                   ),
                 );
               }),
@@ -247,175 +319,187 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
   }
 
   Widget _buildBusBannerCard() {
-    final status = controller.status.toLowerCase();
+    final sLower = controller.status.toLowerCase();
     Color statusColor;
     String statusText;
 
-    if (status == 'on_route' || status == 'active' || status == 'moving') {
-      statusColor = const Color(0xFF10B981);
-      statusText = 'status_active_on_route'.tr;
-    } else if (status == 'in_depot' || status == 'idle') {
-      statusColor = const Color(0xFF38BDF8);
-      statusText = 'status_in_depot'.tr;
-    } else if (status == 'maintenance' || status == 'offline') {
+    if (sLower == 'pending_approval' || sLower == 'pending') {
       statusColor = const Color(0xFFF59E0B);
-      statusText = 'status_maintenance'.tr;
-    } else if (status == 'pending_approval') {
-      statusColor = Colors.amber;
       statusText = 'pending_approval'.tr;
+    } else if (sLower == 'rejected') {
+      statusColor = const Color(0xFFF43F5E);
+      statusText = 'rejected'.tr;
+    } else if (sLower == 'on_route' || sLower == 'active' || sLower == 'moving') {
+      statusColor = const Color(0xFF10B981);
+      statusText = sLower == 'moving' ? 'tab_moving'.tr : 'status_active_on_route'.tr;
+    } else if (sLower == 'in_depot' || sLower == 'idle') {
+      statusColor = const Color(0xFF38BDF8);
+      statusText = sLower == 'idle' ? 'tab_idle'.tr : 'status_in_depot'.tr;
     } else {
       statusColor = const Color(0xFF94A3B8);
-      statusText = status.toUpperCase();
+      statusText = sLower == 'maintenance' ? 'status_maintenance'.tr : 'tab_offline'.tr;
     }
 
     final hasPhotos = controller.photos.isNotEmpty;
     final photoUrl = hasPhotos ? ApiConstants.resolveFileUrl(controller.photos.first) : '';
 
     return Container(
-      height: 156,
-      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cardBorder, width: 1.2),
       ),
-      child: Stack(
-        children: [
-          // Bus photo on left
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 175,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (hasPhotos && photoUrl.isNotEmpty)
-                  Image.network(
-                    photoUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Image.asset(
-                      'assets/images/bus1.png',
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                else
-                  Image.asset(
-                    'assets/images/bus1.png',
-                    fit: BoxFit.cover,
-                  ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 45,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          AppColors.cardBg.withValues(alpha: 0.0),
-                          AppColors.cardBg,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Specs detail parameters on right
-          Positioned(
-            right: 16,
-            top: 14,
-            bottom: 14,
-            left: 185,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        statusText,
-                        style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  controller.registrationNumber,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  controller.fleetName,
-                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Row(
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/bus.svg',
-                      width: 12,
-                      height: 12,
-                      colorFilter: const ColorFilter.mode(AppColors.textMuted, BlendMode.srcIn),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        controller.modelName,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // "Live Telemetry" badge - top right corner
-          Positioned(
-            top: 12,
-            right: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5), width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Bus photo on left
+            SizedBox(
+              width: 132,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  const Icon(Icons.wifi_rounded, color: Color(0xFF60A5FA), size: 11),
-                  const SizedBox(width: 4),
-                  Text(
-                    'live_tag'.tr,
-                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.bold),
+                  if (hasPhotos && photoUrl.isNotEmpty)
+                    Image.network(
+                      photoUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Image.asset('assets/images/bus1.png', fit: BoxFit.cover),
+                    )
+                  else
+                    Image.asset('assets/images/bus1.png', fit: BoxFit.cover),
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 36,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [AppColors.cardBg.withValues(alpha: 0.0), AppColors.cardBg],
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
+            ),
+
+            // Specs summary on right
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 14, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: statusColor.withValues(alpha: 0.35)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(width: 6, height: 6, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    statusText,
+                                    style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.wifi_rounded, color: Colors.white, size: 10),
+                              const SizedBox(width: 3),
+                              Text(
+                                'live_telemetry_pill'.tr,
+                                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${'vehicle_prefix'.tr} ${controller.registrationNumber}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.4,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${controller.fleetName} • ${controller.vehicleType} • ${'continuous_iot_diagnostics'.tr}',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPendingFleetBanner() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.schedule_rounded, color: Color(0xFFF59E0B), size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'awaiting_admin_approval'.tr,
+                  style: const TextStyle(color: Color(0xFFFCD34D), fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'awaiting_approval_desc'.tr,
+                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
+                ),
+              ],
             ),
           ),
         ],
@@ -423,8 +507,245 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     );
   }
 
-  Widget _buildStatsSummaryRow() {
-    final speed = controller.speedKmh != null ? '${controller.speedKmh!.toStringAsFixed(1)} km/h' : '0.0 km/h';
+  Widget _buildPendingAdminBanner() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFA855F7).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.notifications_active_outlined, color: Color(0xFFC084FC), size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'approval_pending_desc'.tr,
+                      style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 13, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'approval_action_hint'.tr,
+                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Obx(() {
+            final busy = controller.actionLoading.value;
+            return Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: busy ? null : controller.approveVehicle,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 16),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'approve_vehicle'.tr,
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: busy ? null : controller.openRejectModal,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFF43F5E),
+                      side: const BorderSide(color: Color(0xFFF43F5E)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    icon: const Icon(Icons.cancel_outlined, size: 16),
+                    label: Text(
+                      'reject_vehicle_title'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRejectedBanner() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF43F5E).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline_rounded, color: Color(0xFFF43F5E), size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'rejected_by_admin'.tr,
+                  style: const TextStyle(color: Color(0xFFFDA4AF), fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${'reason_prefix'.tr} ${controller.rejectionReason}',
+                  style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.5),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Admin Panel Top 3 Stat Gauges: Assigned Fleet, Assigned Driver, GPS Device Serial / ID
+  Widget _buildTopGaugesSection() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildGaugeCard(
+                label: 'assigned_fleet_kpi'.tr,
+                value: controller.fleetName,
+                icon: Icons.directions_bus_rounded,
+                gradientIcon: true,
+                accentColor: const Color(0xFF60A5FA),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildGaugeCard(
+                label: 'assigned_driver_kpi'.tr,
+                value: controller.driverName,
+                icon: Icons.badge_outlined,
+                accentColor: const Color(0xFF10B981),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _buildGaugeCard(
+          label: 'gps_device_serial_kpi'.tr,
+          value: controller.gpsDeviceId,
+          icon: Icons.sensors_rounded,
+          accentColor: const Color(0xFFF59E0B),
+          isMono: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGaugeCard({
+    required String label,
+    required String value,
+    required IconData icon,
+    required Color accentColor,
+    bool gradientIcon = false,
+    bool isMono = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              gradient: gradientIcon ? AppTheme.primaryGradient : null,
+              color: gradientIcon ? null : accentColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+              border: gradientIcon ? null : Border.all(color: accentColor.withValues(alpha: 0.3)),
+            ),
+            child: Icon(icon, color: gradientIcon ? Colors.white : accentColor, size: 19),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.4,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: isMono ? 'monospace' : null,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTelemetryRow() {
+    final speed = controller.speedKmh != null
+        ? '${controller.speedKmh!.toStringAsFixed(1)} ${'km_per_hour'.tr}'
+        : '0.0 ${'km_per_hour'.tr}';
     final isElectric = controller.fuelType.toLowerCase() == 'electric';
     final batteryOrFuel = isElectric && controller.batterySocPct != null
         ? '${controller.batterySocPct}%'
@@ -432,12 +753,10 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
 
     return Row(
       children: [
-        Expanded(child: _buildSummaryStatItem('driver_label'.tr, controller.driverName, svgPath: 'assets/icons/profile.svg')),
-        const SizedBox(width: 8),
-        Expanded(child: _buildSummaryStatItem('gps_id_label'.tr, controller.gpsDeviceId, svgPath: 'assets/icons/hotspot.svg')),
-        const SizedBox(width: 8),
-        Expanded(child: _buildSummaryStatItem('speed_label'.tr, speed, svgPath: 'assets/icons/speed_m.svg')),
-        const SizedBox(width: 8),
+        Expanded(
+          child: _buildSummaryStatItem('speed_label'.tr, speed, svgPath: 'assets/icons/speed_m.svg'),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildSummaryStatItem(
             isElectric ? 'battery_label'.tr : 'fuel_label'.tr,
@@ -451,38 +770,35 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
 
   Widget _buildSummaryStatItem(String label, String value, {IconData? icon, String? svgPath}) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.cardBorder, width: 1.2),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
           if (svgPath != null)
-            SvgPicture.asset(
-              svgPath,
-              width: 16,
-              height: 16,
-            )
+            SvgPicture.asset(svgPath, width: 18, height: 18)
           else if (icon != null)
-            Icon(icon, color: const Color(0xFF6366F1), size: 16),
-          const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 8), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            Icon(icon, color: const Color(0xFF10B981), size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(value, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCurrentLocationCard() {
+  Widget _buildRouteCorridorCard() {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardBg,
@@ -502,11 +818,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                     children: [
                       Row(
                         children: [
-                          SvgPicture.asset(
-                            'assets/icons/location.svg',
-                            width: 16,
-                            height: 16,
-                          ),
+                          SvgPicture.asset('assets/icons/location.svg', width: 16, height: 16),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -521,7 +833,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                       const SizedBox(height: 8),
                       Text(
                         controller.assignedRoute,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -559,17 +871,23 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                GestureDetector(
-                  onTap: controller.startLiveTracking,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.primaryGradient,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: controller.startLiveTracking,
                       borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text(
-                      'Track Live',
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                        child: Text(
+                          'live_radar_tracking'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -577,7 +895,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
             ),
           ),
           Container(
-            height: 60,
+            height: 54,
             width: double.infinity,
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.only(bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
@@ -590,7 +908,111 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     );
   }
 
-  // Display Screen Configuration Card matching Admin Panel
+  /// Admin Panel Vehicle Specification Sheet (8 fields + type pill)
+  Widget _buildVehicleSpecSheetCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.description_outlined, color: Colors.white, size: 15),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'vehicle_spec_sheet'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  controller.vehicleType,
+                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: AppColors.cardBorder, height: 22),
+
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 2.55,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            children: [
+              _buildInfoParam('registration_no_label'.tr, controller.registrationNumber, isMono: true),
+              _buildInfoParam('chassis_vin_label'.tr, controller.vin, isMono: true),
+              _buildInfoParam('model_label'.tr, controller.modelName),
+              _buildInfoParam('fuel_type_label'.tr, controller.fuelType.toUpperCase()),
+              _buildInfoParam('capacity_label'.tr, '${controller.capacity} ${'seats_suffix'.tr}'),
+              _buildInfoParam('depot_location_label'.tr, controller.depotName),
+              _buildInfoParam('assigned_fleet_kpi'.tr, controller.fleetName),
+              _buildInfoParam('status_label'.tr, controller.status.replaceAll('_', ' ').toUpperCase()),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoParam(String label, String value, {bool isMono = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              fontFamily: isMono ? 'monospace' : null,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildDisplayScreenConfigCard() {
     return Container(
@@ -599,7 +1021,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+          color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
           width: 1.2,
         ),
       ),
@@ -612,20 +1034,20 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.tv_rounded,
-                      color: Color(0xFFA855F7),
-                      size: 18,
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.tv_rounded, color: Colors.white, size: 15),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Display Screen Config',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        'display_screen_config_title'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -635,59 +1057,40 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                  gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
-                  ),
                 ),
                 child: Text(
                   '${controller.totalDisplays} ${'screens_suffix'.tr}',
-                  style: const TextStyle(
-                    color: Color(0xFFC084FC),
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
-          // Matrix Screen Rows
           _buildScreenConfigRow(
             'left_side_displays'.tr,
             '${controller.leftDisplays} ${'units_suffix'.tr}',
             const Color(0xFF8B5CF6),
             const Color(0xFFC084FC),
           ),
-
           const SizedBox(height: 8),
-
           _buildScreenConfigRow(
             'right_side_displays'.tr,
             '${controller.rightDisplays} ${'units_suffix'.tr}',
             const Color(0xFF8B5CF6),
             const Color(0xFFC084FC),
           ),
-
           const SizedBox(height: 8),
-
           _buildScreenConfigRow(
             'rear_display'.tr,
             '${controller.rearDisplays} ${'unit_suffix'.tr}',
             const Color(0xFFEC4899),
             const Color(0xFFF472B6),
           ),
-
           const SizedBox(height: 8),
-
           _buildScreenConfigRow(
             'emergency_exit_display'.tr,
             '${controller.emergencyDisplays} ${'unit_suffix'.tr}',
@@ -699,14 +1102,13 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     );
   }
 
-
   Widget _buildScreenConfigRow(String label, String value, Color dotColor, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: dotColor.withValues(alpha: 0.2)),
+        border: Border.all(color: dotColor.withValues(alpha: 0.25)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -714,11 +1116,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
           Expanded(
             child: Row(
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-                ),
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -734,58 +1132,12 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
           const SizedBox(width: 8),
           Text(
             value,
-            style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildVehicleInfoGrid() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-      ),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        childAspectRatio: 3.0,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        children: [
-          _buildInfoParam('vehicle_type_label'.tr, controller.vehicleType),
-          _buildInfoParam('capacity_label'.tr, '${controller.capacity} ${'seater_suffix'.tr}'),
-          _buildInfoParam('registration_no_label'.tr, controller.registrationNumber),
-          _buildInfoParam('fuel_type_label'.tr, controller.fuelType.toUpperCase()),
-          _buildInfoParam('chassis_vin_label'.tr, controller.vin),
-          _buildInfoParam('depot_location_label'.tr, controller.depotName),
-          _buildInfoParam('model_label'.tr, controller.modelName),
-          _buildInfoParam('status_label'.tr, controller.status.toUpperCase()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoParam(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
     );
   }
 
@@ -802,7 +1154,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(color: Color(0xFF8B5CF6), shape: BoxShape.circle),
+            decoration: const BoxDecoration(gradient: AppTheme.primaryGradient, shape: BoxShape.circle),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(10.0),
@@ -813,15 +1165,17 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Obx(() => Text(
-                  controller.driverName,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                )),
+                      controller.driverName,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )),
                 const SizedBox(height: 4),
                 Obx(() {
                   final phone = controller.driverPhone;
@@ -833,12 +1187,15 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                   return Text(
                     sub,
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   );
                 }),
               ],
             ),
           ),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               OutlinedButton(
                 onPressed: () async {
@@ -856,22 +1213,35 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.white24),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(0, 32),
                 ),
                 child: Text('change_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
               ),
               const SizedBox(width: 6),
-              OutlinedButton.icon(
-                onPressed: controller.callDriver,
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF6366F1)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                  minimumSize: const Size(0, 32),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                icon: const Icon(Icons.call_outlined, color: Colors.white, size: 14),
-                label: Text('call_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: controller.callDriver,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.call_outlined, color: Colors.white, size: 13),
+                          const SizedBox(width: 4),
+                          Text('call_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -936,155 +1306,181 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5), maxLines: 1, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
       ],
     );
   }
 
-  Widget _buildComplianceDocsList() {
+  /// Compliance Documents Card — Admin Panel parity (excludes bus_photo)
+  Widget _buildComplianceDocsCard() {
     final docs = controller.documents;
-    if (docs.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
-        ),
-        child: Center(
-          child: Text(
-            'no_compliance_docs'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.verified_user_outlined, color: Colors.white, size: 15),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${'compliance_docs_title'.tr} (${docs.length})',
+                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-        ),
-      );
+          const Divider(color: AppColors.cardBorder, height: 22),
+
+          if (docs.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF334155)),
+              ),
+              child: Center(
+                child: Text(
+                  'no_compliance_docs_uploaded'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          else
+            Column(
+              children: docs.map((doc) => _buildComplianceDocItem(doc)).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComplianceDocItem(FleetDocumentModel doc) {
+    final docType = (doc.docType ?? doc.category).replaceAll('_', ' ').toUpperCase();
+    final rawStatus = (doc.approvalStatus ?? 'pending').toLowerCase();
+
+    Color statusColor;
+    String statusText;
+    if (rawStatus == 'approved') {
+      statusColor = const Color(0xFF10B981);
+      statusText = 'approved_status'.tr;
+    } else if (rawStatus == 'rejected') {
+      statusColor = const Color(0xFFF43F5E);
+      statusText = 'rejected'.tr;
+    } else {
+      statusColor = const Color(0xFFF59E0B);
+      statusText = 'pending'.tr;
     }
 
-    return Column(
-      children: docs.map((doc) {
-        final docType = (doc.docType ?? doc.category).replaceAll('_', ' ').toUpperCase();
-        Color statusColor;
-        switch (doc.approvalStatus?.toLowerCase()) {
-          case 'approved':
-            statusColor = const Color(0xFF10B981);
-            break;
-          case 'rejected':
-            statusColor = Colors.redAccent;
-            break;
-          default:
-            statusColor = Colors.amber;
-        }
+    final uploadedText = doc.hasServerUploadDate && doc.uploadedAt.isNotEmpty
+        ? doc.uploadedAt.split('T').first
+        : 'recent_label'.tr;
 
-        return
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.cardBorder,
-                width: 1.2,
-              ),
-            ),
-            child: Row(
-              children: [
-                // LEFT SIDE: Document information
-                Expanded(
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.description_outlined,
-                        color: Color(0xFF60A5FA),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              docType,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            if (doc.uploadedAt.isNotEmpty)
-                              Text(
-                                '${'uploaded_prefix'.tr}${doc.uploadedAt.split('T').first}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // RIGHT SIDE: Status + View button
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.description_outlined, color: Color(0xFF60A5FA), size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: statusColor.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Text(
-                          (doc.approvalStatus ?? 'Pending').toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: statusColor,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                    Text(
+                      docType,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
-                    if (doc.url.isNotEmpty)
-                      IconButton(
-                        constraints: const BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 36,
-                        ),
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.remove_red_eye_outlined,
-                          size: 18,
-                          color: Color(0xFF60A5FA),
-                        ),
-                        onPressed: () => _showDocDialog(doc),
-                        tooltip: 'View Document',
-                      ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${'uploaded_prefix'.tr}$uploadedText',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                    ),
                   ],
                 ),
-              ],
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                ),
+                child: Text(
+                  statusText.toUpperCase(),
+                  style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          if (doc.url.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => _showDocDialog(doc),
+                  borderRadius: BorderRadius.circular(9),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.remove_red_eye_outlined, color: Colors.white, size: 15),
+                        const SizedBox(width: 6),
+                        Text(
+                          'view_document_btn'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-          );
-      }).toList(),
+          ],
+        ],
+      ),
     );
   }
 
@@ -1102,9 +1498,13 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    (doc.docType ?? doc.category).replaceAll('_', ' ').toUpperCase(),
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      (doc.docType ?? doc.category).replaceAll('_', ' ').toUpperCase(),
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white70, size: 20),
@@ -1112,7 +1512,7 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
@@ -1120,16 +1520,34 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
                   height: 250,
                   width: double.infinity,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Padding(
-                    padding: EdgeInsets.all(24),
+                  errorBuilder: (_, _, _) => Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        Icon(Icons.insert_drive_file_outlined, color: Colors.white38, size: 48),
-                        SizedBox(height: 8),
-                        Text('Document preview unavailable', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                        const Icon(Icons.insert_drive_file_outlined, color: Colors.white38, size: 48),
+                        const SizedBox(height: 8),
+                        Text(
+                          'document_preview_unavailable'.tr,
+                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => controller.openDocumentExternal(doc.url),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF60A5FA),
+                    side: const BorderSide(color: Color(0xFF3B82F6)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                  label: Text('view_full'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -1139,55 +1557,89 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     );
   }
 
-  Widget _buildPhotosGallery() {
-    return SizedBox(
-      height: 90,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: controller.photos.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final resolved = ApiConstants.resolveFileUrl(controller.photos[index]);
-          return GestureDetector(
-            onTap: () {
-              Get.dialog(
-                Dialog(
-                  backgroundColor: Colors.transparent,
-                  child: Stack(
-                    alignment: Alignment.topRight,
-                    children: [
-                      InteractiveViewer(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(resolved, fit: BoxFit.contain),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white, size: 28),
-                        onPressed: () => Get.back(),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                resolved,
-                width: 90,
-                height: 90,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 90,
-                  height: 90,
-                  color: AppColors.cardBg,
-                  child: const Icon(Icons.broken_image_rounded, color: Colors.white38),
+  /// Admin Panel Exterior & Interior Photos Gallery
+  Widget _buildPhotosGalleryCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.photo_camera_outlined, color: Color(0xFFC084FC), size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${'bus_photos_gallery'.tr} (${controller.photos.length})',
+                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'click_photo_view'.tr,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: controller.photos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final resolved = ApiConstants.resolveFileUrl(controller.photos[index]);
+                return GestureDetector(
+                  onTap: () {
+                    Get.dialog(
+                      Dialog(
+                        backgroundColor: Colors.transparent,
+                        child: Stack(
+                          alignment: Alignment.topRight,
+                          children: [
+                            InteractiveViewer(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(resolved, fit: BoxFit.contain),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                              onPressed: () => Get.back(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      resolved,
+                      width: 92,
+                      height: 92,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 92,
+                        height: 92,
+                        color: const Color(0xFF0F172A),
+                        child: const Icon(Icons.broken_image_rounded, color: Colors.white38),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -1207,24 +1659,26 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
           controller.startLiveTracking,
           svgPath: 'assets/icons/live_map.svg',
         ),
-        _buildQuickActionItem(
-          'edit_specs'.tr,
-          Colors.amber,
-          controller.goToEditVehicle,
-          svgPath: 'assets/icons/edit.svg',
-        ),
+        if (controller.canUpdate)
+          _buildQuickActionItem(
+            'edit_specs'.tr,
+            Colors.amber,
+            controller.goToEditVehicle,
+            svgPath: 'assets/icons/edit.svg',
+          ),
         _buildQuickActionItem(
           'call_driver'.tr,
           const Color(0xFF10B981),
           controller.callDriver,
           icon: Icons.phone_forwarded_rounded,
         ),
-        _buildQuickActionItem(
-          'delete_bus'.tr,
-          Colors.redAccent,
-          controller.confirmDeleteVehicle,
-          icon: Icons.delete_forever_rounded,
-        ),
+        if (controller.canDelete)
+          _buildQuickActionItem(
+            'delete_bus'.tr,
+            Colors.redAccent,
+            controller.confirmDeleteVehicle,
+            icon: Icons.delete_forever_rounded,
+          ),
       ],
     );
   }
@@ -1239,38 +1693,23 @@ class VehicleDetailsView extends GetView<VehicleDetailsController> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: AppColors.cardBorder,
-            width: 1.2,
-          ),
+          border: Border.all(color: AppColors.cardBorder, width: 1.2),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (svgPath != null)
-              SvgPicture.asset(
-                svgPath,
-                width: 18,
-                height: 18,
-              )
+              SvgPicture.asset(svgPath, width: 18, height: 18)
             else if (icon != null)
-              Icon(
-                icon,
-                color: color,
-                size: 20,
-              ),
+              Icon(icon, color: color, size: 20),
             const SizedBox(height: 6),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1307,7 +1746,6 @@ class MiniMapPainter extends CustomPainter {
 
     canvas.drawPath(routePath, routePaint);
 
-    // Points
     canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.8), 4, Paint()..color = const Color(0xFF8B5CF6));
     canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.2), 5, Paint()..color = Colors.redAccent);
   }

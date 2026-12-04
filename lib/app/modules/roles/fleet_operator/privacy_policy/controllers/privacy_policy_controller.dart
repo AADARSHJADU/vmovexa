@@ -318,8 +318,8 @@ class PrivacyPolicyController extends GetxController {
   void acknowledgePolicy() {
     Get.back();
     Get.snackbar(
-      'Policy Acknowledged',
-      'You have acknowledged the updated privacy policy terms.',
+      'policy_acknowledged_title'.tr,
+      'policy_acknowledged_msg'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
@@ -330,8 +330,8 @@ class PrivacyPolicyController extends GetxController {
 
   void openQuestionsMail() {
     Get.snackbar(
-      'Privacy Governance Support',
-      'Opening email to privacy@vmovexa.com...',
+      'privacy_governance_support'.tr,
+      'opening_email_to_msg'.trParams({'email': 'privacy@vmovexa.com'}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,

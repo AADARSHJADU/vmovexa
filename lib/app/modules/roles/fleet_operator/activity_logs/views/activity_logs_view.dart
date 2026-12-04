@@ -466,6 +466,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       items: controller.categoryOptions.isEmpty
                           ? ['All']
                           : controller.categoryOptions,
+                      itemLabels: {
+                        'All': 'all'.tr,
+                      },
                       onChanged: (val) {
                         if (val != null) {
                           controller.categoryFilter.value = val;
@@ -480,6 +483,12 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       label: 'filter_severity'.tr,
                       value: controller.severityFilter.value,
                       items: controller.severityOptions,
+                      itemLabels: {
+                        'All': 'all'.tr,
+                        'INFO': 'info'.tr,
+                        'WARNING': 'warning'.tr,
+                        'CRITICAL': 'critical'.tr,
+                      },
                       onChanged: (val) {
                         if (val != null) {
                           controller.severityFilter.value = val;
@@ -496,6 +505,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       items: controller.eventOptions.isEmpty
                           ? ['All']
                           : controller.eventOptions,
+                      itemLabels: {
+                        'All': 'all'.tr,
+                      },
                       onChanged: (val) {
                         if (val != null) {
                           controller.eventFilter.value = val;

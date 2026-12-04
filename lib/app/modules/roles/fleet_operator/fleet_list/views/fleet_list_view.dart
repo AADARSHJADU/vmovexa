@@ -38,10 +38,10 @@ class FleetListView extends StatelessWidget {
                           const Icon(Icons.directions_bus_rounded, color: Colors.indigoAccent, size: 24),
                           const SizedBox(width: 8),
                         ],
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Fleet Management',
-                            style: TextStyle(
+                            'fleet_management'.tr,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -145,8 +145,8 @@ class FleetListView extends StatelessWidget {
                 () => controller.filteredFleets.isEmpty
                     ? Center(
                         child: Text(
-                          'No fleets found',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          'no_fleets_found'.tr,
+                          style: const TextStyle(color: AppColors.textSecondary),
                         ),
                       )
                     : ListView.builder(
@@ -185,14 +185,14 @@ class FleetListView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Icon(Icons.add, color: Colors.white, size: 20),
-                  SizedBox(width: 6),
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 20),
+                  const SizedBox(width: 6),
                   Text(
-                    'Add Fleet',
+                    'add_fleet'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

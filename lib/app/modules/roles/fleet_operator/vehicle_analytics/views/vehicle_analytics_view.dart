@@ -730,7 +730,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                                   color: const Color(0xFF2563EB),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text('PEAK', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
+                                child: Text('peak_badge_caps'.tr, style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
                               )
                             else
                               const SizedBox(height: 14),
@@ -1038,7 +1038,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${v.make} ${v.model} • Year: ${v.year ?? 2024} • Depot: ${v.depotName ?? "Central Depot"}',
+                '${v.make} ${v.model} • ${'year_label'.tr}: ${v.year ?? 2024} • ${'depot_label'.tr}: ${v.depotName ?? 'central_depot'.tr}',
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1065,7 +1065,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Speed: ${v.speedKmh?.toStringAsFixed(0) ?? "0"} km/h',
+                    '${'speed'.tr}: ${v.speedKmh?.toStringAsFixed(0) ?? "0"} km/h',
                     style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1122,14 +1122,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Lic: ${d.licenseNumber.isNotEmpty ? d.licenseNumber : d.badgeId} • Bus: ${d.assignedVehicleReg ?? "None"}',
+                      '${'lic_short'.tr}: ${d.licenseNumber.isNotEmpty ? d.licenseNumber : d.badgeId} • ${'bus_short'.tr}: ${d.assignedVehicleReg ?? 'none'.tr}',
                       style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Status: ${d.status.toUpperCase()}',
+                      '${'status'.tr}: ${d.status.toUpperCase()}',
                       style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1183,7 +1183,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 children: [
                   Expanded(
                     child: Text(
-                      t.code.isNotEmpty ? t.code : 'Trip #${t.id}',
+                      t.code.isNotEmpty ? t.code : 'trip_num_hash'.trParams({'id': t.id}),
                       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1215,7 +1215,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Route: ${t.route?.name ?? "Transit Corridor"} • Vehicle: ${t.vehicle?.busNumber ?? t.vehicleId ?? "Assigned"}',
+                '${'route'.tr}: ${t.route?.name ?? 'transit_corridor_fallback'.tr} • ${'vehicle'.tr}: ${t.vehicle?.busNumber ?? t.vehicleId ?? 'assigned'.tr}',
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1327,10 +1327,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Efficiency: 94%',
-                      style: TextStyle(color: Colors.grey, fontSize: 10.5),
+                      'efficiency_pct_label'.trParams({'pct': '94'}),
+                      style: const TextStyle(color: Colors.grey, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

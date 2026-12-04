@@ -443,8 +443,8 @@ class AddDriverController extends GetxController {
 
       isUploadingAvatar.value = true;
       Get.snackbar(
-        'Uploading Avatar',
-        'Uploading driver badge photo...',
+        'uploading_avatar_title'.tr,
+        'uploading_driver_badge_msg'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -460,8 +460,8 @@ class AddDriverController extends GetxController {
         final url = res.data?['url'] ?? res.data?['file_url'] ?? res.data?['filePath'] ?? res.data?['avatar_url'] ?? '';
         avatarUrl.value = url.toString();
         Get.snackbar(
-          'Photo Uploaded',
-          'Driver photo updated successfully!',
+          'photo_uploaded_title'.tr,
+          'driver_photo_updated_msg'.tr,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -470,8 +470,8 @@ class AddDriverController extends GetxController {
         // Fallback to local path
         avatarUrl.value = file.path;
         Get.snackbar(
-          'Photo Attached',
-          'Driver photo attached.',
+          'photo_attached_title'.tr,
+          'driver_photo_attached_msg'.tr,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -480,8 +480,8 @@ class AddDriverController extends GetxController {
     } catch (e) {
       debugPrint('Avatar pick error: $e');
       Get.snackbar(
-        'Error',
-        'Failed to select image: $e',
+        'error'.tr,
+        '${'failed_select_image'.tr}: $e',
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -509,8 +509,8 @@ class AddDriverController extends GetxController {
 
       isUploadingDoc.value = true;
       Get.snackbar(
-        'Uploading Document',
-        'Uploading $category...',
+        'uploading_document_title'.tr,
+        'uploading_category'.trParams({'category': category}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -545,8 +545,8 @@ class AddDriverController extends GetxController {
       }
 
       Get.snackbar(
-        'Document Uploaded',
-        '$category attached successfully!',
+        'document_uploaded_title'.tr,
+        'category_attached_success'.trParams({'category': category}),
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -554,8 +554,8 @@ class AddDriverController extends GetxController {
     } catch (e) {
       debugPrint('Document pick error: $e');
       Get.snackbar(
-        'Error',
-        'Failed to pick document: $e',
+        'error'.tr,
+        '${'failed_pick_document'.tr}: $e',
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

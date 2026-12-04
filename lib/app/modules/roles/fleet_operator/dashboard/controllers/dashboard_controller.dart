@@ -249,9 +249,7 @@ class FleetOpDashboardController extends GetxController {
     );
   }
 
-  void openActivityLogsDialog() {
-    Get.toNamed(Routes.ACTIVITY_LOGS);
-  }
+
 
   Widget _buildDialogItem(String title, String subtitle, IconData icon, Color color) {
     return Container(

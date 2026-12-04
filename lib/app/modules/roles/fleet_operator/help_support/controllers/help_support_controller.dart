@@ -194,8 +194,8 @@ class HelpSupportController extends GetxController {
 
   void openEmail() {
     Get.snackbar(
-      'Email Support Desk',
-      'Opening email to ${supportEmail.value}...',
+      'email_support_desk_title'.tr,
+      'opening_email_to_msg'.trParams({'email': supportEmail.value}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,
@@ -206,8 +206,8 @@ class HelpSupportController extends GetxController {
 
   void openCall() {
     Get.snackbar(
-      '24/7 Hotline Support',
-      'Dialing priority helpline ${supportPhone.value}...',
+      'hotline_support_24_7'.tr,
+      'dialing_priority_helpline_msg'.trParams({'phone': supportPhone.value}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
@@ -218,8 +218,8 @@ class HelpSupportController extends GetxController {
 
   void openWhatsapp() {
     Get.snackbar(
-      'WhatsApp Support',
-      'Connecting to WhatsApp support channel ${supportPhone.value}...',
+      'whatsapp_support_title'.tr,
+      'connecting_whatsapp_msg'.trParams({'phone': supportPhone.value}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,

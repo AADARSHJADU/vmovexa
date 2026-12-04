@@ -166,11 +166,13 @@ class VehicleItemModel {
   final double? startLatitude;
   final double? startLongitude;
   final String? edgeDeviceBoxId;
+  final String? rejectionReason;
   final int? heading;
   final int? satellites;
   final String? lastTelemetryAt;
   final String? createdAt;
   final String? updatedAt;
+  final Map<String, dynamic>? rawDriver;
 
   VehicleItemModel({
     required this.id,
@@ -213,11 +215,13 @@ class VehicleItemModel {
     this.startLatitude,
     this.startLongitude,
     this.edgeDeviceBoxId,
+    this.rejectionReason,
     this.heading,
     this.satellites,
     this.lastTelemetryAt,
     this.createdAt,
     this.updatedAt,
+    this.rawDriver,
   });
 
   factory VehicleItemModel.fromJson(Map<String, dynamic> json) {
@@ -274,8 +278,7 @@ class VehicleItemModel {
     }
     // Also include any bus_photo from documents if not already in photoList
     for (final d in docs) {
-      final cat = d.category.toLowerCase();
-      if (cat == 'bus_photo' || cat.contains('bus_photo') || cat.contains('photo')) {
+      if (d.isBusPhoto || d.category.toLowerCase().contains('photo')) {
         if (d.url.isNotEmpty && !photoList.contains(d.url)) {
           photoList.add(d.url);
         }
@@ -314,7 +317,10 @@ class VehicleItemModel {
       rightDisplays: rightD,
       rearDisplays: rearD,
       emergencyDisplays: emergD,
-      gpsDeviceId: json['gps_device_id']?.toString() ?? json['edge_device_id']?.toString() ?? json['gpsDevice']?['serial_number']?.toString(),
+      gpsDeviceId: json['edgeDevice']?['serial_number']?.toString() ??
+          json['gpsDevice']?['serial_number']?.toString() ??
+          json['gps_device_id']?.toString() ??
+          (json['edge_device_id'] != null ? 'EDG-${json['edge_device_id']}' : null),
       documents: docs,
       photos: photoList,
       speedKmh: (json['speed_kmh'] ?? json['speed'] ?? json['last_speed']) != null ? double.tryParse((json['speed_kmh'] ?? json['speed'] ?? json['last_speed']).toString()) : null,
@@ -344,11 +350,13 @@ class VehicleItemModel {
           ? double.tryParse((json['start_longitude'] ?? json['route']?['start_longitude'] ?? json['longitude'] ?? json['lng']).toString())
           : null,
       edgeDeviceBoxId: json['box_id']?.toString() ?? json['edgeDevice']?['box_id']?.toString() ?? json['gpsDevice']?['box_id']?.toString() ?? json['gpsDevice']?['serial_number']?.toString(),
+      rejectionReason: json['rejection_reason']?.toString() ?? json['rejectionReason']?.toString(),
       heading: (json['heading'] ?? json['bearing']) != null ? int.tryParse((json['heading'] ?? json['bearing']).toString()) : null,
       satellites: (json['satellites'] ?? json['sat_count']) != null ? int.tryParse((json['satellites'] ?? json['sat_count']).toString()) : null,
       lastTelemetryAt: json['last_telemetry_at']?.toString() ?? json['last_ping_at']?.toString(),
       createdAt: json['created_at']?.toString() ?? json['createdAt']?.toString(),
       updatedAt: json['updated_at']?.toString() ?? json['updatedAt']?.toString(),
+      rawDriver: json['driver'] is Map ? Map<String, dynamic>.from(json['driver'] as Map) : null,
     );
   }
 
@@ -382,8 +390,10 @@ class DriverItemModel {
   final String state;
   final String pincode;
   final String country;
+  final String? latitudeStr;
   final double? latitude;
   final double? longitude;
+  final String placeId;
   final String emergencyContactName;
   final String emergencyContactRelation;
   final String emergencyContact;
@@ -397,6 +407,8 @@ class DriverItemModel {
   final bool documentsVerified;
   final bool kycRejected;
   final String? rejectionReason;
+  final String? fleetId;
+  final String? fleetOperatorId;
   final String? depotId;
   final String depotName;
   final String? assignedBusId;
@@ -404,11 +416,20 @@ class DriverItemModel {
   final String activeShift;
   final String joiningDate;
   final String experienceYears;
+  final int totalTrips;
   final String notes;
   final String avatarUrl;
   final String status;
+  final String userStatus;
   final double rating;
   final String dlStatus;
+  final String verifierName;
+  final String creatorName;
+  final String createdById;
+  final String updaterName;
+  final String updatedById;
+  final String createdAt;
+  final String updatedAt;
   final List<FleetDocumentModel> documents;
 
   DriverItemModel({
@@ -419,17 +440,19 @@ class DriverItemModel {
     this.empId = '',
     this.badgeId = '',
     this.dob = '',
-    this.gender = 'Male',
-    this.bloodGroup = 'B+',
+    this.gender = '',
+    this.bloodGroup = '',
     this.address = '',
     this.city = '',
     this.state = '',
     this.pincode = '',
     this.country = 'India',
+    this.latitudeStr,
     this.latitude,
     this.longitude,
+    this.placeId = '',
     this.emergencyContactName = '',
-    this.emergencyContactRelation = 'Spouse',
+    this.emergencyContactRelation = '',
     this.emergencyContact = '',
     this.licenseNumber = '',
     this.licenseType = 'Commercial Heavy (HMV)',
@@ -441,30 +464,46 @@ class DriverItemModel {
     this.documentsVerified = false,
     this.kycRejected = false,
     this.rejectionReason,
+    this.fleetId,
+    this.fleetOperatorId,
     this.depotId,
     this.depotName = '',
     this.assignedBusId,
     this.assignedVehicleReg,
-    this.activeShift = 'Morning Shift (06:00 AM - 02:00 PM)',
+    this.activeShift = '',
     this.joiningDate = '',
-    this.experienceYears = '5 Years',
+    this.experienceYears = '',
+    this.totalTrips = 0,
     this.notes = '',
     this.avatarUrl = '',
-    this.status = 'active',
+    this.status = 'available',
+    this.userStatus = '',
     this.rating = 5.0,
     this.dlStatus = 'valid',
+    this.verifierName = '',
+    this.creatorName = '',
+    this.createdById = '',
+    this.updaterName = '',
+    this.updatedById = '',
+    this.createdAt = '',
+    this.updatedAt = '',
     this.documents = const [],
   });
 
-  bool get isVerified => documentsVerified || aadhaarVerified;
-  bool get isPendingApproval => status.toLowerCase() == 'pending_approval';
+  bool get isRejected =>
+      kycRejected ||
+      status.toLowerCase() == 'rejected' ||
+      (rejectionReason != null && rejectionReason!.trim().isNotEmpty);
+  bool get isVerified => !isRejected && (documentsVerified || aadhaarVerified);
+  bool get isPendingApproval =>
+      !isRejected && (status.toLowerCase() == 'pending_approval' || status.toLowerCase() == 'pending');
   bool get isOnDuty => status.toLowerCase() == 'on_duty' || status.toLowerCase() == 'on duty';
   bool get isAvailable => status.toLowerCase() == 'available' || status.toLowerCase() == 'active';
   bool get isOffDuty => status.toLowerCase() == 'off_duty' || status.toLowerCase() == 'off duty';
   bool get isComplianceBlocked => status.toLowerCase() == 'compliance_blocked';
 
   String get displayBadgeId =>
-      badgeId.isNotEmpty ? badgeId : (empId.isNotEmpty ? empId : (id.isNotEmpty ? 'DRV-#$id' : '—'));
+      badgeId.isNotEmpty ? badgeId : (empId.isNotEmpty ? empId : (id.isNotEmpty ? id : '—'));
 
   String get displayBus {
     if (assignedVehicleReg != null && assignedVehicleReg!.trim().isNotEmpty) {
@@ -476,8 +515,8 @@ class DriverItemModel {
     return 'Unassigned';
   }
 
-  String get displayDepot => depotName.isNotEmpty ? depotName : 'Main Depot';
-  String get displayShift => activeShift.isNotEmpty ? activeShift : 'Morning Shift (06:00 - 14:00)';
+  String get displayDepot => depotName.isNotEmpty ? depotName : '—';
+  String get displayShift => activeShift.isNotEmpty ? activeShift : 'General Shift';
 
   factory DriverItemModel.fromJson(Map<String, dynamic> json) {
     List<FleetDocumentModel> docs = [];
@@ -498,9 +537,16 @@ class DriverItemModel {
     final isAadhaar = rawAadhaar == true || rawAadhaar == 1 || rawAadhaar?.toString() == 'true';
     final isDocsVer = rawDocsVerified == true || rawDocsVerified == 1 || rawDocsVerified?.toString() == 'true';
 
+    final rawNotes = json['notes']?.toString() ?? '';
+    String? rejReason = json['rejection_reason']?.toString() ?? json['rejectionReason']?.toString();
+    if ((rejReason == null || rejReason.trim().isEmpty) && rawNotes.isNotEmpty) {
+      final m = RegExp(r'\[Rejection Reason\]:\s*([^\n\r]+)', caseSensitive: false).firstMatch(rawNotes);
+      if (m != null) rejReason = m.group(1)?.trim();
+    }
+
     final isKycRej = json['kyc_rejected'] == true ||
         json['kycRejected'] == true ||
-        (json['rejection_reason'] != null && json['rejection_reason'].toString().isNotEmpty && !isDocsVer);
+        (rejReason != null && rejReason.trim().isNotEmpty && !isDocsVer);
 
     // Extract depot name
     String dName = '';
@@ -515,14 +561,28 @@ class DriverItemModel {
     // Extract bus reg / number
     String? busReg;
     if (json['assignedBus'] is Map) {
-      busReg = json['assignedBus']['bus_number']?.toString() ?? json['assignedBus']['busNumber']?.toString() ?? json['assignedBus']['registration_number']?.toString();
+      busReg = json['assignedBus']['bus_number']?.toString() ??
+          json['assignedBus']['busNumber']?.toString() ??
+          json['assignedBus']['registration_number']?.toString();
     } else if (json['vehicle'] is Map) {
       busReg = json['vehicle']['registration_number']?.toString() ?? json['vehicle']['bus_number']?.toString();
     }
     busReg ??= json['assigned_bus_number']?.toString() ??
         json['assignedBusNumber']?.toString() ??
+        json['assigned_bus_no']?.toString() ??
         json['assigned_vehicle_reg']?.toString() ??
-        (json['assignedBus'] is String && double.tryParse(json['assignedBus'].toString()) == null ? json['assignedBus'].toString() : null);
+        (json['assignedBus'] is String &&
+                json['assignedBus'].toString().trim().isNotEmpty &&
+                double.tryParse(json['assignedBus'].toString()) == null
+            ? json['assignedBus'].toString()
+            : null);
+
+    final verifier = json['verifier'] is Map ? Map<String, dynamic>.from(json['verifier'] as Map) : null;
+    final creator = json['creator'] is Map ? Map<String, dynamic>.from(json['creator'] as Map) : null;
+    final updater = json['updater'] is Map ? Map<String, dynamic>.from(json['updater'] as Map) : null;
+    final createdAtStr = json['created_at']?.toString() ?? json['createdAt']?.toString() ?? '';
+    final updatedAtStr = json['updated_at']?.toString() ?? json['updatedAt']?.toString() ?? '';
+    final joiningStr = json['joining_date']?.toString() ?? json['joiningDate']?.toString() ?? createdAtStr;
 
     return DriverItemModel(
       id: json['id']?.toString() ?? '',
@@ -532,8 +592,8 @@ class DriverItemModel {
       empId: json['emp_id']?.toString() ?? json['empId']?.toString() ?? '',
       badgeId: json['badge_id']?.toString() ?? json['badgeId']?.toString() ?? json['code']?.toString() ?? '',
       dob: json['dob']?.toString() ?? '',
-      gender: json['gender']?.toString() ?? 'Male',
-      bloodGroup: json['blood_group']?.toString() ?? json['bloodGroup']?.toString() ?? 'B+',
+      gender: json['gender']?.toString() ?? '',
+      bloodGroup: json['blood_group']?.toString() ?? json['bloodGroup']?.toString() ?? '',
       address: json['address']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
       state: json['state']?.toString() ?? '',
@@ -541,10 +601,11 @@ class DriverItemModel {
       country: json['country']?.toString() ?? 'India',
       latitude: json['latitude'] != null ? double.tryParse(json['latitude'].toString()) : null,
       longitude: json['longitude'] != null ? double.tryParse(json['longitude'].toString()) : null,
+      placeId: json['place_id']?.toString() ?? json['placeId']?.toString() ?? '',
       emergencyContactName: json['emergency_contact_name']?.toString() ?? json['emergencyContactName']?.toString() ?? '',
-      emergencyContactRelation: json['emergency_contact_relation']?.toString() ?? json['emergencyContactRelation']?.toString() ?? 'Spouse',
+      emergencyContactRelation: json['emergency_contact_relation']?.toString() ?? json['emergencyContactRelation']?.toString() ?? '',
       emergencyContact: json['emergency_contact']?.toString() ?? json['emergencyContact']?.toString() ?? '',
-      licenseNumber: json['license_number']?.toString() ?? json['licenseNumber']?.toString() ?? json['dl_number']?.toString() ?? json['dlNumber']?.toString() ?? 'N/A',
+      licenseNumber: json['license_number']?.toString() ?? json['licenseNumber']?.toString() ?? json['dl_number']?.toString() ?? json['dlNumber']?.toString() ?? '',
       licenseType: json['license_type']?.toString() ?? json['licenseType']?.toString() ?? 'Commercial Heavy (HMV)',
       issueDate: json['issue_date']?.toString() ?? json['issueDate']?.toString() ?? '',
       dlExpiry: json['license_expiry']?.toString() ?? json['licenseExpiry']?.toString() ?? json['dl_expiry']?.toString() ?? json['dlExpiry']?.toString() ?? '',
@@ -553,19 +614,30 @@ class DriverItemModel {
       aadhaarVerified: isAadhaar,
       documentsVerified: isDocsVer,
       kycRejected: isKycRej,
-      rejectionReason: json['rejection_reason']?.toString() ?? json['rejectionReason']?.toString(),
+      rejectionReason: rejReason,
+      fleetId: json['fleet_id']?.toString() ?? json['fleetId']?.toString() ?? (json['fleet'] is Map ? json['fleet']['id']?.toString() : null),
+      fleetOperatorId: json['fleet_operator_id']?.toString() ?? json['fleetOperatorId']?.toString(),
       depotId: json['depot_id']?.toString() ?? json['depotId']?.toString() ?? (json['depot'] is Map ? json['depot']['id']?.toString() : null),
       depotName: dName,
       assignedBusId: json['assigned_bus_id']?.toString() ?? json['assignedBusId']?.toString() ?? json['vehicle_id']?.toString() ?? (json['assignedBus'] is Map ? json['assignedBus']['id']?.toString() : null),
       assignedVehicleReg: busReg,
-      activeShift: json['active_shift']?.toString() ?? json['activeShift']?.toString() ?? 'Morning Shift (06:00 AM - 02:00 PM)',
-      joiningDate: json['joining_date']?.toString() ?? json['joiningDate']?.toString() ?? '',
-      experienceYears: json['experience_years']?.toString() ?? json['experienceYears']?.toString() ?? '5 Years',
-      notes: json['notes']?.toString() ?? '',
+      activeShift: json['active_shift']?.toString() ?? json['activeShift']?.toString() ?? '',
+      joiningDate: joiningStr,
+      experienceYears: json['experience_years']?.toString() ?? json['experienceYears']?.toString() ?? '',
+      totalTrips: int.tryParse((json['total_trips'] ?? json['totalTrips'] ?? 0).toString()) ?? 0,
+      notes: rawNotes,
       avatarUrl: json['avatar_url']?.toString() ?? json['avatarUrl']?.toString() ?? json['avatar']?.toString() ?? json['user']?['avatar_url']?.toString() ?? '',
-      status: json['status']?.toString() ?? 'active',
+      status: json['status']?.toString() ?? 'available',
+      userStatus: (json['user'] is Map ? json['user']['status']?.toString() : json['user_status']?.toString()) ?? '',
       rating: json['rating'] != null ? (double.tryParse(json['rating'].toString()) ?? 5.0) : 5.0,
       dlStatus: json['dl_status']?.toString() ?? json['dlStatus']?.toString() ?? 'valid',
+      verifierName: (verifier?['name'] ?? verifier?['email'] ?? '').toString(),
+      creatorName: (creator?['name'] ?? creator?['email'] ?? '').toString(),
+      createdById: (json['created_by'] ?? json['createdBy'] ?? '').toString(),
+      updaterName: (updater?['name'] ?? updater?['email'] ?? '').toString(),
+      updatedById: (json['updated_by'] ?? json['updatedBy'] ?? '').toString(),
+      createdAt: createdAtStr,
+      updatedAt: updatedAtStr,
       documents: docs,
     );
   }
@@ -735,9 +807,17 @@ class FleetDocumentModel {
   final String url;
   final String? localPath;
   final String uploadedAt;
+  final bool hasServerUploadDate;
   final bool isUploading;
   final String? docType;
   final String? approvalStatus;
+  final bool verified;
+  final String? formattedSize;
+
+  bool get isBusPhoto =>
+      (docType ?? '').toLowerCase() == 'bus_photo' ||
+      category.toLowerCase() == 'bus_photo' ||
+      purpose.toLowerCase() == 'bus_photo';
 
   FleetDocumentModel({
     required this.name,
@@ -746,9 +826,12 @@ class FleetDocumentModel {
     required this.url,
     this.localPath,
     String? uploadedAt,
+    this.hasServerUploadDate = true,
     this.isUploading = false,
     this.docType,
     this.approvalStatus = 'approved',
+    this.verified = false,
+    this.formattedSize,
   }) : uploadedAt = uploadedAt ?? DateTime.now().toIso8601String();
 
   Map<String, dynamic> toJson() {
@@ -764,15 +847,51 @@ class FleetDocumentModel {
   }
 
   factory FleetDocumentModel.fromJson(Map<String, dynamic> json) {
-    final dType = json['doc_type']?.toString() ?? json['docType']?.toString() ?? json['category']?.toString();
+    final dType = json['doc_type']?.toString() ??
+        json['docType']?.toString() ??
+        json['doc_subtype']?.toString() ??
+        json['category']?.toString();
+    final serverDate = json['uploadedAt']?.toString() ??
+        json['uploaded_at']?.toString() ??
+        json['uploaded_on']?.toString() ??
+        json['created_at']?.toString();
+    final rawName = json['name'] ??
+        json['doc_name'] ??
+        json['file_name'] ??
+        json['originalName'] ??
+        json['purpose'];
+    final rawApproval = json['approval_status']?.toString() ??
+        json['approvalStatus']?.toString() ??
+        json['verification_status']?.toString();
+    final isVer = json['verified'] == true ||
+        json['is_verified'] == true ||
+        rawApproval?.toLowerCase() == 'verified' ||
+        rawApproval?.toLowerCase() == 'approved';
+
+    String? fSize = json['formattedSize']?.toString();
+    if (fSize == null || fSize.isEmpty) {
+      final rawSize = json['size'] ?? json['file_size'];
+      final numSize = rawSize != null ? double.tryParse(rawSize.toString()) : null;
+      if (numSize != null && numSize > 0) {
+        fSize = '${(numSize / 1024).toStringAsFixed(1)} KB';
+      }
+    }
+
     return FleetDocumentModel(
-      name: json['name']?.toString() ?? (dType != null ? dType.replaceAll('_', ' ').toUpperCase() : 'Document'),
-      category: json['category']?.toString() ?? dType ?? 'Registration Paper',
-      purpose: json['purpose']?.toString() ?? json['category']?.toString() ?? 'Registration Paper',
-      url: json['url']?.toString() ?? json['file_url']?.toString() ?? json['filePath']?.toString() ?? '',
-      uploadedAt: json['uploadedAt']?.toString() ?? json['uploaded_at']?.toString(),
+      name: rawName?.toString() ??
+          (dType != null ? dType.replaceAll('_', ' ').toUpperCase() : 'Document'),
+      category: json['category']?.toString() ?? dType ?? 'Driving License & KYC',
+      purpose: json['purpose']?.toString() ?? json['category']?.toString() ?? 'Driving License & KYC',
+      url: json['url']?.toString() ??
+          json['file_url']?.toString() ??
+          json['filePath']?.toString() ??
+          '',
+      uploadedAt: serverDate,
+      hasServerUploadDate: serverDate != null && serverDate.trim().isNotEmpty,
       docType: dType,
-      approvalStatus: json['approval_status']?.toString() ?? json['approvalStatus']?.toString() ?? 'approved',
+      approvalStatus: rawApproval ?? (isVer ? 'approved' : 'pending'),
+      verified: isVer,
+      formattedSize: fSize,
     );
   }
 
@@ -1019,10 +1138,10 @@ class RouteAssignmentModel {
     String model = '';
     if (json['vehicle'] is Map) {
       final v = json['vehicle'] as Map<String, dynamic>;
-      regNo = (v['registration_number'] ?? v['reg_no'] ?? '').toString();
+      regNo = (v['bus_number'] ?? v['registration_number'] ?? v['reg_no'] ?? '').toString();
       model = (v['model'] ?? v['make'] ?? '').toString();
     } else {
-      regNo = (json['vehicle_reg_no'] ?? json['registration_number'] ?? '').toString();
+      regNo = (json['bus_number'] ?? json['vehicle_reg_no'] ?? json['registration_number'] ?? '').toString();
       model = (json['vehicle_model'] ?? json['model'] ?? '').toString();
     }
 
@@ -1037,6 +1156,9 @@ class RouteAssignmentModel {
       createdAt: (json['created_at'] ?? '').toString(),
     );
   }
+
+  bool get isActive => status.toLowerCase() == 'active';
+  bool get isPendingApproval => status.toLowerCase() == 'pending_approval' || status.toLowerCase() == 'pending';
 }
 
 class RouteItemModel {
@@ -1066,6 +1188,8 @@ class RouteItemModel {
   final List<RouteStopModel> stops;
   final List<RouteAssignmentModel> assignments;
   final int scheduledBusesCount;
+  final String? creatorName;
+  final String? creatorEmail;
   final String? createdAt;
   final String? updatedAt;
 
@@ -1096,11 +1220,14 @@ class RouteItemModel {
     this.stops = const [],
     this.assignments = const [],
     this.scheduledBusesCount = 0,
+    this.creatorName,
+    this.creatorEmail,
     this.createdAt,
     this.updatedAt,
   });
 
   // Backwards compatibility getters
+  double get distanceKm => totalDistanceKm;
   String get origin => startPoint;
   String get destination => endPoint;
   String get originDisplay => startPoint.isNotEmpty ? startPoint : 'Origin';
@@ -1146,6 +1273,8 @@ class RouteItemModel {
         ? int.tryParse(json['scheduled_buses'].toString()) ?? 0
         : (json['buses_count'] != null ? int.tryParse(json['buses_count'].toString()) ?? 0 : 0);
 
+    final creator = json['creator'] is Map ? Map<String, dynamic>.from(json['creator'] as Map) : null;
+
     return RouteItemModel(
       id: json['id'],
       name: (json['name'] ?? json['code'] ?? 'Route #${json['id']}').toString(),
@@ -1173,6 +1302,8 @@ class RouteItemModel {
       stops: stopsList,
       assignments: assignList,
       scheduledBusesCount: schedBuses,
+      creatorName: creator?['name']?.toString(),
+      creatorEmail: creator?['email']?.toString(),
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
     );

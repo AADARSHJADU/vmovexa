@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class WorkOrderTechnician {
   final String id;
   final String name;
@@ -8,55 +10,141 @@ class WorkOrderTechnician {
 
   WorkOrderTechnician({
     this.id = '',
-    this.name = 'Awaiting Dispatch',
+    this.name = '',
     this.phone = '',
     this.email = '',
-    this.certLevel = 'Central Field Technician',
+    this.certLevel = '',
     this.isBusy = false,
   });
 
   factory WorkOrderTechnician.fromJson(Map<String, dynamic> json) {
     return WorkOrderTechnician(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['full_name']?.toString() ?? 'Awaiting Dispatch',
-      phone: json['phone']?.toString() ?? json['phone_number']?.toString() ?? '',
-      email: json['email']?.toString() ?? '',
-      certLevel: json['cert_level']?.toString() ?? json['role']?.toString() ?? 'Central Field Technician',
+      name: (json['name'] ?? json['full_name'] ?? '').toString().trim(),
+      phone: (json['phone'] ?? json['phone_number'] ?? '').toString().trim(),
+      email: (json['email'] ?? '').toString().trim(),
+      certLevel: (json['cert_level'] ?? json['role'] ?? '').toString().trim(),
       isBusy: json['is_busy'] == true || json['isBusy'] == true,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'phone': phone,
-    'email': email,
-    'cert_level': certLevel,
-    'is_busy': isBusy,
-  };
+        'id': id,
+        'name': name,
+        'phone': phone,
+        'email': email,
+        'cert_level': certLevel,
+        'is_busy': isBusy,
+      };
 }
 
 class WorkOrderTimelineEntry {
+  final String id;
   final String title;
   final String description;
   final String timestamp;
   final String status;
+  final String event;
+  final String severity;
+  final String actorId;
+  final String actorName;
+  final String actorEmail;
+  final String actorRole;
+  final bool isSystemActor;
+  final Map<String, dynamic> properties;
 
   WorkOrderTimelineEntry({
+    this.id = '',
     required this.title,
     required this.description,
     required this.timestamp,
     required this.status,
+    this.event = '',
+    this.severity = 'INFO',
+    this.actorId = '',
+    this.actorName = '',
+    this.actorEmail = '',
+    this.actorRole = '',
+    this.isSystemActor = false,
+    this.properties = const {},
   });
 
   factory WorkOrderTimelineEntry.fromJson(Map<String, dynamic> json) {
+    final actorMap = json['actor'] is Map
+        ? Map<String, dynamic>.from(json['actor'] as Map)
+        : null;
+
+    final rawActorName = (actorMap?['name'] ?? json['actor_name'] ?? '')
+        .toString()
+        .trim();
+    final rawActorId = (actorMap?['id'] ?? json['causer_id'] ?? '')
+        .toString()
+        .trim();
+    final rawActorEmail = (actorMap?['email'] ?? json['actor_email'] ?? '')
+        .toString()
+        .trim();
+    final rawActorRole = (actorMap?['roleCode'] ??
+            actorMap?['role_code'] ??
+            actorMap?['role'] ??
+            json['actor_role'] ??
+            '')
+        .toString()
+        .trim();
+    final isSystem = actorMap?['isSystem'] == true ||
+        json['causer_type']?.toString() == 'System' ||
+        (rawActorName.isEmpty && rawActorId.isEmpty);
+
+    Map<String, dynamic> parsedProps = {};
+    final rawProps = json['properties'];
+    if (rawProps is Map) {
+      parsedProps = Map<String, dynamic>.from(rawProps);
+    } else if (rawProps is String && rawProps.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawProps);
+        if (decoded is Map) {
+          parsedProps = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+
+    final ts = (json['createdAt'] ??
+            json['created_at'] ??
+            json['timestamp'] ??
+            '')
+        .toString()
+        .trim();
+    final ev = (json['event'] ?? '').toString().trim();
+    final sev = (json['severity'] ?? 'INFO').toString().trim();
+    final desc = (json['description'] ?? json['notes'] ?? '').toString().trim();
+
     return WorkOrderTimelineEntry(
-      title: json['title']?.toString() ?? '',
-      description: json['description']?.toString() ?? json['notes']?.toString() ?? '',
-      timestamp: json['timestamp']?.toString() ?? json['created_at']?.toString() ?? '',
-      status: json['status']?.toString() ?? '',
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? ev).toString().trim(),
+      description: desc,
+      timestamp: ts,
+      status: (json['status'] ?? ev).toString().trim(),
+      event: ev,
+      severity: sev,
+      actorId: rawActorId,
+      actorName: rawActorName,
+      actorEmail: rawActorEmail,
+      actorRole: rawActorRole,
+      isSystemActor: isSystem,
+      properties: parsedProps,
     );
   }
+}
+
+class WorkOrderSlaResult {
+  final String kind; // 'resolved' | 'overdue' | 'urgent' | 'normal'
+  final int hours;
+  final int minutes;
+
+  const WorkOrderSlaResult({
+    required this.kind,
+    this.hours = 0,
+    this.minutes = 0,
+  });
 }
 
 class WorkOrderModel {
@@ -68,7 +156,7 @@ class WorkOrderModel {
   final String depotName;
   final String? depotId;
   final String urgency; // critical, high, normal, low
-  final String status; // submitted, dispatched, on_site, resolved, closed, rejected
+  final String status; // submitted, approved, dispatched, on_site, resolved, closed, rejected
   final String description;
   final String? instructions;
   final String? slaDueAt;
@@ -83,19 +171,30 @@ class WorkOrderModel {
   final String? maintenanceBay;
   final List<String> partsReplaced;
   final String? assignedByName;
+  final String? assignedByEmail;
+  final String? resolvedByName;
+  final String? requestedByName;
+  final String? assignedTechnicianId;
+  final double? rating;
+  final List<String> ratingTags;
+  final String? ratingComment;
+  final String? ratedByName;
+  final String? ratedAt;
+  final bool? canEditCapability;
+  final bool? canRateCapability;
   final WorkOrderTechnician? technician;
   final List<WorkOrderTimelineEntry> timeline;
 
   WorkOrderModel({
     required this.id,
     required this.code,
-    this.issueCategory = 'Display Screen Glitch / HDMI Telemetry Sync',
+    this.issueCategory = '—',
     this.busNumber = '—',
     this.vehicleId,
-    this.depotName = 'Central Maintenance Depot',
+    this.depotName = '',
     this.depotId,
-    this.urgency = 'normal',
-    this.status = 'submitted',
+    this.urgency = '',
+    this.status = '',
     this.description = '',
     this.instructions,
     this.slaDueAt,
@@ -110,65 +209,158 @@ class WorkOrderModel {
     this.maintenanceBay,
     this.partsReplaced = const [],
     this.assignedByName,
+    this.assignedByEmail,
+    this.resolvedByName,
+    this.requestedByName,
+    this.assignedTechnicianId,
+    this.rating,
+    this.ratingTags = const [],
+    this.ratingComment,
+    this.ratedByName,
+    this.ratedAt,
+    this.canEditCapability,
+    this.canRateCapability,
     this.technician,
     this.timeline = const [],
   });
 
-  factory WorkOrderModel.fromJson(Map<String, dynamic> json) {
-    final idStr = json['id']?.toString() ?? '';
-    final codeStr = json['code']?.toString() ??
-        json['work_order_number']?.toString() ??
-        json['workOrderNumber']?.toString() ??
-        (idStr.isNotEmpty ? 'WO-${idStr.padLeft(4, '0')}' : 'WO-0001');
+  static String _nonEmpty(dynamic val, [String fallback = '']) {
+    if (val == null) return fallback;
+    final s = val.toString().trim();
+    return s.isEmpty ? fallback : s;
+  }
+
+  factory WorkOrderModel.fromJson(Map<String, dynamic> rawJson) {
+    final json = (rawJson['id'] == null && rawJson['workOrder'] is Map)
+        ? Map<String, dynamic>.from(rawJson['workOrder'] as Map)
+        : (rawJson['id'] == null && rawJson['request'] is Map)
+            ? Map<String, dynamic>.from(rawJson['request'] as Map)
+            : rawJson;
+
+    final idStr = (json['id'] ?? '').toString().trim();
+    final rawCode = _nonEmpty(
+      json['code'] ?? json['work_order_number'] ?? json['workOrderNumber'],
+    );
+    final codeStr =
+        rawCode.isNotEmpty ? rawCode : (idStr.isNotEmpty ? 'WO-$idStr' : 'WO-—');
 
     WorkOrderTechnician? tech;
-    if (json['technician'] is Map) {
-      tech = WorkOrderTechnician.fromJson(Map<String, dynamic>.from(json['technician']));
-    } else if (json['assignedTech'] is Map) {
-      tech = WorkOrderTechnician.fromJson(Map<String, dynamic>.from(json['assignedTech']));
-    } else if (json['technician_name'] != null || json['technicianName'] != null) {
+    final rawTech =
+        json['assignedTechnician'] ?? json['technician'] ?? json['assignedTech'];
+    if (rawTech is Map) {
+      tech = WorkOrderTechnician.fromJson(Map<String, dynamic>.from(rawTech));
+    } else if (_nonEmpty(json['technician_name'] ?? json['technicianName'])
+        .isNotEmpty) {
       tech = WorkOrderTechnician(
-        id: json['assigned_technician_id']?.toString() ?? '',
-        name: (json['technician_name'] ?? json['technicianName']).toString(),
-        phone: json['technician_phone']?.toString() ?? '',
+        id: _nonEmpty(json['assigned_technician_id'] ?? json['technician_id']),
+        name: _nonEmpty(json['technician_name'] ?? json['technicianName']),
+        phone: _nonEmpty(json['technician_phone']),
       );
     }
 
-    final rawTimeline = json['timeline'] ?? json['audit_trail'] ?? json['history'];
+    final rawTimeline = json['activities'] ??
+        json['activityLogs'] ??
+        json['timeline'] ??
+        json['audit_trail'] ??
+        json['history'];
     List<WorkOrderTimelineEntry> timelineEntries = [];
     if (rawTimeline is List) {
       timelineEntries = rawTimeline
           .whereType<Map>()
-          .map((item) => WorkOrderTimelineEntry.fromJson(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => WorkOrderTimelineEntry.fromJson(
+              Map<String, dynamic>.from(item),
+            ),
+          )
           .toList();
     }
 
-    final busStr = json['bus_number']?.toString() ??
-        json['busNumber']?.toString() ??
-        json['vehicle']?['bus_number']?.toString() ??
-        json['vehicle_registration']?.toString() ??
-        '—';
+    final vehicleMap = json['vehicle'] is Map
+        ? Map<String, dynamic>.from(json['vehicle'] as Map)
+        : null;
+    final depotMap = json['depot'] is Map
+        ? Map<String, dynamic>.from(json['depot'] as Map)
+        : null;
+    final orgMap = json['organization'] is Map
+        ? Map<String, dynamic>.from(json['organization'] as Map)
+        : null;
+    final assignedByMap = json['assignedByUser'] is Map
+        ? Map<String, dynamic>.from(json['assignedByUser'] as Map)
+        : null;
+    final resolvedByMap = json['resolvedByUser'] is Map
+        ? Map<String, dynamic>.from(json['resolvedByUser'] as Map)
+        : null;
+    final ratedByMap = json['ratedByUser'] is Map
+        ? Map<String, dynamic>.from(json['ratedByUser'] as Map)
+        : null;
+    final reqByMap = json['requestedBy'] is Map
+        ? Map<String, dynamic>.from(json['requestedBy'] as Map)
+        : null;
+    final capsMap = json['capabilities'] is Map
+        ? Map<String, dynamic>.from(json['capabilities'] as Map)
+        : null;
 
-    final depotStr = json['depot_name']?.toString() ??
-        json['depotName']?.toString() ??
-        json['depot']?['name']?.toString() ??
-        'Main Depot';
+    final busStr = _nonEmpty(
+      json['bus_number'] ??
+          json['busNumber'] ??
+          vehicleMap?['bus_number'] ??
+          vehicleMap?['registration_number'] ??
+          json['vehicle_registration'],
+      '—',
+    );
 
-    final issueStr = json['issue_category']?.toString() ??
-        json['issueCategory']?.toString() ??
-        json['title']?.toString() ??
-        'Display Screen Glitch / HDMI Telemetry Sync';
+    final depotStr = _nonEmpty(
+      json['depot_name'] ?? json['depotName'] ?? depotMap?['name'],
+    );
 
-    final urgStr = (json['urgency'] ?? json['priority'] ?? 'normal').toString().toLowerCase();
-    final statStr = (json['status'] ?? 'submitted').toString().toLowerCase();
+    final issueStr = _nonEmpty(
+      json['issue_category'] ?? json['issueCategory'] ?? json['title'],
+      '—',
+    );
 
-    final dispatchedStr = json['dispatched_at']?.toString() ?? json['dispatchedAt']?.toString();
-    final onSiteStr = json['on_site_at']?.toString() ?? json['onSiteAt']?.toString();
-    final vehModel = json['vehicle']?['model']?.toString() ?? json['vehicle_model']?.toString() ?? json['vehicleModel']?.toString();
-    final orgName = json['organization']?['name']?.toString() ?? json['organization_name']?.toString() ?? json['organizationName']?.toString();
-    final depotAddr = json['depot']?['address']?.toString() ?? json['depot_address']?.toString() ?? json['depotAddress']?.toString();
-    final bayStr = json['maintenance_bay']?.toString() ?? json['bay']?.toString() ?? json['slot']?.toString();
-    final assignedBy = json['assignedByUser']?['name']?.toString() ?? json['assigned_by_name']?.toString() ?? json['assignedByName']?.toString();
+    final urgStr = _nonEmpty(json['urgency'] ?? json['priority']).toLowerCase();
+    final statStr = _nonEmpty(json['status']).toLowerCase();
+
+    final dispatchedStr =
+        json['dispatched_at']?.toString() ?? json['dispatchedAt']?.toString();
+    final onSiteStr =
+        json['on_site_at']?.toString() ?? json['onSiteAt']?.toString();
+    final vehModel = vehicleMap?['model']?.toString() ??
+        json['vehicle_model']?.toString() ??
+        json['vehicleModel']?.toString();
+    final orgName = orgMap?['name']?.toString() ??
+        json['organization_name']?.toString() ??
+        json['organizationName']?.toString();
+    final depotAddr = depotMap?['address']?.toString() ??
+        json['depot_address']?.toString() ??
+        json['depotAddress']?.toString();
+    final bayStr = json['maintenance_bay']?.toString() ??
+        json['bay']?.toString() ??
+        json['slot']?.toString();
+    final assignedBy = assignedByMap?['name']?.toString() ??
+        json['assigned_by_name']?.toString() ??
+        json['assignedByName']?.toString();
+    final assignedByMail = assignedByMap?['email']?.toString() ??
+        json['assigned_by_email']?.toString();
+    final resolvedBy = resolvedByMap?['name']?.toString() ??
+        json['resolved_by_name']?.toString();
+    final reqByName = reqByMap?['name']?.toString() ??
+        json['requested_by_name']?.toString() ??
+        json['requestedByName']?.toString();
+    final techIdStr = _nonEmpty(
+      json['assigned_technician_id'] ??
+          json['technician_id'] ??
+          tech?.id,
+    );
+
+    final ratingVal = json['rating'] is num
+        ? (json['rating'] as num).toDouble()
+        : double.tryParse(json['rating']?.toString() ?? '');
+    List<String> rTags = [];
+    final rawRatingTags = json['rating_tags'] ?? json['ratingTags'];
+    if (rawRatingTags is List) {
+      rTags = rawRatingTags.map((t) => t.toString()).where((s) => s.isNotEmpty).toList();
+    }
 
     List<String> parts = [];
     final rawParts = json['parts_replaced'] ?? json['partsReplaced'] ?? json['parts'];
@@ -181,18 +373,21 @@ class WorkOrderModel {
       code: codeStr,
       issueCategory: issueStr,
       busNumber: busStr,
-      vehicleId: json['vehicle_id']?.toString() ?? json['vehicleId']?.toString(),
+      vehicleId:
+          json['vehicle_id']?.toString() ?? json['vehicleId']?.toString(),
       depotName: depotStr,
       depotId: json['depot_id']?.toString() ?? json['depotId']?.toString(),
       urgency: urgStr,
       status: statStr,
-      description: json['description']?.toString() ?? json['issue_details']?.toString() ?? '',
+      description: _nonEmpty(json['description'] ?? json['issue_details']),
       instructions: json['instructions']?.toString(),
-      slaDueAt: json['sla_due_at']?.toString() ?? json['slaDueAt']?.toString(),
-      requestedAt: json['requested_at']?.toString() ??
-          json['requestedAt']?.toString() ??
-          json['created_at']?.toString(),
-      resolvedAt: json['resolved_at']?.toString() ?? json['completed_at']?.toString(),
+      slaDueAt:
+          json['sla_due_at']?.toString() ?? json['slaDueAt']?.toString(),
+      requestedAt: json['created_at']?.toString() ??
+          json['requested_at']?.toString() ??
+          json['requestedAt']?.toString(),
+      resolvedAt:
+          json['resolved_at']?.toString() ?? json['completed_at']?.toString(),
       resolutionNotes: json['resolution_notes']?.toString(),
       dispatchedAt: dispatchedStr,
       onSiteAt: onSiteStr,
@@ -202,37 +397,106 @@ class WorkOrderModel {
       maintenanceBay: bayStr,
       partsReplaced: parts,
       assignedByName: assignedBy,
+      assignedByEmail: assignedByMail,
+      resolvedByName: resolvedBy,
+      requestedByName: reqByName,
+      assignedTechnicianId: techIdStr.isNotEmpty ? techIdStr : null,
+      rating: ratingVal,
+      ratingTags: rTags,
+      ratingComment: json['rating_comment']?.toString() ?? json['ratingComment']?.toString(),
+      ratedByName: ratedByMap?['name']?.toString(),
+      ratedAt: json['rated_at']?.toString() ?? json['ratedAt']?.toString(),
+      canEditCapability: capsMap?['canEdit'] is bool
+          ? capsMap!['canEdit'] as bool
+          : null,
+      canRateCapability: capsMap?['canRate'] is bool
+          ? capsMap!['canRate'] as bool
+          : null,
       technician: tech,
       timeline: timelineEntries,
     );
   }
 
+  bool get canEdit {
+    if (canEditCapability != null) return canEditCapability!;
+    return !['resolved', 'closed', 'rejected'].contains(status.toLowerCase());
+  }
+
+  bool get canRate {
+    if (rating != null && rating! > 0) return false;
+    if (canRateCapability == true) return true;
+    final st = status.toLowerCase().trim();
+    final hasTech = (assignedTechnicianId != null && assignedTechnicianId!.isNotEmpty) ||
+        (technician != null && technician!.name.isNotEmpty);
+    return (st == 'resolved' || st == 'closed') && hasTech;
+  }
+
+  /// Exact SLA calculation matching frontend/features/workOrders/workOrderPresentation.js
+  WorkOrderSlaResult? computeSlaStatus() {
+    final st = status.toLowerCase().trim();
+    if (st == 'resolved' || st == 'closed' || st == 'rejected') {
+      return const WorkOrderSlaResult(kind: 'resolved');
+    }
+    if (slaDueAt == null || slaDueAt!.trim().isEmpty) return null;
+    DateTime? due;
+    try {
+      due = DateTime.parse(slaDueAt!.trim());
+    } catch (_) {
+      return null;
+    }
+    final diffMs = due.millisecondsSinceEpoch - DateTime.now().millisecondsSinceEpoch;
+    if (diffMs <= 0) {
+      final overdueMins = (diffMs.abs() / 60000).round();
+      return WorkOrderSlaResult(
+        kind: 'overdue',
+        hours: overdueMins ~/ 60,
+        minutes: overdueMins % 60,
+      );
+    }
+    final remMins = (diffMs / 60000).round();
+    return WorkOrderSlaResult(
+      kind: diffMs < 3600000 ? 'urgent' : 'normal',
+      hours: remMins ~/ 60,
+      minutes: remMins % 60,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'code': code,
-    'issueCategory': issueCategory,
-    'busNumber': busNumber,
-    'vehicleId': vehicleId,
-    'depotName': depotName,
-    'depotId': depotId,
-    'urgency': urgency,
-    'status': status,
-    'description': description,
-    'instructions': instructions,
-    'slaDueAt': slaDueAt,
-    'requestedAt': requestedAt,
-    'resolvedAt': resolvedAt,
-    'resolutionNotes': resolutionNotes,
-    'dispatchedAt': dispatchedAt,
-    'onSiteAt': onSiteAt,
-    'vehicleModel': vehicleModel,
-    'organizationName': organizationName,
-    'depotAddress': depotAddress,
-    'maintenanceBay': maintenanceBay,
-    'partsReplaced': partsReplaced,
-    'assignedByName': assignedByName,
-    'technician': technician?.toJson(),
-  };
+        'id': id,
+        'code': code,
+        'issueCategory': issueCategory,
+        'busNumber': busNumber,
+        'vehicleId': vehicleId,
+        'depotName': depotName,
+        'depotId': depotId,
+        'urgency': urgency,
+        'status': status,
+        'description': description,
+        'instructions': instructions,
+        'slaDueAt': slaDueAt,
+        'requestedAt': requestedAt,
+        'resolvedAt': resolvedAt,
+        'resolutionNotes': resolutionNotes,
+        'dispatchedAt': dispatchedAt,
+        'onSiteAt': onSiteAt,
+        'vehicleModel': vehicleModel,
+        'organizationName': organizationName,
+        'depotAddress': depotAddress,
+        'maintenanceBay': maintenanceBay,
+        'partsReplaced': partsReplaced,
+        'assignedByName': assignedByName,
+        if (assignedByEmail != null) 'assignedByEmail': assignedByEmail,
+        if (resolvedByName != null) 'resolvedByName': resolvedByName,
+        if (requestedByName != null) 'requestedByName': requestedByName,
+        if (assignedTechnicianId != null)
+          'assignedTechnicianId': assignedTechnicianId,
+        if (rating != null) 'rating': rating,
+        if (ratingTags.isNotEmpty) 'ratingTags': ratingTags,
+        if (ratingComment != null) 'ratingComment': ratingComment,
+        if (ratedByName != null) 'ratedByName': ratedByName,
+        if (ratedAt != null) 'ratedAt': ratedAt,
+        'technician': technician?.toJson(),
+      };
 
   WorkOrderModel copyWith({
     String? id,
@@ -258,6 +522,17 @@ class WorkOrderModel {
     String? maintenanceBay,
     List<String>? partsReplaced,
     String? assignedByName,
+    String? assignedByEmail,
+    String? resolvedByName,
+    String? requestedByName,
+    String? assignedTechnicianId,
+    double? rating,
+    List<String>? ratingTags,
+    String? ratingComment,
+    String? ratedByName,
+    String? ratedAt,
+    bool? canEditCapability,
+    bool? canRateCapability,
     WorkOrderTechnician? technician,
     List<WorkOrderTimelineEntry>? timeline,
   }) {
@@ -285,6 +560,17 @@ class WorkOrderModel {
       maintenanceBay: maintenanceBay ?? this.maintenanceBay,
       partsReplaced: partsReplaced ?? this.partsReplaced,
       assignedByName: assignedByName ?? this.assignedByName,
+      assignedByEmail: assignedByEmail ?? this.assignedByEmail,
+      resolvedByName: resolvedByName ?? this.resolvedByName,
+      requestedByName: requestedByName ?? this.requestedByName,
+      assignedTechnicianId: assignedTechnicianId ?? this.assignedTechnicianId,
+      rating: rating ?? this.rating,
+      ratingTags: ratingTags ?? this.ratingTags,
+      ratingComment: ratingComment ?? this.ratingComment,
+      ratedByName: ratedByName ?? this.ratedByName,
+      ratedAt: ratedAt ?? this.ratedAt,
+      canEditCapability: canEditCapability ?? this.canEditCapability,
+      canRateCapability: canRateCapability ?? this.canRateCapability,
       technician: technician ?? this.technician,
       timeline: timeline ?? this.timeline,
     );

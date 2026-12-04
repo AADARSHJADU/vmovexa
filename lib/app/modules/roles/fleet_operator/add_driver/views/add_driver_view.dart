@@ -180,6 +180,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                         isDropdown: true,
                                         dropdownValue: controller.selectedGender.value,
                                         dropdownItems: controller.genders,
+                                        dropdownLabelBuilder: _genderLabel,
                                         onDropdownChanged: (val) {
                                           if (val != null) controller.selectedGender.value = val;
                                         },
@@ -304,6 +305,7 @@ class AddDriverView extends GetView<AddDriverController> {
                               isDropdown: true,
                               dropdownValue: controller.selectedLicenseType.value,
                               dropdownItems: controller.licenseTypes,
+                              dropdownLabelBuilder: _licenseTypeLabel,
                               onDropdownChanged: (val) {
                                 if (val != null) controller.selectedLicenseType.value = val;
                               },
@@ -393,13 +395,13 @@ class AddDriverView extends GetView<AddDriverController> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Row(
+                                  Row(
                                     children: [
-                                      Icon(Icons.verified_user_outlined, color: Color(0xFF10B981), size: 20),
-                                      SizedBox(width: 10),
+                                      const Icon(Icons.verified_user_outlined, color: Color(0xFF10B981), size: 20),
+                                      const SizedBox(width: 10),
                                       Text(
-                                        'Aadhaar KYC Verified',
-                                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                        'aadhaar_kyc_verified'.tr,
+                                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                                       ),
                                     ],
                                   ),
@@ -512,6 +514,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                         isDropdown: true,
                                         dropdownValue: controller.selectedEmergencyRelation.value,
                                         dropdownItems: controller.emergencyRelations,
+                                        dropdownLabelBuilder: _relationLabel,
                                         onDropdownChanged: (val) {
                                           if (val != null) controller.selectedEmergencyRelation.value = val;
                                         },
@@ -571,6 +574,7 @@ class AddDriverView extends GetView<AddDriverController> {
                               isDropdown: true,
                               dropdownValue: controller.status.value,
                               dropdownItems: controller.statuses,
+                              dropdownLabelBuilder: _statusLabel,
                               onDropdownChanged: (val) {
                                 if (val != null) controller.status.value = val;
                               },
@@ -653,8 +657,8 @@ class AddDriverView extends GetView<AddDriverController> {
             icon: const Icon(Icons.help_outline_rounded, color: Colors.white70, size: 22),
             onPressed: () {
               Get.snackbar(
-                'Driver Compliance',
-                'Enter valid Commercial DL, RTO authority, shift roster and emergency contact.',
+                'driver_compliance_title'.tr,
+                'driver_compliance_tip_msg'.tr,
                 backgroundColor: const Color(0xFF1E293B),
                 colorText: Colors.white,
                 snackPosition: SnackPosition.BOTTOM,
@@ -767,7 +771,7 @@ class AddDriverView extends GetView<AddDriverController> {
             DropdownMenuItem(
               value: idStr,
               child: Text(
-                '${depot.name} (${depot.code.isNotEmpty ? depot.code : 'Depot #$idStr'})',
+                '${depot.name} (${depot.code.isNotEmpty ? depot.code : 'depot_num_hash'.trParams({'id': idStr})})',
                 style: const TextStyle(color: Colors.white, fontSize: 13),
               ),
             ),
@@ -909,7 +913,7 @@ class AddDriverView extends GetView<AddDriverController> {
                       Text(p.icon, style: const TextStyle(fontSize: 14)),
                       const SizedBox(width: 6),
                       Text(
-                        p.label,
+                        _shiftPresetLabel(p.label),
                         style: TextStyle(
                           color: isSelected ? Colors.white : AppColors.textSecondary,
                           fontSize: 12,
@@ -980,7 +984,7 @@ class AddDriverView extends GetView<AddDriverController> {
                   const Icon(Icons.access_time_filled_rounded, color: Color(0xFF10B981), size: 16),
                   const SizedBox(width: 8),
                   Text(
-                    'Active Shift: ${controller.activeShiftString}',
+                    'active_shift_prefix'.trParams({'shift': controller.activeShiftString}),
                     style: const TextStyle(color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -1073,9 +1077,9 @@ class AddDriverView extends GetView<AddDriverController> {
                     style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
-                    'Identity badge photo for roster & mobile app account',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  Text(
+                    'driver_badge_photo_desc'.tr,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
                   const SizedBox(height: 8),
                   Column(
@@ -1108,7 +1112,7 @@ class AddDriverView extends GetView<AddDriverController> {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                avatar.isNotEmpty ? 'Change Photo' : 'Choose Photo',
+                                avatar.isNotEmpty ? 'change_photo_btn'.tr : 'choose_photo_btn'.tr,
                                 style: const TextStyle(
                                   color: Color(0xFF10B981),
                                   fontSize: 11,
@@ -1131,14 +1135,14 @@ class AddDriverView extends GetView<AddDriverController> {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
-                                SizedBox(width: 4),
+                                const Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
+                                const SizedBox(width: 4),
                                 Text(
-                                  'Remove',
-                                  style: TextStyle(
+                                  'remove_btn'.tr,
+                                  style: const TextStyle(
                                     color: Color(0xFFEF4444),
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -1207,7 +1211,7 @@ class AddDriverView extends GetView<AddDriverController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Category selector label
-          _buildLabel('Select Document Category *'),
+          _buildLabel('select_doc_category_req'.tr),
 
           // Dropdown Container
           Container(
@@ -1240,7 +1244,7 @@ class AddDriverView extends GetView<AddDriverController> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            cat + (isAlreadyUploaded ? ' (Uploaded)' : ''),
+                            _kycDocCategoryLabel(cat) + (isAlreadyUploaded ? ' (${'uploaded_label'.tr})' : ''),
                             style: TextStyle(
                               color: isAlreadyUploaded ? const Color(0xFF10B981) : Colors.white,
                               fontSize: 13,
@@ -1269,8 +1273,8 @@ class AddDriverView extends GetView<AddDriverController> {
                 ? null
                 : () => _showMediaSourceSheet(
                       context: context,
-                      title: 'Upload $selectedCategory',
-                      subtitle: 'Choose camera capture or gallery photo for KYC document:',
+                      title: 'upload_category_title'.trParams({'category': _kycDocCategoryLabel(selectedCategory)}),
+                      subtitle: 'choose_kyc_camera_gallery'.tr,
                       onSourceSelected: controller.pickAndUploadKycDocument,
                     ),
             borderRadius: BorderRadius.circular(12),
@@ -1283,18 +1287,18 @@ class AddDriverView extends GetView<AddDriverController> {
                 border: Border.all(color: const Color(0xFF10B981), width: 1.2),
               ),
               child: isUploading
-                  ? const Row(
+                  ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Text(
-                          'Uploading KYC Document...',
-                          style: TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold),
+                          'uploading_kyc_doc'.tr,
+                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ],
                     )
@@ -1304,7 +1308,7 @@ class AddDriverView extends GetView<AddDriverController> {
                         const Icon(Icons.add_a_photo_outlined, color: Color(0xFF10B981), size: 18),
                         const SizedBox(width: 8),
                         Text(
-                          'Take Photo / Upload Picture',
+                          'take_photo_upload_btn'.tr,
                           style: const TextStyle(
                             color: Color(0xFF10B981),
                             fontSize: 13,
@@ -1321,9 +1325,9 @@ class AddDriverView extends GetView<AddDriverController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'ATTACHED KYC DOCUMENTS',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              Text(
+                'attached_kyc_docs_cap'.tr,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -1335,7 +1339,7 @@ class AddDriverView extends GetView<AddDriverController> {
                   ),
                 ),
                 child: Text(
-                  '${docs.length} Uploaded',
+                  'docs_uploaded_count'.trParams({'count': '${docs.length}'}),
                   style: TextStyle(
                     color: docs.isNotEmpty ? const Color(0xFF10B981) : AppColors.textMuted,
                     fontSize: 10,
@@ -1362,12 +1366,12 @@ class AddDriverView extends GetView<AddDriverController> {
                   Icon(Icons.folder_open_rounded, size: 32, color: Colors.white.withValues(alpha: 0.3)),
                   const SizedBox(height: 8),
                   Text(
-                    'No compliance documents attached yet.',
+                    'no_compliance_docs_yet'.tr,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Select a document category from the dropdown above and click "Take Photo / Upload Picture"',
+                    'select_doc_cat_upload_hint'.tr,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
@@ -1415,9 +1419,9 @@ class AddDriverView extends GetView<AddDriverController> {
                                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
-                                    'KYC Document',
-                                    style: TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.bold),
+                                  child: Text(
+                                    'kyc_document_badge'.tr,
+                                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -1438,7 +1442,7 @@ class AddDriverView extends GetView<AddDriverController> {
                       // Remove button
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
-                        tooltip: 'Remove Document',
+                        tooltip: 'remove_document_tooltip'.tr,
                         onPressed: () => controller.removeDocument(index),
                       ),
                     ],
@@ -1593,5 +1597,107 @@ class AddDriverView extends GetView<AddDriverController> {
       ),
       isScrollControlled: true,
     );
+  }
+
+  String _genderLabel(String val) {
+    switch (val) {
+      case 'Male':
+        return 'gender_male'.tr;
+      case 'Female':
+        return 'gender_female'.tr;
+      case 'Other':
+        return 'gender_other'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _licenseTypeLabel(String val) {
+    switch (val) {
+      case 'Commercial Heavy (HMV)':
+        return 'license_hmv'.tr;
+      case 'Light Motor Vehicle (LMV)':
+        return 'license_lmv'.tr;
+      case 'Commercial Driver License (CDL)':
+        return 'license_cdl'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _relationLabel(String val) {
+    switch (val) {
+      case 'Spouse':
+        return 'relation_spouse'.tr;
+      case 'Parent':
+        return 'relation_parent'.tr;
+      case 'Sibling':
+        return 'relation_sibling'.tr;
+      case 'Son/Daughter':
+        return 'relation_child'.tr;
+      case 'Friend':
+        return 'relation_friend'.tr;
+      case 'Relative':
+        return 'relation_relative'.tr;
+      case 'Other':
+        return 'relation_other'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _statusLabel(String val) {
+    switch (val) {
+      case 'available':
+        return 'available'.tr;
+      case 'on_duty':
+        return 'on_duty'.tr;
+      case 'off_duty':
+        return 'off_duty'.tr;
+      case 'pending_approval':
+        return 'pending_approval'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _shiftPresetLabel(String val) {
+    switch (val) {
+      case 'Morning Shift':
+        return 'shift_morning'.tr;
+      case 'Evening Shift':
+        return 'shift_evening'.tr;
+      case 'Night Feeder':
+        return 'shift_night_feeder'.tr;
+      case 'Split Roster':
+        return 'shift_split_roster'.tr;
+      case 'Custom Shift':
+        return 'shift_custom'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _kycDocCategoryLabel(String val) {
+    switch (val) {
+      case 'Driving License (Front)':
+        return 'kyc_dl_front'.tr;
+      case 'Driving License (Back)':
+        return 'kyc_dl_back'.tr;
+      case 'Aadhaar Card (Front)':
+        return 'kyc_aadhaar_front'.tr;
+      case 'Aadhaar Card (Back)':
+        return 'kyc_aadhaar_back'.tr;
+      case 'Medical Fitness Certificate':
+        return 'kyc_medical_fitness'.tr;
+      case 'Police Verification Certificate':
+        return 'kyc_police_verification'.tr;
+      case 'Address Proof':
+        return 'kyc_address_proof'.tr;
+      case 'Other Compliance Certificate':
+        return 'kyc_other_compliance'.tr;
+      default:
+        return val;
+    }
   }
 }

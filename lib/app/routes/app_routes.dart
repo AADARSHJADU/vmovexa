@@ -65,6 +65,8 @@ abstract class Routes {
   static const LIVE_TRACKING = '/live-tracking';
   static const FLEET_TRIPS = '/fleet-trips';
   static const FLEET_VEHICLE_SLOTS = '/fleet-vehicle-slots';
+  static const FLEET_VEHICLE_SLOT_DETAILS = '/fleet-vehicle-slot-details';
+  static const FLEET_SCHEDULE_SLOT = '/fleet-schedule-slot';
   static const TRIP_DETAILS = '/trip-details';
   static const TECHNICIAN_REQUESTS = '/technician-requests';
   static const CREATE_TECHNICIAN_REQUEST = '/create-technician-request';

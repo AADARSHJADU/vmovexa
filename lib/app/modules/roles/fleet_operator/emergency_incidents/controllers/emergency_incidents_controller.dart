@@ -9,16 +9,19 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/models/incident_model.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../data/services/http_client_service.dart';
+import '../../../../../data/services/storage_service.dart';
+import '../../../../../theme/app_theme.dart';
 
 class EmergencyIncidentsController extends GetxController {
   final FleetService _fleetService = FleetService.to;
   final ImagePicker _picker = ImagePicker();
 
-  // --- List State ---
+  // --- List State (Admin IncidentManagementView Parity) ---
   final RxBool isLoading = false.obs;
   final RxList<IncidentItemModel> incidents = <IncidentItemModel>[].obs;
-  final RxString selectedFilter = 'ALL'.obs; // 'ALL', 'critical', 'investigating', 'resolved'
-  final RxString selectedCategory = 'ALL'.obs; // 'ALL', 'Accident', 'Breakdown', etc.
+  final RxString selectedSeverity = 'ALL'.obs; // 'ALL', 'Critical', 'High', 'Medium', 'Low'
+  final RxString selectedStatus = 'ALL'.obs; // 'ALL', 'open', 'contacted', 'investigating', 'recovering', 'resolved', 'closed'
+  final RxString selectedCategory = 'ALL'.obs; // 'ALL', 'Accident', 'Breakdown', 'Road Condition', 'Traffic Issue', 'Safety Concern'
   final RxString searchQuery = ''.obs;
   final TextEditingController searchController = TextEditingController();
 
@@ -29,9 +32,24 @@ class EmergencyIncidentsController extends GetxController {
     'Road Condition',
     'Traffic Issue',
     'Safety Concern',
-    'Passenger Issue',
-    'Infrastructure',
-    'Other',
+  ];
+
+  final List<String> severityFilterOptions = const [
+    'ALL',
+    'Critical',
+    'High',
+    'Medium',
+    'Low',
+  ];
+
+  final List<String> statusFilterOptions = const [
+    'ALL',
+    'open',
+    'contacted',
+    'investigating',
+    'recovering',
+    'resolved',
+    'closed',
   ];
 
   // Role authority check (Fleet Operator has no clearance to change status or recovered)
@@ -64,7 +82,7 @@ class EmergencyIncidentsController extends GetxController {
   // Step 1: Type & Resources
   final RxnString reportVehicleId = RxnString();
   final RxnString reportDriverId = RxnString();
-  final RxString reportIncidentType = 'Accident'.obs;
+  final RxString reportIncidentType = 'Road Condition'.obs;
   final TextEditingController reportDescriptionCtrl = TextEditingController();
   final RxList<String> affectedParties = <String>['Vehicle'].obs;
 
@@ -74,6 +92,7 @@ class EmergencyIncidentsController extends GetxController {
   final TextEditingController reportCityCtrl = TextEditingController();
   final TextEditingController reportStateCtrl = TextEditingController();
   final TextEditingController reportPincodeCtrl = TextEditingController();
+  final TextEditingController reportCountryCtrl = TextEditingController(text: 'India');
   final TextEditingController reportLandmarkCtrl = TextEditingController();
   final TextEditingController reportLatitudeCtrl = TextEditingController();
   final TextEditingController reportLongitudeCtrl = TextEditingController();
@@ -81,11 +100,12 @@ class EmergencyIncidentsController extends GetxController {
   final RxnDouble reportLongitude = RxnDouble();
   final RxString reportWeatherConditions = 'Clear'.obs;
   final RxString reportRoadType = 'City Street'.obs;
+  final RxString reportMapStyle = 'roadmap'.obs; // 'roadmap' | 'satellite'
   final MapController mapController = MapController();
   final RxBool isReverseGeocoding = false.obs;
 
   // Step 3: Medical & Severity
-  final RxString reportSeverity = 'high'.obs;
+  final RxString reportSeverity = 'low'.obs;
   final RxInt reportCasualtyCount = 0.obs;
   final RxInt reportInjuredCount = 0.obs;
   final TextEditingController reportHospitalCtrl = TextEditingController();
@@ -155,6 +175,44 @@ class EmergencyIncidentsController extends GetxController {
     'Other',
   ];
 
+  // --- Admin Panel Parity Helpers (Active Vehicles, Verified Drivers & Scoping) ---
+  static const Set<String> _activeVehicleStatuses = {'active', 'in_depot', 'on_route'};
+  static const Set<String> _assignableDriverStatuses = {'available', 'on_duty', 'off_duty'};
+
+  bool isActiveVehicle(VehicleItemModel v) {
+    return _activeVehicleStatuses.contains(v.status.trim().toLowerCase());
+  }
+
+  bool isApprovedDriver(DriverItemModel d) {
+    final status = d.status.trim().toLowerCase();
+    final userStatus = d.userStatus.trim().toLowerCase();
+    return _assignableDriverStatuses.contains(status) &&
+        (userStatus.isEmpty || userStatus == 'active') &&
+        d.isVerified;
+  }
+
+  bool driverBelongsToVehicleScope(DriverItemModel driver, VehicleItemModel vehicle) {
+    final vehicleId = vehicle.id;
+    if (driver.assignedBusId != null && driver.assignedBusId!.toString() == vehicleId) {
+      return true;
+    }
+
+    final vehicleFleetId = vehicle.fleetId?.toString() ?? '';
+    final driverFleetIds = [
+      driver.fleetId ?? '',
+      driver.fleetOperatorId ?? '',
+      driver.createdById,
+    ].where((id) => id.trim().isNotEmpty).toList();
+
+    if (vehicleFleetId.isNotEmpty && driverFleetIds.isNotEmpty) {
+      return driverFleetIds.any((id) => id == vehicleFleetId);
+    }
+
+    final vehicleDepotId = vehicle.depotId?.toString() ?? '';
+    final driverDepotId = driver.depotId?.toString() ?? '';
+    return vehicleDepotId.isNotEmpty && driverDepotId.isNotEmpty && driverDepotId == vehicleDepotId;
+  }
+
   // Helper for safe element lookup
   T? _firstOrNull<T>(Iterable<T> list, bool Function(T) test) {
     for (final item in list) {
@@ -165,25 +223,44 @@ class EmergencyIncidentsController extends GetxController {
 
   // Auto-linking Driver / Vehicle Helpers
   VehicleItemModel? get selectedVehicle {
-    if (reportVehicleId.value == null) return null;
+    if (reportVehicleId.value == null || reportVehicleId.value!.isEmpty) return null;
     return _firstOrNull(vehiclesList, (v) => v.id.toString() == reportVehicleId.value.toString());
   }
 
   DriverItemModel? getAssignedDriverForVehicle(VehicleItemModel? v) {
     if (v == null) return null;
-    if (v.assignedDriverId != null && v.assignedDriverId.toString().isNotEmpty) {
-      final match = _firstOrNull(driversList, (d) => d.id.toString() == v.assignedDriverId.toString());
+    final assignedId = v.assignedDriverId?.toString() ?? '';
+    if (assignedId.isNotEmpty) {
+      final match = _firstOrNull(driversList, (d) => d.id.toString() == assignedId);
       if (match != null) return match;
+      if (v.rawDriver != null) {
+        final embedded = DriverItemModel.fromJson(v.rawDriver!);
+        if (isApprovedDriver(embedded)) return embedded;
+      }
+      return null;
     }
     return _firstOrNull(
       driversList,
       (d) =>
-          d.assignedBusId.toString() == v.id.toString() ||
+          (d.assignedBusId != null && d.assignedBusId.toString() == v.id.toString()) ||
           (d.assignedVehicleReg != null && d.assignedVehicleReg!.isNotEmpty && d.assignedVehicleReg == v.registrationNumber),
     );
   }
 
   DriverItemModel? get assignedDriverForSelectedVeh => getAssignedDriverForVehicle(selectedVehicle);
+
+  List<DriverItemModel> get scopedDriversForSelectedVeh {
+    final v = selectedVehicle;
+    if (v == null) return const [];
+    return driversList.where((d) => driverBelongsToVehicleScope(d, v)).toList();
+  }
+
+  List<DriverItemModel> get otherScopedDriversForSelectedVeh {
+    final assignedId = assignedDriverForSelectedVeh?.id;
+    return scopedDriversForSelectedVeh
+        .where((d) => assignedId == null || d.id.toString() != assignedId.toString())
+        .toList();
+  }
 
   @override
   void onInit() {
@@ -215,6 +292,7 @@ class EmergencyIncidentsController extends GetxController {
     reportCityCtrl.dispose();
     reportStateCtrl.dispose();
     reportPincodeCtrl.dispose();
+    reportCountryCtrl.dispose();
     reportLandmarkCtrl.dispose();
     reportLatitudeCtrl.dispose();
     reportLongitudeCtrl.dispose();
@@ -227,50 +305,76 @@ class EmergencyIncidentsController extends GetxController {
     super.onClose();
   }
 
-  // --- KPI Getters ---
+  // --- KPI Getters (Admin Parity) ---
   int get totalCount => incidents.length;
   int get criticalCount => incidents.where((i) => i.isCritical).length;
-  int get investigatingCount => incidents
-      .where((i) =>
-          i.status.toLowerCase() == 'investigating' ||
-          i.status.toLowerCase() == 'contacted' ||
-          i.status.toLowerCase() == 'recovering' ||
-          i.status.toLowerCase() == 'reported')
-      .length;
-  int get resolvedCount => incidents.where((i) => i.isResolved).length;
+  int get contactedCount => incidents.where((i) => i.contactedDriver).length;
+  int get openCount => incidents.where((i) => !i.isResolved).length;
 
-  // --- Filtered List ---
+  bool get hasActiveFilters =>
+      searchQuery.value.isNotEmpty ||
+      selectedSeverity.value != 'ALL' ||
+      selectedCategory.value != 'ALL' ||
+      selectedStatus.value != 'ALL';
+
+  void resetFilters() {
+    searchController.clear();
+    searchQuery.value = '';
+    selectedSeverity.value = 'ALL';
+    selectedCategory.value = 'ALL';
+    selectedStatus.value = 'ALL';
+  }
+
+  // --- Filtered List (Admin IncidentManagementView Parity) ---
   List<IncidentItemModel> get filteredIncidents {
     return incidents.where((inc) {
-      // 1. Status Filter Tab
-      if (selectedFilter.value == 'critical' && !inc.isCritical) return false;
-      if (selectedFilter.value == 'investigating' &&
-          (inc.isResolved ||
-              (inc.status.toLowerCase() != 'investigating' &&
-                  inc.status.toLowerCase() != 'contacted' &&
-                  inc.status.toLowerCase() != 'recovering' &&
-                  inc.status.toLowerCase() != 'reported'))) {
-        return false;
-      }
-      if (selectedFilter.value == 'resolved' && !inc.isResolved) return false;
+      // 1. Severity Dropdown Filter
+      final sev = inc.severity.trim().isNotEmpty ? inc.severity.toLowerCase() : 'low';
+      final matchesSeverity = selectedSeverity.value == 'ALL' ||
+          sev == selectedSeverity.value.toLowerCase();
+      if (!matchesSeverity) return false;
 
-      // 2. Quick Category Filter
-      if (selectedCategory.value != 'ALL' &&
-          inc.incidentType.toLowerCase() != selectedCategory.value.toLowerCase()) {
-        return false;
-      }
+      // 2. Status Dropdown Filter
+      final st = inc.status.trim().isNotEmpty ? inc.status.toLowerCase() : 'open';
+      final matchesStatus = selectedStatus.value == 'ALL' ||
+          st == selectedStatus.value.toLowerCase();
+      if (!matchesStatus) return false;
 
-      // 3. Search Query Filter
+      // 3. Quick Category Filter (Admin substring matching)
+      final type = inc.incidentType.toLowerCase();
+      final matchesType = selectedCategory.value == 'ALL' ||
+          type.contains(selectedCategory.value.toLowerCase());
+      if (!matchesType) return false;
+
+      // 4. Search Query Filter (9 Admin fields)
       if (searchQuery.value.isNotEmpty) {
         final q = searchQuery.value.toLowerCase();
-        final matchesId = inc.id.toLowerCase().contains(q);
-        final matchesType = inc.incidentType.toLowerCase().contains(q);
-        final matchesDesc = inc.description.toLowerCase().contains(q);
-        final matchesLoc = (inc.location ?? '').toLowerCase().contains(q);
-        final matchesVeh = inc.displayVehicleNumber.toLowerCase().contains(q);
-        final matchesDrv = inc.displayDriverName.toLowerCase().contains(q);
+        final vehCode = inc.vehicle != null
+            ? (inc.vehicle!['code'] ??
+                    inc.vehicle!['bus_number'] ??
+                    inc.vehicle!['registration_number'] ??
+                    inc.vehicle!['registrationNumber'] ??
+                    '')
+                .toString()
+                .toLowerCase()
+            : inc.displayVehicleNumber.toLowerCase();
+        final drvName = inc.driver != null
+            ? (inc.driver!['name'] ?? inc.driver!['user']?['name'] ?? '')
+                .toString()
+                .toLowerCase()
+            : inc.displayDriverName.toLowerCase();
 
-        return matchesId || matchesType || matchesDesc || matchesLoc || matchesVeh || matchesDrv;
+        final matchesSearch = inc.id.toLowerCase().contains(q) ||
+            type.contains(q) ||
+            inc.description.toLowerCase().contains(q) ||
+            (inc.location ?? '').toLowerCase().contains(q) ||
+            (inc.landmark ?? '').toLowerCase().contains(q) ||
+            drvName.contains(q) ||
+            vehCode.contains(q) ||
+            (inc.hospitalName ?? '').toLowerCase().contains(q) ||
+            (inc.policeStationName ?? '').toLowerCase().contains(q);
+
+        if (!matchesSearch) return false;
       }
 
       return true;
@@ -281,7 +385,7 @@ class EmergencyIncidentsController extends GetxController {
   Future<void> fetchIncidents() async {
     isLoading.value = true;
     try {
-      final res = await _fleetService.getIncidents(limit: 50);
+      final res = await _fleetService.getIncidents(limit: 100);
       if (res.success && res.data != null) {
         incidents.assignAll(res.data!);
       } else {
@@ -415,23 +519,24 @@ class EmergencyIncidentsController extends GetxController {
   Future<void> loadReportResources() async {
     isResourcesLoading.value = true;
     try {
-      final vRes = await _fleetService.getVehicles(limit: 100);
+      final vRes = await _fleetService.getVehicles(
+        limit: 100,
+        excludeStatus: 'pending_approval,pending,rejected,maintenance,offline',
+      );
       if (vRes.success && vRes.data != null) {
-        // Allow only active/operational vehicles in incident report
-        final activeVehicles = vRes.data!.where((v) {
-          final s = v.status.trim().toLowerCase();
-          return s == 'active' || s == 'in_depot' || s == 'on_route' || s == 'moving';
-        }).toList();
-        vehiclesList.assignAll(activeVehicles.isNotEmpty ? activeVehicles : vRes.data!);
+        vehiclesList.assignAll(vRes.data!.where(isActiveVehicle).toList());
       }
 
-      final dRes = await _fleetService.getDrivers(limit: 100);
+      final dRes = await _fleetService.getDrivers(
+        limit: 100,
+        excludeStatus: 'pending_approval,pending,rejected',
+      );
       if (dRes.success && dRes.data != null) {
-        driversList.assignAll(dRes.data!);
+        driversList.assignAll(dRes.data!.where(isApprovedDriver).toList());
       }
 
       // Auto-link driver if vehicle was passed from trip details
-      if (reportVehicleId.value != null && reportDriverId.value == null) {
+      if (reportVehicleId.value != null && reportVehicleId.value!.isNotEmpty && (reportDriverId.value == null || reportDriverId.value!.isEmpty)) {
         final foundVeh = _firstOrNull(vehiclesList, (v) => v.id.toString() == reportVehicleId.value.toString());
         if (foundVeh != null) {
           final assigned = getAssignedDriverForVehicle(foundVeh);
@@ -455,6 +560,7 @@ class EmergencyIncidentsController extends GetxController {
     }
 
     reportVehicleId.value = vId;
+    reportDriverId.value = null;
     final foundVeh = _firstOrNull(vehiclesList, (v) => v.id.toString() == vId.toString());
     if (foundVeh != null) {
       // If vehicle has coordinates and none is set yet, initialize map pin
@@ -468,7 +574,7 @@ class EmergencyIncidentsController extends GetxController {
           'driver_auto_linked'.tr,
           'driver_auto_selected_msg'.trParams({'driver': assigned.name, 'bus': foundVeh.registrationNumber}),
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFF2563EB),
+          backgroundColor: AppTheme.gradientBlue,
           colorText: Colors.white,
           duration: const Duration(seconds: 2),
         );
@@ -477,8 +583,8 @@ class EmergencyIncidentsController extends GetxController {
   }
 
   void onReportDriverChanged(String? dId) {
-    reportDriverId.value = dId;
-    if (dId != null && dId.isNotEmpty && reportVehicleId.value == null) {
+    reportDriverId.value = (dId == null || dId.isEmpty) ? null : dId;
+    if (dId != null && dId.isNotEmpty && (reportVehicleId.value == null || reportVehicleId.value!.isEmpty)) {
       final foundDriver = _firstOrNull(driversList, (d) => d.id.toString() == dId.toString());
       if (foundDriver != null && foundDriver.assignedBusId != null && foundDriver.assignedBusId!.isNotEmpty) {
         final foundVeh = _firstOrNull(vehiclesList, (v) => v.id.toString() == foundDriver.assignedBusId.toString());
@@ -488,7 +594,7 @@ class EmergencyIncidentsController extends GetxController {
             'vehicle_auto_linked'.tr,
             'bus_auto_selected_msg'.trParams({'bus': foundVeh.registrationNumber, 'driver': foundDriver.name}),
             snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: const Color(0xFF2563EB),
+            backgroundColor: AppTheme.gradientBlue,
             colorText: Colors.white,
             duration: const Duration(seconds: 2),
           );
@@ -528,9 +634,10 @@ class EmergencyIncidentsController extends GetxController {
   }
 
   void recenterMapToPin() {
-    final lat = reportLatitude.value ?? 22.7196;
-    final lng = reportLongitude.value ?? 75.8577;
-    moveMapTo(lat, lng, zoom: 15.0);
+    final hasPin = reportLatitude.value != null && reportLongitude.value != null;
+    final lat = reportLatitude.value ?? 20.5937;
+    final lng = reportLongitude.value ?? 78.9629;
+    moveMapTo(lat, lng, zoom: hasPin ? 15.0 : 5.0);
   }
 
   Future<void> setLocationFromCoordinates(double lat, double lng, {bool fetchAddress = true}) async {
@@ -554,6 +661,7 @@ class EmergencyIncidentsController extends GetxController {
             final city = addressMap?['city'] ?? addressMap?['town'] ?? addressMap?['village'] ?? addressMap?['county'] ?? '';
             final state = addressMap?['state'] ?? '';
             final postcode = addressMap?['postcode'] ?? '';
+            final country = addressMap?['country'] ?? '';
             final road = addressMap?['road'] ?? addressMap?['suburb'] ?? addressMap?['neighbourhood'] ?? '';
 
             if (displayName.isNotEmpty) {
@@ -563,6 +671,7 @@ class EmergencyIncidentsController extends GetxController {
             if (city.toString().isNotEmpty) reportCityCtrl.text = city.toString();
             if (state.toString().isNotEmpty) reportStateCtrl.text = state.toString();
             if (postcode.toString().isNotEmpty) reportPincodeCtrl.text = postcode.toString();
+            if (country.toString().isNotEmpty) reportCountryCtrl.text = country.toString();
             if (road.toString().isNotEmpty && reportLandmarkCtrl.text.isEmpty) {
               reportLandmarkCtrl.text = road.toString();
             }
@@ -570,7 +679,10 @@ class EmergencyIncidentsController extends GetxController {
         }
       } catch (_) {
         if (reportLocationCtrl.text.isEmpty) {
-          reportLocationCtrl.text = 'Incident Pin (${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)})';
+          reportLocationCtrl.text = 'incident_pin_coords'.trParams({
+            'lat': lat.toStringAsFixed(4),
+            'lng': lng.toStringAsFixed(4),
+          });
         }
       } finally {
         isReverseGeocoding.value = false;
@@ -611,15 +723,25 @@ class EmergencyIncidentsController extends GetxController {
   Future<void> detectCurrentGps() async {
     isDetectingGps.value = true;
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
-      double lat = reportLatitude.value ?? double.tryParse(reportLatitudeCtrl.text) ?? 22.7196;
-      double lng = reportLongitude.value ?? double.tryParse(reportLongitudeCtrl.text) ?? 75.8577;
-
-      // If vehicle has startLatitude / startLongitude, prefer that
       final veh = selectedVehicle;
-      if (reportLatitude.value == null && veh != null && veh.startLatitude != null && veh.startLongitude != null) {
-        lat = veh.startLatitude!;
-        lng = veh.startLongitude!;
+      double? lat = double.tryParse(reportLatitudeCtrl.text.trim()) ?? reportLatitude.value;
+      double? lng = double.tryParse(reportLongitudeCtrl.text.trim()) ?? reportLongitude.value;
+
+      if ((lat == null || lng == null) && veh != null && veh.startLatitude != null && veh.startLongitude != null) {
+        lat = veh.startLatitude;
+        lng = veh.startLongitude;
+      }
+
+      if (lat == null || lng == null) {
+        Get.snackbar(
+          'gps_coords_unavailable_title'.tr,
+          'gps_coords_unavailable_msg'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFF59E0B),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+        return;
       }
 
       await setLocationFromCoordinates(lat, lng, fetchAddress: true);
@@ -767,19 +889,34 @@ class EmergencyIncidentsController extends GetxController {
 
     isSubmittingReport.value = true;
     try {
+      final cityText = reportCityCtrl.text.trim();
+      final stateText = reportStateCtrl.text.trim();
       final loc = reportLocationCtrl.text.trim().isNotEmpty
           ? reportLocationCtrl.text.trim()
-          : (reportAddressCtrl.text.trim().isNotEmpty ? reportAddressCtrl.text.trim() : 'Incident Scene');
+          : (reportAddressCtrl.text.trim().isNotEmpty
+              ? reportAddressCtrl.text.trim()
+              : (cityText.isNotEmpty
+                  ? '$cityText${stateText.isNotEmpty ? ", $stateText" : ""}'
+                  : 'incident_scene_fallback'.tr));
 
       final lat = double.tryParse(reportLatitudeCtrl.text.trim()) ?? reportLatitude.value;
       final lng = double.tryParse(reportLongitudeCtrl.text.trim()) ?? reportLongitude.value;
 
+      dynamic orgId = selectedVehicle?.organizationId;
+      if (orgId == null && Get.isRegistered<StorageService>()) {
+        orgId = StorageService.to.getUser()?.organizationId;
+      }
+
       final payload = {
-        if (reportVehicleId.value != null) ...{
+        if (orgId != null && orgId.toString().isNotEmpty) ...{
+          'organization_id': int.tryParse(orgId.toString()) ?? orgId,
+          'organizationId': int.tryParse(orgId.toString()) ?? orgId,
+        },
+        if (reportVehicleId.value != null && reportVehicleId.value!.isNotEmpty) ...{
           'vehicle_id': reportVehicleId.value,
           'vehicleId': int.tryParse(reportVehicleId.value!) ?? reportVehicleId.value,
         },
-        if (reportDriverId.value != null) ...{
+        if (reportDriverId.value != null && reportDriverId.value!.isNotEmpty) ...{
           'driver_id': reportDriverId.value,
           'driverId': int.tryParse(reportDriverId.value!) ?? reportDriverId.value,
         },
@@ -788,6 +925,11 @@ class EmergencyIncidentsController extends GetxController {
         'severity': reportSeverity.value.toLowerCase(),
         'description': reportDescriptionCtrl.text.trim(),
         'location': loc,
+        if (reportAddressCtrl.text.trim().isNotEmpty) 'address': reportAddressCtrl.text.trim(),
+        if (cityText.isNotEmpty) 'city': cityText,
+        if (stateText.isNotEmpty) 'state': stateText,
+        if (reportPincodeCtrl.text.trim().isNotEmpty) 'pincode': reportPincodeCtrl.text.trim(),
+        if (reportCountryCtrl.text.trim().isNotEmpty) 'country': reportCountryCtrl.text.trim(),
         'landmark': reportLandmarkCtrl.text.trim(),
         'latitude': ?lat,
         'longitude': ?lng,
@@ -815,6 +957,8 @@ class EmergencyIncidentsController extends GetxController {
         'trafficDisruptionLevel': reportTrafficDisruption.value,
         'immediate_action': reportImmediateActionCtrl.text.trim(),
         'immediateAction': reportImmediateActionCtrl.text.trim(),
+        'contactPreference': 'Yes',
+        'contact_preference': 'Yes',
         'contact_number': reportContactPhoneCtrl.text.trim(),
         'contactNumber': reportContactPhoneCtrl.text.trim(),
         'affected_parties': affectedParties.toList(),
@@ -882,8 +1026,8 @@ class EmergencyIncidentsController extends GetxController {
     createdIncident.value = null;
     reportVehicleId.value = null;
     reportDriverId.value = null;
-    reportIncidentType.value = 'Accident';
-    reportSeverity.value = 'high';
+    reportIncidentType.value = 'Road Condition';
+    reportSeverity.value = 'low';
     affectedParties.assignAll(['Vehicle']);
     reportDescriptionCtrl.clear();
     reportLocationCtrl.clear();
@@ -891,6 +1035,7 @@ class EmergencyIncidentsController extends GetxController {
     reportCityCtrl.clear();
     reportStateCtrl.clear();
     reportPincodeCtrl.clear();
+    reportCountryCtrl.text = 'India';
     reportLandmarkCtrl.clear();
     reportLatitudeCtrl.clear();
     reportLongitudeCtrl.clear();
@@ -898,6 +1043,7 @@ class EmergencyIncidentsController extends GetxController {
     reportLongitude.value = null;
     reportWeatherConditions.value = 'Clear';
     reportRoadType.value = 'City Street';
+    reportMapStyle.value = 'roadmap';
     reportCasualtyCount.value = 0;
     reportInjuredCount.value = 0;
     reportHospitalCtrl.clear();

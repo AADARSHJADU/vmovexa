@@ -207,18 +207,65 @@ class FleetService extends GetxService {
   }
 
 
+  /// GET /users?roleCode=ROLE-FLEET-OPERATOR (matches AdminVehiclesPage All Operators dropdown)
+  Future<ApiResponseModel<List<FleetItemModel>>> getFleetOperators({
+    int page = 1,
+    int limit = 100,
+    String search = '',
+  }) async {
+    final queryParams = <String, dynamic>{
+      'roleCode': 'ROLE-FLEET-OPERATOR',
+      'page': page,
+      'limit': limit,
+      if (search.isNotEmpty) 'search': search,
+    };
+
+    return _http.get<List<FleetItemModel>>(
+      ApiConstants.users,
+      queryParams: queryParams,
+      requiresAuth: true,
+      create: (data) {
+        List raw = const [];
+        if (data is List) {
+          raw = data;
+        } else if (data is Map && data['rows'] is List) {
+          raw = data['rows'] as List;
+        } else if (data is Map && data['items'] is List) {
+          raw = data['items'] as List;
+        } else if (data is Map && data['users'] is List) {
+          raw = data['users'] as List;
+        } else if (data is Map && data['data'] is List) {
+          raw = data['data'] as List;
+        }
+        return raw.whereType<Map>().map((item) {
+          final m = Map<String, dynamic>.from(item);
+          return FleetItemModel.fromJson({
+            ...m,
+            'name': (m['name'] ?? m['full_name'] ?? m['company_name'] ?? m['email'] ?? 'Operator #${m['id']}').toString(),
+          });
+        }).toList();
+      },
+    );
+  }
+
   /// GET /vehicles
   Future<ApiResponseModel<List<VehicleItemModel>>> getVehicles({
     int page = 1,
     int limit = 20,
     String search = '',
     String status = '',
+    String fleetId = '',
+    String routeId = '',
+    String excludeStatus = '',
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'limit': limit,
       if (search.isNotEmpty) 'search': search,
       if (status.isNotEmpty) 'status': status,
+      if (fleetId.isNotEmpty) 'fleet_id': fleetId,
+      if (routeId.isNotEmpty) 'route_id': routeId,
+      if (excludeStatus.isNotEmpty) 'exclude_status': excludeStatus,
     };
 
     return _http.get<List<VehicleItemModel>>(
@@ -322,12 +369,14 @@ class FleetService extends GetxService {
     int limit = 100,
     String search = '',
     String status = '',
+    String excludeStatus = '',
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'limit': limit,
       if (search.isNotEmpty) 'search': search,
       if (status.isNotEmpty) 'status': status,
+      if (excludeStatus.isNotEmpty) 'exclude_status': excludeStatus,
     };
 
     return _http.get<List<RouteItemModel>>(
@@ -583,12 +632,14 @@ class FleetService extends GetxService {
     int limit = 100,
     String search = '',
     String status = '',
+    String excludeStatus = '',
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'limit': limit,
       if (search.isNotEmpty) 'search': search,
       if (status.isNotEmpty) 'status': status,
+      if (excludeStatus.isNotEmpty) 'exclude_status': excludeStatus,
     };
 
     return _http.get<List<DriverItemModel>>(
@@ -1165,6 +1216,15 @@ class FleetService extends GetxService {
     );
   }
 
+  /// POST /work-orders/:id/rate
+  Future<ApiResponseModel<dynamic>> rateWorkOrder(String id, Map<String, dynamic> data) async {
+    return _http.post(
+      ApiConstants.workOrderRate(id),
+      body: data,
+      requiresAuth: true,
+    );
+  }
+
   /// GET /activity-logs
   Future<ApiResponseModel<ActivityLogsResult>> getActivityLogs({
     int page = 1,
@@ -1227,10 +1287,20 @@ class FleetService extends GetxService {
   Future<ApiResponseModel<List<AppNotificationModel>>> getNotifications({
     int page = 1,
     int limit = 50,
+    String? search,
+    String? read,
+    String? severity,
   }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'limit': limit,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (read != null && read.trim().isNotEmpty) 'read': read.trim(),
+      if (severity != null && severity.trim().isNotEmpty) 'severity': severity.trim(),
+    };
     return _http.get<List<AppNotificationModel>>(
       ApiConstants.notifications,
-      queryParams: {'page': page, 'limit': limit},
+      queryParams: query,
       requiresAuth: true,
       create: (data) {
         if (data is List) {
@@ -1456,6 +1526,8 @@ class FleetService extends GetxService {
     String? vehicleId,
     String? routeId,
     String? status,
+    String? shiftType,
+    String? search,
     String? date,
   }) async {
     final queryParams = <String, dynamic>{
@@ -1464,6 +1536,8 @@ class FleetService extends GetxService {
       if (vehicleId != null && vehicleId.isNotEmpty) 'vehicleId': vehicleId,
       if (routeId != null && routeId.isNotEmpty) 'routeId': routeId,
       if (status != null && status.isNotEmpty) 'status': status,
+      if (shiftType != null && shiftType.isNotEmpty) 'shift_type': shiftType,
+      if (search != null && search.isNotEmpty) 'search': search,
       if (date != null && date.isNotEmpty) 'date': date,
     };
     return _http.get(

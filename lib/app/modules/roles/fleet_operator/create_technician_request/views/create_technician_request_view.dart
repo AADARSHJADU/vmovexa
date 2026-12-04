@@ -347,7 +347,7 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
             return DropdownMenuItem<String>(
               value: v.registrationNumber,
               child: Text(
-                '${v.registrationNumber} (${v.model.isNotEmpty ? v.model : 'Transit Bus'})',
+                '${v.registrationNumber} (${v.model.isNotEmpty ? v.model : 'transit_bus_fallback'.tr})',
                 style: const TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace'),
               ),
             );

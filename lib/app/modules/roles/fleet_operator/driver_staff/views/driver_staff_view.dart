@@ -92,8 +92,8 @@ class DriverStaffController extends GetxController {
       final res = await FleetService.to.updateDriverStatus(driver.id, newStatus);
       if (res.success) {
         Get.snackbar(
-          'Status Updated',
-          '${driver.name} duty status set to ${newStatus.toUpperCase()}',
+          'status_updated'.tr,
+          'driver_duty_status_set'.trParams({'name': driver.name, 'status': newStatus.toUpperCase()}),
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -101,8 +101,8 @@ class DriverStaffController extends GetxController {
         await loadDrivers();
       } else {
         Get.snackbar(
-          'Error',
-          res.message ?? 'Failed to update duty status',
+          'error'.tr,
+          res.message ?? 'failed_update_duty_status'.tr,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -110,7 +110,7 @@ class DriverStaffController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -124,8 +124,8 @@ class DriverStaffController extends GetxController {
       final res = await FleetService.to.verifyDriverDocuments(driver.id);
       if (res.success) {
         Get.snackbar(
-          'KYC Verified',
-          '${driver.name} documents verified successfully!',
+          'kyc_verified_title'.tr,
+          'driver_docs_verified_msg'.trParams({'name': driver.name}),
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -133,8 +133,8 @@ class DriverStaffController extends GetxController {
         await loadDrivers();
       } else {
         Get.snackbar(
-          'Error',
-          res.message ?? 'Failed to verify driver',
+          'error'.tr,
+          res.message ?? 'failed_verify_driver'.tr,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -142,7 +142,7 @@ class DriverStaffController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -190,8 +190,8 @@ class DriverStaffController extends GetxController {
       final res = await FleetService.to.deleteDriver(driver.id);
       if (res.success) {
         Get.snackbar(
-          'Driver Deleted',
-          'Driver ${driver.name} removed successfully!',
+          'driver_deleted_title'.tr,
+          'driver_removed_success_msg'.trParams({'name': driver.name}),
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -199,8 +199,8 @@ class DriverStaffController extends GetxController {
         await loadDrivers();
       } else {
         Get.snackbar(
-          'Delete Failed',
-          res.message ?? 'Could not delete driver',
+          'delete_failed_title'.tr,
+          res.message ?? 'could_not_delete_driver'.tr,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -208,7 +208,7 @@ class DriverStaffController extends GetxController {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
+        'error'.tr,
         e.toString(),
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,

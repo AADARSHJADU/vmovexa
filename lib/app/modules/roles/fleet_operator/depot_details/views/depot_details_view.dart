@@ -446,7 +446,7 @@ class DepotDetailsView extends GetView<DepotDetailsController> {
           Text('supported_fuel_energy_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           if (d.fuelTypes.isEmpty)
-            const Text('EV Charging, Diesel', style: TextStyle(color: Colors.white70, fontSize: 12))
+            Text('ev_charging_diesel_fallback'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12))
           else
             Wrap(
               spacing: 6,
@@ -464,7 +464,7 @@ class DepotDetailsView extends GetView<DepotDetailsController> {
                     children: [
                       const Text('⛽', style: TextStyle(fontSize: 11)),
                       const SizedBox(width: 5),
-                      Text(fuel, style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text(_getFuelLabel(fuel), style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 );
@@ -476,7 +476,7 @@ class DepotDetailsView extends GetView<DepotDetailsController> {
           Text('onsite_yard_amenities_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           if (d.amenities.isEmpty)
-            const Text('Driver Rest Lounge, 24/7 Security', style: TextStyle(color: Colors.white70, fontSize: 12))
+            Text('driver_lounge_security_fallback'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12))
           else
             Wrap(
               spacing: 6,
@@ -494,7 +494,7 @@ class DepotDetailsView extends GetView<DepotDetailsController> {
                     children: [
                       const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 12),
                       const SizedBox(width: 5),
-                      Text(a, style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text(_getAmenityLabel(a), style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 );
@@ -617,5 +617,41 @@ class DepotDetailsView extends GetView<DepotDetailsController> {
         ],
       );
     });
+  }
+
+  String _getFuelLabel(String fuel) {
+    switch (fuel) {
+      case 'EV Charging (DC Fast)':
+        return 'ev_charging_dc_fast'.tr;
+      case 'Diesel':
+        return 'diesel_label'.tr;
+      case 'CNG (Compressed Natural Gas)':
+        return 'cng_compressed_natural_gas'.tr;
+      case 'Hydrogen / LNG':
+        return 'hydrogen_lng'.tr;
+      default:
+        return fuel;
+    }
+  }
+
+  String _getAmenityLabel(String amenity) {
+    switch (amenity) {
+      case 'Driver Rest Lounge':
+        return 'driver_rest_lounge'.tr;
+      case '24/7 CCTV & Security Gate':
+        return 'cctv_security_gate'.tr;
+      case 'Canteen / Cafeteria':
+        return 'canteen_cafeteria'.tr;
+      case 'Spare Parts & Tool Store':
+        return 'spare_parts_store'.tr;
+      case 'First Aid / Medical Desk':
+        return 'first_aid_medical_desk'.tr;
+      case 'Automated Washing Station':
+        return 'automated_washing_station'.tr;
+      case 'Solar PV Rooftop Generation':
+        return 'solar_pv_rooftop'.tr;
+      default:
+        return amenity;
+    }
   }
 }

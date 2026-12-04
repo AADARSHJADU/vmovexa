@@ -605,20 +605,20 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
         ),
         _buildKpiCard(
           title: 'bus_fleet_quota_caps'.tr,
-          value: '${fleet.assignedBuses} Buses',
-          subtitle: 'Allocated assets',
+          value: 'buses_count_label'.trParams({'count': '${fleet.assignedBuses}'}),
+          subtitle: 'allocated_assets_sub'.tr,
           iconColor: const Color(0xFF34D399),
         ),
         _buildKpiCard(
           title: 'driver_shift_team_caps'.tr,
-          value: '${fleet.activeDriversCount} Drivers',
-          subtitle: 'Managed crew',
+          value: 'drivers_count_label'.trParams({'count': '${fleet.activeDriversCount}'}),
+          subtitle: 'managed_crew_sub'.tr,
           iconColor: const Color(0xFFA78BFA),
         ),
         _buildKpiCard(
           title: 'kyc_verification_caps'.tr,
-          value: '${fleet.documents.length} Docs',
-          subtitle: 'Legal compliance',
+          value: 'docs_count_label'.trParams({'count': '${fleet.documents.length}'}),
+          subtitle: 'legal_compliance_sub'.tr,
           iconColor: const Color(0xFFFBBF24),
         ),
       ],
@@ -1088,7 +1088,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Uploaded: ${doc.uploadedAt}',
+                'uploaded_at_label'.trParams({'date': doc.uploadedAt}),
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontFamily: 'monospace'),
               ),
             ],
@@ -1134,19 +1134,19 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
                 child: const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 30),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No Vehicles Bound to this Fleet Yet',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                'no_vehicles_bound_fleet'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Allocate and bind transit bus units to complete this fleet division deployment.',
+              Text(
+                'allocate_bind_buses_desc'.tr,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
               ),
               const SizedBox(height: 20),
               CustomButton(
-                text: 'Allocate Vehicle Unit',
+                text: 'allocate_vehicle_unit_btn'.tr,
                 onTap: controller.goToAddVehicle,
                 width: 200,
                 height: 44,
@@ -1163,7 +1163,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Assigned Transit Units (${vehicles.length})',
+                'assigned_transit_units_count'.trParams({'count': '${vehicles.length}'}),
                 style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               Container(
@@ -1232,7 +1232,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${v.make} ${v.model}'.trim().isNotEmpty ? '${v.make} ${v.model}' : 'Commercial Transit Bus',
+                      '${v.make} ${v.model}'.trim().isNotEmpty ? '${v.make} ${v.model}' : 'commercial_transit_bus'.tr,
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                     ),
                     const SizedBox(height: 10),
@@ -1242,11 +1242,11 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Driver: ${v.assignedDriverName ?? 'Unassigned'}',
+                          '${'driver_label'.tr}: ${v.assignedDriverName ?? 'unassigned'.tr}',
                           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                         ),
                         Text(
-                          'Fuel: ${v.fuelType.toUpperCase()}',
+                          '${'fuel_label'.tr}: ${v.fuelType.toUpperCase()}',
                           style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -1276,9 +1276,9 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'OPERATIONAL AUDIT TRAIL',
-                style: TextStyle(
+              Text(
+                'operational_audit_trail_caps'.tr,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -1295,9 +1295,13 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
 
           // Log entry 1: Initialized
           _buildActivityItem(
-            title: 'Fleet Operation Initialized',
-            description: 'Registered under code ${fleet.code} at ${fleet.depotName} with target quota of ${fleet.assignedBuses} buses.',
-            timestamp: fleet.createdAt.isNotEmpty ? fleet.createdAt : 'Initial setup',
+            title: 'fleet_op_initialized_title'.tr,
+            description: 'fleet_op_initialized_desc'.trParams({
+              'code': fleet.code,
+              'depot': fleet.depotName,
+              'buses': '${fleet.assignedBuses}',
+            }),
+            timestamp: fleet.createdAt.isNotEmpty ? fleet.createdAt : 'initial_setup_label'.tr,
             icon: Icons.app_registration_rounded,
             iconColor: const Color(0xFF60A5FA),
           ),
@@ -1306,12 +1310,12 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
           // Log entry 2: Status
           _buildActivityItem(
             title: fleet.status.toLowerCase() == 'active'
-                ? 'Fleet Operation Active'
-                : 'Status: ${fleet.status.toUpperCase()}',
+                ? 'fleet_op_active_title'.tr
+                : '${'status'.tr}: ${fleet.status.toUpperCase()}',
             description: fleet.status.toLowerCase() == 'active'
-                ? 'Approved and active across transit dispatching network.'
-                : 'Fleet record currently in ${fleet.status.replaceAll('_', ' ')} state.',
-            timestamp: 'Current State',
+                ? 'fleet_op_active_desc'.tr
+                : 'fleet_record_state_desc'.trParams({'state': fleet.status.replaceAll('_', ' ')}),
+            timestamp: 'current_state_label'.tr,
             icon: fleet.status.toLowerCase() == 'active' ? Icons.check_circle_rounded : Icons.info_outline_rounded,
             iconColor: fleet.status.toLowerCase() == 'active' ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
           ),

@@ -418,13 +418,13 @@ class TripsListView extends GetView<TripsListController> {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 40),
           alignment: Alignment.center,
-          child: const Column(
+          child: Column(
             children: [
-              CircularProgressIndicator(color: Color(0xFF3B82F6)),
-              SizedBox(height: 12),
+              const CircularProgressIndicator(color: Color(0xFF3B82F6)),
+              const SizedBox(height: 12),
               Text(
-                'Fetching active dispatch records...',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                'fetching_dispatch_records'.tr,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
             ],
           ),
@@ -491,8 +491,8 @@ class TripsListView extends GetView<TripsListController> {
   }
 
   Widget _buildTripCard(TripItemModel trip) {
-    final vehicleNumber = trip.vehicle?.busNumber ?? 'Unassigned Bus';
-    final driverName = trip.driver?.name ?? 'Unassigned Driver';
+    final vehicleNumber = trip.vehicle?.busNumber ?? 'unassigned_bus_label'.tr;
+    final driverName = trip.driver?.name ?? 'unassigned_driver_label'.tr;
     final progress = trip.progressPercent;
 
     return GestureDetector(
@@ -542,7 +542,7 @@ class TripsListView extends GetView<TripsListController> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${trip.vehicle?.vehicleType ?? 'Transit Vehicle'}${trip.vehicle?.model.isNotEmpty == true ? ' — ${trip.vehicle!.model}' : ''}',
+                        '${trip.vehicle?.vehicleType ?? 'transit_vehicle_fallback'.tr}${trip.vehicle?.model.isNotEmpty == true ? ' — ${trip.vehicle!.model}' : ''}',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10.5,
@@ -659,7 +659,11 @@ class TripsListView extends GetView<TripsListController> {
               children: [
                 Expanded(
                   child: Text(
-                    'Progress: $progress% (${trip.coveredKm.toStringAsFixed(1)} / ${trip.distanceKm.toStringAsFixed(1)} km)',
+                    'trip_progress_km_label'.trParams({
+                      'pct': '$progress',
+                      'covered': trip.coveredKm.toStringAsFixed(1),
+                      'total': trip.distanceKm.toStringAsFixed(1),
+                    }),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -667,7 +671,7 @@ class TripsListView extends GetView<TripsListController> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'ETA: ${trip.eta}',
+                  '${'eta_label'.tr}: ${trip.eta}',
                   style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -746,19 +750,19 @@ class TripsListView extends GetView<TripsListController> {
                 ),
                 const SizedBox(width: 8),
                 Row(
-                  children: const [
+                  children: [
                     Text(
-                      'View Voyage Specs',
+                      'view_voyage_specs_btn'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Color(0xFF60A5FA),
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 14),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 14),
                   ],
                 ),
               ],
@@ -877,7 +881,10 @@ class TripsListView extends GetView<TripsListController> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Page ${controller.currentPage.value} of ${controller.totalPages.value}',
+            'page_x_of_y'.trParams({
+              'current': '${controller.currentPage.value}',
+              'total': '${controller.totalPages.value}',
+            }),
             style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
           ),
           Row(

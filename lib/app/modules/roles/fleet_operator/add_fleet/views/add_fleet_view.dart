@@ -18,15 +18,15 @@ class AddFleetView extends GetView<AddFleetController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoadingData.value) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: AppColors.primaryButtonBlue),
-                  SizedBox(height: 16),
+                  const CircularProgressIndicator(color: AppColors.primaryButtonBlue),
+                  const SizedBox(height: 16),
                   Text(
-                    'Loading fleet details...',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    'loading_fleet_details'.tr,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
@@ -229,7 +229,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 const Icon(Icons.warning_amber_rounded, color: Color(0xFFF87171), size: 18),
                 const SizedBox(width: 8),
                 Text(
-                  'Please fix the following ${controller.fieldErrors.length} error(s):',
+                  'fix_following_errors_count'.trParams({'count': '${controller.fieldErrors.length}'}),
                   style: const TextStyle(
                     color: Color(0xFFF87171),
                     fontSize: 12,
@@ -301,6 +301,7 @@ class AddFleetView extends GetView<AddFleetController> {
                       () => _buildDropdown(
                         value: controller.selectedFleetType.value,
                         items: controller.fleetTypes,
+                        labelBuilder: _fleetTypeLabel,
                         onChanged: (val) {
                           if (val != null) controller.selectedFleetType.value = val;
                         },
@@ -315,10 +316,10 @@ class AddFleetView extends GetView<AddFleetController> {
           const SizedBox(height: 14),
 
           // Operational Description
-          _buildFieldLabel('Fleet Operational Description'),
+          _buildFieldLabel('fleet_op_desc_label'.tr),
           _buildInput(
             controller: controller.descController,
-            hintText: 'Brief description of routes served, service level targets, and transit scope...',
+            hintText: 'fleet_op_desc_hint'.tr,
             prefixIcon: Icons.notes_rounded,
             maxLines: 3,
           ),
@@ -342,7 +343,7 @@ class AddFleetView extends GetView<AddFleetController> {
           _buildFieldLabel('contact_person_name_req'.tr),
           _buildInput(
             controller: controller.contactPersonController,
-            hintText: 'Full Name (e.g. Ramesh Kumar)',
+            hintText: 'contact_person_full_name_hint'.tr,
             prefixIcon: Icons.badge_outlined,
           ),
           const SizedBox(height: 14),
@@ -354,7 +355,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Email Address', isRequired: true),
+                    _buildFieldLabel('email_address'.tr, isRequired: true),
                     _buildInput(
                       controller: controller.emailController,
                       hintText: 'operator@vmovexa.com',
@@ -370,7 +371,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Mobile Phone', isRequired: true),
+                    _buildFieldLabel('mobile_phone_label'.tr, isRequired: true),
                     _buildInput(
                       controller: controller.phoneController,
                       hintText: '+91 98765 43210',
@@ -392,10 +393,10 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Designation / Clearance'),
+                    _buildFieldLabel('designation_clearance_label'.tr),
                     _buildInput(
                       controller: controller.designationController,
-                      hintText: 'Fleet Operator Lead',
+                      hintText: 'fleet_operator_lead_hint'.tr,
                       prefixIcon: Icons.work_outline_rounded,
                     ),
                   ],
@@ -406,10 +407,10 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Department'),
+                    _buildFieldLabel('department_label'.tr),
                     _buildInput(
                       controller: controller.departmentController,
-                      hintText: 'Transit Operations',
+                      hintText: 'transit_operations_hint'.tr,
                       prefixIcon: Icons.domain_rounded,
                     ),
                   ],
@@ -486,17 +487,17 @@ class AddFleetView extends GetView<AddFleetController> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.inputBorder),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.blueAccent),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Text(
-                      'Loading home depots...',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      'loading_home_depots'.tr,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -511,14 +512,14 @@ class AddFleetView extends GetView<AddFleetController> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.inputBorder),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: Colors.amber, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.info_outline_rounded, color: Colors.amber, size: 18),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'No depots found. Using Central Transit Hub base.',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        'no_depots_found_hub_fallback'.tr,
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                       ),
                     ),
                   ],
@@ -572,7 +573,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Primary Hub Location', isRequired: true),
+                    _buildFieldLabel('primary_hub_location_label'.tr, isRequired: true),
                     _buildInput(
                       controller: controller.locationController,
                       hintText: 'e.g. Bangalore Central Hub',
@@ -587,7 +588,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Time Zone'),
+                    _buildFieldLabel('time_zone_label'.tr),
                     _buildInput(
                       controller: controller.timeZoneController,
                       hintText: 'Asia/Kolkata (IST)',
@@ -649,7 +650,7 @@ class AddFleetView extends GetView<AddFleetController> {
                         Text(preset.icon, style: const TextStyle(fontSize: 12)),
                         const SizedBox(width: 6),
                         Text(
-                          preset.label,
+                          _shiftPresetLabel(preset.label),
                           style: TextStyle(
                             color: isSelected ? Colors.white : AppColors.textSecondary,
                             fontSize: 12,
@@ -816,23 +817,23 @@ class AddFleetView extends GetView<AddFleetController> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
-                          : const Row(
+                          : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.cloud_upload_outlined, size: 18, color: Color(0xFF38BDF8)),
-                                SizedBox(width: 8),
+                                const Icon(Icons.cloud_upload_outlined, size: 18, color: Color(0xFF38BDF8)),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'Upload Logo / Photo',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                  'upload_logo_photo_btn'.tr,
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Division insignia displayed on vehicle trackers & staff badges.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  Text(
+                    'division_insignia_desc'.tr,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -907,7 +908,7 @@ class AddFleetView extends GetView<AddFleetController> {
                               ),
                             ),
                             Text(
-                              isUploaded ? 'Uploaded' : 'Pending',
+                              isUploaded ? 'uploaded_label'.tr : 'pending'.tr,
                               style: TextStyle(
                                 color: isUploaded ? const Color(0xFF10B981) : AppColors.textMuted,
                                 fontSize: 10,
@@ -917,7 +918,7 @@ class AddFleetView extends GetView<AddFleetController> {
                           ],
                         ),
                         Text(
-                          category,
+                          _kycCategoryLabel(category),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -927,7 +928,7 @@ class AddFleetView extends GetView<AddFleetController> {
                           ),
                         ),
                         Text(
-                          isUploaded ? 'Tap to replace' : 'Tap to upload',
+                          isUploaded ? 'tap_to_replace'.tr : 'tap_to_upload'.tr,
                           style: TextStyle(
                             color: isUploaded ? const Color(0xFF34D399) : const Color(0xFF60A5FA),
                             fontSize: 10,
@@ -953,7 +954,7 @@ class AddFleetView extends GetView<AddFleetController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Uploaded Documents (${controller.documentsList.length})',
+                  'uploaded_documents_count'.trParams({'count': '${controller.documentsList.length}'}),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -1224,6 +1225,7 @@ class AddFleetView extends GetView<AddFleetController> {
     required String value,
     required List<String> items,
     required ValueChanged<String?> onChanged,
+    String Function(String)? labelBuilder,
     IconData? prefixIcon,
   }) {
     return Container(
@@ -1248,7 +1250,14 @@ class AddFleetView extends GetView<AddFleetController> {
                 icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
                 isExpanded: true,
                 style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-                items: items.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+                items: items
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(labelBuilder?.call(t) ?? t),
+                      ),
+                    )
+                    .toList(),
                 onChanged: onChanged,
               ),
             ),
@@ -1256,6 +1265,59 @@ class AddFleetView extends GetView<AddFleetController> {
         ],
       ),
     );
+  }
+
+  String _fleetTypeLabel(String val) {
+    switch (val) {
+      case 'Intracity Transit':
+        return 'fleet_type_intracity'.tr;
+      case 'Intercity Line':
+        return 'fleet_type_intercity'.tr;
+      case 'Airport Express':
+        return 'fleet_type_airport'.tr;
+      case 'Corporate Charter':
+        return 'fleet_type_corporate'.tr;
+      case 'EV Clean Transit':
+        return 'fleet_type_ev'.tr;
+      case 'School Fleet':
+        return 'fleet_type_school'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _shiftPresetLabel(String val) {
+    switch (val) {
+      case 'Full Transit':
+        return 'shift_full_transit'.tr;
+      case 'Morning Shift':
+        return 'shift_morning'.tr;
+      case 'Evening Shift':
+        return 'shift_evening'.tr;
+      case 'Night Shift':
+        return 'shift_night'.tr;
+      case '24/7 Operations':
+        return 'shift_24_7'.tr;
+      case 'Custom Shift':
+        return 'shift_custom'.tr;
+      default:
+        return val;
+    }
+  }
+
+  String _kycCategoryLabel(String val) {
+    switch (val) {
+      case 'Fleet Registration':
+        return 'kyc_fleet_reg'.tr;
+      case 'Transport License':
+        return 'kyc_transport_license'.tr;
+      case 'GST Certificate':
+        return 'kyc_gst_cert'.tr;
+      case 'Operator Aadhaar/PAN':
+        return 'kyc_aadhaar_pan'.tr;
+      default:
+        return val;
+    }
   }
 
   Widget _buildTimePickerButton({
@@ -1327,14 +1389,14 @@ class AddFleetView extends GetView<AddFleetController> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Select Attachment Source',
-              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+            Text(
+              'select_attachment_source'.tr,
+              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Choose camera capture or photo gallery from device:',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            Text(
+              'choose_camera_gallery_desc'.tr,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -1377,22 +1439,20 @@ class AddFleetView extends GetView<AddFleetController> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.help_outline_rounded, color: Color(0xFF60A5FA), size: 20),
-                SizedBox(width: 8),
+                const Icon(Icons.help_outline_rounded, color: Color(0xFF60A5FA), size: 20),
+                const SizedBox(width: 8),
                 Text(
-                  'Fleet Registration Guidelines',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  'fleet_registration_guidelines'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              '• All fleets require an official name and assigned home depot for terminal dispatch.\n'
-              '• Assigned buses and driver headcounts represent operational quotas allocated by platform administrators.\n'
-              '• Uploading valid KYC documents (Registration & Transport License) speeds up verification and approval.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+            Text(
+              'fleet_registration_guidelines_body'.tr,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
             ),
             const SizedBox(height: 16),
             CustomButton(

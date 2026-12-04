@@ -50,7 +50,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
                     onPressed: c.loadPrivacyPolicy,
-                    tooltip: 'Refresh Policy',
+                    tooltip: 'refresh_policy_tooltip'.tr,
                   ),
                 ],
               ),

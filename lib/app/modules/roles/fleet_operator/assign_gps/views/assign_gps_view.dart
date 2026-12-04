@@ -59,7 +59,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Select Bus for Edge Box Installation',
+                        'select_bus_edge_install'.tr,
                         style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -68,7 +68,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                     const SizedBox(width: 8),
                     Obx(() {
                       return Text(
-                        '${controller.filteredVehicles.length} buses',
+                        'buses_count_label'.trParams({'count': '${controller.filteredVehicles.length}'}),
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -319,9 +319,9 @@ class AssignGpsView extends GetView<AssignGpsController> {
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.4)),
                                 ),
-                                child: const Text(
-                                  'Current Bus',
-                                  style: TextStyle(color: Color(0xFF38BDF8), fontSize: 9, fontWeight: FontWeight.bold),
+                                child: Text(
+                                  'current_bus_badge'.tr,
+                                  style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 9, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -329,7 +329,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${v.model}${v.depotName?.isNotEmpty == true ? ' • Depot: ${v.depotName}' : ''}',
+                          '${v.model}${v.depotName?.isNotEmpty == true ? ' • ${'depot_label'.tr}: ${v.depotName}' : ''}',
                           style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                         ),
                       ],
@@ -374,7 +374,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                 child: OutlinedButton.icon(
                   onPressed: isSubmitting ? null : controller.handleUnassign,
                   icon: const Icon(Icons.link_off_rounded, size: 16),
-                  label: const Text('Unbind Bus', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                  label: Text('unbind_bus_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.redAccent,
                     side: const BorderSide(color: Colors.redAccent, width: 1.2),
@@ -412,14 +412,14 @@ class AssignGpsView extends GetView<AssignGpsController> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.link_rounded, color: Colors.white, size: 16),
-                            SizedBox(width: 6),
+                            const Icon(Icons.link_rounded, color: Colors.white, size: 16),
+                            const SizedBox(width: 6),
                             Text(
-                              'Reassign Bus',
-                              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                              'reassign_bus'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -457,14 +457,14 @@ class AssignGpsView extends GetView<AssignGpsController> {
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.link_rounded, color: Colors.white, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.link_rounded, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
                     Text(
-                      'Assign Edge Device & GPS to Bus',
-                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      'assign_edge_gps_bus_btn'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),

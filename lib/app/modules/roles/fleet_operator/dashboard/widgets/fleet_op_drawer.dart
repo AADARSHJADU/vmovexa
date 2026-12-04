@@ -240,15 +240,15 @@ class FleetOpDrawer extends StatelessWidget {
                       Get.toNamed(Routes.VEHICLE_ANALYTICS);
                     },
                   ),
-                  _buildDrawerItem(
-                    icon: Icons.history_rounded,
-                    title: 'activity_logs'.tr,
-                    color: const Color(0xFF06B6D4),
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(Routes.ACTIVITY_LOGS);
-                    },
-                  ),
+                  // _buildDrawerItem(
+                  //   icon: Icons.history_rounded,
+                  //   title: 'activity_logs'.tr,
+                  //   color: const Color(0xFF06B6D4),
+                  //   onTap: () {
+                  //     Get.back();
+                  //     Get.toNamed(Routes.ACTIVITY_LOGS);
+                  //   },
+                  // ),
                   _buildDrawerItem(
                     icon: Icons.notifications_active_outlined,
                     title: 'alerts_events'.tr,
