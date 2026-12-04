@@ -187,7 +187,7 @@ class CustomTextField extends StatelessWidget {
     if (isDropdown) {
       final prefixWidget = _buildPrefixIcon();
       return Container(
-        height: height ?? 56,
+        constraints: BoxConstraints(minHeight: height ?? 56),
         padding: EdgeInsets.only(
           left: prefixWidget != null ? 0 : 16,
           right: 16,
@@ -213,6 +213,8 @@ class CustomTextField extends StatelessWidget {
                       color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   dropdownColor: AppColors.cardBg,
                   icon: suffixSvg != null
@@ -247,6 +249,8 @@ class CustomTextField extends StatelessWidget {
                           color: AppColors.textPrimary,
                           fontSize: 14,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     );
                   }).toList(),
@@ -260,7 +264,7 @@ class CustomTextField extends StatelessWidget {
     }
 
     return Container(
-      height: maxLines > 1 ? null : (height ?? 56),
+      constraints: maxLines > 1 ? null : BoxConstraints(minHeight: height ?? 56),
       decoration: BoxDecoration(
         color: AppColors.inputBg,
         borderRadius: BorderRadius.circular(12),

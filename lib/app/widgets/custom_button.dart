@@ -29,12 +29,12 @@ class CustomButton extends StatelessWidget {
     if (isOutlined) {
       return SizedBox(
         width: width ?? double.infinity,
-        height: height,
         child: OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
+            minimumSize: Size(0, height),
             side: const BorderSide(color: Colors.redAccent),
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: Row(
@@ -52,7 +52,7 @@ class CustomButton extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                 ),
@@ -65,7 +65,7 @@ class CustomButton extends StatelessWidget {
 
     return Container(
       width: width ?? double.infinity,
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       decoration: BoxDecoration(
         gradient: isGradient
             ? AppTheme.primaryGradient
@@ -96,7 +96,7 @@ class CustomButton extends StatelessWidget {
                     ),
                   )
                 : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
@@ -114,7 +114,7 @@ class CustomButton extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.3,
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                           ),
