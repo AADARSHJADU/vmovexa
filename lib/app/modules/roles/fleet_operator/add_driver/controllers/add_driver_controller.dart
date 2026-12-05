@@ -181,9 +181,24 @@ class AddDriverController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _setupInputRules();
     _handleArguments();
     loadDropdownData();
   }
+
+
+  static const Map<String, String> mandatoryDocs = {
+    'Driving License (Front)': 'kyc_dl_front',
+    'Driving License (Back)': 'kyc_dl_back',
+    'Aadhaar Card (Front)': 'kyc_aadhaar_front',
+    'Aadhaar Card (Back)': 'kyc_aadhaar_back',
+  };
+
+  List<String> get missingMandatoryDocs => mandatoryDocs.entries
+      .where((e) => !documents.any((d) =>
+  (d.category == e.key || d.purpose == e.key) && d.url.isNotEmpty))
+      .map((e) => e.value.tr)
+      .toList();
 
   void _handleArguments() {
     final args = Get.arguments;
@@ -578,6 +593,56 @@ class AddDriverController extends GetxController {
     }
   }
 
+
+  static final _notName = RegExp(r"[^\p{L}\p{M} .']", unicode: true);
+  static final _notDigit = RegExp(r'[^0-9]');
+  static final _hasLetter = RegExp(r'\p{L}', unicode: true);
+
+  String _tenDigits(String v) {
+    final d = v.replaceAll(_notDigit, '');
+    return d.length == 12 && d.startsWith('91') ? d.substring(2) : d;
+  }
+
+  void _restrict(TextEditingController c, RegExp notAllowed, String errorKey,
+      {int? max, bool isPhone = false}) {
+    c.addListener(() {
+      final old = c.text;
+      var clean = isPhone ? _tenDigits(old) : old.replaceAll(notAllowed, '');
+      if (max != null && clean.length > max) clean = clean.substring(0, max);
+      if (clean == old) return;
+
+      final cursor = c.selection.baseOffset;
+      final offset = cursor < 0
+          ? clean.length
+          : (cursor - (old.length - clean.length)).clamp(0, clean.length);
+      c.value = TextEditingValue(
+        text: clean,
+        selection: TextSelection.collapsed(offset: offset),
+      );
+
+      if (notAllowed.hasMatch(old) && !Get.isSnackbarOpen) {
+        _showError(errorKey.tr);
+      }
+    });
+  }
+
+  void _setupInputRules() {
+    for (final c in [
+      nameController,
+      emergencyContactNameController,
+      cityController,
+      stateController,
+    ]) {
+      _restrict(c, _notName, 'only_letters_allowed');
+    }
+    for (final c in [phoneController, emergencyContactPhoneController]) {
+      _restrict(c, _notDigit, 'only_numbers_allowed', max: 10, isPhone: true);
+    }
+    _restrict(pincodeController, _notDigit, 'only_numbers_allowed', max: 6);
+    _restrict(experienceYearsController, _notDigit, 'only_numbers_allowed', max: 2);
+  }
+
+
   Future<void> saveDriver() async {
     // 1. Full name validation
     final name = nameController.text.trim();
@@ -589,9 +654,24 @@ class AddDriverController extends GetxController {
       _showError('driver_name_min3'.tr);
       return;
     }
+    if (_notName.hasMatch(name) || !_hasLetter.hasMatch(name)) {
+      _showError('only_letters_allowed'.tr);
+      return;
+    }
 
+    final dob = DateTime.tryParse(dobController.text.trim());
+    if (dob == null) {
+      _showError('dob_required'.tr);
+      return;
+    }
+    final now = DateTime.now();
+    if (dob.isAfter(DateTime(now.year - 18, now.month, now.day))) {
+      _showError('driver_min_age'.tr);
+      return;
+    }
     // 2. Phone validation (10-digit Indian number)
-    final cleanPhone = phoneController.text.trim().replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91'), '');
+    // final cleanPhone = phoneController.text.trim().replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91'), '');
+    final cleanPhone = _tenDigits(phoneController.text);
     if (cleanPhone.isEmpty) {
       _showError('driver_phone_required'.tr);
       return;
@@ -650,7 +730,8 @@ class AddDriverController extends GetxController {
     }
 
     // 7. Emergency Contact
-    final emgPhone = emergencyContactPhoneController.text.trim().replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91'), '');
+    final emgPhone = _tenDigits(emergencyContactPhoneController.text);
+    // final emgPhone = emergencyContactPhoneController.text.trim().replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91'), '');
     if (emgPhone.isNotEmpty && emgPhone == cleanPhone) {
       _showError('emergency_phone_diff'.tr);
       return;
@@ -661,6 +742,30 @@ class AddDriverController extends GetxController {
       _showError('assign_home_depot_msg'.tr);
       return;
     }
+    // 9. Emergency contact (marked required on the form)
+    if (emergencyContactNameController.text.trim().isEmpty) {
+      _showError('contact_person_name_req'.tr);
+      return;
+    }
+    if (emgPhone.length != 10) {
+      _showError('emergency_phone_req'.tr);
+      return;
+    }
+
+// 10. Wait for running uploads
+    if (isUploadingDoc.value || isUploadingAvatar.value) {
+      _showError('uploading_kyc_doc'.tr);
+      return;
+    }
+
+// // 11. Mandatory KYC documents (new drivers)
+//     if (!isEditMode.value) {
+//       final missing = missingMandatoryDocs;
+//       if (missing.isNotEmpty) {
+//         _showError('driver_docs_required'.trParams({'docs': missing.join(', ')}));
+//         return;
+//       }
+//     }
 
     isSubmitting.value = true;
     try {

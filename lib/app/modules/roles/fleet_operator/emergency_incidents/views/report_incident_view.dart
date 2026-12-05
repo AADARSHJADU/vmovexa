@@ -2351,71 +2351,71 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       controller.reportTowingRequested.value = val,
                 );
               }),
-              const SizedBox(height: 8),
-
-              // Traffic Disruption Level Dropdown
-              Text(
-                'traffic_disruption_level'.tr,
-                style: TextStyle(
-                  color: Colors.grey.shade300,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Obx(() {
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.inputBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inputBorder),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: controller.reportTrafficDisruption.value,
-                      dropdownColor: const Color(0xFF1E293B),
-                      isExpanded: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'none',
-                          child: Text(
-                            'traffic_normal'.tr,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'minor_delay',
-                          child: Text(
-                            'traffic_minor_delay'.tr,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'lane_blocked',
-                          child: Text(
-                            'traffic_lane_blocked'.tr,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'total_gridlock',
-                          child: Text(
-                            'traffic_total_gridlock'.tr,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          controller.reportTrafficDisruption.value = val;
-                        }
-                      },
-                    ),
-                  ),
-                );
-              }),
+              // const SizedBox(height: 8),
+              //
+              // // Traffic Disruption Level Dropdown
+              // Text(
+              //   'traffic_disruption_level'.tr,
+              //   style: TextStyle(
+              //     color: Colors.grey.shade300,
+              //     fontSize: 12,
+              //     fontWeight: FontWeight.w600,
+              //   ),
+              // ),
+              // const SizedBox(height: 6),
+              // Obx(() {
+              //   return Container(
+              //     padding: const EdgeInsets.symmetric(horizontal: 12),
+              //     decoration: BoxDecoration(
+              //       color: AppColors.inputBg,
+              //       borderRadius: BorderRadius.circular(10),
+              //       border: Border.all(color: AppColors.inputBorder),
+              //     ),
+              //     child: DropdownButtonHideUnderline(
+              //       child: DropdownButton<String>(
+              //         value: controller.reportTrafficDisruption.value,
+              //         dropdownColor: const Color(0xFF1E293B),
+              //         isExpanded: true,
+              //         style: const TextStyle(color: Colors.white, fontSize: 12),
+              //         items: [
+              //           DropdownMenuItem(
+              //             value: 'none',
+              //             child: Text(
+              //               'traffic_normal'.tr,
+              //               style: const TextStyle(fontSize: 12),
+              //             ),
+              //           ),
+              //           DropdownMenuItem(
+              //             value: 'minor_delay',
+              //             child: Text(
+              //               'traffic_minor_delay'.tr,
+              //               style: const TextStyle(fontSize: 12),
+              //             ),
+              //           ),
+              //           DropdownMenuItem(
+              //             value: 'lane_blocked',
+              //             child: Text(
+              //               'traffic_lane_blocked'.tr,
+              //               style: const TextStyle(fontSize: 12),
+              //             ),
+              //           ),
+              //           DropdownMenuItem(
+              //             value: 'total_gridlock',
+              //             child: Text(
+              //               'traffic_total_gridlock'.tr,
+              //               style: const TextStyle(fontSize: 12),
+              //             ),
+              //           ),
+              //         ],
+              //         onChanged: (val) {
+              //           if (val != null) {
+              //             controller.reportTrafficDisruption.value = val;
+              //           }
+              //         },
+              //       ),
+              //     ),
+              //   );
+              // }),
             ],
           ),
         ),

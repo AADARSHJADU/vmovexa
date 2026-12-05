@@ -48,6 +48,7 @@ class AddDriverView extends GetView<AddDriverController> {
 
                           _buildLabel('full_name_req'.tr),
                           CustomTextField(
+                            keyboardType: TextInputType.name,
                             hintText: 'full_name_hint'.tr,
                             prefixSvg: 'assets/icons/profile.svg',
                             prefixHeight: 18,
@@ -149,7 +150,8 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('date_of_birth'.tr),
+                                    // _buildLabel('date_of_birth'.tr),
+                                    _buildLabel('${'date_of_birth'.tr} *'),
                                     GestureDetector(
                                       onTap: () => controller.selectDate(context, controller.dobController),
                                       child: AbsorbPointer(
@@ -449,9 +451,11 @@ class AddDriverView extends GetView<AddDriverController> {
                                   children: [
                                     _buildLabel('driving_experience'.tr),
                                     CustomTextField(
-                                      hintText: '5 Years',
+                                      // hintText: '5 Years',
                                       prefixSvg: 'assets/icons/shield.svg',
                                       controller: controller.experienceYearsController,
+                                      hintText: '5',
+                                      keyboardType: TextInputType.number,
                                     ),
                                   ],
                                 ),

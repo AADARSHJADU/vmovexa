@@ -148,7 +148,7 @@ class FleetOpDrawer extends StatelessWidget {
                   ),
                   _buildDrawerItem(
                     icon: Icons.directions_car_rounded,
-                    title: 'vehicles_displays'.tr,
+                    title: 'vehicles'.tr,
                     color: Colors.lightBlueAccent,
                     onTap: () {
                       Get.back();
@@ -157,7 +157,7 @@ class FleetOpDrawer extends StatelessWidget {
                   ),
                   _buildDrawerItem(
                     icon: Icons.badge_outlined,
-                    title: 'drivers_staff'.tr,
+                    title: 'drivers'.tr,
                     color: const Color(0xFF10B981),
                     onTap: () {
                       Get.back();

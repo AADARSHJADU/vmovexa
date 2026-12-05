@@ -409,7 +409,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               ),
               const SizedBox(width: 8),
 
-              // View Mode Toggle (Table/Compact vs Grid/Cards)
+              /*// View Mode Toggle (Table/Compact vs Grid/Cards)
               Obx(() {
                 final isTable = controller.viewMode.value == 'table';
                 return Container(
@@ -455,7 +455,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                     ],
                   ),
                 );
-              }),
+              }),*/
             ],
           ),
 
@@ -825,27 +825,24 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
             // Top Row: Code Badge, Issue Title & Status Capsule
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildCodeBadge(order.code),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    order.issueCategory,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 6),
+
                 _buildStatusCapsule(order.status),
               ],
             ),
             const SizedBox(height: 8),
-
+            Text(
+              order.issueCategory,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             // Description
             Text(
               order.description.isNotEmpty
@@ -906,32 +903,31 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                       _buildUrgencyBadge(order.urgency),
                     ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'technician_col_label'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          hasTech ? techName : 'wo_status_submitted'.tr,
-                          textAlign: TextAlign.end,
-                          style: TextStyle(
-                            color: hasTech ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
+
                 ],
               ),
+            ),
+            const SizedBox(height: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'technician_col_label'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hasTech ? techName : 'wo_status_submitted'.tr,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color: hasTech ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
             const SizedBox(height: 10),
 

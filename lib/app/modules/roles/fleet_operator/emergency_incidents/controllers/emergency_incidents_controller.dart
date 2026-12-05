@@ -183,6 +183,41 @@ class EmergencyIncidentsController extends GetxController {
     return _activeVehicleStatuses.contains(v.status.trim().toLowerCase());
   }
 
+
+
+  bool validateLocationStep() {
+    final missing = <String>[
+      if (reportAddressCtrl.text.trim().isEmpty) 'street_address_label'.tr,
+      if (reportCityCtrl.text.trim().isEmpty) 'city_label'.tr,
+      if (reportStateCtrl.text.trim().isEmpty) 'state_label'.tr,
+      if (reportPincodeCtrl.text.trim().isEmpty) 'lbl_pincode'.tr,
+    ];
+    if (missing.isEmpty) return true;
+
+    Get.snackbar(
+      'required_field'.tr,
+      missing.join(', '),
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: const Color(0xFFF59E0B),
+      colorText: Colors.white,
+    );
+    return false;
+  }
+
+  void goToStep(int step) {
+    final target = step.clamp(1, 4);
+    if (target > 2 && !validateLocationStep()) {
+      currentStep.value = 2;
+      return;
+    }
+    currentStep.value = target;
+  }
+
+  void goToNextStep() {
+    if (currentStep.value == 2 && !validateLocationStep()) return;
+    if (currentStep.value < 4) currentStep.value++;
+  }
+
   bool isApprovedDriver(DriverItemModel d) {
     final status = d.status.trim().toLowerCase();
     final userStatus = d.userStatus.trim().toLowerCase();
@@ -858,15 +893,15 @@ class EmergencyIncidentsController extends GetxController {
   }
 
   // --- Step Navigation ---
-  void goToStep(int step) {
-    currentStep.value = step.clamp(1, 4);
-  }
-
-  void goToNextStep() {
-    if (currentStep.value < 4) {
-      currentStep.value++;
-    }
-  }
+  // void goToStep(int step) {
+  //   currentStep.value = step.clamp(1, 4);
+  // }
+  //
+  // void goToNextStep() {
+  //   if (currentStep.value < 4) {
+  //     currentStep.value++;
+  //   }
+  // }
 
   void goToPreviousStep() {
     if (currentStep.value > 1) {

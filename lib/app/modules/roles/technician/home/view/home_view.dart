@@ -513,16 +513,16 @@ class HomeView extends GetView<HomeController> {
                 icon: Icons.check_circle_rounded,
               ),
               _buildKpiCard(
-                title: 'hardware_faults'.tr,
+                title: 'Broken with Issues'.tr,
                 count: '$issues',
                 subtitle: issues > 0
                     ? '$issues ${'units_with_faults'.tr}'
-                    : 'zero_faults'.tr,
+                    : 'Zero hardware faults'.tr,
                 color: const Color(0xFFF59E0B),
                 icon: Icons.build_circle_rounded,
               ),
               _buildKpiCard(
-                title: 'total_devices'.tr,
+                title: 'Devices'.tr,
                 count: '$total',
                 subtitle: 'installed_network'.tr,
                 color: const Color(0xFF6366F1),

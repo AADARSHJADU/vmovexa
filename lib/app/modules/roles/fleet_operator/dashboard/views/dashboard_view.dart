@@ -408,16 +408,17 @@ class FleetOpDashboardView extends StatelessWidget {
           _buildKpiCard(
             title: 'assigned_drivers_kpi'.tr,
             value: '$assignedDrivers',
-            subtitle: '$assignedDrivers of $totalVeh ${'assigned_count'.tr}',
+            subtitle: '$assignedDrivers of $totalVeh ${'Vehicles Assigned'.tr}',
             subtitleColor: const Color(0xFF10B981),
             icon: Icons.badge_outlined,
             iconColor: const Color(0xFF10B981),
             onTap: controller.goToDrivers,
           ),
           _buildKpiCard(
-            title: 'gps_units'.tr,
+            title: 'Assigned Edge Devices'.tr,
+            // title: 'gps_units'.tr,/
             value: '$assignedGps',
-            subtitle: '$assignedGps of $totalVeh ${'connected_count'.tr}',
+            subtitle: '$assignedGps of $totalVeh ${'Buses Connected'.tr}',
             subtitleColor: Colors.amberAccent,
             icon: Icons.memory_rounded,
             iconColor: Colors.amberAccent,
@@ -426,7 +427,7 @@ class FleetOpDashboardView extends StatelessWidget {
           _buildKpiCard(
             title: 'live_telematics'.tr,
             value: '$onRoute',
-            subtitle: '$onRoute ${'moving_on_route'.tr}',
+            subtitle: '$onRoute ${'Moving on Route'.tr}',
             subtitleColor: const Color(0xFFF43F5E),
             icon: Icons.my_location_rounded,
             iconColor: const Color(0xFFF43F5E),
@@ -476,7 +477,7 @@ class FleetOpDashboardView extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
