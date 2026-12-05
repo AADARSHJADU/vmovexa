@@ -37,31 +37,39 @@ class GovSideDrawer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/app_logo/newLogo.png',
-                        height: 32,
-                        fit: BoxFit.contain,
-                        errorBuilder: (ctx, err, stack) => const Text(
-                          'VMOVEXA',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Image.asset(
+                            'assets/app_logo/newLogo.png',
+                            height: 32,
+                            fit: BoxFit.contain,
+                            errorBuilder: (ctx, err, stack) => const Text(
+                              'VMOVEXA',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+                          ),
+                          child: const Text(
+                            'GOV',
+                            maxLines: 1,
+                            style: TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold),
+                          ),
                         ),
-                        child: const Text(
-                          'GOV',
-                          style: TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.keyboard_double_arrow_left_rounded, color: Colors.white70, size: 24),
@@ -124,13 +132,17 @@ class GovSideDrawer extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                'official_state_agency'.tr,
-                                style: const TextStyle(
-                                  color: Color(0xFF10B981),
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5,
+                              Flexible(
+                                child: Text(
+                                  'official_state_agency'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF10B981),
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
                                 ),
                               ),
                             ],
@@ -349,12 +361,16 @@ class GovSideDrawer extends StatelessWidget {
                     children: [
                       const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
                       const SizedBox(width: 8),
-                      Text(
-                        'logout'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFFEF4444),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          'logout'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFEF4444),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -414,6 +430,8 @@ class GovSideDrawer extends StatelessWidget {
         ),
         title: Text(
           title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isActive ? Colors.white : const Color(0xFFCBD5E1),
             fontSize: 12,

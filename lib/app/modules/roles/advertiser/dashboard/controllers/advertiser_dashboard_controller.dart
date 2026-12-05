@@ -1257,8 +1257,12 @@ class AdvertiserDashboardController extends GetxController {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('send_payment_link'.tr,
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text('send_payment_link'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: Colors.white70, size: 20),
@@ -1589,10 +1593,10 @@ class AdvertiserDashboardController extends GetxController {
         content: Text('${c.displayTitle}: ${'end_campaign_confirm_desc'.tr}',
             style: const TextStyle(color: Color(0xFF94A3B8))),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr)),
+          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
-            child: Text('end_broadcast'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+            child: Text('end_broadcast'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1622,10 +1626,10 @@ class AdvertiserDashboardController extends GetxController {
         content: Text('delete_campaign_confirm_desc'.tr,
             style: const TextStyle(color: Color(0xFF94A3B8))),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr)),
+          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
-            child: Text('delete'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+            child: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
           ),
         ],
       ),

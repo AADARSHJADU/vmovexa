@@ -459,7 +459,7 @@ class AdvertiserBillingController extends GetxController {
         duration: const Duration(seconds: 4),
         mainButton: TextButton(
           onPressed: () => _openDownloadedFile(file.path),
-          child: Text('open'.tr.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          child: Text('open'.tr.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
       );
 
@@ -589,7 +589,7 @@ Certified digital tax document issued by VMOVEXA Advertising Platform.
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text('close'.tr),
+                    child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -606,7 +606,7 @@ Certified digital tax document issued by VMOVEXA Advertising Platform.
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     icon: const Icon(Icons.visibility_rounded, size: 16),
-                    label: Text('open_file'.tr),
+                    label: Text('open_file'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],

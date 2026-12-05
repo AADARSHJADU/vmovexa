@@ -45,7 +45,7 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                   ),
                 ],
               ),
@@ -83,12 +83,16 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text('change_account_password_hdr'.tr,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5,
+                              Expanded(
+                                child: Text('change_account_password_hdr'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
                                 ),
                               ),
                             ],
@@ -136,9 +140,12 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('password_strength'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                                    Expanded(child: Text('password_strength'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11))),
+                                    const SizedBox(width: 8),
                                     Text(
                                       strength,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
                                     ),
                                   ],
@@ -244,11 +251,16 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                                   children: [
                                     const Icon(Icons.shield_rounded, color: Colors.white, size: 18),
                                     const SizedBox(width: 8),
-                                    Text('save_new_password_btn'.tr,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
+                                    Flexible(
+                                      child: Text(
+                                        'save_new_password_btn'.tr,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -311,12 +323,16 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
           size: 14,
         ),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            color: isSatisfied ? const Color(0xFFE2E8F0) : const Color(0xFF64748B),
-            fontSize: 11,
-            fontWeight: isSatisfied ? FontWeight.w600 : FontWeight.normal,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isSatisfied ? const Color(0xFFE2E8F0) : const Color(0xFF64748B),
+              fontSize: 11,
+              fontWeight: isSatisfied ? FontWeight.w600 : FontWeight.normal,
+            ),
           ),
         ),
       ],

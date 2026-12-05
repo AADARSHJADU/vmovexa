@@ -74,14 +74,16 @@ class GovEmergencyDetailsController extends GetxController {
             ),
           ],
         ),
-        content: Text(
-          'gov_emergency.confirm_revoke_desc'.tr,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+        content: SingleChildScrollView(
+          child: Text(
+            'gov_emergency.confirm_revoke_desc'.tr,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
@@ -89,7 +91,10 @@ class GovEmergencyDetailsController extends GetxController {
               backgroundColor: const Color(0xFFDC2626),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('gov_emergency.revoke_broadcast'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('gov_emergency.revoke_broadcast'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ],
       ),
@@ -152,14 +157,16 @@ class GovEmergencyDetailsController extends GetxController {
             ),
           ],
         ),
-        content: Text(
-          'gov_emergency.confirm_delete_desc'.tr,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+        content: SingleChildScrollView(
+          child: Text(
+            'gov_emergency.confirm_delete_desc'.tr,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
@@ -167,7 +174,10 @@ class GovEmergencyDetailsController extends GetxController {
               backgroundColor: const Color(0xFFEF4444),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('gov_emergency.delete_broadcast'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('gov_emergency.delete_broadcast'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ],
       ),

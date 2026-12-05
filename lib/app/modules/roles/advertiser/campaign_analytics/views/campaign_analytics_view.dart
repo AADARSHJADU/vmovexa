@@ -188,6 +188,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       Flexible(
                         child: Text(
                           controller.isExporting.value ? 'exporting_text'.tr : 'export_csv_report'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12.5,
@@ -223,6 +225,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       'refresh_tooltip'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -454,12 +458,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'view_campaign_details'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF38BDF8),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'view_campaign_details'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF38BDF8),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -492,12 +500,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'select_campaign_analytics'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      'select_campaign_analytics'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -582,6 +594,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: isSelected ? const Color(0xFFC084FC) : Colors.white,
                       fontSize: 13,
@@ -591,25 +605,32 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white54, fontSize: 10.5),
                   ),
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Text(
-                code,
-                style: const TextStyle(
-                  color: Color(0xFF38BDF8),
-                  fontFamily: 'monospace',
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.bold,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Text(
+                  code,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF38BDF8),
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -746,13 +767,18 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          item['value'] as String,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            item['value'] as String,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.3,
+                            ),
                           ),
                         ),
                       ],
@@ -774,32 +800,38 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: isPositive
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                  : const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
+                        if (badge != null) ...[
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
                                 color: isPositive
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFF59E0B),
-                                width: 0.8,
+                                    ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                                    : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: isPositive
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFFF59E0B),
+                                  width: 0.8,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              badge,
-                              style: TextStyle(
-                                color: isPositive
-                                    ? const Color(0xFF34D399)
-                                    : const Color(0xFFFBBF24),
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.bold,
+                              child: Text(
+                                badge,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isPositive
+                                      ? const Color(0xFF34D399)
+                                      : const Color(0xFFFBBF24),
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),
@@ -912,6 +944,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   children: [
                     Text(
                       'telemetry_proof_play_hdr'.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13.5,
@@ -921,20 +955,26 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'daily_verified_impression_sub'.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white54, fontSize: 10.5),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               // Period Filter Pills with primaryGradient on active
-              Row(
-                children: [
-                  _buildPeriodPill('7d', 'days_7_label'.tr),
-                  const SizedBox(width: 4),
-                  _buildPeriodPill('30d', 'days_30_label'.tr),
-                  const SizedBox(width: 4),
-                  _buildPeriodPill('all', 'all'.tr),
-                ],
+              Flexible(
+                child: Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    _buildPeriodPill('7d', 'days_7_label'.tr),
+                    _buildPeriodPill('30d', 'days_30_label'.tr),
+                    _buildPeriodPill('all', 'all'.tr),
+                  ],
+                ),
               ),
             ],
           ),
@@ -989,6 +1029,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
         ),
         child: Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.white60,
             fontSize: 9.5,
@@ -1018,7 +1060,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
               final heightPct = (imp / safeMax).clamp(0.08, 1.0);
 
               return Container(
-                width: 44,
+                width: 56,
                 margin: const EdgeInsets.only(right: 8),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -1059,9 +1101,11 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       item['date'] as String? ?? '—',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white54,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1093,9 +1137,11 @@ class CampaignAnalyticsContent extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Text(
                   'date'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1103,6 +1149,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 flex: 2,
                 child: Text(
                   'impressions'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1110,13 +1158,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 flex: 2,
                 child: Text(
                   'playbacks_col'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Text(
                   'status_label'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                   style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
@@ -1129,59 +1181,118 @@ class CampaignAnalyticsContent extends StatelessWidget {
         // Table Rows
         ...rows.map((r) {
           return Container(
-            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+            padding: const EdgeInsets.symmetric(
+              vertical: 9,
+              horizontal: 8,
+            ),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 0.8)),
+              border: Border(
+                bottom: BorderSide(
+                  color: Color(0xFF1E293B),
+                  width: 0.8,
+                ),
+              ),
             ),
             child: Row(
               children: [
+                // Date
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: Text(
                     r['date'] as String? ?? '—',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
+
+                const SizedBox(width: 3),
+
+                // Impressions
                 Expanded(
                   flex: 2,
                   child: Text(
-                    controller.formatInt(r['impressions'] as num? ?? 0),
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    controller.formatInt(
+                      r['impressions'] as num? ?? 0,
+                    ),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10.5,
+                    ),
                   ),
                 ),
+
+                const SizedBox(width: 3),
+
+                // Playbacks
                 Expanded(
                   flex: 2,
                   child: Text(
-                    controller.formatInt(r['playbacks'] as num? ?? 0),
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    controller.formatInt(
+                      r['playbacks'] as num? ?? 0,
+                    ),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10.5,
+                    ),
                   ),
                 ),
+
+                const SizedBox(width: 3),
+
+                // Verification Badge
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      constraints: const BoxConstraints(
+                        maxWidth: double.infinity,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                        color: const Color(0xFF10B981)
+                            .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: const Color(0xFF10B981)
+                              .withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.circle, color: Color(0xFF10B981), size: 5),
-                          const SizedBox(width: 4),
-                          Text(
-                            'verified_badge'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF34D399),
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
+                          const Icon(
+                            Icons.circle,
+                            color: Color(0xFF10B981),
+                            size: 5,
+                          ),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              'verified_badge'.tr,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF34D399),
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -1240,19 +1351,23 @@ class CampaignAnalyticsContent extends StatelessWidget {
               ),
               if (controller.scansNum != null) ...[
                 const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    '${controller.formattedScans} ${'recorded_scans_label'.tr}',
-                    style: const TextStyle(
-                      color: Color(0xFF34D399),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      '${controller.formattedScans} ${'recorded_scans_label'.tr}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF34D399),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -1320,6 +1435,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white54,
               fontSize: 10,
@@ -1328,13 +1445,18 @@ class CampaignAnalyticsContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              color: Colors.white,
-              fontFamily: isMonospace ? 'monospace' : null,
-              fontSize: isMonospace ? 12.5 : 22,
-              fontWeight: isMonospace ? FontWeight.bold : FontWeight.w900,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                color: Colors.white,
+                fontFamily: isMonospace ? 'monospace' : null,
+                fontSize: isMonospace ? 12.5 : 22,
+                fontWeight: isMonospace ? FontWeight.bold : FontWeight.w900,
+              ),
             ),
           ),
         ],
@@ -1370,16 +1492,21 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Text(
-                  '${reviews.count} ${'reviews_text'.tr}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E293B),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Text(
+                    '${reviews.count} ${'reviews_text'.tr}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -1434,6 +1561,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '$timeStr · $busStr · $devStr',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white38, fontSize: 9.5),
                     ),
                   ],
@@ -1458,15 +1587,21 @@ class CampaignAnalyticsContent extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white38, fontSize: 8.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 3),
-          Text(
-            '★ ${val > 0 ? val.toStringAsFixed(1) : "—"}',
-            style: const TextStyle(
-              color: Color(0xFFF59E0B),
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '★ ${val > 0 ? val.toStringAsFixed(1) : "—"}',
+              maxLines: 1,
+              style: const TextStyle(
+                color: Color(0xFFF59E0B),
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -1486,11 +1621,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          '${'page'.tr} $currentPage ${'of'.tr} $totalPages',
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        Expanded(
+          child: Text(
+            '${'page'.tr} $currentPage ${'of'.tr} $totalPages',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
         ),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             GestureDetector(
               onTap: onPrev,
@@ -1503,6 +1643,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 ),
                 child: Text(
                   'prev_btn'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: onPrev != null ? Colors.white : Colors.white24,
                     fontSize: 10.5,
@@ -1533,6 +1675,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 ),
                 child: Text(
                   'next'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: onNext != null ? Colors.white : Colors.white24,
                     fontSize: 10.5,

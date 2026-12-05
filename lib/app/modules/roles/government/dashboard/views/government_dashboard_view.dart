@@ -88,10 +88,13 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   ),
                   onPressed: () => Scaffold.of(context).openDrawer(),
                 ),
-                Image.asset(
-                  'assets/app_logo/newLogo.png',
-                  width: 150,
-                  height: 40,
+                Flexible(
+                  child: Image.asset(
+                    'assets/app_logo/newLogo.png',
+                    width: 150,
+                    height: 40,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 // const AppLogoHeader(height: 38),
                 Row(
@@ -417,13 +420,17 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'official_state_agency'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.4,
+                Flexible(
+                  child: Text(
+                    'official_state_agency'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF60A5FA),
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                 ),
               ],
@@ -493,12 +500,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                 color: Colors.white,
                               ),
                         const SizedBox(width: 4),
-                        Text(
-                          'refresh'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'refresh'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -826,13 +837,17 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${'active_critical_alert'.tr}: ${active.displaySeverity}',
-                      style: const TextStyle(
-                        color: Color(0xFFEF4444),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
+                    Expanded(
+                      child: Text(
+                        '${'active_critical_alert'.tr}: ${active.displaySeverity}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFEF4444),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                        ),
                       ),
                     ),
                   ],
@@ -916,12 +931,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      'dispatch_alert'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'dispatch_alert'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -1066,32 +1085,39 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                InkWell(
-                  onTap: () => Get.toNamed(Routes.GOV_LIVE_TRACKING),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'view_full_map'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF3B82F6),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
+                  child: InkWell(
+                    onTap: () => Get.toNamed(Routes.GOV_LIVE_TRACKING),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'view_full_map'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF3B82F6),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 3),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 12,
-                          color: Color(0xFF3B82F6),
-                        ),
-                      ],
+                          const SizedBox(width: 3),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 12,
+                            color: Color(0xFF3B82F6),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1179,7 +1205,10 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     Positioned(
                       bottom: 8,
                       left: 8,
-                      child: Row(
+                      right: 8,
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -1214,17 +1243,20 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  'vehicles_gps'.tr,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 9,
+                                Flexible(
+                                  child: Text(
+                                    'vehicles_gps'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 9,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -1258,11 +1290,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  'broadcasting_live'.tr,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 9,
+                                Flexible(
+                                  child: Text(
+                                    'broadcasting_live'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 9,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1375,37 +1411,44 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     //   ),
                     // ),
                     // const SizedBox(width: 6),
-                    InkWell(
-                      onTap: () => controller.selectedNavIndex.value = 1,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBg,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.cardBorder),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${'view_all'.tr} (${controller.campaigns.length})',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 130),
+                      child: InkWell(
+                        onTap: () => controller.selectedNavIndex.value = 1,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${'view_all'.tr} (${controller.campaigns.length})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 2),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 10,
-                              color: AppColors.textSecondary,
-                            ),
-                          ],
+                              const SizedBox(width: 2),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 10,
+                                color: AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1485,12 +1528,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               color: Colors.white,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              'create_first_broadcast'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                'create_first_broadcast'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -1684,11 +1731,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               color: AppColors.textMuted,
                             ),
                             const SizedBox(width: 3),
-                            Text(
-                              camp.timeDisplay!,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 9.5,
+                            Flexible(
+                              child: Text(
+                                camp.timeDisplay!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 9.5,
+                                ),
                               ),
                             ),
                           ],
@@ -1705,64 +1756,79 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Buses & Screens
-                Text(
-                  '${camp.totalBuses} ${'buses_label'.tr} · ${camp.totalScreens} ${'screens_label'.tr}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    '${camp.totalBuses} ${'buses_label'.tr} · ${camp.totalScreens} ${'screens_label'.tr}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
 
                 // Impressions
-                Text(
-                  '${camp.impressions ?? 0} ${'impressions'.tr}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 9.5,
+                Flexible(
+                  child: Text(
+                    '${camp.impressions ?? 0} ${'impressions'.tr}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 9.5,
+                    ),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Status Pill
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: statusColor.withValues(alpha: 0.35),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2.5,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: statusColor,
-                          shape: BoxShape.circle,
-                        ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: statusColor.withValues(alpha: 0.35),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        (camp.status ?? 'active').toUpperCase(),
-                        style: TextStyle(
-                          color: statusColor,
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 5,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: statusColor,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            (camp.status ?? 'active').toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 // Forward Arrow
@@ -1896,42 +1962,49 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 ),
               ),
               const SizedBox(width: 10),
-              GestureDetector(
-                onTap: () => _showSortBottomSheet(),
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.tune_rounded,
-                        color: Colors.white,
-                        size: 15,
-                      ),
-                      const SizedBox(width: 6),
-                      Obx(
-                        () => Text(
-                          _getSortLabel(controller.sortBy.value),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 125),
+                child: GestureDetector(
+                  onTap: () => _showSortBottomSheet(),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.cardBorder, width: 1),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.tune_rounded,
+                          color: Colors.white,
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Obx(
+                            () => Text(
+                              _getSortLabel(controller.sortBy.value),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.textSecondary,
-                        size: 16,
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.textSecondary,
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -2073,46 +2146,53 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 15),
-                      Container(
-                        height: 38,
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF9333EA).withOpacity(0.25),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: controller.createNewCampaign,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 260),
+                        child: Container(
+                          height: 38,
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
                             borderRadius: BorderRadius.circular(10),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF9333EA).withOpacity(0.25),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.add,
-                                    color: Colors.white,
-                                    size: 15,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'gov_campaigns_create_btn'.tr,
-                                    style: const TextStyle(
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: controller.createNewCampaign,
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.add,
                                       color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
+                                      size: 15,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        'gov_campaigns_create_btn'.tr,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -2149,33 +2229,32 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'gov_campaigns_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'gov_campaigns_title'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'gov_campaigns_subtitle'.tr,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                'gov_campaigns_subtitle'.tr,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -2196,12 +2275,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'gov_sort_by'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'gov_sort_by'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -2387,52 +2470,62 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFF334155),
-                            width: 0.8,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                        ),
-                        child: Text(
-                          c.displayCode,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'monospace',
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F172A),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: const Color(0xFF334155),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            c.displayCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.14),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: statusColor.withOpacity(0.4),
-                                width: 1,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 130),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
                               ),
-                            ),
-                            child: Text(
-                              _getTabLabel(c.mappedStatus).toUpperCase(),
-                              style: TextStyle(
-                                color: statusColor,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.4,
+                              decoration: BoxDecoration(
+                                color: statusColor.withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: statusColor.withOpacity(0.4),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                _getTabLabel(c.mappedStatus).toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.4,
+                                ),
                               ),
                             ),
                           ),
@@ -2481,11 +2574,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                       size: 16,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      'gov_action_view_details'.tr,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
+                                    Flexible(
+                                      child: Text(
+                                        'gov_action_view_details'.tr,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -2506,11 +2603,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_edit_campaign'.tr,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_edit_campaign'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2527,12 +2628,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_campaign_details.submit_review'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF10B981),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_campaign_details.submit_review'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF10B981),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2549,12 +2654,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_start_broadcast'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF10B981),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_start_broadcast'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF10B981),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2571,12 +2680,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_pause_broadcast'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFFF59E0B),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_pause_broadcast'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFFF59E0B),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2593,12 +2706,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_resume_broadcast'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF10B981),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_resume_broadcast'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF10B981),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2616,12 +2733,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_end_campaign'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFFEF4444),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_end_campaign'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFFEF4444),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2642,12 +2763,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'gov_action_delete_campaign'.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFFEF4444),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          'gov_action_delete_campaign'.tr,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFFEF4444),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -2680,7 +2805,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Flexible(
+                      Expanded(
                         child: Text(
                           c.departmentOrClient,
                           maxLines: 1,
@@ -2693,37 +2818,43 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       ),
                       if (c.clientName != null && c.clientName!.isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF3B82F6).withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(
-                              color: const Color(0xFF3B82F6).withOpacity(0.3),
-                              width: 0.8,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.person_outline,
-                                size: 10,
-                                color: Color(0xFF60A5FA),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3B82F6).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: const Color(0xFF3B82F6).withOpacity(0.3),
+                                width: 0.8,
                               ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '${'gov_contact_label'.tr} ${c.clientName}',
-                                style: const TextStyle(
-                                  color: Color(0xFF93C5FD),
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.person_outline,
+                                  size: 10,
+                                  color: Color(0xFF60A5FA),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    '${'gov_contact_label'.tr} ${c.clientName}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFF93C5FD),
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -2737,92 +2868,106 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     runSpacing: 6,
                     children: [
                       // Format badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFF334155),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              mediaType == 'video'
-                                  ? Icons.videocam_outlined
-                                  : mediaType == 'pdf'
-                                  ? Icons.description_outlined
-                                  : mediaType == 'url'
-                                  ? Icons.link_rounded
-                                  : Icons.image_outlined,
-                              size: 11,
-                              color: mediaType == 'video'
-                                  ? const Color(0xFF818CF8)
-                                  : mediaType == 'pdf'
-                                  ? const Color(0xFFF87171)
-                                  : mediaType == 'url'
-                                  ? const Color(0xFF60A5FA)
-                                  : const Color(0xFF34D399),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              mediaType == 'video'
-                                  ? 'gov_campaign_video'.tr
-                                  : mediaType == 'pdf'
-                                  ? 'gov_campaign_pdf'.tr
-                                  : mediaType == 'url'
-                                  ? 'gov_campaign_url'.tr
-                                  : 'gov_campaign_image'.tr,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // QR Code badge (if present)
-                      if (c.qrCode != null && c.qrCode!.isNotEmpty)
-                        Container(
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 2.5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withOpacity(0.12),
+                            color: const Color(0xFF0F172A),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: const Color(0xFF10B981).withOpacity(0.3),
+                              color: const Color(0xFF334155),
                               width: 0.8,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.qr_code_2_rounded,
+                              Icon(
+                                mediaType == 'video'
+                                    ? Icons.videocam_outlined
+                                    : mediaType == 'pdf'
+                                    ? Icons.description_outlined
+                                    : mediaType == 'url'
+                                    ? Icons.link_rounded
+                                    : Icons.image_outlined,
                                 size: 11,
-                                color: Color(0xFF34D399),
+                                color: mediaType == 'video'
+                                    ? const Color(0xFF818CF8)
+                                    : mediaType == 'pdf'
+                                    ? const Color(0xFFF87171)
+                                    : mediaType == 'url'
+                                    ? const Color(0xFF60A5FA)
+                                    : const Color(0xFF34D399),
                               ),
                               const SizedBox(width: 3),
-                              Text(
-                                c.qrCode!,
-                                style: const TextStyle(
-                                  color: Color(0xFF6EE7B7),
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
+                              Flexible(
+                                child: Text(
+                                  mediaType == 'video'
+                                      ? 'gov_campaign_video'.tr
+                                      : mediaType == 'pdf'
+                                      ? 'gov_campaign_pdf'.tr
+                                      : mediaType == 'url'
+                                      ? 'gov_campaign_url'.tr
+                                      : 'gov_campaign_image'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                      ),
+
+                      // QR Code badge (if present)
+                      if (c.qrCode != null && c.qrCode!.isNotEmpty)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: const Color(0xFF10B981).withOpacity(0.3),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.qr_code_2_rounded,
+                                  size: 11,
+                                  color: Color(0xFF34D399),
+                                ),
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    c.qrCode!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFF6EE7B7),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
 
@@ -2868,53 +3013,69 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       ),
                     ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'gov_flight_duration'.tr,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'gov_flight_duration'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              c.displayDates,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
+                              const SizedBox(height: 2),
+                              Text(
+                                c.displayDates,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              'gov_budget_grant'.tr,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w600,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'gov_budget_grant'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              c.totalAmount > 0
-                                  ? '₹ ${c.totalAmount.toStringAsFixed(0)}'
-                                  : 'gov_public_welfare_psa'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                              const SizedBox(height: 2),
+                              Text(
+                                c.totalAmount > 0
+                                    ? '₹ ${c.totalAmount.toStringAsFixed(0)}'
+                                    : 'gov_public_welfare_psa'.tr,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -2945,20 +3106,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                           color: Color(0xFF60A5FA),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          '${'gov_target_screens'.tr.toUpperCase()}: ',
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          '${c.totalScreens} ${'gov_screens_count'.tr}',
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            '${'gov_target_screens'.tr.toUpperCase()}: ${c.totalScreens} ${'gov_screens_count'.tr}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF60A5FA),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -2970,49 +3127,64 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${c.citiesCount} ${c.citiesCount == 1 ? 'gov_city_label'.tr : 'gov_cities_label'.tr} · ${c.fleetOperatorName}',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                      GestureDetector(
-                        onTap: () => Get.toNamed(
-                          Routes.GOV_CAMPAIGN_DETAILS,
-                          arguments: c,
-                        ),
+                      Expanded(
                         child: Row(
                           children: [
-                            Text(
-                              'gov_action_view_details'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFF60A5FA),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF10B981),
+                                shape: BoxShape.circle,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 13,
-                              color: Color(0xFF60A5FA),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${c.citiesCount} ${c.citiesCount == 1 ? 'gov_city_label'.tr : 'gov_cities_label'.tr} · ${c.fleetOperatorName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 130),
+                        child: GestureDetector(
+                          onTap: () => Get.toNamed(
+                            Routes.GOV_CAMPAIGN_DETAILS,
+                            arguments: c,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'gov_action_view_details'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF60A5FA),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 13,
+                                color: Color(0xFF60A5FA),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -3108,40 +3280,46 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     ),
                     if (activeCount > 0) ...[
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withOpacity(0.18),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: const Color(0xFFEF4444).withOpacity(0.5),
-                            width: 1,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2.5,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFEF4444),
-                                shape: BoxShape.circle,
-                              ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444).withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: const Color(0xFFEF4444).withOpacity(0.5),
+                              width: 1,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$activeCount ${activeCount > 1 ? 'gov_emergency.overrides_active'.tr : 'gov_emergency.override_active'.tr}',
-                              style: const TextStyle(
-                                color: Color(0xFFFCA5A5),
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.bold,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFEF4444),
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  '$activeCount ${activeCount > 1 ? 'gov_emergency.overrides_active'.tr : 'gov_emergency.override_active'.tr}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFFFCA5A5),
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -3177,49 +3355,56 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
               ),
               const SizedBox(width: 6),
               // "+ New Broadcast" button
-              Container(
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFEF4444).withOpacity(0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 145),
+                child: Container(
+                  height: 34,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
                     ),
-                  ],
-                ),
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Get.to(() => const GovCreateEmergencyView())?.then((_) {
-                      controller.loadDashboardData(silent: true);
-                    });
-                  },
-                  icon: SvgPicture.asset(
-                    'assets/icons/active-alert.svg',
-                    width: 14,
-                    height: 14,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFEF4444).withOpacity(0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  label: Text(
-                    'gov_emergency.new_broadcast'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.bold,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Get.to(() => const GovCreateEmergencyView())?.then((_) {
+                        controller.loadDashboardData(silent: true);
+                      });
+                    },
+                    icon: SvgPicture.asset(
+                      'assets/icons/active-alert.svg',
+                      width: 14,
+                      height: 14,
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 0,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'gov_emergency.new_broadcast'.tr,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
@@ -3973,13 +4158,21 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Text(
-                            item.displayCode,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 9.5,
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            flex: 0,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 120),
+                              child: Text(
+                                item.displayCode,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 9.5,
+                                  fontFamily: 'monospace',
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                           if (item.authority != null) ...[
@@ -4049,11 +4242,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                             size: 14,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'gov_emergency.view_full_details'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                          Flexible(
+                            child: Text(
+                              'gov_emergency.view_full_details'.tr,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ],
@@ -4070,12 +4267,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               size: 14,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'gov_emergency.revoke_broadcast'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFFEF4444),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                'gov_emergency.revoke_broadcast'.tr,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFFEF4444),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -4092,11 +4293,15 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               size: 14,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'gov_emergency.delete_broadcast'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFFEF4444),
-                                fontSize: 11,
+                            Flexible(
+                              child: Text(
+                                'gov_emergency.delete_broadcast'.tr,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFFEF4444),
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ],
@@ -4127,52 +4332,57 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.gps_fixed_rounded,
-                      size: 11,
-                      color: AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      item.displayScope,
-                      style: const TextStyle(
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.gps_fixed_rounded,
+                        size: 11,
                         color: AppColors.textMuted,
-                        fontSize: 9.5,
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '(${item.affectedBusesCount} buses)',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '${item.displayScope} (${item.affectedBusesCount} buses)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 9.5,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.schedule_rounded,
-                      size: 11,
-                      color: AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      item.createdAt != null
-                          ? DateFormat(
-                              'dd MMM, hh:mm a',
-                            ).format(item.createdAt!)
-                          : item.displayDuration,
-                      style: const TextStyle(
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 11,
                         color: AppColors.textMuted,
-                        fontSize: 9,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          item.createdAt != null
+                              ? DateFormat(
+                                  'dd MMM, hh:mm a',
+                                ).format(item.createdAt!)
+                              : item.displayDuration,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 9,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -4183,42 +4393,49 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Severity Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: sevColor.withOpacity(0.14),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: sevColor.withOpacity(0.35),
-                      width: 1,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: sevColor.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: sevColor.withOpacity(0.35),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 10,
+                          color: sevColor,
+                        ),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            item.displaySeverity,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: sevColor,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        size: 10,
-                        color: sevColor,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        item.displaySeverity,
-                        style: TextStyle(
-                          color: sevColor,
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
+                const SizedBox(width: 8),
 
                 // Status Badge
-                _buildCardStatusBadge(item),
+                Flexible(child: _buildCardStatusBadge(item)),
               ],
             ),
           ],
@@ -4244,12 +4461,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
           children: [
             const Icon(Icons.circle, color: Color(0xFF10B981), size: 5),
             const SizedBox(width: 4),
-            Text(
-              'gov_emergency.badge_live_override'.tr,
-              style: const TextStyle(
-                color: Color(0xFF10B981),
-                fontSize: 8,
-                fontWeight: FontWeight.bold,
+            Flexible(
+              child: Text(
+                'gov_emergency.badge_live_override'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF10B981),
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -4514,12 +4735,17 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               size: 16,
                             ),
                           const SizedBox(width: 6),
-                          Text(
-                            isRefreshing ? 'updating'.tr : 'common.refresh'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 130),
+                            child: Text(
+                              isRefreshing ? 'updating'.tr : 'common.refresh'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -4865,7 +5091,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
         crossAxisCount: 2,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 1.25,
+        childAspectRatio: 1.15,
         children: [
           _buildKpiCard(
             title: 'gov_analytics.kpi_total_campaigns'.tr,
@@ -4948,15 +5174,19 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
               ),
             ],
           ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.5,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
           Row(
@@ -5245,12 +5475,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 5),
-          Text(
-            text,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -5352,7 +5586,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
               crossAxisCount: 2,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              childAspectRatio: 2.2,
+              childAspectRatio: 1.85,
               children: [
                 _buildStatusMiniCard(
                   label: 'gov_analytics.active'.tr,
@@ -5423,6 +5657,8 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
           const SizedBox(height: 3),
           Text(
             count,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
@@ -5543,25 +5779,32 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 const SizedBox(width: 8),
 
                 // View All Button (Switches to Campaigns Tab)
-                GestureDetector(
-                  onTap: () => controller.updateNavIndex(1),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'gov_analytics.view_all'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF3B82F6),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 95),
+                  child: GestureDetector(
+                    onTap: () => controller.updateNavIndex(1),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'gov_analytics.view_all'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF3B82F6),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Color(0xFF3B82F6),
-                        size: 16,
-                      ),
-                    ],
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: Color(0xFF3B82F6),
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -5674,7 +5917,13 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               const SizedBox(width: 8),
 
                               // Status Pill
-                              _buildStatusPill(item['status']?.toString() ?? ''),
+                              Flexible(
+                                flex: 0,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 105),
+                                  child: _buildStatusPill(item['status']?.toString() ?? ''),
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 10),
@@ -5694,45 +5943,70 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${'gov_analytics.reach'.tr.toUpperCase()}: ',
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.bold,
+                                Flexible(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          '${'gov_analytics.reach'.tr.toUpperCase()}: ',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: AppColors.textMuted,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      item['reach']?.toString() ?? '',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        flex: 0,
+                                        child: Text(
+                                          item['reach']?.toString() ?? '',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${'gov_analytics.impressions'.tr.toUpperCase()}: ',
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.bold,
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          '${'gov_analytics.impressions'.tr.toUpperCase()}: ',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: AppColors.textMuted,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      item['impressions']?.toString() ?? '',
-                                      style: const TextStyle(
-                                        color: Color(0xFF3B82F6),
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        flex: 0,
+                                        child: Text(
+                                          item['impressions']?.toString() ?? '',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF3B82F6),
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -6006,7 +6280,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
         crossAxisCount: 2,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 1.25,
+        childAspectRatio: 1.15,
         children: [
           _buildKpiCard(
             title: 'gov_analytics.total_qr_scans'.tr,
@@ -6128,12 +6402,16 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              '$scansFormatted ${'gov_analytics.scans_label'.tr} ($pct%)',
-                              style: TextStyle(
-                                color: color,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                '$scansFormatted ${'gov_analytics.scans_label'.tr} ($pct%)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: color,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -6320,12 +6598,20 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             children: [
               Icon(icon, color: color, size: 22),
               const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 9.5,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 9.5,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],

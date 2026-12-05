@@ -490,6 +490,8 @@ class AdvertiserReportsController extends GetxController {
                             Flexible(
                               child: Text(
                                 'open_view_file_btn'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -528,6 +530,8 @@ class AdvertiserReportsController extends GetxController {
                           const SizedBox(width: 6),
                           Text(
                             'copy_path'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white70,
                               fontWeight: FontWeight.bold,

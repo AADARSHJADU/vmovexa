@@ -105,14 +105,20 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                               ),
                               const SizedBox(width: 10),
-                              Text(
-                                'gov_emergency.updating_broadcast'.tr,
-                                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                              Flexible(
+                                child: Text(
+                                  'gov_emergency.updating_broadcast'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                ),
                               ),
                             ],
                           )
                         : Text(
                             'gov_emergency.save_changes'.tr.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.5),
                           ),
                   ),
@@ -127,9 +133,11 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
   Widget _buildFieldLabel(String label, {bool required = false}) {
     return Row(
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold),
+          ),
         ),
         if (required) ...[
           const SizedBox(width: 4),
@@ -193,12 +201,19 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                   children: [
                     Icon(icon, color: isSelected ? color : const Color(0xFF64748B), size: 18),
                     const SizedBox(height: 4),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: isSelected ? color : const Color(0xFF94A3B8),
-                        fontSize: 10.5,
-                        fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: isSelected ? color : const Color(0xFF94A3B8),
+                            fontSize: 10.5,
+                            fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -226,10 +241,15 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'gov_emergency.creative_assets_count'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'gov_emergency.creative_assets_count'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
               ),
+              const SizedBox(width: 8),
               Obx(() => Text(
                     '${controller.mediaItems.length} assets',
                     style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
@@ -245,9 +265,13 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                 child: OutlinedButton.icon(
                   onPressed: () => controller.pickCreativeMedia('Image'),
                   icon: const Icon(Icons.image_outlined, size: 15),
-                  label: Text('gov_emergency.type_image'.tr),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('gov_emergency.type_image'.tr, maxLines: 1),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                     side: const BorderSide(color: Color(0xFF334155)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -258,9 +282,13 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                 child: OutlinedButton.icon(
                   onPressed: () => controller.pickCreativeMedia('Video'),
                   icon: const Icon(Icons.videocam_outlined, size: 15),
-                  label: Text('gov_emergency.type_video'.tr),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('gov_emergency.type_video'.tr, maxLines: 1),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                     side: const BorderSide(color: Color(0xFF334155)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -271,9 +299,13 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                 child: OutlinedButton.icon(
                   onPressed: () => controller.pickCreativeMedia('PDF'),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 15),
-                  label: const Text('PDF'),
+                  label: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('PDF', maxLines: 1),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                     side: const BorderSide(color: Color(0xFF334155)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -407,90 +439,101 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
           // Scope Toggle (All screens vs Location Based)
           Obx(() {
             final isAll = controller.targetAllScreens.value;
-            return Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => controller.targetAllScreens.value = true,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isAll ? const Color(0xFFEF4444).withValues(alpha: 0.15) : const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isAll ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
-                          width: isAll ? 1.5 : 1,
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => controller.targetAllScreens.value = true,
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isAll ? const Color(0xFFEF4444).withValues(alpha: 0.15) : const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isAll ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
+                            width: isAll ? 1.5 : 1,
+                          ),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.hub_rounded, size: 16, color: isAll ? const Color(0xFFEF4444) : const Color(0xFF94A3B8)),
-                              const SizedBox(width: 6),
-                              Text(
-                                'gov_emergency.all_screens_opt'.tr,
-                                style: TextStyle(
-                                  color: isAll ? Colors.white : const Color(0xFF94A3B8),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.hub_rounded, size: 16, color: isAll ? const Color(0xFFEF4444) : const Color(0xFF94A3B8)),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'gov_emergency.all_screens_opt'.tr,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: isAll ? Colors.white : const Color(0xFF94A3B8),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'gov_emergency.all_screens_desc'.tr,
-                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5),
-                          ),
-                        ],
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'gov_emergency.all_screens_desc'.tr,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => controller.targetAllScreens.value = false,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: !isAll ? const Color(0xFFEF4444).withValues(alpha: 0.15) : const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: !isAll ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
-                          width: !isAll ? 1.5 : 1,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => controller.targetAllScreens.value = false,
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: !isAll ? const Color(0xFFEF4444).withValues(alpha: 0.15) : const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: !isAll ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
+                            width: !isAll ? 1.5 : 1,
+                          ),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.radar_rounded, size: 16, color: !isAll ? const Color(0xFFEF4444) : const Color(0xFF94A3B8)),
-                              const SizedBox(width: 6),
-                              Text(
-                                'gov_emergency.location_based'.tr,
-                                style: TextStyle(
-                                  color: !isAll ? Colors.white : const Color(0xFF94A3B8),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.radar_rounded, size: 16, color: !isAll ? const Color(0xFFEF4444) : const Color(0xFF94A3B8)),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'gov_emergency.location_based'.tr,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: !isAll ? Colors.white : const Color(0xFF94A3B8),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'gov_emergency.location_based_desc'.tr,
-                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5),
-                          ),
-                        ],
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'gov_emergency.location_based_desc'.tr,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 9.5),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           }),
 
@@ -634,7 +677,15 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('create_camp_step3_radius_label'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                    Flexible(
+                      child: Text(
+                        'create_camp_step3_radius_label'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Text('${radiusKm.toStringAsFixed(1)} km', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -657,20 +708,30 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
             ),
           ),
           const SizedBox(width: 8),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: ElevatedButton.icon(
-              onPressed: () => controller.addEmergencyGeofence(),
-              icon: const Icon(Icons.add, size: 14, color: Colors.white),
-              label: Text('create_camp_step3_add_location_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ElevatedButton.icon(
+                onPressed: () => controller.addEmergencyGeofence(),
+                icon: const Icon(Icons.add, size: 14, color: Colors.white),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'create_camp_step3_add_location_btn'.tr,
+                    maxLines: 1,
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
               ),
             ),
           ),

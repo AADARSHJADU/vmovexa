@@ -314,54 +314,67 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '#$code',
-                style: const TextStyle(
-                  color: Color(0xFF60A5FA),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.3,
+              Expanded(
+                child: Text(
+                  '#$code',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF60A5FA),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
-              Row(
-                children: [
-                  // Priority Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: priorityColor.withValues(alpha: 0.4)),
-                    ),
-                    child: Text(
-                      _getPriorityLabel(priority),
-                      style: TextStyle(
-                        color: priorityColor,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Priority Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: priorityColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: priorityColor.withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        _getPriorityLabel(priority),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: priorityColor,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
+                    const SizedBox(width: 6),
 
-                  // Status Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: statusBg,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: statusBorder),
-                    ),
-                    child: Text(
-                      statusText,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
+                    // Status Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: statusBg,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: statusBorder),
+                      ),
+                      child: Text(
+                        statusText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -384,21 +397,34 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.folder_outlined, color: Color(0xFF94A3B8), size: 13),
-                  const SizedBox(width: 4),
-                  Text(
-                    category,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
-                  ),
-                ],
-              ),
-              if (createdAt.isNotEmpty)
-                Text(
-                  createdAt.length > 10 ? createdAt.substring(0, 10) : createdAt,
-                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.folder_outlined, color: Color(0xFF94A3B8), size: 13),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              if (createdAt.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: Text(
+                    createdAt.length > 10 ? createdAt.substring(0, 10) : createdAt,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
@@ -422,11 +448,17 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '${c.paginationStartIndex}-${c.paginationEndIndex} ${'gov_reports.of'.tr} $totalItems',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+            Flexible(
+              child: Text(
+                '${c.paginationStartIndex}-${c.paginationEndIndex} ${'gov_reports.of'.tr} $totalItems',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              ),
             ),
+            const SizedBox(width: 8),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded, color: Colors.white70, size: 20),
@@ -437,6 +469,8 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                 const SizedBox(width: 12),
                 Text(
                   '$current / $total',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 12),

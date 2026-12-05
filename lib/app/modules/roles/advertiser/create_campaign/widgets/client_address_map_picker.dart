@@ -365,28 +365,36 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                         Positioned(
                           top: 8,
                           left: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.cardBorder),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.touch_app_rounded, color: Color(0xFF60A5FA), size: 12),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _hasCustomPin
-                                      ? 'lat_lng_coord_label'.trParams({
-                                          'lat': _currentLat.toStringAsFixed(4),
-                                          'lng': _currentLng.toStringAsFixed(4),
-                                        })
-                                      : 'tap_map_to_set_location'.tr,
-                                  style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
-                                ),
-                              ],
+                          right: 8,
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: AppColors.cardBorder),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.touch_app_rounded, color: Color(0xFF60A5FA), size: 12),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      _hasCustomPin
+                                          ? 'lat_lng_coord_label'.trParams({
+                                              'lat': _currentLat.toStringAsFixed(4),
+                                              'lng': _currentLng.toStringAsFixed(4),
+                                            })
+                                          : 'tap_map_to_set_location'.tr,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

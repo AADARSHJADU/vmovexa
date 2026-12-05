@@ -278,6 +278,8 @@ class AdvertiserRaiseTicketView extends GetView<AdvertiserRaiseTicketController>
                                       : const Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF60A5FA), size: 16),
                                   label: Text(
                                     c.isUploadingFile.value ? 'uploading_attachment'.tr : 'choose_file_photo'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       color: Color(0xFF60A5FA),
                                       fontSize: 11,
@@ -357,6 +359,8 @@ class AdvertiserRaiseTicketView extends GetView<AdvertiserRaiseTicketController>
                             ),
                             child: Text(
                               'cancel'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Color(0xFFCBD5E1),
                                 fontSize: 12,
@@ -473,6 +477,8 @@ class AdvertiserRaiseTicketView extends GetView<AdvertiserRaiseTicketController>
             icon: const Icon(Icons.confirmation_number_outlined, size: 13, color: Color(0xFF60A5FA)),
             label: Text(
               'view_ticket_history'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold),
             ),
             style: OutlinedButton.styleFrom(

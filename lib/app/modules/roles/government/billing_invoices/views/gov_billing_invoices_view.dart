@@ -296,19 +296,24 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0x1F3B82F6),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0x4D3B82F6)),
-                          ),
-                          child: Text(
-                            'gov_billing.official_gst_receipts'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
+                        Flexible(
+                          flex: 0,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0x1F3B82F6),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0x4D3B82F6)),
+                            ),
+                            child: Text(
+                              'gov_billing.official_gst_receipts'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF60A5FA),
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
@@ -492,66 +497,80 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    inv.id,
-                    style: const TextStyle(
-                      color: Color(0xFF60A5FA),
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      inv.campaignCode,
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5),
-                    ),
-                  ),
-                ],
-              ),
-
-              // Status Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isPending
-                      ? const Color(0x1FF59E0B)
-                      : const Color(0x1F10B981),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isPending
-                        ? const Color(0x4DF59E0B)
-                        : const Color(0x4D10B981),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!isPending) ...[
-                      const Icon(Icons.check_rounded, color: Color(0xFF34D399), size: 12),
-                      const SizedBox(width: 3),
-                    ] else ...[
-                      const Icon(Icons.hourglass_empty_rounded, color: Color(0xFFFBBF24), size: 11),
-                      const SizedBox(width: 3),
-                    ],
                     Text(
-                      isPending ? 'gov_billing.awaiting_payment'.tr : 'gov_billing.paid_cleared'.tr,
-                      style: TextStyle(
-                        color: isPending ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
-                        fontSize: 9.5,
+                      inv.id,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF60A5FA),
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        inv.campaignCode,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5),
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // Status Badge
+              Flexible(
+                flex: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isPending
+                        ? const Color(0x1FF59E0B)
+                        : const Color(0x1F10B981),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isPending
+                          ? const Color(0x4DF59E0B)
+                          : const Color(0x4D10B981),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isPending) ...[
+                        const Icon(Icons.check_rounded, color: Color(0xFF34D399), size: 12),
+                        const SizedBox(width: 3),
+                      ] else ...[
+                        const Icon(Icons.hourglass_empty_rounded, color: Color(0xFFFBBF24), size: 11),
+                        const SizedBox(width: 3),
+                      ],
+                      Flexible(
+                        child: Text(
+                          isPending ? 'gov_billing.awaiting_payment'.tr : 'gov_billing.paid_cleared'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isPending ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -592,26 +611,36 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    inv.date,
-                    style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
-                  ),
-                  if (inv.dueDate != null)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      '${'gov_billing.due_label'.tr} ${inv.dueDate}',
-                      style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5),
+                      inv.date,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
                     ),
-                ],
+                    if (inv.dueDate != null)
+                      Text(
+                        '${'gov_billing.due_label'.tr} ${inv.dueDate}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5),
+                      ),
+                  ],
+                ),
               ),
-              Text(
-                '₹ ${currencyFormat.format(inv.amount)}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w900,
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 0,
+                child: Text(
+                  '₹ ${currencyFormat.format(inv.amount)}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
@@ -629,7 +658,7 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Color(0xFF334155)),
                     backgroundColor: const Color(0xFF0F172A),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   child: Row(
@@ -637,9 +666,13 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                     children: [
                       const Icon(Icons.visibility_rounded, size: 13, color: Color(0xFF8B5CF6)),
                       const SizedBox(width: 4),
-                      Text(
-                        'gov_billing.action_details'.tr,
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Text(
+                          'gov_billing.action_details'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -655,7 +688,7 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Color(0xFF334155)),
                     backgroundColor: const Color(0xFF0F172A),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   child: Row(
@@ -663,20 +696,21 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                     children: [
                       const Icon(Icons.receipt_long_rounded, size: 13, color: Color(0xFF3B82F6)),
                       const SizedBox(width: 4),
-                      Text(
-                        'gov_billing.action_tax_invoice'.tr,
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Text(
+                          'gov_billing.action_tax_invoice'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-
-
             ],
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           // 3. Download PDF (with primaryGradient)
           Container(
             height: 36,
@@ -696,7 +730,7 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 shadowColor: Colors.transparent,
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               child: Row(
@@ -704,15 +738,17 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                 children: [
                   const Icon(Icons.download_rounded, size: 13, color: Colors.white),
                   const SizedBox(width: 4),
-                  Text(
-                    'gov_billing.action_download_pdf'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      'gov_billing.action_download_pdf'.tr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -742,11 +778,17 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '$start-$end ${'gov_billing.of'.tr} $totalItems',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+            Flexible(
+              child: Text(
+                '$start-$end ${'gov_billing.of'.tr} $totalItems',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+              ),
             ),
+            const SizedBox(width: 8),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
@@ -757,6 +799,8 @@ class GovBillingInvoicesView extends GetView<GovBillingInvoicesController> {
                 ),
                 Text(
                   '${'gov_billing.page'.tr} $current / $total',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.bold),
                 ),
                 IconButton(

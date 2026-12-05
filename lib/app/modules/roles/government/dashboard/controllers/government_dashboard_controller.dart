@@ -539,11 +539,13 @@ class GovernmentDashboardController extends GetxController {
         backgroundColor: const Color(0xFF1E293B),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('gov_confirm_end_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text('gov_confirm_end_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        content: SingleChildScrollView(
+          child: Text('gov_confirm_end_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -551,7 +553,10 @@ class GovernmentDashboardController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Get.back(result: true),
-            child: Text('Confirm'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Confirm'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ],
       ),
@@ -608,30 +613,32 @@ class GovernmentDashboardController extends GetxController {
         backgroundColor: const Color(0xFF1E293B),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('gov_reject_dialog_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('gov_reject_dialog_hint'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: remarksController,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              maxLines: 3,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: const Color(0xFF0F172A),
-                hintText: 'enter_reason_hint'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('gov_reject_dialog_hint'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: remarksController,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                maxLines: 3,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: const Color(0xFF0F172A),
+                  hintText: 'enter_reason_hint'.tr,
+                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -639,7 +646,10 @@ class GovernmentDashboardController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Get.back(result: true),
-            child: Text('Submit'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Submit'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ],
       ),
@@ -675,11 +685,13 @@ class GovernmentDashboardController extends GetxController {
         backgroundColor: const Color(0xFF1E293B),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('gov_confirm_delete_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text('gov_confirm_delete_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        content: SingleChildScrollView(
+          child: Text('gov_confirm_delete_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -687,7 +699,10 @@ class GovernmentDashboardController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Get.back(result: true),
-            child: Text('Confirm'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Confirm'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ],
       ),

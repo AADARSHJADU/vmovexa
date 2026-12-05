@@ -260,12 +260,16 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                             else
                               const Icon(Icons.file_download_outlined, color: Colors.white, size: 17),
                             const SizedBox(width: 6),
-                            Text(
-                              'gov_reports.export_report'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                'gov_reports.export_report'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -717,16 +721,20 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
-                            ),
-                            child: Text(
-                              item['category']?.toString() ?? '',
-                              style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.bold),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                              ),
+                              child: Text(
+                                item['category']?.toString() ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.bold),
+                              ),
                             ),
                           ),
 
@@ -736,15 +744,23 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            item['name']?.toString() ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: Text(
+                              item['name']?.toString() ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            ),
                           ),
-                          Text(
-                            item['id']?.toString() ?? '',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            flex: 0,
+                            child: Text(
+                              item['id']?.toString() ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
+                            ),
                           ),
                         ],
                       ),
@@ -765,7 +781,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               crossAxisCount: 2,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
-              childAspectRatio: 2.3,
+              childAspectRatio: 2.0,
               children: [
                 _buildMetricPill('gov_reports.total_scans'.tr, '${item['qrScans']}', const Color(0xFF3B82F6)),
                 _buildMetricPill('gov_reports.unique_scanners'.tr, '${item['unique']}', Colors.white),
@@ -801,9 +817,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'driver.trips.verified_telemetry'.tr,
-                    style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  Flexible(
+                    flex: 0,
+                    child: Text(
+                      'driver.trips.verified_telemetry'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 9.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -833,9 +854,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(color: valueColor, fontSize: 12, fontWeight: FontWeight.bold),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(color: valueColor, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -906,11 +932,17 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '${'gov_reports.page'.tr} $currentP ${'gov_reports.of'.tr} $totalP ($total items)',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+            Flexible(
+              child: Text(
+                '${'gov_reports.page'.tr} $currentP ${'gov_reports.of'.tr} $totalP ($total items)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+              ),
             ),
+            const SizedBox(width: 8),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 22),

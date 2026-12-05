@@ -110,34 +110,44 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               ),
               const SizedBox(width: 8),
               // Live GPS Count Pill
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
-                        shape: BoxShape.circle,
-                      ),
+              Flexible(
+                flex: 0,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${controller.statWithGps} ${'gov_tracking.on_live_gps_badge'.tr}',
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF10B981),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '${controller.statWithGps} ${'gov_tracking.on_live_gps_badge'.tr}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF34D399),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -224,30 +234,43 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 17),
-                  const SizedBox(width: 6),
-                  Text(
-                    'gov_tracking.vehicle_number'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 17),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'gov_tracking.vehicle_number'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              if (activeId != null && activeId.isNotEmpty)
-                InkWell(
-                  onTap: () => controller.selectVehicle(null),
-                  child: Text(
-                    'gov_tracking.show_all_buses'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFF60A5FA),
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Color(0xFF60A5FA),
+              if (activeId != null && activeId.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: InkWell(
+                    onTap: () => controller.selectVehicle(null),
+                    child: Text(
+                      'gov_tracking.show_all_buses'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF60A5FA),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                        decorationColor: Color(0xFF60A5FA),
+                      ),
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 8),
@@ -337,9 +360,13 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             children: [
               const Icon(Icons.alt_route_rounded, color: AppColors.textSecondary, size: 17),
               const SizedBox(width: 6),
-              Text(
-                'gov_tracking.select_route'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'gov_tracking.select_route'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -852,41 +879,52 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if (eta != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.cardBg,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF4F46E5).withValues(alpha: 0.5)),
-                            ),
-                            child: Text(
-                              eta.mode == 'google_routes'
-                                  ? 'gov_tracking.traffic_eta'.tr
-                                  : '${'gov_tracking.estimated_eta'.tr} (${eta.assumedSpeedKmh} km/h)',
-                              style: const TextStyle(
-                                color: Color(0xFFA5B4FC),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
+                        if (eta != null) ...[
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF4F46E5).withValues(alpha: 0.5)),
+                              ),
+                              child: Text(
+                                eta.mode == 'google_routes'
+                                    ? 'gov_tracking.traffic_eta'.tr
+                                    : '${'gov_tracking.estimated_eta'.tr} (${eta.assumedSpeedKmh} km/h)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFFA5B4FC),
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
-                        InkWell(
-                          onTap: controller.etaLoading.value ? null : controller.recalculateEta,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.cardBg,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF334155)),
-                            ),
-                            child: Text(
-                              'gov_tracking.recalculate'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          flex: 0,
+                          child: InkWell(
+                            onTap: controller.etaLoading.value ? null : controller.recalculateEta,
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF334155)),
+                              ),
+                              child: Text(
+                                'gov_tracking.recalculate'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
@@ -963,9 +1001,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     children: [
                       const Icon(Icons.center_focus_strong_rounded, color: Color(0xFF60A5FA), size: 15),
                       const SizedBox(width: 5),
-                      Text(
-                        'gov_tracking.center_map'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 115),
+                        child: Text(
+                          'gov_tracking.center_map'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -1243,17 +1286,21 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
         children: [
           Row(
             children: [
-              Text(
-                v.id,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'monospace',
+              Flexible(
+                child: Text(
+                  v.id,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              _buildStatusBadge(v.screenStatus),
+              Flexible(flex: 0, child: _buildStatusBadge(v.screenStatus)),
               const Spacer(),
               InkWell(
                 onTap: () => controller.selectVehicle(null),
@@ -1581,24 +1628,31 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      v.displaySpeed,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
+                Flexible(
+                  flex: 0,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        v.displaySpeed,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      sig.label,
-                      style: TextStyle(color: sig.color, fontSize: 11.5, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      Text(
+                        sig.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: sig.color, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

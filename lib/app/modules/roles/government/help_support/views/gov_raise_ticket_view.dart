@@ -72,12 +72,16 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           // 1. Ticket Subject
                           Row(
                             children: [
-                              Text(
-                                'gov_help.ticket_subject'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                              Flexible(
+                                child: Text(
+                                  'gov_help.ticket_subject'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -213,12 +217,16 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           // 3. Issue Description
                           Row(
                             children: [
-                              Text(
-                                'gov_help.description'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                              Flexible(
+                                child: Text(
+                                  'gov_help.description'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 4),
