@@ -452,6 +452,34 @@ class GovCreateCampaignController extends GetxController {
     ever(routeSearchQuery, (_) => filterRoutes());
     ever(selectedCityFilter, (_) => filterRoutes());
 
+    final slotWatchers = <RxInterface<Object?>>[
+      deliveryMode,
+      geofences,
+      selectedTargets,
+      startDate,
+      endDate,
+      selectedDays,
+      dailySlotStart,
+      dailySlotEnd,
+    ];
+    everAll(slotWatchers, (_) {
+      slotAvailable.value = false;
+      slotConflict.value = false;
+      slotConflictMessage.value = '';
+    });
+    debounce<dynamic>(
+      deliveryMode,
+      (_) => checkSlotAvailability(isManual: false),
+      time: const Duration(milliseconds: 500),
+    );
+    for (final rx in slotWatchers.skip(1)) {
+      debounce<dynamic>(
+        rx,
+        (_) => checkSlotAvailability(isManual: false),
+        time: const Duration(milliseconds: 500),
+      );
+    }
+
     final dynamic arg = Get.arguments;
     if (arg is GovCampaignModel) {
       initForEdit(arg);
@@ -1280,14 +1308,16 @@ class GovCreateCampaignController extends GetxController {
     selectedPriority.value = priority;
   }
 
-  Future<void> checkSlotAvailability() async {
+  Future<void> checkSlotAvailability({bool isManual = true}) async {
     isCheckingSlot.value = true;
     try {
       if (deliveryMode.value == 'geofence') {
         final validFences = geofences.where((g) => g.isValid).toList();
         if (validFences.isEmpty) {
           isCheckingSlot.value = false;
-          Get.snackbar('required_label'.tr, 'Please configure valid geofences before checking availability.');
+          if (isManual) {
+            Get.snackbar('required_label'.tr, 'Please configure valid geofences before checking availability.');
+          }
           return;
         }
         final payload = <String, dynamic>{
@@ -1307,37 +1337,123 @@ class GovCreateCampaignController extends GetxController {
           slotConflict.value = res.data!.conflict;
           slotConflictMessage.value = res.data!.message;
           slotAvailable.value = !res.data!.conflict;
-          if (res.data!.conflict) {
-            Get.snackbar(
-              'slot_conflict_detected'.tr,
-              res.data!.message,
-              backgroundColor: const Color(0xFFEF4444),
-              colorText: Colors.white,
-              duration: const Duration(seconds: 4),
-            );
-          } else {
-            Get.snackbar(
-              'slot_availability_title'.tr,
-              res.data!.message.isNotEmpty ? res.data!.message : 'slot_available_success'.tr,
-              backgroundColor: const Color(0xFF10B981),
-              colorText: Colors.white,
-            );
+          if (isManual) {
+            if (res.data!.conflict) {
+              Get.snackbar(
+                'slot_conflict_detected'.tr,
+                res.data!.message,
+                backgroundColor: const Color(0xFFEF4444),
+                colorText: Colors.white,
+                duration: const Duration(seconds: 4),
+              );
+            } else {
+              Get.snackbar(
+                'slot_availability_title'.tr,
+                res.data!.message.isNotEmpty ? res.data!.message : 'slot_available_success'.tr,
+                backgroundColor: const Color(0xFF10B981),
+                colorText: Colors.white,
+              );
+            }
           }
         } else {
           slotConflict.value = false;
           slotAvailable.value = true;
         }
       } else {
-        await Future.delayed(const Duration(milliseconds: 600));
-        slotAvailable.value = true;
-        slotConflict.value = false;
+        final targetsWithRoutes = selectedTargets.where((t) => t.routeId > 0).toList();
+        if (targetsWithRoutes.isEmpty) {
+          isCheckingSlot.value = false;
+          slotAvailable.value = false;
+          slotConflict.value = false;
+          if (isManual) {
+            Get.snackbar(
+              'required_label'.tr,
+              'Select at least one route in the Fleet & Screens step first.',
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+            );
+          }
+          return;
+        }
+
+        final uniqueRoutes = <int, dynamic>{};
+        for (final t in targetsWithRoutes) {
+          uniqueRoutes.putIfAbsent(t.routeId, () => t);
+        }
+
+        final startDateStr = DateFormat('yyyy-MM-dd').format(startDate.value);
+        final endDateStr = DateFormat('yyyy-MM-dd').format(endDate.value);
+        final startTime = dailySlotStart.value;
+        final endTime = dailySlotEnd.value;
+
+        final List<String> conflictingRouteNames = [];
+        for (final t in uniqueRoutes.values) {
+          final params = <String, dynamic>{
+            'routeId': t.routeId.toString(),
+            if (t.vehicleIds.isNotEmpty) 'vehicleIds': t.vehicleIds.join(','),
+            if (t.screenIds.isNotEmpty) 'screenIds': t.screenIds.join(','),
+            'activeDays': selectedDays.join(','),
+            'startDate': startDateStr,
+            'endDate': endDateStr,
+            'startTime': startTime,
+            'endTime': endTime,
+            if (isEditMode.value && editingCampaignId.value.isNotEmpty)
+              'excludeCampaignId': editingCampaignId.value,
+          };
+
+          final res = await _govService.getSlotAvailability(params);
+          final data = res.data;
+          bool hasConflict = data?.conflict ?? false;
+          if (!hasConflict && data != null && data.booked.isNotEmpty) {
+            hasConflict = data.booked.any((b) {
+              if (isEditMode.value &&
+                  editingCampaignId.value.isNotEmpty &&
+                  b['campaignId']?.toString() == editingCampaignId.value) {
+                return false;
+              }
+              final bsRaw = (b['startTime'] ?? b['start_time'] ?? '').toString();
+              final beRaw = (b['endTime'] ?? b['end_time'] ?? '').toString();
+              final bs = bsRaw.length >= 5 ? bsRaw.substring(0, 5) : bsRaw;
+              final be = beRaw.length >= 5 ? beRaw.substring(0, 5) : beRaw;
+              return startTime.compareTo(be) < 0 && bs.compareTo(endTime) < 0;
+            });
+          }
+          if (hasConflict) {
+            final name = t.routeName.toString().isNotEmpty
+                ? t.routeName.toString()
+                : 'Route #${t.routeId}';
+            conflictingRouteNames.add(name);
+          }
+        }
+
         isCheckingSlot.value = false;
-        Get.snackbar(
-          'slot_availability_title'.tr,
-          'slot_available_success'.tr,
-          backgroundColor: const Color(0xFF10B981),
-          colorText: Colors.white,
-        );
+        if (conflictingRouteNames.isNotEmpty) {
+          final msg = 'Slot already booked on: ${conflictingRouteNames.join(', ')}. Pick another time or route.';
+          slotConflict.value = true;
+          slotConflictMessage.value = msg;
+          slotAvailable.value = false;
+          if (isManual) {
+            Get.snackbar(
+              'slot_conflict_detected'.tr,
+              msg,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+              duration: const Duration(seconds: 4),
+            );
+          }
+        } else {
+          slotConflict.value = false;
+          slotConflictMessage.value = '';
+          slotAvailable.value = true;
+          if (isManual) {
+            Get.snackbar(
+              'slot_availability_title'.tr,
+              'slot_available_success'.tr,
+              backgroundColor: const Color(0xFF10B981),
+              colorText: Colors.white,
+            );
+          }
+        }
       }
     } catch (e) {
       isCheckingSlot.value = false;
@@ -1568,13 +1684,38 @@ class GovCreateCampaignController extends GetxController {
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
-    if (clientPhoneController.text.trim().isEmpty) {
+    final phone = clientPhoneController.text.trim();
+    if (phone.isEmpty) {
       Get.snackbar('required_label'.tr, 'enter_customer_mobile_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
-    if (clientEmailController.text.trim().isEmpty) {
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
+      Get.snackbar('required_label'.tr, 'Please enter a valid 10-digit mobile number.',
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    final email = clientEmailController.text.trim();
+    if (email.isEmpty) {
       Get.snackbar('required_label'.tr, 'enter_customer_email_msg'.tr,
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (!GetUtils.isEmail(email)) {
+      Get.snackbar('required_label'.tr, 'Please enter a valid email address.',
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (clientAddressController.text.trim().isEmpty ||
+        clientCityController.text.trim().isEmpty ||
+        clientStateController.text.trim().isEmpty) {
+      Get.snackbar('required_label'.tr, 'Please enter complete department address, city, and state.',
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    final pincode = clientPincodeController.text.trim();
+    if (pincode.isEmpty || !RegExp(r'^[0-9]{6}$').hasMatch(pincode)) {
+      Get.snackbar('required_label'.tr, 'Please enter a valid 6-digit pincode.',
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -1739,17 +1880,26 @@ class GovCreateCampaignController extends GetxController {
         'items': breakdownItems.map((it) => it.toJson()).toList(),
       };
 
-      final slotsPayload = selectedTargets.map((t) {
-        return {
+      final startDateStr = DateFormat('yyyy-MM-dd').format(startDate.value);
+      final endDateStr = DateFormat('yyyy-MM-dd').format(endDate.value);
+      final slotsPayload = selectedTargets
+          .where((t) => t.routeId > 0)
+          .expand((t) {
+        final base = <String, dynamic>{
           'routeId': t.routeId,
-          'startDate': DateFormat('yyyy-MM-dd').format(startDate.value),
-          'endDate': DateFormat('yyyy-MM-dd').format(endDate.value),
+          'startDate': startDateStr,
+          'endDate': endDateStr,
           'startTime': dailySlotStart.value,
           'endTime': dailySlotEnd.value,
           'activeDays': selectedDays.toList(),
-          if (t.screenIds.isNotEmpty) 'screenIds': t.screenIds,
-          if (t.vehicleIds.isNotEmpty) 'vehicleIds': t.vehicleIds,
         };
+        if (t.screenIds.isNotEmpty) {
+          return t.screenIds.map((screenId) => {...base, 'screenId': screenId});
+        }
+        if (t.vehicleIds.isNotEmpty) {
+          return t.vehicleIds.map((vehicleId) => {...base, 'vehicleId': vehicleId});
+        }
+        return [base];
       }).toList();
 
       final authorityName = brandNameController.text.trim().isNotEmpty
@@ -1757,6 +1907,9 @@ class GovCreateCampaignController extends GetxController {
           : (clientCompanyController.text.trim().isNotEmpty
               ? clientCompanyController.text.trim()
               : 'Government Department');
+      final dailyBudgetNum = budgetType.value == 'Daily'
+          ? baseAmountNum
+          : (durationDaysNumber > 0 ? finalTotalAmount / durationDaysNumber : finalTotalAmount);
 
       final payload = {
         'title': nameController.text.trim(),
@@ -1787,25 +1940,39 @@ class GovCreateCampaignController extends GetxController {
         if (deliveryMode.value == 'geofence')
           'geofences': geofences.map((g) => g.toJson()).toList(),
         'targeting_mode': deliveryMode.value == 'geofence' ? 'Geofence' : 'All Screens',
-        'placement': 'All Screens',
+        'placement': 'Rear Screen',
         'timezone': timezone.value,
-        'start_date': DateFormat('yyyy-MM-dd').format(startDate.value),
-        'end_date': DateFormat('yyyy-MM-dd').format(endDate.value),
+        'start_date': startDateStr,
+        'startDate': startDateStr,
+        'end_date': endDateStr,
+        'endDate': endDateStr,
         'duration_days': durationDaysNumber,
+        'durationDays': durationDaysNumber,
         'budget': finalTotalAmount,
+        'daily_budget': dailyBudgetNum,
+        'dailyBudget': dailyBudgetNum,
         'budget_type': budgetType.value,
+        'slot_type': 'exclusive',
         'payment_breakdown': breakdownPayload,
+        'paymentBreakdown': breakdownPayload,
         'qr_code': enableQrCode.value ? qrCodeId.value : null,
         'qr_redirect_url': enableQrCode.value ? qrRedirectUrlController.text.trim() : null,
         'media_url': mediaUrl,
         'media_type': mediaType,
         'media': uploadedMedia,
+        'media_assets': uploadedMedia,
+        'resolution': primaryMedia?['resolution'],
+        'file_size': primaryMedia?['file_size'],
+        'duration_per_play_sec': primaryMedia?['duration_sec'] ?? 15,
         'frequency': repeatFrequency.value,
         'active_days': selectedDays.toList(),
+        'activeDays': selectedDays.toList(),
         'broadcast_start_time': dailySlotStart.value,
+        'broadcastStartTime': dailySlotStart.value,
         'broadcast_end_time': dailySlotEnd.value,
+        'broadcastEndTime': dailySlotEnd.value,
         'targets': deliveryMode.value == 'geofence' ? [] : targetsPayload,
-        if (deliveryMode.value != 'geofence') 'slots': slotsPayload,
+        if (deliveryMode.value != 'geofence' && slotsPayload.isNotEmpty) 'slots': slotsPayload,
         'total_vehicles': totalSelectedVehicles,
         'total_screens': totalSelectedScreens,
       };
@@ -1821,8 +1988,19 @@ class GovCreateCampaignController extends GetxController {
           Get.snackbar('success'.tr, 'broadcast_updated_msg'.tr,
               backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
         } else {
-          Get.snackbar('update_failed_title'.tr, res.message ?? 'failed_update_broadcast_msg'.tr,
-              backgroundColor: const Color(0xFFEF4444), colorText: Colors.white, duration: const Duration(seconds: 4));
+          final isConflict = res.statusCode == 409;
+          if (isConflict) {
+            slotConflict.value = true;
+            slotAvailable.value = false;
+            slotConflictMessage.value = res.message ?? 'slot_conflict_detected'.tr;
+          }
+          Get.snackbar(
+            isConflict ? 'slot_conflict_detected'.tr : 'update_failed_title'.tr,
+            res.message ?? 'failed_update_broadcast_msg'.tr,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 5),
+          );
         }
       } else {
         final res = await _govService.createCampaign(payload);
@@ -1834,8 +2012,19 @@ class GovCreateCampaignController extends GetxController {
           draftSavedAt.value = '';
           draftInfo.value = null;
         } else {
-          Get.snackbar('submission_failed_title'.tr, res.message ?? 'failed_create_broadcast_msg'.tr,
-              backgroundColor: const Color(0xFFEF4444), colorText: Colors.white, duration: const Duration(seconds: 4));
+          final isConflict = res.statusCode == 409;
+          if (isConflict) {
+            slotConflict.value = true;
+            slotAvailable.value = false;
+            slotConflictMessage.value = res.message ?? 'slot_conflict_detected'.tr;
+          }
+          Get.snackbar(
+            isConflict ? 'slot_conflict_detected'.tr : 'submission_failed_title'.tr,
+            res.message ?? 'failed_create_broadcast_msg'.tr,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 5),
+          );
         }
       }
     } catch (e) {

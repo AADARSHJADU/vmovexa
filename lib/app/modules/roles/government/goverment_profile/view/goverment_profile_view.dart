@@ -117,7 +117,7 @@ class GovernmentProfileView extends StatelessWidget {
 
                     // 5. Logout Account Button
                     OutlinedButton.icon(
-                      onPressed: () => c.confirmLogout(context),
+                      onPressed: () => c.showLogoutDialog(context),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.5), width: 1.2),
                         backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.08),

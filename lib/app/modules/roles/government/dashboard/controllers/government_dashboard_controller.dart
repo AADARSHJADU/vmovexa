@@ -1964,11 +1964,11 @@ class GovernmentDashboardController extends GetxController {
     latitudeInputController.dispose();
     longitudeInputController.dispose();
     radiusInputController.dispose();
-    campaignSearchController.dispose();
+    // campaignSearchController.dispose();
     alertHeadlineController.dispose();
     alertMessageController.dispose();
     emergencyNumberController.dispose();
-    emergencySearchController.dispose();
+    // emergencySearchController.dispose();
     super.onClose();
   }
 }

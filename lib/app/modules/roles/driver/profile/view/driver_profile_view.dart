@@ -317,7 +317,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
   // ---------------- Logout ----------------
   Widget _buildLogoutButton() {
     return GestureDetector(
-      onTap: controller.onLogout,
+      onTap: controller.confirmLogout,
       child: Container(
         width: double.infinity,
         height: 50,

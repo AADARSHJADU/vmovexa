@@ -2,6 +2,7 @@
 import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
+import '../models/campaign_model.dart' show SlotAvailabilityModel;
 import '../models/government_models.dart';
 import '../models/notification_model.dart';
 import 'http_client_service.dart';
@@ -218,6 +219,19 @@ class GovernmentService extends GetxService {
       body: payload,
       requiresAuth: true,
       create: (data) => data is Map ? TargetingAvailabilityModel.fromJson(Map<String, dynamic>.from(data)) : TargetingAvailabilityModel(),
+    );
+  }
+
+  /// GET /api/v1/campaigns/slots/availability — Check inventory route/screen/vehicle slot conflict
+  Future<ApiResponseModel<SlotAvailabilityModel>> getSlotAvailability(Map<String, dynamic> params) async {
+    return _http.get<SlotAvailabilityModel>(
+      ApiConstants.campaignSlotAvailability,
+      queryParams: params,
+      requiresAuth: true,
+      create: (data) {
+        final map = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+        return SlotAvailabilityModel.fromJson(map);
+      },
     );
   }
 

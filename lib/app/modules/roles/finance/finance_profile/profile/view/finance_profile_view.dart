@@ -129,7 +129,7 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
 
                       // Logout Row
                       InkWell(
-                        onTap: controller.onLogout,
+                        onTap: controller.confirmLogout,
                         borderRadius: BorderRadius.circular(14),
                         child: Container(
                           width: double.infinity,
@@ -232,9 +232,9 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
               text: 'edit_profile'.tr,
               isGradient: true,
               width: 125,
-              height: 38,
+              height: 30,
               onTap: controller.onEditProfile,
-              prefixIcon: const Icon(Icons.edit_outlined, color: Colors.white, size: 14),
+              // prefixIcon: const Icon(Icons.edit_outlined, color: Colors.white, size: 14),
             ),
           ],
         ),

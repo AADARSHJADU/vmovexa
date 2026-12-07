@@ -16,6 +16,7 @@ import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_con
 import 'package:vmovexa/app/modules/roles/fleet_operator/account_settings/controllers/account_settings_controller.dart';
 
 import '../../../../../theme/app_colors.dart';
+import '../../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
 
 class DriverProfileController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -539,35 +540,39 @@ class DriverProfileController extends GetxController {
     );
   }
 
-  Future<void> onLogout() async {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('logout_from_portal'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-        content: Text(
-          'logout_driver_confirm_msg'.tr,
-          style: const TextStyle(color: Colors.white60, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
-          ),
-          TextButton(
-            onPressed: () async {
-              Get.back();
-              if (Get.isRegistered<AuthService>()) {
-                await AuthService.to.logout();
-              }
-              Get.offAllNamed(Routes.LOGIN);
-            },
-            child: Text('yes_logout'.tr, style: const TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-  }
+  /// Shows logout confirmation dialog before logging out.
+  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performFleetOpLogout();
+  // Future<void> onLogout() async {
+  //   Get.dialog(
+  //     AlertDialog(
+  //       backgroundColor: const Color(0xFF15151F),
+  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  //       title: Text('logout_from_portal'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+  //       content: Text(
+  //         'logout_driver_confirm_msg'.tr,
+  //         style: const TextStyle(color: Colors.white60, fontSize: 13),
+  //       ),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Get.back(),
+  //           child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+  //         ),
+  //         TextButton(
+  //           onPressed: () async {
+  //             Get.back();
+  //             if (Get.isRegistered<AuthService>()) {
+  //               await AuthService.to.logout();
+  //             }
+  //             Get.offAllNamed(Routes.LOGIN);
+  //           },
+  //           child: Text('yes_logout'.tr, style: const TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.w700)),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   String _getDutyStatusLabel(String status) {
     switch (status.toLowerCase()) {

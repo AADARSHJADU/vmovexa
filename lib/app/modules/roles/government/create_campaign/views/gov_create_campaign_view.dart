@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -715,6 +716,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               controller: controller.clientNameController,
               hint: 'gov_nodal_officer_ph'.tr,
               icon: Icons.person_pin_rounded,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
+              ],
             ),
             const SizedBox(height: 14),
 
@@ -763,6 +767,8 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               hint: '+91 98765 43210',
               icon: Icons.phone_rounded,
               keyboardType: TextInputType.phone,
+              maxLength: 10,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 12),
@@ -1777,119 +1783,24 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Obx(() => _buildSectionHeader(
-          title: controller.deliveryMode.value == 'geofence' ? 'geospatial_loc_geofence'.tr : 'step_transit_routes'.tr,
-          subtitle: controller.deliveryMode.value == 'geofence'
-              ? 'gov_create.geofence_step3_sub'.tr
-              : 'gov_step3_subtitle'.tr,
-        )),
-        const SizedBox(height: 12),
-
-        // Delivery Mode Switcher matching Admin Panel
-        Obx(() => Row(
-          children: [
-            Expanded(
-              child: _buildDeliveryModeTab(
-                title: 'gov_create.geofence_targeting'.tr,
-                subtitle: 'gov_create.location_radius'.tr,
-                icon: Icons.radar_rounded,
-                isSelected: controller.deliveryMode.value == 'geofence',
-                onTap: controller.isEditMode.value
-                    ? null
-                    : () {
-                        controller.deliveryMode.value = 'geofence';
-                        controller.fetchTargetingPreview();
-                      },
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildDeliveryModeTab(
-                title: 'gov_create.transit_inventory'.tr,
-                subtitle: 'gov_create.buses_routes'.tr,
-                icon: Icons.directions_bus_rounded,
-                isSelected: controller.deliveryMode.value == 'inventory',
-                onTap: controller.isEditMode.value
-                    ? null
-                    : () {
-                        controller.deliveryMode.value = 'inventory';
-                      },
-              ),
-            ),
-          ],
-        )),
-        const SizedBox(height: 14),
-
         Obx(() {
-          if (controller.deliveryMode.value == 'geofence') {
-            return _buildGeofenceDeliverySection();
-          } else {
+          final isLegacyInventoryEdit =
+              controller.isEditMode.value && controller.deliveryMode.value == 'inventory';
+          return _buildSectionHeader(
+            title: isLegacyInventoryEdit ? 'step_transit_routes'.tr : 'geospatial_loc_geofence'.tr,
+            subtitle: isLegacyInventoryEdit
+                ? 'gov_step3_subtitle'.tr
+                : 'gov_create.geofence_step3_sub'.tr,
+          );
+        }),
+        const SizedBox(height: 14),
+        Obx(() {
+          if (controller.isEditMode.value && controller.deliveryMode.value == 'inventory') {
             return _buildInventoryRoutesSection();
           }
+          return _buildGeofenceDeliverySection();
         }),
       ],
-    );
-  }
-
-  Widget _buildDeliveryModeTab({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool isSelected,
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.15) : AppColors.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF6366F1) : const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: Colors.white, size: 16),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -4127,7 +4038,10 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               ),
               child: TextField(
                 controller: controller.baseAmountController,
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                ],
                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                 onChanged: (_) => controller.breakdownItems.refresh(),
                 decoration: const InputDecoration(
@@ -5821,7 +5735,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Flexible(
+          Expanded(
             child: Text(
               label,
               maxLines: 2,
@@ -5844,7 +5758,9 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
     required String hint,
     IconData? icon,
     int maxLines = 1,
+    int? maxLength,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
     Function(String)? onChanged,
   }) {
     return Container(
@@ -5856,12 +5772,15 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
       child: TextField(
         controller: controller,
         maxLines: maxLines,
+        maxLength: maxLength,
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         onChanged: onChanged,
         style: const TextStyle(color: Colors.white, fontSize: 12),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+          counterText: maxLength != null ? '' : null,
           prefixIcon: icon != null ? Icon(icon, color: AppColors.textMuted, size: 18) : null,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

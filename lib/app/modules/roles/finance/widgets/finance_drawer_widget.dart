@@ -5,6 +5,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
+import '../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
 import '../finance_dashboard/controller/finance_dashboard_controller.dart';
 import '../payments/controller/finance_payments_controller.dart';
 
@@ -295,7 +296,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onTap: () => _handleLogout(context),
+                onTap: () => confirmLogout(),
               ),
             ),
           ],
@@ -310,25 +311,30 @@ class FinanceDrawerWidget extends StatelessWidget {
     }
   }
 
-  void _handleLogout(BuildContext context) {
-    Navigator.pop(context);
-    Get.defaultDialog(
-      title: 'confirm_logout'.tr,
-      middleText: 'confirm_logout_finance_msg'.tr,
-      textConfirm: 'log_out'.tr,
-      textCancel: 'cancel'.tr,
-      confirmTextColor: Colors.white,
-      buttonColor: Colors.redAccent,
-      onConfirm: () {
-        try {
-          if (Get.isRegistered<StorageService>()) {
-            StorageService.to.clearAuth();
-          }
-        } catch (_) {}
-        Get.offAllNamed(Routes.LOGIN);
-      },
-    );
-  }
+  // void _handleLogout(BuildContext context) {
+  //   Navigator.pop(context);
+  //   Get.defaultDialog(
+  //     title: 'confirm_logout'.tr,
+  //     middleText: 'confirm_logout_finance_msg'.tr,
+  //     textConfirm: 'log_out'.tr,
+  //     textCancel: 'cancel'.tr,
+  //     confirmTextColor: Colors.white,
+  //     buttonColor: Colors.redAccent,
+  //     onConfirm: () {
+  //       try {
+  //         if (Get.isRegistered<StorageService>()) {
+  //           StorageService.to.clearAuth();
+  //         }
+  //       } catch (_) {}
+  //       Get.offAllNamed(Routes.LOGIN);
+  //     },
+  //   );
+  // }
+  /// Shows logout confirmation dialog before logging out.
+  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performFleetOpLogout();
+
 
   Widget _buildSectionHeader(String title) {
     return Padding(

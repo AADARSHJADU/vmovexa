@@ -11,6 +11,8 @@ import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 
+import '../../../../../theme/app_colors.dart';
+
 class GovernmentProfileController extends GetxController {
   final AuthService _authService = AuthService.to;
   GovernmentService get _govService => GovernmentService.to;
@@ -345,86 +347,117 @@ class GovernmentProfileController extends GetxController {
   }
 
   /// Confirmation bottom sheet before logging out
-  void confirmLogout(BuildContext context) {
-    Get.bottomSheet(
-      Container(
-        padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  void showLogoutDialog(BuildContext context,) {
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('confirm_logout'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        content: Text(
+          'logout_confirmation_msg'.tr,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.logout_rounded,
-                color: Color(0xFFEF4444),
-                size: 28,
-              ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text('cancel'.tr, style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Get.back();
+              await logout();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            const SizedBox(height: 16),
-            Text(
-              'logout_account'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'logout_officer_confirm_msg'.tr,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
-                fontSize: 13,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Get.back(),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF334155)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: Text('Cancel'.tr, style: const TextStyle(color: Colors.white70)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      Get.back();
-                      await logout();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEF4444),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: Text('logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+            child: Text('logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
-      isScrollControlled: true,
     );
   }
+
+  // void confirmLogout(BuildContext context) {
+  //   Get.bottomSheet(
+  //     Container(
+  //       padding: const EdgeInsets.all(24),
+  //       decoration: const BoxDecoration(
+  //         color: Color(0xFF1E293B),
+  //         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  //       ),
+  //       child: Column(
+  //         mainAxisSize: MainAxisSize.min,
+  //         children: [
+  //           Container(
+  //             width: 56,
+  //             height: 56,
+  //             decoration: BoxDecoration(
+  //               color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+  //               shape: BoxShape.circle,
+  //             ),
+  //             child: const Icon(
+  //               Icons.logout_rounded,
+  //               color: Color(0xFFEF4444),
+  //               size: 28,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 16),
+  //           Text(
+  //             'logout_account'.tr,
+  //             style: const TextStyle(
+  //               color: Colors.white,
+  //               fontSize: 18,
+  //               fontWeight: FontWeight.bold,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 8),
+  //           Text(
+  //             'logout_officer_confirm_msg'.tr,
+  //             textAlign: TextAlign.center,
+  //             style: const TextStyle(
+  //               color: Color(0xFF94A3B8),
+  //               fontSize: 13,
+  //               height: 1.4,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 24),
+  //           Row(
+  //             children: [
+  //               Expanded(
+  //                 child: OutlinedButton(
+  //                   onPressed: () => Get.back(),
+  //                   style: OutlinedButton.styleFrom(
+  //                     side: const BorderSide(color: Color(0xFF334155)),
+  //                     padding: const EdgeInsets.symmetric(vertical: 14),
+  //                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  //                   ),
+  //                   child: Text('Cancel'.tr, style: const TextStyle(color: Colors.white70)),
+  //                 ),
+  //               ),
+  //               const SizedBox(width: 12),
+  //               Expanded(
+  //                 child: ElevatedButton(
+  //                   onPressed: () async {
+  //                     Get.back();
+  //                     await logout();
+  //                   },
+  //                   style: ElevatedButton.styleFrom(
+  //                     backgroundColor: const Color(0xFFEF4444),
+  //                     padding: const EdgeInsets.symmetric(vertical: 14),
+  //                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  //                   ),
+  //                   child: Text('logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //     isScrollControlled: true,
+  //   );
+  // }
 
   Future<void> logout() async {
     try {

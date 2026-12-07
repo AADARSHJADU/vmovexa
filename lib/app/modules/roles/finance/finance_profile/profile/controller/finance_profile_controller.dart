@@ -10,6 +10,8 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/home/controller/finance_home_controller.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
+import '../../../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
+
 class FinanceProfileController extends GetxController {
   // ---------------- Identity (from session user & GET /auth/me) ----------------
   final RxString fullName = 'Finance Officer'.obs;
@@ -503,45 +505,50 @@ class FinanceProfileController extends GetxController {
     Get.toNamed(Routes.TERMS_CONDITIONS, arguments: {'role': 'ROLE-FINANCE-OFFICER'});
   }
 
-  void onLogout() {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'confirm_logout_finance_title'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'confirm_logout_finance_prompt'.tr,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              try {
-                if (Get.isRegistered<AuthService>()) {
-                  await AuthService.to.logout();
-                }
-              } catch (_) {}
-              Get.offAllNamed(Routes.LOGIN);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: Text(
-              'confirm_logout_finance_title'.tr,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  /// Shows logout confirmation dialog before logging out.
+  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performFleetOpLogout();
+
+  // void onLogout() {
+  //   Get.dialog(
+  //     AlertDialog(
+  //       backgroundColor: const Color(0xFF15151F),
+  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  //       title: Text(
+  //         'confirm_logout_finance_title'.tr,
+  //         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+  //       ),
+  //       content: Text(
+  //         'confirm_logout_finance_prompt'.tr,
+  //         style: const TextStyle(color: Colors.white70),
+  //       ),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Get.back(),
+  //           child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+  //         ),
+  //         ElevatedButton(
+  //           onPressed: () async {
+  //             Get.back();
+  //             try {
+  //               if (Get.isRegistered<AuthService>()) {
+  //                 await AuthService.to.logout();
+  //               }
+  //             } catch (_) {}
+  //             Get.offAllNamed(Routes.LOGIN);
+  //           },
+  //           style: ElevatedButton.styleFrom(
+  //             backgroundColor: const Color(0xFFEF4444),
+  //             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  //           ),
+  //           child: Text(
+  //             'confirm_logout_finance_title'.tr,
+  //             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 }

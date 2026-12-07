@@ -420,7 +420,7 @@ class DriverDrawer extends StatelessWidget {
 
             // --- BOTTOM LOGOUT PORTAL ---
             const Divider(color: kBorder, height: 1),
-            _buildLogoutTile(context),
+            _buildLogoutTile(context,dashboardCtrl),
           ],
         ),
       ),
@@ -724,11 +724,14 @@ class DriverDrawer extends StatelessWidget {
   }
 
   // --- Bottom Logout Tile & Confirmation Dialog ---
-  Widget _buildLogoutTile(BuildContext context) {
+  Widget _buildLogoutTile(BuildContext context,controller) {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: InkWell(
-        onTap: () => _showLogoutConfirmation(context),
+        onTap: (){
+          controller.confirmLogout();
+        },
+        // onTap: () => _showLogoutConfirmation(context),
         borderRadius: BorderRadius.circular(10),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -745,7 +748,7 @@ class DriverDrawer extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'logout_portal'.tr,
+                  'logout'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -763,107 +766,107 @@ class DriverDrawer extends StatelessWidget {
     );
   }
 
-  void _showLogoutConfirmation(BuildContext context) {
-    Get.bottomSheet(
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF151522),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: kBorder, width: 1.2)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 24),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'logout_from_portal'.tr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'end_current_driving_session'.tr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'logout_driver_confirm_msg'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4),
-            ),
-            const SizedBox(height: 22),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      side: const BorderSide(color: kBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      backgroundColor: const Color(0xFFEF4444),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: () async {
-                      Get.back(); // close bottomsheet
-                      if (Get.isRegistered<AuthService>()) {
-                        await AuthService.to.logout();
-                      }
-                      Get.offAllNamed(Routes.LOGIN);
-                    },
-                    child: Text(
-                      'yes_logout'.tr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-      isScrollControlled: true,
-    );
-  }
+  // void _showLogoutConfirmation(BuildContext context) {
+  //   Get.bottomSheet(
+  //     Container(
+  //       padding: const EdgeInsets.all(22),
+  //       decoration: const BoxDecoration(
+  //         color: Color(0xFF151522),
+  //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  //         border: Border(top: BorderSide(color: kBorder, width: 1.2)),
+  //       ),
+  //       child: Column(
+  //         mainAxisSize: MainAxisSize.min,
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Row(
+  //             children: [
+  //               Container(
+  //                 padding: const EdgeInsets.all(10),
+  //                 decoration: BoxDecoration(
+  //                   color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+  //                   shape: BoxShape.circle,
+  //                 ),
+  //                 child: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 24),
+  //               ),
+  //               const SizedBox(width: 14),
+  //               Expanded(
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     Text(
+  //                       'logout_from_portal'.tr,
+  //                       maxLines: 1,
+  //                       overflow: TextOverflow.ellipsis,
+  //                       style: const TextStyle(
+  //                         color: Colors.white,
+  //                         fontSize: 16,
+  //                         fontWeight: FontWeight.bold,
+  //                       ),
+  //                     ),
+  //                     const SizedBox(height: 2),
+  //                     Text(
+  //                       'end_current_driving_session'.tr,
+  //                       maxLines: 1,
+  //                       overflow: TextOverflow.ellipsis,
+  //                       style: const TextStyle(color: Colors.white54, fontSize: 11),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //           const SizedBox(height: 18),
+  //           Text(
+  //             'logout_driver_confirm_msg'.tr,
+  //             style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4),
+  //           ),
+  //           const SizedBox(height: 22),
+  //           Row(
+  //             children: [
+  //               Expanded(
+  //                 child: OutlinedButton(
+  //                   style: OutlinedButton.styleFrom(
+  //                     padding: const EdgeInsets.symmetric(vertical: 13),
+  //                     side: const BorderSide(color: kBorder),
+  //                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  //                   ),
+  //                   onPressed: () => Get.back(),
+  //                   child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+  //                 ),
+  //               ),
+  //               const SizedBox(width: 12),
+  //               Expanded(
+  //                 child: ElevatedButton(
+  //                   style: ElevatedButton.styleFrom(
+  //                     padding: const EdgeInsets.symmetric(vertical: 13),
+  //                     backgroundColor: const Color(0xFFEF4444),
+  //                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  //                   ),
+  //                   onPressed: () async {
+  //                     Get.back(); // close bottomsheet
+  //                     if (Get.isRegistered<AuthService>()) {
+  //                       await AuthService.to.logout();
+  //                     }
+  //                     Get.offAllNamed(Routes.LOGIN);
+  //                   },
+  //                   child: Text(
+  //                     'yes_logout'.tr,
+  //                     maxLines: 1,
+  //                     overflow: TextOverflow.ellipsis,
+  //                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //           const SizedBox(height: 8),
+  //         ],
+  //       ),
+  //     ),
+  //     isScrollControlled: true,
+  //   );
+  // }
 }
 
 extension StringExtension on String {

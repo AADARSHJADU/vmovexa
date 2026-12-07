@@ -742,7 +742,17 @@ class GovCampaignModel {
       for (int i = 0; i < raw.length; i++) {
         final m = raw[i];
         if (m is Map) {
-          final url = (m['file_url'] ?? m['fileUrl'] ?? m['url'] ?? '').toString();
+          final url = (m['file_url'] ??
+                  m['fileUrl'] ??
+                  m['media_url'] ??
+                  m['mediaUrl'] ??
+                  m['url'] ??
+                  m['file_path'] ??
+                  m['filePath'] ??
+                  '')
+              .toString()
+              .trim();
+          if (url.isEmpty) continue;
           final rawType = (m['media_type'] ?? m['mediaType'] ?? 'image').toString().toLowerCase();
           final isVideo = rawType == 'video' || url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.webm');
           final isPdf = rawType == 'pdf' || url.endsWith('.pdf');

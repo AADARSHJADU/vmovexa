@@ -563,6 +563,7 @@ class GovCampaignDetailsController extends GetxController {
   }
 
   Future<void> handleOpenUrl(String url) async {
+    print('url==$url');
     if (url.isEmpty) return;
     try {
       final uri = Uri.parse(url);

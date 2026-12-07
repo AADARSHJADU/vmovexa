@@ -334,7 +334,7 @@ class DriverHomeController extends GetxController {
   void _loadQuickActions() {
     quickActions.assignAll([
       DriverQuickAction(
-        title: 'my_routes_trips',
+        title: 'My Assigned Routes',
         subtitle: 'live_corridor_cockpit',
         icon: 'assets/icons/bus.svg',
         color: const Color(0xFF1C68FD),
@@ -343,7 +343,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: true,
       ),
       DriverQuickAction(
-        title: 'shift_timetables',
+        title: 'Shift Schedule',
         subtitle: 'seven_day_roster',
         icon: 'assets/icons/calendar.svg',
         color: const Color(0xFF3F7BF5),
@@ -352,7 +352,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: true,
       ),
       DriverQuickAction(
-        title: 'kyc_documents',
+        title: 'Documents',
         subtitle: 'license_compliance',
         icon: 'assets/icons/advertiser_ic/layers.svg',
         color: const Color(0xFF1C68FD),
@@ -360,7 +360,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: false,
       ),
       DriverQuickAction(
-        title: 'sos_report',
+        title: 'Report Road Accident',
         subtitle: 'sos_roadside_log',
         icon: 'assets/icons/advertiser_ic/speaker.svg',
         color: const Color(0xFFFF4D9E),
