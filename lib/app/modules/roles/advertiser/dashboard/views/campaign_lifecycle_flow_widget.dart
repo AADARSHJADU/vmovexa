@@ -66,48 +66,42 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                           ),
                         ],
                       ),*/
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            flex: 2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: const Color(0xFF6366F1).withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Text(
-                                'vmovexa_dooh_engine'.tr,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF818CF8),
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5,
-                                ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: const Color(0xFF6366F1).withValues(alpha: 0.4),
                               ),
                             ),
-                          ),
-
-                          const SizedBox(width: 6),
-
-                          Expanded(
-                            flex: 3,
                             child: Text(
-                              'end_to_end_campaign_flow'.tr,
+                              'vmovexa_dooh_engine'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 10,
+                                color: Color(0xFF818CF8),
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
                               ),
+                            ),
+                          ),
+                          Text(
+                            'end_to_end_campaign_flow'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 10,
                             ),
                           ),
                         ],
@@ -124,6 +118,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Obx(() => GestureDetector(
                       onTap: controller.toggleDiagram,
                       child: Container(
@@ -135,6 +130,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                         ),
                         child: Text(
                           controller.showDiagram.value ? 'hide_diagram'.tr : 'show_diagram'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFF818CF8),
                             fontSize: 10,
@@ -205,12 +202,16 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: isSelected ? Colors.white : AppColors.textMuted),
               const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -383,18 +384,23 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                               ),
                               child: Icon(step['icon'] as IconData, color: color, size: 16),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFF8B5CF6) : const Color(0xFF1E293B),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                isSelected ? 'active_badge'.tr : '${'step_prefix'.tr} $stepId',
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : AppColors.textMuted,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.bold,
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? const Color(0xFF8B5CF6) : const Color(0xFF1E293B),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  isSelected ? 'active_badge'.tr : '${'step_prefix'.tr} $stepId',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isSelected ? Colors.white : AppColors.textMuted,
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
@@ -591,6 +597,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                         ),
                         child: Text(
                           step['api'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFF34D399),
                             fontFamily: 'monospace',

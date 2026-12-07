@@ -227,6 +227,8 @@ class AdvertiserProfileContent extends StatelessWidget {
                       ),
                       child: Obx(() => Text(
                             controller.displayRole.value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Color(0xFF93C5FD),
                               fontSize: 9.5,
@@ -244,6 +246,8 @@ class AdvertiserProfileContent extends StatelessWidget {
                     const SizedBox(height: 2),
                     Obx(() => Text(
                           '${'advertiser_id_label'.tr}: ${controller.advId.value}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontFamily: 'monospace'),
                         )),
                   ],
@@ -492,11 +496,15 @@ class AdvertiserProfileContent extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                     ),
                   ],
@@ -538,11 +546,16 @@ class AdvertiserProfileContent extends StatelessWidget {
                   child: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
                 ),
                 const SizedBox(width: 10),
-                Text('log_out_of_account'.tr,
-                  style: TextStyle(
-                    color: Color(0xFFEF4444),
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Text(
+                    'log_out_of_account'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFEF4444),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

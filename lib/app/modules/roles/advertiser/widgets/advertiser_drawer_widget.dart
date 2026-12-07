@@ -329,6 +329,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                 leading: const Icon(Icons.logout, color: Colors.redAccent, size: 22),
                 title: Text(
                   'log_out'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.redAccent,
                     fontSize: 14,
@@ -364,13 +366,17 @@ class AdvertiserDrawerWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
+          Expanded(
+            child: Text(
+              title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.0,
+              ),
             ),
           ),
         ],
@@ -435,6 +441,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'cancel'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFF94A3B8)),
               ),
             ),
@@ -459,6 +467,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                 },
                 child: Text(
                   'log_out'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

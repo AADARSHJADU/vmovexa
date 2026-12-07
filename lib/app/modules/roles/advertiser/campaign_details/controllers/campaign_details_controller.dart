@@ -1107,10 +1107,12 @@ class CampaignDetailsController extends GetxController {
             '${campaign.value.displayTitle}: ${'end_campaign_confirm_desc'.tr}',
             style: const TextStyle(color: Color(0xFF94A3B8))),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr)),
+          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
             child: Text('end_broadcast'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
           ),
         ],
@@ -1133,10 +1135,12 @@ class CampaignDetailsController extends GetxController {
             'delete_campaign_confirm_desc'.tr,
             style: const TextStyle(color: Color(0xFF94A3B8))),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr)),
+          TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
             child: Text('delete'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
           ),
         ],
@@ -1223,8 +1227,12 @@ class CampaignDetailsController extends GetxController {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('share_checkout_link'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text('share_checkout_link'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white70, size: 20),
                     onPressed: () => Get.back(),
@@ -1268,7 +1276,7 @@ class CampaignDetailsController extends GetxController {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
-                    child: Text('send_sms'.tr, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                    child: Text('send_sms'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11)),
                   ),
                 ],
               ),
@@ -1309,7 +1317,7 @@ class CampaignDetailsController extends GetxController {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
-                    child: Text('send_email'.tr, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                    child: Text('send_email'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11)),
                   ),
                 ],
               ),

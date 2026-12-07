@@ -32,7 +32,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                   ElevatedButton(
                     onPressed: () => Get.back(),
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1)),
-                    child: Text('cancel_return_btn'.tr),
+                    child: Text('cancel_return_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
@@ -215,36 +215,43 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text('amount_received_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text('amount_received_label'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.lock_outline_rounded, size: 10, color: Color(0xFFFBBF24)),
-                              const SizedBox(width: 3),
-                              Text('locked_badge'.tr, style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 9, fontWeight: FontWeight.bold)),
-                            ],
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.lock_outline_rounded, size: 10, color: Color(0xFFFBBF24)),
+                                const SizedBox(width: 3),
+                                Text('locked_badge'.tr, style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 9, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text('sanctioned_budget_fixed_note'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                  ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text('sanctioned_budget_fixed_note'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '₹${controller.totalAmount.toStringAsFixed(0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Color(0xFF34D399), fontSize: 18, fontWeight: FontWeight.w900),
                 ),
               ],
@@ -277,7 +284,9 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                 children: [
                   const Icon(Icons.credit_card_rounded, color: Color(0xFFF59E0B), size: 16),
                   const SizedBox(width: 8),
-                  Text('select_offline_method'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text('select_offline_method'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  ),
                 ],
               ),
               SizedBox(height: 5,),
@@ -298,7 +307,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               crossAxisCount: 2,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              childAspectRatio: 2.2,
+              childAspectRatio: 2.0,
             ),
             itemBuilder: (context, index) {
               final m = controller.paymentMethods[index];
@@ -632,6 +641,8 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                           : const Icon(Icons.file_upload_outlined, size: 16, color: Colors.white),
                       label: Text(
                         controller.isUploadingFile.value ? 'uploading_status'.tr : 'choose_file_btn'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -807,9 +818,13 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'view_attachment'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      'view_attachment'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(ctx).pop(),
@@ -883,7 +898,14 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                           children: [
                             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
                             const SizedBox(width: 10),
-                            Text('recording_payment_status'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                            Flexible(
+                              child: Text(
+                                'recording_payment_status'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                            ),
                           ],
                         )
                       : Row(
@@ -894,6 +916,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
                             Flexible(
                               child: Text(
                                 'confirm_record_payment_btn'.tr,
+                                maxLines: 1,
                                 style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -917,7 +940,7 @@ class RecordOfflinePaymentView extends GetView<RecordOfflinePaymentController> {
               side: const BorderSide(color: AppColors.cardBorder),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text('cancel_return_btn'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+            child: Text('cancel_return_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
           ),
         ),
       ],

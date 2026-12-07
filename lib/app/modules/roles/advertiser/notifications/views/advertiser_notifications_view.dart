@@ -359,16 +359,20 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                             ),
                             const SizedBox(width: 6),
                             // Category Tag
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF334155)),
-                              ),
-                              child: Text(
-                                controller.getCategoryLabel(item.category),
-                                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0F172A),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: const Color(0xFF334155)),
+                                ),
+                                child: Text(
+                                  controller.getCategoryLabel(item.category),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
+                                ),
                               ),
                             ),
                             if (!isRead) ...[
@@ -397,12 +401,16 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              item.time,
-                              style: const TextStyle(
-                                color: Color(0xFF64748B),
-                                fontSize: 10,
-                                fontFamily: 'monospace',
+                            Expanded(
+                              child: Text(
+                                item.time,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF64748B),
+                                  fontSize: 10,
+                                  fontFamily: 'monospace',
+                                ),
                               ),
                             ),
                             if (!isRead)
@@ -415,7 +423,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                                     children: [
                                       const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 14),
                                       const SizedBox(width: 2),
-                                      Text('mark_as_read'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
+                                      Text('mark_as_read'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
                                     ],
                                   ),
                                 ),

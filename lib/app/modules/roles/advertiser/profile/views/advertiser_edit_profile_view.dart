@@ -25,6 +25,8 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text('account_settings'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -34,7 +36,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                   ),
                   const SizedBox(width: 4),
                   Obx(() => Container(
@@ -62,7 +64,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                                   children: [
                                     const Icon(Icons.check_rounded, color: Colors.white, size: 16),
                                     const SizedBox(width: 4),
-                                    Text('save'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                    Text('save'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                         ),
@@ -211,7 +213,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   icon: const Icon(Icons.camera_alt_outlined, size: 14, color: Color(0xFF8B5CF6)),
-                  label: Text('change_btn'.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  label: Text('change_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -317,8 +319,12 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
             children: [
               Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF3B82F6), shape: BoxShape.circle)),
               const SizedBox(width: 8),
-              Text('personal_information_sec'.tr,
-                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              Expanded(
+                child: Text('personal_information_sec'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                ),
               ),
             ],
           ),
@@ -404,9 +410,13 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'brand_agency_info_sec'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              Expanded(
+                child: Text(
+                  'brand_agency_info_sec'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                ),
               ),
             ],
           ),
@@ -483,8 +493,12 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
             children: [
               Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle)),
               const SizedBox(width: 8),
-              Text('preferences_timezone_sec'.tr,
-                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              Expanded(
+                child: Text('preferences_timezone_sec'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                ),
               ),
             ],
           ),
@@ -585,7 +599,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text('cancel'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),
         ),
         const SizedBox(height: 12),
@@ -608,7 +622,9 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                         children: [
                           const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
                           const SizedBox(width: 8),
-                          Text('saving_status'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                          Flexible(
+                            child: Text('saving_status'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                          ),
                         ],
                       )
                     : Row(
@@ -616,7 +632,9 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                         children: [
                           const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
                           const SizedBox(width: 6),
-                          Text('save_account_changes'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                          Flexible(
+                            child: Text('save_account_changes'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                          ),
                         ],
                       ),
               )),

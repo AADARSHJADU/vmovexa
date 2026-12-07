@@ -106,10 +106,15 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             broadcast.displayCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 10.5,
@@ -117,7 +122,6 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: 8),
                           _buildStatusBadge(broadcast),
                         ],
                       ),
@@ -144,7 +148,9 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Severity & Scope Badges Bar
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -158,19 +164,22 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                           children: [
                             Icon(Icons.warning_amber_rounded, size: 12, color: sevColor),
                             const SizedBox(width: 5),
-                            Text(
-                              '${broadcast.displaySeverity} ${'severity_badge'.tr}',
-                              style: TextStyle(
-                                color: sevColor,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
+                            Flexible(
+                              child: Text(
+                                '${broadcast.displaySeverity} ${'severity_badge'.tr}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: sevColor,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
@@ -183,12 +192,16 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                           children: [
                             const Icon(Icons.gps_fixed_rounded, size: 11, color: Color(0xFF60A5FA)),
                             const SizedBox(width: 5),
-                            Text(
-                              broadcast.displayScope,
-                              style: const TextStyle(
-                                color: Color(0xFF60A5FA),
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                broadcast.displayScope,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF60A5FA),
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -391,6 +404,8 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         icon: const Icon(Icons.cancel_outlined, color: Colors.white, size: 16),
                         label: Text(
                           'gov_emergency.revoke_broadcast'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -425,6 +440,8 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 16),
                         label: Text(
                           'gov_emergency.delete_broadcast'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFFEF4444),
                             fontSize: 12,
@@ -448,12 +465,16 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: AppColors.textSecondary),
         const SizedBox(width: 6),
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
@@ -501,7 +522,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 decoration: isPhone ? TextDecoration.underline : TextDecoration.none,
               ),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -524,12 +545,16 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
           children: [
             const Icon(Icons.circle, color: Color(0xFF10B981), size: 6),
             const SizedBox(width: 4),
-            Text(
-              'status_live_override'.tr,
-              style: const TextStyle(
-                color: Color(0xFF10B981),
-                fontSize: 8.5,
-                fontWeight: FontWeight.bold,
+            Flexible(
+              child: Text(
+                'status_live_override'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF10B981),
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],

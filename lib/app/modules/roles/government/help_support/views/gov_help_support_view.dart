@@ -271,55 +271,75 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.shield_outlined, color: Colors.white, size: 13),
-                    const SizedBox(width: 5),
-                    Obx(
-                      () => Text(
-                        controller.deskBadge.value.isNotEmpty
-                            ? controller.deskBadge.value
-                            : 'gov_help.desk_badge'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.shield_outlined, color: Colors.white, size: 13),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Obx(
+                            () => Text(
+                              controller.deskBadge.value.isNotEmpty
+                                  ? controller.deskBadge.value
+                                  : 'gov_help.desk_badge'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.5)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.bolt_rounded, color: Color(0xFF34D399), size: 13),
-                    const SizedBox(width: 3),
-                    Text(
-                      'four_hour_sla_badge'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFFD1FAE5),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                      ),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 0,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.5)),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bolt_rounded, color: Color(0xFF34D399), size: 13),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            'four_hour_sla_badge'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFD1FAE5),
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -410,7 +430,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                     onTap: controller.callCivicDesk,
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
@@ -421,12 +441,16 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                         children: [
                           const Icon(Icons.phone_rounded, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
-                          Text(
-                            'call_desk_btn'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Text(
+                              'call_desk_btn'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -443,7 +467,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                     onTap: controller.emailCivicDesk,
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
@@ -454,12 +478,16 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                         children: [
                           const Icon(Icons.email_outlined, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
-                          Text(
-                            'email_desk_btn'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Text(
+                              'email_desk_btn'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -594,15 +622,20 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'gov_help.sops_and_guides'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
+            Expanded(
+              child: Text(
+                'gov_help.sops_and_guides'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Obx(
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -638,7 +671,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               crossAxisCount: 2,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: 1.15,
+              childAspectRatio: 0.98,
             ),
             itemCount: items.length,
             itemBuilder: (ctx, idx) {
@@ -734,14 +767,19 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'gov_help.download_read_sop'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        'gov_help.download_read_sop'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF60A5FA),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 4),
                     const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 12),
                   ],
                 ),
@@ -761,15 +799,20 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'gov_help.faqs_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
+            Expanded(
+              child: Text(
+                'gov_help.faqs_title'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Obx(
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -945,19 +988,25 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.play_circle_fill_rounded, color: Color(0xFFA78BFA), size: 22),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_help.video_tutorials'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.play_circle_fill_rounded, color: Color(0xFFA78BFA), size: 22),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'gov_help.video_tutorials'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, color: Colors.white70),
@@ -1010,22 +1059,31 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      Text(
-                                        v.category,
-                                        style: const TextStyle(
-                                          color: Color(0xFF94A3B8),
-                                          fontSize: 10,
+                                      Flexible(
+                                        child: Text(
+                                          v.category,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF94A3B8),
+                                            fontSize: 10,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       const Text('•', style: TextStyle(color: Color(0xFF64748B))),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        v.duration,
-                                        style: const TextStyle(
-                                          color: Color(0xFF60A5FA),
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        flex: 0,
+                                        child: Text(
+                                          v.duration,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF60A5FA),
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],

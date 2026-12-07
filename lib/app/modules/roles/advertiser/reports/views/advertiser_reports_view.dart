@@ -146,12 +146,16 @@ class AdvertiserReportsContent extends StatelessWidget {
                       )
                     : const Icon(Icons.description_outlined, color: Colors.white, size: 18),
                 const SizedBox(width: 8),
-                Text(
-                  controller.isGenerating.value ? 'exporting_text'.tr : 'export_csv'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Text(
+                    controller.isGenerating.value ? 'exporting_text'.tr : 'export_csv'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -474,9 +478,13 @@ class AdvertiserReportsContent extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'select_campaign_report_lbl'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      'select_campaign_report_lbl'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, color: Colors.white70),
@@ -589,16 +597,20 @@ class AdvertiserReportsContent extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Text(
-                  '${controller.filteredReports.length} ${'records_count_label'.tr}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E293B),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Text(
+                    '${controller.filteredReports.length} ${'records_count_label'.tr}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -848,6 +860,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                         displayFormat == 'CSV'
                             ? 'download_csv_btn'.tr
                             : '${'download_action'.tr} $displayFormat',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10.5,
@@ -869,11 +883,16 @@ class AdvertiserReportsContent extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          '${'page'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages}',
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        Expanded(
+          child: Text(
+            '${'page'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
         ),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             GestureDetector(
               onTap: controller.currentPage.value > 1
@@ -890,6 +909,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                 ),
                 child: Text(
                   'prev_btn'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: controller.currentPage.value > 1 ? Colors.white : Colors.white24,
                     fontSize: 10.5,
@@ -928,6 +949,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                 ),
                 child: Text(
                   'next'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: controller.currentPage.value < controller.totalPages
                         ? Colors.white

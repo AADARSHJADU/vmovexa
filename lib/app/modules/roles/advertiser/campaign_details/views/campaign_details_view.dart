@@ -1250,7 +1250,11 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                           ElevatedButton.icon(
                             onPressed: () => Get.back(),
                             icon: const Icon(Icons.arrow_back),
-                            label: Text('back_to_campaigns'.tr),
+                            label: Text(
+                              'back_to_campaigns'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF8B5CF6),
                               foregroundColor: Colors.white,
@@ -1384,32 +1388,40 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: Text(
-                        c.displayCode,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontFamily: 'monospace',
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: Text(
+                          c.displayCode,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.4)),
-                      ),
-                      child: Text(
-                        c.statusLabel.toUpperCase(),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                        ),
+                        child: Text(
+                          c.statusLabel.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: statusColor,
                           fontSize: 10,
@@ -1417,6 +1429,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                           letterSpacing: 0.5,
                         ),
                       ),
+                    ),
                     ),
                   ],
                 ),
@@ -1490,7 +1503,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: ElevatedButton.icon(
               onPressed: controller.pauseCampaign,
               icon: const Icon(Icons.pause_rounded, color: Colors.white, size: 15),
-              label: Text('pause_ad'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('pause_ad'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF59E0B),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1570,6 +1583,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     icon: const Icon(Icons.payments_rounded, color: Colors.white, size: 15),
                     label: Text(
                       'record_offline_payment_title'.tr,
+                      maxLines: 1,
                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1590,6 +1604,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     onPressed: controller.showSharePaymentModal,
                     icon: const Icon(Icons.share_outlined, color: Colors.white70, size: 14),
                     label: Text('share_link_action'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -1632,7 +1648,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: ElevatedButton.icon(
               onPressed: controller.pauseCampaign,
               icon: const Icon(Icons.pause_rounded, color: Colors.white, size: 16),
-              label: Text('pause_ad'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('pause_ad'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF59E0B),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1645,7 +1661,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: ElevatedButton.icon(
               onPressed: controller.startCampaign,
               icon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
-              label: Text('resume_automatic_schedule'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('resume_automatic_schedule'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF10B981),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1689,7 +1705,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: ElevatedButton.icon(
               onPressed: controller.confirmEndCampaign,
               icon: const Icon(Icons.stop_rounded, color: Colors.white, size: 16),
-              label: Text('end_ad_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('end_ad_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1702,7 +1718,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: OutlinedButton.icon(
               onPressed: controller.goToEdit,
               icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 15),
-              label: Text('edit'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('edit'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.cardBorder),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1715,7 +1731,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             child: OutlinedButton.icon(
               onPressed: controller.confirmDeleteCampaign,
               icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 15),
-              label: Text('delete'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFFEF4444)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1899,6 +1915,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             ),
             child: Text(
               'view_all_details_btn'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
@@ -1927,14 +1945,21 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.info_outline_rounded, color: Color(0xFF8B5CF6), size: 16),
-                      const SizedBox(width: 8),
-                      Text('campaign_info_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, color: Color(0xFF8B5CF6), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text('campaign_info_title'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
@@ -1944,6 +1969,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     ),
                     child: Text(
                       'step_1_info_badge'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -2073,13 +2100,17 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     children: [
                       const Icon(Icons.location_on_outlined, color: Color(0xFF60A5FA), size: 13),
                       const SizedBox(width: 4),
-                      Text(
-                        '${'view_map_pin_label'.tr} (${c.clientLatitude!.toStringAsFixed(4)}, ${c.clientLongitude!.toStringAsFixed(4)})',
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline,
+                      Flexible(
+                        child: Text(
+                          '${'view_map_pin_label'.tr} (${c.clientLatitude!.toStringAsFixed(4)}, ${c.clientLongitude!.toStringAsFixed(4)})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF60A5FA),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
                     ],
@@ -2258,7 +2289,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 8,
-                  childAspectRatio: 2.35,
+                  childAspectRatio: 2.05,
                   children: [
                     _buildFleetMetricTile('${c.targets.length} ${'corridors_suffix'.tr}', 'selected_routes_label'.tr, Colors.white),
                     _buildFleetMetricTile('${c.vehiclesCount} ${'buses_label'.tr}', 'transit_fleet_label'.tr, const Color(0xFF60A5FA)),
@@ -2404,13 +2435,21 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text(busNo, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                                            Text(
-                                              '${'edge_prefix'.tr} ${edge?['box_id'] ?? 'not_linked_label'.tr} · ${controller.getEdgeStatusLabel(edge?['status']?.toString())}',
-                                              style: TextStyle(
-                                                color: edgeOnline ? const Color(0xFF34D399) : AppColors.textMuted,
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.bold,
+                                            Flexible(
+                                              child: Text(busNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: Text(
+                                                '${'edge_prefix'.tr} ${edge?['box_id'] ?? 'not_linked_label'.tr} · ${controller.getEdgeStatusLabel(edge?['status']?.toString())}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.end,
+                                                style: TextStyle(
+                                                  color: edgeOnline ? const Color(0xFF34D399) : AppColors.textMuted,
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ),
                                           ],
@@ -2549,7 +2588,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                             TextButton.icon(
                               onPressed: () => controller.openExternalUrl(item.url),
                               icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                              label: Text('open_media_btn'.tr, style: const TextStyle(fontSize: 11)),
+                              label: Text('open_media_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
                             ),
                           ],
                         ),
@@ -2678,6 +2717,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                         onPressed: () => controller.openExternalUrl(item.rawUrl),
                         child: Text(
                           item.youtubeId != null ? 'watch_on_youtube_btn'.tr : 'visit_link_btn'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -2952,7 +2993,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
-                childAspectRatio: 1.8,
+                childAspectRatio: 1.55,
                 children: [
                   _buildBudgetSummaryCard(
                     title: baseItem?['label']?.toString() ?? 'campaign_base_budget_label'.tr,
@@ -3288,7 +3329,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                             children: [
                               const Icon(Icons.copy_rounded, color: Colors.white, size: 13),
                               const SizedBox(width: 4),
-                              Text('copy_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                              Text('copy_link_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         ),
@@ -3334,7 +3375,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                       recipient: controller.smsPhoneController.text,
                                     ),
                             icon: const Icon(Icons.sms_outlined, color: Colors.white, size: 14),
-                            label: Text('send_sms'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            label: Text('send_sms'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF10B981),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3381,7 +3422,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                       recipient: controller.emailInvoiceController.text,
                                     ),
                             icon: const Icon(Icons.mail_outline_rounded, color: Colors.white, size: 14),
-                            label: Text('send_email'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            label: Text('send_email'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF2563EB),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3399,7 +3440,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   child: ElevatedButton.icon(
                     onPressed: controller.shareViaWhatsApp,
                     icon: const Icon(Icons.chat_rounded, color: Colors.white, size: 16),
-                    label: Text('share_via_whatsapp_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    label: Text('share_via_whatsapp_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF16A34A),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3618,7 +3659,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                     child: OutlinedButton.icon(
                       onPressed: () => controller.copyToClipboard(controller.qrTrackingUrl, 'qr_link_copied_msg'.tr),
                       icon: const Icon(Icons.share_outlined, color: Colors.white70, size: 14),
-                      label: Text('share_qr_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      label: Text('share_qr_link_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.cardBorder),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3636,7 +3677,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                       child: ElevatedButton.icon(
                         onPressed: () => controller.openExternalUrl(controller.qrTrackingUrl),
                         icon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
-                        label: Text('open_qr_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        label: Text('open_qr_link_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -3671,15 +3712,24 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                      const SizedBox(width: 8),
-                      Text('customer_reviews_ratings_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text('customer_reviews_ratings_title'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text('${controller.reviews.length} ${'reviews_count_suffix'.tr}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                 ],
               ),
@@ -3713,9 +3763,15 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(r.customerName ?? 'verified_customer'.tr,
-                                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Expanded(
+                                child: Text(r.customerName ?? 'verified_customer'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                              ),
+                              const SizedBox(width: 8),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: List.generate(
                                   5,
                                   (i) => Icon(
@@ -3835,7 +3891,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
             OutlinedButton.icon(
               onPressed: () => controller.openExternalUrl(resolvedProof),
               icon: const Icon(Icons.open_in_new_rounded, size: 14, color: Color(0xFF60A5FA)),
-              label: Text('open_payment_proof_btn'.tr, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text('open_payment_proof_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFF3B82F6)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -4045,21 +4101,31 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: isBold ? Colors.white : AppColors.textSecondary,
-            fontSize: isBold ? 11.5 : 10.5,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isBold ? Colors.white : AppColors.textSecondary,
+              fontSize: isBold ? 11.5 : 10.5,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            color: highlightColor ?? (isNegative ? const Color(0xFF34D399) : Colors.white),
-            fontSize: isBold ? 13 : 11,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            fontFamily: 'monospace',
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              color: highlightColor ?? (isNegative ? const Color(0xFF34D399) : Colors.white),
+              fontSize: isBold ? 13 : 11,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              fontFamily: 'monospace',
+            ),
           ),
         ),
       ],

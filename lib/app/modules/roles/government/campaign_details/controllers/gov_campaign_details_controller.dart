@@ -351,19 +351,24 @@ class GovCampaignDetailsController extends GetxController {
           'gov_campaign_details.end_ad_confirm_title'.tr,
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        content: Text(
-          'gov_campaign_details.end_ad_confirm_desc'.tr,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+        content: SingleChildScrollView(
+          child: Text(
+            'gov_campaign_details.end_ad_confirm_desc'.tr,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, style: const TextStyle(color: Colors.white70)),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
             onPressed: () => Get.back(result: true),
-            child: Text('gov_campaign_details.end_ad'.tr, style: const TextStyle(color: Colors.white)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('gov_campaign_details.end_ad'.tr, maxLines: 1, style: const TextStyle(color: Colors.white)),
+            ),
           ),
         ],
       ),
@@ -400,19 +405,24 @@ class GovCampaignDetailsController extends GetxController {
           'gov_campaign_details.delete_confirm_title'.tr,
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        content: Text(
-          'gov_campaign_details.delete_confirm_desc'.tr,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+        content: SingleChildScrollView(
+          child: Text(
+            'gov_campaign_details.delete_confirm_desc'.tr,
+            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, style: const TextStyle(color: Colors.white70)),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
             onPressed: () => Get.back(result: true),
-            child: Text('common.delete'.tr, style: const TextStyle(color: Colors.white)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('common.delete'.tr, maxLines: 1, style: const TextStyle(color: Colors.white)),
+            ),
           ),
         ],
       ),

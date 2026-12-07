@@ -82,13 +82,19 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const CustomBackButton(),
-          Text(
-            'gov_campaign_details.title'.tr,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.3,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'gov_campaign_details.title'.tr,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.3,
+              ),
             ),
           ),
           IconButton(
@@ -128,20 +134,29 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             children: [
               const Icon(Icons.account_balance_outlined, size: 12, color: AppColors.textMuted),
               const SizedBox(width: 4),
-              Text(
-                'gov_campaign_details.breadcrumb_gov'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  'gov_campaign_details.breadcrumb_gov'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
               ),
               const Text('  /  ', style: TextStyle(color: AppColors.textMuted, fontSize: 10)),
-              Text(
-                'gov_campaign_details.breadcrumb_campaigns'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  'gov_campaign_details.breadcrumb_campaigns'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
               ),
               const Text('  /  ', style: TextStyle(color: AppColors.textMuted, fontSize: 10)),
               Expanded(
                 child: Text(
                   c.campaignCode,
                   style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -151,45 +166,54 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           const SizedBox(height: 10),
 
           // Title + Badges
-          Row(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  c.displayName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.2,
+              Text(
+                c.displayName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 1),
+                    ),
+                    child: Text(
+                      statusText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.w800),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 1),
-                ),
-                child: Text(
-                  statusText,
-                  style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.w800),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF334155), width: 1),
-                ),
-                child: Text(
-                  c.campaignCode,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
-                ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: const Color(0xFF334155), width: 1),
+                    ),
+                    child: Text(
+                      c.campaignCode,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -264,9 +288,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
                   const SizedBox(width: 6),
-                  Text(
-                    'gov_campaign_details.start_campaign'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  Flexible(
+                    child: Text(
+                      'gov_campaign_details.start_campaign'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -298,9 +326,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     else
                       const Icon(Icons.send_rounded, size: 14, color: Colors.white),
                     const SizedBox(width: 6),
-                    Text(
-                      'gov_campaign_details.submit_review'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Flexible(
+                      child: Text(
+                        'gov_campaign_details.submit_review'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -324,9 +356,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.pause_rounded, size: 14, color: Colors.white),
                   const SizedBox(width: 6),
-                  Text(
-                    'gov_campaign_details.pause_broadcast'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  Flexible(
+                    child: Text(
+                      'gov_campaign_details.pause_broadcast'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -349,9 +385,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
                   const SizedBox(width: 6),
-                  Text(
-                    'gov_campaign_details.resume_broadcast'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  Flexible(
+                    child: Text(
+                      'gov_campaign_details.resume_broadcast'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -374,9 +414,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.stop_rounded, size: 14, color: Colors.white70),
                   const SizedBox(width: 5),
-                  Text(
-                    'gov_campaign_details.end_ad'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  Flexible(
+                    child: Text(
+                      'gov_campaign_details.end_ad'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -400,9 +444,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.edit_outlined, size: 13, color: Colors.white70),
                   const SizedBox(width: 5),
-                  Text(
-                    'common.edit'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  Flexible(
+                    child: Text(
+                      'common.edit'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -426,9 +474,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 children: [
                   const Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
                   const SizedBox(width: 5),
-                  Text(
-                    'common.delete'.tr,
-                    style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11.5, fontWeight: FontWeight.w600),
+                  Flexible(
+                    child: Text(
+                      'common.delete'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -503,9 +555,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       children: [
                         const Icon(Icons.payments_outlined, size: 14, color: Colors.white),
                         const SizedBox(width: 6),
-                        Text(
-                          'gov_campaign_details.record_treasury_sanction'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                        Flexible(
+                          child: Text(
+                            'gov_campaign_details.record_treasury_sanction'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ],
                     ),
@@ -517,18 +573,24 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 onTap: () => controller.handleCopyCheckoutUrl(),
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(
                     color: const Color(0xFF6366F1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.share_outlined, size: 14, color: Colors.white),
                       const SizedBox(width: 6),
-                      Text(
-                        'gov_campaign_details.share_link'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 96),
+                        child: Text(
+                          'gov_campaign_details.share_link'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -676,6 +738,8 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     const SizedBox(width: 6),
                     Text(
                       tab['label'] as String,
+                      maxLines: 1,
+                      softWrap: false,
                       style: TextStyle(
                         color: isCurrent ? Colors.white : AppColors.textSecondary,
                         fontSize: 11.5,
@@ -784,23 +848,28 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF6366F1)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.campaign_overview_meta'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12,
-                            fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
-                  ),
-                  SizedBox(width: 5,),
                   Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF6366F1)),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'gov_campaign_details.campaign_overview_meta'.tr.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12,
+                                fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
                     child: Container(
-                      padding: const EdgeInsets.symmetric( vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(6),
@@ -808,6 +877,8 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       ),
                       child: Text(
                         'gov_campaign_details.step_1_info'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -867,30 +938,17 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.account_balance_outlined, size: 16, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.dept_authority_details'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.account_balance_outlined, size: 16, color: Color(0xFF3B82F6)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.dept_authority_details'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
-                  // Container(
-                  //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  //   decoration: BoxDecoration(
-                  //     color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
-                  //     borderRadius: BorderRadius.circular(6),
-                  //     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
-                  //   ),
-                  //   child: Text(
-                  //     'gov_campaign_details.payment_recipient'.tr,
-                  //     style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
-                  //   ),
-                  // ),
                 ],
               ),
               const Divider(color: AppColors.cardBorder, height: 24),
@@ -984,9 +1042,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     children: [
                       const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF38BDF8)),
                       const SizedBox(width: 4),
-                      Text(
-                        '${'gov_campaign_details.view_map_pin'.tr} (${c.clientLatitude!.toStringAsFixed(4)}, ${c.clientLongitude!.toStringAsFixed(4)})',
-                        style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                      Expanded(
+                        child: Text(
+                          '${'gov_campaign_details.view_map_pin'.tr} (${c.clientLatitude!.toStringAsFixed(4)}, ${c.clientLongitude!.toStringAsFixed(4)})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                        ),
                       ),
                     ],
                   ),
@@ -1020,30 +1082,17 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.video_library_outlined, size: 16, color: Color(0xFF6366F1)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.creative_assets'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.video_library_outlined, size: 16, color: Color(0xFF6366F1)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.creative_assets'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
-                  // Container(
-                  //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  //   decoration: BoxDecoration(
-                  //     color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
-                  //     borderRadius: BorderRadius.circular(6),
-                  //     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
-                  //   ),
-                  //   child: Text(
-                  //     '${mediaList.length} ${'gov_campaign_details.attached_assets'.tr}',
-                  //     style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
-                  //   ),
-                  // ),
                 ],
               ),
               const Divider(color: AppColors.cardBorder, height: 24),
@@ -1086,19 +1135,26 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                 child: Text(
                                   name,
                                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.5)),
-                                ),
-                                child: Text(
-                                  type.toUpperCase(),
-                                  style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                flex: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.5)),
+                                  ),
+                                  child: Text(
+                                    type.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
+                                  ),
                                 ),
                               ),
                             ],
@@ -1179,9 +1235,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                     ),
                                     icon: const Icon(Icons.open_in_new_rounded, size: 14, color: Colors.white),
-                                    label: Text(
-                                      'gov_campaign_details.open_pdf'.tr,
-                                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                    label: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'gov_campaign_details.open_pdf'.tr,
+                                        maxLines: 1,
+                                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      ),
                                     ),
                                     onPressed: () => controller.handleOpenUrl(url),
                                   ),
@@ -1203,21 +1263,34 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(name, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                        Text(
+                                          name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                        ),
                                         Text(url, style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontFamily: 'monospace'), overflow: TextOverflow.ellipsis),
                                       ],
                                     ),
                                   ),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF0F172A),
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                    ),
-                                    onPressed: () => controller.handleOpenUrl(url),
-                                    child: Text(
-                                      ytId != null ? 'gov_campaign_details.watch_yt'.tr : 'gov_campaign_details.visit_link'.tr,
-                                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                  const SizedBox(width: 8),
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 115),
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF0F172A),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                      ),
+                                      onPressed: () => controller.handleOpenUrl(url),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          ytId != null ? 'gov_campaign_details.watch_yt'.tr : 'gov_campaign_details.visit_link'.tr,
+                                          maxLines: 1,
+                                          style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1404,11 +1477,15 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                           children: [
                             const Icon(Icons.location_on_rounded, color: Color(0xFF60A5FA), size: 14),
                             const SizedBox(width: 6),
-                            Text(
-                              fences.length > 1
-                                  ? '${'geofence_title'.tr} (${fences.length})'
-                                  : 'geofence_title'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            Expanded(
+                              child: Text(
+                                fences.length > 1
+                                    ? '${'geofence_title'.tr} (${fences.length})'
+                                    : 'geofence_title'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
                             ),
                           ],
                         ),
@@ -1511,52 +1588,87 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.directions_bus_rounded,
-                                        size: 13,
-                                        color: isInside ? const Color(0xFF10B981) : Colors.white54,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}',
-                                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    children: [
-                                      if (v.distanceM > 0)
-                                        Padding(
-                                          padding: const EdgeInsets.only(right: 8),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.directions_bus_rounded,
+                                          size: 13,
+                                          color: isInside ? const Color(0xFF10B981) : Colors.white54,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Flexible(
                                           child: Text(
-                                            '${v.distanceM}m away',
-                                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                            v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                           ),
                                         ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: !isSupp
-                                              ? const Color(0xFFEF4444).withValues(alpha: 0.15)
-                                              : (isInside ? const Color(0xFF10B981) : const Color(0xFFF59E0B)).withValues(alpha: 0.15),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          !isSupp
-                                              ? 'geofence_upgrade'.tr
-                                              : (isInside ? 'geofence_inside'.tr.toUpperCase() : 'geofence_outside'.tr.toUpperCase()),
-                                          style: TextStyle(
-                                            color: !isSupp
-                                                ? const Color(0xFFF87171)
-                                                : (isInside ? const Color(0xFF34D399) : const Color(0xFFFBBF24)),
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (v.distanceM > 0) ...[
+                                          Flexible(
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(right: 6),
+                                              child: Text(
+                                                '${v.distanceM}m away',
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: AppColors.textMuted,
+                                                  fontSize: 10,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+
+                                        Flexible(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 5,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: !isSupp
+                                                  ? const Color(0xFFEF4444).withValues(alpha: 0.15)
+                                                  : (isInside
+                                                  ? const Color(0xFF10B981)
+                                                  : const Color(0xFFF59E0B))
+                                                  .withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: Text(
+                                              !isSupp
+                                                  ? 'geofence_upgrade'.tr
+                                                  : (isInside
+                                                  ? 'geofence_inside'.tr.toUpperCase()
+                                                  : 'geofence_outside'.tr.toUpperCase()),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: !isSupp
+                                                    ? const Color(0xFFF87171)
+                                                    : (isInside
+                                                    ? const Color(0xFF34D399)
+                                                    : const Color(0xFFFBBF24)),
+                                                fontSize: 9,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1583,20 +1695,20 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.directions_bus_outlined, size: 16, color: Color(0xFF3B82F6)),
-                        const SizedBox(width: 8),
-                        Text(
-                          'gov_campaign_details.transit_routes'.tr.toUpperCase(),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                        ),
-                      ],
+                    const Icon(Icons.directions_bus_outlined, size: 16, color: Color(0xFF3B82F6)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'gov_campaign_details.transit_routes'.tr.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                      ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
@@ -1612,15 +1724,23 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 const Divider(color: AppColors.cardBorder, height: 24),
 
                 // 4 Metrics Grid
-                Row(
+                Column(
                   children: [
-                    Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} Corridors', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
-                    const SizedBox(width: 8),
-                    Expanded(child: _buildMetricTile('${c.totalBuses} Buses', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
-                    const SizedBox(width: 8),
-                    Expanded(child: _buildMetricTile('${c.totalScreens} Screens', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
-                    const SizedBox(width: 8),
-                    Expanded(child: _buildMetricTile('~${c.estimatedCommuters}', 'gov_campaign_details.daily_commuters'.tr, const Color(0xFF34D399))),
+                    Row(
+                      children: [
+                        Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} Corridors', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
+                        const SizedBox(width: 8),
+                        Expanded(child: _buildMetricTile('${c.totalBuses} Buses', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: _buildMetricTile('${c.totalScreens} Screens', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
+                        const SizedBox(width: 8),
+                        Expanded(child: _buildMetricTile('~${c.estimatedCommuters}', 'gov_campaign_details.daily_commuters'.tr, const Color(0xFF34D399))),
+                      ],
+                    ),
                   ],
                 ),
 
@@ -1690,16 +1810,21 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       ),
                       child: Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFF475569)),
-                            ),
-                            child: Text(
-                              routeCode.toString(),
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 85),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1E293B),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: const Color(0xFF475569)),
+                              ),
+                              child: Text(
+                                routeCode.toString(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -1709,28 +1834,40 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               children: [
                                 Text(
                                   routeName.toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '$city · ${'gov_campaign_details.operator'.tr}: $fleetName',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
                                 ),
                               ],
                             ),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                '$busesCount Buses',
-                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
-                              ),
-                              Text(
-                                '$screensCount Screens',
-                                style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 10, fontWeight: FontWeight.w600),
-                              ),
-                            ],
+                          const SizedBox(width: 8),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 92),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '$busesCount Buses',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  '$screensCount Screens',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 10, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -1758,12 +1895,19 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       Expanded(
                         child: Text(
                           'gov_campaign_details.city_center_corridors'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Text(
-                        '${c.totalBuses} ${'buses_unit'.tr} · ${c.totalScreens} ${'screens_unit'.tr}',
-                        style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '${c.totalBuses} ${'buses_unit'.tr} · ${c.totalScreens} ${'screens_unit'.tr}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -1797,20 +1941,20 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.broadcast_schedule'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF3B82F6)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.broadcast_schedule'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
                 ],
               ),
+              const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
@@ -1882,12 +2026,35 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('00:00 (${'gov_campaign_details.night'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                        Text(
-                          '${'gov_campaign_details.active_slot'.tr}: ${c.slotStartTime} - ${c.slotEndTime}',
-                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+                        Flexible(
+                          child: Text(
+                            '00:00 (${'gov_campaign_details.night'.tr})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                          ),
                         ),
-                        Text('24:00 (${'gov_campaign_details.midnight'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            '${'gov_campaign_details.active_slot'.tr}: ${c.slotStartTime} - ${c.slotEndTime}',
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '24:00 (${'gov_campaign_details.midnight'.tr})',
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -1943,9 +2110,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    '${'gov_campaign_details.total_airtime'.tr}: ~${c.totalAirtimeHours} hrs',
-                    style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.bold),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      '${'gov_campaign_details.total_airtime'.tr}: ~${c.totalAirtimeHours} hrs',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -1967,22 +2139,20 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.currency_rupee_rounded, size: 16, color: Color(0xFF10B981)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.budget_breakdown'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.currency_rupee_rounded, size: 16, color: Color(0xFF10B981)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.budget_breakdown'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
-
                 ],
               ),
-              SizedBox(height: 5,),
+              const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -2011,9 +2181,18 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('gov_campaign_details.base_flight_invest'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                          Text(
+                            'gov_campaign_details.base_flight_invest'.tr.toUpperCase(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
+                          ),
                           const SizedBox(height: 4),
-                          Text('₹ $base', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text('₹ $base', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                          ),
                         ],
                       ),
                     ),
@@ -2031,9 +2210,18 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('gov_campaign_details.taxes_surcharges'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                            Text(
+                              'gov_campaign_details.taxes_surcharges'.tr.toUpperCase(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
                             const SizedBox(height: 4),
-                            Text('+ ₹ ${total - base}', style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('+ ₹ ${total - base}', style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                            ),
                           ],
                         ),
                       ),
@@ -2051,9 +2239,18 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('gov_campaign_details.total_payable'.tr.toUpperCase(), style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold)),
+                          Text(
+                            'gov_campaign_details.total_payable'.tr.toUpperCase(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
+                          ),
                           const SizedBox(height: 4),
-                          Text('₹ $total', style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text('₹ $total', style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
+                          ),
                         ],
                       ),
                     ),
@@ -2093,8 +2290,19 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(label.toString(), style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5)),
-                            Text('$sign₹ ${amount.abs().round()}', style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                            Expanded(
+                              child: Text(
+                                label.toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              flex: 0,
+                              child: Text('$sign₹ ${amount.abs().round()}', style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                            ),
                           ],
                         ),
                       );
@@ -2103,8 +2311,19 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('gov_campaign_details.grand_total_checkout'.tr, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
-                        Text('₹ $total', style: const TextStyle(color: Color(0xFF34D399), fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
+                        Expanded(
+                          child: Text(
+                            'gov_campaign_details.grand_total_checkout'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          flex: 0,
+                          child: Text('₹ $total', style: const TextStyle(color: Color(0xFF34D399), fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'monospace')),
+                        ),
                       ],
                     ),
                   ],
@@ -2139,19 +2358,17 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.share_outlined, size: 16, color: Color(0xFF6366F1)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.customer_payment_checkout'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.share_outlined, size: 16, color: Color(0xFF6366F1)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.customer_payment_checkout'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
-                
                 ],
               ),
               const SizedBox(height: 6),
@@ -2212,16 +2429,25 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '${'gov_campaign_details.settled_offline_mode'.tr}: ${c.offlineMethod.toUpperCase()}',
-                            style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: const Color(0xFF1E293B), borderRadius: BorderRadius.circular(4)),
+                          Expanded(
                             child: Text(
-                              '${'gov_campaign_details.ref'.tr}: ${c.paymentReference}',
-                              style: const TextStyle(color: Colors.white70, fontSize: 9.5, fontFamily: 'monospace'),
+                              '${'gov_campaign_details.settled_offline_mode'.tr}: ${c.offlineMethod.toUpperCase()}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(color: const Color(0xFF1E293B), borderRadius: BorderRadius.circular(4)),
+                              child: Text(
+                                '${'gov_campaign_details.ref'.tr}: ${c.paymentReference}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white70, fontSize: 9.5, fontFamily: 'monospace'),
+                              ),
                             ),
                           ),
                         ],
@@ -2238,9 +2464,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                             children: [
                               const Icon(Icons.attach_file_rounded, size: 14, color: Color(0xFF60A5FA)),
                               const SizedBox(width: 4),
-                              Text(
-                                '${'gov_campaign_details.payment_proof'.tr} (${'gov_campaign_details.open_proof'.tr})',
-                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                              Expanded(
+                                child: Text(
+                                  '${'gov_campaign_details.payment_proof'.tr} (${'gov_campaign_details.open_proof'.tr})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                                ),
                               ),
                             ],
                           ),
@@ -2282,10 +2512,19 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Icons.copy_rounded, size: 12, color: Colors.white),
                               const SizedBox(width: 4),
-                              Text('common.copy'.tr, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 72),
+                                child: Text(
+                                  'common.copy'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -2342,7 +2581,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               onPressed: sending ? null : () => controller.handleSendSms(),
                               child: sending
                                   ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                  : Text('send_sms_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                  : ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 110),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text('send_sms_btn'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                      ),
+                                    ),
                             );
                           }),
                         ],
@@ -2399,7 +2644,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               onPressed: sending ? null : () => controller.handleSendEmail(),
                               child: sending
                                   ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                  : Text('send_email_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                  : ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 110),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text('send_email_btn'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                      ),
+                                    ),
                             );
                           }),
                         ],
@@ -2426,9 +2677,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                       children: [
                         const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 16),
                         const SizedBox(width: 8),
-                        Text(
-                          'gov_campaign_details.share_whatsapp'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        Flexible(
+                          child: Text(
+                            'gov_campaign_details.share_whatsapp'.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ],
                     ),
@@ -2487,19 +2742,17 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.qr_code_2_rounded, size: 16, color: Color(0xFF10B981)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'gov_campaign_details.qr_identity'.tr.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                      ),
-                    ],
+                  const Icon(Icons.qr_code_2_rounded, size: 16, color: Color(0xFF10B981)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'gov_campaign_details.qr_identity'.tr.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    ),
                   ),
-
                 ],
               ),
               SizedBox(height: 5,),
@@ -2529,52 +2782,77 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Rendered QR Code
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 100,
-                          height: 100,
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
+                    SizedBox(
+                      width: 112,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 100,
+                            height: 100,
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: CustomPaint(
+                              painter: DummyQrCodePainter(qrData: c.qrCodeId ?? c.qrCode ?? 'VMX-GOV'),
+                            ),
                           ),
-                          child: CustomPaint(
-                            painter: DummyQrCodePainter(qrData: c.qrCodeId ?? c.qrCode ?? 'VMX-GOV'),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'gov_campaign_details.total_scans'.tr.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                                ),
+                                Text(
+                                  '${c.qrScansCount ?? 0}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
-                            borderRadius: BorderRadius.circular(6),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'gov_campaign_details.attribution_status'.tr.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                                ),
+                                Text(
+                                  'gov_campaign_details.gps_iot_active'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('gov_campaign_details.total_scans'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
-                              Text('${c.qrScansCount ?? 0}', style: const TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('gov_campaign_details.attribution_status'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
-                              Text('gov_campaign_details.gps_iot_active'.tr, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -2624,9 +2902,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                       icon: const Icon(Icons.share_outlined, size: 14, color: Colors.white70),
-                      label: Text(
-                        'gov_campaign_details.share_qr_link'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'gov_campaign_details.share_qr_link'.tr,
+                          maxLines: 1,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
                       ),
                       onPressed: () => controller.handleShareQr(),
                     ),
@@ -2640,9 +2922,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                       icon: const Icon(Icons.download_rounded, size: 14, color: Colors.white),
-                      label: Text(
-                        'gov_campaign_details.download_qr'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'gov_campaign_details.download_qr'.tr,
+                          maxLines: 1,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
                       ),
                       onPressed: () => controller.handleCopyQrUrl(),
                     ),
@@ -2734,27 +3020,37 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             if (prevTab != null)
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF475569)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              Flexible(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF475569)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 14, color: Colors.white70),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('gov_campaign_details.prev_section'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                  ),
+                  onPressed: () => controller.updateTab(prevTab),
                 ),
-                icon: const Icon(Icons.arrow_back_rounded, size: 14, color: Colors.white70),
-                label: Text('gov_campaign_details.prev_section'.tr, style: const TextStyle(color: Colors.white, fontSize: 11)),
-                onPressed: () => controller.updateTab(prevTab),
               )
             else
               const SizedBox.shrink(),
-            TextButton(
-              onPressed: () => controller.updateTab('all'),
-              child: Text(
-                'gov_campaign_details.view_all_sections'.tr,
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+            const SizedBox(width: 8),
+            Flexible(
+              child: TextButton(
+                onPressed: () => controller.updateTab('all'),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'gov_campaign_details.view_all_sections'.tr,
+                    maxLines: 1,
+                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
             ),
-
-
           ],
         ),
         if (nextTab != null)
@@ -2765,7 +3061,10 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             icon: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
-            label: Text('gov_campaign_details.next_section'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('gov_campaign_details.next_section'.tr, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+            ),
             onPressed: () => controller.updateTab(nextTab),
           )
         else
@@ -2809,10 +3108,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
       ),
       child: Column(
         children: [
-          Text(
-            value,
-            style: TextStyle(color: valueColor, fontSize: 11.5, fontWeight: FontWeight.w900),
-            textAlign: TextAlign.center,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(color: valueColor, fontSize: 11.5, fontWeight: FontWeight.w900),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -2838,12 +3141,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w500)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w500)),
           const SizedBox(height: 3),
-          Text(val1, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+          Text(val1, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
           const SizedBox(height: 1),
           Text(
             val2,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: highlightSub ? const Color(0xFF60A5FA) : const Color(0xFF94A3B8),
               fontSize: 10,

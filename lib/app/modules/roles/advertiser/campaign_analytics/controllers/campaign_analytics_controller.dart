@@ -746,11 +746,15 @@ class CampaignAnalyticsController extends GetxController {
                           children: [
                             const Icon(Icons.copy_rounded, color: Colors.white, size: 16),
                             const SizedBox(width: 8),
-                            Text('copy_csv_data'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                            Flexible(
+                              child: Text('copy_csv_data'.tr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],
@@ -769,6 +773,8 @@ class CampaignAnalyticsController extends GetxController {
                         border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text('close_button'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white70,
                           fontWeight: FontWeight.bold,

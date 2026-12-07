@@ -706,6 +706,8 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                     icon: const Icon(Icons.add_location_alt_rounded, size: 16, color: Colors.white),
                     label: Text(
                       'geofence_add_location'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -900,7 +902,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             minimumSize: Size.zero,
                           ),
-                          child: Text('remove'.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          child: Text('remove'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                         ),
                       ],
                     ),
@@ -960,13 +962,23 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            bus.busNumber.isNotEmpty ? bus.busNumber : '#${bus.vehicleId}',
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                          Expanded(
+                            child: Text(
+                              bus.busNumber.isNotEmpty ? bus.busNumber : '#${bus.vehicleId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                            ),
                           ),
-                          Text(
-                            stateLabel,
-                            style: TextStyle(color: stateColor, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              stateLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(color: stateColor, fontSize: 10.5, fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                       ),

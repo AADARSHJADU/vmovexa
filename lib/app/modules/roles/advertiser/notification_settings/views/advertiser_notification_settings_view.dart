@@ -44,7 +44,7 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('done_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold)),
+                    child: Text('done_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
