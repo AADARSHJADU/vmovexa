@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../routes/app_routes.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
 import '../models/auth_response_model.dart';
@@ -191,6 +192,15 @@ class AuthService extends GetxService {
 
     if (response.success && response.data != null) {
       await _storage.saveUser(response.data!);
+    } else if (response.statusCode == 404) {
+      await _storage.clearAuth();
+      final currentRoute = Get.currentRoute;
+      final isAlreadyOnAuthScreen = currentRoute == Routes.LOGIN ||
+          currentRoute == Routes.ONBOARDING ||
+          currentRoute == Routes.REGISTER;
+      if (!isAlreadyOnAuthScreen) {
+        Get.offAllNamed(Routes.LOGIN);
+      }
     }
 
     return response;
@@ -211,6 +221,15 @@ class AuthService extends GetxService {
 
     if (response.success && response.data != null) {
       await _storage.saveUser(response.data!);
+    } else if (response.statusCode == 404) {
+      await _storage.clearAuth();
+      final currentRoute = Get.currentRoute;
+      final isAlreadyOnAuthScreen = currentRoute == Routes.LOGIN ||
+          currentRoute == Routes.ONBOARDING ||
+          currentRoute == Routes.REGISTER;
+      if (!isAlreadyOnAuthScreen) {
+        Get.offAllNamed(Routes.LOGIN);
+      }
     }
 
     return response;
