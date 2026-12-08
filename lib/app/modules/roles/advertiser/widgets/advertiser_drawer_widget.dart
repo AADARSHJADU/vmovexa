@@ -56,7 +56,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
 
                   final email = profileCtrl.email.value.isNotEmpty
                       ? profileCtrl.email.value
-                      : (u?.email ?? 'advertiser@vmovexa.com');
+                      : (u?.email ?? '');
 
                   final role = profileCtrl.displayRole.value.isNotEmpty
                       ? profileCtrl.displayRole.value
@@ -125,16 +125,18 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              email,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 11.5,
+                            if (email.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                email,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            ],
                             const SizedBox(height: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(

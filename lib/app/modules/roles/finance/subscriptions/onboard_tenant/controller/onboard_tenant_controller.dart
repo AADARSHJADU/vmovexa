@@ -30,11 +30,11 @@ class SubscriptionPlanItem {
   factory SubscriptionPlanItem.fromJson(Map<String, dynamic> json) {
     final features = json['features'] is Map ? json['features'] : {};
     return SubscriptionPlanItem(
-      id: json['id'] ?? 1,
-      name: (json['name'] ?? 'Standard Tier').toString(),
-      monthlyPrice: double.tryParse(json['monthly_price']?.toString() ?? '') ?? 25000.0,
-      busesLimit: int.tryParse(json['buses_limit']?.toString() ?? '') ?? 25,
-      depotsLimit: int.tryParse(features['depots_limit']?.toString() ?? json['depots_limit']?.toString() ?? '') ?? 2,
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      name: (json['name'] ?? '—').toString(),
+      monthlyPrice: double.tryParse(json['monthly_price']?.toString() ?? '') ?? 0.0,
+      busesLimit: int.tryParse(json['buses_limit']?.toString() ?? '') ?? 0,
+      depotsLimit: int.tryParse(features['depots_limit']?.toString() ?? json['depots_limit']?.toString() ?? '') ?? 0,
     );
   }
 }
@@ -550,14 +550,14 @@ class OnboardTenantController extends GetxController {
         'adminPassword': adminPasswordCtrl.text.trim(),
         'planId': plan?.id,
         'paymentMode': paymentMode.value,
-        'busesCount': plan?.busesLimit ?? 25,
-        'busesQuota': plan?.busesLimit ?? 25,
-        'depotsCount': plan?.depotsLimit ?? 2,
-        'depotsQuota': plan?.depotsLimit ?? 2,
+        'busesCount': plan?.busesLimit ?? 0,
+        'busesQuota': plan?.busesLimit ?? 0,
+        'depotsCount': plan?.depotsLimit ?? 0,
+        'depotsQuota': plan?.depotsLimit ?? 0,
         if (paymentMode.value == 'offline') ...{
           'bankName': bankNameCtrl.text.trim(),
           'bankRef': bankRefCtrl.text.trim(),
-          'amount': plan?.monthlyPrice ?? 25000,
+          'amount': plan?.monthlyPrice ?? 0,
           'paymentDate': formattedDate,
         },
         'created_by_role': 'ROLE-FINANCE-OFFICER',
@@ -589,10 +589,10 @@ class OnboardTenantController extends GetxController {
         final data = res.data ?? {};
         successModalData.value = {
           'orgName': nameCtrl.text.trim(),
-          'orgId': data['id'] ?? data['organization_id'] ?? 'ORG-${DateTime.now().millisecondsSinceEpoch % 10000}',
+          'orgId': data['id'] ?? data['organization_id'] ?? '—',
           'adminEmail': adminEmailCtrl.text.trim(),
           'adminPassword': adminPasswordCtrl.text.trim(),
-          'planName': plan?.name ?? 'Standard Tier',
+          'planName': plan?.name ?? '—',
         };
 
         // Refresh tenants list if controller registered

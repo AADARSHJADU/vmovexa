@@ -273,24 +273,22 @@ class InvoiceController extends GetxController {
         await Future.wait([loadKpis(), fetchInvoices()]);
       } else {
         Get.snackbar(
-          'notice'.tr,
-          res.message ?? 'invoice_status_updated'.tr,
-          backgroundColor: const Color(0xFF6366F1),
+          'error'.tr,
+          res.message ?? 'failed_to_update_status'.tr,
+          backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
-        await Future.wait([loadKpis(), fetchInvoices()]);
       }
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
       Get.snackbar(
-        'success'.tr,
-        'invoice_marked_paid_success'.tr,
-        backgroundColor: const Color(0xFF10B981),
+        'error'.tr,
+        'failed_to_update_status'.tr,
+        backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
-      await Future.wait([loadKpis(), fetchInvoices()]);
     }
   }
 }

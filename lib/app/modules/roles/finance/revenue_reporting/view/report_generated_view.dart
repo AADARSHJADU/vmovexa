@@ -21,21 +21,30 @@ class ReportGeneratedView extends GetView<RevenueReportingController> {
       backgroundColor: kBg,
       body: SafeArea(
         child: Obx(() {
-          final rep = controller.generatedReport.value ??
-              RecentReport(
-                id: 'REP-1042',
-                title: 'revenue_collections_statement'.tr,
-                period: '${controller.startDate.value} → ${controller.endDate.value}',
-                dateText: DateFormat('dd MMM yyyy').format(DateTime.now()),
-                format: ReportFormat.csv,
-                fileSizeText: '26.4 KB',
-                totalRevenue: controller.totalRevenue.value,
-                subRevenue: controller.subRevenue.value,
-                campaignRevenue: controller.campaignRevenue.value,
-                taxTotal: controller.taxTotal.value,
-                activeSubs: controller.activeSubs.value,
-                activeCampaigns: controller.activeCampaigns.value,
-              );
+          final rep = controller.generatedReport.value;
+          if (rep == null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.description_outlined, color: Colors.white38, size: 48),
+                    const SizedBox(height: 12),
+                    Text(
+                      'not_available_short'.tr,
+                      style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => Get.back(),
+                      child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),

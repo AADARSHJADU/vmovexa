@@ -631,6 +631,36 @@ class AdvertiserService extends GetxService {
     );
   }
 
+  /// GET /api/v1/billing/invoices/:id/html — real tax invoice HTML document
+  Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})> downloadInvoiceHtml(
+    String invoiceId, {
+    bool print = false,
+  }) {
+    final base = ApiConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final query = print ? '?print=true' : '';
+    final url = '$base${ApiConstants.billingInvoiceHtml(invoiceId)}$query';
+    return _http.downloadBinary(url, requiresAuth: true);
+  }
+
+  /// GET /api/v1/campaigns/:id/public-invoice — public campaign tax invoice fallback
+  Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})> downloadCampaignPublicInvoice(
+    String campaignId, {
+    String? token,
+    bool print = false,
+  }) {
+    final base = ApiConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final params = <String>[];
+    if (token != null && token.trim().isNotEmpty) {
+      params.add('token=${Uri.encodeComponent(token.trim())}');
+    }
+    if (print) {
+      params.add('print=true');
+    }
+    final query = params.isNotEmpty ? '?${params.join('&')}' : '';
+    final url = '$base${ApiConstants.campaignPublicInvoice(campaignId)}$query';
+    return _http.downloadBinary(url, requiresAuth: true);
+  }
+
   /// GET /api/v1/notifications/settings
   Future<ApiResponseModel<dynamic>> getNotificationSettings() async {
     return _http.get(ApiConstants.notificationSettings, requiresAuth: true);
@@ -678,6 +708,32 @@ class AdvertiserService extends GetxService {
     return _http.get(
       ApiConstants.supportTickets,
       queryParams: {'page': page, 'limit': limit},
+      requiresAuth: true,
+    );
+  }
+
+  /// GET /api/v1/support/tickets/:id — ticket details + conversation messages
+  Future<ApiResponseModel<dynamic>> getTicketDetails(String id) async {
+    return _http.get(
+      ApiConstants.supportTicketOne(id),
+      requiresAuth: true,
+    );
+  }
+
+  /// POST /api/v1/support/tickets/:id/messages — two-way reply to ticket thread
+  Future<ApiResponseModel<dynamic>> replyToTicket(
+    String id, {
+    required String body,
+    List<Map<String, dynamic>>? attachments,
+  }) async {
+    final payload = <String, dynamic>{
+      'body': body,
+      'message': body,
+      if (attachments != null && attachments.isNotEmpty) 'attachments': attachments,
+    };
+    return _http.post(
+      ApiConstants.supportTicketMessages(id),
+      body: payload,
       requiresAuth: true,
     );
   }

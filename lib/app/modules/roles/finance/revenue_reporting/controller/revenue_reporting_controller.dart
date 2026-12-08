@@ -1,10 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
+import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../model/report_models.dart';
@@ -454,18 +455,35 @@ class RevenueReportingController extends GetxController {
       };
 
       final res = await FinanceService.to.generateReport(payload);
-      final reportId = (res.data?['id'] ?? 'REP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}').toString();
-      final fileUrl = res.data?['file_url']?.toString();
+      if (!res.success || res.data == null || res.data!.isEmpty) {
+        throw Exception(res.message ?? 'failed_to_generate_csv_err'.trParams({'error': 'HTTP error'}));
+      }
+
+      final reportId = (res.data!['id'] ?? '').toString();
+      final fileUrl = res.data!['file_url']?.toString();
+
+      // Generate RFC compliant CSV text fallback when file_url is absent
+      final csvContent = _buildCsvReportString(autoTitle, periodText, selectedReportType.value, liveInvoices);
+
+      List<int>? remoteBytes;
+      if (fileUrl != null && fileUrl.trim().isNotEmpty) {
+        final dl = await HttpClientService.to.downloadBinary(fileUrl.trim(), requiresAuth: true);
+        if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
+          remoteBytes = dl.bytes;
+        }
+      }
+      final byteCount = remoteBytes?.length ?? utf8.encode(csvContent).length;
+      final formattedSize = '${(byteCount / 1024).toStringAsFixed(1)} KB';
 
       final newReport = RecentReport(
-        id: reportId,
+        id: reportId.isNotEmpty ? reportId : '${DateTime.now().millisecondsSinceEpoch}',
         title: '$autoTitle ($periodText)',
         reportType: selectedReportType.value,
         badge: typeOption.badge,
         period: periodText,
         dateText: DateFormat('dd/MM/yyyy').format(DateTime.now()),
         format: ReportFormat.csv,
-        fileSizeText: '26.4 KB',
+        fileSizeText: formattedSize,
         fileUrl: fileUrl,
         totalBilled: totalBilled.value,
         totalRevenue: totalRevenue.value,
@@ -481,46 +499,26 @@ class RevenueReportingController extends GetxController {
       generatedReport.value = newReport;
       archiveReports.insert(0, newReport);
 
-      // Generate RFC compliant CSV text
-      final csvContent = _buildCsvReportString(autoTitle, periodText, selectedReportType.value, liveInvoices);
-
       // Save to device storage
-      final savedPath = await _saveReportToDevice(newReport, csvContent, remoteFileUrl: fileUrl);
+      final savedPath = await _saveReportToDevice(
+        newReport,
+        csvContent,
+        remoteFileUrl: fileUrl,
+        preloadedBytes: remoteBytes,
+      );
 
       // Switch to compiled reports tab
       activeTab.value = 'archive';
 
       _showDownloadSuccessSheet(newReport, savedPath, isCompiled: true);
-    } catch (_) {
-      // In case server generation response falls back, compile client instance
-      final newReport = RecentReport(
-        id: 'REP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-        title: '$autoTitle ($periodText)',
-        reportType: selectedReportType.value,
-        badge: typeOption.badge,
-        period: periodText,
-        dateText: DateFormat('dd/MM/yyyy').format(DateTime.now()),
-        format: ReportFormat.csv,
-        fileSizeText: '26.4 KB',
-        totalBilled: totalBilled.value,
-        totalRevenue: totalRevenue.value,
-        subRevenue: subRevenue.value,
-        campaignRevenue: campaignRevenue.value,
-        taxTotal: taxTotal.value,
-        pendingDues: pendingDues.value,
-        activeSubs: activeSubs.value,
-        activeCampaigns: activeCampaigns.value,
-        invoiceCount: liveInvoices.length,
+    } catch (e) {
+      Get.snackbar(
+        'error'.tr,
+        e.toString().replaceFirst('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
       );
-
-      generatedReport.value = newReport;
-      archiveReports.insert(0, newReport);
-
-      final csvContent = _buildCsvReportString(autoTitle, periodText, selectedReportType.value, liveInvoices);
-      final savedPath = await _saveReportToDevice(newReport, csvContent);
-
-      activeTab.value = 'archive';
-      _showDownloadSuccessSheet(newReport, savedPath, isCompiled: true);
     } finally {
       isGenerating.value = false;
     }
@@ -630,21 +628,22 @@ class RevenueReportingController extends GetxController {
   }
 
   /// Writes report file directly to public Downloads folder (/storage/emulated/0/Download)
-  Future<String> _saveReportToDevice(RecentReport report, String csvContent, {String? remoteFileUrl}) async {
+  Future<String> _saveReportToDevice(
+    RecentReport report,
+    String csvContent, {
+    String? remoteFileUrl,
+    List<int>? preloadedBytes,
+  }) async {
     final cleanId = report.id.replaceAll('#', '').replaceAll(' ', '_');
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final fileName = 'VMOVEXA_${cleanId}_$timestamp.csv';
 
-    List<int>? fileBytes;
-    if (remoteFileUrl != null && remoteFileUrl.isNotEmpty) {
+    List<int>? fileBytes = preloadedBytes;
+    if (fileBytes == null && remoteFileUrl != null && remoteFileUrl.trim().isNotEmpty) {
       try {
-        String fullUrl = remoteFileUrl;
-        if (!fullUrl.startsWith('http')) {
-          fullUrl = 'https://api.vmovexa.com$remoteFileUrl';
-        }
-        final resp = await http.get(Uri.parse(fullUrl));
-        if (resp.statusCode == 200) {
-          fileBytes = resp.bodyBytes;
+        final dl = await HttpClientService.to.downloadBinary(remoteFileUrl.trim(), requiresAuth: true);
+        if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
+          fileBytes = dl.bytes;
         }
       } catch (_) {}
     }

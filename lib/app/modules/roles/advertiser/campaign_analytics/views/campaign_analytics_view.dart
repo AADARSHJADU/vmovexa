@@ -1284,7 +1284,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           const SizedBox(width: 3),
                           Flexible(
                             child: Text(
-                              'verified_badge'.tr,
+                              'reported'.tr,
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,

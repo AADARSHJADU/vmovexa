@@ -13,6 +13,12 @@ class AdvertiserSupportHistoryController extends GetxController {
   final RxString searchQuery = ''.obs;
   final TextEditingController searchController = TextEditingController();
 
+  // Two-way Ticket Conversation States (matching TicketConversation.jsx)
+  final RxList<Map<String, dynamic>> activeMessages = <Map<String, dynamic>>[].obs;
+  final RxBool isLoadingMessages = false.obs;
+  final RxBool isSendingReply = false.obs;
+  final TextEditingController replyController = TextEditingController();
+
   // Pagination States (matching Admin panel AdvertiserSupportHistoryPage)
   final RxInt currentPage = 1.obs;
   final RxInt pageSize = 10.obs;
@@ -27,6 +33,7 @@ class AdvertiserSupportHistoryController extends GetxController {
   @override
   void onClose() {
     searchController.dispose();
+    replyController.dispose();
     super.onClose();
   }
 
@@ -48,6 +55,68 @@ class AdvertiserSupportHistoryController extends GetxController {
       debugPrint('[SupportHistory] Error loading tickets: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> loadTicketMessages(String ticketId) async {
+    if (ticketId.trim().isEmpty) return;
+    try {
+      isLoadingMessages.value = true;
+      activeMessages.clear();
+      final res = await _service.getTicketDetails(ticketId);
+      if (res.success && res.data is Map) {
+        final map = res.data as Map;
+        final ticketObj = map['ticket'] is Map ? map['ticket'] as Map : map;
+        final rawMsgs = ticketObj['messages'] ?? map['messages'];
+        if (rawMsgs is List) {
+          activeMessages.assignAll(
+            rawMsgs.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList(),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('[SupportHistory] Error loading ticket messages: $e');
+    } finally {
+      isLoadingMessages.value = false;
+    }
+  }
+
+  Future<void> sendTicketReply(String ticketId) async {
+    final text = replyController.text.trim();
+    if (text.isEmpty || isSendingReply.value || ticketId.trim().isEmpty) return;
+    try {
+      isSendingReply.value = true;
+      final res = await _service.replyToTicket(ticketId, body: text);
+      if (res.success) {
+        replyController.clear();
+        if (res.data is Map) {
+          final m = res.data as Map;
+          final msgMap = m['message'] is Map
+              ? Map<String, dynamic>.from(m['message'] as Map)
+              : Map<String, dynamic>.from(m);
+          activeMessages.add(msgMap);
+        } else {
+          await loadTicketMessages(ticketId);
+        }
+      } else {
+        Get.snackbar(
+          'error'.tr,
+          res.message ?? 'failed_to_send_reply'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'error'.tr,
+        'failed_to_send_reply'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+      );
+    } finally {
+      isSendingReply.value = false;
     }
   }
 

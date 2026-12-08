@@ -5,8 +5,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
@@ -248,7 +250,10 @@ class CreateCampaignController extends GetxController {
 
   double get subtotalNet => baseAmountNum + totalCharges - totalDiscounts;
 
-  String get trackingGatewayUrl => 'https://one.vmovexa.com/api/v1/qr/${qrCodeId.value}';
+  String get trackingGatewayUrl {
+    final base = ApiConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    return '$base/qr/${Uri.encodeComponent(qrCodeId.value)}';
+  }
 
   void copyTrackingGatewayUrl() {
     Clipboard.setData(ClipboardData(text: trackingGatewayUrl));
@@ -493,8 +498,10 @@ class CreateCampaignController extends GetxController {
       }
     }
 
-    if (c.promoCode != null && c.promoCode!.isNotEmpty) {
-      qrCodeId.value = c.promoCode!;
+    if (c.qrCode != null && c.qrCode!.trim().isNotEmpty) {
+      qrCodeId.value = c.qrCode!.trim();
+    } else if (c.promoCode != null && c.promoCode!.trim().isNotEmpty) {
+      qrCodeId.value = c.promoCode!.trim();
     }
     if (c.qrRedirectUrl != null) {
       qrRedirectUrlController.text = c.qrRedirectUrl!;
@@ -637,6 +644,15 @@ class CreateCampaignController extends GetxController {
     if (url.isEmpty) {
       Get.snackbar('missing_url'.tr, 'enter_valid_streaming_url_msg'.tr,
           backgroundColor: const Color(0xFFF59E0B), colorText: Colors.white);
+      return;
+    }
+    final alreadyAdded = creativeItems.any(
+      (it) => (it.videoUrl ?? it.previewUrl ?? '').trim() == url,
+    );
+    if (alreadyAdded) {
+      videoUrlController.clear();
+      detectedYtId.value = '';
+      ytThumbnailUrl.value = '';
       return;
     }
     final ytId = detectedYtId.value;
@@ -987,18 +1003,26 @@ class CreateCampaignController extends GetxController {
     if (selectedDays.contains(day)) {
       if (selectedDays.length > 1) {
         selectedDays.remove(day);
-        repeatFrequency.value = 'Custom';
       } else {
         Get.snackbar('status_warning_badge'.tr, 'at_least_one_active_day_msg'.tr,
             backgroundColor: const Color(0xFFF59E0B), colorText: Colors.white);
+        return;
       }
     } else {
       selectedDays.add(day);
-      if (selectedDays.length == 7) {
-        repeatFrequency.value = 'Daily';
-      } else {
-        repeatFrequency.value = 'Custom';
-      }
+    }
+
+    const weekdays = {'Mon', 'Tue', 'Wed', 'Thu', 'Fri'};
+    const weekends = {'Sat', 'Sun'};
+    final selectedSet = selectedDays.toSet();
+    if (selectedSet.length == 7) {
+      repeatFrequency.value = 'Daily';
+    } else if (selectedSet.length == 5 && selectedSet.containsAll(weekdays)) {
+      repeatFrequency.value = 'Weekdays';
+    } else if (selectedSet.length == 2 && selectedSet.containsAll(weekends)) {
+      repeatFrequency.value = 'Weekends';
+    } else {
+      repeatFrequency.value = 'Custom';
     }
   }
 
@@ -1538,8 +1562,9 @@ class CreateCampaignController extends GetxController {
     breakdownItems.refresh();
   }
 
-  void shareQrCode() {
+  Future<void> shareQrCode() async {
     final trackingUrl = trackingGatewayUrl;
+    await Clipboard.setData(ClipboardData(text: trackingUrl));
     final landing = qrRedirectUrlController.text.trim();
     final landingLine = landing.isNotEmpty ? '\n${'landing_target_line'.trParams({'url': landing})}' : '';
     final text = 'qr_share_details_msg'.trParams({
@@ -1548,20 +1573,53 @@ class CreateCampaignController extends GetxController {
       'landing': landingLine,
     });
     Get.snackbar(
-      'share_qr_btn'.tr,
+      'qr_link_copied_msg'.tr,
       text,
       backgroundColor: const Color(0xFF10B981),
       colorText: Colors.white,
     );
   }
 
-  void downloadQrCode() {
-    Get.snackbar(
-      'download_qr_btn'.tr,
-      'qr_code_saved_msg'.tr,
-      backgroundColor: const Color(0xFF10B981),
-      colorText: Colors.white,
-    );
+  Future<void> downloadQrCode() async {
+    try {
+      final qrUrl = Uri.parse(
+        'https://api.qrserver.com/v1/create-qr-code/?size=512x512&format=png&data=${Uri.encodeComponent(trackingGatewayUrl)}',
+      );
+      final response = await http.get(qrUrl).timeout(const Duration(seconds: 20));
+      if (response.statusCode < 200 || response.statusCode >= 300 || response.bodyBytes.isEmpty) {
+        throw Exception('HTTP ${response.statusCode}');
+      }
+
+      final rawTitle = nameController.text.trim();
+      final safeName = (rawTitle.isNotEmpty ? rawTitle : 'campaign')
+          .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final fileName = '${safeName}_QR.png';
+
+      Directory saveDir;
+      if (Platform.isAndroid) {
+        final downloadDir = Directory('/storage/emulated/0/Download');
+        saveDir = (await downloadDir.exists()) ? downloadDir : Directory.systemTemp;
+      } else {
+        saveDir = Directory.systemTemp;
+      }
+
+      final file = File('${saveDir.path}/$fileName');
+      await file.writeAsBytes(response.bodyBytes, flush: true);
+
+      Get.snackbar(
+        'download_qr_btn'.tr,
+        'saved_to_prefix'.trParams({'path': file.path}),
+        backgroundColor: const Color(0xFF10B981),
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'download_failed_title'.tr,
+        e.toString().replaceFirst('Exception: ', ''),
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
+    }
   }
 
   // ==========================================================
@@ -1590,6 +1648,16 @@ class CreateCampaignController extends GetxController {
     }
     if (clientEmailController.text.trim().isEmpty) {
       Get.snackbar('required_label'.tr, 'enter_customer_email_msg'.tr,
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (clientAddressController.text.trim().isEmpty) {
+      Get.snackbar('required_label'.tr, 'street_address_required'.tr,
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (clientCityController.text.trim().isEmpty) {
+      Get.snackbar('required_label'.tr, 'err_city_req'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -1741,7 +1809,16 @@ class CreateCampaignController extends GetxController {
     }
   }
 
-  void closeWizard() {
+  Future<void> closeWizard() async {
+    final hasInput = nameController.text.trim().isNotEmpty ||
+        brandNameController.text.trim().isNotEmpty ||
+        clientNameController.text.trim().isNotEmpty ||
+        clientAddressController.text.trim().isNotEmpty ||
+        selectedTargets.isNotEmpty ||
+        geofences.isNotEmpty;
+    if (hasInput && !isEditMode.value && !isSubmitted.value) {
+      await saveDraft(silent: true);
+    }
     Get.back();
   }
 
@@ -1872,14 +1949,49 @@ class CreateCampaignController extends GetxController {
       final isGeo = deliveryMode.value == 'geofence';
       final List<Map<String, dynamic>> targetsPayload = isGeo ? <Map<String, dynamic>>[] : _buildFleetScopedTargets();
 
-      // 3. Build payment breakdown payload
+      // 3. Build payment breakdown payload (matching Web CreateCampaignPage.jsx)
+      double cgst = 0;
+      double sgst = 0;
+      double igst = 0;
+      double cess = 0;
+      for (final it in breakdownItems) {
+        if (it.key == 'GST_CGST') {
+          cgst += it.amount;
+        } else if (it.key == 'GST_SGST') {
+          sgst += it.amount;
+        } else if (it.key == 'GST_IGST') {
+          igst += it.amount;
+        } else if (it.key == 'GST_CESS') {
+          cess += it.amount;
+        }
+      }
+      final itemizedWithBase = <Map<String, dynamic>>[
+        if (baseAmountNum > 0)
+          {
+            'id': 'base_airtime',
+            'key': 'FEE_AIRTIME_BROADCAST',
+            'label': 'fee_airtime_playback'.tr,
+            'type': 'charge',
+            'amount': baseAmountNum,
+          },
+        ...breakdownItems.map((it) => it.toJson()),
+      ];
       final breakdownPayload = {
+        'currency': 'INR',
         'baseAmount': baseAmountNum,
         'charges': totalCharges,
         'taxes': totalTaxes,
         'discounts': totalDiscounts,
+        'subtotal': subtotalNet,
+        'taxableAmount': subtotalNet,
+        'cgst': cgst,
+        'sgst': sgst,
+        'igst': igst,
+        'cess': cess,
+        'gstAmount': totalTaxes,
+        'totalAmount': finalTotalAmount,
         'finalTotal': finalTotalAmount,
-        'items': breakdownItems.map((it) => it.toJson()).toList(),
+        'items': itemizedWithBase,
       };
 
       // 4. Build slots payload for inventory route collision prevention
@@ -1955,11 +2067,11 @@ class CreateCampaignController extends GetxController {
         final res = await _service.updateCampaign(editingCampaignId.value, payload);
         if (res.success) {
           createdCampaign.value = res.data;
-          isSubmitted.value = true;
           await StorageService.to.clearCampaignDraft();
           hasSavedDraft.value = false;
           draftSavedAt.value = '';
           draftInfo.value = null;
+          Get.back(result: res.data ?? true);
           Get.snackbar('success'.tr, 'campaign_updated_success'.tr,
               backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
         } else {
@@ -2023,7 +2135,7 @@ class CreateCampaignController extends GetxController {
     }
   }
 
-  Future<void> saveDraft() async {
+  Future<void> saveDraft({bool silent = false}) async {
     if (isSubmitting.value) return;
     try {
       final now = DateTime.now();
@@ -2131,18 +2243,20 @@ class CreateCampaignController extends GetxController {
         'step': currentStep.value,
       };
 
-      Get.snackbar(
-        'saved_badge'.tr,
-        'draft_saved_success'.trParams({
-          'name': campaignTitle,
-          'step': currentStep.value.toString(),
-          'total': totalSteps.toString(),
-        }),
-        backgroundColor: const Color(0xFF10B981),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 3),
-      );
+      if (!silent) {
+        Get.snackbar(
+          'saved_badge'.tr,
+          'draft_saved_success'.trParams({
+            'name': campaignTitle,
+            'step': currentStep.value.toString(),
+            'total': totalSteps.toString(),
+          }),
+          backgroundColor: const Color(0xFF10B981),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.TOP,
+          duration: const Duration(seconds: 3),
+        );
+      }
     } catch (e) {
       Get.snackbar(
         'alert_title'.tr,

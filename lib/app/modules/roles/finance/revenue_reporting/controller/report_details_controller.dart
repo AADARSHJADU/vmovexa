@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:vmovexa/app/data/services/finance_service.dart';
+import 'package:vmovexa/app/data/services/http_client_service.dart';
 import '../model/report_models.dart';
 
 class ReportDetailsController extends GetxController {
@@ -193,15 +193,11 @@ class ReportDetailsController extends GetxController {
       final fileName = '${cleanTitle}_REP-${reportId.value}.csv';
 
       List<int>? remoteBytes;
-      if (fileUrl.value.isNotEmpty && fileUrl.value.endsWith('.csv')) {
+      if (fileUrl.value.trim().isNotEmpty && fileUrl.value.trim().endsWith('.csv')) {
         try {
-          String fullUrl = fileUrl.value;
-          if (!fullUrl.startsWith('http')) {
-            fullUrl = 'https://api.vmovexa.com${fileUrl.value}';
-          }
-          final resp = await http.get(Uri.parse(fullUrl));
-          if (resp.statusCode == 200) {
-            remoteBytes = resp.bodyBytes;
+          final dl = await HttpClientService.to.downloadBinary(fileUrl.value.trim(), requiresAuth: true);
+          if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
+            remoteBytes = dl.bytes;
           }
         } catch (_) {}
       }
@@ -223,7 +219,14 @@ class ReportDetailsController extends GetxController {
       }
 
       if (savedPath.isEmpty) {
-        savedPath = '/storage/emulated/0/Download/$fileName';
+        final tempDir = Directory.systemTemp;
+        final target = File('${tempDir.path}/$fileName');
+        if (remoteBytes != null) {
+          await target.writeAsBytes(remoteBytes, flush: true);
+        } else {
+          await target.writeAsString(csvContent, flush: true);
+        }
+        savedPath = target.path;
       }
 
       Get.snackbar(

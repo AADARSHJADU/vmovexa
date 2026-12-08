@@ -128,18 +128,18 @@ class PaymentDetailController extends GetxController {
         );
       } else {
         Get.snackbar(
-          'reminder_logged'.tr,
-          'payment_reminder_recorded_ledger'.tr,
-          backgroundColor: const Color(0xFF10B981),
+          'error'.tr,
+          res.message ?? 'failed_to_send_link'.tr,
+          backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     } catch (_) {
       Get.snackbar(
-        'reminder_logged'.tr,
-        'payment_reminder_recorded_ledger'.tr,
-        backgroundColor: const Color(0xFF10B981),
+        'error'.tr,
+        'failed_to_send_link'.tr,
+        backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );

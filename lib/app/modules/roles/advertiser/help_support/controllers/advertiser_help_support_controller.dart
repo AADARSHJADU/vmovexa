@@ -91,62 +91,26 @@ class AdvertiserHelpSupportController extends GetxController {
         title: 'campaign_setup_guide_title'.tr,
         desc: 'campaign_setup_guide_desc'.tr,
         icon: Icons.rocket_launch_outlined,
-        docUrl: '/uploads/sops/advertiser-campaign-setup.pdf',
-        fileName: 'advertiser-campaign-setup.pdf',
       ),
       AdvertiserHelpGuideItem(
         title: 'creative_specs_guide_title'.tr,
         desc: 'creative_specs_guide_desc'.tr,
         icon: Icons.smart_display_outlined,
-        docUrl: '/uploads/sops/advertiser-creative-specs.pdf',
-        fileName: 'advertiser-creative-specs.pdf',
       ),
       AdvertiserHelpGuideItem(
         title: 'smart_qr_guide_title'.tr,
         desc: 'smart_qr_guide_desc'.tr,
         icon: Icons.qr_code_2_rounded,
-        docUrl: '/uploads/sops/advertiser-smart-qr.pdf',
-        fileName: 'advertiser-smart-qr.pdf',
       ),
       AdvertiserHelpGuideItem(
         title: 'billing_invoices_guide_title'.tr,
         desc: 'billing_invoices_guide_desc'.tr,
         icon: Icons.receipt_long_outlined,
-        docUrl: '/uploads/sops/advertiser-billing-invoices.pdf',
-        fileName: 'advertiser-billing-invoices.pdf',
       ),
     ]);
 
-    videoTutorials.assignAll([
-      AdvertiserVideoTutorialItem(
-        id: '1',
-        title: 'tutorial_campaign_setup'.tr,
-        duration: '3:45',
-        category: 'campaigns_tab'.tr,
-        url: 'https://vmovexa.com/academy/campaign-setup',
-      ),
-      AdvertiserVideoTutorialItem(
-        id: '2',
-        title: 'tutorial_creative_specs'.tr,
-        duration: '4:20',
-        category: 'creatives_tab'.tr,
-        url: 'https://vmovexa.com/academy/creative-specs',
-      ),
-      AdvertiserVideoTutorialItem(
-        id: '3',
-        title: 'tutorial_qr_telemetry'.tr,
-        duration: '2:50',
-        category: 'analytics_tab'.tr,
-        url: 'https://vmovexa.com/academy/qr-telemetry',
-      ),
-      AdvertiserVideoTutorialItem(
-        id: '4',
-        title: 'tutorial_billing_invoices'.tr,
-        duration: '3:10',
-        category: 'billing_tab'.tr,
-        url: 'https://vmovexa.com/academy/billing-invoices',
-      ),
-    ]);
+    // Video tutorials load strictly from dynamic API sections.videoAcademy (matches RoleHelpPage.jsx)
+    videoTutorials.clear();
 
     final defaultFaqs = [
       AdvertiserHelpFaqItem(
@@ -198,10 +162,57 @@ class AdvertiserHelpSupportController extends GetxController {
 
         if (sectionsMap['contact'] is Map) {
           final c = sectionsMap['contact'] as Map;
-          if (c['badge'] != null && c['badge'].toString().isNotEmpty) deskBadge.value = c['badge'].toString();
-          if (c['description'] != null && c['description'].toString().isNotEmpty) deskDesc.value = c['description'].toString();
-          if (c['phone'] != null && c['phone'].toString().isNotEmpty) contactPhone.value = c['phone'].toString();
-          if (c['email'] != null && c['email'].toString().isNotEmpty) contactEmail.value = c['email'].toString();
+          if (c['badge'] != null && c['badge'].toString().trim().isNotEmpty) {
+            deskBadge.value = c['badge'].toString().trim();
+          }
+          if (c['description'] != null && c['description'].toString().trim().isNotEmpty) {
+            deskDesc.value = c['description'].toString().trim();
+          }
+          if (c['phone'] != null && c['phone'].toString().trim().isNotEmpty) {
+            contactPhone.value = c['phone'].toString().trim();
+          }
+          if (c['email'] != null && c['email'].toString().trim().isNotEmpty) {
+            contactEmail.value = c['email'].toString().trim();
+          }
+          // Support web RoleHelpPage title format: "+91 ... / email@..."
+          final titleStr = c['title']?.toString().trim() ?? '';
+          if (titleStr.isNotEmpty) {
+            final parts = titleStr.split('/').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+            for (final p in parts) {
+              if (p.contains('@') && (c['email'] == null || c['email'].toString().trim().isEmpty)) {
+                contactEmail.value = p;
+              } else if (RegExp(r'\d').hasMatch(p) && (c['phone'] == null || c['phone'].toString().trim().isEmpty)) {
+                contactPhone.value = p;
+              }
+            }
+          }
+        }
+
+        // Parse dynamic videoAcademy from backend content (matches RoleHelpPage.jsx & VideoTutorialsModal.jsx)
+        final rawAcademy = sectionsMap['videoAcademy'];
+        List? rawVideos;
+        if (rawAcademy is Map && rawAcademy['videos'] is List) {
+          rawVideos = rawAcademy['videos'] as List;
+        } else if (sectionsMap['videoTutorials'] is List) {
+          rawVideos = sectionsMap['videoTutorials'] as List;
+        }
+        if (rawVideos != null) {
+          final parsedVideos = <AdvertiserVideoTutorialItem>[];
+          for (var i = 0; i < rawVideos.length; i++) {
+            final item = rawVideos[i];
+            if (item is Map) {
+              final rawUrl = (item['url'] ?? item['video_url'])?.toString() ?? '';
+              final resolvedVideoUrl = rawUrl.trim().isNotEmpty ? ApiConstants.resolveFileUrl(rawUrl) : '';
+              parsedVideos.add(AdvertiserVideoTutorialItem(
+                id: item['id']?.toString() ?? 'vid-${i + 1}',
+                title: item['title']?.toString() ?? '',
+                duration: item['duration']?.toString().trim() ?? '',
+                category: item['category']?.toString() ?? 'Getting Started',
+                url: resolvedVideoUrl.isNotEmpty ? resolvedVideoUrl : null,
+              ));
+            }
+          }
+          videoTutorials.assignAll(parsedVideos);
         }
 
         if (sectionsMap['guides'] is List && (sectionsMap['guides'] as List).isNotEmpty) {

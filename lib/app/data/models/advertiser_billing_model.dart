@@ -146,6 +146,7 @@ class BillingInvoiceItem {
   final String status;
   final bool isPaid;
   final String? paymentToken;
+  final String? fileUrl;
   final CampaignModel? matchedCamp;
 
   BillingInvoiceItem({
@@ -164,6 +165,7 @@ class BillingInvoiceItem {
     required this.status,
     required this.isPaid,
     this.paymentToken,
+    this.fileUrl,
     this.matchedCamp,
   });
 

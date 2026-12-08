@@ -1026,47 +1026,74 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     final minCtrl = TextEditingController(text: controller.minAmount.value);
     final maxCtrl = TextEditingController(text: controller.maxAmount.value);
 
-    // Exact 8 Filters matching Admin Panel PaymentsListPage.jsx
-    final payerOptions = [
+    List<Map<String, String>> buildDynamicOptions(
+      List<String> apiValues,
+      List<Map<String, String>> defaults,
+      Map<String, String> labels,
+    ) {
+      if (apiValues.isEmpty) return defaults;
+      final out = <Map<String, String>>[{'value': '', 'label': 'common_all'.tr}];
+      for (final raw in apiValues) {
+        final key = raw.trim();
+        if (key.isEmpty) continue;
+        final mapped = labels[key.toLowerCase()] ??
+            key
+                .split('_')
+                .where((w) => w.isNotEmpty)
+                .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+                .join(' ');
+        out.add({'value': key, 'label': mapped});
+      }
+      return out;
+    }
+
+    final defaultPayerOptions = [
       {'value': '', 'label': 'common_all'.tr},
       {'value': 'tenant', 'label': 'payer_tenant_admin'.tr},
-      // {'value': 'advertiser', 'label': 'payer_advertiser'.tr},
       {'value': 'government', 'label': 'payer_government'.tr},
-      // {'value': 'platform', 'label': 'payer_platform'.tr},
     ];
 
-    final purposeOptions = [
+    final defaultPurposeOptions = [
       {'value': '', 'label': 'common_all'.tr},
       {'value': 'saas_subscription', 'label': 'purpose_saas_subscription'.tr},
-      // {'value': 'ad_spend', 'label': 'purpose_ad_spend'.tr},
       {'value': 'psa_spend', 'label': 'purpose_psa_spend'.tr},
-      // {'value': 'payout', 'label': 'purpose_payout'.tr},
-      // {'value': 'wallet_topup', 'label': 'purpose_wallet_topup'.tr},
-      // {'value': 'refund', 'label': 'purpose_refund'.tr},
     ];
 
-    final methodOptions = [
+    final defaultMethodOptions = [
       {'value': '', 'label': 'common_all'.tr},
       {'value': 'razorpay', 'label': 'Razorpay'},
-      // {'value': 'upi', 'label': 'UPI'},
-      // {'value': 'upi_manual', 'label': 'UPI (Manual)'},
-      // {'value': 'card', 'label': 'Card'},
-      // {'value': 'netbanking', 'label': 'Net banking'},
-      // {'value': 'bank_wire', 'label': 'Bank wire'},
       {'value': 'bank_transfer', 'label': 'bank_transfer'.tr},
-      // {'value': 'neft', 'label': 'NEFT'},
-      // {'value': 'rtgs', 'label': 'RTGS'},
-      // {'value': 'imps', 'label': 'IMPS'},
-      // {'value': 'cheque', 'label': 'Cheque'},
-      // {'value': 'demand_draft', 'label': 'Demand draft'},
-      // {'value': 'cash', 'label': 'Cash'},
     ];
 
-    final channelOptions = [
+    final defaultChannelOptions = [
       {'value': '', 'label': 'common_all'.tr},
       {'value': 'online', 'label': 'channel_online'.tr},
       {'value': 'offline', 'label': 'channel_offline'.tr},
     ];
+
+    final payerLabels = {
+      'tenant': 'payer_tenant_admin'.tr,
+      'advertiser': 'payer_advertiser'.tr,
+      'government': 'payer_government'.tr,
+      'platform': 'payer_platform'.tr,
+    };
+    final purposeLabels = {
+      'saas_subscription': 'purpose_saas_subscription'.tr,
+      'ad_spend': 'purpose_ad_spend'.tr,
+      'psa_spend': 'purpose_psa_spend'.tr,
+      'payout': 'purpose_payout'.tr,
+      'wallet_topup': 'purpose_wallet_topup'.tr,
+      'refund': 'purpose_refund'.tr,
+    };
+    final methodLabels = {
+      'razorpay': 'Razorpay',
+      'upi': 'UPI',
+      'bank_transfer': 'bank_transfer'.tr,
+    };
+    final channelLabels = {
+      'online': 'channel_online'.tr,
+      'offline': 'channel_offline'.tr,
+    };
 
     Get.bottomSheet(
       Container(
@@ -1144,7 +1171,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         context: context,
                         label: 'filter_payer_type'.tr,
                         currentValue: tempPayer.value,
-                        options: payerOptions,
+                        options: buildDynamicOptions(controller.payerTypeOptions, defaultPayerOptions, payerLabels),
                         onSelected: (val) => tempPayer.value = val,
                       ),
                     ),
@@ -1156,7 +1183,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         context: context,
                         label: 'filter_purpose'.tr,
                         currentValue: tempPurpose.value,
-                        options: purposeOptions,
+                        options: buildDynamicOptions(controller.purposeOptions, defaultPurposeOptions, purposeLabels),
                         onSelected: (val) => tempPurpose.value = val,
                       ),
                     ),
@@ -1168,7 +1195,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         context: context,
                         label: 'filter_method'.tr,
                         currentValue: tempMethod.value,
-                        options: methodOptions,
+                        options: buildDynamicOptions(controller.methodOptions, defaultMethodOptions, methodLabels),
                         onSelected: (val) => tempMethod.value = val,
                       ),
                     ),
@@ -1180,7 +1207,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         context: context,
                         label: 'filter_channel'.tr,
                         currentValue: tempMode.value,
-                        options: channelOptions,
+                        options: buildDynamicOptions(controller.paymentModeOptions, defaultChannelOptions, channelLabels),
                         onSelected: (val) => tempMode.value = val,
                       ),
                     ),

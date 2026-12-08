@@ -208,16 +208,16 @@ class ManageSubscriptionController extends GetxController {
   String get planName {
     if (planMap['name'] != null) return planMap['name'].toString();
     if (subscription.planName.isNotEmpty) return subscription.planName;
-    return 'Standard Tier';
+    return '—';
   }
 
   double get planMonthlyPrice {
     if (planMap['monthly_price'] != null) {
-      return double.tryParse(planMap['monthly_price'].toString()) ?? 25000.0;
+      return double.tryParse(planMap['monthly_price'].toString()) ?? 0.0;
     }
     final mrr = double.tryParse(orgData['mrr']?.toString() ?? '');
     if (mrr != null && mrr > 0) return mrr;
-    return 25000.0;
+    return 0.0;
   }
 
   bool get isPaid {
@@ -259,7 +259,7 @@ class ManageSubscriptionController extends GetxController {
   // 1. Buses / Fleet Vehicles
   int get busLimit {
     final l = planMap['buses_limit'] ?? orgData['buses_quota'];
-    return int.tryParse(l?.toString() ?? '') ?? (subscription.busesCount > 0 ? subscription.busesCount : 25);
+    return int.tryParse(l?.toString() ?? '') ?? subscription.busesCount;
   }
 
   int get busUsed =>
@@ -272,7 +272,7 @@ class ManageSubscriptionController extends GetxController {
   int get driverLimit {
     final f = planMap['features'] is Map ? planMap['features'] : {};
     final l = planMap['drivers_limit'] ?? f['drivers_limit'];
-    return int.tryParse(l?.toString() ?? '') ?? 15;
+    return int.tryParse(l?.toString() ?? '') ?? 0;
   }
 
   int get driverUsed =>
@@ -285,7 +285,7 @@ class ManageSubscriptionController extends GetxController {
   int get depotLimit {
     final f = planMap['features'] is Map ? planMap['features'] : {};
     final l = planMap['depots_limit'] ?? f['depots_limit'] ?? orgData['depots_count'];
-    return int.tryParse(l?.toString() ?? '') ?? (subscription.depotsCount > 0 ? subscription.depotsCount : 2);
+    return int.tryParse(l?.toString() ?? '') ?? subscription.depotsCount;
   }
 
   int get depotUsed =>
@@ -298,11 +298,11 @@ class ManageSubscriptionController extends GetxController {
   int get operatorLimit {
     final f = planMap['features'] is Map ? planMap['features'] : {};
     final l = planMap['operators_limit'] ?? f['operators_limit'];
-    return int.tryParse(l?.toString() ?? '') ?? 3;
+    return int.tryParse(l?.toString() ?? '') ?? 0;
   }
 
   int get operatorUsed =>
-      int.tryParse(orgData['actual_operators_count']?.toString() ?? '') ?? 1;
+      int.tryParse(orgData['actual_operators_count']?.toString() ?? '') ?? 0;
 
   double get operatorPercent => operatorLimit > 0 ? min(1.0, operatorUsed / operatorLimit) : 0.0;
   int get operatorRemaining => max(0, operatorLimit - operatorUsed);
@@ -488,16 +488,22 @@ class ManageSubscriptionController extends GetxController {
                       ),
                       onPressed: () async {
                         try {
-                          await HttpClientService.to.patch(
+                          final res = await HttpClientService.to.patch(
                             '/users/reset-password',
                             body: {
                               'email': adminEmail,
                               'new_password': newPassCtrl.text,
                             },
                           );
-                        } catch (_) {}
-                        Get.back();
-                        Get.snackbar('success'.tr, 'password_reset_success'.tr, snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                          if (res.success) {
+                            Get.back();
+                            Get.snackbar('success'.tr, 'password_reset_success'.tr, snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                          } else {
+                            Get.snackbar('error'.tr, res.message ?? 'failed_to_update'.tr, snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                          }
+                        } catch (e) {
+                          Get.snackbar('error'.tr, 'failed_to_update'.tr, snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                        }
                       },
                       child: Text('btn_apply_password'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                     ),

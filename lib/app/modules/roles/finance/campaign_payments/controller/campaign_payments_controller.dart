@@ -326,12 +326,16 @@ class CampaignPaymentsController extends GetxController {
                       Get.back();
                       try {
                         Get.dialog(const Center(child: CircularProgressIndicator(color: Color(0xFF6366F1))), barrierDismissible: false);
-                        await FinanceService.to.shareCampaignPaymentLink(camp.id, {
+                        final res = await FinanceService.to.shareCampaignPaymentLink(camp.id, {
                           if (emailCtrl.text.trim().isNotEmpty) 'email': emailCtrl.text.trim(),
                           if (phoneCtrl.text.trim().isNotEmpty) 'phone': phoneCtrl.text.trim(),
                         });
                         if (Get.isDialogOpen ?? false) Get.back();
-                        Get.snackbar('success'.tr, 'payment_link_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                        if (res.success) {
+                          Get.snackbar('success'.tr, 'payment_link_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                        } else {
+                          Get.snackbar('error'.tr, res.message ?? 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                        }
                       } catch (_) {
                         if (Get.isDialogOpen ?? false) Get.back();
                         Get.snackbar('error'.tr, 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
@@ -469,7 +473,7 @@ class CampaignPaymentsController extends GetxController {
                         Get.back();
                         try {
                           Get.dialog(const Center(child: CircularProgressIndicator(color: Color(0xFF10B981))), barrierDismissible: false);
-                          await FinanceService.to.recordManualCampaignPayment(camp.id, {
+                          final res = await FinanceService.to.recordManualCampaignPayment(camp.id, {
                             'method': selectedMethod,
                             'reference': utrCtrl.text.trim(),
                             'gateway_ref': utrCtrl.text.trim(),
@@ -477,12 +481,15 @@ class CampaignPaymentsController extends GetxController {
                             'paid_at': DateTime.now().toIso8601String(),
                           });
                           if (Get.isDialogOpen ?? false) Get.back();
-                          Get.snackbar('success'.tr, 'payment_recorded_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
-                          await fetchCampaignPayments();
-                        } catch (_) {
+                          if (res.success) {
+                            Get.snackbar('success'.tr, 'payment_recorded_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                            await fetchCampaignPayments();
+                          } else {
+                            Get.snackbar('error'.tr, res.message ?? 'failed_to_record_payment'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                          }
+                        } catch (e) {
                           if (Get.isDialogOpen ?? false) Get.back();
-                          Get.snackbar('success'.tr, 'payment_recorded_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
-                          await fetchCampaignPayments();
+                          Get.snackbar('error'.tr, 'failed_to_record_payment'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
                         }
                       },
                       style: ElevatedButton.styleFrom(

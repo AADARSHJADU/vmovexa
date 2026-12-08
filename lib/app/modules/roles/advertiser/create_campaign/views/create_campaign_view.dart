@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
@@ -3566,10 +3568,46 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.qr_code_2_rounded, size: 88, color: Color(0xFF0F172A)),
-                      const SizedBox(height: 4),
+                      Obx(() {
+                        final qrUrl =
+                            'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${Uri.encodeComponent(controller.trackingGatewayUrl)}';
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(
+                            qrUrl,
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.qr_code_2_rounded,
+                              size: 88,
+                              color: Color(0xFF0F172A),
+                            ),
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const SizedBox(
+                                width: 96,
+                                height: 96,
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xFF8B5CF6),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      }),
+                      const SizedBox(height: 6),
                       Text(
                         'scan_camera_track_lead'.tr,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFF64748B), fontSize: 8, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
@@ -3916,14 +3954,21 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // SUCCESS SCREEN (Matching CampaignSuccessPage)
   // ==========================================================
   Widget _buildSuccessScreen() {
+    final created = controller.createdCampaign.value;
+    final campaignCode = (created?.code != null && created!.code!.trim().isNotEmpty)
+        ? created.code!.trim()
+        : (created?.id.isNotEmpty == true ? 'CMP-${created!.id}' : '—');
+    final submittedStr = AdvertiserL10n.formatDate(DateTime.now());
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const SizedBox(height: 16),
               Container(
                 width: 72,
                 height: 72,
@@ -3945,7 +3990,63 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+
+              // Campaign Code + Status Review Badge (matches CampaignSuccessPage.jsx)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          campaignCode,
+                          style: const TextStyle(
+                            color: Color(0xFF8B5CF6),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        InkWell(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: campaignCode));
+                            Get.snackbar(
+                              'copied_title'.tr,
+                              campaignCode,
+                              snackPosition: SnackPosition.BOTTOM,
+                              duration: const Duration(seconds: 2),
+                            );
+                          },
+                          child: const Icon(Icons.copy_rounded, size: 15, color: Color(0xFF8B5CF6)),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        'status_under_review'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
 
               // Summary Box
               Container(
@@ -3962,14 +4063,25 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     _buildSummaryLine('total_payable_amount_label'.tr, '₹ ${NumberFormat('#,##,###').format(controller.finalTotalAmount)}'),
                     _buildSummaryLine('duration'.tr, '${controller.durationDaysNumber} ${'days_suffix'.tr}'),
                     _buildSummaryLine('screens_label'.tr, '${controller.totalSelectedScreens} ${'screens_unit'.tr}'),
+                    _buildSummaryLine('submitted_on'.tr, submittedStr),
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 24),
 
+              if (created != null && created.id.isNotEmpty) ...[
+                CustomButton(
+                  text: 'view_details'.tr,
+                  isGradient: true,
+                  onTap: () {
+                    Get.offNamed(Routes.CAMPAIGN_DETAILS, arguments: created);
+                  },
+                ),
+                const SizedBox(height: 10),
+              ],
               CustomButton(
                 text: 'view_in_campaigns_hub_btn'.tr,
-                isGradient: true,
+                isGradient: created == null || created.id.isEmpty,
                 onTap: () {
                   Get.back();
                 },
@@ -3982,7 +4094,12 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   side: const BorderSide(color: AppColors.cardBorder),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: Text('create_another_campaign_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'create_another_campaign_btn'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),

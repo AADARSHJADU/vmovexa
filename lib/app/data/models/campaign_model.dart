@@ -1094,6 +1094,9 @@ class CampaignModel {
   bool get isPaused => status.toLowerCase() == 'paused' || status.toUpperCase() == 'PAUSED';
   bool get isPending => status.toLowerCase() == 'pending_approval' || status.toLowerCase() == 'pending';
   bool get isApproved => status.toLowerCase() == 'approved';
+  bool get isScheduledStatus =>
+      status.toLowerCase() == 'scheduled' ||
+      (isApproved && (scheduleStatus ?? '').toLowerCase() == 'outside_window');
   bool get isCompleted => status.toLowerCase() == 'completed';
   bool get isDraftStatus => status.toLowerCase() == 'draft' || isDraft;
   bool get isRejected => status.toLowerCase() == 'rejected';
@@ -1110,7 +1113,7 @@ class CampaignModel {
   bool get canPause => isLive;
   bool get canEnd => isLive || isPaused;
   bool get canSubmit => isDraftStatus || isRejected;
-  bool get canDelete => isDraftStatus;
+  bool get canDelete => isDraftStatus || isPending || isRejected;
   bool get canSharePaymentLink => isApproved && !isPaid;
 
   String get thumbnailUrl {

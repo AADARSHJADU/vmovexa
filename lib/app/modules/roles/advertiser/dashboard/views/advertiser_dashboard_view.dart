@@ -643,7 +643,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           final int val = (d['impressions'] as int?) ?? 0;
                           final int playbacks = (d['playbacks'] as int?) ?? 0;
                           final double ratio = maxVal > 0 ? (val / maxVal).clamp(0.06, 1.0) : 0.06;
-                          final String date = d['date']?.toString() ?? '';
+                          final String rawDate = d['rawDate']?.toString() ?? '';
+                          final String date = rawDate.isNotEmpty
+                              ? controller.formatDayLabel(rawDate)
+                              : (d['date']?.toString() ?? '');
                           const double trackHeight = 148.0;
                           final double fillHeight = ((trackHeight - 4) * ratio).clamp(8.0, trackHeight - 4);
 
@@ -2342,7 +2345,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           } else if (action == 'edit_campaign') {
                             controller.goToEditCampaign(c);
                           } else if (action == 'start_broadcast' || action == 'resume_ad') {
-                            controller.startCampaign(c.id);
+                            controller.startCampaign(c.id, isResume: action == 'resume_ad');
                           } else if (action == 'pause_ad') {
                             controller.pauseCampaign(c.id);
                           } else if (action == 'end_campaign') {
@@ -2847,6 +2850,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // HELP & SUPPORT TAB (Index 4 - Sub View Mode)
   // ==========================================
   Widget _buildHelpSupportTab() {
+    final helpCtrl = Get.isRegistered<AdvertiserHelpSupportController>()
+        ? Get.find<AdvertiserHelpSupportController>()
+        : Get.put(AdvertiserHelpSupportController());
+
     return Column(
       children: [
         Padding(
@@ -2907,6 +2914,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   border: Border.all(color: AppColors.cardBorder, width: 1.2),
                 ),
                 child: TextField(
+                  onChanged: (val) => helpCtrl.filterFaqs(val),
+                  onSubmitted: (_) => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'search_help_hint'.tr,
@@ -3055,124 +3064,42 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       mainAxisSpacing: 10,
       childAspectRatio: 1.28,
       children: items.map((i) {
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Icon(
-              //   i['icon'] as IconData,
-              //   color: const Color(0xFF8B5CF6),
-              //   size: 20,
-              // ),
-              SvgPicture.asset( i['icon'].toString()),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    i['title'] as String,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    i['desc'] as String,
-                    style: const TextStyle(
-                      color:Colors.white,
-                      fontSize: 8,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildSupportChannelsGrid() {
-    final channels = [
-      {
-        'title': 'live_chat_title'.tr,
-        'sub': 'live_chat_sub'.tr,
-        'info': 'available_now_status'.tr,
-        'icon':'assets/icons/fleet_operator_icons/smsNotificationA.svg',
-        'col': const Color(0xFF10B981),
-      },
-      {
-        'title': 'call_support_title'.tr,
-        'sub': 'call_support_sub'.tr,
-        'info': '+91 98765 43210',
-        'icon': 'assets/icons/fleet_operator_icons/mobileNumberA.svg',
-        'col': const Color(0xFF8B5CF6),
-      },
-      {
-        'title': 'email_support_title'.tr,
-        'sub': 'email_support_sub'.tr,
-        'info': 'support@vmovexa.com',
-        'icon': 'assets/icons/fleet_operator_icons/emailA.svg',
-        'col': Colors.blueAccent,
-      },
-    ];
-
-    return Row(
-      children: channels.map((ch) {
-        return Expanded(
+        return InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 96),
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Icon(
-                //   ch['icon'] as IconData,
-                //   color: const Color(0xFF8B5CF6),
-                //   size: 16,
-                // ),
-                SvgPicture.asset(ch['icon'].toString()),
+                SvgPicture.asset(i['icon'].toString()),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ch['title'] as String,
+                      i['title'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 9.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
-                      ch['info'] as String,
-                      style: TextStyle(
-                        color: ch['col'] as Color,
-                        fontSize: 7.5,
-                        fontWeight: FontWeight.bold,
+                      i['desc'] as String,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -3183,6 +3110,95 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         );
       }).toList(),
     );
+  }
+
+  Widget _buildSupportChannelsGrid() {
+    final helpCtrl = Get.isRegistered<AdvertiserHelpSupportController>()
+        ? Get.find<AdvertiserHelpSupportController>()
+        : Get.put(AdvertiserHelpSupportController());
+
+    return Obx(() {
+      final channels = [
+        {
+          'title': 'live_chat_title'.tr,
+          'sub': 'live_chat_sub'.tr,
+          'info': 'available_now_status'.tr,
+          'icon': 'assets/icons/fleet_operator_icons/smsNotificationA.svg',
+          'col': const Color(0xFF10B981),
+          'onTap': () => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
+        },
+        {
+          'title': 'call_support_title'.tr,
+          'sub': 'call_support_sub'.tr,
+          'info': helpCtrl.contactPhone.value.isNotEmpty ? helpCtrl.contactPhone.value : '—',
+          'icon': 'assets/icons/fleet_operator_icons/mobileNumberA.svg',
+          'col': const Color(0xFF8B5CF6),
+          'onTap': () => helpCtrl.callGrowthDesk(),
+        },
+        {
+          'title': 'email_support_title'.tr,
+          'sub': 'email_support_sub'.tr,
+          'info': helpCtrl.contactEmail.value.isNotEmpty ? helpCtrl.contactEmail.value : '—',
+          'icon': 'assets/icons/fleet_operator_icons/emailA.svg',
+          'col': Colors.blueAccent,
+          'onTap': () => helpCtrl.emailGrowthDesk(),
+        },
+      ];
+
+      return Row(
+        children: channels.map((ch) {
+          return Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: ch['onTap'] as VoidCallback,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 96),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SvgPicture.asset(ch['icon'].toString()),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ch['title'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          ch['info'] as String,
+                          style: TextStyle(
+                            color: ch['col'] as Color,
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    });
   }
 
   Widget _buildTicketsCard() {
@@ -3336,13 +3352,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         : Get.put(AdvertiserHelpSupportController());
 
     return Obx(() {
-      final list = helpCtrl.allFaqs.isNotEmpty
-          ? helpCtrl.allFaqs.take(3).map((f) => f.q).toList()
-          : [
-        'faq_create_campaign_q'.tr,
-        'faq_creative_specs_q'.tr,
-        'faq_billing_gst_q'.tr,
-      ];
+      final sourceFaqs = helpCtrl.filteredFaqs.isNotEmpty || helpCtrl.searchQuery.value.isNotEmpty
+          ? helpCtrl.filteredFaqs
+          : helpCtrl.allFaqs;
+      final list = sourceFaqs.take(3).map((f) => f.q).toList();
 
       return Container(
         padding: const EdgeInsets.all(16),
