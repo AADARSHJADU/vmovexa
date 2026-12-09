@@ -1,12 +1,12 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../../../data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
 
 class AdvertiserRaiseTicketController extends GetxController {
   final AdvertiserService _service = AdvertiserService.to;
-  final ImagePicker _picker = ImagePicker();
 
   final TextEditingController subjectController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
@@ -68,24 +68,43 @@ class AdvertiserRaiseTicketController extends GetxController {
 
   Future<void> pickAttachment() async {
     try {
-      final XFile? file = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
+      final List<PlatformFile> files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'txt'],
       );
-      if (file == null) return;
+      if (files.isEmpty) return;
 
       isUploadingFile.value = true;
-      final res = await _service.uploadSupportFile(file.path);
+      var uploadedAny = false;
+      String? lastErr;
 
-      if (res.success && res.data != null) {
-        final d = res.data!;
-        final url = d['url']?.toString() ?? d['path']?.toString() ?? d['fileUrl']?.toString() ?? file.path;
-        attachments.add({
-          'url': url,
-          'fileName': file.name,
-          'fileType': 'image',
-          'fileSize': await file.length(),
-        });
+      for (final picked in files) {
+        final path = picked.path;
+        if (path == null || path.isEmpty) continue;
+
+        final res = await _service.uploadSupportFile(path);
+        final url = res.success && res.data != null
+            ? (res.data!['url']?.toString() ?? res.data!['path']?.toString() ?? res.data!['fileUrl']?.toString() ?? '')
+            : '';
+
+        if (res.success && url.trim().isNotEmpty) {
+          final ext = (picked.extension ?? '').toLowerCase();
+          final fileType = ext == 'pdf'
+              ? 'pdf'
+              : (['doc', 'docx', 'txt'].contains(ext) ? 'document' : 'image');
+          attachments.add({
+            'url': url.trim(),
+            'fileName': picked.name,
+            'fileType': fileType,
+            'fileSize': await File(path).length(),
+          });
+          uploadedAny = true;
+        } else {
+          lastErr = res.message ?? 'upload_failed'.tr;
+        }
+      }
+
+      if (uploadedAny) {
         Get.snackbar(
           'attach_evidence_files_documents'.tr,
           'attachment_added_success'.tr,
@@ -95,19 +114,12 @@ class AdvertiserRaiseTicketController extends GetxController {
           margin: const EdgeInsets.all(16),
           borderRadius: 10,
         );
-      } else {
-        // Fallback: Add file with local reference if server upload failed
-        attachments.add({
-          'url': file.path,
-          'fileName': file.name,
-          'fileType': 'image',
-          'fileSize': await file.length(),
-        });
+      } else if (lastErr != null) {
         Get.snackbar(
-          'attach_evidence_files_documents'.tr,
-          'attachment_added_success'.tr,
+          'upload_failed'.tr,
+          lastErr,
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFF3B82F6),
+          backgroundColor: Colors.redAccent,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
           borderRadius: 10,

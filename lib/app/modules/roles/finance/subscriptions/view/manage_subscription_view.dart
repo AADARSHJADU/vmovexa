@@ -18,69 +18,62 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     return Scaffold(
       backgroundColor: kBg,
       body: SafeArea(
-        child: Column(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+          physics: const BouncingScrollPhysics(),
           children: [
-            // Top Bar & Header Summary
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Back link
-                  GestureDetector(
-                    onTap: controller.onBackPressed,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      color: Colors.transparent,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.arrow_back, color: Color(0xFF60A5FA), size: 15),
-                          const SizedBox(width: 6),
-                          Text(
-                            'back_to_subscriptions'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+            // Back link
+            Align(
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                onTap: controller.onBackPressed,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  color: Colors.transparent,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.arrow_back, color: Color(0xFF60A5FA), size: 15),
+                      const SizedBox(width: 6),
+                      Text(
+                        'back_to_subscriptions'.tr,
+                        style: const TextStyle(
+                          color: Color(0xFF60A5FA),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-
-                  // Organization Top Profile Card with Actions
-                  _buildOrganizationHeaderCard(),
-                  const SizedBox(height: 12),
-
-                  // 4 Top KPI Stat Cards
-                  _buildKpiCardsRow(),
-                  const SizedBox(height: 12),
-
-                  // Sub-Tabs Navigation (Exact 3 Tabs)
-                  _buildSubTabBar(),
-                ],
+                ),
               ),
             ),
-
             const SizedBox(height: 10),
 
-            // Active Tab Content
-            Expanded(
-              child: Obx(() {
-                switch (controller.selectedTabIndex.value) {
-                  case 1:
-                    return _buildDepotsTab();
-                  case 2:
-                    return _buildBillingTab();
-                  case 0:
-                  default:
-                    return _buildOverviewTab();
-                }
-              }),
-            ),
+            // Organization Top Profile Card with Actions
+            Obx(() => _buildOrganizationHeaderCard()),
+            const SizedBox(height: 12),
+
+            // 4 Top KPI Stat Cards
+            _buildKpiCardsRow(),
+            const SizedBox(height: 12),
+
+            // Sub-Tabs Navigation (Exact 3 Tabs)
+            _buildSubTabBar(),
+            const SizedBox(height: 14),
+
+            // Active Tab Content (flows inside the main screen ListView)
+            Obx(() {
+              switch (controller.selectedTabIndex.value) {
+                case 1:
+                  return _buildDepotsTab();
+                case 2:
+                  return _buildBillingTab();
+                case 0:
+                default:
+                  return _buildOverviewTab();
+              }
+            }),
           ],
         ),
       ),
@@ -623,9 +616,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   // TAB 1: ORGANIZATION OVERVIEW (Clean Company & Sub Quota Parity)
   // =========================================================================
   Widget _buildOverviewTab() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      physics: const BouncingScrollPhysics(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Company & Administrator Card
         _buildSectionCard(
@@ -738,19 +730,33 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // Plan Quotas vs Current Usage Header
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'quotas_usage_title'.tr,
-              style: const TextStyle(
-                color: Color(0xFFE2E8F0),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                'quotas_usage_title'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: const TextStyle(
+                  color: Color(0xFFE2E8F0),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            Text(
-              'active_allocated_lbl'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'active_allocated_lbl'.tr,
+                maxLines: 1,
+                textAlign: TextAlign.end,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: const TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 10,
+                ),
+              ),
             ),
           ],
         ),
@@ -972,9 +978,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   Widget _buildDepotsTab() {
     final depots = controller.depotsList;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      physics: const BouncingScrollPhysics(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Header Row
         Row(
@@ -1203,9 +1208,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   Widget _buildBillingTab() {
     final invoices = controller.invoicesList;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      physics: const BouncingScrollPhysics(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Summary Banner
         Container(

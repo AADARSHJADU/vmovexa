@@ -1176,7 +1176,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     Expanded(
                       child: _buildQuotaBox(
                         'buses_quota_label'.tr,
-                        '${p?.busesLimit ?? 25} ${'buses'.tr}',
+                        '${p?.busesLimit ?? 0} ${'buses'.tr}',
                         'included_fleet_cap'.tr,
                       ),
                     ),
@@ -1184,7 +1184,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     Expanded(
                       child: _buildQuotaBox(
                         'depots_limit_label'.tr,
-                        '${p?.depotsLimit ?? 2} ${'depots'.tr}',
+                        '${p?.depotsLimit ?? 0} ${'depots'.tr}',
                         'included_terminal_cap'.tr,
                       ),
                     ),
@@ -1427,7 +1427,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       ),
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '25000'}',
+                        '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'}',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
@@ -1639,19 +1639,19 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           children: [
             _buildReviewRow(
               'lbl_selected_tier'.tr,
-              controller.selectedPlan.value?.name ?? 'Standard',
+              controller.selectedPlan.value?.name ?? '—',
             ),
             _buildReviewRow(
               'lbl_plan_rate'.tr,
-              '₹${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '25000'} ${'per_month'.tr}',
+              '₹${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'} ${'per_month'.tr}',
             ),
             _buildReviewRow(
               'lbl_buses_quota'.tr,
-              '${controller.selectedPlan.value?.busesLimit ?? 25} ${'buses'.tr}',
+              '${controller.selectedPlan.value?.busesLimit ?? 0} ${'buses'.tr}',
             ),
             _buildReviewRow(
               'lbl_depots_limit'.tr,
-              '${controller.selectedPlan.value?.depotsLimit ?? 2} ${'depots'.tr}',
+              '${controller.selectedPlan.value?.depotsLimit ?? 0} ${'depots'.tr}',
             ),
             _buildReviewRow(
               'lbl_payment_mode'.tr,
@@ -1670,7 +1670,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               ),
               _buildReviewRow(
                 'lbl_amount_paid'.tr,
-                '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '25000'}',
+                '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'}',
               ),
               _buildReviewRow(
                 'lbl_payment_date'.tr,

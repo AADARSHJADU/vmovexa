@@ -20,7 +20,7 @@ class FinanceDrawerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String userName = 'Finance Officer';
-    String userEmail = 'finance@vmovexa.com';
+    String userEmail = '';
     String userRole = 'finance_officer'.tr.toUpperCase();
     String initial = 'F';
 
@@ -91,16 +91,18 @@ class FinanceDrawerWidget extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          userEmail,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
+                        if (userEmail.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            userEmail,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        ],
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(

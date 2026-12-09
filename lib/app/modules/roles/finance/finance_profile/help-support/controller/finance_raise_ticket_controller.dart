@@ -91,11 +91,12 @@ class FinanceRaiseTicketController extends GetxController {
       );
 
       final fileSize = await file.length();
-      if (res.success && res.data != null) {
-        final d = res.data!;
-        final url = d['url']?.toString() ?? d['path']?.toString() ?? d['fileUrl']?.toString() ?? file.path;
+      final url = res.success && res.data != null
+          ? (res.data!['url']?.toString() ?? res.data!['path']?.toString() ?? res.data!['fileUrl']?.toString() ?? '')
+          : '';
+      if (res.success && url.trim().isNotEmpty) {
         attachments.add({
-          'url': url,
+          'url': url.trim(),
           'fileName': file.name,
           'fileType': 'image',
           'fileSize': fileSize,
@@ -110,13 +111,15 @@ class FinanceRaiseTicketController extends GetxController {
           borderRadius: 10,
         );
       } else {
-        // Fallback: Add file with local reference if server upload failed
-        attachments.add({
-          'url': file.path,
-          'fileName': file.name,
-          'fileType': 'image',
-          'fileSize': fileSize,
-        });
+        Get.snackbar(
+          'upload_failed'.tr,
+          res.message ?? 'finance_help.attachment_failed'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 10,
+        );
       }
     } catch (e) {
       Get.snackbar(

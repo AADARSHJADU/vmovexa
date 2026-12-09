@@ -763,6 +763,7 @@ import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../../../../routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/translations/services/localization_service.dart';
 
 class AdvertiserDashboardController extends GetxController {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
@@ -860,6 +861,7 @@ class AdvertiserDashboardController extends GetxController {
   final RxString busyCampaignId = ''.obs;
 
   AdvertiserService get _service => AdvertiserService.to;
+  Worker? _localeWorker;
 
   @override
   void onInit() {
@@ -867,7 +869,20 @@ class AdvertiserDashboardController extends GetxController {
     ever(activeFilter, (_) => _applyFilter());
     ever(searchQuery, (_) => _applyFilter());
     ever(selectedSort, (_) => _applyFilter());
+    if (Get.isRegistered<LocalizationService>()) {
+      _localeWorker = ever(
+        LocalizationService.to.currentLanguage,
+        (_) => _refreshPerfSeriesLocale(),
+      );
+    }
     loadDashboardData();
+  }
+
+  @override
+  void onClose() {
+    _localeWorker?.dispose();
+    searchController.dispose();
+    super.onClose();
   }
 
   void openDrawer() {
@@ -993,7 +1008,7 @@ class AdvertiserDashboardController extends GetxController {
           final impressions = int.tryParse(item['impressions']?.toString() ?? '0') ?? 0;
           final playbacks = int.tryParse((item['screens_played'] ?? item['playbacks'])?.toString() ?? '0') ?? 0;
           list.add({
-            'date': _formatDayLabel(rawDate),
+            'date': formatDayLabel(rawDate),
             'rawDate': rawDate,
             'impressions': impressions,
             'playbacks': playbacks,
@@ -1008,7 +1023,24 @@ class AdvertiserDashboardController extends GetxController {
     }
   }
 
-  String _formatDayLabel(String rawDate) {
+  /// Re-formats cached chart day labels using the currently active locale.
+  void _refreshPerfSeriesLocale() {
+    if (perfSeries.isEmpty) return;
+    perfSeries.assignAll(
+      perfSeries.map((entry) {
+        final rawDate = entry['rawDate']?.toString() ?? '';
+        return {
+          ...entry,
+          'date': rawDate.isNotEmpty
+              ? formatDayLabel(rawDate)
+              : (entry['date']?.toString() ?? ''),
+        };
+      }).toList(),
+    );
+  }
+
+  /// Formats an ISO/raw day string into a localized short date label.
+  String formatDayLabel(String rawDate) {
     if (rawDate.isEmpty) return '—';
     try {
       final parsed = DateTime.parse(rawDate);
@@ -1410,9 +1442,9 @@ class AdvertiserDashboardController extends GetxController {
     final t = tab.toLowerCase();
     return allCampaigns.where((c) {
       final s = c.status.toLowerCase();
-      if (t == 'approved') return s == 'approved';
+      if (t == 'approved') return s == 'approved' && !c.isScheduledStatus;
       if (t == 'running') return s == 'live' || s == 'running' || s == 'active';
-      if (t == 'scheduled') return s == 'scheduled';
+      if (t == 'scheduled') return c.isScheduledStatus;
       if (t == 'completed') return s == 'completed';
       if (t == 'paused') return s == 'paused';
       return s == t;
@@ -1429,11 +1461,11 @@ class AdvertiserDashboardController extends GetxController {
       results = results.where((c) {
         final s = c.status.toLowerCase();
         if (filter == 'approved') {
-          return s == 'approved';
+          return s == 'approved' && !c.isScheduledStatus;
         } else if (filter == 'running' || filter == 'live') {
           return s == 'live' || s == 'running' || s == 'active';
         } else if (filter == 'scheduled') {
-          return s == 'scheduled';
+          return c.isScheduledStatus;
         } else if (filter == 'completed') {
           return s == 'completed';
         } else if (filter == 'paused') {

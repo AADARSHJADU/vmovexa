@@ -1321,6 +1321,49 @@ class CampaignDetailsController extends GetxController {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              // Copy Checkout URL + Share Directly via WhatsApp (matches CampaignDetailsPage.jsx)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => copyToClipboard(checkoutPaymentUrl, 'checkout_link_copied_msg'.tr),
+                      icon: const Icon(Icons.copy_rounded, size: 15, color: Color(0xFF60A5FA)),
+                      label: Text(
+                        'copy_link_btn'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFF334155)),
+                        backgroundColor: const Color(0xFF0F172A),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: shareViaWhatsApp,
+                      icon: const Icon(Icons.chat_rounded, size: 15, color: Colors.white),
+                      label: Text(
+                        'share_via_whatsapp_btn'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
             ],
           ),

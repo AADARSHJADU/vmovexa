@@ -1,6 +1,7 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
@@ -126,7 +127,6 @@ class RecordOfflinePaymentController extends GetxController {
     uploadedProofFileName.value = null;
   }
 
-  final ImagePicker _picker = ImagePicker();
   AdvertiserService get _service => AdvertiserService.to;
 
   // Financial Breakdown calculations
@@ -229,13 +229,16 @@ class RecordOfflinePaymentController extends GetxController {
 
   Future<void> pickAndUploadProof() async {
     try {
-      final XFile? file = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
+      final List<PlatformFile> files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
       );
-      if (file == null) return;
+      if (files.isEmpty) return;
+      final picked = files.first;
+      final path = picked.path;
+      if (path == null || path.isEmpty) return;
 
-      final int fileSize = await file.length();
+      final int fileSize = await File(path).length();
       if (fileSize > 15 * 1024 * 1024) {
         Get.snackbar(
           'alert_title'.tr,
@@ -246,8 +249,8 @@ class RecordOfflinePaymentController extends GetxController {
         return;
       }
 
-      uploadedProofLocalPath.value = file.path;
-      uploadedProofFileName.value = file.name;
+      uploadedProofLocalPath.value = path;
+      uploadedProofFileName.value = picked.name;
 
       isUploadingFile.value = true;
       Get.snackbar(
@@ -258,7 +261,7 @@ class RecordOfflinePaymentController extends GetxController {
         duration: const Duration(seconds: 2),
       );
 
-      final res = await _service.uploadDocumentFile(file.path, purpose: 'campaign');
+      final res = await _service.uploadDocumentFile(path, purpose: 'campaign');
       if (res.success && res.data != null) {
         final url = res.data!['url'] ?? res.data!['file_url'] ?? res.data!['fileUrl'] ?? '';
         if (url.toString().isNotEmpty) {

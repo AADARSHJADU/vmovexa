@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
@@ -143,29 +144,30 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
             onPressed: c.loadTickets,
             tooltip: 'refresh_content'.tr,
           ),
-          // const SizedBox(width: 6),
-          // // Raise Ticket Action Button with primaryGradient
-          // Container(
-          //   height: 36,
-          //   decoration: BoxDecoration(
-          //     gradient: AppTheme.primaryGradient,
-          //     borderRadius: BorderRadius.circular(10),
-          //   ),
-          //   child: ElevatedButton.icon(
-          //     onPressed: () => Get.toNamed(Routes.ADVERTISER_RAISE_TICKET),
-          //     icon: const Icon(Icons.add_rounded, color: Colors.white, size: 15),
-          //     label: Text(
-          //       'raise_ticket_btn'.tr,
-          //       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-          //     ),
-          //     style: ElevatedButton.styleFrom(
-          //       backgroundColor: Colors.transparent,
-          //       shadowColor: Colors.transparent,
-          //       padding: const EdgeInsets.symmetric(horizontal: 10),
-          //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          //     ),
-          //   ),
-          // ),
+          const SizedBox(width: 6),
+          Container(
+            height: 36,
+            decoration: BoxDecoration(
+              gradient: AppTheme.primaryGradient,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ElevatedButton.icon(
+              onPressed: () => Get.toNamed(Routes.ADVERTISER_RAISE_TICKET)?.then((_) => c.loadTickets()),
+              icon: const Icon(Icons.add_rounded, color: Colors.white, size: 15),
+              label: Text(
+                'raise_ticket'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -572,6 +574,11 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
     final priority = c.getPriorityLabel(ticket['priority']?.toString());
     final desc = ticket['description'] ?? 'no_description_provided'.tr;
     final attachments = ticket['attachments'];
+    final ticketId = (ticket['id'] ?? ticket['code'] ?? '').toString();
+    final isClosed = rawStatus.toLowerCase() == 'closed';
+
+    c.replyController.clear();
+    c.loadTicketMessages(ticketId);
 
     showModalBottomSheet(
       context: context,
@@ -579,10 +586,12 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
       backgroundColor: const Color(0xFF0F172A),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
-        return Container(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: Container(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -709,6 +718,115 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                   const SizedBox(height: 16),
                 ],
 
+                // Two-Way Conversation Thread (matches TicketConversation.jsx)
+                Text(
+                  'view_conversation'.tr,
+                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Obx(() {
+                  if (c.isLoadingMessages.value) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B82F6)))),
+                    );
+                  }
+                  if (c.activeMessages.isEmpty) {
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF334155)),
+                      ),
+                      child: Text(
+                        'no_messages_yet'.tr,
+                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: c.activeMessages.map((msg) {
+                      final bodyText = (msg['body'] ?? msg['message'] ?? '').toString();
+                      final senderObj = msg['sender'] is Map ? msg['sender'] as Map : null;
+                      final senderName = (senderObj?['name'] ?? msg['senderName'] ?? msg['sender_role'] ?? '').toString();
+                      return Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFF334155)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (senderName.isNotEmpty) ...[
+                              Text(
+                                senderName,
+                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 3),
+                            ],
+                            Text(
+                              bodyText,
+                              style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12, height: 1.35),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  );
+                }),
+                if (!isClosed) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: c.replyController,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'type_message_hint'.tr,
+                            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                            filled: true,
+                            fillColor: const Color(0xFF1E293B),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Obx(
+                        () => IconButton(
+                          onPressed: c.isSendingReply.value ? null : () => c.sendTicketReply(ticketId),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFF3B82F6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: c.isSendingReply.value
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 16),
+
                 // Close Button
                 SizedBox(
                   width: double.infinity,
@@ -731,6 +849,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
               ],
             ),
           ),
+        ),
         );
       },
     );

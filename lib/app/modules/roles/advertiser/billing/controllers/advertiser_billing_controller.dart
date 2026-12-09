@@ -215,6 +215,7 @@ class AdvertiserBillingController extends GetxController {
         status: isPaid ? 'paid_status_label'.tr : 'pending'.tr,
         isPaid: isPaid,
         paymentToken: matchedCamp?.paymentBreakdown?['paymentToken']?.toString(),
+        fileUrl: inv.fileUrl,
         matchedCamp: matchedCamp,
       ));
     }
@@ -423,12 +424,72 @@ class AdvertiserBillingController extends GetxController {
     }
   }
 
-  /// Download and direct save of Tax Invoice PDF to mobile storage
+  /// Download and save Tax Invoice document from real backend invoice endpoints (matches BillingPaymentsPage.jsx)
   Future<void> downloadInvoicePdf(BillingInvoiceItem inv) async {
     isDownloading.value = true;
     try {
-      final pdfContent = _generateInvoicePdfText(inv);
-      final fileName = 'INVOICE_${inv.id.replaceAll(RegExp(r'[^\w\-]'), '_')}.pdf';
+      Uint8List? bytes;
+      String? serverFilename;
+      String? lastError;
+
+      // 1. Direct fileUrl if backend provided one
+      if (inv.fileUrl != null && inv.fileUrl!.trim().isNotEmpty) {
+        final directRes = await _service.downloadReportFile(inv.fileUrl!.trim());
+        if (directRes.success && directRes.bytes != null && directRes.bytes!.isNotEmpty) {
+          bytes = directRes.bytes;
+          serverFilename = directRes.filename;
+        } else {
+          lastError = directRes.errorMessage;
+        }
+      }
+
+      // 2. Backend /billing/invoices/:id/html endpoint (matches billingService.openInvoice)
+      final invKey = (inv.numericId?.toString().trim().isNotEmpty == true)
+          ? inv.numericId.toString().trim()
+          : (inv.poReference?.trim().isNotEmpty == true
+              ? inv.poReference!.trim()
+              : (inv.campCode?.trim().isNotEmpty == true ? inv.campCode!.trim() : inv.id));
+
+      if (bytes == null && invKey.isNotEmpty && !invKey.startsWith('INV-')) {
+        final htmlRes = await _service.downloadInvoiceHtml(invKey);
+        if (htmlRes.success && htmlRes.bytes != null && htmlRes.bytes!.isNotEmpty) {
+          bytes = htmlRes.bytes;
+          serverFilename = htmlRes.filename;
+        } else {
+          lastError = htmlRes.errorMessage ?? lastError;
+        }
+      }
+
+      // 3. Campaign public-invoice fallback (matches handleOpenCampaignInvoice in BillingPaymentsPage.jsx)
+      final campId = inv.matchedCamp?.id.toString() ??
+          (inv.numericId != null ? inv.numericId.toString() : null);
+      if (bytes == null && campId != null && campId.isNotEmpty) {
+        final campRes = await _service.downloadCampaignPublicInvoice(
+          campId,
+          token: inv.paymentToken,
+        );
+        if (campRes.success && campRes.bytes != null && campRes.bytes!.isNotEmpty) {
+          bytes = campRes.bytes;
+          serverFilename = campRes.filename;
+        } else {
+          lastError = campRes.errorMessage ?? lastError;
+        }
+      }
+
+      if (bytes == null || bytes.isEmpty) {
+        throw Exception(lastError ?? 'download_failed_title'.tr);
+      }
+
+      final safeId = inv.id.replaceAll(RegExp(r'[^\w\-]'), '_');
+      final isPdfBytes = bytes.length >= 4 &&
+          bytes[0] == 0x25 &&
+          bytes[1] == 0x50 &&
+          bytes[2] == 0x44 &&
+          bytes[3] == 0x46; // %PDF
+      final defaultExt = isPdfBytes ? 'pdf' : 'html';
+      final fileName = (serverFilename != null && serverFilename.trim().isNotEmpty)
+          ? serverFilename.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+          : 'INVOICE_$safeId.$defaultExt';
 
       Directory saveDir;
       if (Platform.isAndroid) {
@@ -443,7 +504,7 @@ class AdvertiserBillingController extends GetxController {
       }
 
       final file = File('${saveDir.path}/$fileName');
-      await file.writeAsString(pdfContent, flush: true);
+      await file.writeAsBytes(bytes, flush: true);
 
       Get.snackbar(
         'invoice_downloaded_title'.tr,
@@ -460,9 +521,10 @@ class AdvertiserBillingController extends GetxController {
 
       _showDownloadSuccessSheet(inv, file.path);
     } catch (e) {
+      final msg = e.toString().replaceFirst('Exception: ', '');
       Get.snackbar(
         'download_failed_title'.tr,
-        'could_not_save_invoice_err'.trParams({'error': e.toString()}),
+        'could_not_save_invoice_err'.trParams({'error': msg}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -470,35 +532,6 @@ class AdvertiserBillingController extends GetxController {
     } finally {
       isDownloading.value = false;
     }
-  }
-
-  String _generateInvoicePdfText(BillingInvoiceItem inv) {
-    return '''
-%PDF-1.4
-%=======================================================
-% ${'receipt_official_gst_header'.tr}
-%=======================================================
-${'invoice_id_col'.tr.toUpperCase()}: ${inv.id}
-${'receipt_date_label'.tr.toUpperCase()}: ${inv.date}
-${'due_date'.tr.toUpperCase()}: ${inv.dueDate ?? 'not_available_short'.tr}
-${'status_col'.tr.toUpperCase()}: ${AdvertiserL10n.scheduleStatus(inv.status).toUpperCase()}
-${'receipt_payment_status_label'.tr.toUpperCase()}: ${inv.isPaid ? 'status_paid_cleared'.tr.toUpperCase() : 'status_awaiting_payment'.tr.toUpperCase()}
-
-${'receipt_billed_to'.tr.toUpperCase()}:
-${'client_prefix'.tr} ${inv.clientBrand}
-${'campaign_prefix'.tr}: ${inv.campaign} (${inv.campaignCode})
-
-${'receipt_line_items'.tr.toUpperCase()}:
-1. ${'receipt_ad_space_line'.tr}
-   ${'receipt_base_amount'.tr}: INR ${inv.baseAmount.toStringAsFixed(2)}
-   ${'cgst_rate_label'.tr}: INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
-   ${'sgst_rate_label'.tr}: INR ${(inv.gstAmount / 2).toStringAsFixed(2)}
-   ${'total_gst'.tr} (18.0%): INR ${inv.gstAmount.toStringAsFixed(2)}
--------------------------------------------------------
-${'total_payable'.tr.toUpperCase()}: INR ${inv.amount.toStringAsFixed(2)}
--------------------------------------------------------
-${'receipt_certified_footer'.tr}
-''';
   }
 
   void _showDownloadSuccessSheet(BillingInvoiceItem inv, String filePath) {
