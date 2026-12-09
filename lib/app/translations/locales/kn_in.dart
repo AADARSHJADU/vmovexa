@@ -8017,4 +8017,6 @@ const Map<String, String> knIN = {
   'waypoint_stop_num': 'ವೇಪಾಯಿಂಟ್ ನಿಲ್ದಾಣ #@num',
   'whatsapp_support_title': 'WhatsApp ಬೆಂಬಲ',
   'year_label': 'ವರ್ಷ',
+  'sos_report_incident': 'SOS/ಘಟನೆಯನ್ನು ವರದಿ ಮಾಡಿ',
+  'notifications_alerts': 'ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
 };

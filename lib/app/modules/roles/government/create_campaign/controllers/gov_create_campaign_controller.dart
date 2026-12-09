@@ -1989,14 +1989,15 @@ class GovCreateCampaignController extends GetxController {
               backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
         } else {
           final isConflict = res.statusCode == 409;
+          final errMsg = _formatApiError(res, 'failed_update_broadcast_msg'.tr);
           if (isConflict) {
             slotConflict.value = true;
             slotAvailable.value = false;
-            slotConflictMessage.value = res.message ?? 'slot_conflict_detected'.tr;
+            slotConflictMessage.value = errMsg;
           }
           Get.snackbar(
             isConflict ? 'slot_conflict_detected'.tr : 'update_failed_title'.tr,
-            res.message ?? 'failed_update_broadcast_msg'.tr,
+            errMsg,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
             duration: const Duration(seconds: 5),
@@ -2013,14 +2014,15 @@ class GovCreateCampaignController extends GetxController {
           draftInfo.value = null;
         } else {
           final isConflict = res.statusCode == 409;
+          final errMsg = _formatApiError(res, 'failed_create_broadcast_msg'.tr);
           if (isConflict) {
             slotConflict.value = true;
             slotAvailable.value = false;
-            slotConflictMessage.value = res.message ?? 'slot_conflict_detected'.tr;
+            slotConflictMessage.value = errMsg;
           }
           Get.snackbar(
             isConflict ? 'slot_conflict_detected'.tr : 'submission_failed_title'.tr,
-            res.message ?? 'failed_create_broadcast_msg'.tr,
+            errMsg,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
             duration: const Duration(seconds: 5),
@@ -2033,6 +2035,21 @@ class GovCreateCampaignController extends GetxController {
     } finally {
       isSubmitting.value = false;
     }
+  }
+
+  String _formatApiError(dynamic res, String fallback) {
+    final msg = res.message?.toString().trim() ?? '';
+    final errors = res.errors;
+    if (errors is List && errors.isNotEmpty) {
+      final details = errors
+          .map((e) => e is Map ? (e['message'] ?? e['msg'] ?? e.toString()).toString() : e.toString())
+          .where((s) => s.trim().isNotEmpty)
+          .join('\n');
+      if (details.isNotEmpty) {
+        return msg.isNotEmpty ? '$msg\n$details' : details;
+      }
+    }
+    return msg.isNotEmpty ? msg : fallback;
   }
 
   // ==========================================================

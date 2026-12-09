@@ -8026,4 +8026,6 @@ const Map<String, String> mlIN = {
   'waypoint_stop_num': 'വേപോയിന്റ് സ്റ്റോപ്പ് #@num',
   'whatsapp_support_title': 'WhatsApp പിന്തുണ',
   'year_label': 'വർഷം',
+  'sos_report_incident': 'SOS/സംഭവം റിപ്പോർട്ട് ചെയ്യുക',
+  'notifications_alerts': 'അറിയിപ്പുകളും അലേർട്ടുകളും',
 };

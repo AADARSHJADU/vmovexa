@@ -8021,4 +8021,6 @@ const Map<String, String> enUS = {
   'waypoint_stop_num': 'Waypoint Stop #@num',
   'whatsapp_support_title': 'WhatsApp Support',
   'year_label': 'Year',
+  'sos_report_incident': 'SOS/Report Incident',
+  'notifications_alerts': 'Notifications & Alerts',
 };

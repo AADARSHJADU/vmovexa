@@ -178,7 +178,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   _buildSectionHeader('overview'.tr),
                   _buildMenuItem(
                     icon: Icons.dashboard_outlined,
-                    label: 'overview_dashboard'.tr,
+                    label: 'dashboard'.tr,
                     onTap: () {
                       Navigator.pop(context);
                       _switchTab(0);
@@ -191,7 +191,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   _buildSectionHeader('campaigns_title'.tr),
                   _buildMenuItem(
                     icon: Icons.campaign_outlined,
-                    label: 'campaigns_hub'.tr,
+                    label: 'campaigns'.tr,
                     onTap: () {
                       Navigator.pop(context);
                       _switchTab(1);
@@ -199,7 +199,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.add_circle_outline_rounded,
-                    label: 'create_new_campaign'.tr,
+                    label: 'create_campaign'.tr,
                     onTap: () {
                       Navigator.pop(context);
                       Get.toNamed(Routes.CREATE_CAMPAIGN);
@@ -244,7 +244,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.notifications_none_outlined,
-                    label: 'alerts_and_messages'.tr,
+                    label: 'notifications_alerts'.tr,
                     onTap: () {
                       Navigator.pop(context);
                       Get.toNamed(Routes.ADVERTISER_NOTIFICATIONS);

@@ -8015,4 +8015,6 @@ const Map<String, String> paIN = {
   'waypoint_stop_num': 'ਵੇਅਪੁਆਇੰਟ ਸਟਾਪ #@num',
   'whatsapp_support_title': 'WhatsApp ਸਹਾਇਤਾ',
   'year_label': 'ਸਾਲ',
+  'sos_report_incident': 'SOS/ਘਟਨਾ ਦੀ ਰਿਪੋਰਟ ਕਰੋ',
+  'notifications_alerts': 'ਸੂਚਨਾਵਾਂ ਅਤੇ ਅਲਰਟ',
 };

@@ -758,6 +758,12 @@ class AddDriverController extends GetxController {
       return;
     }
 
+    // 11. Compliance KYC Document (at least 1 required)
+    if (documents.isEmpty) {
+      _showError('Please upload at least one compliance KYC document.');
+      return;
+    }
+
 // // 11. Mandatory KYC documents (new drivers)
 //     if (!isEditMode.value) {
 //       final missing = missingMandatoryDocs;

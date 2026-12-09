@@ -8015,4 +8015,6 @@ const Map<String, String> mrIN = {
   'waypoint_stop_num': 'वेपॉइंट थांबा #@num',
   'whatsapp_support_title': 'WhatsApp सहाय्य',
   'year_label': 'वर्ष',
+  'sos_report_incident': 'SOS/घटना नोंदवा',
+  'notifications_alerts': 'सूचना आणि अलर्ट',
 };

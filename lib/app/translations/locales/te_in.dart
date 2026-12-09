@@ -8015,4 +8015,6 @@ const Map<String, String> teIN = {
   'waypoint_stop_num': 'వేపాయింట్ స్టాప్ #@num',
   'whatsapp_support_title': 'WhatsApp సపోర్ట్',
   'year_label': 'సంవత్సరం',
+  'sos_report_incident': 'SOS/సంఘటనను నివేదించండి',
+  'notifications_alerts': 'నోటిఫికేషన్‌లు & అలర్ట్‌లు',
 };

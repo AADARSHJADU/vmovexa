@@ -8017,4 +8017,6 @@ const Map<String, String> guIN = {
   'waypoint_stop_num': 'વેપોઇન્ટ સ્ટોપ #@num',
   'whatsapp_support_title': 'WhatsApp સપોર્ટ',
   'year_label': 'વર્ષ',
+  'sos_report_incident': 'SOS/ઘટનાની જાણ કરો',
+  'notifications_alerts': 'સૂચનાઓ અને ચેતવણીઓ',
 };

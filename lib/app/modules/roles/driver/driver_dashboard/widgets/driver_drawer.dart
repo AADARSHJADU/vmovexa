@@ -212,7 +212,7 @@ class DriverDrawer extends StatelessWidget {
                   // 2.5 Report Incident
                   _buildNavItem(
                     icon: Icons.warning_amber_rounded,
-                    title: 'report_incident'.tr,
+                    title: 'sos_report_incident'.tr,
                     iconColor: const Color(0xFFF43F5E),
                     isSelected: currentRoute == Routes.DRIVER_REPORT_INCIDENT,
                     badgeWidget: Container(

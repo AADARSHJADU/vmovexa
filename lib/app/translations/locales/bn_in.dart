@@ -8017,4 +8017,6 @@ const Map<String, String> bnIN = {
   'waypoint_stop_num': 'ওয়েপয়েন্ট স্টপ #@num',
   'whatsapp_support_title': 'WhatsApp সহায়তা',
   'year_label': 'বছর',
+  'sos_report_incident': 'SOS/ঘটনা রিপোর্ট করুন',
+  'notifications_alerts': 'বিজ্ঞপ্তি ও সতর্কতা',
 };
