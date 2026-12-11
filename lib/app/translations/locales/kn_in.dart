@@ -3639,7 +3639,7 @@ const Map<String, String> knIN = {
   'active_broadcast_days_title': 'ಸಕ್ರಿಯ ಪ್ರಸಾರ ದಿನಗಳು',
   'active_days_of_7_count': '7 ದಿನಗಳಲ್ಲಿ ಸಕ್ರಿಯ',
   'active_dynamic_qr_badge': 'ಸಕ್ರಿಯ ಡೈನಾಮಿಕ್ QR',
-  'add_line_item_btn': '+ ಲೈನ್ ಐಟಂ ಸೇರಿಸಿ',
+  'add_line_item_btn': 'ಲೈನ್ ಐಟಂ ಸೇರಿಸಿ',
   'all_creatives_tab': 'ಎಲ್ಲಾ ಕ್ರಿಯೇಟಿವ್‌ಗಳು',
   'attached_creatives_title': 'ಲಗತ್ತಿಸಲಾದ ಕ್ರಿಯೇಟಿವ್ ಸ್ವತ್ತುಗಳು',
   'auto_cgst_9_btn': '+ 9% ಸಿಜಿಎಸ್ಟಿ',

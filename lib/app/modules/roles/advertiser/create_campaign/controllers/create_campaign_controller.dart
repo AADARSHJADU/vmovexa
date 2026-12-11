@@ -1646,8 +1646,14 @@ class CreateCampaignController extends GetxController {
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
-    if (clientEmailController.text.trim().isEmpty) {
+    final email = clientEmailController.text.trim();
+    if (email.isEmpty) {
       Get.snackbar('required_label'.tr, 'enter_customer_email_msg'.tr,
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    if (!GetUtils.isEmail(email)) {
+      Get.snackbar('required_label'.tr, 'Please enter a valid email address.',
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2075,8 +2081,20 @@ class CreateCampaignController extends GetxController {
           Get.snackbar('success'.tr, 'campaign_updated_success'.tr,
               backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
         } else {
-          Get.snackbar('update_failed'.tr, res.message ?? 'campaign_update_failed'.tr,
-              backgroundColor: const Color(0xFFEF4444), colorText: Colors.white, duration: const Duration(seconds: 4));
+          final isConflict = res.statusCode == 409;
+          final errMsg = _formatApiError(res, 'campaign_update_failed'.tr);
+          if (isConflict) {
+            slotConflict.value = true;
+            slotAvailable.value = false;
+            slotConflictMessage.value = errMsg;
+          }
+          Get.snackbar(
+            isConflict ? 'slot_conflict_detected'.tr : 'update_failed'.tr,
+            errMsg,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 5),
+          );
         }
       } else {
         final res = await _service.createCampaign(payload);
@@ -2088,8 +2106,20 @@ class CreateCampaignController extends GetxController {
           draftSavedAt.value = '';
           draftInfo.value = null;
         } else {
-          Get.snackbar('ticket_failed_title'.tr, res.message ?? 'campaign_create_failed'.tr,
-              backgroundColor: const Color(0xFFEF4444), colorText: Colors.white, duration: const Duration(seconds: 4));
+          final isConflict = res.statusCode == 409;
+          final errMsg = _formatApiError(res, 'campaign_create_failed'.tr);
+          if (isConflict) {
+            slotConflict.value = true;
+            slotAvailable.value = false;
+            slotConflictMessage.value = errMsg;
+          }
+          Get.snackbar(
+            isConflict ? 'slot_conflict_detected'.tr : 'ticket_failed_title'.tr,
+            errMsg,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 5),
+          );
         }
       }
     } catch (e) {
@@ -2098,6 +2128,21 @@ class CreateCampaignController extends GetxController {
     } finally {
       isSubmitting.value = false;
     }
+  }
+
+  String _formatApiError(dynamic res, String fallback) {
+    final msg = res.message?.toString().trim() ?? '';
+    final errors = res.errors;
+    if (errors is List && errors.isNotEmpty) {
+      final details = errors
+          .map((e) => e is Map ? (e['message'] ?? e['msg'] ?? e.toString()).toString() : e.toString())
+          .where((s) => s.trim().isNotEmpty)
+          .join('\n');
+      if (details.isNotEmpty) {
+        return msg.isNotEmpty ? '$msg\n$details' : details;
+      }
+    }
+    return msg.isNotEmpty ? msg : fallback;
   }
 
   // ==========================================================

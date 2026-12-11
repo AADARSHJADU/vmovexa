@@ -3649,7 +3649,7 @@ const Map<String, String> enUS = {
   'active_broadcast_days_title': 'Active Broadcast Days',
   'active_days_of_7_count': 'of 7 days active',
   'active_dynamic_qr_badge': 'Active Dynamic QR',
-  'add_line_item_btn': '+ Add Line Item',
+  'add_line_item_btn': 'Add Line Item',
   'all_creatives_tab': 'All Creatives',
   'attached_creatives_title': 'Attached Creative Assets',
   'auto_cgst_9_btn': '+ 9% CGST',

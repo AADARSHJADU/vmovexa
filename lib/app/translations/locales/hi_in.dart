@@ -3645,7 +3645,7 @@ const Map<String, String> hiIN = {
   'active_broadcast_days_title': 'सक्रिय प्रसारण दिन',
   'active_days_of_7_count': '7 में से दिन सक्रिय',
   'active_dynamic_qr_badge': 'सक्रिय डायनामिक क्यूआर',
-  'add_line_item_btn': '+ लाइन आइटम जोड़ें',
+  'add_line_item_btn': 'लाइन आइटम जोड़ें',
   'all_creatives_tab': 'सभी रचनात्मक',
   'attached_creatives_title': 'संलग्न रचनात्मक संपत्ति',
   'auto_cgst_9_btn': '+ 9% सीजीएसटी',

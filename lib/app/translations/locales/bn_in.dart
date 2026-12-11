@@ -3639,7 +3639,7 @@ const Map<String, String> bnIN = {
   'active_broadcast_days_title': 'সক্রিয় সম্প্রচার দিন',
   'active_days_of_7_count': '৭ দিনের মধ্যে সক্রিয়',
   'active_dynamic_qr_badge': 'সক্রিয় ডায়নামিক QR',
-  'add_line_item_btn': '+ লাইন আইটেম যোগ করুন',
+  'add_line_item_btn': 'লাইন আইটেম যোগ করুন',
   'all_creatives_tab': 'সমস্ত ক্রিয়েটিভ',
   'attached_creatives_title': 'সংযুক্ত ক্রিয়েটিভ সম্পদ',
   'auto_cgst_9_btn': '+ ৯% সিজিএসটি',

@@ -3639,7 +3639,7 @@ const Map<String, String> paIN = {
   'active_broadcast_days_title': 'ਸਰਗਰਮ ਪ੍ਰਸਾਰਣ ਦਿਨ',
   'active_days_of_7_count': '7 ਵਿੱਚੋਂ ਦਿਨ ਸਰਗਰਮ',
   'active_dynamic_qr_badge': 'ਸਰਗਰਮ ਡਾਇਨਾਮਿਕ QR',
-  'add_line_item_btn': '+ ਲਾਈਨ ਆਈਟਮ ਸ਼ਾਮਲ ਕਰੋ',
+  'add_line_item_btn': 'ਲਾਈਨ ਆਈਟਮ ਸ਼ਾਮਲ ਕਰੋ',
   'all_creatives_tab': 'ਸਾਰੇ ਕ੍ਰਿਏਟਿਵ',
   'attached_creatives_title': 'ਨੱਥੀ ਕੀਤੀਆਂ ਕ੍ਰਿਏਟਿਵ ਸੰਪਤੀਆਂ',
   'auto_cgst_9_btn': '+ 9% ਸੀਜੀਐਸਟੀ',

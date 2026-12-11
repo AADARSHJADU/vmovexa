@@ -3639,7 +3639,7 @@ const Map<String, String> taIN = {
   'active_broadcast_days_title': 'செயலில் உள்ள ஒளிபரப்பு நாட்கள்',
   'active_days_of_7_count': '7 நாட்களில் செயலில் உள்ளது',
   'active_dynamic_qr_badge': 'செயலில் உள்ள டைனமிக் QR',
-  'add_line_item_btn': '+ வரி உருப்படியைச் சேர்க்கவும்',
+  'add_line_item_btn': 'வரி உருப்படியைச் சேர்க்கவும்',
   'all_creatives_tab': 'அனைத்து படைப்புகள்',
   'attached_creatives_title': 'இணைக்கப்பட்ட படைப்பு சொத்துக்கள்',
   'auto_cgst_9_btn': '+ 9% சிஜிஎஸ்டி',

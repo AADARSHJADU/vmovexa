@@ -3639,7 +3639,7 @@ const Map<String, String> mrIN = {
   'active_broadcast_days_title': 'सक्रिय प्रसारण दिवस',
   'active_days_of_7_count': '7 पैकी दिवस सक्रिय',
   'active_dynamic_qr_badge': 'सक्रिय डायनॅमिक QR',
-  'add_line_item_btn': '+ लाइन आयटम जोडा',
+  'add_line_item_btn': 'लाइन आयटम जोडा',
   'all_creatives_tab': 'सर्व क्रिएटिव्ह्ज',
   'attached_creatives_title': 'संलग्न क्रिएटिव्ह मालमत्ता',
   'auto_cgst_9_btn': '+ 9% सीजीएसटी',

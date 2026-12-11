@@ -3639,7 +3639,7 @@ const Map<String, String> teIN = {
   'active_broadcast_days_title': 'యాక్టివ్ ప్రసార దినాలు',
   'active_days_of_7_count': '7 రోజులలో యాక్టివ్‌గా ఉన్నాయి',
   'active_dynamic_qr_badge': 'యాక్టివ్ డైనమిక్ QR',
-  'add_line_item_btn': '+ లైన్ ఐటెమ్‌ను జోడించండి',
+  'add_line_item_btn': 'లైన్ ఐటెమ్‌ను జోడించండి',
   'all_creatives_tab': 'అన్ని క్రియేటివ్స్',
   'attached_creatives_title': 'జతచేయబడిన క్రియేటివ్ ఆస్తులు',
   'auto_cgst_9_btn': '+ 9% సిజిఎస్టీ',

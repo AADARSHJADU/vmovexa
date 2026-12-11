@@ -3639,7 +3639,7 @@ const Map<String, String> mlIN = {
   'active_broadcast_days_title': 'സജീവ പ്രക്ഷേപണ ദിനങ്ങൾ',
   'active_days_of_7_count': '7 ദിവസത്തിൽ സജീവം',
   'active_dynamic_qr_badge': 'സജീവ ഡൈനാമിക് QR',
-  'add_line_item_btn': '+ ലൈൻ ഇനം ചേർക്കുക',
+  'add_line_item_btn': 'ലൈൻ ഇനം ചേർക്കുക',
   'all_creatives_tab': 'എല്ലാ ക്രിയേറ്റീവുകളും',
   'attached_creatives_title': 'അറ്റാച്ചുചെയ്ത ക്രിയേറ്റീവ് അസറ്റുകൾ',
   'auto_cgst_9_btn': '+ 9% സിജിഎസ്ടി',

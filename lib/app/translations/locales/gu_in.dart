@@ -3639,7 +3639,7 @@ const Map<String, String> guIN = {
   'active_broadcast_days_title': 'સક્રિય પ્રસારણ દિવસો',
   'active_days_of_7_count': '7 માંથી દિવસો સક્રિય',
   'active_dynamic_qr_badge': 'સક્રિય ડાયનેમિક QR',
-  'add_line_item_btn': '+ લાઇન આઇટમ ઉમેરો',
+  'add_line_item_btn': 'લાઇન આઇટમ ઉમેરો',
   'all_creatives_tab': 'બધા ક્રિએટિવ્સ',
   'attached_creatives_title': 'જોડાયેલ ક્રિએટિવ સંપત્તિ',
   'auto_cgst_9_btn': '+ 9% સીજીએસટી',

@@ -2269,38 +2269,33 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         // Custom Time Slot Inputs (Airtime Start Time & Airtime End Time)
         Row(
           children: [
-            // Custom Airtime Start Time
+            // Read-only Airtime Start Time (auto-synced with preset)
             Expanded(
-              child: GestureDetector(
-                onTap: () => controller.selectStartTime(Get.context!),
-                child: Obx(() {
-                  final isCustom = controller.selectedTimeSlotPreset.value == 'Custom Time';
-                  return Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isCustom ? const Color(0xFF8B5CF6) : AppColors.cardBorder,
-                        width: isCustom ? 1.5 : 1.0,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.wb_sunny_rounded, color: Color(0xFFF59E0B), size: 14),
-                                const SizedBox(width: 4),
-                                Text('start_time_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold)),
-                              ],
+              child: Obx(() {
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.wb_sunny_rounded, color: Color(0xFFF59E0B), size: 14),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'start_time_label'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                             ),
-                            const Icon(Icons.edit_rounded, color: Color(0xFF8B5CF6), size: 12),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -2314,7 +2309,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  controller.dailySlotStart.value,
+                                  _formatTime12Hour(controller.dailySlotStart.value),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -2331,76 +2326,49 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         ),
                         const SizedBox(height: 4),
                         Text('auto_synced_start'.tr,
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
                         ),
                       ],
                     ),
                   );
                 }),
-              ),
             ),
             const SizedBox(width: 10),
-            // Custom Airtime End Time
+            // Read-only Airtime End Time (auto-synced with preset)
             Expanded(
-              child: GestureDetector(
-                onTap: () => controller.selectEndTime(Get.context!),
-                child: Obx(() {
-                  final isCustom = controller.selectedTimeSlotPreset.value == 'Custom Time';
-                  return Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isCustom ? const Color(0xFF8B5CF6) : AppColors.cardBorder,
-                        width: isCustom ? 1.5 : 1.0,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                       /* Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.nightlight_round, color: Color(0xFF6366F1), size: 14),
-                                const SizedBox(width: 4),
-                                Text('end_time_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            const Icon(Icons.edit_rounded, color: Color(0xFF8B5CF6), size: 12),
-                          ],
-                        ),*/
-
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.nightlight_round,
-                              color: Color(0xFF6366F1),
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                'end_time_label'.tr,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
+              child: Obx(() {
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.nightlight_round,
+                            color: Color(0xFF6366F1),
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'end_time_label'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.edit_rounded,
-                              color: Color(0xFF8B5CF6),
-                              size: 12,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -2413,7 +2381,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                controller.dailySlotEnd.value,
+                                _formatTime12Hour(controller.dailySlotEnd.value),
                                 style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                               ),
                               const Icon(Icons.access_time_rounded, color: Color(0xFF6366F1), size: 14),
@@ -2422,13 +2390,12 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         ),
                         const SizedBox(height: 4),
                         Text('auto_synced_end'.tr,
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
                         ),
                       ],
                     ),
                   );
                 }),
-              ),
             ),
           ],
         ),
@@ -4443,5 +4410,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ],
       ),
     );
+  }
+
+  String _formatTime12Hour(String hhmm) {
+    try {
+      final parsed = DateFormat('HH:mm').parse(hhmm.trim());
+      return DateFormat('hh:mm a').format(parsed);
+    } catch (_) {
+      return hhmm;
+    }
   }
 }
