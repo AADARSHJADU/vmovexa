@@ -10,9 +10,9 @@
 >
 > **Authentication:** `Authorization: Bearer <access_token>` (send `X-Client-Type: app` on login/refresh/session operations)
 >
-> **Updated:** 2026-12-01
+> **Updated:** 2026-12-15
 >
-> **Source:** Current backend routes, Joi validation schemas, campaign/slot/geofence/review services, and permission registry
+> **Source:** Current backend routes, Joi validation schemas, campaign/advertisement/slot/geofence/review/fleet services, and permission registry
 
 This guide contains **Commercial Advertiser Portal** integration details (plus public checkout and QR landing flows triggered by advertiser campaigns). **Super Admin-only** and non-advertiser routes are explicitly marked and must not be exposed as advertiser actions.
 
@@ -79,7 +79,7 @@ Error responses use `code` (never `error`):
 | `campaigns.run` | `advertiser.campaigns.run` |
 | `campaigns.pay` | `advertiser.campaigns.pay` |
 | `campaigns.analytics` | `advertiser.analytics.view` |
-| `reports.read` / `reports.create` / `reports.delete` | `advertiser.reports.view` / `advertiser.reports.export` |
+| `reports.read` / `reports.create` / `reports.delete` / `exports.run` | `advertiser.reports.view` / `advertiser.reports.export` |
 | `billing.read` | `advertiser.billing.view` |
 | `dashboard.kpis` | `advertiser.dashboard.view` |
 
@@ -124,10 +124,10 @@ All authenticated paths below are prefixed with `/api/v1`.
 | Method | Endpoint | Guard / Capability | Purpose |
 |---|---|---|---|
 | `POST` | `/campaigns/targeting/preview` | `campaigns.read` | Preview eligible devices & live vehicle positions inside geofences |
-| `POST` | `/campaigns/targeting/availability` | `campaigns.read` | Check geofence + schedule overlap conflict before create/edit |
+| `POST` | `/campaigns/targeting/availability` | `campaigns.read` | Check campaign-wide or per-advertisement / per-screen (`screen_position`, `slot_type`) geofence + schedule overlap before create/edit |
 | `GET` | `/campaigns/:id/locations` | `campaigns.read` | Live vehicle proximity/state for a geofence campaign (`delivery_mode: "geofence"`) |
-| `GET` | `/campaigns/fleet-options` | `campaigns.read` | Active fleets, routes, assigned vehicles, and registered display screens |
-| `GET` | `/campaigns/slots/availability` | `campaigns.read` | Check booked windows & time/date overlaps on a route (`inventory` mode) |
+| `GET` | `/campaigns/fleet-options` | `campaigns.read` | Active fleets, routes, assigned vehicles, display layouts (`outputMapping`, `HDMI_1..HDMI_4`), and registered display screens |
+| `GET` | `/campaigns/slots/availability` | `campaigns.read` | Check exclusive booked windows & date/weekday/time overlaps on a route (`inventory` mode) |
 | `GET` | `/campaigns/mqtt-status` | `campaigns.read` | Check MQTT broker connectivity, online edge boxes, and recent playbacks |
 | `POST` | `/google-apis/demo/places` | Public (no auth) | Place autocomplete search helper when picking geofence coordinates |
 
@@ -159,12 +159,13 @@ All authenticated paths below are prefixed with `/api/v1`.
 | `GET` | `/qr/scan/:code` | **Public** (rate-limited) | Alias of `/qr/:code` |
 | `GET` | `/qr/scan/:code/landing` | **Public** (rate-limited) | Load landing info, `redirectUrl`, `scanToken`, and `qrScanId` |
 | `POST` | `/qr/:code/review` | **Public** (rate-limited) | Submit commuter ratings (`1..5`) using `scanToken` |
-| `GET` | `/advertisers` | `campaigns.read` | List advertiser directory (search, status, pagination) |
+| `GET` | `/advertisers` | `campaigns.read` | List advertiser directory (`search`, `status` with `deactivated`/`inactive` aliases, `sortBy`, pagination) |
 | `GET` | `/advertisers/:id` | `campaigns.read` | View advertiser record details (`/campaigns/advertisers/:id` alias) |
 | `POST` | `/uploads` | Bearer auth | Upload image/media file (field `file`, max **50 MB**) |
 | `POST` | `/uploads/video` | Bearer auth | Upload video ad creative (field `video`, max **500 MB**) |
 | `POST` | `/uploads/document` | Bearer auth | Upload compliance / offline payment proof document (field `file`) |
 | `GET` / `POST` / `DELETE` | `/reports`, `/reports/:id`, `/reports/generate` | `reports.*` | List, generate, view, and delete campaign/analytics reports |
+| `GET` / `POST` | `/exports` | `exports.run` | List or request asynchronous report/data exports |
 | `GET` / `POST` | `/billing/wallet`, `/billing/invoices*`, `/billing/transactions`, `/billing/subscription` | `billing.read` | Advertiser wallet, invoices, HTML invoice view, invoice pay & transactions |
 | `GET` | `/dashboard/admin/kpis`, `/dashboard/live-summary` | `dashboard.kpis` | Dashboard KPI summary |
 
@@ -186,7 +187,12 @@ Query parameters:
 - `routeId`, `fleetId`, `organizationId` (filter via targeted routes/fleets)
 - `search`: searches `title`, `code`, `brand_name`, `category`, `client_name`, `client_company`, `client_phone`, `client_email`
 
-When authenticated as `ROLE-ADVERTISER`, results are automatically filtered to the caller's linked `advertiser_id`.
+When authenticated as `ROLE-ADVERTISER`, results are automatically filtered to the caller's linked `advertiser_id`. Both `GET /campaigns` and `GET /campaigns/:id` also expose `advertisements` and formatted `advertisement_configurations` (sorted by `sequence_order`, with nested `media[]` and primary `creative`) alongside `delivery_summary` for geofence campaigns.
+
+**Advertiser Directory (`GET /api/v1/advertisers`):**
+
+- Query parameters: `page`, `limit`, `search`, `status` (`deactivated` and `inactive` map to `suspended`), and `sortBy` (`newest` default, `oldest`, `name_asc`, `name_desc`).
+- Response includes `avatar_url`/`logo_url` on each record and `meta.stats` (`total`, `active`, `suspended`, `verified`).
 
 ### 4.2 Upload creative media before campaign submit (`POST /uploads`, `POST /uploads/video`)
 
@@ -218,7 +224,7 @@ Use `GET /campaigns/fleet-options` and `GET /campaigns/slots/availability` first
   "placement": "Rear Screen",
   "priority": "normal",
   "delivery_mode": "inventory",
-  "slotType": "exclusive",
+  "slotType": "shared",
   "timezone": "GMT +05:30 India Standard Time",
   "startDate": "2026-12-05",
   "endDate": "2026-12-20",
@@ -309,16 +315,144 @@ In `geofence` mode, delivery is triggered dynamically when GPS-tracked vehicles 
 }
 ```
 
+#### Option C: Multi-Screen Independent Advertisements (`advertisement_configurations` / `advertisements`)
+
+For `geofence` campaigns targeting different vehicle screens (`"front"`, `"left"`, `"right"`, `"rear"`) with separate playlists, geo-fences, schedules/shifts, priorities, or fallback rules, send `advertisement_configurations` (alias `advertisements`, `1..50` items) and link each uploaded `media[]` item via `client_reference` + `screen_position`:
+
+```json
+{
+  "title": "Metro Hub Multi-Screen Campaign",
+  "brandName": "FreshBox",
+  "delivery_mode": "geofence",
+  "slotType": "shared",
+  "geofences": [
+    {
+      "label": "Airport Gate",
+      "address": "IGI T3, New Delhi",
+      "latitude": 28.5562,
+      "longitude": 77.1,
+      "radius_m": 2500
+    }
+  ],
+  "startDate": "2026-12-20",
+  "endDate": "2026-12-31",
+  "broadcastStartTime": "06:00",
+  "broadcastEndTime": "22:00",
+  "activeDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+  "budget": 32000,
+  "clientName": "Anita Verma",
+  "clientPhone": "+919822001122",
+  "clientEmail": "anita@freshbox.example",
+  "advertisement_configurations": [
+    {
+      "client_reference": "ad-front",
+      "media_client_reference": "ad-front",
+      "name": "Front Airport Offer",
+      "sequence_order": 1,
+      "screen_position": "front",
+      "screen_positions": ["front"],
+      "geofences": [
+        {
+          "label": "Airport Gate",
+          "latitude": 28.5562,
+          "longitude": 77.1,
+          "radius_m": 2500
+        }
+      ],
+      "schedule_type": "shift",
+      "operational_shift": "morning",
+      "starts_on": "2026-12-20",
+      "ends_on": "2026-12-31",
+      "active_days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "broadcast_start_time": "06:00",
+      "broadcast_end_time": "14:00",
+      "display_duration_sec": 15,
+      "priority": "high",
+      "rotation_weight": 3,
+      "fallback_behavior": "pause",
+      "is_enabled": true
+    },
+    {
+      "client_reference": "ad-rear-night",
+      "name": "Rear Night Shuttle Offer",
+      "sequence_order": 2,
+      "screen_positions": ["rear", "left"],
+      "geofences": [
+        {
+          "label": "Connaught Place",
+          "latitude": 28.6315,
+          "longitude": 77.2167,
+          "radius_m": 2000
+        }
+      ],
+      "schedule_type": "shift",
+      "operational_shift": "night",
+      "starts_on": "2026-12-20",
+      "ends_on": "2026-12-31",
+      "active_days": ["Fri", "Sat"],
+      "broadcast_start_time": "22:00",
+      "broadcast_end_time": "06:00",
+      "display_duration_sec": 20,
+      "priority": "normal",
+      "rotation_weight": 2,
+      "fallback_behavior": "default",
+      "is_enabled": true
+    }
+  ],
+  "media": [
+    {
+      "client_reference": "ad-front",
+      "screen_position": "front",
+      "file_url": "/uploads/campaigns/front-airport.jpg",
+      "media_type": "image",
+      "sequence_order": 1,
+      "display_duration_sec": 15,
+      "is_enabled": true
+    },
+    {
+      "client_reference": "ad-rear-night",
+      "screen_position": "rear",
+      "file_url": "/uploads/videos/rear-night.mp4",
+      "media_type": "video",
+      "sequence_order": 1,
+      "display_duration_sec": 20,
+      "is_enabled": true
+    }
+  ],
+  "status": "pending_approval"
+}
+```
+
+**Advertisement Configuration Field Reference:**
+
+- `client_reference` / `clientReference` (or `id`, max `80`): Required unique ID within the campaign. `media_client_reference` defaults to `client_reference`.
+- `screen_position` / `screenPosition` (`"front" | "left" | "right" | "rear"`) and/or `screen_positions` / `screenPositions` (`1..4` unique values): Logical screen positions on each vehicle (mapped dynamically per bus to `HDMI_1..HDMI_4` via `VehicleDisplayLayout.output_mapping`).
+- `schedule_type` / `scheduleMode`: `"slot"` (explicit clock window) or `"shift"` (preset transit shift).
+- `operational_shift` / `shift` (required when `schedule_type === "shift"`): Accepted aliases canonicalized by backend:
+  - `"morning"` / `"morning_peak"` → `"morning_peak"` (`06:00`–`14:00`)
+  - `"evening"` / `"evening_peak"` → `"evening_peak"` (`14:00`–`22:00`)
+  - `"night"` / `"night_shuttle"` → `"night_shuttle"` (`22:00`–`06:00`, overnight `ends_next_day: true`)
+  - `"full_transit"` / `"regular_day"` → `"regular_day"` (`05:00`–`23:30`)
+  - `"all_day"` → `"all_day"` (`00:00`–`23:59`)
+- `starts_on`/`start_date`/`startDate`, `ends_on`/`end_date`/`endDate`, `active_days`/`selectedDays`, `broadcast_start_time`/`slotStart`, `broadcast_end_time`/`slotEnd`: `ends_next_day` is computed on the server from `endTime <= startTime` (malformed client `endsNextDay` flags are overridden) and carries overnight playback across midnight onto the next calendar date.
+- `priority` (`"low" | "normal" | "high"`), `rotation_weight` / `rotationWeight` (`1..10`), `fallback_behavior` / `fallbackBehavior` (`"pause" | "rotation" | "default"`), `display_duration_sec` / `displayDurationSec` (`1..300`), `is_enabled` / `isEnabled` (`false` skips booking conflicts and dispatch).
+- **Partial Updates (`PATCH/PUT /campaigns/:id`):** Sending `advertisement_configurations` without `media` automatically re-links existing media rows by `client_reference`; sending `media` without `advertisement_configurations` preserves existing advertisement configs and links new media rows to their matching `client_reference`.
+
 **Important Payload & Validation Rules:**
 
-1. **Draft vs Submit on Create:** Pass `"status": "draft"` or `"isDraft": true` to save a draft without past-date rejection. Submitting directly (`status` omitted or `"pending_approval"`) rejects start/end windows already in the past (`400`) and queues Super Admin approval + registration SMS to `clientPhone`.
+1. **Draft vs Submit on Create (IST Validation):** Pass `"status": "draft"` or `"isDraft": true` to save a draft without reserving slots/geofences or rejecting past dates. Direct non-draft submissions validate `startDate`/`endDate` in **IST (`+05:30`)**, reject windows already in the past (`400` if `startDate < todayIst` or an explicit `broadcastStartTime` is more than 60s in the past, or `endDate/endTime <= now`), and queue Super Admin approval + registration SMS to `clientPhone`. Calling `POST /campaigns/:id/submit` on an already `pending_approval` campaign is idempotent and returns `{ campaignId, status: "pending_approval", message: "Campaign is already submitted for approval." }`.
 2. **Double-Submission Guard:** Creating two campaigns with the exact same `title` by the same user within **15 seconds** returns the existing campaign instead of creating a duplicate.
-3. **Media Types & Sequencing:**
+3. **Slot Booking Mode (`slotType` / `slot_type`):** Strictly validated as `"shared"` (default on create) or `"exclusive"`.
+   - In `inventory` mode, `slotType: "shared"` does **not** create exclusive `CampaignSlot` reservations; `"exclusive"` reserves route/vehicle/screen windows.
+   - In `geofence` / independent-screen mode, `"shared"` ads rotate together and only conflict when either the incoming or existing campaign is `"exclusive"` (legacy campaigns without `advertisement_configurations` are treated conservatively as `"exclusive"`).
+4. **Media Types, YouTube HTTPS Links & Per-Ad Sequencing:**
+   - Campaign-level `priority` supports `"low"`, `"normal"`, `"high"`.
    - `media[].media_type` supports `"video"`, `"image"`, `"html"`, `"pdf"`, `"url"`.
+   - In `geofence` mode, `"image"`, `"video"`, `"pdf"` are accepted, plus `"url"` **strictly for HTTPS YouTube links** (`https://youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be`). Non-HTTPS or non-YouTube URLs fail (`Use an image, video, PDF or HTTPS YouTube video URL.`). Remote `"url"` creatives play on-device but are excluded from verified Proof-of-Play billing (`verifiableMedia: false`).
    - `media[].display_duration_sec` must be an integer `1..300`.
-   - `media[].sequence_order` must be unique integers `1..N` across `media[]`.
-4. **Role Ownership Enforcement:** A `ROLE-ADVERTISER` cannot spoof a Government PSA path — backend forces `owner_type = "advertiser"` for `ROLE-ADVERTISER`.
-5. **Booking Locks:** Slot reservation (`inventory`) and geofence overlap checks (`geofence`) run atomically inside a transaction; any overlap returns `409 CONFLICT`.
+   - `media[].sequence_order` must be unique integers `1..N` **scoped per `client_reference`** (so separate ad configurations can each sequence `1, 2, ...`).
+5. **Role Ownership Enforcement:** A `ROLE-ADVERTISER` cannot spoof a Government PSA path — backend forces `owner_type = "advertiser"` for `ROLE-ADVERTISER`.
+6. **Booking Locks:** Slot reservation (`inventory`) and geofence/advertisement overlap checks (`geofence`) run atomically inside a transaction (`campaign_booking_locks`); any overlap on active/non-draft campaigns returns `409 CONFLICT`.
 
 ### 4.4 Geofencing preview, availability & locations
 
@@ -327,7 +461,7 @@ In `geofence` mode, delivery is triggered dynamically when GPS-tracked vehicles 
 | `latitude` | `-90` to `90` |
 | `longitude` | `-180` to `180` |
 | `radius_m` | `100` to `50000` meters (100 m to 50 km) |
-| Allowed booking overlap | None within overlapping dates, weekdays (`active_days`), IST time ranges, and intersecting geofence circles for active/holding bookings |
+| Allowed booking overlap | Shared ads (`slotType: "shared"`) may rotate together; conflicts occur whenever either booking is `"exclusive"` (including legacy single-ad campaigns) with overlapping organization inventory scope, screen positions, dates/weekdays (`active_days`), IST clock windows (including overnight shifts), and intersecting geofence circles |
 
 **Preview Eligible Vehicles (`POST /api/v1/campaigns/targeting/preview`):**
 
@@ -372,9 +506,55 @@ Response `data`:
 
 `vehicles[].state` can be `"inside"`, `"outside"`, or `"gps_unavailable"` (when coordinates are absent/stale; `lat` and `lng` are `null`).
 
-**Check Geofence Conflict (`POST /api/v1/campaigns/targeting/availability`):**
+**Check Geofence / Screen-Unit Conflict (`POST /api/v1/campaigns/targeting/availability`):**
 
-Send the same `geofences` array plus schedule window (`start_date`, `end_date`, `broadcast_start_time`, `broadcast_end_time`, `active_days`, optional `campaign_id` when editing).
+1. **Per-Advertisement / Per-Screen Check (Recommended for Multi-Screen):** Include `screen_position` (or `screen_positions[]`), `geofences[]`, `schedule_type` (`"slot"` | `"shift"`), `operational_shift` (if `"shift"`), `slot_type` (`"shared"` | `"exclusive"`), `start_date`, `end_date`, `broadcast_start_time`, `broadcast_end_time`, `active_days`, and optional `campaign_id` when editing:
+
+```json
+{
+  "campaign_id": 42,
+  "client_reference": "ad-front",
+  "screen_position": "front",
+  "slot_type": "exclusive",
+  "schedule_type": "shift",
+  "operational_shift": "morning",
+  "start_date": "2026-12-20",
+  "end_date": "2026-12-31",
+  "active_days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+  "broadcast_start_time": "06:00",
+  "broadcast_end_time": "14:00",
+  "geofences": [
+    {
+      "label": "Airport Gate",
+      "latitude": 28.5562,
+      "longitude": 77.1,
+      "radius_m": 2500
+    }
+  ]
+}
+```
+
+Per-ad response `data`:
+
+```json
+{
+  "client_reference": "ad-front",
+  "conflict": true,
+  "conflicts": [
+    {
+      "client_reference": "ad-front",
+      "campaign_id": 19,
+      "campaign_code": "CMP-XYZ-1A",
+      "campaign_title": "Existing Brand",
+      "advertisement_id": 9,
+      "screen_position": "front"
+    }
+  ],
+  "message": "Screen, area and schedule conflict with campaign CMP-XYZ-1A."
+}
+```
+
+2. **Campaign-Level Check (without `screen_position`/`screen_positions`):** Send `geofences` plus schedule window (`start_date`, `end_date`, `broadcast_start_time`, `broadcast_end_time`, `active_days`, optional `campaign_id`):
 
 Available response:
 
@@ -393,6 +573,7 @@ Conflicting response:
 - If `delivery_mode === "geofence"`, returns the same vehicle coverage & proximity payload (`eligible_devices`, `supported_devices`, `inside_vehicles`, `vehicles`, `as_of`).
 - If `delivery_mode !== "geofence"`, returns `{ "vehicles": [] }`.
 - Campaign detail responses (`GET /campaigns/:id` and `GET /campaigns`) also include `delivery_summary` (`ready_devices`, `inside_vehicles`, `playing_devices`, `reported_devices`, `dispatched_devices`, `as_of`) for geofence campaigns.
+- **Proof-of-Play & Fail-Closed Delivery:** Independent-screen campaigns fail closed when 0 target devices match (no emergency broad fallback to untargeted edge boxes), dispatch HDMI routing (`outputMapping` & per-ad `targetDisplays`), and verify playback ACKs asynchronously via durable `playback_verification_jobs` (verifying both playback grant and `startAuthorization`, incrementing `impressions_delivered` without decrementing/mutating `spent` on zero-budget campaigns).
 
 ### 4.5 Fleet options & inventory slot availability
 
@@ -400,7 +581,12 @@ Conflicting response:
 
 Returns active fleets nested with `routes[]`, `vehicles[]` (`id`, `busNumber`, `edgeDeviceId`, `displaysCount`, `registeredScreensCount`, `displayLayout`, `screens[]`), and `totalScreens`.
 
+- `displayLayout` exposes `{ front, leftSide, rightSide, rear, emergencyExit, outputMapping, emergencyMode, total }` (`outputMapping` maps `front`/`left`/`right`/`rear` to `HDMI_1..HDMI_4` with `enabled` and `rotationDeg`; `emergencyMode` defaults to `"all_enabled_outputs"`).
+- `screens[]` exposes `{ id, code, type, size, resolution, status, logicalPosition, positionIndex, hdmiOutput }`. (`GET /campaigns/:id` `targets[].screens[]` likewise includes `logical_position`, `position_index`, `hdmi_output`.)
+
 **Slot Availability (`GET /api/v1/campaigns/slots/availability`):**
+
+- Applies to **`slotType: "exclusive"`** inventory reservations (`draft` campaigns do not hold slots; `endDate` overlaps are inclusive and evaluate actual matching weekdays `activeDays` inside the overlapping date range).
 
 Query parameters:
 
@@ -517,7 +703,7 @@ Payment clearance does **not** bypass schedule or manual start controls:
 - **`POST /campaigns/:id/start`** (`campaigns.run`):
   - Requires `payment_status === "paid"` and `status` in `["approved", "paused", "live"]`.
   - In `inventory` mode (`auto_schedule_enabled: true`): clears `manual_pause`, sets `schedule_status: "scheduled"`, and triggers the IST schedule monitor once. If currently inside `startDate..endDate`, `activeDays`, and `broadcastStartTime..broadcastEndTime`, it publishes `PLAY_CAMPAIGN` via MQTT and updates `status: "live"` (provided at least one edge device received dispatch). Otherwise it stays `approved` (`schedule_status: "outside_window"` / `"scheduled"`) until the window begins.
-  - In `geofence` mode: sets `manual_pause = false`, `auto_schedule_enabled = true`, `status: "approved"`, `schedule_status: "scheduled"`, and runs geofence sync (publishes policy within 10 minutes of window start; transitions to `live` during active window).
+  - In `geofence` mode: sets `manual_pause = false`, `auto_schedule_enabled = true`, `status: "approved"`, `schedule_status: "scheduled"`, and runs geofence sync (publishes policy within 10 minutes of active ad window start; evaluates `advertisementWindow` / `playbackWindow` including overnight shifts; multi-ad campaigns evaluate flight completion across the latest enabled/configured advertisement end timestamp).
 - **`POST /campaigns/:id/stop`** or **`POST /campaigns/:id/pause`** (`campaigns.run`):
   - Sets `status: "paused"`, `manual_pause: true`, `schedule_status: "manually_paused"`, and sends `STOP_CAMPAIGN` to targeted edge devices.
   - The automatic IST scheduler will **not** auto-restart a campaign while `manual_pause === true`. Call `/start` to resume.

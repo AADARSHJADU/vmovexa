@@ -679,6 +679,33 @@ class CampaignDetailsController extends GetxController {
 
   // Active section tab: 'all', 'overview', 'media_fleet', 'schedule_budget', 'payment_qr'
   final RxString activeSectionTab = 'all'.obs;
+  final RxnString expandedAdId = RxnString();
+  final RxSet<String> expandedPlaylistAdIds = <String>{}.obs;
+  final RxBool showCompactAdDetails = false.obs;
+
+  void toggleAdExpanded(String adId) {
+    if (expandedAdId.value == adId) {
+      expandedAdId.value = null;
+    } else {
+      expandedAdId.value = adId;
+      expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  void toggleAdPlaylist(String adId) {
+    if (expandedPlaylistAdIds.contains(adId)) {
+      expandedPlaylistAdIds.remove(adId);
+    } else {
+      expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  String? extractYouTubeId(String url) {
+    final regExp = RegExp(
+      r'(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})',
+    );
+    return regExp.firstMatch(url)?.group(1);
+  }
   static const List<String> singleTabOrder = [
     'overview',
     'media_fleet',

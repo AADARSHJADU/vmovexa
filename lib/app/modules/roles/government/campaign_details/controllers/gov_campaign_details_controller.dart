@@ -29,12 +29,40 @@ class GovCampaignDetailsController extends GetxController {
   final Rxn<GovCampaignLocationsModel> campaignLocations = Rxn<GovCampaignLocationsModel>();
   final RxBool isLoadingLocations = false.obs;
 
+  final RxnString expandedAdId = RxnString();
+  final RxSet<String> expandedPlaylistAdIds = <String>{}.obs;
+
+  void toggleAdExpanded(String adId) {
+    if (expandedAdId.value == adId) {
+      expandedAdId.value = null;
+    } else {
+      expandedAdId.value = adId;
+      expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  void toggleAdPlaylist(String adId) {
+    if (expandedPlaylistAdIds.contains(adId)) {
+      expandedPlaylistAdIds.remove(adId);
+    } else {
+      expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  String? extractYouTubeId(String url) {
+    final regExp = RegExp(
+      r'(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})',
+      caseSensitive: false,
+    );
+    return regExp.firstMatch(url)?.group(1);
+  }
+
   List<GovGeofenceModel> get displayGeofences {
     if (campaignLocations.value != null && campaignLocations.value!.geofences.isNotEmpty) {
       return campaignLocations.value!.geofences;
     }
-    if (campaign.value.geofences != null && campaign.value.geofences!.isNotEmpty) {
-      return campaign.value.geofences!;
+    if (campaign.value.effectiveGeofences.isNotEmpty) {
+      return campaign.value.effectiveGeofences;
     }
     return <GovGeofenceModel>[];
   }
@@ -563,7 +591,7 @@ class GovCampaignDetailsController extends GetxController {
   }
 
   Future<void> handleOpenUrl(String url) async {
-    print('url==$url');
+    debugPrint('[GovCampaignDetailsController] opening url: $url');
     if (url.isEmpty) return;
     try {
       final uri = Uri.parse(url);

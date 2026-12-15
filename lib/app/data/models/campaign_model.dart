@@ -37,6 +37,11 @@ List<int> _parseIntList(dynamic raw) {
 
 /// Represents a media asset inside a campaign payload
 class CampaignMediaAsset {
+  final dynamic id;
+  final String? name;
+  final String? clientReference;
+  final String? campaignAdId;
+  final String? screenPosition;
   final String? fileUrl;
   final String? mediaType;
   final String? resolution;
@@ -48,6 +53,11 @@ class CampaignMediaAsset {
   final bool isEnabled;
 
   CampaignMediaAsset({
+    this.id,
+    this.name,
+    this.clientReference,
+    this.campaignAdId,
+    this.screenPosition,
     this.fileUrl,
     this.mediaType,
     this.resolution,
@@ -62,13 +72,26 @@ class CampaignMediaAsset {
   factory CampaignMediaAsset.fromJson(Map<String, dynamic> json) {
     final en = json['isEnabled'] ?? json['is_enabled'];
     final bool parsedEnabled = en == true || en == 1 || en == '1' || en == 'true' || en == null;
+    final rawUrl = json['fileUrl'] ??
+        json['file_url'] ??
+        json['mediaUrl'] ??
+        json['media_url'] ??
+        json['url'] ??
+        json['filePath'] ??
+        json['file_path'] ??
+        json['previewUrl'];
 
     return CampaignMediaAsset(
-      fileUrl: json['fileUrl']?.toString() ?? json['file_url']?.toString() ?? json['url']?.toString(),
-      mediaType: json['mediaType']?.toString() ?? json['media_type']?.toString(),
+      id: json['id'],
+      name: json['name']?.toString(),
+      clientReference: (json['clientReference'] ?? json['client_reference'])?.toString(),
+      campaignAdId: (json['campaignAdId'] ?? json['campaign_ad_id'])?.toString(),
+      screenPosition: (json['screenPosition'] ?? json['screen_position'])?.toString(),
+      fileUrl: rawUrl?.toString(),
+      mediaType: (json['mediaType'] ?? json['media_type'] ?? json['type'])?.toString(),
       resolution: json['resolution']?.toString(),
       durationSec: int.tryParse(json['durationSec']?.toString() ?? json['duration_sec']?.toString() ?? ''),
-      fileSize: json['fileSize']?.toString() ?? json['file_size']?.toString(),
+      fileSize: (json['fileSize'] ?? json['file_size'] ?? json['size'])?.toString(),
       checksum: json['checksum']?.toString(),
       sequenceOrder: int.tryParse(json['sequenceOrder']?.toString() ?? json['sequence_order']?.toString() ?? ''),
       displayDurationSec: int.tryParse(json['displayDurationSec']?.toString() ?? json['display_duration_sec']?.toString() ?? ''),
@@ -76,8 +99,23 @@ class CampaignMediaAsset {
     );
   }
 
+  String get displayName {
+    if (name != null && name!.trim().isNotEmpty) return name!.trim();
+    final url = fileUrl ?? '';
+    if (url.isNotEmpty) {
+      final seg = url.split('/').last.split('?').first;
+      if (seg.isNotEmpty) return seg;
+    }
+    return 'Creative';
+  }
+
   Map<String, dynamic> toJson() {
     return {
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (clientReference != null) 'clientReference': clientReference,
+      if (campaignAdId != null) 'campaignAdId': campaignAdId,
+      if (screenPosition != null) 'screenPosition': screenPosition,
       if (fileUrl != null) 'fileUrl': fileUrl,
       if (mediaType != null) 'mediaType': mediaType,
       if (resolution != null) 'resolution': resolution,
@@ -88,6 +126,240 @@ class CampaignMediaAsset {
       if (displayDurationSec != null) 'displayDurationSec': displayDurationSec,
       'isEnabled': isEnabled,
     };
+  }
+}
+
+/// Independent Screen Advertisement Configuration (Option C / Multi-Screen)
+class CampaignAdConfigModel {
+  final String id;
+  final String clientReference;
+  final String name;
+  final int sequenceOrder;
+  final String screenPosition;
+  final List<String> screenPositions;
+  final List<CampaignMediaAsset> media;
+  final List<CampaignGeofenceModel> geofences;
+  final String scheduleType; // 'slot' | 'shift'
+  final String? operationalShift;
+  final bool endsNextDay;
+  final String startDate;
+  final String endDate;
+  final List<String> activeDays;
+  final String startTime;
+  final String endTime;
+  final int displayDurationSec;
+  final String priority;
+  final int rotationWeight;
+  final String fallbackBehavior;
+  final String availabilityStatus;
+  final String availabilityMessage;
+  final bool availabilityConflict;
+  final bool isLegacy;
+
+  CampaignAdConfigModel({
+    required this.id,
+    required this.clientReference,
+    required this.name,
+    this.sequenceOrder = 1,
+    this.screenPosition = 'rear',
+    this.screenPositions = const ['rear'],
+    this.media = const [],
+    this.geofences = const [],
+    this.scheduleType = 'slot',
+    this.operationalShift,
+    this.endsNextDay = false,
+    this.startDate = '',
+    this.endDate = '',
+    this.activeDays = const [],
+    this.startTime = '08:00',
+    this.endTime = '22:00',
+    this.displayDurationSec = 15,
+    this.priority = 'normal',
+    this.rotationWeight = 1,
+    this.fallbackBehavior = 'pause',
+    this.availabilityStatus = 'unknown',
+    this.availabilityMessage = 'Availability is checked again before dispatch.',
+    this.availabilityConflict = false,
+    this.isLegacy = false,
+  });
+
+  static String _normScreen(dynamic val) {
+    return (val ?? 'rear')
+        .toString()
+        .toLowerCase()
+        .replaceAll('_side', '')
+        .replaceAll('_screen', '')
+        .replaceAll(' screen', '')
+        .trim();
+  }
+
+  static String _shiftForUi(String? val, String startTime, String endTime) {
+    if (val == 'regular_day' && startTime == '00:00' && endTime == '23:59') {
+      return 'all_day';
+    }
+    const map = {
+      'morning_peak': 'morning',
+      'evening_peak': 'evening',
+      'night_shuttle': 'night',
+      'regular_day': 'full_transit',
+      'all_day': 'all_day',
+    };
+    return map[val] ?? val ?? 'morning';
+  }
+
+  String get shiftDisplayLabel {
+    const labels = {
+      'morning': 'Morning Shift',
+      'evening': 'Evening Shift',
+      'night': 'Night Shift',
+      'full_transit': 'Full Transit',
+      'all_day': '24/7 Operations',
+    };
+    return labels[operationalShift] ?? operationalShift ?? 'Shift';
+  }
+
+  String get screensDisplayLabel {
+    const labels = {
+      'front': 'Front',
+      'left': 'Left',
+      'right': 'Right',
+      'rear': 'Rear',
+      'emergency': 'Emergency',
+    };
+    final list = screenPositions.isNotEmpty ? screenPositions : [screenPosition];
+    return '${list.map((p) => labels[p] ?? p).join(', ')} screen';
+  }
+
+  String get scheduleSummaryText {
+    final suffix = endsNextDay ? ' (+1 day)' : '';
+    if (scheduleType == 'shift') {
+      return '$shiftDisplayLabel · $startTime–$endTime$suffix';
+    }
+    return 'Exact slot · $startTime–$endTime';
+  }
+
+  factory CampaignAdConfigModel.fromRaw(
+    Map<String, dynamic> raw, {
+    required List<CampaignMediaAsset> campaignMedia,
+    required int index,
+    required Map<String, dynamic> campaignJson,
+  }) {
+    final campaignId = (campaignJson['id'] ?? campaignJson['code'] ?? 'campaign').toString();
+    final clientRef = (raw['client_reference'] ??
+            raw['clientReference'] ??
+            raw['id'] ??
+            'legacy-$campaignId-${index + 1}')
+        .toString();
+    final mediaRef = (raw['media_client_reference'] ??
+            raw['mediaClientReference'] ??
+            clientRef)
+        .toString();
+
+    final List<CampaignMediaAsset> nestedMedia = [];
+    if (raw['media'] is List) {
+      for (final m in (raw['media'] as List)) {
+        if (m is Map) {
+          nestedMedia.add(CampaignMediaAsset.fromJson(Map<String, dynamic>.from(m)));
+        }
+      }
+    }
+
+    List<CampaignMediaAsset> associatedMedia = nestedMedia.isNotEmpty
+        ? nestedMedia
+        : campaignMedia.where((item) {
+            final matchAdId = raw['id'] != null &&
+                item.campaignAdId != null &&
+                item.campaignAdId == raw['id'].toString();
+            final matchRef = item.clientReference != null && item.clientReference == mediaRef;
+            return matchAdId || matchRef;
+          }).toList();
+
+    if (associatedMedia.isEmpty && campaignMedia.isNotEmpty && index < campaignMedia.length) {
+      associatedMedia = [campaignMedia[index]];
+    }
+    associatedMedia.sort((a, b) => (a.sequenceOrder ?? 0).compareTo(b.sequenceOrder ?? 0));
+
+    final rawStartTime = (raw['broadcast_start_time'] ??
+            raw['slotStart'] ??
+            campaignJson['broadcast_start_time'] ??
+            campaignJson['broadcastStartTime'] ??
+            '08:00')
+        .toString();
+    final rawEndTime = (raw['broadcast_end_time'] ??
+            raw['slotEnd'] ??
+            campaignJson['broadcast_end_time'] ??
+            campaignJson['broadcastEndTime'] ??
+            '22:00')
+        .toString();
+    final startTime = rawStartTime.length >= 5 ? rawStartTime.substring(0, 5) : rawStartTime;
+    final endTime = rawEndTime.length >= 5 ? rawEndTime.substring(0, 5) : rawEndTime;
+
+    final rawPos = _normScreen(raw['screen_position'] ?? raw['screenPosition'] ?? campaignJson['placement'] ?? 'rear');
+    final cleanPos = ['front', 'left', 'right', 'rear', 'emergency'].contains(rawPos) ? rawPos : 'rear';
+
+    final List<String> parsedPositions = [];
+    final rawPosList = raw['screen_positions'] ?? raw['screenPositions'];
+    if (rawPosList is List) {
+      for (final p in rawPosList) {
+        final norm = _normScreen(p);
+        if (norm.isNotEmpty && !parsedPositions.contains(norm)) parsedPositions.add(norm);
+      }
+    }
+    if (parsedPositions.isEmpty) parsedPositions.add(cleanPos);
+
+    final List<CampaignGeofenceModel> parsedGeofences = [];
+    final rawFences = raw['geofences'] ?? campaignJson['geofences'];
+    if (rawFences is List) {
+      for (final g in rawFences) {
+        if (g is Map) {
+          parsedGeofences.add(CampaignGeofenceModel.fromJson(Map<String, dynamic>.from(g)));
+        }
+      }
+    }
+
+    final rawDays = raw['active_days'] ?? raw['selectedDays'] ?? campaignJson['active_days'] ?? campaignJson['activeDays'];
+    final List<String> parsedDays = [];
+    if (rawDays is List) {
+      for (final d in rawDays) {
+        if (d != null && d.toString().trim().isNotEmpty) parsedDays.add(d.toString().trim());
+      }
+    }
+
+    final rawStartDt = (raw['start_date'] ?? raw['starts_on'] ?? raw['startDate'] ?? campaignJson['start_date'] ?? campaignJson['startDate'] ?? '').toString();
+    final rawEndDt = (raw['end_date'] ?? raw['ends_on'] ?? raw['endDate'] ?? campaignJson['end_date'] ?? campaignJson['endDate'] ?? '').toString();
+
+    final avail = raw['availability'] is Map ? Map<String, dynamic>.from(raw['availability'] as Map) : null;
+    final rawShift = (raw['operational_shift'] ?? raw['shift'])?.toString();
+    final schedType = (raw['schedule_type'] ?? raw['scheduleMode'] ?? 'slot').toString();
+
+    return CampaignAdConfigModel(
+      id: (raw['id'] ?? clientRef).toString(),
+      clientReference: clientRef,
+      name: (raw['name']?.toString().trim().isNotEmpty == true)
+          ? raw['name'].toString().trim()
+          : (associatedMedia.isNotEmpty ? associatedMedia.first.displayName : 'Advertisement ${index + 1}'),
+      sequenceOrder: int.tryParse((raw['sequence_order'] ?? raw['sequenceOrder'] ?? index + 1).toString()) ?? (index + 1),
+      screenPosition: cleanPos,
+      screenPositions: parsedPositions,
+      media: associatedMedia,
+      geofences: parsedGeofences,
+      scheduleType: schedType,
+      operationalShift: schedType == 'shift' ? _shiftForUi(rawShift, startTime, endTime) : rawShift,
+      endsNextDay: (raw['ends_next_day'] ?? raw['endsNextDay']) == true || endTime.compareTo(startTime) <= 0,
+      startDate: rawStartDt.length >= 10 ? rawStartDt.substring(0, 10) : rawStartDt,
+      endDate: rawEndDt.length >= 10 ? rawEndDt.substring(0, 10) : rawEndDt,
+      activeDays: parsedDays,
+      startTime: startTime,
+      endTime: endTime,
+      displayDurationSec: int.tryParse((raw['display_duration_sec'] ?? raw['displayDurationSec'] ?? (associatedMedia.isNotEmpty ? associatedMedia.first.displayDurationSec : null) ?? 15).toString()) ?? 15,
+      priority: (raw['priority'] ?? 'normal').toString(),
+      rotationWeight: int.tryParse((raw['rotation_weight'] ?? raw['rotationWeight'] ?? 1).toString()) ?? 1,
+      fallbackBehavior: (raw['fallback_behavior'] ?? raw['fallbackBehavior'] ?? 'pause').toString(),
+      availabilityStatus: (avail?['status'] ?? raw['availability_status'] ?? 'unknown').toString(),
+      availabilityMessage: (avail?['message'] ?? raw['availability_message'] ?? 'Availability is checked again before dispatch.').toString(),
+      availabilityConflict: (avail?['conflict'] ?? raw['availability_conflict']) == true,
+      isLegacy: raw['isLegacy'] == true,
+    );
   }
 }
 
@@ -518,6 +790,7 @@ class CampaignModel {
   final String? mediaType;
   final String? contentType;
   final List<CampaignMediaAsset> media;
+  final List<CampaignAdConfigModel> advertisementConfigurations;
   final CampaignSlotConfig? slot;
   final List<CampaignTarget> targets;
   final String? qrCode;
@@ -590,6 +863,7 @@ class CampaignModel {
     this.mediaType,
     this.contentType,
     this.media = const [],
+    this.advertisementConfigurations = const [],
     this.slot,
     this.targets = const [],
     this.qrCode,
@@ -771,6 +1045,7 @@ class CampaignModel {
       mediaType: json['mediaType']?.toString() ?? json['media_type']?.toString(),
       contentType: json['contentType']?.toString() ?? json['content_type']?.toString(),
       media: mediaAssets,
+      advertisementConfigurations: _parseAdConfigurations(json, mediaAssets, parsedGeofences),
       slot: slotConfig,
       targets: targetList,
       qrCode: parsedQrCode,
@@ -911,6 +1186,68 @@ class CampaignModel {
 
   String formatInrAmount(num amount) {
     return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(amount)}';
+  }
+
+  static List<CampaignAdConfigModel> _parseAdConfigurations(
+    Map<String, dynamic> json,
+    List<CampaignMediaAsset> mediaAssets,
+    List<CampaignGeofenceModel> campaignGeofences,
+  ) {
+    final rawConfigs = json['advertisementConfigurations'] ??
+        json['advertisement_configurations'] ??
+        json['advertisements'];
+    final List<CampaignAdConfigModel> result = [];
+    if (rawConfigs is List && rawConfigs.isNotEmpty) {
+      for (int i = 0; i < rawConfigs.length; i++) {
+        final item = rawConfigs[i];
+        if (item is Map) {
+          result.add(
+            CampaignAdConfigModel.fromRaw(
+              Map<String, dynamic>.from(item),
+              campaignMedia: mediaAssets,
+              index: i,
+              campaignJson: json,
+            ),
+          );
+        }
+      }
+      result.sort((a, b) => a.sequenceOrder.compareTo(b.sequenceOrder));
+      return result;
+    }
+
+    final fallbackMediaUrl = (json['mediaUrl'] ?? json['media_url'] ?? json['videoUrl'] ?? json['video_url'])?.toString();
+    final effectiveMedia = List<CampaignMediaAsset>.from(mediaAssets);
+    if (effectiveMedia.isEmpty && fallbackMediaUrl != null && fallbackMediaUrl.trim().isNotEmpty) {
+      effectiveMedia.add(
+        CampaignMediaAsset(
+          fileUrl: fallbackMediaUrl.trim(),
+          mediaType: (json['mediaType'] ?? json['media_type'] ?? json['contentType'] ?? json['content_type'] ?? 'image').toString(),
+          displayDurationSec: int.tryParse((json['durationPerPlaySec'] ?? json['duration_per_play_sec'] ?? 15).toString()),
+        ),
+      );
+    }
+
+    if (effectiveMedia.isEmpty && json['placement'] == null && campaignGeofences.isEmpty) {
+      return const [];
+    }
+
+    final legacyId = 'legacy-${json['id'] ?? json['code'] ?? 'campaign'}';
+    return [
+      CampaignAdConfigModel.fromRaw(
+        {
+          'id': legacyId,
+          'client_reference': legacyId,
+          'name': json['title'] ?? json['name'] ?? 'Legacy campaign content',
+          'screen_position': json['placement'],
+          'geofences': json['geofences'],
+          'active_days': json['active_days'] ?? json['activeDays'],
+          'isLegacy': true,
+        },
+        campaignMedia: effectiveMedia,
+        index: 0,
+        campaignJson: json,
+      ),
+    ];
   }
 
   String get formattedTotalPayable => formatInrAmount(effectiveTotalBudget);

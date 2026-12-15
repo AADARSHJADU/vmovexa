@@ -603,6 +603,20 @@ class AddVehicleController extends GetxController {
       fieldErrors['destination'] = 'dest_required'.tr;
     }
 
+    const requiredDocs = {
+      'rc': 'RC',
+      'fitness': 'Fitness Certificate',
+      'transport_license': 'Transport License',
+      'insurance': 'Insurance',
+    };
+    final missingDocs = requiredDocs.entries
+        .where((e) => !documentsMap.containsKey(e.key) || documentsMap[e.key]!.url.trim().isEmpty)
+        .map((e) => e.value)
+        .toList();
+    if (missingDocs.isNotEmpty) {
+      fieldErrors['documents'] = 'Please upload all required documents: ${missingDocs.join(', ')}';
+    }
+
     if (fieldErrors.isNotEmpty) {
       Get.snackbar(
         'validation_required'.tr,

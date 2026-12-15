@@ -30,7 +30,7 @@ class RoutesListController extends GetxController {
       final res = await FleetService.to.getRoutes(
         limit: 100,
         search: searchQuery.value.trim(),
-        status: statusFilter.value != 'ALL' ? statusFilter.value : '',
+        status: '',
       );
       if (res.success && res.data != null) {
         routes.assignAll(res.data!);
@@ -50,13 +50,16 @@ class RoutesListController extends GetxController {
 
   void setStatusFilter(String filter) {
     statusFilter.value = filter;
-    fetchRoutes();
   }
 
   List<RouteItemModel> get filteredRoutes {
     final q = searchQuery.value.trim().toLowerCase();
     return routes.where((r) {
-      if (statusFilter.value != 'ALL' && r.status.toLowerCase() != statusFilter.value) {
+      if (statusFilter.value == 'active' && !r.isActive) {
+        return false;
+      } else if (statusFilter.value == 'pending_approval' && !r.isPending) {
+        return false;
+      } else if (statusFilter.value == 'rejected' && !r.isRejected) {
         return false;
       }
       if (q.isEmpty) return true;

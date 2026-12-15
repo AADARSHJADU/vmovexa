@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:vmovexa/app/data/models/campaign_model.dart';
+import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../controllers/create_campaign_controller.dart';
+import '../models/advertiser_ad_config.dart';
 import '../widgets/campaign_geofence_widget.dart';
 import '../widgets/client_address_map_picker.dart';
 
@@ -664,20 +667,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
       case 1:
         return _buildStep1Info();
       case 2:
-        return _buildStep2Creative();
+        return Builder(builder: (ctx) => _buildStep2AdsAndTargeting(ctx));
       case 3:
-        return controller.deliveryMode.value == 'geofence'
-            ? Obx(() => CampaignGeofenceWidget(
-                  values: controller.geofences.toList(),
-                  campaignId: controller.isEditMode.value ? controller.editingCampaignId.value : null,
-                  onChanged: (list) => controller.geofences.assignAll(list),
-                ))
-            : _buildStep3RoutesAndScreens();
-      case 4:
-        return _buildStep4Schedule();
-      case 5:
         return _buildStep5BudgetAndQr();
-      case 6:
+      case 4:
         return _buildStep6ReviewSubmit();
       default:
         return _buildStep1Info();
@@ -927,7 +920,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // ==========================================================
   // STEP 2: CREATIVE ASSETS & VIDEO URL
   // ==========================================================
-  Widget _buildStep2Creative() {
+  Widget _buildStep2Creative({int adIndex = 0}) {
+    final ad = controller.adConfigs[adIndex];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -955,10 +949,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 final type = item['type'] as String;
                 final label = item['label'] as String;
                 final icon = item['icon'] as IconData;
-                final isSelected = controller.selectedCreativeType.value == type;
+                final isSelected = ad.selectedCreativeType.value == type;
 
                 return GestureDetector(
-                  onTap: () => controller.selectedCreativeType.value = type,
+                  onTap: () => ad.selectedCreativeType.value = type,
                   child: Container(
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -986,7 +980,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
 
         // Video URL Input (If URL is selected or available)
         Obx(() {
-          if (controller.selectedCreativeType.value == 'URL') {
+          if (ad.selectedCreativeType.value == 'URL') {
             return Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -1007,17 +1001,17 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       const SizedBox(width: 8),
                       Text('youtube_video_url_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       const Spacer(),
-                      if (controller.detectedYtId.value.isNotEmpty)
+                      if (ad.detectedYtId.value.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                          child: Text('${'detected_label'.tr} (${controller.detectedYtId.value})', style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                          child: Text('${'detected_label'.tr} (${ad.detectedYtId.value})', style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold)),
                         ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    controller: controller.videoUrlController,
+                    controller: ad.youtubeUrlController,
                     style: const TextStyle(color: Colors.white, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'youtube_url_or_hint'.tr,
@@ -1030,12 +1024,12 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
                     ),
                   ),
-                  if (controller.ytThumbnailUrl.value.isNotEmpty) ...[
+                  if (ad.ytThumbnailUrl.value.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Image.network(
-                        controller.ytThumbnailUrl.value,
+                        ad.ytThumbnailUrl.value,
                         height: 120,
                         width: double.infinity,
                         fit: BoxFit.cover,
@@ -1047,7 +1041,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     text: 'add_to_creatives_btn'.tr,
                     height: 42,
                     isGradient: true,
-                    onTap: controller.addVideoUrlToCreatives,
+                    onTap: () => controller.addVideoUrlToCreatives(adIndex: adIndex),
                   ),
                 ],
               ),
@@ -1082,7 +1076,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   runSpacing: 10,
                   children: [
                     ElevatedButton.icon(
-                      onPressed: () => controller.pickMedia('Video'),
+                      onPressed: () => controller.pickMedia('Video', adIndex: adIndex),
                       icon: const Icon(
                         Icons.videocam_rounded,
                         size: 16,
@@ -1110,7 +1104,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
 
                     OutlinedButton.icon(
-                      onPressed: () => controller.pickMedia('Image'),
+                      onPressed: () => controller.pickMedia('Image', adIndex: adIndex),
                       icon: const Icon(
                         Icons.image_rounded,
                         size: 16,
@@ -1140,7 +1134,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
 
                     OutlinedButton.icon(
-                      onPressed: () => controller.pickMedia('PDF'),
+                      onPressed: () => controller.pickMedia('PDF', adIndex: adIndex),
                       icon: const Icon(
                         Icons.picture_as_pdf_rounded,
                         size: 16,
@@ -1170,34 +1164,6 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
                   ],
                 ),
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.center,
-                //   children: [
-                //     ElevatedButton.icon(
-                //       onPressed: () => controller.pickMedia('Video'),
-                //       icon: const Icon(Icons.videocam_rounded, size: 16),
-                //       label: Text('pick_video_btn'.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: const Color(0xFF8B5CF6),
-                //         foregroundColor: Colors.white,
-                //         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                //       ),
-                //     ),
-                //     const SizedBox(width: 10),
-                //     OutlinedButton.icon(
-                //       onPressed: () => controller.pickMedia('Image'),
-                //       icon: const Icon(Icons.image_rounded, size: 16),
-                //       label: Text('pick_image_btn'.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                //       style: OutlinedButton.styleFrom(
-                //         foregroundColor: Colors.white,
-                //         side: const BorderSide(color: AppColors.cardBorder),
-                //         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                //       ),
-                //     ),
-                //   ],
-                // ),
               ],
             ),
           );
@@ -1211,7 +1177,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ),
         const SizedBox(height: 8),
         Obx(() {
-          if (controller.creativeItems.isEmpty) {
+          if (ad.creativeItems.isEmpty) {
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -1228,10 +1194,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: controller.creativeItems.length,
+            itemCount: ad.creativeItems.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
-              final item = controller.creativeItems[index];
+              final item = ad.creativeItems[index];
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -1271,7 +1237,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
-                      onPressed: () => controller.removeCreativeItem(item.id),
+                      onPressed: () => controller.removeCreativeItem(item.id, adIndex: adIndex),
                     ),
                   ],
                 ),
@@ -1280,1605 +1246,6 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           );
         }),
       ],
-    );
-  }
-
-  // ==========================================================
-  // STEP 3: ROUTES & SCREENS INVENTORY SELECTOR
-  // ==========================================================
-  Widget _buildStep3RoutesAndScreens() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader(
-          'select_routes_screens_title'.tr,
-          'select_routes_screens_sub'.tr,
-        ),
-        const SizedBox(height: 12),
-
-        // Live Selected Metrics Banner with AppTheme.primaryGradient
-        Obx(() {
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child:
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${controller.selectedTargets.length} ${'routes_selected_badge'.tr}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  '${controller.totalSelectedVehicles} ${'buses_label'.tr} • '
-                      '${controller.totalSelectedScreens} ${'screens_label'.tr}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-
-            /*Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${controller.selectedTargets.length} ${'routes_selected_badge'.tr}',
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '${controller.totalSelectedVehicles} ${'buses_label'.tr} • ${controller.totalSelectedScreens} ${'screens_label'.tr}',
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),*/
-          );
-        }),
-        const SizedBox(height: 12),
-
-        // Search & City Filter Bar
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: TextField(
-                onChanged: (v) => controller.routeSearchQuery.value = v,
-                style: const TextStyle(color: Colors.white, fontSize: 11),
-                decoration: InputDecoration(
-                  hintText: 'search_route_bus_operator_hint'.tr,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 16),
-                  filled: true,
-                  fillColor: const Color(0xFF0F172A),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Obx(() {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: controller.selectedCityFilter.value,
-                    dropdownColor: const Color(0xFF1E293B),
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
-                    items: controller.availableCities.map((c) => DropdownMenuItem(value: c, child: Text(c == 'All' ? 'all'.tr : c))).toList(),
-                    onChanged: (v) => controller.selectedCityFilter.value = v ?? 'All',
-                  ),
-                ),
-              );
-            }),
-          ],
-        ),
-        const SizedBox(height: 10),
-
-        // Quick Bulk Actions
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: controller.selectAllRoutes,
-              child: Text('select_all_btn'.tr, style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 11, fontWeight: FontWeight.bold)),
-            ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: controller.clearAllRoutes,
-              child: Text('clear_all_btn'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-
-        // Routes List
-        Obx(() {
-          if (controller.isLoadingFleets.value) {
-            return const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: Color(0xFF8B5CF6))));
-          }
-          if (controller.filteredTransitRoutes.isEmpty) {
-            return Container(
-              padding: const EdgeInsets.all(30),
-              alignment: Alignment.center,
-              child: Text('no_transit_routes_found'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-            );
-          }
-
-          return Column(
-            children: controller.filteredTransitRoutes.map((route) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Obx(() {
-                  final isRouteSel = controller.isRouteSelected(route.id);
-                  final target = controller.getTargetForRoute(route.id);
-                  final isExpanded = controller.expandedRoutes[route.id] ?? false;
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: isRouteSel ? const Color(0xFF1E293B) : AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: isRouteSel ? const Color(0xFF8B5CF6) : AppColors.cardBorder),
-                    ),
-                    child: Column(
-                      children: [
-                        // Route Header Row
-                        ListTile(
-                          dense: true,
-                          onTap: () => controller.toggleRoute(route),
-                          leading: Checkbox(
-                            value: isRouteSel,
-                            activeColor: const Color(0xFF8B5CF6),
-                            onChanged: (_) => controller.toggleRoute(route),
-                          ),
-                          title: Row(
-                            children: [
-                              Expanded(
-                                child: Text(route.name, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(4)),
-                                child: Text(route.code, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5, fontFamily: 'monospace')),
-                              ),
-                            ],
-                          ),
-                          subtitle: Text('${route.fleetName} • ${route.city}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '${target?.vehicleCount ?? route.vehicleCount} ${'buses_label'.tr}',
-                                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                                  ),
-                                  Text(
-                                    '${target?.totalScreens ?? route.totalScreens} ${'screens_label'.tr}',
-                                    style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 10, fontWeight: FontWeight.bold),
-                                  ),
-                                ],
-                              ),
-                              IconButton(
-                                icon: Icon(isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: AppColors.textMuted, size: 20),
-                                onPressed: () => controller.toggleRouteExpanded(route.id),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Expanded Buses & Screens
-                        if (isExpanded)
-                          Container(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: route.vehicles.isEmpty
-                                ? Container(
-                              padding: const EdgeInsets.all(10),
-                              alignment: Alignment.centerLeft,
-                              child: Text('no_active_buses_assigned'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-                            )
-                                : Column(
-                              children: route.vehicles.map((vehicle) {
-                                final isBusSel = target?.vehicleIds.contains(vehicle.id) ?? false;
-                                final busKey = '${route.id}-${vehicle.id}';
-                                final isBusExp = controller.expandedBuses[busKey] ?? false;
-
-                                return Container(
-                                  margin: const EdgeInsets.only(top: 6),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF0F172A),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: AppColors.cardBorder),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      ListTile(
-                                        dense: true,
-                                        visualDensity: VisualDensity.compact,
-                                        onTap: () => controller.toggleBus(route, vehicle),
-                                        leading: Checkbox(
-                                          value: isBusSel,
-                                          activeColor: const Color(0xFF8B5CF6),
-                                          onChanged: (_) => controller.toggleBus(route, vehicle),
-                                        ),
-                                        title: Text(vehicle.busNumber, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                                        trailing: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text('${vehicle.screens.isNotEmpty ? vehicle.screens.length : vehicle.displaysCount} ${'screens_label'.tr}', style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10)),
-                                            if (vehicle.screens.isNotEmpty)
-                                              IconButton(
-                                                icon: Icon(isBusExp ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: AppColors.textMuted, size: 16),
-                                                onPressed: () => controller.toggleBusExpanded(busKey),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      if (isBusExp && vehicle.screens.isNotEmpty)
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(20, 0, 10, 8),
-                                          child: Wrap(
-                                            spacing: 6,
-                                            runSpacing: 6,
-                                            children: vehicle.screens.map((screen) {
-                                              final isScrSel = target?.screenIds.contains(screen.id) ?? false;
-                                              return FilterChip(
-                                                label: Text(screen.code, style: TextStyle(color: isScrSel ? Colors.white : AppColors.textSecondary, fontSize: 9.5)),
-                                                selected: isScrSel,
-                                                selectedColor: const Color(0xFF8B5CF6),
-                                                backgroundColor: const Color(0xFF1E293B),
-                                                onSelected: (_) => controller.toggleScreen(route, vehicle, screen),
-                                              );
-                                            }).toList(),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                }),
-              );
-            }).toList(),
-          );
-        }),
-      ],
-    );
-  }
-
-  // ==========================================================
-  // STEP 4: SCHEDULE & BROADCAST AIRTIME
-  // ==========================================================
-  Widget _buildStep4Schedule() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader(
-          'campaign_schedule_title'.tr,
-          'campaign_schedule_sub'.tr,
-        ),
-        const SizedBox(height: 10),
-        Obx(() => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.schedule_rounded, color: Color(0xFF60A5FA), size: 14),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${controller.durationDaysNumber} ${'flight_days_badge'.tr} (${controller.activeBroadcastDaysCount} ${'active_days_label'.tr})',
-                    style: const TextStyle(
-                      color: Color(0xFF93C5FD),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            )),
-        const SizedBox(height: 14),
-
-        // Quick Duration Presets (7, 14, 30, 60, 90)
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'quick_duration_presets_title'.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'click_to_set_flight'.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 10,
-                ),
-              ),
-            ),
-          ],
-        ),
-        /*Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('quick_duration_presets_title'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
-            Text('click_to_set_flight'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-          ],
-        ),*/
-        const SizedBox(height: 8),
-        Obx(() {
-          final presets = [
-            {'days': 7, 'label': '7 ${'days_suffix'.tr}'},
-            {'days': 14, 'label': '14 ${'days_suffix'.tr}'},
-            {'days': 30, 'label': '30 ${'days_suffix'.tr}'},
-            {'days': 60, 'label': '60 ${'days_suffix'.tr}'},
-            {'days': 90, 'label': '90 ${'days_suffix'.tr}'},
-          ];
-
-          return Row(
-            children: presets.map((p) {
-              final days = p['days'] as int;
-              final label = p['label'] as String;
-              final isSelected = controller.selectedDurationPreset.value == days;
-
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.setDurationPreset(days),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: isSelected ? AppTheme.primaryGradient : null,
-                      color: isSelected ? null : AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: isSelected ? Colors.transparent : AppColors.cardBorder),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          );
-        }),
-        const SizedBox(height: 14),
-
-        // Start Date & Time + End Date & Time Row (Matching Admin Panel)
-        Row(
-          children: [
-            Expanded(
-              child: _buildDateTimeCard(
-                title: 'start_date_label'.tr,
-                badge: 'launch_date_badge'.tr,
-                badgeColor: const Color(0xFF3B82F6),
-                headerIcon: Icons.rocket_launch_rounded,
-                date: controller.startDate,
-                time: controller.startTime,
-                onDateTap: () async {
-                  final now = DateTime.now();
-                  final today = DateTime(now.year, now.month, now.day);
-                  final firstAllowed = controller.startDate.value.isBefore(today)
-                      ? controller.startDate.value
-                      : today;
-                  final picked = await showDatePicker(
-                    context: Get.context!,
-                    initialDate: controller.startDate.value,
-                    firstDate: firstAllowed,
-                    lastDate: today.add(const Duration(days: 365)),
-                  );
-                  if (picked != null) controller.setStartDate(picked);
-                },
-                onTimeTap: () => controller.selectStartTime(Get.context!),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildDateTimeCard(
-                title: 'end_date_label'.tr,
-                badge: 'expiry_date_badge'.tr,
-                badgeColor: const Color(0xFF6366F1),
-                headerIcon: Icons.flag_rounded,
-                date: controller.endDate,
-                time: controller.endTime,
-                onDateTap: () async {
-                  final picked = await showDatePicker(
-                    context: Get.context!,
-                    initialDate: controller.endDate.value,
-                    firstDate: controller.startDate.value,
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                  );
-                  if (picked != null) controller.setEndDate(picked);
-                },
-                onTimeTap: () => controller.selectEndTime(Get.context!),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-
-        // Repeat Frequency (Daily, Weekdays, Weekends, Custom)
-        Text('repeat_freq_title'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        Obx(() {
-          final options = ['Daily', 'Weekdays', 'Weekends', 'Custom'];
-          return Row(
-            children: options.map((opt) {
-              final isSel = controller.repeatFrequency.value == opt;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.setRepeatPreset(opt),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: isSel ? AppTheme.primaryGradient : null,
-                      color: isSel ? null : AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: isSel ? Colors.transparent : AppColors.cardBorder),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      controller.getSchedulePresetLabel(opt),
-                      style: TextStyle(color: isSel ? Colors.white : AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          );
-        }),
-        const SizedBox(height: 14),
-
-        // Day of Week Selector Chips
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'active_broadcast_days_title'.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Obx(() => Text(
-                  '${controller.weeklySelectedDaysCount} ${'active_days_of_7_count'.tr}',
-                  style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 10.5, fontWeight: FontWeight.bold),
-                )),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            GestureDetector(
-              onTap: () => controller.setRepeatPreset('Daily'),
-              child: Text(
-                'all_7_days'.tr,
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Text('·', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            ),
-            GestureDetector(
-              onTap: () => controller.setRepeatPreset('Weekdays'),
-              child: Text(
-                'mon_fri_short'.tr,
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Text('·', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            ),
-            GestureDetector(
-              onTap: () => controller.setRepeatPreset('Weekends'),
-              child: Text(
-                'sat_sun_short'.tr,
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Obx(() {
-          final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-          return Row(
-            children: days.map((day) {
-              final isDayActive = controller.selectedDays.contains(day);
-
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: GestureDetector(
-                    onTap: () => controller.toggleDay(day),
-                    child: Container(
-                      height: 38,
-                      decoration: BoxDecoration(
-                        gradient: isDayActive
-                            ? AppTheme.primaryGradient
-                            : null,
-                        color: isDayActive
-                            ? null
-                            : const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isDayActive
-                              ? Colors.transparent
-                              : AppColors.cardBorder,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        controller.getDayLabel(day),
-                        style: TextStyle(
-                          color: isDayActive
-                              ? Colors.white
-                              : AppColors.textMuted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          );
-        }),
-       /* Obx(() {
-          final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: days.map((day) {
-              final isDayActive = controller.selectedDays.contains(day);
-              return GestureDetector(
-                onTap: () => controller.toggleDay(day),
-                child: Container(
-                  width: 42,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    gradient: isDayActive ? AppTheme.primaryGradient : null,
-                    color: isDayActive ? null : const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: isDayActive ? Colors.transparent : AppColors.cardBorder),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    controller.getDayLabel(day),
-                    style: TextStyle(color: isDayActive ? Colors.white : AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              );
-            }).toList(),
-          );
-        }),*/
-        const SizedBox(height: 16),
-
-        // Daily Operating Hours Presets (Matching Admin Panel)
-
-        Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.access_time_filled_rounded,
-                    color: Color(0xFF3B82F6),
-                    size: 15,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'daily_operating_hours_title'.tr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Obx(() => Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.schedule_rounded,
-                      color: Color(0xFF38BDF8),
-                      size: 12,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        '${controller.formattedDailyOperatingHours} ${'hours_per_day_active'.tr}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-            ),
-          ],
-        ),
-        /*Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.access_time_filled_rounded, color: Color(0xFF3B82F6), size: 15),
-                const SizedBox(width: 6),
-                Text('daily_operating_hours_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-              ],
-            ),
-            Obx(() => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.schedule_rounded, color: Color(0xFF38BDF8), size: 12),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${controller.formattedDailyOperatingHours} Hours / Day Active',
-                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-            )),
-          ],
-        ),*/
-        const SizedBox(height: 4),
-        Text('daily_broadcast_window_desc'.tr,
-          style: TextStyle(color: AppColors.textMuted, fontSize: 10),
-        ),
-        const SizedBox(height: 10),
-
-        // 4 Presets Matching Admin Panel
-        Obx(() {
-          final selectedPreset = controller.selectedTimeSlotPreset.value;
-
-          final presets = [
-            {
-              'title': 'Prime Transit',
-              'time': '08:00 – 22:00',
-              'sub': '08:00 – 22:00 (14h)',
-              'presetKey': 'Prime Transit (08:00 - 22:00)',
-              'isRec': true,
-            },
-            {
-              'title': 'Full Day',
-              'time': '06:00 – 23:00',
-              'sub': '06:00 – 23:00 (17h)',
-              'presetKey': 'Full Day (06:00 - 23:00)',
-              'isRec': false,
-            },
-            {
-              'title': 'Morning Rush',
-              'time': '07:00 – 12:00',
-              'sub': '07:00 – 12:00 (5h)',
-              'presetKey': 'Morning Rush (07:00 - 12:00)',
-              'isRec': false,
-            },
-            {
-              'title': 'Evening Rush',
-              'time': '16:00 – 22:00',
-              'sub': '16:00 – 22:00 (6h)',
-              'presetKey': 'Evening Rush (16:00 - 22:00)',
-              'isRec': false,
-            },
-          ];
-
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: presets.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: 2.3,
-            ),
-            itemBuilder: (context, index) {
-              final p = presets[index];
-              final presetKey = p['presetKey'] as String;
-              final isSel = selectedPreset.startsWith(p['title'] as String);
-              final isRec = p['isRec'] as bool;
-
-              return GestureDetector(
-                onTap: () => controller.setTimeSlotPreset(presetKey),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: isSel ? AppTheme.primaryGradient : null,
-                    color: isSel ? null : AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isSel ? Colors.transparent : AppColors.cardBorder,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              controller.getTimeSlotPresetTitle(p['title'] as String),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (isRec) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'best_badge'.tr,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                                maxLines: 1,
-                                softWrap: false,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      /*Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            controller.getTimeSlotPresetTitle(p['title'] as String),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (isRec)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text('best_badge'.tr,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),*/
-                      const SizedBox(height: 2),
-                      Text(
-                        p['sub'] as String,
-                        style: TextStyle(
-                          color: isSel ? Colors.white70 : AppColors.textMuted,
-                          fontSize: 9.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-        }),
-       /* Obx(() {
-          final presets = [
-            {
-              'title': 'Prime Transit',
-              'time': '08:00 – 22:00',
-              'sub': '08:00 – 22:00 (14h)',
-              'presetKey': 'Prime Transit (08:00 - 22:00)',
-              'isRec': true,
-            },
-            {
-              'title': 'Full Day',
-              'time': '06:00 – 23:00',
-              'sub': '06:00 – 23:00 (17h)',
-              'presetKey': 'Full Day (06:00 - 23:00)',
-              'isRec': false,
-            },
-            {
-              'title': 'Morning Rush',
-              'time': '07:00 – 12:00',
-              'sub': '07:00 – 12:00 (5h)',
-              'presetKey': 'Morning Rush (07:00 - 12:00)',
-              'isRec': false,
-            },
-            {
-              'title': 'Evening Rush',
-              'time': '16:00 – 22:00',
-              'sub': '16:00 – 22:00 (6h)',
-              'presetKey': 'Evening Rush (16:00 - 22:00)',
-              'isRec': false,
-            },
-          ];
-
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: presets.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: 2.3,
-            ),
-            itemBuilder: (context, index) {
-              final p = presets[index];
-              final presetKey = p['presetKey'] as String;
-              final isSel = controller.selectedTimeSlotPreset.value.startsWith(p['title'] as String);
-              final isRec = p['isRec'] as bool;
-
-              return GestureDetector(
-                onTap: () => controller.setTimeSlotPreset(presetKey),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: isSel ? AppTheme.primaryGradient : null,
-                    color: isSel ? null : AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: isSel ? Colors.transparent : AppColors.cardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            controller.getTimeSlotPresetTitle(p['title'] as String),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (isRec)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text('best_badge'.tr, style: const TextStyle(color: Colors.black, fontSize: 8.5, fontWeight: FontWeight.w900)),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        p['sub'] as String,
-                        style: TextStyle(
-                          color: isSel ? Colors.white70 : AppColors.textMuted,
-                          fontSize: 9.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-        }),*/
-        const SizedBox(height: 12),
-
-        // Custom Time Slot Inputs (Airtime Start Time & Airtime End Time)
-        Row(
-          children: [
-            // Read-only Airtime Start Time (auto-synced with preset)
-            Expanded(
-              child: Obx(() {
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBg.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.wb_sunny_rounded, color: Color(0xFFF59E0B), size: 14),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              'start_time_label'.tr,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _formatTime12Hour(controller.dailySlotStart.value),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(Icons.access_time_rounded, color: Color(0xFFF59E0B), size: 14),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text('auto_synced_start'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-            ),
-            const SizedBox(width: 10),
-            // Read-only Airtime End Time (auto-synced with preset)
-            Expanded(
-              child: Obx(() {
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBg.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.nightlight_round,
-                            color: Color(0xFF6366F1),
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              'end_time_label'.tr,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatTime12Hour(controller.dailySlotEnd.value),
-                                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                              ),
-                              const Icon(Icons.access_time_rounded, color: Color(0xFF6366F1), size: 14),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text('auto_synced_end'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // Slot Availability Checker (double-booking prevention)
-        Obx(() {
-          final hasConflict = controller.slotConflict.value;
-          final checking = controller.isCheckingSlot.value;
-          final isGeo = controller.deliveryMode.value == 'geofence';
-          final errMsg = controller.slotCheckError.value;
-          final booked = controller.bookedSlots;
-          final accentColor = hasConflict ? const Color(0xFFEF4444) : const Color(0xFF10B981);
-          final statusMsg = controller.slotConflictMessage.value.isNotEmpty
-              ? controller.slotConflictMessage.value
-              : (isGeo ? 'geofence_slot_hint'.tr : 'slot_available_success'.tr);
-
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'slot_availability_title'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF60A5FA),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  checking ? 'checking_status'.tr : 'auto_checked_live'.tr,
-                                  style: const TextStyle(
-                                    color: Color(0xFF93C5FD),
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: checking ? null : () => controller.checkSlotAvailability(isManual: true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: checking ? null : AppTheme.primaryGradient,
-                          color: checking ? const Color(0xFF1E293B) : null,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: checking
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                              )
-                            : Text(
-                                'recheck_slot_btn'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  isGeo ? 'geofence_slot_hint'.tr : 'slot_hint'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
-                ),
-                if (errMsg.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.35)),
-                    ),
-                    child: Text(
-                      errMsg,
-                      style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: accentColor.withValues(alpha: 0.35)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            hasConflict ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
-                            color: accentColor,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              statusMsg,
-                              style: TextStyle(color: accentColor, fontSize: 11, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (booked.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          'existing_bookings_label'.tr,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        ...booked.take(8).map((b) {
-                          final codeOrTitle = (b['campaignCode'] ?? b['campaignTitle'] ?? '#${b['campaignId'] ?? ''}').toString();
-                          final sDate = (b['startDate'] ?? b['start_date'] ?? '—').toString();
-                          final eDate = (b['endDate'] ?? b['end_date'] ?? '—').toString();
-                          final sTimeRaw = (b['startTime'] ?? b['start_time'] ?? '').toString();
-                          final eTimeRaw = (b['endTime'] ?? b['end_time'] ?? '').toString();
-                          final sTime = sTimeRaw.length >= 5 ? sTimeRaw.substring(0, 5) : sTimeRaw;
-                          final eTime = eTimeRaw.length >= 5 ? eTimeRaw.substring(0, 5) : eTimeRaw;
-                          final screenId = b['screenId'] ?? b['screen_id'];
-                          final vehicleId = b['vehicleId'] ?? b['vehicle_id'];
-                          final targetLabel = screenId != null
-                              ? '${'screen_hash_prefix'.tr} #$screenId'
-                              : vehicleId != null
-                                  ? '${'bus_hash_prefix'.tr} #$vehicleId'
-                                  : 'whole_route_label'.tr;
-                          final bDays = b['activeDays'] is List
-                              ? (b['activeDays'] as List).join(', ')
-                              : '';
-
-                          return Container(
-                            width: double.infinity,
-                            margin: const EdgeInsets.only(bottom: 6),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: accentColor.withValues(alpha: 0.25)),
-                            ),
-                            child: Text(
-                              '$codeOrTitle | $sDate ${'to_word'.tr} $eDate, $sTime-$eTime | $targetLabel${bDays.isNotEmpty ? ' | $bDays' : ''}',
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                            ),
-                          );
-                        }),
-                        if (booked.length > 8)
-                          Text(
-                            '+${booked.length - 8} ${'more_bookings_suffix'.tr}',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.w600),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 14),
-
-        // Visual 24-Hour Airtime Progress Indicator (Matching Admin Panel order)
-        Obx(() {
-          final sParts = controller.dailySlotStart.value.split(':').map((e) => int.tryParse(e) ?? 0).toList();
-          final startFraction = ((sParts[0] + (sParts.length > 1 ? sParts[1] / 60.0 : 0.0)) / 24.0).clamp(0.0, 1.0);
-          final hours = controller.dailyOperatingHours;
-          final widthFraction = (hours / 24.0).clamp(0.0, (1.0 - startFraction).clamp(0.0, 1.0));
-
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('00:00 (${'time_night_label'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                    Flexible(
-                      child: Text(
-                        '${'active_airtime_prefix'.tr} ${controller.dailySlotStart.value} ${'to_word'.tr} ${controller.dailySlotEnd.value} (${controller.formattedDailyOperatingHours} ${'hours_label'.tr})',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    Text('24:00 (${'time_midnight_label'.tr})', style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  height: 12,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: LayoutBuilder(
-                    builder: (ctx, constraints) {
-                      final totalW = constraints.maxWidth;
-                      return Stack(
-                        children: [
-                          Positioned(
-                            left: totalW * startFraction,
-                            width: (totalW * widthFraction).clamp(0.0, totalW),
-                            top: 0,
-                            bottom: 0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: AppTheme.primaryGradient,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 14),
-
-        // Timezone & IoT Hardware Sync Card
-        Obx(() => Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.cardBg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.public_rounded, color: Color(0xFF60A5FA), size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          controller.getLocalizedTimezone(controller.timezone.value),
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'sync_iot_hint'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 12),
-                        const SizedBox(width: 4),
-                        Text(
-                          'gps_synced_badge'.tr,
-                          style: const TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            )),
-        const SizedBox(height: 14),
-
-        // Live DOOH Broadcast Intelligence Summary Card
-        Obx(() {
-          final startDisplay = AdvertiserL10n.formatDate(controller.startDate.value);
-          final endDisplay = AdvertiserL10n.formatDate(controller.endDate.value);
-          return Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0F172A), Color(0xFF1E1B4B)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4), width: 1.2),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF34D399),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'live_broadcast_intel'.tr.toUpperCase(),
-                        style: const TextStyle(
-                          color: Color(0xFFCBD5E1),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${controller.durationDaysNumber} ${'flight_days_badge'.tr} · ${controller.getSchedulePresetLabel(controller.repeatFrequency.value)} ${'broadcast_schedule_suffix'.tr}',
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$startDisplay → $endDisplay (${controller.activeBroadcastDaysCount} ${'active_days_label'.tr})',
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
-                ),
-                const SizedBox(height: 14),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 1.85,
-                  children: [
-                    _buildScheduleIntelTile(
-                      label: 'active_days_wk'.tr,
-                      value: '${controller.weeklySelectedDaysCount} ${'days_suffix'.tr}',
-                      valueColor: Colors.white,
-                      sub: controller.getSchedulePresetLabel(controller.repeatFrequency.value),
-                    ),
-                    _buildScheduleIntelTile(
-                      label: 'daily_airtime_label'.tr,
-                      value: '${controller.formattedDailyOperatingHours} ${'hours_label'.tr}',
-                      valueColor: const Color(0xFF93C5FD),
-                      sub: '${controller.dailySlotStart.value}–${controller.dailySlotEnd.value}',
-                    ),
-                    _buildScheduleIntelTile(
-                      label: 'total_airtime_label'.tr,
-                      value: '~${controller.formattedTotalAirtimeHours} ${'hours_label'.tr}',
-                      valueColor: const Color(0xFFC4B5FD),
-                      sub: '${controller.activeBroadcastDaysCount} ${'active_days_per_screen'.tr}',
-                    ),
-                    _buildScheduleIntelTile(
-                      label: 'est_loop_cycles'.tr,
-                      value: '~${controller.estimatedLoopsPerDay} ${'per_day_suffix'.tr}',
-                      valueColor: const Color(0xFF34D399),
-                      sub: 'plays_per_hr_loop'.tr,
-                      labelColor: const Color(0xFF6EE7B7),
-                      subColor: const Color(0xFFA7F3D0),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _buildScheduleIntelTile({
-    required String label,
-    required String value,
-    required Color valueColor,
-    required String sub,
-    Color labelColor = const Color(0xFFCBD5E1),
-    Color subColor = const Color(0xFF94A3B8),
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: labelColor, fontSize: 9, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: valueColor, fontSize: 13.5, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: subColor, fontSize: 9.5),
-          ),
-        ],
-      ),
     );
   }
 
@@ -3773,56 +2140,56 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ),
         const SizedBox(height: 10),
 
-        // Section 3: Creative Assets Summary
+        // Section 3: Screen Booking Mode & Independent Advertisements (Step 2)
         _buildReviewSection(
           stepIndex: 2,
-          title: 'creative_assets_section'.tr,
+          title: 'Ads & Targeting',
           items: [
-            {'label': 'total_assets_attached_label'.tr, 'value': '${controller.creativeItems.length} ${'files_suffix'.tr}'},
-            {'label': 'asset_types_label'.tr, 'value': controller.creativeItems.map((c) => c.type).toSet().join(', ')},
+            {
+              'label': 'Screen Booking Mode',
+              'value': controller.slotType.value == 'exclusive' ? 'Exclusive screen position' : 'Shared rotation',
+            },
+            {'label': 'Advertisements', 'value': '${controller.adConfigs.length}'},
+            {'label': 'Total Screens', 'value': '${controller.totalConfiguredScreensCount}'},
+            {'label': 'Total Geo Zones', 'value': '${controller.totalGeoZonesCount}'},
+            {'label': 'Media Playlist', 'value': '${controller.totalConfiguredMediaCount} ${'files_suffix'.tr}'},
           ],
         ),
         const SizedBox(height: 10),
 
-        // Section 4: Geofencing OR Targeted Transit Inventory
-        if (controller.deliveryMode.value == 'geofence')
-          GestureDetector(
-            onTap: () => controller.goToStep(3),
-            child: CampaignGeofenceSummaryWidget(
-              deliveryMode: 'geofence',
-              geofences: controller.geofences.toList(),
+        ...controller.adConfigs.asMap().entries.map((entry) {
+          final i = entry.key;
+          final ad = entry.value;
+          final startStr = DateFormat('dd MMM yyyy').format(ad.startDate.value);
+          final endStr = DateFormat('dd MMM yyyy').format(ad.endDate.value);
+          final scheduleVal = ad.scheduleType.value == 'shift'
+              ? ad.selectedShiftDef.displayLabel
+              : '${_formatTime12Hour(ad.slotStart.value)} – ${_formatTime12Hour(ad.slotEnd.value)}';
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildReviewSection(
+              stepIndex: 2,
+              title: 'Ad #${i + 1}: ${ad.nameController.text.trim().isEmpty ? 'Untitled' : ad.nameController.text.trim()}',
+              items: [
+                {'label': 'Screens', 'value': ad.selectedScreens.map((s) => s.toUpperCase()).join(', ')},
+                {'label': 'Media', 'value': '${ad.creativeItems.length} ${'files_suffix'.tr}'},
+                {'label': 'Geo Zones', 'value': '${ad.geofences.length}'},
+                {'label': 'Schedule', 'value': scheduleVal},
+                {'label': 'Effective Airtime', 'value': ad.effectiveAirtimeDisplay},
+                {'label': 'Flight Dates', 'value': '$startStr – $endStr'},
+                {'label': 'Active Days', 'value': ad.selectedDays.join(', ')},
+                {
+                  'label': 'Rotation / Fallback',
+                  'value': '${ad.priority.value.toUpperCase()} · Weight ${ad.rotationWeight.value} · ${ad.fallbackBehavior.value == 'default' ? 'Default content' : 'Pause ad'}',
+                },
+              ],
             ),
-          )
-        else
-          _buildReviewSection(
-            stepIndex: 3,
-            title: 'targeted_inventory_section'.tr,
-            items: [
-              {'label': 'routes_targeted_label'.tr, 'value': '${controller.selectedTargets.length} ${'corridors_suffix'.tr}'},
-              {'label': 'buses_targeted_label'.tr, 'value': '${controller.totalSelectedVehicles} ${'buses_label'.tr}'},
-              {'label': 'screens_targeted_label'.tr, 'value': '${controller.totalSelectedScreens} ${'screens_label'.tr}'},
-            ],
-          ),
-        const SizedBox(height: 10),
-
-        // Section 5: Schedule
-        _buildReviewSection(
-          stepIndex: 4,
-          title: 'flight_calendar_section'.tr,
-          items: [
-            {'label': 'flight_dates'.tr, 'value': '${AdvertiserL10n.formatDate(controller.startDate.value)} – ${AdvertiserL10n.formatDate(controller.endDate.value)}'},
-            {'label': 'duration'.tr, 'value': '${controller.durationDaysNumber} ${'days_flight_suffix'.tr} (${controller.activeBroadcastDaysCount} ${'active_days_label'.tr})'},
-            {'label': 'active_days'.tr, 'value': controller.selectedDays.map((d) => controller.getDayLabel(d)).join(', ')},
-            {'label': 'operating_hours_label'.tr, 'value': '${controller.dailySlotStart.value} – ${controller.dailySlotEnd.value} (${controller.formattedDailyOperatingHours} ${'hours_label'.tr})'},
-            {'label': 'total_airtime_label'.tr, 'value': '~${controller.formattedTotalAirtimeHours} ${'hours_label'.tr}'},
-            {'label': 'est_loop_cycles'.tr, 'value': '~${controller.estimatedLoopsPerDay} ${'per_day_suffix'.tr}'},
-          ],
-        ),
-        const SizedBox(height: 10),
+          );
+        }),
 
         // Section 6: Budget & Payment Breakdown
         _buildReviewSection(
-          stepIndex: 5,
+          stepIndex: 3,
           title: 'financial_ledger_section'.tr,
           items: [
             {'label': 'base_airtime_fee_label'.tr, 'value': '₹ ${NumberFormat('#,##,###').format(controller.baseAmountNum)}'},
@@ -3834,7 +2201,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
 
         // Section 7: QR Identity Setup
         _buildReviewSection(
-          stepIndex: 5,
+          stepIndex: 3,
           title: 'qr_identity_section'.tr,
           items: [
             {'label': 'qr_code_id_label'.tr, 'value': controller.qrCodeId.value},
@@ -4121,167 +2488,6 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     );
   }
 
-  Widget _buildDateTimeCard({
-    required String title,
-    required String badge,
-    required Color badgeColor,
-    required IconData headerIcon,
-    required Rx<DateTime> date,
-    required Rx<TimeOfDay> time,
-    required VoidCallback onDateTap,
-    required VoidCallback onTimeTap,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(headerIcon, color: badgeColor, size: 14),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  badge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: badgeColor,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          /*Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(headerIcon, color: badgeColor, size: 14),
-                  const SizedBox(width: 5),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                badge,
-                style: TextStyle(
-                  color: badgeColor,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),*/
-          const SizedBox(height: 10),
-          GestureDetector(
-            onTap: onDateTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_today_rounded, color: Color(0xFF8B5CF6), size: 13),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Obx(() => Text(
-                      AdvertiserL10n.formatDate(date.value),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    )),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          // Custom Time Box
-          GestureDetector(
-            onTap: onTimeTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.5)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.access_time_rounded, color: Color(0xFF38BDF8), size: 13),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Obx(() {
-                      final h = time.value.hour.toString().padLeft(2, '0');
-                      final m = time.value.minute.toString().padLeft(2, '0');
-                      return Text(
-                        '$h:$m',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Obx(() {
-            final h = time.value.hour.toString().padLeft(2, '0');
-            final m = time.value.minute.toString().padLeft(2, '0');
-            return Text(
-              '${AdvertiserL10n.formatDate(date.value)} · $h:$m',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
-            );
-          }),
-        ],
-      ),
-    );
-  }
 
   Widget _buildReviewSection({
     required int stepIndex,
@@ -4419,5 +2625,655 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     } catch (_) {
       return hhmm;
     }
+  }
+
+  Widget _buildStep2AdsAndTargeting(BuildContext context) {
+    return Obx(() => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSectionHeader(
+              'Ads & Targeting',
+              'Configure screen booking mode, independent advertisements, media, geo-fences, schedule, and rotation rules.',
+            ),
+            const SizedBox(height: 14),
+
+            // Screen Booking Mode
+            const Text(
+              'Screen Booking Mode',
+              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildBookingModeCard(
+                    title: 'Shared rotation',
+                    subtitle: 'Rotate with other ads',
+                    isSelected: controller.slotType.value != 'exclusive',
+                    onTap: () {
+                      controller.slotType.value = 'shared';
+                      controller.recheckAllAdsAvailability();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildBookingModeCard(
+                    title: 'Exclusive screen position',
+                    subtitle: 'Dedicated screen slot',
+                    isSelected: controller.slotType.value == 'exclusive',
+                    onTap: () {
+                      controller.slotType.value = 'exclusive';
+                      controller.recheckAllAdsAvailability();
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Blue Summary Box: Independent Advertisements & Targeting
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1D4ED8), Color(0xFF2563EB)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Independent Advertisements & Targeting',
+                          style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        onPressed: controller.addAdvertisement,
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Add Ad', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF1D4ED8),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: [
+                      _buildBlueStatChip('${controller.adConfigs.length} Advertisers'),
+                      _buildBlueStatChip('${controller.totalConfiguredScreensCount} Screens'),
+                      _buildBlueStatChip('${controller.totalGeoZonesCount} Geo Zones'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Per-Advertisement Cards
+            ...List.generate(controller.adConfigs.length, (index) {
+              final ad = controller.adConfigs[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Advertisement #${index + 1}',
+                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        if (controller.adConfigs.length > 1)
+                          IconButton(
+                            onPressed: () => controller.removeAdvertisement(index),
+                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: ad.nameController,
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      decoration: InputDecoration(
+                        hintText: 'Advertisement Name',
+                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        prefixIcon: const Icon(Icons.campaign_outlined, color: AppColors.textMuted, size: 18),
+                        filled: true,
+                        fillColor: const Color(0xFF0F172A),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Screen Checkboxes
+                    const Text(
+                      'Target Screens',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: ['left', 'right', 'front', 'rear'].map((pos) {
+                        final isChecked = ad.selectedScreens.contains(pos);
+                        return FilterChip(
+                          label: Text(pos.toUpperCase(), style: const TextStyle(fontSize: 11)),
+                          selected: isChecked,
+                          onSelected: (_) => controller.toggleAdScreen(index, pos),
+                          selectedColor: const Color(0xFF3B82F6).withValues(alpha: 0.25),
+                          checkmarkColor: const Color(0xFF60A5FA),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Media Playlist
+                    const Text(
+                      'Media Playlist (Photo, PDF, YouTube)',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    _buildStep2Creative(adIndex: index),
+                    const SizedBox(height: 14),
+
+                    // Geo-fenced Locations
+                    const Text(
+                      'Geo-fenced Locations & Eligible Devices',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    CampaignGeofenceWidget(
+                      values: ad.geofences
+                          .map((g) => CampaignGeofenceModel(
+                                label: g.label,
+                                address: g.address,
+                                latitude: g.latitude,
+                                longitude: g.longitude,
+                                radiusM: g.radiusM,
+                              ))
+                          .toList(),
+                      campaignId: controller.isEditMode.value ? controller.editingCampaignId.value : null,
+                      onChanged: (list) {
+                        ad.geofences.assignAll(
+                          list.map((g) => GovGeofenceModel(
+                                label: g.label,
+                                address: g.address,
+                                latitude: g.latitude,
+                                longitude: g.longitude,
+                                radiusM: g.radiusM,
+                              )),
+                        );
+                        controller.checkAdAvailability(index);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Schedule & Operational Conditions
+                    const Text(
+                      'Schedule & Operational Conditions',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: ad.scheduleType.value,
+                      isExpanded: true,
+                      dropdownColor: const Color(0xFF1E293B),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      decoration: InputDecoration(
+                        labelText: 'Schedule type',
+                        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        filled: true,
+                        fillColor: const Color(0xFF0F172A),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'slot', child: Text('Exact time slot', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'shift', child: Text('Operational shift', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) controller.updateAdScheduleType(index, v);
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    if (ad.scheduleType.value == 'shift') ...[
+                      DropdownButtonFormField<String>(
+                        initialValue: ad.shift.value,
+                        isExpanded: true,
+                        dropdownColor: const Color(0xFF1E293B),
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        decoration: InputDecoration(
+                          labelText: 'Vehicle shift',
+                          labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                          filled: true,
+                          fillColor: const Color(0xFF0F172A),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        items: AdvertiserAdConfig.operationalShifts
+                            .map((s) => DropdownMenuItem(
+                                  value: s.value,
+                                  child: Text(s.displayLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                ))
+                            .toList(),
+                        onChanged: (v) {
+                          if (v != null) controller.updateAdShift(index, v);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => controller.pickAdStartTime(index, context),
+                              borderRadius: BorderRadius.circular(8),
+                              child: _buildTimeInfoBox('Slot start', _formatTime12Hour(ad.slotStart.value), showClockIcon: true),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => controller.pickAdEndTime(index, context),
+                              borderRadius: BorderRadius.circular(8),
+                              child: _buildTimeInfoBox('Slot end', _formatTime12Hour(ad.slotEnd.value), showClockIcon: true),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    // Effective airtime banner
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E3A8A).withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.45)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'EFFECTIVE AIRTIME',
+                            style: TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            ad.effectiveAirtimeDisplay,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                          if (ad.scheduleType.value == 'shift')
+                            Text(
+                              ad.selectedShiftDef.label,
+                              style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Start & End Date pickers
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => controller.pickAdStartDate(index, context),
+                            borderRadius: BorderRadius.circular(8),
+                            child: _buildTimeInfoBox(
+                              'Start date',
+                              DateFormat('dd MMM yyyy').format(ad.startDate.value),
+                              showCalendarIcon: true,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => controller.pickAdEndDate(index, context),
+                            borderRadius: BorderRadius.circular(8),
+                            child: _buildTimeInfoBox(
+                              'End date',
+                              DateFormat('dd MMM yyyy').format(ad.endDate.value),
+                              showCalendarIcon: true,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Active Days (Sun..Sat)
+                    const Text(
+                      'Active days',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: AdvertiserAdConfig.allDays.map((day) {
+                        final isActive = ad.selectedDays.contains(day);
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: InkWell(
+                              onTap: () => controller.toggleAdDay(index, day),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: isActive ? AppTheme.primaryGradient : null,
+                                  // color: isActive ? const Color(0xFF2563EB) : const Color(0xFF0F172A),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.cardBorder,
+                                  ),
+                                ),
+                                child: Text(
+                                  day,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isActive ? Colors.white : AppColors.textMuted,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Rotation & Fallback Rules
+                    const Text(
+                      'Rotation and fallback rules',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: ad.priority.value,
+                            isExpanded: true,
+                            dropdownColor: const Color(0xFF1E293B),
+                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            decoration: InputDecoration(
+                              labelText: 'Campaign priority',
+                              labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                              filled: true,
+                              fillColor: const Color(0xFF0F172A),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'low', child: Text('Low')),
+                              DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                              DropdownMenuItem(value: 'high', child: Text('High')),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) ad.priority.value = v;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: ad.rotationWeightController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              _MaxIntInputFormatter(10),
+                            ],
+                            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                            onChanged: (v) {
+                              final parsed = int.tryParse(v) ?? 1;
+                              ad.rotationWeight.value = parsed.clamp(1, 10);
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Rotation weight (1-10)',
+                              labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                              filled: true,
+                              fillColor: const Color(0xFF0F172A),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      initialValue: ad.fallbackBehavior.value,
+                      isExpanded: true,
+                      dropdownColor: const Color(0xFF1E293B),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      decoration: InputDecoration(
+                        labelText: 'Outside zone / GPS unavailable',
+                        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        filled: true,
+                        fillColor: const Color(0xFF0F172A),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'pause', child: Text('Pause this advertisement', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'default', child: Text('Use default screen content', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) ad.fallbackBehavior.value = v;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    _buildAdAvailabilityBox(ad, index),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ));
+  }
+
+  Widget _buildAdAvailabilityBox(AdvertiserAdConfig ad, int index) {
+    final st = ad.availabilityStatus.value;
+    Color borderColor = AppColors.cardBorder;
+    Color bgColor = const Color(0xFF0F172A);
+    Color badgeColor = const Color(0xFF64748B);
+    String badgeLabel = 'Details required';
+    if (st == 'checking') {
+      borderColor = const Color(0xFF3B82F6).withValues(alpha: 0.6);
+      bgColor = const Color(0xFF1E3A8A).withValues(alpha: 0.2);
+      badgeColor = const Color(0xFF3B82F6);
+      badgeLabel = 'Checking live...';
+    } else if (st == 'available') {
+      borderColor = const Color(0xFF10B981).withValues(alpha: 0.6);
+      bgColor = const Color(0xFF064E3B).withValues(alpha: 0.25);
+      badgeColor = const Color(0xFF10B981);
+      badgeLabel = 'Available';
+    } else if (st == 'conflict') {
+      borderColor = const Color(0xFFEF4444).withValues(alpha: 0.7);
+      bgColor = const Color(0xFF7F1D1D).withValues(alpha: 0.25);
+      badgeColor = const Color(0xFFEF4444);
+      badgeLabel = 'Conflict found';
+    } else if (st == 'error') {
+      borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.6);
+      bgColor = const Color(0xFF78350F).withValues(alpha: 0.2);
+      badgeColor = const Color(0xFFF59E0B);
+      badgeLabel = 'Check unavailable';
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Real-time availability',
+                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: badgeColor.withValues(alpha: 0.5)),
+                ),
+                child: Text(
+                  badgeLabel,
+                  style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ad.availabilityMessage.value,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton(
+              onPressed: (st == 'checking' || ad.selectedScreens.isEmpty || ad.geofences.isEmpty)
+                  ? null
+                  : () => controller.checkAdAvailability(index),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Color(0xFF3B82F6)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Re-check now', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookingModeCard({
+    required String title,
+    required String subtitle,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF3B82F6).withValues(alpha: 0.18) : AppColors.cardBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 3),
+            Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBlueStatChip(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _buildTimeInfoBox(
+    String label,
+    String value, {
+    bool showClockIcon = false,
+    bool showCalendarIcon = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                const SizedBox(height: 3),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          if (showClockIcon)
+            const Icon(Icons.access_time_rounded, color: Color(0xFF60A5FA), size: 15)
+          else if (showCalendarIcon)
+            const Icon(Icons.calendar_today_rounded, color: Color(0xFF60A5FA), size: 14),
+        ],
+      ),
+    );
+  }
+}
+
+class _MaxIntInputFormatter extends TextInputFormatter {
+  final int maxValue;
+  _MaxIntInputFormatter(this.maxValue);
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.text.isEmpty) return newValue;
+    final parsed = int.tryParse(newValue.text);
+    if (parsed == null || parsed > maxValue || parsed < 1) {
+      return oldValue;
+    }
+    return newValue;
   }
 }

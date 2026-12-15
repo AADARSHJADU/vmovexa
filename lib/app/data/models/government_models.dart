@@ -1,6 +1,7 @@
 // lib/app/data/models/government_models.dart
 import 'package:flutter/material.dart';
 import '../constants/api_constants.dart';
+import 'campaign_model.dart';
 
 /// Represents a circular geofence boundary matching backend schema (100m to 50,000m)
 class GovGeofenceModel {
@@ -279,6 +280,8 @@ class GovCampaignModel {
   final String? scheduleStatus;
   final String? qrCode;
   final dynamic paymentBreakdown;
+  final String? slotType;
+  final List<CampaignAdConfigModel> advertisementConfigurations;
   final Map<String, dynamic>? rawJson;
 
   GovCampaignModel({
@@ -326,6 +329,8 @@ class GovCampaignModel {
     this.scheduleStatus,
     this.qrCode,
     this.paymentBreakdown,
+    this.slotType,
+    this.advertisementConfigurations = const [],
     this.rawJson,
   });
 
@@ -420,6 +425,19 @@ class GovCampaignModel {
       qrStr = json['qr_code']?.toString();
     }
 
+    // Parse top-level media assets for Option C advertisement linking & legacy fallback
+    final List<CampaignMediaAsset> mediaAssets = [];
+    final rawMedia = json['media'] ?? json['media_assets'];
+    if (rawMedia is List) {
+      for (final item in rawMedia) {
+        if (item is Map) {
+          mediaAssets.add(CampaignMediaAsset.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+
+    final adConfigs = _parseAdConfigurations(json, mediaAssets, geofenceList ?? const []);
+
     return GovCampaignModel(
       id: json['id']?.toString(),
       code: json['code']?.toString() ??
@@ -477,8 +495,72 @@ class GovCampaignModel {
       governmentAgencyId: json['government_agency_id'] ?? json['governmentAgencyId'],
       qrCode: qrStr,
       paymentBreakdown: pb,
+      slotType: json['slot_type']?.toString() ?? json['slotType']?.toString(),
+      advertisementConfigurations: adConfigs,
       rawJson: json,
     );
+  }
+
+  static List<CampaignAdConfigModel> _parseAdConfigurations(
+    Map<String, dynamic> json,
+    List<CampaignMediaAsset> mediaAssets,
+    List<GovGeofenceModel> campaignGeofences,
+  ) {
+    final rawConfigs = json['advertisementConfigurations'] ??
+        json['advertisement_configurations'] ??
+        json['advertisements'];
+    final List<CampaignAdConfigModel> result = [];
+    if (rawConfigs is List && rawConfigs.isNotEmpty) {
+      for (int i = 0; i < rawConfigs.length; i++) {
+        final item = rawConfigs[i];
+        if (item is Map) {
+          result.add(
+            CampaignAdConfigModel.fromRaw(
+              Map<String, dynamic>.from(item),
+              campaignMedia: mediaAssets,
+              index: i,
+              campaignJson: json,
+            ),
+          );
+        }
+      }
+      result.sort((a, b) => a.sequenceOrder.compareTo(b.sequenceOrder));
+      return result;
+    }
+
+    final fallbackMediaUrl = (json['mediaUrl'] ?? json['media_url'] ?? json['videoUrl'] ?? json['video_url'])?.toString();
+    final effectiveMedia = List<CampaignMediaAsset>.from(mediaAssets);
+    if (effectiveMedia.isEmpty && fallbackMediaUrl != null && fallbackMediaUrl.trim().isNotEmpty) {
+      effectiveMedia.add(
+        CampaignMediaAsset(
+          fileUrl: fallbackMediaUrl.trim(),
+          mediaType: (json['mediaType'] ?? json['media_type'] ?? json['contentType'] ?? json['content_type'] ?? 'image').toString(),
+          displayDurationSec: int.tryParse((json['durationPerPlaySec'] ?? json['duration_per_play_sec'] ?? 15).toString()),
+        ),
+      );
+    }
+
+    if (effectiveMedia.isEmpty && json['placement'] == null && campaignGeofences.isEmpty) {
+      return const [];
+    }
+
+    final legacyId = 'legacy-${json['id'] ?? json['code'] ?? 'campaign'}';
+    return [
+      CampaignAdConfigModel.fromRaw(
+        {
+          'id': legacyId,
+          'client_reference': legacyId,
+          'name': json['title'] ?? json['name'] ?? 'Legacy campaign content',
+          'screen_position': json['placement'],
+          'geofences': json['geofences'],
+          'active_days': json['active_days'] ?? json['activeDays'],
+          'isLegacy': true,
+        },
+        campaignMedia: effectiveMedia,
+        index: 0,
+        campaignJson: json,
+      ),
+    ];
   }
 
   bool get isGeofence => (deliveryMode ?? '').toLowerCase() == 'geofence';
@@ -518,7 +600,41 @@ class GovCampaignModel {
       }
       if (total > 0) return total;
     }
+    if (advertisementConfigurations.isNotEmpty) {
+      final positions = <String>{};
+      for (final ad in advertisementConfigurations) {
+        if (ad.screenPositions.isNotEmpty) {
+          positions.addAll(ad.screenPositions);
+        } else if (ad.screenPosition.isNotEmpty) {
+          positions.add(ad.screenPosition);
+        }
+      }
+      if (positions.isNotEmpty) return positions.length;
+    }
     return reach != null && reach! > 0 ? reach! : 1;
+  }
+
+  List<GovGeofenceModel> get effectiveGeofences {
+    if (geofences != null && geofences!.isNotEmpty) return geofences!;
+    final collected = <GovGeofenceModel>[];
+    final seen = <String>{};
+    for (final ad in advertisementConfigurations) {
+      for (final g in ad.geofences) {
+        final key = '${g.latitude?.toStringAsFixed(4)}_${g.longitude?.toStringAsFixed(4)}_${g.radiusM}';
+        if (seen.add(key)) {
+          collected.add(
+            GovGeofenceModel(
+              label: g.label,
+              address: g.address,
+              latitude: g.latitude,
+              longitude: g.longitude,
+              radiusM: g.radiusM,
+            ),
+          );
+        }
+      }
+    }
+    return collected;
   }
 
   int get totalBuses {
@@ -782,6 +898,42 @@ class GovCampaignModel {
             'ytId': ytId,
             'thumb': ytId != null ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg' : (type == 'Image' ? ApiConstants.resolveFileUrl(url) : ''),
           });
+        }
+      }
+    }
+
+    if (list.isEmpty && advertisementConfigurations.isNotEmpty) {
+      final seenUrls = <String>{};
+      int idx = 0;
+      for (final ad in advertisementConfigurations) {
+        for (final m in ad.media) {
+          final url = (m.fileUrl ?? '').trim();
+          if (url.isEmpty || !seenUrls.add(url)) continue;
+          final rawType = (m.mediaType ?? 'image').toLowerCase();
+          final isVideo = rawType == 'video' || url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.webm');
+          final isPdf = rawType == 'pdf' || url.endsWith('.pdf');
+          final isUrl = rawType == 'url' || url.contains('youtube.com') || url.contains('youtu.be');
+          final type = isVideo ? 'Video' : (isPdf ? 'PDF' : (isUrl ? 'URL' : 'Image'));
+          String? ytId;
+          if (isUrl) {
+            final regExp = RegExp(r'(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})');
+            final match = regExp.firstMatch(url);
+            if (match != null && match.groupCount >= 1) ytId = match.group(1);
+          }
+          list.add({
+            'id': m.id ?? idx,
+            'type': type,
+            'url': ApiConstants.resolveFileUrl(url),
+            'rawUrl': url,
+            'name': m.displayName,
+            'size': m.fileSize ?? 'Standard',
+            'resolution': m.resolution ?? '1920 × 1080',
+            'duration': isVideo ? '${m.durationSec ?? 15} sec' : (isPdf ? 'Static PDF' : 'Static Image'),
+            'durationSec': m.durationSec ?? 15,
+            'ytId': ytId,
+            'thumb': ytId != null ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg' : (type == 'Image' ? ApiConstants.resolveFileUrl(url) : ''),
+          });
+          idx++;
         }
       }
     }

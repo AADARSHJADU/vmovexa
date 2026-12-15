@@ -1146,7 +1146,10 @@ class GovernmentDashboardController extends GetxController {
         final isHttp = uploadedUrl.startsWith('http://') || uploadedUrl.startsWith('https://');
         if (!isHttp && item.localPath != null && item.localPath!.isNotEmpty) {
           try {
-            final upRes = await _govService.uploadCampaignMedia(item.localPath!, purpose: 'emergency');
+            final isVideo = item.type.toLowerCase() == 'video';
+            final upRes = isVideo
+                ? await _govService.uploadVideoFile(item.localPath!, purpose: 'emergency')
+                : await _govService.uploadCampaignMedia(item.localPath!, purpose: 'emergency');
             if (upRes.success && upRes.data != null) {
               final raw = upRes.data!['url']?.toString() ??
                   upRes.data!['file_url']?.toString() ??

@@ -509,7 +509,7 @@ class GovernmentService extends GetxService {
     );
   }
 
-  /// 15. Upload Media File (Image / Video) for Campaign or Emergency Broadcast
+  /// 15. Upload Media File (Image / PDF) for Campaign or Emergency Broadcast
   Future<ApiResponseModel<Map<String, dynamic>>> uploadCampaignMedia(
     String filePath, {
     String purpose = 'campaign',
@@ -520,6 +520,21 @@ class GovernmentService extends GetxService {
       purpose: purpose,
       fileField: 'file',
       requiresAuth: true,
+    );
+  }
+
+  /// 15b. POST /api/v1/uploads/video — Upload Video Creative (field 'video', max 500 MB)
+  Future<ApiResponseModel<Map<String, dynamic>>> uploadVideoFile(
+    String filePath, {
+    String purpose = 'campaign',
+  }) async {
+    return _http.uploadFile(
+      filePath: filePath,
+      endpoint: ApiConstants.uploadsVideo,
+      purpose: purpose,
+      fileField: 'video',
+      requiresAuth: true,
+      timeout: const Duration(minutes: 5),
     );
   }
 

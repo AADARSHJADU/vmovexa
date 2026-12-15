@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -12,19 +14,242 @@ import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import '../../../advertiser/create_campaign/models/advertiser_ad_config.dart';
 
 class GovCreateCampaignController extends GetxController {
   final GovernmentService _govService = GovernmentService.to;
   final ImagePicker _picker = ImagePicker();
 
-  // Stepper State: 6 Steps matching Admin Panel
-  final currentStep = 1.obs; // Step 1 to 6
-  final int totalSteps = 6;
+  // Screen Booking Mode & Independent Advertisements (Step 2)
+  final RxString slotType = 'shared'.obs; // 'shared' | 'exclusive'
+  final RxList<AdvertiserAdConfig> adConfigs = <AdvertiserAdConfig>[
+    AdvertiserAdConfig(id: 'ad_1', initialName: 'Advertisement 1'),
+  ].obs;
+
+  int get totalConfiguredScreensCount =>
+      adConfigs.fold(0, (sum, ad) => sum + ad.selectedScreens.length);
+  int get totalGeoZonesCount =>
+      adConfigs.fold(0, (sum, ad) => sum + ad.geofences.length);
+  int get totalConfiguredMediaCount =>
+      adConfigs.fold(0, (sum, ad) => sum + ad.creativeItems.length);
+
+  void _syncCreativeItemsFromPrimaryAd() {
+    if (adConfigs.isNotEmpty) {
+      creativeItems.assignAll(adConfigs.first.creativeItems);
+    } else {
+      creativeItems.clear();
+    }
+  }
+
+  void addAdvertisement() {
+    final idx = adConfigs.length + 1;
+    adConfigs.add(
+      AdvertiserAdConfig(
+        id: 'ad_${DateTime.now().millisecondsSinceEpoch}_$idx',
+        initialName: 'Advertisement $idx',
+      ),
+    );
+  }
+
+  void removeAdvertisement(int index) {
+    if (adConfigs.length <= 1 || index < 0 || index >= adConfigs.length) return;
+    adConfigs[index].dispose();
+    adConfigs.removeAt(index);
+    _syncCreativeItemsFromPrimaryAd();
+  }
+
+  void toggleAdScreen(int adIndex, String screen) {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final screens = adConfigs[adIndex].selectedScreens;
+    if (screens.contains(screen)) {
+      screens.remove(screen);
+    } else {
+      screens.add(screen);
+    }
+    checkAdAvailability(adIndex);
+  }
+
+  Future<void> checkAdAvailability(int adIndex) async {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final ad = adConfigs[adIndex];
+    if (ad.selectedScreens.isEmpty ||
+        ad.geofences.isEmpty ||
+        ad.selectedDays.isEmpty ||
+        ad.geofences.any((g) => !g.isValid) ||
+        (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0)) {
+      ad.availabilityStatus.value = 'incomplete';
+      ad.availabilityMessage.value = 'Complete screen, location and schedule details.';
+      return;
+    }
+
+    ad.availabilityStatus.value = 'checking';
+    ad.availabilityMessage.value = 'Checking screen, zone and time availability...';
+
+    try {
+      final startStr = DateFormat('yyyy-MM-dd').format(ad.startDate.value);
+      final endStr = DateFormat('yyyy-MM-dd').format(ad.endDate.value);
+      final geofencesJson = ad.geofences.map((g) => g.toJson()).toList();
+      final daysList = ad.selectedDays.toList();
+
+      for (final position in ad.selectedScreens) {
+        final payload = <String, dynamic>{
+          if (isEditMode.value && editingCampaignId.value.isNotEmpty)
+            'campaign_id': editingCampaignId.value,
+          'geofences': geofencesJson,
+          'start_date': startStr,
+          'end_date': endStr,
+          'active_days': daysList,
+          'broadcast_start_time': ad.effectiveStart,
+          'broadcast_end_time': ad.effectiveEnd,
+          'screen_position': position,
+          'schedule_type': ad.scheduleType.value,
+          if (ad.scheduleType.value == 'shift') 'operational_shift': ad.shift.value,
+          'ends_next_day': ad.endsNextDay,
+          'slot_type': slotType.value,
+        };
+        final res = await _govService.checkTargetingAvailability(payload);
+        if (!res.success || res.data == null) {
+          ad.availabilityStatus.value = 'error';
+          ad.availabilityMessage.value = res.message ?? 'Could not check live availability.';
+          return;
+        }
+        if (res.data!.conflict) {
+          ad.availabilityStatus.value = 'conflict';
+          ad.availabilityMessage.value = res.data!.message.isNotEmpty
+              ? res.data!.message
+              : 'Screen ($position), area and schedule conflict found.';
+          return;
+        }
+      }
+
+      ad.availabilityStatus.value = 'available';
+      ad.availabilityMessage.value = 'All selected screens, zones and schedules are available.';
+    } catch (e) {
+      ad.availabilityStatus.value = 'error';
+      ad.availabilityMessage.value = 'Live availability service unavailable.';
+    }
+  }
+
+  void recheckAllAdsAvailability() {
+    for (int i = 0; i < adConfigs.length; i++) {
+      checkAdAvailability(i);
+    }
+  }
+
+  void updateAdScheduleType(int adIndex, String mode) {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    adConfigs[adIndex].scheduleType.value = mode == 'shift' ? 'shift' : 'slot';
+    _syncPrimaryAdToCampaign(adIndex);
+    checkAdAvailability(adIndex);
+  }
+
+  void updateAdShift(int adIndex, String shiftVal) {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    adConfigs[adIndex].shift.value = shiftVal;
+    _syncPrimaryAdToCampaign(adIndex);
+    checkAdAvailability(adIndex);
+  }
+
+  Future<void> pickAdStartTime(int adIndex, BuildContext context) async {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final ad = adConfigs[adIndex];
+    final parts = ad.slotStart.value.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts.isNotEmpty ? parts[0] : '8') ?? 8,
+      minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
+    );
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked != null) {
+      ad.slotStart.value =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      _syncPrimaryAdToCampaign(adIndex);
+      checkAdAvailability(adIndex);
+    }
+  }
+
+  Future<void> pickAdEndTime(int adIndex, BuildContext context) async {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final ad = adConfigs[adIndex];
+    final parts = ad.slotEnd.value.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts.isNotEmpty ? parts[0] : '22') ?? 22,
+      minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
+    );
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked != null) {
+      ad.slotEnd.value =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      _syncPrimaryAdToCampaign(adIndex);
+      checkAdAvailability(adIndex);
+    }
+  }
+
+  Future<void> pickAdStartDate(int adIndex, BuildContext context) async {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final ad = adConfigs[adIndex];
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: ad.startDate.value.isBefore(today) ? today : ad.startDate.value,
+      firstDate: today,
+      lastDate: DateTime(now.year + 2),
+    );
+    if (picked != null) {
+      ad.startDate.value = picked;
+      if (ad.endDate.value.isBefore(picked)) {
+        ad.endDate.value = picked;
+      }
+      _syncPrimaryAdToCampaign(adIndex);
+      checkAdAvailability(adIndex);
+    }
+  }
+
+  Future<void> pickAdEndDate(int adIndex, BuildContext context) async {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final ad = adConfigs[adIndex];
+    final minDate = ad.startDate.value;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: ad.endDate.value.isBefore(minDate) ? minDate : ad.endDate.value,
+      firstDate: minDate,
+      lastDate: DateTime(DateTime.now().year + 2),
+    );
+    if (picked != null) {
+      ad.endDate.value = picked;
+      _syncPrimaryAdToCampaign(adIndex);
+      checkAdAvailability(adIndex);
+    }
+  }
+
+  void toggleAdDay(int adIndex, String day) {
+    if (adIndex < 0 || adIndex >= adConfigs.length) return;
+    final days = adConfigs[adIndex].selectedDays;
+    if (days.contains(day)) {
+      days.remove(day);
+    } else {
+      days.add(day);
+    }
+    _syncPrimaryAdToCampaign(adIndex);
+    checkAdAvailability(adIndex);
+  }
+
+  void _syncPrimaryAdToCampaign(int adIndex) {
+    if (adIndex != 0 || adConfigs.isEmpty) return;
+    final ad = adConfigs.first;
+    dailySlotStart.value = ad.effectiveStart;
+    dailySlotEnd.value = ad.effectiveEnd;
+    startDate.value = ad.startDate.value;
+    endDate.value = ad.endDate.value;
+    selectedDays.assignAll(ad.selectedDays);
+  }
+
+  // Stepper State: 4 Steps matching Admin Panel
+  final currentStep = 1.obs; // Step 1 to 4
+  final int totalSteps = 4;
   List<String> get stepLabels => [
     'step_campaign_info'.tr,
-    'step_creative_assets'.tr,
-    deliveryMode.value == 'geofence' ? 'geospatial_loc_geofence'.tr : 'step_transit_routes'.tr,
-    'step_broadcast_schedule'.tr,
+    'Ads & Targeting',
     'step_budget_breakdown'.tr,
     'step_review_publish'.tr,
   ];
@@ -443,6 +668,7 @@ class GovCreateCampaignController extends GetxController {
     super.onInit();
     _initDefaults();
     generateQrCode();
+    _syncPrimaryAdToCampaign(0);
     fetchFleetOptions();
 
     videoUrlController.addListener(() {
@@ -563,7 +789,24 @@ class GovCreateCampaignController extends GetxController {
       }
     }
 
+    clientNameController.text = c.clientName ?? '';
     clientCompanyController.text = c.clientCompany ?? c.brandName ?? c.agencyName ?? '';
+    clientPhoneController.text = c.clientPhone ?? '';
+    clientEmailController.text = c.clientEmail ?? '';
+    clientAddressController.text = c.clientAddress;
+    clientCityController.text = c.clientCity;
+    clientStateController.text = c.clientState;
+    clientPincodeController.text = c.clientPincode;
+    if (c.clientLatitude != null) clientLatitude.value = c.clientLatitude;
+    if (c.clientLongitude != null) clientLongitude.value = c.clientLongitude;
+    final rawObjective = c.rawJson?['objective']?.toString();
+    if (rawObjective != null && objectives.contains(rawObjective)) {
+      selectedObjective.value = rawObjective;
+    }
+    final rawType = c.rawJson?['campaign_type']?.toString();
+    if (rawType != null && campaignTypes.contains(rawType)) {
+      selectedCampaignType.value = rawType;
+    }
 
     // Step 2: Creative Assets
     creativeItems.clear();
@@ -573,7 +816,9 @@ class GovCreateCampaignController extends GetxController {
           id: 'media_1',
           name: c.mediaUrl!.split('/').last,
           previewUrl: c.mediaUrl,
-          type: (c.contentType ?? '').toLowerCase().contains('video') ? 'Video' : 'Image',
+          type: (c.contentType ?? '').toLowerCase().contains('video')
+              ? 'Video'
+              : ((c.contentType ?? '').toLowerCase() == 'pdf' ? 'PDF' : 'Image'),
           resolution: '1920x1080',
           durationSec: 15,
           size: '2.0 MB',
@@ -608,12 +853,47 @@ class GovCreateCampaignController extends GetxController {
     }
 
     // Step 5: Budget
+    if (c.baseBudget > 0) {
+      baseAmountController.text = c.baseBudget.toStringAsFixed(0);
+    }
     if (c.qrCodeId != null && c.qrCodeId!.isNotEmpty) {
       qrCodeId.value = c.qrCodeId!;
     }
     if (c.qrRedirectUrl != null) {
       qrRedirectUrlController.text = c.qrRedirectUrl!;
     }
+
+    // Hydrate Option C slot booking mode & independent advertisements
+    if (c.slotType != null && c.slotType!.isNotEmpty) {
+      slotType.value = c.slotType!.toLowerCase() == 'exclusive' ? 'exclusive' : 'shared';
+    }
+    for (final existing in adConfigs) {
+      existing.dispose();
+    }
+    if (c.advertisementConfigurations.isNotEmpty) {
+      adConfigs.assignAll(
+        c.advertisementConfigurations.map(AdvertiserAdConfig.fromCampaignAdConfig),
+      );
+      if (adConfigs.isNotEmpty && adConfigs.first.creativeItems.isEmpty && creativeItems.isNotEmpty) {
+        adConfigs.first.creativeItems.assignAll(creativeItems);
+      }
+    } else {
+      final fallbackAd = AdvertiserAdConfig(
+        id: 'ad_1',
+        initialName: nameController.text.trim().isNotEmpty ? nameController.text.trim() : 'Advertisement 1',
+      );
+      fallbackAd.creativeItems.assignAll(creativeItems);
+      fallbackAd.geofences.assignAll(geofences);
+      fallbackAd.startDate.value = startDate.value;
+      fallbackAd.endDate.value = endDate.value;
+      fallbackAd.slotStart.value = dailySlotStart.value.length >= 5 ? dailySlotStart.value.substring(0, 5) : '08:00';
+      fallbackAd.slotEnd.value = dailySlotEnd.value.length >= 5 ? dailySlotEnd.value.substring(0, 5) : '22:00';
+      fallbackAd.selectedDays.assignAll(selectedDays);
+      adConfigs.assignAll([fallbackAd]);
+    }
+    _syncCreativeItemsFromPrimaryAd();
+    _syncPrimaryAdToCampaign(0);
+    recheckAllAdsAvailability();
   }
 
   @override
@@ -685,14 +965,16 @@ class GovCreateCampaignController extends GetxController {
     return match?.group(1);
   }
 
-  Future<void> pickMedia(String type) async {
+  Future<void> pickMedia(String type, {int adIndex = 0}) async {
+    final ad = (adIndex >= 0 && adIndex < adConfigs.length) ? adConfigs[adIndex] : null;
+    final targetList = ad?.creativeItems ?? creativeItems;
     try {
       if (type == 'Video') {
         final XFile? file = await _picker.pickVideo(source: ImageSource.gallery);
         if (file != null) {
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
-          creativeItems.add(
+          targetList.add(
             CreativeItemModel(
               id: 'media_${DateTime.now().millisecondsSinceEpoch}',
               name: file.name,
@@ -703,34 +985,42 @@ class GovCreateCampaignController extends GetxController {
               localPath: file.path,
             ),
           );
-          selectedPreviewIndex.value = creativeItems.length - 1;
+          if (ad != null) ad.selectedPreviewIndex.value = targetList.length - 1;
+          selectedPreviewIndex.value = creativeItems.isEmpty ? 0 : creativeItems.length - 1;
+          _syncCreativeItemsFromPrimaryAd();
         }
       } else if (type == 'PDF') {
-        creativeItems.add(
-          CreativeItemModel(
-            id: 'pdf_${DateTime.now().millisecondsSinceEpoch}',
-            name: 'Public_Advisory_Notification.pdf',
-            type: 'PDF',
-            size: '1.8 MB',
-            resolution: '1920x1080 (Vector)',
-            durationSec: 15,
-            localPath: 'public_advisory.pdf',
-          ),
+        final List<PlatformFile> files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
         );
-        selectedPreviewIndex.value = creativeItems.length - 1;
-        Get.snackbar(
-          'pdf_document_tab'.tr,
-          'vector_pdf_creative'.tr,
-          backgroundColor: const Color(0xFF10B981),
-          colorText: Colors.white,
-          duration: const Duration(seconds: 2),
-        );
+        if (files.isNotEmpty) {
+          final picked = files.first;
+          final path = picked.path;
+          if (path == null || path.isEmpty) return;
+          final int fileBytes = await File(path).length();
+          final sizeMb = (fileBytes / (1024 * 1024)).toStringAsFixed(1);
+          targetList.add(
+            CreativeItemModel(
+              id: 'pdf_${DateTime.now().millisecondsSinceEpoch}',
+              name: picked.name,
+              type: 'PDF',
+              size: '$sizeMb MB',
+              resolution: '1920x1080',
+              durationSec: 15,
+              localPath: path,
+            ),
+          );
+          if (ad != null) ad.selectedPreviewIndex.value = targetList.length - 1;
+          selectedPreviewIndex.value = creativeItems.isEmpty ? 0 : creativeItems.length - 1;
+          _syncCreativeItemsFromPrimaryAd();
+        }
       } else {
         final XFile? file = await _picker.pickImage(source: ImageSource.gallery);
         if (file != null) {
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
-          creativeItems.add(
+          targetList.add(
             CreativeItemModel(
               id: 'media_${DateTime.now().millisecondsSinceEpoch}',
               name: file.name,
@@ -741,7 +1031,9 @@ class GovCreateCampaignController extends GetxController {
               localPath: file.path,
             ),
           );
-          selectedPreviewIndex.value = creativeItems.length - 1;
+          if (ad != null) ad.selectedPreviewIndex.value = targetList.length - 1;
+          selectedPreviewIndex.value = creativeItems.isEmpty ? 0 : creativeItems.length - 1;
+          _syncCreativeItemsFromPrimaryAd();
         }
       }
     } catch (e) {
@@ -750,17 +1042,20 @@ class GovCreateCampaignController extends GetxController {
     }
   }
 
-  void addVideoUrlToCreatives() {
-    final url = videoUrlController.text.trim();
+  void addVideoUrlToCreatives({int adIndex = 0}) {
+    final ad = (adIndex >= 0 && adIndex < adConfigs.length) ? adConfigs[adIndex] : null;
+    final ctrl = ad?.youtubeUrlController ?? videoUrlController;
+    final url = ctrl.text.trim();
     if (url.isEmpty) {
       Get.snackbar('missing_url'.tr, 'enter_valid_streaming_url_msg'.tr,
           backgroundColor: const Color(0xFFF59E0B), colorText: Colors.white);
       return;
     }
-    final ytId = detectedYtId.value;
-    final thumb = ytThumbnailUrl.value;
+    final ytId = ad?.detectedYtId.value ?? detectedYtId.value;
+    final thumb = ad?.ytThumbnailUrl.value ?? ytThumbnailUrl.value;
+    final targetList = ad?.creativeItems ?? creativeItems;
 
-    creativeItems.add(
+    targetList.add(
       CreativeItemModel(
         id: 'url_${DateTime.now().millisecondsSinceEpoch}',
         name: ytId.isNotEmpty ? 'YouTube ($ytId)' : 'Online Video Stream',
@@ -772,30 +1067,50 @@ class GovCreateCampaignController extends GetxController {
         previewUrl: thumb.isNotEmpty ? thumb : url,
       ),
     );
-    selectedPreviewIndex.value = creativeItems.length - 1;
-    videoUrlController.clear();
-    detectedYtId.value = '';
-    ytThumbnailUrl.value = '';
+    if (ad != null) {
+      ad.selectedPreviewIndex.value = targetList.length - 1;
+      ad.detectedYtId.value = '';
+      ad.ytThumbnailUrl.value = '';
+    } else {
+      selectedPreviewIndex.value = creativeItems.length - 1;
+      detectedYtId.value = '';
+      ytThumbnailUrl.value = '';
+    }
+    ctrl.clear();
+    _syncCreativeItemsFromPrimaryAd();
   }
 
-  void removeCreativeItem(String id) {
-    creativeItems.removeWhere((it) => it.id == id);
-    if (selectedPreviewIndex.value >= creativeItems.length) {
+  void removeCreativeItem(String id, {int adIndex = 0}) {
+    final ad = (adIndex >= 0 && adIndex < adConfigs.length) ? adConfigs[adIndex] : null;
+    final targetList = ad?.creativeItems ?? creativeItems;
+    targetList.removeWhere((it) => it.id == id);
+    if (ad != null && ad.selectedPreviewIndex.value >= targetList.length) {
+      ad.selectedPreviewIndex.value = targetList.isEmpty ? 0 : targetList.length - 1;
+    } else if (selectedPreviewIndex.value >= creativeItems.length) {
       selectedPreviewIndex.value = creativeItems.isEmpty ? 0 : creativeItems.length - 1;
     }
+    _syncCreativeItemsFromPrimaryAd();
   }
 
-  void selectPreviewItem(int index) {
-    if (index >= 0 && index < creativeItems.length) {
-      selectedPreviewIndex.value = index;
+  void selectPreviewItem(int index, {int adIndex = 0}) {
+    final ad = (adIndex >= 0 && adIndex < adConfigs.length) ? adConfigs[adIndex] : null;
+    final targetList = ad?.creativeItems ?? creativeItems;
+    if (index >= 0 && index < targetList.length) {
+      if (ad != null) {
+        ad.selectedPreviewIndex.value = index;
+      } else {
+        selectedPreviewIndex.value = index;
+      }
     }
   }
 
-  void updateCreativeDuration(String id, int duration) {
-    final idx = creativeItems.indexWhere((it) => it.id == id);
+  void updateCreativeDuration(String id, int duration, {int adIndex = 0}) {
+    final ad = (adIndex >= 0 && adIndex < adConfigs.length) ? adConfigs[adIndex] : null;
+    final targetList = ad?.creativeItems ?? creativeItems;
+    final idx = targetList.indexWhere((it) => it.id == id);
     if (idx != -1) {
-      final old = creativeItems[idx];
-      creativeItems[idx] = CreativeItemModel(
+      final old = targetList[idx];
+      targetList[idx] = CreativeItemModel(
         id: old.id,
         name: old.name,
         type: old.type,
@@ -805,7 +1120,9 @@ class GovCreateCampaignController extends GetxController {
         localPath: old.localPath,
         previewUrl: old.previewUrl,
         videoUrl: old.videoUrl,
+        checksum: old.checksum,
       );
+      _syncCreativeItemsFromPrimaryAd();
     }
   }
 
@@ -1802,14 +2119,87 @@ class GovCreateCampaignController extends GetxController {
   // ==========================================================
   // STEPPER NAVIGATION
   // ==========================================================
+  bool validateStep2Ads() {
+    if (adConfigs.isEmpty) {
+      Get.snackbar('required_label'.tr, 'Please add at least one advertisement.',
+          backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+      return false;
+    }
+    for (int i = 0; i < adConfigs.length; i++) {
+      final ad = adConfigs[i];
+      final adName = ad.nameController.text.trim();
+      if (adName.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Please enter name for Advertisement #${i + 1}.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.creativeItems.any((c) => c.type.toUpperCase() == 'URL') ||
+          ad.youtubeUrlController.text.trim().isNotEmpty) {
+        Get.snackbar(
+          'error'.tr,
+          'Upload image, video or PDF files for reliable location playback. Streaming links are not supported in government campaigns.',
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 4),
+        );
+        return false;
+      }
+      if (ad.creativeItems.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Attach at least one creative file for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.selectedScreens.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Select at least one screen for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.geofences.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Add at least one geo-fenced location for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.geofences.any((g) => !g.isValid)) {
+        Get.snackbar('required_label'.tr, 'Ensure all geo-fences for $adName have valid coordinates and radius (100m to 50 km).',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.selectedDays.isEmpty) {
+        Get.snackbar('required_label'.tr, 'Select at least one active day for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.endDate.value.isBefore(ad.startDate.value)) {
+        Get.snackbar('required_label'.tr, 'End date must be on or after start date for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0) {
+        Get.snackbar('required_label'.tr, 'Slot end time must be after start time for $adName.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.rotationWeight.value < 1 || ad.rotationWeight.value > 10) {
+        Get.snackbar('required_label'.tr, 'Rotation weight for $adName must be between 1 and 10.',
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+        return false;
+      }
+      if (ad.availabilityStatus.value == 'conflict') {
+        Get.snackbar('slot_conflict_detected'.tr, ad.availabilityMessage.value,
+            backgroundColor: const Color(0xFFEF4444), colorText: Colors.white, duration: const Duration(seconds: 4));
+        return false;
+      }
+    }
+    _syncPrimaryAdToCampaign(0);
+    return true;
+  }
+
   void nextStep() {
     if (isSubmitting.value) return;
 
     if (currentStep.value == 1 && !validateStep1()) return;
-    if (currentStep.value == 2 && !validateStep2()) return;
-    if (currentStep.value == 3 && !validateStep3()) return;
-    if (currentStep.value == 4 && !validateStep4()) return;
-    if (currentStep.value == 5 && !validateStep5()) return;
+    if (currentStep.value == 2 && !validateStep2Ads()) return;
+    if (currentStep.value == 3 && !validateStep5()) return;
 
     if (currentStep.value < totalSteps) {
       currentStep.value++;
@@ -1840,28 +2230,79 @@ class GovCreateCampaignController extends GetxController {
   // ==========================================================
   // STEP 6: FINAL SUBMIT FOR CLEARANCE
   // ==========================================================
+  Future<List<Map<String, dynamic>>> _uploadItemsForAd(List<CreativeItemModel> items) async {
+    final List<Map<String, dynamic>> uploaded = [];
+    for (int i = 0; i < items.length; i++) {
+      final item = items[i];
+      final dur = item.durationSec.clamp(1, 300);
+      if (item.localPath != null && item.localPath!.isNotEmpty) {
+        final isVideo = item.type == 'Video';
+        final res = isVideo
+            ? await _govService.uploadVideoFile(item.localPath!, purpose: 'campaign')
+            : await _govService.uploadCampaignMedia(item.localPath!, purpose: 'campaign');
+        if (!res.success || res.data == null) {
+          throw Exception(res.message ?? 'file_upload_failed'.tr);
+        }
+        final fileUrl = res.data!['fileUrl'] ?? res.data!['url'] ?? res.data!['file_url'] ?? res.data!['filePath'];
+        if (fileUrl == null || fileUrl.toString().trim().isEmpty) {
+          throw Exception('file_upload_failed'.tr);
+        }
+        uploaded.add({
+          'file_url': fileUrl.toString(),
+          'media_type': isVideo ? 'video' : (item.type == 'PDF' ? 'pdf' : 'image'),
+          'resolution': item.resolution,
+          'duration_sec': dur,
+          'display_duration_sec': dur,
+          'file_size': item.size,
+          if (res.data!['checksum'] != null) 'checksum': res.data!['checksum'],
+          'sequence_order': i + 1,
+          'is_enabled': true,
+        });
+      } else {
+        uploaded.add(item.toJson(sequenceOrder: i + 1));
+      }
+    }
+    return uploaded;
+  }
+
   Future<void> submitCampaign() async {
     if (isSubmitting.value) return;
+    if (!validateStep1() || !validateStep2Ads() || !validateStep5()) {
+      return;
+    }
 
     isSubmitting.value = true;
     try {
       final List<Map<String, dynamic>> uploadedMedia = [];
-      for (int i = 0; i < creativeItems.length; i++) {
-        final item = creativeItems[i];
-        if (item.localPath != null && item.localPath!.isNotEmpty) {
-          final res = await _govService.uploadCampaignMedia(item.localPath!);
-          final fileUrl = res.data?['url'] ?? res.data?['file_url'] ?? res.data?['filePath'] ?? item.localPath;
-          uploadedMedia.add({
-            'file_url': fileUrl,
-            'media_type': item.type == 'Video' ? 'video' : 'image',
-            'resolution': item.resolution,
-            'duration_sec': item.durationSec,
-            'file_size': item.size,
-            'sequence_order': i + 1,
-            'is_enabled': true,
+      final List<Map<String, dynamic>> advertisementConfigurations = [];
+      final List<Map<String, dynamic>> scopedMedia = [];
+
+      for (int adIdx = 0; adIdx < adConfigs.length; adIdx++) {
+        final ad = adConfigs[adIdx];
+        final adItems = ad.creativeItems.isNotEmpty
+            ? ad.creativeItems
+            : (adIdx == 0 ? creativeItems : <CreativeItemModel>[]);
+        final uploadedForAd = await _uploadItemsForAd(adItems);
+        uploadedMedia.addAll(uploadedForAd);
+
+        final firstDur = uploadedForAd.isNotEmpty && uploadedForAd.first['duration_sec'] is int
+            ? uploadedForAd.first['duration_sec'] as int
+            : 15;
+        advertisementConfigurations.add(
+          ad.toConfigJson(
+            sequenceOrder: adIdx + 1,
+            displayDurationSec: firstDur,
+          ),
+        );
+
+        final pos = ad.selectedScreens.isNotEmpty ? ad.selectedScreens.first : 'rear';
+        for (int mIdx = 0; mIdx < uploadedForAd.length; mIdx++) {
+          scopedMedia.add({
+            ...uploadedForAd[mIdx],
+            'client_reference': ad.id,
+            'screen_position': pos,
+            'sequence_order': mIdx + 1,
           });
-        } else {
-          uploadedMedia.add(item.toJson());
         }
       }
 
@@ -1911,6 +2352,10 @@ class GovCreateCampaignController extends GetxController {
           ? baseAmountNum
           : (durationDaysNumber > 0 ? finalTotalAmount / durationDaysNumber : finalTotalAmount);
 
+      final allGeofences = adConfigs
+          .expand((ad) => ad.geofences.map((g) => g.toJson()))
+          .toList();
+
       final payload = {
         'title': nameController.text.trim(),
         'name': nameController.text.trim(),
@@ -1938,9 +2383,15 @@ class GovCreateCampaignController extends GetxController {
         'client_longitude': clientLongitude.value,
         'delivery_mode': deliveryMode.value,
         if (deliveryMode.value == 'geofence')
-          'geofences': geofences.map((g) => g.toJson()).toList(),
-        'targeting_mode': deliveryMode.value == 'geofence' ? 'Geofence' : 'All Screens',
-        'placement': 'Rear Screen',
+          'geofences': allGeofences,
+        'targeting_mode': 'Geofence',
+        'placement': advertisementConfigurations.isNotEmpty
+            ? advertisementConfigurations.first['screen_position']
+            : 'Rear Screen',
+        'slot_type': slotType.value,
+        'slotType': slotType.value,
+        'advertisement_configurations': advertisementConfigurations,
+        'advertisements': advertisementConfigurations,
         'timezone': timezone.value,
         'start_date': startDateStr,
         'startDate': startDateStr,
@@ -1952,15 +2403,14 @@ class GovCreateCampaignController extends GetxController {
         'daily_budget': dailyBudgetNum,
         'dailyBudget': dailyBudgetNum,
         'budget_type': budgetType.value,
-        'slot_type': 'exclusive',
         'payment_breakdown': breakdownPayload,
         'paymentBreakdown': breakdownPayload,
         'qr_code': enableQrCode.value ? qrCodeId.value : null,
         'qr_redirect_url': enableQrCode.value ? qrRedirectUrlController.text.trim() : null,
         'media_url': mediaUrl,
         'media_type': mediaType,
-        'media': uploadedMedia,
-        'media_assets': uploadedMedia,
+        'media': scopedMedia.isNotEmpty ? scopedMedia : uploadedMedia,
+        'media_assets': scopedMedia.isNotEmpty ? scopedMedia : uploadedMedia,
         'resolution': primaryMedia?['resolution'],
         'file_size': primaryMedia?['file_size'],
         'duration_per_play_sec': primaryMedia?['duration_sec'] ?? 15,
@@ -1971,7 +2421,7 @@ class GovCreateCampaignController extends GetxController {
         'broadcastStartTime': dailySlotStart.value,
         'broadcast_end_time': dailySlotEnd.value,
         'broadcastEndTime': dailySlotEnd.value,
-        'targets': deliveryMode.value == 'geofence' ? [] : targetsPayload,
+        if (deliveryMode.value != 'geofence') 'targets': targetsPayload,
         if (deliveryMode.value != 'geofence' && slotsPayload.isNotEmpty) 'slots': slotsPayload,
         'total_vehicles': totalSelectedVehicles,
         'total_screens': totalSelectedScreens,
