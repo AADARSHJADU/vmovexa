@@ -759,11 +759,11 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
-import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../../../../routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import 'package:vmovexa/app/translations/services/localization_service.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class AdvertiserDashboardController extends GetxController {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
@@ -1686,15 +1686,7 @@ class AdvertiserDashboardController extends GetxController {
         ?.then((_) => fetchCampaigns());
   }
 
-  void logout() {
-    try {
-      if (Get.isRegistered<AuthService>()) {
-        AuthService.to.logout();
-      }
-      if (Get.isRegistered<StorageService>()) {
-        StorageService.to.clearAuth();
-      }
-    } catch (_) {}
-    Get.offAllNamed(Routes.LOGIN);
-  }
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performAppLogout();
 }

@@ -5,7 +5,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
-import '../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import '../finance_dashboard/controller/finance_dashboard_controller.dart';
 import '../payments/controller/finance_payments_controller.dart';
 
@@ -298,7 +298,10 @@ class FinanceDrawerWidget extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onTap: () => confirmLogout(),
+                onTap: () {
+                  Get.back();
+                  confirmLogout();
+                },
               ),
             ),
           ],
@@ -333,9 +336,9 @@ class FinanceDrawerWidget extends StatelessWidget {
   //   );
   // }
   /// Shows logout confirmation dialog before logging out.
-  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
 
-  Future<void> logout() => performFleetOpLogout();
+  Future<void> logout() => performAppLogout();
 
 
   Widget _buildSectionHeader(String title) {

@@ -170,6 +170,10 @@ class VehicleItemModel {
   final int? heading;
   final int? satellites;
   final String? lastTelemetryAt;
+  final double? efficiency;
+  final String? gpsStatus;
+  final double? temperature;
+  final String? telematicsHealth;
   final String? createdAt;
   final String? updatedAt;
   final Map<String, dynamic>? rawDriver;
@@ -219,6 +223,10 @@ class VehicleItemModel {
     this.heading,
     this.satellites,
     this.lastTelemetryAt,
+    this.efficiency,
+    this.gpsStatus,
+    this.temperature,
+    this.telematicsHealth,
     this.createdAt,
     this.updatedAt,
     this.rawDriver,
@@ -354,6 +362,17 @@ class VehicleItemModel {
       heading: (json['heading'] ?? json['bearing']) != null ? int.tryParse((json['heading'] ?? json['bearing']).toString()) : null,
       satellites: (json['satellites'] ?? json['sat_count']) != null ? int.tryParse((json['satellites'] ?? json['sat_count']).toString()) : null,
       lastTelemetryAt: json['last_telemetry_at']?.toString() ?? json['last_ping_at']?.toString(),
+      efficiency: (json['efficiency'] ?? json['efficiency_percent']) != null
+          ? double.tryParse((json['efficiency'] ?? json['efficiency_percent']).toString())
+          : null,
+      gpsStatus: json['gps_status']?.toString() ??
+          json['gpsStatus']?.toString() ??
+          json['gpsDevice']?['status']?.toString() ??
+          json['edgeDevice']?['status']?.toString(),
+      temperature: (json['temperature'] ?? json['temp_c']) != null
+          ? double.tryParse((json['temperature'] ?? json['temp_c']).toString())
+          : null,
+      telematicsHealth: json['telematics_health']?.toString() ?? json['telematicsHealth']?.toString(),
       createdAt: json['created_at']?.toString() ?? json['createdAt']?.toString(),
       updatedAt: json['updated_at']?.toString() ?? json['updatedAt']?.toString(),
       rawDriver: json['driver'] is Map ? Map<String, dynamic>.from(json['driver'] as Map) : null,

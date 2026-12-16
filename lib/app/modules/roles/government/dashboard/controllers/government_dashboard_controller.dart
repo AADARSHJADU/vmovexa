@@ -11,6 +11,7 @@ import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 // Alias for backwards compatibility with any existing view references
 typedef GovCampaign = GovCampaignModel;
@@ -1367,12 +1368,9 @@ class GovernmentDashboardController extends GetxController {
     return u?.email ?? 'authority@gov.in';
   }
 
-  void logout() async {
-    try {
-      await _authService.logout();
-    } catch (_) {}
-    Get.offAllNamed(Routes.LOGIN);
-  }
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
+
+  Future<void> logout() => performAppLogout();
 
   String get currentDateFormatted {
     final now = DateTime.now();

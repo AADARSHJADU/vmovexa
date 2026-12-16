@@ -1931,10 +1931,10 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (c.advertisementConfigurations.isNotEmpty) ...[
+       /* if (c.advertisementConfigurations.isNotEmpty) ...[
           _buildIndependentAdsSection(c),
           const SizedBox(height: 16),
-        ],
+        ],*/
         // 1A. Campaign Information
         Container(
           padding: const EdgeInsets.all(16),

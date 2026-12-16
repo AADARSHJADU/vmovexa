@@ -16,7 +16,7 @@ import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_con
 import 'package:vmovexa/app/modules/roles/fleet_operator/account_settings/controllers/account_settings_controller.dart';
 
 import '../../../../../theme/app_colors.dart';
-import '../../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class DriverProfileController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -541,9 +541,9 @@ class DriverProfileController extends GetxController {
   }
 
   /// Shows logout confirmation dialog before logging out.
-  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
 
-  Future<void> logout() => performFleetOpLogout();
+  Future<void> logout() => performAppLogout();
   // Future<void> onLogout() async {
   //   Get.dialog(
   //     AlertDialog(

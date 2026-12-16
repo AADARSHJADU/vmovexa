@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/data/services/auth_service.dart';
-import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class TechnicianDashboardController extends GetxController {
   final RxInt selectedNavIndex = 0.obs;
@@ -63,9 +61,9 @@ class TechnicianDashboardController extends GetxController {
   }
 
   /// Shows logout confirmation dialog before logging out.
-  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
 
-  Future<void> logout() => performFleetOpLogout();
+  Future<void> logout() => performAppLogout();
 
   // void confirmLogout() {
   //   Get.dialog(

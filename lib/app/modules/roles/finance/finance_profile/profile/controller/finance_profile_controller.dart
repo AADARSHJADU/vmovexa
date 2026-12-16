@@ -10,7 +10,7 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/home/controller/finance_home_controller.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
-import '../../../../fleet_operator/dashboard/widgets/fleet_op_logout_dialog.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class FinanceProfileController extends GetxController {
   // ---------------- Identity (from session user & GET /auth/me) ----------------
@@ -506,9 +506,9 @@ class FinanceProfileController extends GetxController {
   }
 
   /// Shows logout confirmation dialog before logging out.
-  void confirmLogout() => showFleetOpLogoutConfirmDialog(logout);
+  void confirmLogout() => showAppLogoutConfirmDialog(logout);
 
-  Future<void> logout() => performFleetOpLogout();
+  Future<void> logout() => performAppLogout();
 
   // void onLogout() {
   //   Get.dialog(

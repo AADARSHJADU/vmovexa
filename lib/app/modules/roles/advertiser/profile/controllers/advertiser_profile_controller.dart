@@ -8,9 +8,9 @@ import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/advertiser_service.dart';
 import '../../../../../data/services/http_client_service.dart';
 import '../../../../../data/services/storage_service.dart';
-import '../../../../../routes/app_routes.dart';
 import '../../../../../translations/models/language_model.dart';
 import '../../../../../translations/services/localization_service.dart';
+import '../../../../../widgets/app_logout_dialog.dart';
 
 class AdvertiserProfileController extends GetxController {
   final AuthService _authService = AuthService.to;
@@ -368,45 +368,7 @@ class AdvertiserProfileController extends GetxController {
   }
 
   /// Logout confirmation and execution
-  void logout() {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('confirm_logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text(
-          'logout_confirmation_msg'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              try {
-                if (Get.isRegistered<AuthService>()) {
-                  _authService.logout();
-                }
-                if (Get.isRegistered<StorageService>()) {
-                  await StorageService.to.clearAuth();
-                }
-              } catch (_) {}
-              Get.offAllNamed(Routes.LOGIN);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text('logout'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
+  void logout() => showAppLogoutConfirmDialog();
 
   String _normalizeLanguageCode(String raw) {
     final lower = raw.trim().toLowerCase();

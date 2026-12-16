@@ -845,10 +845,10 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (c.advertisementConfigurations.isNotEmpty) ...[
+        /*if (c.advertisementConfigurations.isNotEmpty) ...[
           _buildIndependentAdsSection(c),
           const SizedBox(height: 14),
-        ],
+        ],*/
         // 1A. Campaign Overview & Metadata
         Container(
           padding: const EdgeInsets.all(16),

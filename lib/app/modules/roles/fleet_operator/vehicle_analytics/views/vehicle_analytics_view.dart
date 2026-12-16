@@ -251,10 +251,6 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   Widget _buildReportTypeSelectorCards() {
     return Obx(() {
-      final activeDriversCount = controller.drivers
-          .where((d) => d.status.toLowerCase() == 'active')
-          .length;
-
       final reports = [
         {
           'id': 'vehicle',
@@ -270,7 +266,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           'title': 'driver_rosters_card'.tr,
           'desc': 'driver_rosters_desc'.tr,
           'count': 'drivers_count'.trParams({'count': controller.drivers.length.toString()}),
-          'sub': 'active_on_roster_count'.trParams({'count': activeDriversCount.toString()}),
+          'sub': 'active_on_roster_count'.trParams({'count': controller.activeDriversCount.toString()}),
           'icon': Icons.badge_outlined,
           'colors': [const Color(0xFF059669), const Color(0xFF0D9488)],
         },
@@ -287,8 +283,11 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           'id': 'fuel',
           'title': 'fuel_ev_health_card'.tr,
           'desc': 'fuel_ev_health_desc'.tr,
-          'count': 'fleet_health_stat'.tr,
-          'sub': 'zero_hardware_faults'.tr,
+          'count': 'fleet_health_pct_stat'.trParams({'pct': controller.fleetEfficiencyScore.toString()}),
+          'sub': 'telemetry_units_online_sub'.trParams({
+            'online': controller.telemetryUnitsOnline.toString(),
+            'total': controller.totalVehiclesCount.toString(),
+          }),
           'icon': Icons.battery_charging_full_rounded,
           'colors': [const Color(0xFFD97706), const Color(0xFFEA580C)],
         },
@@ -425,7 +424,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           _buildKpiBox(
             title: 'utilization_kpi'.tr,
             value: '${controller.fleetUtilizationRate}%',
-            sub: 'on_route_sub'.trParams({'count': controller.onRouteCount.toString()}),
+            sub: 'on_route_in_depot_sub'.trParams({
+              'onRoute': controller.onRouteCount.toString(),
+              'inDepot': controller.inDepotCount.toString(),
+            }),
             color: const Color(0xFF38BDF8),
           ),
           _buildKpiBox(
@@ -437,7 +439,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           _buildKpiBox(
             title: 'dispatches_kpi'.tr,
             value: '${controller.trips.length}',
-            sub: 'active_trips_sub'.trParams({'count': controller.activeTripsCount.toString()}),
+            sub: 'active_completed_trips_sub'.trParams({
+              'active': controller.activeTripsCount.toString(),
+              'completed': controller.completedTripsCount.toString(),
+            }),
             color: const Color(0xFFA855F7),
           ),
           _buildKpiBox(
@@ -492,86 +497,94 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // CHART 1: CIRCULAR FLEET EFFICIENCY SCORE GAUGE
   // ==========================================
   Widget _buildEfficiencyScoreCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'fleet_efficiency_score'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+    return Obx(() {
+      final score = controller.fleetEfficiencyScore;
+      final hasData = score > 0;
+      final badgeColor = hasData ? const Color(0xFF10B981) : Colors.grey.shade400;
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'fleet_efficiency_score'.tr,
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'composite_telematics'.tr,
+                  style: const TextStyle(color: Colors.grey, fontSize: 10),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'composite_telematics'.tr,
-                style: const TextStyle(color: Colors.grey, fontSize: 10),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Donut Gauge Canvas
-          SizedBox(
-            width: 150,
-            height: 150,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(150, 150),
-                  painter: _DonutEfficiencyPainter(scorePercentage: 0.94),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      '94%',
-                      style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(width: 5, height: 5, decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle)),
-                        const SizedBox(width: 4),
-                        Text(
-                          'optimal_status'.tr,
-                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          const SizedBox(height: 12),
-          // Sub-metrics
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildEfficiencySubItem('on_time_dispatch'.tr, '98.2%', const Color(0xFF38BDF8)),
-              _buildEfficiencySubItem('ping_reliability'.tr, '99.8%', const Color(0xFF10B981)),
-              _buildEfficiencySubItem('avg_speed_tab'.tr, '45.0 km/h', const Color(0xFFA855F7)),
-            ],
-          ),
-        ],
-      ),
-    );
+            const SizedBox(height: 16),
+            // Donut Gauge Canvas
+            SizedBox(
+              width: 150,
+              height: 150,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CustomPaint(
+                    size: const Size(150, 150),
+                    painter: _DonutEfficiencyPainter(
+                      scorePercentage: (score / 100.0).clamp(0.0, 1.0),
+                    ),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$score%',
+                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(width: 5, height: 5, decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle)),
+                          const SizedBox(width: 4),
+                          Text(
+                            (hasData ? 'reported'.tr : 'no_data_label'.tr).toUpperCase(),
+                            style: TextStyle(color: badgeColor, fontSize: 9.5, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Divider(color: AppColors.cardBorder, height: 1),
+            const SizedBox(height: 12),
+            // Sub-metrics
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildEfficiencySubItem('on_time_dispatch'.tr, '${controller.onTimeRate}%', const Color(0xFF38BDF8)),
+                _buildEfficiencySubItem('ping_reliability'.tr, '${controller.pingReliability}%', const Color(0xFF10B981)),
+                _buildEfficiencySubItem('avg_speed_tab'.tr, '${controller.averageSpeed.toStringAsFixed(1)} km/h', const Color(0xFFA855F7)),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildEfficiencySubItem(String label, String val, Color valColor) {
@@ -602,8 +615,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     return Obx(() {
       final points = controller.chartData;
       final maxVal = controller.maxChartValue;
-      final selectedIdx = controller.selectedDayIndex.value;
-      final selectedPoint = (selectedIdx >= 0 && selectedIdx < points.length) ? points[selectedIdx] : points.first;
+      final selectedIdx = points.isEmpty
+          ? 0
+          : controller.selectedDayIndex.value.clamp(0, points.length - 1);
+      final selectedPoint = points[selectedIdx];
 
       return Container(
         width: double.infinity,
@@ -694,7 +709,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${selectedPoint.value} ${selectedPoint.unit} ${selectedPoint.isPeak ? "reading_peak".tr : ""}',
+                    '${selectedPoint.value} ${selectedPoint.unit}${selectedPoint.isPeak ? " ${"reading_peak".tr}" : ""}',
                     style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -707,85 +722,141 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             // Vertical Gradient Bars Visualization
             SizedBox(
               height: 160,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(points.length, (i) {
-                  final p = points[i];
-                  final isSelected = selectedIdx == i;
-                  final heightPct = (p.value / maxVal).clamp(0.15, 1.0);
-
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () => controller.selectedDayIndex.value = i,
-                      child: Container(
-                        color: Colors.transparent,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (p.isPeak)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-                                margin: const EdgeInsets.only(bottom: 4),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF2563EB),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text('peak_badge_caps'.tr, style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
-                              )
-                            else
-                              const SizedBox(height: 14),
-
-                            // The Bar
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              width: isSelected ? 24 : 18,
-                              height: 100 * heightPct,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: p.gradientColors,
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                border: isSelected ? Border.all(color: Colors.white, width: 1.5) : null,
-                                boxShadow: isSelected
-                                    ? [BoxShadow(color: p.gradientColors.last.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, -2))]
-                                    : [],
-                              ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: Container(
-                                  height: 3,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.5),
-                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              p.label,
-                              style: TextStyle(
-                                color: isSelected ? Colors.white : Colors.grey.shade400,
-                                fontSize: 10,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
+              child: points.length <= 7
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: List.generate(points.length, (i) {
+                        return Expanded(
+                          child: _buildChartBarColumn(points[i], i, selectedIdx == i, maxVal),
+                        );
+                      }),
+                    )
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: List.generate(points.length, (i) {
+                          return SizedBox(
+                            width: 44,
+                            child: _buildChartBarColumn(points[i], i, selectedIdx == i, maxVal),
+                          );
+                        }),
                       ),
                     ),
-                  );
-                }),
-              ),
+            ),
+            const SizedBox(height: 12),
+            const Divider(color: AppColors.cardBorder, height: 1),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [Color(0xFF2563EB), Color(0xFF22D3EE)],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'live_mqtt_units_sub'.tr,
+                          style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'peak_summary'.trParams({
+                    'val': maxVal.toStringAsFixed(1),
+                    'unit': selectedPoint.unit,
+                  }),
+                  style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ],
         ),
       );
     });
+  }
+
+  Widget _buildChartBarColumn(DailyMetricPoint p, int i, bool isSelected, double maxVal) {
+    final heightPct = (p.value / maxVal).clamp(0.12, 1.0);
+    return GestureDetector(
+      onTap: () => controller.selectedDayIndex.value = i,
+      child: Container(
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (p.isPeak)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                margin: const EdgeInsets.only(bottom: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2563EB),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text('peak_badge_caps'.tr, style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
+              )
+            else
+              const SizedBox(height: 14),
+
+            // The Bar
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: isSelected ? 24 : 18,
+              height: 100 * heightPct,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: p.gradientColors,
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                border: isSelected ? Border.all(color: Colors.white, width: 1.5) : null,
+                boxShadow: isSelected
+                    ? [BoxShadow(color: p.gradientColors.last.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, -2))]
+                    : [],
+              ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              p.label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.grey.shade400,
+                fontSize: 9.5,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildMetricTab(String key, String label) {
@@ -980,8 +1051,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final v = list[index];
-        final isGpsOnline = v.gpsDeviceId != null && v.gpsDeviceId!.isNotEmpty;
+        final isGpsOnline = (v.gpsStatus?.toLowerCase() == 'online') || v.status.toLowerCase() == 'on_route';
         final isActive = v.status.toLowerCase() == 'on_route' || v.status.toLowerCase() == 'active';
+        final modelParts = <String>[
+          if (v.model.isNotEmpty) v.model else if (v.make.isNotEmpty) v.make,
+          if (v.year != null) '${v.year}',
+        ];
+        final modelYearText = modelParts.isNotEmpty ? modelParts.join(' · ') : '—';
+        final depotPart = (v.depotName != null && v.depotName!.isNotEmpty) ? ' • ${'depot_label'.tr}: ${v.depotName}' : '';
 
         return Container(
           padding: const EdgeInsets.all(12),
@@ -1038,7 +1115,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${v.make} ${v.model} • ${'year_label'.tr}: ${v.year ?? 2024} • ${'depot_label'.tr}: ${v.depotName ?? 'central_depot'.tr}',
+                '$modelYearText$depotPart',
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1050,12 +1127,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.wifi, size: 13, color: isGpsOnline ? const Color(0xFF10B981) : Colors.redAccent),
+                        Icon(Icons.wifi, size: 13, color: isGpsOnline ? const Color(0xFF10B981) : Colors.grey.shade400),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            isGpsOnline ? 'gps_online'.tr : 'gps_offline'.tr,
-                            style: TextStyle(color: isGpsOnline ? const Color(0xFF10B981) : Colors.redAccent, fontSize: 10.5, fontWeight: FontWeight.bold),
+                            isGpsOnline ? 'gps_online'.tr : 'standby'.tr,
+                            style: TextStyle(color: isGpsOnline ? const Color(0xFF10B981) : Colors.grey.shade400, fontSize: 10.5, fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1065,7 +1142,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${'speed'.tr}: ${v.speedKmh?.toStringAsFixed(0) ?? "0"} km/h',
+                    '${'speed'.tr}: ${v.speedKmh != null ? '${v.speedKmh!.toStringAsFixed(0)} km/h' : '—'}',
                     style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1215,7 +1292,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${'route'.tr}: ${t.route?.name ?? 'transit_corridor_fallback'.tr} • ${'vehicle'.tr}: ${t.vehicle?.busNumber ?? t.vehicleId ?? 'assigned'.tr}',
+                '${'route'.tr}: ${t.route?.name ?? '—'} • ${'vehicle'.tr}: ${t.vehicle?.busNumber ?? t.vehicleId ?? '—'}',
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1260,7 +1337,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final v = list[index];
-        final battery = v.batterySocPct ?? 90;
+        final battery = v.batterySocPct;
+        final effStr = v.efficiency != null
+            ? '${v.efficiency!.toStringAsFixed(v.efficiency! % 1 == 0 ? 0 : 1)}%'
+            : '—';
+        final healthStr = (v.telematicsHealth != null && v.telematicsHealth!.isNotEmpty)
+            ? v.telematicsHealth!
+            : '—';
 
         return Container(
           padding: const EdgeInsets.all(12),
@@ -1285,7 +1368,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${v.fuelType.toUpperCase()} (EV)',
+                    v.fuelType.isNotEmpty ? v.fuelType.toUpperCase() : '—',
                     style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 10.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1306,7 +1389,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '$battery%',
+                    battery != null ? '$battery%' : '—',
                     style: const TextStyle(color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1317,9 +1400,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
-                  value: (battery / 100).clamp(0.0, 1.0),
+                  value: battery != null ? (battery / 100).clamp(0.0, 1.0) : 0.0,
                   backgroundColor: AppColors.background,
-                  color: battery > 20 ? const Color(0xFF10B981) : Colors.redAccent,
+                  color: (battery ?? 0) > 20 || battery == null ? const Color(0xFF10B981) : Colors.redAccent,
                   minHeight: 6,
                 ),
               ),
@@ -1329,18 +1412,21 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 children: [
                   Expanded(
                     child: Text(
-                      'efficiency_pct_label'.trParams({'pct': '94'}),
+                      'efficiency_value_label'.trParams({'val': effStr}),
                       style: const TextStyle(color: Colors.grey, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'telematics_optimal'.tr,
-                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 10.5, fontWeight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Expanded(
+                    child: Text(
+                      'telematics_status_label'.trParams({'status': healthStr}),
+                      style: const TextStyle(color: Color(0xFF10B981), fontSize: 10.5, fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                    ),
                   ),
                 ],
               ),

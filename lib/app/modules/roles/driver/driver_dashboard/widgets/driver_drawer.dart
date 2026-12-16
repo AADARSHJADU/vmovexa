@@ -4,7 +4,6 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
-import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../../home/controller/driver_home_controller.dart';
 import '../../profile/controller/driver_profile_controller.dart';
@@ -728,7 +727,8 @@ class DriverDrawer extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: InkWell(
-        onTap: (){
+        onTap: () {
+          Get.back();
           controller.confirmLogout();
         },
         // onTap: () => _showLogoutConfirmation(context),

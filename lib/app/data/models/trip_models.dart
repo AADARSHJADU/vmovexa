@@ -107,10 +107,13 @@ class TripItemModel {
   final String eta;
   final String? startedAt;
   final String? endedAt;
+  final String? createdAt;
   final double? currentSpeed;
   final double? avgSpeed;
   final double? maxSpeed;
   final String punctualityStatus;
+  final bool? isOnTime;
+  final double? efficiency;
   final String? vehicleId;
   final String? driverId;
   final String? routeId;
@@ -133,10 +136,13 @@ class TripItemModel {
     this.eta = 'On Schedule',
     this.startedAt,
     this.endedAt,
+    this.createdAt,
     this.currentSpeed,
     this.avgSpeed,
     this.maxSpeed,
     this.punctualityStatus = 'On Time',
+    this.isOnTime,
+    this.efficiency,
     this.vehicleId,
     this.driverId,
     this.routeId,
@@ -180,6 +186,14 @@ class TripItemModel {
       rInfo = TripRouteInfo.fromJson(Map<String, dynamic>.from(json['route']));
     }
 
+    bool? parsedOnTime;
+    if (json.containsKey('on_time') || json.containsKey('is_on_time')) {
+      final rawOnTime = json['on_time'] ?? json['is_on_time'];
+      parsedOnTime = rawOnTime == true ||
+          rawOnTime == 1 ||
+          rawOnTime?.toString().toLowerCase() == 'true';
+    }
+
     return TripItemModel(
       id: idStr,
       code: codeStr,
@@ -197,6 +211,7 @@ class TripItemModel {
       eta: json['eta']?.toString() ?? (stat == 'completed' ? 'Finished' : 'On Schedule'),
       startedAt: json['started_at']?.toString() ?? json['start_time']?.toString(),
       endedAt: json['ended_at']?.toString() ?? json['end_time']?.toString(),
+      createdAt: json['created_at']?.toString() ?? json['createdAt']?.toString(),
       currentSpeed: (json['current_speed'] ?? json['speed'] ?? json['vehicle']?['last_speed'] ?? json['vehicle']?['speed']) != null
           ? double.tryParse((json['current_speed'] ?? json['speed'] ?? json['vehicle']?['last_speed'] ?? json['vehicle']?['speed']).toString())
           : null,
@@ -207,6 +222,10 @@ class TripItemModel {
           ? double.tryParse((json['max_speed'] ?? json['peak_speed']).toString())
           : null,
       punctualityStatus: json['punctuality_status']?.toString() ?? 'On Time',
+      isOnTime: parsedOnTime,
+      efficiency: (json['efficiency'] ?? json['efficiency_percent']) != null
+          ? double.tryParse((json['efficiency'] ?? json['efficiency_percent']).toString())
+          : null,
       vehicleId: json['vehicle_id']?.toString() ?? json['vehicleId']?.toString(),
       driverId: json['driver_id']?.toString() ?? json['driverId']?.toString(),
       routeId: json['route_id']?.toString() ?? json['routeId']?.toString(),

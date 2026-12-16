@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../controllers/government_dashboard_controller.dart';
 
@@ -347,7 +348,10 @@ class GovSideDrawer extends StatelessWidget {
                 border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1)),
               ),
               child: InkWell(
-                onTap: () => _showLogoutDialog(context, authService),
+                onTap: () {
+                  Get.back();
+                  showAppLogoutConfirmDialog();
+                },
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -471,37 +475,4 @@ class GovSideDrawer extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, AuthService authService) {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.cardBg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('confirm_logout'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        content: Text(
-          'logout_confirmation_msg'.tr,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              try {
-                await authService.logout();
-              } catch (_) {}
-              Get.offAllNamed(Routes.LOGIN);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text('logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
 }

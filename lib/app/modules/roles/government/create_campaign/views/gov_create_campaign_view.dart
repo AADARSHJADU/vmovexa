@@ -1335,7 +1335,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
 
           // 16:9 Black Screen Frame
           AspectRatio(
-            aspectRatio: 16 / 9,
+            aspectRatio: 16 / 10,
             child: Container(
               decoration: BoxDecoration(
                 color: const Color(0xFF030712),

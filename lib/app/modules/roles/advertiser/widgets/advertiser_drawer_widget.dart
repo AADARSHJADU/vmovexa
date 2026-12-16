@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../dashboard/controllers/advertiser_dashboard_controller.dart';
 import '../profile/controllers/advertiser_profile_controller.dart';
@@ -339,7 +340,10 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onTap: () => _handleLogout(context),
+                onTap: () {
+                  Get.back();
+                  showAppLogoutConfirmDialog();
+                },
               ),
             ),
           ],
@@ -410,77 +414,6 @@ class AdvertiserDrawerWidget extends StatelessWidget {
         size: 16,
       ),
       onTap: onTap,
-    );
-  }
-
-  void _handleLogout(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext ctx) {
-        return AlertDialog(
-          backgroundColor: kCardBg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: kBorderColor),
-          ),
-          title: Text(
-            'confirm_logout'.tr,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          content: Text(
-            'logout_confirmation_msg'.tr,
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 13,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(
-                'cancel'.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF94A3B8)),
-              ),
-            ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  if (Get.isRegistered<AdvertiserDashboardController>()) {
-                    Get.find<AdvertiserDashboardController>().logout();
-                  } else {
-                    Get.offAllNamed(Routes.LOGIN);
-                  }
-                },
-                child: Text(
-                  'log_out'.tr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 

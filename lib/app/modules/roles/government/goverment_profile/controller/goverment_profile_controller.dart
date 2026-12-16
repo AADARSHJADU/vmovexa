@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
@@ -11,7 +10,7 @@ import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class GovernmentProfileController extends GetxController {
   final AuthService _authService = AuthService.to;
@@ -346,37 +345,8 @@ class GovernmentProfileController extends GetxController {
     }
   }
 
-  /// Confirmation bottom sheet before logging out
-  void showLogoutDialog(BuildContext context,) {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.cardBg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('confirm_logout'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        content: Text(
-          'logout_confirmation_msg'.tr,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              await logout();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text('logout'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
+  /// Shows common logout confirmation dialog before logging out
+  void showLogoutDialog(BuildContext context) => showAppLogoutConfirmDialog(logout);
 
   // void confirmLogout(BuildContext context) {
   //   Get.bottomSheet(
@@ -459,10 +429,5 @@ class GovernmentProfileController extends GetxController {
   //   );
   // }
 
-  Future<void> logout() async {
-    try {
-      await _authService.logout();
-    } catch (_) {}
-    Get.offAllNamed(Routes.LOGIN);
-  }
+  Future<void> logout() => performAppLogout();
 }
