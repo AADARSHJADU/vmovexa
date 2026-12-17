@@ -692,7 +692,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           runSpacing: 6,
           children: [
             GestureDetector(
-              onTap: () => controller.pickCreativeMedia('Image'),
+              onTap: () => controller.pickCreativeMedia(
+                controller.activeCreativeTab.value == 'URL' ? 'All' : controller.activeCreativeTab.value,
+              ),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(

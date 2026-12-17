@@ -704,142 +704,340 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
           ),
           const SizedBox(height: 14),
 
-          // 16:9 Screen Simulation Container
+          // 16:9 Screen Simulation Container + Interactive Play/Open Controls
           Obx(() {
             final activeIdx = controller.selectedMediaIndex.value.clamp(0, totalMedia > 0 ? totalMedia - 1 : 0);
             final activeItem = totalMedia > 0 ? mediaItems[activeIdx] : null;
-            final activeUrl = activeItem?['mediaUrl']?.toString() ?? '';
-            final activeType = (activeItem?['mediaType']?.toString() ?? 'image').toLowerCase();
+            final activeUrl = (activeItem?['mediaUrl'] ?? '').toString().trim();
+            final lowerUrl = activeUrl.toLowerCase();
+            final rawType = (activeItem?['mediaType'] ?? 'image').toString().toLowerCase();
+            final ytId = activeUrl.isNotEmpty ? controller.extractYouTubeId(activeUrl) : null;
+            final isVideo = rawType == 'video' ||
+                lowerUrl.endsWith('.mp4') ||
+                lowerUrl.endsWith('.webm') ||
+                lowerUrl.endsWith('.mov') ||
+                lowerUrl.endsWith('.avi') ||
+                lowerUrl.endsWith('.mkv');
+            final isPdf = rawType == 'pdf' || lowerUrl.endsWith('.pdf');
+            final isImage = ytId == null &&
+                !isVideo &&
+                !isPdf &&
+                (rawType == 'image' ||
+                    lowerUrl.endsWith('.png') ||
+                    lowerUrl.endsWith('.jpg') ||
+                    lowerUrl.endsWith('.jpeg') ||
+                    lowerUrl.endsWith('.webp') ||
+                    lowerUrl.endsWith('.gif'));
 
-            return Container(
-              width: double.infinity,
-              height: 200,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF334155), width: 1.2),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Media Render
-                    if (activeUrl.isNotEmpty && (activeType == 'image' || activeUrl.endsWith('.png') || activeUrl.endsWith('.jpg') || activeUrl.endsWith('.jpeg') || activeUrl.endsWith('.webp')))
-                      Image.network(
-                        activeUrl,
-                        fit: BoxFit.contain,
-                        loadingBuilder: (_, child, prog) {
-                          if (prog == null) return child;
-                          return const Center(child: CircularProgressIndicator(color: Color(0xFFEF4444)));
-                        },
-                        errorBuilder: (_, _, _) => Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.broken_image_outlined, color: Color(0xFF64748B), size: 36),
-                              const SizedBox(height: 6),
-                              Text(activeItem?['name']?.toString() ?? 'Advisory Visual', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                      )
-                    else if (activeUrl.isNotEmpty && activeType == 'video')
-                      Container(
-                        color: const Color(0xFF0F172A),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 50,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withValues(alpha: 0.2),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: const Color(0xFFEF4444)),
+            final String badgeType = ytId != null
+                ? 'YOUTUBE'
+                : (isVideo
+                    ? 'VIDEO'
+                    : (isPdf ? 'PDF' : (rawType.isNotEmpty ? rawType.toUpperCase() : 'MEDIA')));
+
+            void onActivateMedia() {
+              if (activeUrl.isEmpty) return;
+              if (isImage) {
+                _openFullImageDialog(activeUrl);
+              } else {
+                controller.handleOpenUrl(activeUrl);
+              }
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GestureDetector(
+                  onTap: activeUrl.isNotEmpty ? onActivateMedia : null,
+                  child: Container(
+                    width: double.infinity,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF334155), width: 1.2),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Media Render
+                          if (activeUrl.isNotEmpty && ytId != null)
+                            Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.network(
+                                  'https://img.youtube.com/vi/$ytId/hqdefault.jpg',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(color: const Color(0xFF0F172A)),
                                 ),
-                                child: const Icon(Icons.play_arrow_rounded, color: Color(0xFFEF4444), size: 30),
+                                Container(color: Colors.black.withValues(alpha: 0.4)),
+                                Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEF4444).withValues(alpha: 0.9),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: Text(
+                                          activeItem?['name']?.toString() ?? 'YouTube Video',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          else if (activeUrl.isNotEmpty && isImage)
+                            Image.network(
+                              activeUrl,
+                              fit: BoxFit.contain,
+                              loadingBuilder: (_, child, prog) {
+                                if (prog == null) return child;
+                                return const Center(child: CircularProgressIndicator(color: Color(0xFFEF4444)));
+                              },
+                              errorBuilder: (_, _, _) => Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.broken_image_outlined, color: Color(0xFF64748B), size: 36),
+                                    const SizedBox(height: 6),
+                                    Text(activeItem?['name']?.toString() ?? 'Advisory Visual', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              Text(activeItem?['name']?.toString() ?? 'Motion Video Stream', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 2),
-                              Text('${activeItem?['displayDurationSec'] ?? 15} ${'gov_emergency.sec'.tr}', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      Container(
-                        color: const Color(0xFF0F172A),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFEF4444), size: 38),
-                              const SizedBox(height: 6),
-                              Text(activeItem?['name']?.toString() ?? 'Advisory Document', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ),
+                            )
+                          else if (activeUrl.isNotEmpty && isVideo)
+                            Container(
+                              color: const Color(0xFF0F172A),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 54,
+                                      height: 54,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEF4444).withValues(alpha: 0.22),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: const Color(0xFFEF4444), width: 1.5),
+                                      ),
+                                      child: const Icon(Icons.play_arrow_rounded, color: Color(0xFFEF4444), size: 34),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: Text(
+                                        activeItem?['name']?.toString() ?? 'Motion Video Stream',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${activeItem?['displayDurationSec'] ?? 15} ${'gov_emergency.sec'.tr}',
+                                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else if (activeUrl.isNotEmpty && isPdf)
+                            Container(
+                              color: const Color(0xFF0F172A),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFEF4444), size: 40),
+                                    const SizedBox(height: 6),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: Text(
+                                        activeItem?['name']?.toString() ?? 'Advisory Document',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else if (activeUrl.isNotEmpty)
+                            Container(
+                              color: const Color(0xFF0F172A),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.link_rounded, color: Color(0xFF38BDF8), size: 38),
+                                    const SizedBox(height: 6),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: Text(
+                                        activeItem?['name']?.toString() ?? 'Online Media',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            Container(
+                              color: const Color(0xFF0F172A),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.hide_image_outlined, color: Color(0xFF64748B), size: 36),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'gov_emergency.no_media_badge'.tr,
+                                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
 
-                    // Top Media Badge
-                    Positioned(
-                      top: 10,
-                      left: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.white24),
-                        ),
-                        child: Text(
-                          totalMedia > 0 ? '${activeIdx + 1} / $totalMedia · ${(activeItem?['mediaType'] ?? 'MEDIA').toString().toUpperCase()}' : 'STANDBY',
-                          style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
-                        ),
+                          // Top Media Badge
+                          Positioned(
+                            top: 10,
+                            left: 10,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: Colors.white24),
+                              ),
+                              child: Text(
+                                totalMedia > 0 ? '${activeIdx + 1} / $totalMedia · $badgeType' : 'STANDBY',
+                                style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+
+                          // Top-right Fullscreen / Open affordance for active media
+                          if (activeUrl.isNotEmpty)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.7),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Colors.white24),
+                                ),
+                                child: Icon(
+                                  isImage
+                                      ? Icons.fullscreen_rounded
+                                      : ((isVideo || ytId != null) ? Icons.play_arrow_rounded : Icons.open_in_new_rounded),
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+
+                          // Emergency Helpline Banner Overlay at Bottom
+                          if (b.emergencyNumber != null && b.emergencyNumber!.trim().isNotEmpty)
+                            Positioned(
+                              bottom: 12,
+                              left: 16,
+                              right: 16,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDC2626),
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.5),
+                                      blurRadius: 8,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.phone_in_talk_rounded, size: 16, color: Colors.white),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        '${'gov_emergency.emergency_colon'.tr} ${b.emergencyNumber!.trim()}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
+                ),
 
-                    // Emergency Helpline Banner Overlay at Bottom
-                    if (b.emergencyNumber != null && b.emergencyNumber!.trim().isNotEmpty)
-                      Positioned(
-                        bottom: 12,
-                        left: 16,
-                        right: 16,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDC2626),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.5),
-                                blurRadius: 8,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.phone_in_talk_rounded, size: 16, color: Colors.white),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  '${'gov_emergency.emergency_colon'.tr} ${b.emergencyNumber!.trim()}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.5),
-                                ),
-                              ),
-                            ],
-                          ),
+                // Campaign-Detail style Action Button below preview (Video Play / Open PDF / Watch YT / Visit Link)
+                if (activeUrl.isNotEmpty && !isImage) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E293B),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: const BorderSide(color: Color(0xFF334155)),
                         ),
                       ),
-                  ],
-                ),
-              ),
+                      icon: Icon(
+                        isVideo
+                            ? Icons.play_circle_fill_rounded
+                            : (isPdf
+                                ? Icons.picture_as_pdf_rounded
+                                : Icons.link_rounded),
+                        color: isVideo
+                            ? const Color(0xFF60A5FA)
+                            : (isPdf ? const Color(0xFFEF4444) : const Color(0xFF38BDF8)),
+                        size: 18,
+                      ),
+                      label: Text(
+                        isVideo
+                            ? 'play_open_video_btn'.tr
+                            : (isPdf
+                                ? 'gov_campaign_details.open_pdf'.tr
+                                : (ytId != null ? 'gov_campaign_details.watch_yt'.tr : 'gov_campaign_details.visit_link'.tr)),
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () => controller.handleOpenUrl(activeUrl),
+                    ),
+                  ),
+                ],
+              ],
             );
           }),
 
@@ -857,6 +1055,23 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                   itemBuilder: (ctx, i) {
                     final item = mediaItems[i];
                     final isSelected = currentIdx == i;
+                    final chipUrl = (item['mediaUrl'] ?? '').toString().toLowerCase();
+                    final chipType = (item['mediaType'] ?? '').toString().toLowerCase();
+                    final chipIsYt = controller.extractYouTubeId(chipUrl) != null;
+                    final chipIsVideo = chipType == 'video' ||
+                        chipUrl.endsWith('.mp4') ||
+                        chipUrl.endsWith('.webm') ||
+                        chipUrl.endsWith('.mov') ||
+                        chipUrl.endsWith('.avi') ||
+                        chipUrl.endsWith('.mkv');
+                    final chipIsPdf = chipType == 'pdf' || chipUrl.endsWith('.pdf');
+                    final chipIcon = chipIsYt
+                        ? Icons.play_circle_fill_rounded
+                        : (chipIsVideo
+                            ? Icons.videocam_rounded
+                            : (chipIsPdf
+                                ? Icons.picture_as_pdf_rounded
+                                : (chipType == 'url' ? Icons.link_rounded : Icons.image_rounded)));
                     return GestureDetector(
                       onTap: () => controller.selectedMediaIndex.value = i,
                       child: Container(
@@ -872,8 +1087,14 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            Icon(
+                              chipIcon,
+                              size: 14,
+                              color: isSelected ? const Color(0xFFFCA5A5) : const Color(0xFF94A3B8),
+                            ),
+                            const SizedBox(width: 6),
                             ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 180),
+                              constraints: const BoxConstraints(maxWidth: 165),
                               child: Text(
                                 '${i + 1}. ${item['name'] ?? 'Asset'}',
                                 maxLines: 1,
@@ -1403,6 +1624,38 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
           ),
         ),
       ],
+    );
+  }
+
+  void _openFullImageDialog(String url) {
+    if (url.isEmpty) return;
+    Get.dialog(
+      Dialog(
+        backgroundColor: const Color(0xFF0F172A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+              child: InteractiveViewer(
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 42),
+                  ),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Get.back(),
+              child: Text('common.close'.tr, style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

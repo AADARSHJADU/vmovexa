@@ -31,6 +31,8 @@ class GovCampaignDetailsController extends GetxController {
 
   final RxnString expandedAdId = RxnString();
   final RxSet<String> expandedPlaylistAdIds = <String>{}.obs;
+  final RxSet<String> expandedGeoAdIds = <String>{}.obs;
+  final RxSet<String> expandedScheduleAdIds = <String>{}.obs;
 
   void toggleAdExpanded(String adId) {
     if (expandedAdId.value == adId) {
@@ -38,6 +40,8 @@ class GovCampaignDetailsController extends GetxController {
     } else {
       expandedAdId.value = adId;
       expandedPlaylistAdIds.add(adId);
+      expandedGeoAdIds.add(adId);
+      expandedScheduleAdIds.add(adId);
     }
   }
 
@@ -46,6 +50,50 @@ class GovCampaignDetailsController extends GetxController {
       expandedPlaylistAdIds.remove(adId);
     } else {
       expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  void toggleAdGeo(String adId) {
+    if (expandedGeoAdIds.contains(adId)) {
+      expandedGeoAdIds.remove(adId);
+    } else {
+      expandedGeoAdIds.add(adId);
+    }
+  }
+
+  void toggleAdSchedule(String adId) {
+    if (expandedScheduleAdIds.contains(adId)) {
+      expandedScheduleAdIds.remove(adId);
+    } else {
+      expandedScheduleAdIds.add(adId);
+    }
+  }
+
+  String getDayLabel(String day) {
+    switch (day.trim().toLowerCase()) {
+      case 'mon':
+      case 'monday':
+        return 'day_mon'.tr;
+      case 'tue':
+      case 'tuesday':
+        return 'day_tue'.tr;
+      case 'wed':
+      case 'wednesday':
+        return 'day_wed'.tr;
+      case 'thu':
+      case 'thursday':
+        return 'day_thu'.tr;
+      case 'fri':
+      case 'friday':
+        return 'day_fri'.tr;
+      case 'sat':
+      case 'saturday':
+        return 'day_sat'.tr;
+      case 'sun':
+      case 'sunday':
+        return 'day_sun'.tr;
+      default:
+        return day;
     }
   }
 
@@ -485,19 +533,32 @@ class GovCampaignDetailsController extends GetxController {
         campaign.value.id ?? '',
         {'recipientPhone': phone, 'channel': 'sms'},
       );
+      final msg = (res.message != null && res.message!.trim().isNotEmpty) ? res.message!.trim() : null;
       if (res.success) {
         Get.snackbar(
           'common.success'.tr,
-          'gov_campaign_details.sms_sent_success'.tr,
+          msg ?? 'gov_campaign_details.sms_sent_success'.tr,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
       } else {
-        Get.snackbar('common.error'.tr, res.message ?? 'sms_dispatch_queued'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+        Get.snackbar(
+          'common.error'.tr,
+          msg ?? 'payment_link_send_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
     } catch (e) {
-      Get.snackbar('common.success'.tr, 'gov_campaign_details.sms_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+      Get.snackbar(
+        'common.error'.tr,
+        '${'payment_link_send_failed'.tr}: $e',
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isSendingSms.value = false;
     }
@@ -517,19 +578,32 @@ class GovCampaignDetailsController extends GetxController {
         campaign.value.id ?? '',
         {'recipientEmail': email, 'channel': 'email'},
       );
+      final msg = (res.message != null && res.message!.trim().isNotEmpty) ? res.message!.trim() : null;
       if (res.success) {
         Get.snackbar(
           'common.success'.tr,
-          'gov_campaign_details.email_sent_success'.tr,
+          msg ?? 'gov_campaign_details.email_sent_success'.tr,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
       } else {
-        Get.snackbar('common.error'.tr, res.message ?? 'email_dispatch_queued'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+        Get.snackbar(
+          'common.error'.tr,
+          msg ?? 'payment_link_send_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
     } catch (e) {
-      Get.snackbar('common.success'.tr, 'gov_campaign_details.email_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+      Get.snackbar(
+        'common.error'.tr,
+        '${'payment_link_send_failed'.tr}: $e',
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isSendingEmail.value = false;
     }

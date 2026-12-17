@@ -1,6 +1,7 @@
 // lib/app/modules/roles/government/emergency_details/controllers/gov_emergency_details_controller.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart';
@@ -234,6 +235,36 @@ class GovEmergencyDetailsController extends GetxController {
   void _refreshDashboard() {
     if (Get.isRegistered<GovernmentDashboardController>()) {
       Get.find<GovernmentDashboardController>().loadDashboardData(silent: true);
+    }
+  }
+
+  String? extractYouTubeId(String url) {
+    final regExp = RegExp(
+      r'(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})',
+      caseSensitive: false,
+    );
+    return regExp.firstMatch(url)?.group(1);
+  }
+
+  Future<void> handleOpenUrl(String url) async {
+    debugPrint('[GovEmergencyDetailsController] opening url: $url');
+    if (url.trim().isEmpty) return;
+    try {
+      final uri = Uri.parse(url.trim());
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    } catch (e) {
+      debugPrint('[GovEmergencyDetailsController] error launching url: $e');
+      Get.snackbar(
+        'error'.tr,
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+      );
     }
   }
 }

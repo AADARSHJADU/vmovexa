@@ -681,6 +681,8 @@ class CampaignDetailsController extends GetxController {
   final RxString activeSectionTab = 'all'.obs;
   final RxnString expandedAdId = RxnString();
   final RxSet<String> expandedPlaylistAdIds = <String>{}.obs;
+  final RxSet<String> expandedGeoAdIds = <String>{}.obs;
+  final RxSet<String> expandedScheduleAdIds = <String>{}.obs;
   final RxBool showCompactAdDetails = false.obs;
 
   void toggleAdExpanded(String adId) {
@@ -689,6 +691,8 @@ class CampaignDetailsController extends GetxController {
     } else {
       expandedAdId.value = adId;
       expandedPlaylistAdIds.add(adId);
+      expandedGeoAdIds.add(adId);
+      expandedScheduleAdIds.add(adId);
     }
   }
 
@@ -697,6 +701,22 @@ class CampaignDetailsController extends GetxController {
       expandedPlaylistAdIds.remove(adId);
     } else {
       expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  void toggleAdGeo(String adId) {
+    if (expandedGeoAdIds.contains(adId)) {
+      expandedGeoAdIds.remove(adId);
+    } else {
+      expandedGeoAdIds.add(adId);
+    }
+  }
+
+  void toggleAdSchedule(String adId) {
+    if (expandedScheduleAdIds.contains(adId)) {
+      expandedScheduleAdIds.remove(adId);
+    } else {
+      expandedScheduleAdIds.add(adId);
     }
   }
 
@@ -789,6 +809,29 @@ class CampaignDetailsController extends GetxController {
       );
     }
     return result;
+  }
+
+  /// Assets not linked to any advertisement inside [CampaignModel.advertisementConfigurations],
+  /// matching Admin Panel `CampaignDetailsPage.jsx` (`unlinkedMedia`).
+  List<NormalizedCampaignMedia> get unlinkedMediaItems {
+    final c = campaign.value;
+    if (c.advertisementConfigurations.isEmpty) return mediaItems;
+
+    final linkedUrls = <String>{};
+    for (final ad in c.advertisementConfigurations) {
+      for (final m in ad.media) {
+        final raw = (m.fileUrl ?? '').trim();
+        if (raw.isNotEmpty) {
+          linkedUrls.add(raw);
+          final resolved = ApiConstants.resolveFileUrl(raw);
+          if (resolved.isNotEmpty) linkedUrls.add(resolved);
+        }
+      }
+    }
+
+    return mediaItems
+        .where((item) => !linkedUrls.contains(item.rawUrl) && !linkedUrls.contains(item.url))
+        .toList();
   }
 
   String? _extractYouTubeId(String url) {
@@ -1221,12 +1264,13 @@ class CampaignDetailsController extends GetxController {
         if (channel == 'email') 'recipientEmail': recipient.trim(),
       };
       final res = await _service.sharePaymentLink(campaign.value.id, payload);
+      final msg = (res.message != null && res.message!.trim().isNotEmpty) ? res.message!.trim() : null;
       if (res.success) {
         Get.back(); // close modal if open
-        Get.snackbar('payment_link_sent_title'.tr, res.message ?? 'payment_link_queued_msg'.tr,
+        Get.snackbar('payment_link_sent_title'.tr, msg ?? 'payment_link_queued_msg'.tr,
             backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
       } else {
-        Get.snackbar('error_title'.tr, res.message ?? 'payment_link_send_failed'.tr,
+        Get.snackbar('error_title'.tr, msg ?? 'payment_link_send_failed'.tr,
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       }
     } catch (e) {

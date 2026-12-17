@@ -506,61 +506,11 @@ class GovCampaignModel {
     List<CampaignMediaAsset> mediaAssets,
     List<GovGeofenceModel> campaignGeofences,
   ) {
-    final rawConfigs = json['advertisementConfigurations'] ??
-        json['advertisement_configurations'] ??
-        json['advertisements'];
-    final List<CampaignAdConfigModel> result = [];
-    if (rawConfigs is List && rawConfigs.isNotEmpty) {
-      for (int i = 0; i < rawConfigs.length; i++) {
-        final item = rawConfigs[i];
-        if (item is Map) {
-          result.add(
-            CampaignAdConfigModel.fromRaw(
-              Map<String, dynamic>.from(item),
-              campaignMedia: mediaAssets,
-              index: i,
-              campaignJson: json,
-            ),
-          );
-        }
-      }
-      result.sort((a, b) => a.sequenceOrder.compareTo(b.sequenceOrder));
-      return result;
-    }
-
-    final fallbackMediaUrl = (json['mediaUrl'] ?? json['media_url'] ?? json['videoUrl'] ?? json['video_url'])?.toString();
-    final effectiveMedia = List<CampaignMediaAsset>.from(mediaAssets);
-    if (effectiveMedia.isEmpty && fallbackMediaUrl != null && fallbackMediaUrl.trim().isNotEmpty) {
-      effectiveMedia.add(
-        CampaignMediaAsset(
-          fileUrl: fallbackMediaUrl.trim(),
-          mediaType: (json['mediaType'] ?? json['media_type'] ?? json['contentType'] ?? json['content_type'] ?? 'image').toString(),
-          displayDurationSec: int.tryParse((json['durationPerPlaySec'] ?? json['duration_per_play_sec'] ?? 15).toString()),
-        ),
-      );
-    }
-
-    if (effectiveMedia.isEmpty && json['placement'] == null && campaignGeofences.isEmpty) {
-      return const [];
-    }
-
-    final legacyId = 'legacy-${json['id'] ?? json['code'] ?? 'campaign'}';
-    return [
-      CampaignAdConfigModel.fromRaw(
-        {
-          'id': legacyId,
-          'client_reference': legacyId,
-          'name': json['title'] ?? json['name'] ?? 'Legacy campaign content',
-          'screen_position': json['placement'],
-          'geofences': json['geofences'],
-          'active_days': json['active_days'] ?? json['activeDays'],
-          'isLegacy': true,
-        },
-        campaignMedia: effectiveMedia,
-        index: 0,
-        campaignJson: json,
-      ),
-    ];
+    return CampaignAdConfigModel.parseListFromCampaignJson(
+      json,
+      mediaAssets: mediaAssets,
+      includeLegacyFallback: false,
+    );
   }
 
   bool get isGeofence => (deliveryMode ?? '').toLowerCase() == 'geofence';
@@ -971,6 +921,30 @@ class GovCampaignModel {
     return list;
   }
 
+  /// Assets not linked to any advertisement inside [advertisementConfigurations].
+  List<Map<String, dynamic>> get unlinkedMediaList {
+    final all = mediaList;
+    if (advertisementConfigurations.isEmpty) return all;
+
+    final linkedUrls = <String>{};
+    for (final ad in advertisementConfigurations) {
+      for (final m in ad.media) {
+        final raw = (m.fileUrl ?? '').trim();
+        if (raw.isNotEmpty) {
+          linkedUrls.add(raw);
+          final resolved = ApiConstants.resolveFileUrl(raw);
+          if (resolved.isNotEmpty) linkedUrls.add(resolved);
+        }
+      }
+    }
+
+    return all.where((item) {
+      final rawUrl = (item['rawUrl'] ?? '').toString().trim();
+      final url = (item['url'] ?? '').toString().trim();
+      return !linkedUrls.contains(rawUrl) && !linkedUrls.contains(url);
+    }).toList();
+  }
+
   int get durationDays {
     final d = int.tryParse(rawJson?['duration_days']?.toString() ?? '');
     if (d != null && d > 0) return d;
@@ -1359,7 +1333,16 @@ class EmergencyBroadcastModel {
 
   List<Map<String, dynamic>> get allMediaItems {
     if (media != null && media!.isNotEmpty) {
-      return media!;
+      return media!.map((m) {
+        final rawUrl = (m['mediaUrl'] ?? m['media_url'] ?? m['url'] ?? '').toString().trim();
+        final resolved = rawUrl.isNotEmpty ? ApiConstants.resolveFileUrl(rawUrl) : '';
+        final rawType = (m['mediaType'] ?? m['media_type'] ?? m['type'] ?? 'image').toString().toLowerCase();
+        return {
+          ...m,
+          if (resolved.isNotEmpty) 'mediaUrl': resolved,
+          'mediaType': rawType,
+        };
+      }).toList();
     }
     if (mediaUrl != null && mediaUrl!.isNotEmpty) {
       return [

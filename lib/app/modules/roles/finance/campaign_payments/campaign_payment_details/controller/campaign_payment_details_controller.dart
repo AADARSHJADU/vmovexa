@@ -4,13 +4,87 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
-import 'package:vmovexa/app/data/services/http_client_service.dart';
 import '../../model/campaign_payment_model.dart';
 
 class CampaignPaymentDetailsController extends GetxController {
   final RxBool isLoading = true.obs;
   final Rx<CampaignPaymentModel?> campaign = Rx<CampaignPaymentModel?>(null);
+  final RxnString expandedAdId = RxnString();
+  final RxSet<String> expandedPlaylistAdIds = <String>{}.obs;
+  final RxSet<String> expandedGeoAdIds = <String>{}.obs;
+  final RxSet<String> expandedScheduleAdIds = <String>{}.obs;
   String campaignId = '';
+
+  void toggleAdExpanded(String adId) {
+    if (expandedAdId.value == adId) {
+      expandedAdId.value = null;
+    } else {
+      expandedAdId.value = adId;
+      expandedPlaylistAdIds.add(adId);
+      expandedGeoAdIds.add(adId);
+      expandedScheduleAdIds.add(adId);
+    }
+  }
+
+  void toggleAdPlaylist(String adId) {
+    if (expandedPlaylistAdIds.contains(adId)) {
+      expandedPlaylistAdIds.remove(adId);
+    } else {
+      expandedPlaylistAdIds.add(adId);
+    }
+  }
+
+  void toggleAdGeo(String adId) {
+    if (expandedGeoAdIds.contains(adId)) {
+      expandedGeoAdIds.remove(adId);
+    } else {
+      expandedGeoAdIds.add(adId);
+    }
+  }
+
+  void toggleAdSchedule(String adId) {
+    if (expandedScheduleAdIds.contains(adId)) {
+      expandedScheduleAdIds.remove(adId);
+    } else {
+      expandedScheduleAdIds.add(adId);
+    }
+  }
+
+  String getDayLabel(String day) {
+    switch (day.trim().toLowerCase()) {
+      case 'mon':
+      case 'monday':
+        return 'day_mon'.tr;
+      case 'tue':
+      case 'tuesday':
+        return 'day_tue'.tr;
+      case 'wed':
+      case 'wednesday':
+        return 'day_wed'.tr;
+      case 'thu':
+      case 'thursday':
+        return 'day_thu'.tr;
+      case 'fri':
+      case 'friday':
+        return 'day_fri'.tr;
+      case 'sat':
+      case 'saturday':
+        return 'day_sat'.tr;
+      case 'sun':
+      case 'sunday':
+        return 'day_sun'.tr;
+      default:
+        return day;
+    }
+  }
+
+  String? extractYouTubeId(String? url) {
+    if (url == null || url.trim().isEmpty) return null;
+    final regex = RegExp(
+      r'(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})',
+    );
+    return regex.firstMatch(url.trim())?.group(1);
+  }
 
   @override
   void onInit() {
@@ -157,6 +231,7 @@ class CampaignPaymentDetailsController extends GetxController {
     final c = campaign.value;
     if (c == null) return;
 
+    final channelRx = 'all'.obs;
     final emailCtrl = TextEditingController(
       text: c.clientEmail.isNotEmpty ? c.clientEmail : c.advertiserEmail,
     );
@@ -198,6 +273,38 @@ class CampaignPaymentDetailsController extends GetxController {
                 style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
               ),
               const SizedBox(height: 16),
+              Text(
+                'channel_label'.tr,
+                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              Obx(() => Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF334155)),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: channelRx.value,
+                        dropdownColor: const Color(0xFF1E293B),
+                        isExpanded: true,
+                        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF94A3B8)),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        items: [
+                          DropdownMenuItem(value: 'all', child: Text('all_channels_label'.tr)),
+                          DropdownMenuItem(value: 'email', child: Text('common_email'.tr)),
+                          DropdownMenuItem(value: 'sms', child: Text('sms_message'.tr)),
+                          DropdownMenuItem(value: 'whatsapp', child: Text('whatsapp_label'.tr)),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) channelRx.value = val;
+                        },
+                      ),
+                    ),
+                  )),
+              const SizedBox(height: 12),
               Text(
                 'recipient_email'.tr,
                 style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
@@ -284,14 +391,18 @@ class CampaignPaymentDetailsController extends GetxController {
                         final res = await FinanceService.to.shareCampaignPaymentLink(
                           c.id,
                           {
+                            'channel': channelRx.value,
                             if (email.isNotEmpty) 'email': email,
                             if (phone.isNotEmpty) 'phone': phone,
                           },
                         );
+                        final msg = (res.message != null && res.message!.trim().isNotEmpty)
+                            ? res.message!.trim()
+                            : null;
                         if (res.success) {
                           Get.snackbar(
                             'success'.tr,
-                            'payment_link_shared_success'.tr,
+                            msg ?? 'payment_link_shared_success'.tr,
                             backgroundColor: const Color(0xFF10B981),
                             colorText: Colors.white,
                             snackPosition: SnackPosition.BOTTOM,
@@ -299,9 +410,7 @@ class CampaignPaymentDetailsController extends GetxController {
                         } else {
                           Get.snackbar(
                             'error'.tr,
-                            (res.message != null && res.message!.isNotEmpty)
-                                ? res.message!
-                                : 'failed_to_send_link'.tr,
+                            msg ?? 'failed_to_send_link'.tr,
                             backgroundColor: const Color(0xFFEF4444),
                             colorText: Colors.white,
                             snackPosition: SnackPosition.BOTTOM,
@@ -336,7 +445,18 @@ class CampaignPaymentDetailsController extends GetxController {
   void openRecordPaymentModal() {
     final c = campaign.value;
     if (c == null) return;
+    if (!c.hasSavedDetailTotal) {
+      Get.snackbar(
+        'error'.tr,
+        'saved_breakdown_required'.tr,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
 
+    final double payableAmount = c.detailTotalPayable ?? c.totalPayable;
     final methodRx = 'bank_transfer'.obs;
     final refCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
@@ -373,7 +493,7 @@ class CampaignPaymentDetailsController extends GetxController {
               ),
               const SizedBox(height: 6),
               Text(
-                '${'total_payable'.tr}: ₹${c.totalPayable.toStringAsFixed(2)}',
+                '${'total_payable'.tr}: ₹${payableAmount.toStringAsFixed(2)}',
                 style: const TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
@@ -498,7 +618,7 @@ class CampaignPaymentDetailsController extends GetxController {
                             'method': methodRx.value,
                             'reference': ref,
                             'gateway_ref': ref,
-                            'amount': c.totalPayable,
+                            'amount': payableAmount,
                             'paid_at': DateTime.now().toIso8601String(),
                             if (notesCtrl.text.trim().isNotEmpty) 'notes': notesCtrl.text.trim(),
                           },

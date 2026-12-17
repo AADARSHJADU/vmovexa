@@ -52,9 +52,52 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
           },
         ),
         bottomNavigationBar: SafeArea(top: false, child: _buildBottomNav()),
-        // bottomNavigationBar: _buildBottomNav(),
+        floatingActionButton: index == 1 ? _buildCreateCampaignFab() : null,
       );
     });
+  }
+
+  Widget _buildCreateCampaignFab() {
+    return FloatingActionButton.extended(
+      heroTag: 'gov_create_campaign_fab',
+      onPressed: controller.createNewCampaign,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      highlightElevation: 0,
+      extendedPadding: EdgeInsets.zero,
+      shape: const StadiumBorder(),
+      label: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: AppTheme.primaryGradient,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF9333EA).withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.add_rounded, color: Colors.white, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              'gov_campaigns_create_btn'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildTopHeader(BuildContext context, int index) {
@@ -2208,6 +2251,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 color: const Color(0xFF3B82F6),
                 backgroundColor: AppColors.cardBg,
                 child: ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 84),
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
                   ),

@@ -1178,7 +1178,9 @@
 //   }
 // }
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/campaign_details_controller.dart';
 import '../../create_campaign/widgets/campaign_geofence_widget.dart';
@@ -2139,7 +2141,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   // TAB 2: CREATIVES & FLEET TARGETING
   // ==========================================================
   Widget _buildMediaFleetSection(CampaignModel c) {
-    final mediaList = controller.mediaItems;
+    final hasAdConfigs = c.advertisementConfigurations.isNotEmpty;
     final mqtt = controller.mqttStatus;
     final isMqttConnected = mqtt['mqttConnected'] == true || mqtt['brokerConnected'] == true;
     final onlineEdge = int.tryParse((mqtt['onlineEdgeDevices'] ?? mqtt['onlineDevices'] ?? 0).toString()) ?? 0;
@@ -2148,109 +2150,45 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (c.advertisementConfigurations.isNotEmpty) ...[
+        if (hasAdConfigs) ...[
           _buildIndependentAdsSection(c),
           const SizedBox(height: 16),
         ],
-        // 2A. Creative Assets Gallery (Real media items from c.media / mediaUrl / videoUrl)
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.video_collection_outlined, color: Color(0xFF8B5CF6), size: 16),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'creative_media_assets_title'.tr,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
-                    ),
-                    child: Text(
-                      '${mediaList.length} ${'attached_assets_suffix'.tr}',
-                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (mediaList.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Text(
-                    'no_creative_assets_msg'.tr,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
-                  ),
-                )
-              else
-                Column(
-                  children: mediaList.map((item) => _buildMediaAssetCard(item)).toList(),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
+        if (controller.unlinkedMediaItems.isNotEmpty || !hasAdConfigs) ...[
+          _buildUnlinkedCreativeAssetsCard(controller.unlinkedMediaItems),
+          const SizedBox(height: 16),
+        ],
 
         // 2B. Geofence Locations OR Targeted Transit Inventory
-        if (c.isGeofence)
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CampaignGeofenceWidget(
-                  values: c.geofences,
-                  readOnly: true,
-                  campaignId: c.id,
-                ),
-                if (c.deliverySummary != null) ...[
-                  const SizedBox(height: 10),
-                  CampaignGeofenceSummaryWidget(
-                    deliveryMode: 'geofence',
-                    geofences: c.geofences,
-                    deliverySummary: c.deliverySummary,
+        if (c.isGeofence) ...[
+          if (!hasAdConfigs)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CampaignGeofenceWidget(
+                    values: c.geofences,
+                    readOnly: true,
+                    campaignId: c.id,
                   ),
+                  if (c.deliverySummary != null) ...[
+                    const SizedBox(height: 10),
+                    CampaignGeofenceSummaryWidget(
+                      deliveryMode: 'geofence',
+                      geofences: c.geofences,
+                      deliverySummary: c.deliverySummary,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          )
-        else
+        ] else
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -2509,244 +2447,6 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     );
   }
 
-  Widget _buildMediaAssetCard(NormalizedCampaignMedia item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  AdvertiserL10n.mediaType(item.type).toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${item.resolution} · ${item.duration} · ${item.size}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
-          ),
-          const SizedBox(height: 10),
-          if (item.type == 'Image')
-            GestureDetector(
-              onTap: () {
-                if (item.url.isEmpty) return;
-                Get.dialog(
-                  Dialog(
-                    backgroundColor: const Color(0xFF0F172A),
-                    insetPadding: const EdgeInsets.all(16),
-                    child: Stack(
-                      children: [
-                        InteractiveViewer(
-                          child: Image.network(item.url, fit: BoxFit.contain),
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: IconButton(
-                            icon: const Icon(Icons.close, color: Colors.white),
-                            onPressed: () => Get.back(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  color: Colors.black,
-                  child: Image.network(
-                    item.url,
-                    fit: BoxFit.contain,
-                    loadingBuilder: (ctx, child, prog) => prog == null
-                        ? child
-                        : const SizedBox(
-                            height: 140,
-                            child: Center(child: CircularProgressIndicator(color: Color(0xFF8B5CF6))),
-                          ),
-                    errorBuilder: (_, _, _) => SizedBox(
-                      height: 120,
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.broken_image_outlined, color: AppColors.textMuted, size: 32),
-                            const SizedBox(height: 6),
-                            TextButton.icon(
-                              onPressed: () => controller.openExternalUrl(item.url),
-                              icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                              label: Text('open_media_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else if (item.type == 'Video')
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Column(
-                children: [
-                  const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF8B5CF6), size: 46),
-                  const SizedBox(height: 8),
-                  if (item.url.isNotEmpty)
-                    Text(
-                      item.url,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10),
-                    ),
-                  const SizedBox(height: 10),
-                  CustomButton(
-                    width: 185,
-                    height: 36,
-                    text: 'play_open_video_btn'.tr,
-                    isGradient: true,
-                    onTap: () => controller.openExternalUrl(item.url),
-                    prefixIcon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
-                  ),
-                ],
-              ),
-            )
-          else if (item.type == 'PDF')
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.cardBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Column(
-                children: [
-                  const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFF43F5E), size: 40),
-                  const SizedBox(height: 6),
-                  Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 2),
-                  Text('${item.size} · ${'vector_doc_displays_label'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
-                  const SizedBox(height: 10),
-                  CustomButton(
-                    width: 175,
-                    height: 36,
-                    text: 'open_pdf_btn'.tr,
-                    isGradient: true,
-                    onTap: () => controller.openExternalUrl(item.url),
-                    prefixIcon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 14),
-                  ),
-                ],
-              ),
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (item.youtubeId != null && item.thumbUrl.isNotEmpty) ...[
-                  GestureDetector(
-                    onTap: () => controller.openExternalUrl(item.rawUrl),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Image.network(
-                            item.thumbUrl,
-                            width: double.infinity,
-                            height: 165,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.72),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.link_rounded, color: Color(0xFF60A5FA), size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item.rawUrl,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        onPressed: () => controller.openExternalUrl(item.rawUrl),
-                        child: Text(
-                          item.youtubeId != null ? 'watch_on_youtube_btn'.tr : 'visit_link_btn'.tr,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFleetMetricTile(String value, String label, Color valueColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -2794,7 +2494,8 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 3A. Broadcast Schedule & Airtime Operating Window
+        // 3A. Broadcast Schedule & Airtime Operating Window (Legacy campaigns without advertisementConfigurations)
+        if (c.advertisementConfigurations.isEmpty) ...[
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -2953,6 +2654,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           ),
         ),
         const SizedBox(height: 16),
+        ],
 
         // 3B. Budget & Itemized Tax Invoice Breakdown (Real paymentBreakdown from API - no fake GST)
         Container(
@@ -4147,6 +3849,188 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     );
   }
 
+  Widget _buildUnlinkedCreativeAssetsCard(List<NormalizedCampaignMedia> assets) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.video_library_outlined, size: 16, color: Color(0xFF6366F1)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'creative_media_assets_title'.tr,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                ),
+                child: Text(
+                  '${assets.length} ${'attached_assets_suffix'.tr}',
+                  style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: AppColors.cardBorder, height: 20),
+          if (assets.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                'no_creative_assets_msg'.tr,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+              ),
+            )
+          else
+            Column(
+              children: assets.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final asset = entry.value;
+                final isVideo = asset.type == 'Video';
+                final isPdf = asset.type == 'PDF';
+                final isUrl = asset.type == 'URL';
+
+                return Container(
+                  margin: EdgeInsets.only(bottom: idx == assets.length - 1 ? 0 : 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${idx + 1}. ${asset.name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.45)),
+                            ),
+                            child: Text(
+                              asset.type.toUpperCase(),
+                              style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${asset.resolution} · ${asset.duration} · ${asset.size}',
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                      ),
+                      const SizedBox(height: 10),
+                      if (!isVideo && !isPdf && !isUrl && asset.url.isNotEmpty)
+                        GestureDetector(
+                          onTap: () => _openFullImageDialog(asset.url),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.network(
+                              asset.url,
+                              width: double.infinity,
+                              height: 150,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => TextButton.icon(
+                                onPressed: () => controller.openExternalUrl(asset.url),
+                                icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                                label: Text('open_media_btn'.tr, style: const TextStyle(fontSize: 11)),
+                              ),
+                            ),
+                          ),
+                        )
+                      else if (isVideo)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E293B),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            icon: const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF60A5FA), size: 18),
+                            label: Text('play_open_video_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                            onPressed: () => controller.openExternalUrl(asset.url),
+                          ),
+                        )
+                      else if (isPdf)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E293B),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            icon: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFEF4444), size: 18),
+                            label: Text('open_pdf_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                            onPressed: () => controller.openExternalUrl(asset.url),
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1E293B),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            icon: const Icon(Icons.link_rounded, color: Color(0xFF38BDF8), size: 18),
+                            label: Text(
+                              asset.youtubeId != null ? 'watch_on_youtube_btn'.tr : 'visit_link_btn'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                            ),
+                            onPressed: () => controller.openExternalUrl(asset.url),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildIndependentAdsSection(CampaignModel c) {
     final ads = c.advertisementConfigurations;
     if (ads.isEmpty) return const SizedBox.shrink();
@@ -4164,18 +4048,18 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Independent Screen Advertisements',
-                      style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                      'independent_screen_ads_title'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(
-                      'Content, screen, geo-fences, schedule and rotation remain linked per advertisement.',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      'independent_screen_ads_sub'.tr,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -4189,7 +4073,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                 ),
                 child: Text(
-                  '${ads.length} ad(s)',
+                  'ads_count_badge'.trParams({'count': ads.length.toString()}),
                   style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -4240,11 +4124,32 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    ad.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          ad.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                      if (!ad.isEnabled) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEF4444).withValues(alpha: 0.16),
+                                            borderRadius: BorderRadius.circular(4),
+                                            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.45)),
+                                          ),
+                                          child: Text(
+                                            'status_disabled'.tr,
+                                            style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 9, fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -4282,56 +4187,9 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                             const Divider(color: Color(0xFF1E293B), height: 16),
                             _buildAdMediaPlaylistBox(ad),
                             const SizedBox(height: 10),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: _buildAdMetaMiniCard(
-                                    heading: 'GEO-FENCES',
-                                    title: '${ad.geofences.length} zone(s)',
-                                    bodyLines: ad.geofences.asMap().entries.map((e) {
-                                      final f = e.value;
-                                      final km = (f.radiusM / 1000).toStringAsFixed(1);
-                                      final lbl = f.label.isNotEmpty ? f.label : 'Zone ${e.key + 1}';
-                                      return '$lbl · $km km';
-                                    }).toList(),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildAdMetaMiniCard(
-                                    heading: 'FLIGHT',
-                                    title: '${ad.startDate} → ${ad.endDate}',
-                                    bodyLines: [
-                                      ad.activeDays.isNotEmpty ? ad.activeDays.join(', ') : 'All days',
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: _buildAdMetaMiniCard(
-                                    heading: 'ROTATION',
-                                    title: '${ad.displayDurationSec}s · Weight ${ad.rotationWeight}',
-                                    bodyLines: [
-                                      '${ad.priority} priority · ${ad.fallbackBehavior == 'default' ? 'Default content' : 'Pause ad'}',
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildAdMetaMiniCard(
-                                    heading: 'AVAILABILITY',
-                                    title: ad.availabilityStatus,
-                                    bodyLines: [ad.availabilityMessage],
-                                  ),
-                                ),
-                              ],
-                            ),
+                            _buildAdGeoLocationsBox(ad),
+                            const SizedBox(height: 10),
+                            _buildAdScheduleDeliveryBox(ad),
                           ],
                         ),
                       ),
@@ -4443,7 +4301,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Media playlist (${items.length})',
+                        'media_playlist_count'.trParams({'count': items.length.toString()}),
                         style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -4460,7 +4318,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
                 child: items.isEmpty
-                    ? const Text('No media attached.', style: TextStyle(color: AppColors.textMuted, fontSize: 11))
+                    ? Text('no_media_attached'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11))
                     : Column(
                         children: items.asMap().entries.map((entry) {
                           final idx = entry.key;
@@ -4532,15 +4390,244 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     });
   }
 
-  Widget _buildAdMetaMiniCard({
-    required String heading,
-    required String title,
-    required List<String> bodyLines,
-  }) {
+  Widget _buildAdGeoLocationsBox(CampaignAdConfigModel ad) {
+    final fences = ad.geofences;
+    final validFences = fences.where((f) => f.latitude != null && f.longitude != null).toList();
+
+    return Obx(() {
+      final showGeo = controller.expandedGeoAdIds.contains(ad.id);
+      return Container(
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () => controller.toggleAdGeo(ad.id),
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'geo_locations_count'.trParams({'count': fences.length.toString()}),
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Icon(
+                      showGeo ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showGeo)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (fences.isEmpty)
+                      Text('no_locations_selected'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11))
+                    else
+                      ...fences.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final f = entry.value;
+                        final kmVal = f.radiusM / 1000.0;
+                        final kmText = kmVal == kmVal.roundToDouble() ? kmVal.toStringAsFixed(0) : kmVal.toStringAsFixed(1);
+                        final title = f.label.trim().isNotEmpty ? f.label.trim() : 'location_n'.trParams({'n': '${idx + 1}'});
+                        return Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.only(top: idx == 0 ? 4 : 6),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F172A),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                              ),
+                              if (f.address.trim().isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  f.address.trim(),
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                                ),
+                              ],
+                              const SizedBox(height: 4),
+                              Text(
+                                'geo_coords_summary'.trParams({
+                                  'radius': kmText,
+                                  'lat': f.latitude != null ? f.latitude!.toString() : '-',
+                                  'lng': f.longitude != null ? f.longitude!.toString() : '-',
+                                }),
+                                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    if (validFences.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 165,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: LatLng(validFences.first.latitude!, validFences.first.longitude!),
+                            initialZoom: validFences.length == 1 ? 12.0 : 10.0,
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.vmovexa.app',
+                            ),
+                            CircleLayer(
+                              circles: [
+                                for (final f in validFences)
+                                  CircleMarker(
+                                    point: LatLng(f.latitude!, f.longitude!),
+                                    radius: f.radiusM.toDouble(),
+                                    useRadiusInMeter: true,
+                                    color: const Color(0xFF2563EB).withValues(alpha: 0.16),
+                                    borderColor: const Color(0xFF2563EB),
+                                    borderStrokeWidth: 2.0,
+                                  ),
+                              ],
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                for (final f in validFences)
+                                  Marker(
+                                    point: LatLng(f.latitude!, f.longitude!),
+                                    width: 20,
+                                    height: 20,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF2563EB),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white, width: 2),
+                                        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildAdScheduleDeliveryBox(CampaignAdConfigModel ad) {
+    final screenNames = ad.screensDisplayLabel.replaceAll(' screen', '');
+    final scheduleLabel = ad.scheduleType == 'shift' ? ad.shiftDisplayLabel : 'exact_slot_label'.tr;
+    final runningTime = '${ad.startTime} - ${ad.endTime}${ad.endsNextDay ? ' (+1 day)' : ''}';
+    final dates = '${ad.startDate.isNotEmpty ? ad.startDate : '-'} - ${ad.endDate.isNotEmpty ? ad.endDate : '-'}';
+    final activeDays = ad.activeDays.isNotEmpty ? ad.activeDays.map(controller.getDayLabel).join(', ') : '-';
+    final durationText = 'seconds_count'.trParams({'sec': ad.displayDurationSec.toString()});
+    final fallbackText = ad.fallbackBehavior == 'default' ? 'fallback_default_content'.tr : 'fallback_pause_ad'.tr;
+
+    final rows = <MapEntry<String, String>>[
+      MapEntry('screen_label'.tr, screenNames),
+      MapEntry('schedule_label'.tr, scheduleLabel),
+      MapEntry('running_time_label'.tr, runningTime),
+      MapEntry('dates_label'.tr, dates),
+      MapEntry('active_days_label'.tr, activeDays),
+      MapEntry('display_duration_label'.tr, durationText),
+      MapEntry('priority_label'.tr, ad.priority),
+      MapEntry('rotation_weight_label'.tr, '${ad.rotationWeight}'),
+      MapEntry('outside_zone_gps_label'.tr, fallbackText),
+    ];
+
+    return Obx(() {
+      final showSchedule = controller.expandedScheduleAdIds.contains(ad.id);
+      return Container(
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () => controller.toggleAdSchedule(ad.id),
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'schedule_and_delivery'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Icon(
+                      showSchedule ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showSchedule)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
+                child: Column(
+                  children: [
+                    for (int i = 0; i < rows.length; i += 2) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildScheduleFieldItem(rows[i].key, rows[i].value)),
+                          const SizedBox(width: 10),
+                          if (i + 1 < rows.length)
+                            Expanded(child: _buildScheduleFieldItem(rows[i + 1].key, rows[i + 1].value))
+                          else
+                            const Expanded(child: SizedBox.shrink()),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildScheduleFieldItem(String label, String value) {
     return Container(
-      padding: const EdgeInsets.all(9),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: const Color(0xFF0F172A),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.cardBorder),
       ),
@@ -4548,26 +4635,15 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            heading,
+            label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
           ),
           const SizedBox(height: 3),
           Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            value,
             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          ...bodyLines.map(
-            (line) => Text(
-              line,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5),
-            ),
           ),
         ],
       ),

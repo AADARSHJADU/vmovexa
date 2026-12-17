@@ -88,6 +88,54 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           ),
         );
       }),
+      floatingActionButton: Obx(
+        () => controller.selectedNavIndex.value == 1
+            ? _buildCreateCampaignFab()
+            : const SizedBox.shrink(),
+      ),
+    );
+  }
+
+  Widget _buildCreateCampaignFab() {
+    return FloatingActionButton.extended(
+      heroTag: 'advertiser_create_campaign_fab',
+      onPressed: controller.goToCreateCampaign,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      highlightElevation: 0,
+      extendedPadding: EdgeInsets.zero,
+      shape: const StadiumBorder(),
+      label: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: AppTheme.primaryGradient,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF9333EA).withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.add_rounded, color: Colors.white, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              'create_campaign'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1869,10 +1917,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 // CAMPAIGNS TAB (Index 1)
 // ==========================================
   Widget _buildCampaignsTab() {
-    return Stack(
+    return Column(
       children: [
-        Column(
-          children: [
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -2171,20 +2217,6 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 );
               }),
             ),
-          ],
-        ),
-        Positioned(
-          bottom: 20,
-          right: 20,
-          child: CustomButton(
-            width: 140,
-            height: 40,
-            text: 'create_campaign'.tr,
-            isGradient: true,
-            onTap: controller.goToCreateCampaign,
-            // prefixIcon: const Icon(Icons.add, color: Colors.white, size: 20),
-          ),
-        ),
       ],
     );
   }

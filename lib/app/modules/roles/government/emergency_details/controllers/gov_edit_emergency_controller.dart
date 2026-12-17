@@ -1,5 +1,7 @@
 // lib/app/modules/roles/government/emergency_details/controllers/gov_edit_emergency_controller.dart
 import 'dart:async';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +10,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
+import 'package:vmovexa/app/data/services/http_client_service.dart';
 
 class GovEditEmergencyController extends GetxController {
   final GovernmentService _govService = GovernmentService.to;
@@ -255,6 +258,15 @@ class GovEditEmergencyController extends GetxController {
       if (format == 'Video') {
         final XFile? file = await _mediaPicker.pickVideo(source: ImageSource.gallery);
         if (file != null) {
+          if (!HttpClientService.isSupportedVideoPath(file.path)) {
+            Get.snackbar(
+              'common.error'.tr,
+              'unsupported_video_format'.tr,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+            );
+            return;
+          }
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
           mediaItems.add(EmergencyMediaItem(
@@ -270,16 +282,87 @@ class GovEditEmergencyController extends GetxController {
           ));
           selectedPreviewIndex.value = mediaItems.length - 1;
         }
+      } else if (format == 'PDF') {
+        final List<PlatformFile> files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+        );
+        if (files.isNotEmpty) {
+          final picked = files.first;
+          final path = picked.path;
+          if (path == null || path.isEmpty) return;
+          final int fileBytes = await File(path).length();
+          final sizeMb = (fileBytes / (1024 * 1024)).toStringAsFixed(1);
+          mediaItems.add(EmergencyMediaItem(
+            id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
+            name: picked.name,
+            type: 'PDF',
+            localPath: path,
+            previewUrl: path,
+            size: '$sizeMb MB',
+            resolution: '1920x1080',
+            durationSec: 15,
+            displayDurationSec: 15,
+          ));
+          selectedPreviewIndex.value = mediaItems.length - 1;
+        }
+      } else if (format == 'All') {
+        final List<PlatformFile> files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: [
+            'jpg',
+            'jpeg',
+            'png',
+            'webp',
+            'gif',
+            'mp4',
+            'webm',
+            'mov',
+            'avi',
+            'mkv',
+            'pdf',
+          ],
+        );
+        if (files.isNotEmpty) {
+          for (final picked in files) {
+            final path = picked.path;
+            if (path == null || path.isEmpty) continue;
+            final ext = HttpClientService.extractExtension(path.isNotEmpty ? path : picked.name);
+            final String resolvedType;
+            if (ext == 'pdf') {
+              resolvedType = 'PDF';
+            } else if (HttpClientService.allowedVideoExtensions.contains(ext)) {
+              resolvedType = 'Video';
+            } else {
+              resolvedType = 'Image';
+            }
+            final int fileBytes = await File(path).length();
+            final sizeMb = (fileBytes / (1024 * 1024)).toStringAsFixed(1);
+            mediaItems.add(EmergencyMediaItem(
+              id: 'emg_${DateTime.now().millisecondsSinceEpoch}_${mediaItems.length}',
+              name: picked.name,
+              type: resolvedType,
+              localPath: path,
+              previewUrl: path,
+              size: '$sizeMb MB',
+              resolution: '1920x1080',
+              durationSec: 15,
+              displayDurationSec: 15,
+            ));
+          }
+          if (mediaItems.isNotEmpty) {
+            selectedPreviewIndex.value = mediaItems.length - 1;
+          }
+        }
       } else {
         final XFile? file = await _mediaPicker.pickImage(source: ImageSource.gallery);
         if (file != null) {
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
-          final type = format == 'PDF' ? 'PDF' : 'Image';
           mediaItems.add(EmergencyMediaItem(
             id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
             name: file.name,
-            type: type,
+            type: 'Image',
             localPath: file.path,
             previewUrl: file.path,
             size: '$sizeMb MB',
@@ -382,7 +465,10 @@ class GovEditEmergencyController extends GetxController {
         final isHttp = uploadedUrl.startsWith('http://') || uploadedUrl.startsWith('https://');
         if (!isHttp && item.localPath != null && item.localPath!.isNotEmpty) {
           try {
-            final upRes = await _govService.uploadCampaignMedia(item.localPath!, purpose: 'emergency');
+            final isVideo = item.type.toLowerCase() == 'video';
+            final upRes = isVideo
+                ? await _govService.uploadVideoFile(item.localPath!, purpose: 'emergency')
+                : await _govService.uploadCampaignMedia(item.localPath!, purpose: 'emergency');
             if (upRes.success && upRes.data != null) {
               final raw = upRes.data!['url']?.toString() ??
                   upRes.data!['file_url']?.toString() ??
@@ -470,6 +556,8 @@ class GovEditEmergencyController extends GetxController {
 
       final res = await _govService.updateEmergencyBroadcast(broadcast!.id!, payload);
       if (res.success) {
+        // Pop Edit Screen BEFORE showing snackbar so Get.back() closes the route, not the snackbar overlay.
+        Get.back(result: true, closeOverlays: true);
         Get.snackbar(
           'common.success'.tr,
           'gov_emergency.broadcast_updated'.tr,
@@ -477,7 +565,6 @@ class GovEditEmergencyController extends GetxController {
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
         );
-        Get.back(result: true);
       } else {
         Get.snackbar(
           'error'.tr,

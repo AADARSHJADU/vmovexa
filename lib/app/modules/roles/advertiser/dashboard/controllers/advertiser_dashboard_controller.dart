@@ -1236,9 +1236,10 @@ class AdvertiserDashboardController extends GetxController {
     busyCampaignId.value = c.id;
     try {
       final res = await _service.sharePaymentLink(c.id, {'channel': channel});
+      final msg = (res.message != null && res.message!.trim().isNotEmpty) ? res.message!.trim() : null;
       if (res.success) {
         Get.snackbar('success'.tr,
-          'payment_link_dispatched_channel'.trParams({'channel': channel}),
+          msg ?? 'payment_link_dispatched_channel'.trParams({'channel': channel}),
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -1248,7 +1249,7 @@ class AdvertiserDashboardController extends GetxController {
       } else {
         Get.snackbar(
           'error_title'.tr,
-          res.message ?? 'payment_link_send_failed'.tr,
+          msg ?? 'payment_link_send_failed'.tr,
           backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,

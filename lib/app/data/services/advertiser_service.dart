@@ -437,12 +437,30 @@ class AdvertiserService extends GetxService {
 
   /// POST /api/v1/campaigns/:id/share-payment-link
   Future<ApiResponseModel<Map<String, dynamic>>> sharePaymentLink(String id, Map<String, dynamic> data) async {
-    return _http.post<Map<String, dynamic>>(
+    final res = await _http.post<Map<String, dynamic>>(
       ApiConstants.campaignSharePaymentLink(id),
       body: data,
       requiresAuth: true,
       create: (res) => res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{},
     );
+    final inner = res.data;
+    if (res.success && inner != null) {
+      final innerSuccess = inner['success'];
+      final bool resolvedSuccess = innerSuccess is bool
+          ? innerSuccess
+          : (innerSuccess == null ? true : innerSuccess.toString().toLowerCase() == 'true');
+      final innerMsg = inner['message']?.toString().trim();
+      return ApiResponseModel<Map<String, dynamic>>(
+        success: resolvedSuccess,
+        message: (innerMsg != null && innerMsg.isNotEmpty) ? innerMsg : res.message,
+        data: inner,
+        error: resolvedSuccess ? res.error : (inner['code']?.toString() ?? res.error),
+        errors: res.errors,
+        statusCode: res.statusCode,
+        meta: res.meta,
+      );
+    }
+    return res;
   }
 
   /// GET /api/v1/billing/wallet

@@ -157,6 +157,47 @@ class HttpClientService extends GetxService {
     );
   }
 
+  static const Map<String, String> _extensionMimeTypes = {
+    'mp4': 'video/mp4',
+    'webm': 'video/webm',
+    'mov': 'video/quicktime',
+    'avi': 'video/x-msvideo',
+    'mkv': 'video/x-matroska',
+    'jpg': 'image/jpeg',
+    'jpeg': 'image/jpeg',
+    'png': 'image/png',
+    'webp': 'image/webp',
+    'gif': 'image/gif',
+    'pdf': 'application/pdf',
+  };
+
+  static const Set<String> allowedVideoExtensions = {'mp4', 'webm', 'mov', 'avi', 'mkv'};
+
+  static String extractExtension(String filePath) {
+    final baseName = filePath.replaceAll(r'\', '/').split('/').last;
+    final dotIdx = baseName.lastIndexOf('.');
+    if (dotIdx == -1 || dotIdx >= baseName.length - 1) return '';
+    return baseName.substring(dotIdx + 1).toLowerCase().trim();
+  }
+
+  static bool isSupportedVideoPath(String filePath) {
+    final ext = extractExtension(filePath);
+    return ext.isEmpty || allowedVideoExtensions.contains(ext);
+  }
+
+  static http.MediaType? _resolveMediaType(String filePath, String endpoint) {
+    final ext = extractExtension(filePath);
+    final mime = _extensionMimeTypes[ext];
+    if (mime != null) {
+      final parts = mime.split('/');
+      return http.MediaType(parts[0], parts[1]);
+    }
+    if (endpoint == ApiConstants.uploadsVideo && ext.isEmpty) {
+      return http.MediaType('video', 'mp4');
+    }
+    return null;
+  }
+
   /// Multipart File Upload (e.g. POST /uploads, /uploads/video, /uploads/document)
   Future<ApiResponseModel<Map<String, dynamic>>> uploadFile({
     required String filePath,
@@ -194,10 +235,24 @@ class HttpClientService extends GetxService {
         );
       }
 
-      request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+      final baseName = filePath.replaceAll(r'\', '/').split('/').last;
+      final ext = extractExtension(filePath);
+      final mediaType = _resolveMediaType(filePath, endpoint);
+      final uploadFilename = (endpoint == ApiConstants.uploadsVideo && ext.isEmpty)
+          ? '$baseName.mp4'
+          : baseName;
+
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          fileField,
+          filePath,
+          filename: uploadFilename,
+          contentType: mediaType,
+        ),
+      );
 
       if (kDebugMode) {
-        debugPrint('➡️ [MULTIPART POST] $uri (file: $filePath, field: $fileField, purpose: $purpose)');
+        debugPrint('➡️ [MULTIPART POST] $uri (file: $filePath, field: $fileField, purpose: $purpose, contentType: ${mediaType?.mimeType ?? 'default'})');
       }
 
       final streamedResponse = await request.send().timeout(timeout);

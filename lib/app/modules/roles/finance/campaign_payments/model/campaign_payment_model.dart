@@ -1,5 +1,111 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/data/constants/api_constants.dart';
+import 'package:vmovexa/app/data/models/campaign_model.dart' as cm;
+
+class SavedBreakdownItem {
+  final String key;
+  final String label;
+  final double amount;
+  final String type;
+
+  const SavedBreakdownItem({
+    required this.key,
+    required this.label,
+    required this.amount,
+    required this.type,
+  });
+
+  bool get isTax =>
+      type == 'tax' ||
+      RegExp(r'(^|_)(cgst|sgst|igst|cess)($|_)', caseSensitive: false).hasMatch(key);
+
+  bool get isDiscount => type == 'discount' || amount < 0;
+}
+
+class SavedPaymentBreakdown {
+  final bool available;
+  final List<SavedBreakdownItem> items;
+  final double? taxableAmount;
+  final double? taxAmount;
+  final double? totalAmount;
+
+  const SavedPaymentBreakdown({
+    this.available = false,
+    this.items = const [],
+    this.taxableAmount,
+    this.taxAmount,
+    this.totalAmount,
+  });
+
+  static double? toSavedAmount(dynamic value) {
+    if (value == null) return null;
+    final str = value.toString().replaceAll(',', '').trim();
+    if (str.isEmpty) return null;
+    final parsed = double.tryParse(str);
+    return (parsed != null && parsed.isFinite) ? parsed : null;
+  }
+
+  factory SavedPaymentBreakdown.fromRaw(dynamic rawBreakdown) {
+    dynamic source = rawBreakdown;
+    if (source is String && source.trim().isNotEmpty) {
+      try {
+        source = jsonDecode(source);
+      } catch (_) {
+        source = null;
+      }
+    }
+
+    if (source == null || (source is! Map && source is! List)) {
+      return const SavedPaymentBreakdown();
+    }
+
+    final dynamic rawItems = source is List
+        ? source
+        : (source['items'] is List
+            ? source['items']
+            : (source['price_breakdown'] is List ? source['price_breakdown'] : const []));
+
+    final List<SavedBreakdownItem> items = [];
+    if (rawItems is List) {
+      for (int i = 0; i < rawItems.length; i++) {
+        final item = rawItems[i];
+        if (item is! Map) continue;
+        final amount = toSavedAmount(item['amount'] ?? item['value']);
+        final label = (item['label'] ?? item['name'] ?? item['description'] ?? item['key'] ?? '').toString().trim();
+        if (amount == null || label.isEmpty) continue;
+        items.add(
+          SavedBreakdownItem(
+            key: (item['key'] ?? item['code'] ?? item['id'] ?? 'saved-item-$i').toString(),
+            label: label,
+            amount: amount,
+            type: (item['type'] ?? item['category'] ?? '').toString().toLowerCase(),
+          ),
+        );
+      }
+    }
+
+    final derivedTaxable = items.where((i) => !i.isTax).fold<double>(0.0, (s, i) => s + i.amount);
+    final derivedTax = items.where((i) => i.isTax).fold<double>(0.0, (s, i) => s + i.amount);
+    final derivedTotal = items.fold<double>(0.0, (s, i) => s + i.amount);
+
+    final sourceMap = source is Map ? source : const <String, dynamic>{};
+    final taxableAmount = toSavedAmount(sourceMap['taxableAmount'] ?? sourceMap['subtotal'] ?? sourceMap['baseAmount']);
+    final taxAmount = toSavedAmount(sourceMap['gstAmount'] ?? sourceMap['taxAmount']);
+    final totalAmount = toSavedAmount(sourceMap['totalAmount']);
+
+    final available = items.isNotEmpty || taxableAmount != null || taxAmount != null || totalAmount != null;
+
+    return SavedPaymentBreakdown(
+      available: available,
+      items: items,
+      taxableAmount: taxableAmount ?? (items.isNotEmpty ? derivedTaxable : null),
+      taxAmount: taxAmount ?? (items.isNotEmpty ? derivedTax : null),
+      totalAmount: totalAmount ?? (items.isNotEmpty ? derivedTotal : null),
+    );
+  }
+}
 
 class CampaignMediaAsset {
   final String id;
@@ -34,9 +140,16 @@ class CampaignPaymentModel {
   final String brandName;
   final String status; // 'live', 'approved', 'completed', 'paused', 'rejected'
   final String paymentStatus; // 'paid', 'pending'
-  final double budget; // Base / Taxable
-  final double taxAmount; // GST
-  final double totalPayable; // Gross Incl. GST
+  // Financials (list card summary values — never invent 18% GST)
+  final double budget; // List Base / Taxable fallback
+  final double taxAmount; // List Tax
+  final double totalPayable; // List Total Payable
+  // Persisted Detail Billing (strictly nullable when no breakdown is saved)
+  final SavedPaymentBreakdown savedBreakdown;
+  final bool paymentBreakdownAvailable;
+  final double? detailTaxableAmount;
+  final double? detailTaxAmount;
+  final double? detailTotalPayable;
   final String? paymentMethod;
   final String? paymentToken;
   final String? scheduleStatus;
@@ -67,8 +180,9 @@ class CampaignPaymentModel {
   final String gatewayRef;
   final String collectorName;
 
-  // Media
+  // Media & Independent Advertisement Configurations
   final List<CampaignMediaAsset> media;
+  final List<cm.CampaignAdConfigModel> advertisementConfigurations;
   final Map<String, dynamic> rawData;
 
   const CampaignPaymentModel({
@@ -81,6 +195,11 @@ class CampaignPaymentModel {
     required this.budget,
     required this.taxAmount,
     required this.totalPayable,
+    this.savedBreakdown = const SavedPaymentBreakdown(),
+    this.paymentBreakdownAvailable = false,
+    this.detailTaxableAmount,
+    this.detailTaxAmount,
+    this.detailTotalPayable,
     this.paymentMethod,
     this.paymentToken,
     this.scheduleStatus,
@@ -107,6 +226,7 @@ class CampaignPaymentModel {
     required this.gatewayRef,
     required this.collectorName,
     required this.media,
+    this.advertisementConfigurations = const [],
     required this.rawData,
   });
 
@@ -125,10 +245,19 @@ class CampaignPaymentModel {
     final statusStr = (json['status'] ?? 'pending').toString().toLowerCase();
     final paymentStatusStr = (json['payment_status'] ?? json['paymentStatus'] ?? 'pending').toString().toLowerCase();
 
-    // Financials
-    final parsedBudget = double.tryParse((json['taxable_amount'] ?? json['budget'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
-    final parsedTax = double.tryParse((json['tax_amount'] ?? (parsedBudget * 0.18)).toString().replaceAll(',', '')) ?? 0.0;
-    final parsedTotal = double.tryParse((json['total_payable'] ?? json['total_amount'] ?? json['total'] ?? (parsedBudget + parsedTax)).toString().replaceAll(',', '')) ?? (parsedBudget + parsedTax);
+    // Financials: Detail totals strictly use persisted breakdown / saved fields (never invent 18% GST)
+    final savedBreakdown = SavedPaymentBreakdown.fromRaw(json['payment_breakdown'] ?? json['paymentBreakdown']);
+    final bool breakdownFlag = json['payment_breakdown_available'] == true;
+    final double? savedTaxable = savedBreakdown.taxableAmount ?? SavedPaymentBreakdown.toSavedAmount(json['taxable_amount']);
+    final double? savedTax = savedBreakdown.taxAmount ?? SavedPaymentBreakdown.toSavedAmount(json['tax_amount']);
+    final double? savedTotal = savedBreakdown.totalAmount ?? SavedPaymentBreakdown.toSavedAmount(json['total_payable']);
+    final bool hasBreakdown = breakdownFlag || savedBreakdown.available;
+
+    // List card amounts mirror Admin Panel FinanceCampaignPaymentsPage.jsx (budget fallback, GST 0 if absent)
+    final double parsedBudget = SavedPaymentBreakdown.toSavedAmount(json['taxable_amount'] ?? json['budget']) ?? 0.0;
+    final double parsedTax = SavedPaymentBreakdown.toSavedAmount(json['tax_amount']) ?? 0.0;
+    final double parsedTotal = SavedPaymentBreakdown.toSavedAmount(json['total_payable'] ?? json['total_amount'] ?? json['total']) ??
+        (parsedBudget + parsedTax);
 
     // Dates & Schedule
     DateTime? start;
@@ -191,6 +320,11 @@ class CampaignPaymentModel {
           .toList();
     }
 
+    final adConfigs = cm.CampaignAdConfigModel.parseListFromCampaignJson(
+      json,
+      includeLegacyFallback: false,
+    );
+
     return CampaignPaymentModel(
       id: rawId,
       code: codeStr,
@@ -201,6 +335,11 @@ class CampaignPaymentModel {
       budget: parsedBudget,
       taxAmount: parsedTax,
       totalPayable: parsedTotal,
+      savedBreakdown: savedBreakdown,
+      paymentBreakdownAvailable: hasBreakdown,
+      detailTaxableAmount: savedTaxable,
+      detailTaxAmount: savedTax,
+      detailTotalPayable: savedTotal,
       paymentMethod: json['payment_method']?.toString() ?? pmt?['method']?.toString(),
       paymentToken: json['payment_token']?.toString() ?? json['token']?.toString(),
       scheduleStatus: json['schedule_status']?.toString(),
@@ -227,12 +366,54 @@ class CampaignPaymentModel {
       gatewayRef: gateRef,
       collectorName: colName,
       media: mediaList,
+      advertisementConfigurations: adConfigs,
       rawData: json,
     );
   }
 
   bool get isPaid => paymentStatus == 'paid';
   bool get isLive => status == 'live';
+  bool get hasSavedDetailTotal => paymentBreakdownAvailable || detailTotalPayable != null;
+
+  /// Top-level media assets not already linked to any advertisement configuration.
+  List<CampaignMediaAsset> get unlinkedMedia {
+    if (advertisementConfigurations.isEmpty) return media;
+    final linkedUrls = <String>{};
+    for (final ad in advertisementConfigurations) {
+      for (final m in ad.media) {
+        final raw = (m.fileUrl ?? '').trim();
+        if (raw.isNotEmpty) {
+          linkedUrls.add(raw);
+          final resolved = ApiConstants.resolveFileUrl(raw);
+          if (resolved.isNotEmpty) linkedUrls.add(resolved);
+        }
+      }
+    }
+    return media.where((item) {
+      final raw = item.fileUrl.trim();
+      final resolved = ApiConstants.resolveFileUrl(raw);
+      return !linkedUrls.contains(raw) && !linkedUrls.contains(resolved);
+    }).toList();
+  }
+
+  static String localizedStatusLabel(String status) {
+    switch (status.toLowerCase().trim()) {
+      case 'pending_approval':
+        return 'pending_approval'.tr;
+      case 'approved':
+        return 'approved'.tr;
+      case 'live':
+        return 'live'.tr;
+      case 'paused':
+        return 'status_paused'.tr;
+      case 'completed':
+        return 'completed'.tr;
+      case 'rejected':
+        return 'rejected'.tr;
+      default:
+        return status.replaceAll('_', ' ').capitalize ?? status;
+    }
+  }
 
   String get clientDisplayName {
     if (clientName.isNotEmpty) return clientName;

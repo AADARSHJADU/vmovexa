@@ -1,5 +1,7 @@
 // lib/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart
 import 'dart:async';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +13,7 @@ import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
+import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 // Alias for backwards compatibility with any existing view references
@@ -987,6 +990,15 @@ class GovernmentDashboardController extends GetxController {
       if (format == 'Video') {
         final XFile? file = await _mediaPicker.pickVideo(source: ImageSource.gallery);
         if (file != null) {
+          if (!HttpClientService.isSupportedVideoPath(file.path)) {
+            Get.snackbar(
+              'common.error'.tr,
+              'unsupported_video_format'.tr,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+            );
+            return;
+          }
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
           mediaItems.add(EmergencyMediaItem(
@@ -1002,16 +1014,87 @@ class GovernmentDashboardController extends GetxController {
           ));
           selectedPreviewIndex.value = mediaItems.length - 1;
         }
+      } else if (format == 'PDF') {
+        final List<PlatformFile> files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+        );
+        if (files.isNotEmpty) {
+          final picked = files.first;
+          final path = picked.path;
+          if (path == null || path.isEmpty) return;
+          final int fileBytes = await File(path).length();
+          final sizeMb = (fileBytes / (1024 * 1024)).toStringAsFixed(1);
+          mediaItems.add(EmergencyMediaItem(
+            id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
+            name: picked.name,
+            type: 'PDF',
+            localPath: path,
+            previewUrl: path,
+            size: '$sizeMb MB',
+            resolution: '1920x1080',
+            durationSec: 15,
+            displayDurationSec: 15,
+          ));
+          selectedPreviewIndex.value = mediaItems.length - 1;
+        }
+      } else if (format == 'All') {
+        final List<PlatformFile> files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: [
+            'jpg',
+            'jpeg',
+            'png',
+            'webp',
+            'gif',
+            'mp4',
+            'webm',
+            'mov',
+            'avi',
+            'mkv',
+            'pdf',
+          ],
+        );
+        if (files.isNotEmpty) {
+          for (final picked in files) {
+            final path = picked.path;
+            if (path == null || path.isEmpty) continue;
+            final ext = HttpClientService.extractExtension(path.isNotEmpty ? path : picked.name);
+            final String resolvedType;
+            if (ext == 'pdf') {
+              resolvedType = 'PDF';
+            } else if (HttpClientService.allowedVideoExtensions.contains(ext)) {
+              resolvedType = 'Video';
+            } else {
+              resolvedType = 'Image';
+            }
+            final int fileBytes = await File(path).length();
+            final sizeMb = (fileBytes / (1024 * 1024)).toStringAsFixed(1);
+            mediaItems.add(EmergencyMediaItem(
+              id: 'emg_${DateTime.now().millisecondsSinceEpoch}_${mediaItems.length}',
+              name: picked.name,
+              type: resolvedType,
+              localPath: path,
+              previewUrl: path,
+              size: '$sizeMb MB',
+              resolution: '1920x1080',
+              durationSec: 15,
+              displayDurationSec: 15,
+            ));
+          }
+          if (mediaItems.isNotEmpty) {
+            selectedPreviewIndex.value = mediaItems.length - 1;
+          }
+        }
       } else {
         final XFile? file = await _mediaPicker.pickImage(source: ImageSource.gallery);
         if (file != null) {
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
-          final type = format == 'PDF' ? 'PDF' : 'Image';
           mediaItems.add(EmergencyMediaItem(
             id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
             name: file.name,
-            type: type,
+            type: 'Image',
             localPath: file.path,
             previewUrl: file.path,
             size: '$sizeMb MB',
@@ -1239,6 +1322,22 @@ class GovernmentDashboardController extends GetxController {
       final response = await _govService.createEmergencyBroadcast(payload);
 
       if (response.success) {
+        alertHeadlineController.clear();
+        emergencyNumberController.clear();
+        mediaUrlInputController.clear();
+        locationSearchController.clear();
+        locationPredictions.clear();
+        mediaItems.clear();
+        selectedTargets.clear();
+        emergencyGeofences.clear();
+        emergencyTargetingPreview.value = null;
+        targetAllScreens.value = true;
+
+        // Pop Create Screen BEFORE showing snackbar so Get.back() closes the route, not the snackbar overlay.
+        if (Get.key.currentState?.canPop() ?? false) {
+          Get.back(closeOverlays: true);
+        }
+
         Get.snackbar(
           'emergency_alert_broadcasted_title'.tr,
           'gov_emergency.broadcast_success'.tr,
@@ -1248,25 +1347,12 @@ class GovernmentDashboardController extends GetxController {
           duration: const Duration(seconds: 4),
         );
 
-        alertHeadlineController.clear();
-        emergencyNumberController.clear();
-        mediaItems.clear();
-        selectedTargets.clear();
-        emergencyGeofences.clear();
-        emergencyTargetingPreview.value = null;
-        targetAllScreens.value = true;
-
         // Reload broadcasts
         final broadcastsRes = await _govService.getEmergencyBroadcasts();
         if (broadcastsRes.success && broadcastsRes.data != null) {
           emergencyBroadcasts.value = broadcastsRes.data!;
           final activeList = broadcastsRes.data!.where((b) => b.active && b.status != 'revoked').toList();
           activeAlert.value = activeList.isNotEmpty ? activeList.first : null;
-        }
-
-        // Return from Create Screen if pushed
-        if (Get.key.currentState?.canPop() ?? false) {
-          Get.back();
         }
       } else {
         Get.snackbar(

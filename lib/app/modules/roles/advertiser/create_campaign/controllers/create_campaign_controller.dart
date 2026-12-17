@@ -13,6 +13,7 @@ import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
+import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../models/advertiser_ad_config.dart';
 
@@ -898,6 +899,15 @@ class CreateCampaignController extends GetxController {
       } else if (type == 'Video') {
         final XFile? file = await _picker.pickVideo(source: ImageSource.gallery);
         if (file != null) {
+          if (!HttpClientService.isSupportedVideoPath(file.path)) {
+            Get.snackbar(
+              'error_title'.tr,
+              'unsupported_video_format'.tr,
+              backgroundColor: const Color(0xFFEF4444),
+              colorText: Colors.white,
+            );
+            return;
+          }
           final int length = await file.length();
           final sizeMb = (length / (1024 * 1024)).toStringAsFixed(1);
           targetList.add(

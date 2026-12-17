@@ -17,7 +17,14 @@ class CampaignPaymentsController extends GetxController {
   final TextEditingController searchController = TextEditingController();
   final RxString searchQuery = ''.obs;
   final RxString activeTab = 'all'.obs; // 'all' | 'pending' | 'paid' | 'live'
-  final RxString statusFilter = 'all'.obs; // 'all' | 'approved' | 'live' | 'completed' | 'paused'
+  final RxString statusFilter = 'all'.obs; // 'all' | 'pending_approval' | 'approved' | 'live' | 'completed' | 'paused'
+  final RxList<String> statusOptions = <String>[
+    'pending_approval',
+    'approved',
+    'live',
+    'paused',
+    'completed',
+  ].obs;
   final RxString sortBy = 'newest'.obs; // 'newest' | 'oldest' | 'amount_high' | 'amount_low' | 'title'
 
   // Top 4 KPI Stat Counters
@@ -32,6 +39,7 @@ class CampaignPaymentsController extends GetxController {
   final RxInt currentPage = 1.obs;
   final int pageSize = 10;
   final RxInt totalPages = 1.obs;
+  final RxBool isServerPaginated = false.obs;
 
   @override
   void onInit() {
@@ -39,10 +47,22 @@ class CampaignPaymentsController extends GetxController {
     searchController.addListener(() {
       searchQuery.value = searchController.text;
     });
-    ever(searchQuery, (_) => _applyFilters());
-    ever(activeTab, (_) => _applyFilters());
-    ever(statusFilter, (_) => _applyFilters());
-    ever(sortBy, (_) => _applyFilters());
+    debounce(searchQuery, (_) {
+      currentPage.value = 1;
+      fetchCampaignPayments();
+    }, time: const Duration(milliseconds: 350));
+    ever(activeTab, (_) {
+      currentPage.value = 1;
+      fetchCampaignPayments();
+    });
+    ever(statusFilter, (_) {
+      currentPage.value = 1;
+      fetchCampaignPayments();
+    });
+    ever(sortBy, (_) {
+      currentPage.value = 1;
+      fetchCampaignPayments();
+    });
 
     fetchCampaignPayments();
   }
@@ -53,13 +73,31 @@ class CampaignPaymentsController extends GetxController {
     super.onClose();
   }
 
-  Future<void> fetchCampaignPayments() async {
-    isLoading.value = true;
+  Future<void> fetchCampaignPayments({bool showSpinner = true}) async {
+    if (showSpinner) isLoading.value = true;
     try {
-      final res = await FinanceService.to.getCampaignPayments(page: 1, limit: 100);
+      final String? reqPaymentStatus =
+          (activeTab.value == 'pending' || activeTab.value == 'paid') ? activeTab.value : null;
+      final String? reqStatus = statusFilter.value != 'all'
+          ? statusFilter.value
+          : (activeTab.value == 'live' ? 'live' : null);
+
+      final res = await FinanceService.to.getCampaignPayments(
+        page: currentPage.value,
+        limit: pageSize,
+        search: searchQuery.value.trim(),
+        status: reqStatus,
+        paymentStatus: reqPaymentStatus,
+        sort: sortBy.value,
+      );
+
       List<CampaignPaymentModel> list = [];
+      Map<String, dynamic>? metaMap = res.meta;
       if (res.success && res.data != null) {
         dynamic items = res.data;
+        if (items is Map && items['meta'] is Map && metaMap == null) {
+          metaMap = Map<String, dynamic>.from(items['meta'] as Map);
+        }
         if (items is Map && items.containsKey('rows')) {
           items = items['rows'];
         } else if (items is Map && items.containsKey('items')) {
@@ -75,13 +113,45 @@ class CampaignPaymentsController extends GetxController {
       }
 
       allCampaigns.assignAll(list);
-      _calculateKpis(list);
-      _applyFilters();
+      filteredCampaigns.assignAll(list);
+
+      // Apply server meta (counts, summary, filterOptions.statuses, pagination) per finance 1.md
+      final counts = metaMap?['counts'] is Map ? Map<String, dynamic>.from(metaMap!['counts'] as Map) : null;
+      final summary = metaMap?['summary'] is Map ? Map<String, dynamic>.from(metaMap!['summary'] as Map) : null;
+      final pagination = metaMap?['pagination'] is Map ? Map<String, dynamic>.from(metaMap!['pagination'] as Map) : null;
+      final filterOpts = metaMap?['filterOptions'] is Map ? Map<String, dynamic>.from(metaMap!['filterOptions'] as Map) : null;
+
+      if (filterOpts != null && filterOpts['statuses'] is List) {
+        final serverStatuses = (filterOpts['statuses'] as List)
+            .map((e) => e?.toString().trim() ?? '')
+            .where((s) => s.isNotEmpty)
+            .toList();
+        if (statusFilter.value != 'all' && !serverStatuses.contains(statusFilter.value)) {
+          serverStatuses.add(statusFilter.value);
+        }
+        if (serverStatuses.isNotEmpty) {
+          statusOptions.assignAll(serverStatuses);
+        }
+      }
+
+      _calculateKpis(list, counts: counts, summary: summary, pagination: pagination ?? metaMap);
+
+      final metaTotalPages = int.tryParse((pagination?['totalPages'] ?? metaMap?['totalPages'] ?? '').toString());
+      final metaTotal = int.tryParse((pagination?['total'] ?? metaMap?['total'] ?? '').toString());
+      isServerPaginated.value = metaTotalPages != null || metaTotal != null;
+      if (metaTotalPages != null && metaTotalPages >= 1) {
+        totalPages.value = metaTotalPages;
+      } else if (metaTotal != null) {
+        totalPages.value = (metaTotal / pageSize).ceil().clamp(1, 999999);
+      } else {
+        totalPages.value = (list.length / pageSize).ceil().clamp(1, 999999);
+      }
     } catch (_) {
       allCampaigns.clear();
-      _applyFilters();
+      filteredCampaigns.clear();
+      totalPages.value = 1;
     } finally {
-      isLoading.value = false;
+      if (showSpinner) isLoading.value = false;
     }
   }
 
@@ -101,8 +171,12 @@ class CampaignPaymentsController extends GetxController {
     }
   }
 
-  void _calculateKpis(List<CampaignPaymentModel> list) {
-    allCount.value = list.length;
+  void _calculateKpis(
+    List<CampaignPaymentModel> list, {
+    Map<String, dynamic>? counts,
+    Map<String, dynamic>? summary,
+    Map<String, dynamic>? pagination,
+  }) {
     int pending = 0;
     double pendingAmt = 0.0;
     int paid = 0;
@@ -117,70 +191,25 @@ class CampaignPaymentsController extends GetxController {
         pending++;
         pendingAmt += c.totalPayable;
       }
-
       if (c.isLive) {
         live++;
       }
     }
 
-    pendingCount.value = pending;
-    totalPendingAmt.value = pendingAmt;
-    paidCount.value = paid;
-    totalCollectedAmt.value = paidAmt;
-    liveCount.value = live;
-  }
-
-  void _applyFilters() {
-    final query = searchQuery.value.trim().toLowerCase();
-    List<CampaignPaymentModel> list = List.from(allCampaigns);
-
-    // 1. Filter by Active Tab
-    if (activeTab.value == 'pending') {
-      list = list.where((c) => !c.isPaid).toList();
-    } else if (activeTab.value == 'paid') {
-      list = list.where((c) => c.isPaid).toList();
-    } else if (activeTab.value == 'live') {
-      list = list.where((c) => c.isLive).toList();
-    }
-
-    // 2. Filter by Status dropdown
-    if (statusFilter.value != 'all') {
-      list = list.where((c) => c.status == statusFilter.value).toList();
-    }
-
-    // 3. Search Query
-    if (query.isNotEmpty) {
-      list = list.where((c) {
-        return c.title.toLowerCase().contains(query) ||
-            c.code.toLowerCase().contains(query) ||
-            c.brandName.toLowerCase().contains(query) ||
-            c.clientDisplayName.toLowerCase().contains(query) ||
-            c.clientEmail.toLowerCase().contains(query) ||
-            c.clientPhone.toLowerCase().contains(query);
-      }).toList();
-    }
-
-    // 4. Sort
-    if (sortBy.value == 'newest') {
-      list.sort((a, b) => (b.startDate ?? DateTime.now()).compareTo(a.startDate ?? DateTime.now()));
-    } else if (sortBy.value == 'oldest') {
-      list.sort((a, b) => (a.startDate ?? DateTime.now()).compareTo(b.startDate ?? DateTime.now()));
-    } else if (sortBy.value == 'amount_high') {
-      list.sort((a, b) => b.totalPayable.compareTo(a.totalPayable));
-    } else if (sortBy.value == 'amount_low') {
-      list.sort((a, b) => a.totalPayable.compareTo(b.totalPayable));
-    } else if (sortBy.value == 'title') {
-      list.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-    }
-
-    filteredCampaigns.assignAll(list);
-    totalPages.value = (filteredCampaigns.length / pageSize).ceil().clamp(1, 999999);
-    currentPage.value = 1;
+    allCount.value = int.tryParse((counts?['all'] ?? pagination?['total'] ?? '').toString()) ?? list.length;
+    pendingCount.value = int.tryParse((counts?['pending'] ?? '').toString()) ?? pending;
+    paidCount.value = int.tryParse((counts?['paid'] ?? '').toString()) ?? paid;
+    liveCount.value = int.tryParse((counts?['live'] ?? '').toString()) ?? live;
+    totalPendingAmt.value = double.tryParse((summary?['totalPendingAmount'] ?? '').toString()) ?? pendingAmt;
+    totalCollectedAmt.value = double.tryParse((summary?['totalCollectedAmount'] ?? '').toString()) ?? paidAmt;
   }
 
   void onTabChanged(String tabId) {
     if (activeTab.value != tabId) {
       activeTab.value = tabId;
+      if (tabId == 'live') {
+        statusFilter.value = 'all';
+      }
       currentPage.value = 1;
     }
   }
@@ -188,6 +217,9 @@ class CampaignPaymentsController extends GetxController {
   void onStatusFilterChanged(String? val) {
     if (val != null) {
       statusFilter.value = val;
+      if (activeTab.value == 'live' && val != 'all') {
+        activeTab.value = 'all';
+      }
       currentPage.value = 1;
     }
   }
@@ -201,6 +233,9 @@ class CampaignPaymentsController extends GetxController {
 
   // ---------------- Pagination ----------------
   List<CampaignPaymentModel> get pagedCampaigns {
+    if (isServerPaginated.value || filteredCampaigns.length <= pageSize) {
+      return filteredCampaigns;
+    }
     final start = (currentPage.value - 1) * pageSize;
     if (start >= filteredCampaigns.length) return [];
     final end = (start + pageSize).clamp(0, filteredCampaigns.length);
@@ -208,11 +243,17 @@ class CampaignPaymentsController extends GetxController {
   }
 
   void nextPage() {
-    if (currentPage.value < totalPages.value) currentPage.value++;
+    if (currentPage.value < totalPages.value) {
+      currentPage.value++;
+      if (isServerPaginated.value) fetchCampaignPayments();
+    }
   }
 
   void previousPage() {
-    if (currentPage.value > 1) currentPage.value--;
+    if (currentPage.value > 1) {
+      currentPage.value--;
+      if (isServerPaginated.value) fetchCampaignPayments();
+    }
   }
 
   // ---------------- Actions ----------------
@@ -236,131 +277,176 @@ class CampaignPaymentsController extends GetxController {
   void openShareModal(CampaignPaymentModel camp) {
     final emailCtrl = TextEditingController(text: camp.clientEmail.isNotEmpty ? camp.clientEmail : camp.advertiserEmail);
     final phoneCtrl = TextEditingController(text: camp.clientPhone);
+    String selectedChannel = 'all';
 
     Get.dialog(
-      Dialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'share_payment_link_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                camp.title,
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-              const Divider(color: Color(0x22FFFFFF), height: 24),
-              Text('customer_email'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
-                ),
-                child: TextField(
-                  controller: emailCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: 'eg_customer_name'.tr,
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text('customer_phone_sms'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
-                ),
-                child: TextField(
-                  controller: phoneCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: 'eg_phone'.tr,
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () async {
-                      if (emailCtrl.text.trim().isEmpty && phoneCtrl.text.trim().isEmpty) {
-                        Get.snackbar('error'.tr, 'enter_email_or_phone_err'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
-                        return;
-                      }
-                      Get.back();
-                      try {
-                        Get.dialog(const Center(child: CircularProgressIndicator(color: Color(0xFF6366F1))), barrierDismissible: false);
-                        final res = await FinanceService.to.shareCampaignPaymentLink(camp.id, {
-                          if (emailCtrl.text.trim().isNotEmpty) 'email': emailCtrl.text.trim(),
-                          if (phoneCtrl.text.trim().isNotEmpty) 'phone': phoneCtrl.text.trim(),
-                        });
-                        if (Get.isDialogOpen ?? false) Get.back();
-                        if (res.success) {
-                          Get.snackbar('success'.tr, 'payment_link_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
-                        } else {
-                          Get.snackbar('error'.tr, res.message ?? 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
-                        }
-                      } catch (_) {
-                        if (Get.isDialogOpen ?? false) Get.back();
-                        Get.snackbar('error'.tr, 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      StatefulBuilder(builder: (context, setState) {
+        return Dialog(
+          backgroundColor: const Color(0xFF1E293B),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'share_payment_link_title'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
-                    child: Text('send_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                    IconButton(
+                      onPressed: () => Get.back(),
+                      icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  camp.title,
+                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                const Divider(color: Color(0x22FFFFFF), height: 24),
+                Text('channel_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF334155)),
                   ),
-                ],
-              ),
-            ],
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: selectedChannel,
+                      isExpanded: true,
+                      dropdownColor: const Color(0xFF1E293B),
+                      icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      items: [
+                        DropdownMenuItem(value: 'all', child: Text('all_channels_label'.tr)),
+                        DropdownMenuItem(value: 'email', child: Text('common_email'.tr)),
+                        DropdownMenuItem(value: 'sms', child: Text('sms_message'.tr)),
+                        DropdownMenuItem(value: 'whatsapp', child: Text('whatsapp_label'.tr)),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) setState(() => selectedChannel = val);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text('customer_email'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF334155)),
+                  ),
+                  child: TextField(
+                    controller: emailCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: 'eg_customer_name'.tr,
+                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text('customer_phone_sms'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF334155)),
+                  ),
+                  child: TextField(
+                    controller: phoneCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: 'eg_phone'.tr,
+                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Get.back(),
+                      child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () async {
+                        if (emailCtrl.text.trim().isEmpty && phoneCtrl.text.trim().isEmpty) {
+                          Get.snackbar('error'.tr, 'enter_email_or_phone_err'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                          return;
+                        }
+                        Get.back();
+                        try {
+                          Get.dialog(const Center(child: CircularProgressIndicator(color: Color(0xFF6366F1))), barrierDismissible: false);
+                          final res = await FinanceService.to.shareCampaignPaymentLink(camp.id, {
+                            'channel': selectedChannel,
+                            if (emailCtrl.text.trim().isNotEmpty) 'email': emailCtrl.text.trim(),
+                            if (phoneCtrl.text.trim().isNotEmpty) 'phone': phoneCtrl.text.trim(),
+                          });
+                          if (Get.isDialogOpen ?? false) Get.back();
+                          final msg = (res.message != null && res.message!.trim().isNotEmpty) ? res.message!.trim() : null;
+                          if (res.success) {
+                            Get.snackbar('success'.tr, msg ?? 'payment_link_sent_success'.tr, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
+                          } else {
+                            Get.snackbar('error'.tr, msg ?? 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                          }
+                        } catch (_) {
+                          if (Get.isDialogOpen ?? false) Get.back();
+                          Get.snackbar('error'.tr, 'failed_to_send_link'.tr, backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      ),
+                      child: Text('send_link_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 
   void openRecordPaymentModal(CampaignPaymentModel camp) {
+    if (camp.rawData.containsKey('payment_breakdown_available') && !camp.hasSavedDetailTotal) {
+      Get.snackbar(
+        'error'.tr,
+        'saved_breakdown_required'.tr,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
     String selectedMethod = 'bank_transfer';
     final utrCtrl = TextEditingController();
-    final amountCtrl = TextEditingController(text: camp.totalPayable.toStringAsFixed(2));
+    final initialAmount = camp.detailTotalPayable ?? camp.totalPayable;
+    final amountCtrl = TextEditingController(text: initialAmount.toStringAsFixed(2));
 
     Get.dialog(
       StatefulBuilder(builder: (context, setState) {

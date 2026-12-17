@@ -206,11 +206,17 @@ class FinanceService extends GetxService {
     int page = 1,
     int limit = 20,
     String? search,
+    String? status,
+    String? paymentStatus,
+    String? sort,
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'limit': limit,
-      if (search != null && search.isNotEmpty) 'search': search,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (status != null && status.isNotEmpty && status != 'all') 'status': status,
+      if (paymentStatus != null && paymentStatus.isNotEmpty && paymentStatus != 'all') 'paymentStatus': paymentStatus,
+      if (sort != null && sort.isNotEmpty) 'sort': sort,
     };
 
     return _http.get<dynamic>(
@@ -235,12 +241,30 @@ class FinanceService extends GetxService {
     String id, [
     Map<String, dynamic>? data,
   ]) async {
-    return _http.post<dynamic>(
+    final res = await _http.post<dynamic>(
       ApiConstants.financeCampaignPaymentShare(id),
       body: data ?? {},
       requiresAuth: true,
-      create: (res) => res,
+      create: (res) => res is Map ? Map<String, dynamic>.from(res) : res,
     );
+    final inner = res.data;
+    if (res.success && inner is Map) {
+      final innerSuccess = inner['success'];
+      final bool resolvedSuccess = innerSuccess is bool
+          ? innerSuccess
+          : (innerSuccess == null ? true : innerSuccess.toString().toLowerCase() == 'true');
+      final innerMsg = inner['message']?.toString().trim();
+      return ApiResponseModel<dynamic>(
+        success: resolvedSuccess,
+        message: (innerMsg != null && innerMsg.isNotEmpty) ? innerMsg : res.message,
+        data: inner,
+        error: resolvedSuccess ? res.error : (inner['code']?.toString() ?? res.error),
+        errors: res.errors,
+        statusCode: res.statusCode,
+        meta: res.meta,
+      );
+    }
+    return res;
   }
 
   /// POST /finance/campaign-payments/:id/manual-pay

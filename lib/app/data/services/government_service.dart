@@ -264,11 +264,30 @@ class GovernmentService extends GetxService {
 
   /// 8e. POST /api/v1/campaigns/:id/share-payment-link — Share payment/sanction link
   Future<ApiResponseModel<dynamic>> sharePaymentLink(String id, Map<String, dynamic> data) async {
-    return _http.post(
+    final res = await _http.post<dynamic>(
       ApiConstants.campaignSharePaymentLink(id),
       body: data,
       requiresAuth: true,
+      create: (r) => r is Map ? Map<String, dynamic>.from(r) : r,
     );
+    final inner = res.data;
+    if (res.success && inner is Map) {
+      final innerSuccess = inner['success'];
+      final bool resolvedSuccess = innerSuccess is bool
+          ? innerSuccess
+          : (innerSuccess == null ? true : innerSuccess.toString().toLowerCase() == 'true');
+      final innerMsg = inner['message']?.toString().trim();
+      return ApiResponseModel<dynamic>(
+        success: resolvedSuccess,
+        message: (innerMsg != null && innerMsg.isNotEmpty) ? innerMsg : res.message,
+        data: inner,
+        error: resolvedSuccess ? res.error : (inner['code']?.toString() ?? res.error),
+        errors: res.errors,
+        statusCode: res.statusCode,
+        meta: res.meta,
+      );
+    }
+    return res;
   }
 
   /// 9. GET /api/v1/emergency-broadcasts — List emergency broadcasts

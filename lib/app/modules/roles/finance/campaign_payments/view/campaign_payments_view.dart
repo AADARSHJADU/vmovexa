@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/campaign_payments_controller.dart';
+import '../model/campaign_payment_model.dart';
 import 'campaign_payment_card.dart';
 
 class CampaignPaymentsView extends GetView<CampaignPaymentsController> {
@@ -385,10 +386,12 @@ class CampaignPaymentsView extends GetView<CampaignPaymentsController> {
                     isExpanded: true,
                     items: [
                       DropdownMenuItem(value: 'all', child: Text('${'status'.tr}: ${'all'.tr}')),
-                      DropdownMenuItem(value: 'approved', child: Text('${'status'.tr}: ${'approved'.tr}')),
-                      DropdownMenuItem(value: 'live', child: Text('${'status'.tr}: ${'live'.tr}')),
-                      DropdownMenuItem(value: 'completed', child: Text('${'status'.tr}: ${'completed'.tr}')),
-                      DropdownMenuItem(value: 'paused', child: Text('${'status'.tr}: ${'paused'.tr}')),
+                      ...controller.statusOptions.map(
+                        (s) => DropdownMenuItem(
+                          value: s,
+                          child: Text('${'status'.tr}: ${CampaignPaymentModel.localizedStatusLabel(s)}'),
+                        ),
+                      ),
                     ],
                     onChanged: controller.onStatusFilterChanged,
                   ),
