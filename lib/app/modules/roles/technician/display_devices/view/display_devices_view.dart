@@ -661,7 +661,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
 
           const SizedBox(height: 12),
 
-          // Action Buttons: Configure Hardware, Edit, Reboot, Delete
+          // Action Buttons: Configure Hardware, Export Logs, & 3-dot Action Menu (matching Admin Panel)
           Row(
             children: [
               Expanded(
@@ -685,44 +685,157 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               ),
               const SizedBox(width: 8),
 
-              // Edit Button (Navigates to full-page Edit Device matching Admin Panel)
-              IconButton(
-                onPressed: () => controller.goToEditDevice(device),
-                tooltip: 'edit_edge_device'.tr,
-                icon: const Icon(Icons.edit_outlined, color: Color(0xFF818CF8), size: 18),
-                constraints: const BoxConstraints(),
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.all(8),
-                ),
-              ),
+              // Quick Export Logs Button
+              Obx(() {
+                final isExporting = controller.exportingDeviceId.value == device.idStr;
+                return IconButton(
+                  onPressed: controller.exportingDeviceId.value != null
+                      ? null
+                      : () => controller.exportDeviceReport(device),
+                  tooltip: 'export_logs_btn'.tr,
+                  icon: isExporting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Color(0xFF34D399),
+                          ),
+                        )
+                      : const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 18),
+                  constraints: const BoxConstraints(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFF1E293B),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.all(8),
+                  ),
+                );
+              }),
               const SizedBox(width: 8),
 
-              // Reboot Button
-              IconButton(
-                onPressed: () => controller.rebootDevice(context, device),
-                tooltip: 'reboot_edge_device'.tr,
-                icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFF38BDF8), size: 18),
-                constraints: const BoxConstraints(),
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.all(8),
+              // 3-dot Actions Menu (matching Admin Panel EdgeDevicesPage dropdown)
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              ),
-              const SizedBox(width: 8),
-
-              // Delete Button
-              IconButton(
-                onPressed: () => controller.deleteDevice(context, device),
-                tooltip: 'delete_edge_device'.tr,
-                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
-                constraints: const BoxConstraints(),
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.all(8),
+                child: PopupMenuButton<String>(
+                  tooltip: 'more_actions_label'.tr,
+                  color: const Color(0xFF0F172A),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: Color(0xFF334155)),
+                  ),
+                  icon: const Icon(Icons.more_vert_rounded, color: Colors.white70, size: 18),
+                  padding: const EdgeInsets.all(6),
+                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                  onSelected: (action) {
+                    switch (action) {
+                      case 'export':
+                        controller.exportDeviceReport(device);
+                        break;
+                      case 'edit':
+                        controller.goToEditDevice(device);
+                        break;
+                      case 'reboot':
+                        controller.rebootDevice(context, device);
+                        break;
+                      case 'toggle':
+                        controller.toggleDeviceActive(device);
+                        break;
+                      case 'delete':
+                        controller.deleteDevice(context, device);
+                        break;
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem<String>(
+                      value: 'export',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'export_logs_btn'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.edit_outlined, color: Color(0xFF818CF8), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'edit_edge_device'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'reboot',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.restart_alt_rounded, color: Color(0xFF38BDF8), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'reboot_edge_device'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'toggle',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.power_settings_new_rounded, color: Color(0xFFFBBF24), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              isActive ? 'deactivate_device'.tr : 'activate_device'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'delete_edge_device'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFF87171), fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -91,6 +91,7 @@ abstract class Routes {
   static const CREATE_CAMPAIGN = '/create-campaign';
   static const CAMPAIGN_DETAILS = '/campaign-details';
   static const CAMPAIGN_ANALYTICS = '/campaign-analytics';
+  static const ADVERTISER_LEADS = '/advertiser-leads';
   static const ADVERTISER_REPORTS = '/advertiser-reports';
   static const ADVERTISER_BILLING = '/advertiser-billing';
   static const ADVERTISER_PROFILE = '/advertiser-profile';
@@ -109,6 +110,7 @@ abstract class Routes {
   static const GOV_BILLING = '/government-billing';
   static const GOV_COMPLIANCE_REPORTS = '/government-compliance-reports';
   static const GOV_LIVE_TRACKING = '/government-live-tracking';
+  static const GOV_LEADS = '/government-leads';
   static const GOV_HELP_SUPPORT = '/government-help-support';
   static const GOV_RAISE_TICKET = '/government-raise-ticket';
   static const GOV_SUPPORT_HISTORY = '/government-support-history';

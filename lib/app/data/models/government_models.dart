@@ -2080,3 +2080,83 @@ class FleetVehicleOptionModel {
   });
 }
 
+/// Represents a campaign QR enquiry lead (GET /api/v1/campaigns/leads)
+class GovLeadModel {
+  final String id;
+  final String? campaignId;
+  final String? advertisementId;
+  final String? advertisementName;
+  final String name;
+  final String phone;
+  final String? email;
+  final String? message;
+  final String? createdAtRaw;
+  final DateTime? createdAt;
+  final String? campaignTitle;
+  final String? campaignCode;
+
+  const GovLeadModel({
+    required this.id,
+    this.campaignId,
+    this.advertisementId,
+    this.advertisementName,
+    required this.name,
+    required this.phone,
+    this.email,
+    this.message,
+    this.createdAtRaw,
+    this.createdAt,
+    this.campaignTitle,
+    this.campaignCode,
+  });
+
+  factory GovLeadModel.fromJson(Map<String, dynamic> json) {
+    final campaignMap = json['campaign'] is Map
+        ? Map<String, dynamic>.from(json['campaign'] as Map)
+        : null;
+    final rawCreated = (json['created_at'] ?? json['createdAt'])?.toString();
+    final parsedCreated = rawCreated != null && rawCreated.isNotEmpty
+        ? DateTime.tryParse(rawCreated)
+        : null;
+
+    String? optStr(dynamic v) {
+      if (v == null) return null;
+      final s = v.toString().trim();
+      return s.isEmpty ? null : s;
+    }
+
+    return GovLeadModel(
+      id: (json['id'] ?? '').toString(),
+      campaignId: optStr(json['campaign_id'] ?? json['campaignId'] ?? campaignMap?['id']),
+      advertisementId: optStr(json['advertisement_id'] ?? json['advertisementId']),
+      advertisementName: optStr(json['advertisement_name'] ?? json['advertisementName']),
+      name: optStr(json['name']) ?? '',
+      phone: optStr(json['phone']) ?? '',
+      email: optStr(json['email']),
+      message: optStr(json['message']),
+      createdAtRaw: rawCreated,
+      createdAt: parsedCreated,
+      campaignTitle: optStr(campaignMap?['title'] ?? json['campaign_title'] ?? json['campaignTitle']),
+      campaignCode: optStr(campaignMap?['code'] ?? json['campaign_code'] ?? json['campaignCode']),
+    );
+  }
+}
+
+/// Paginated response wrapper for campaign leads
+class GovLeadsPageResult {
+  final List<GovLeadModel> leads;
+  final int total;
+  final int page;
+  final int limit;
+  final int totalPages;
+
+  const GovLeadsPageResult({
+    required this.leads,
+    required this.total,
+    required this.page,
+    required this.limit,
+    required this.totalPages,
+  });
+}
+
+

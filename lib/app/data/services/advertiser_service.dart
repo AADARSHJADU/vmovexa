@@ -797,5 +797,86 @@ class AdvertiserService extends GetxService {
   Future<ApiResponseModel<dynamic>> deleteNotification(String id) async {
     return _http.delete(ApiConstants.notificationDelete(id), requiresAuth: true);
   }
+
+  /// GET /api/v1/campaigns/leads — Paginated campaign QR enquiry leads
+  Future<ApiResponseModel<CampaignLeadsPageResult>> getCampaignLeads({
+    int page = 1,
+    int limit = 10,
+    String? search,
+    String? contact,
+    String sort = 'newest',
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'limit': limit,
+    };
+    if (search != null && search.trim().isNotEmpty) {
+      query['search'] = search.trim();
+    }
+    if (contact != null && contact.isNotEmpty && contact != 'all') {
+      query['contact'] = contact;
+    }
+    if (sort.isNotEmpty && sort != 'newest') {
+      query['sort'] = sort;
+    }
+
+    final res = await _http.get<List<CampaignLeadModel>>(
+      ApiConstants.campaignLeads,
+      queryParams: query,
+      requiresAuth: true,
+      create: (data) => _parseLeadList(data),
+    );
+
+    final list = res.data ?? const <CampaignLeadModel>[];
+    final pagRaw = res.meta?['pagination'];
+    final pag = pagRaw is Map ? Map<String, dynamic>.from(pagRaw) : const <String, dynamic>{};
+    int parseInt(dynamic v, int fallback) =>
+        v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+    final total = parseInt(pag['total'], list.length);
+    final currentPage = parseInt(pag['page'], page);
+    final currentLimit = parseInt(pag['limit'], limit);
+    final calcPages = currentLimit > 0 ? (total / currentLimit).ceil() : 1;
+    final totalPages = parseInt(pag['totalPages'], calcPages < 1 ? 1 : calcPages);
+
+    return ApiResponseModel<CampaignLeadsPageResult>(
+      success: res.success,
+      message: res.message,
+      error: res.error,
+      errors: res.errors,
+      statusCode: res.statusCode,
+      meta: res.meta,
+      data: CampaignLeadsPageResult(
+        leads: list,
+        total: total,
+        page: currentPage,
+        limit: currentLimit,
+        totalPages: totalPages < 1 ? 1 : totalPages,
+      ),
+    );
+  }
+
+  /// GET /api/v1/campaigns/:id/leads — Up to 500 leads for a specific campaign
+  Future<ApiResponseModel<List<CampaignLeadModel>>> getCampaignLeadsByCampaign(String campaignId) async {
+    return _http.get<List<CampaignLeadModel>>(
+      ApiConstants.campaignLeadsByCampaign(campaignId),
+      requiresAuth: true,
+      create: (data) => _parseLeadList(data),
+    );
+  }
+
+  List<CampaignLeadModel> _parseLeadList(dynamic data) {
+    dynamic rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      rawList = data['rows'] ?? data['items'] ?? data['leads'] ?? data['data'];
+    }
+    if (rawList is! List) return <CampaignLeadModel>[];
+    return rawList
+        .whereType<Map>()
+        .map((e) => CampaignLeadModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
 }
 

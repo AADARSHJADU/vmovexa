@@ -257,6 +257,8 @@ import '../modules/roles/advertiser/record_offline_payment/views/record_offline_
 
 import '../modules/roles/advertiser/campaign_analytics/bindings/campaign_analytics_binding.dart';
 import '../modules/roles/advertiser/campaign_analytics/views/campaign_analytics_view.dart';
+import '../modules/roles/advertiser/leads/bindings/advertiser_leads_binding.dart';
+import '../modules/roles/advertiser/leads/views/advertiser_leads_view.dart';
 
 import '../modules/roles/advertiser/reports/bindings/advertiser_reports_binding.dart';
 import '../modules/roles/advertiser/reports/views/advertiser_reports_view.dart';
@@ -294,6 +296,8 @@ import '../modules/roles/government/compliance_reports/bindings/gov_compliance_r
 import '../modules/roles/government/compliance_reports/views/gov_compliance_reports_view.dart';
 import '../modules/roles/government/live_tracking/bindings/gov_live_tracking_binding.dart';
 import '../modules/roles/government/live_tracking/views/gov_live_tracking_view.dart';
+import '../modules/roles/government/leads/bindings/gov_leads_binding.dart';
+import '../modules/roles/government/leads/views/gov_leads_view.dart';
 import '../modules/roles/government/help_support/bindings/gov_help_support_binding.dart';
 import '../modules/roles/government/help_support/views/gov_help_support_view.dart';
 import '../modules/roles/government/help_support/views/gov_raise_ticket_view.dart';
@@ -652,6 +656,12 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
     GetPage(
+      name: Routes.ADVERTISER_LEADS,
+      page: () => const AdvertiserLeadsView(),
+      binding: AdvertiserLeadsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
       name: Routes.ADVERTISER_REPORTS,
       page: () => const AdvertiserReportsView(),
       binding: AdvertiserReportsBinding(),
@@ -757,6 +767,12 @@ class AppPages {
       name: Routes.GOV_LIVE_TRACKING,
       page: () => const GovLiveTrackingView(),
       binding: GovLiveTrackingBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.GOV_LEADS,
+      page: () => const GovLeadsView(),
+      binding: GovLeadsBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

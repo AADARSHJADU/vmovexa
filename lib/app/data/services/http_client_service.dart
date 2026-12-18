@@ -533,14 +533,16 @@ class HttpClientService extends GetxService {
     return Uri.parse('$cleanOrigin$cleanPath');
   }
 
-  /// Authenticated raw file download returning bytes and parsed filename from Content-Disposition
+  /// Authenticated raw file download returning bytes and parsed filename from Content-Disposition.
+  /// Set [isApiEndpoint] to true when [pathOrUrl] is a relative `/api/v1` route (e.g. `/edge-devices/:id/report/export`).
   Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})> downloadBinary(
     String pathOrUrl, {
     bool requiresAuth = true,
+    bool isApiEndpoint = false,
     bool isRetry = false,
   }) async {
     try {
-      final uri = resolveBackendFileUri(pathOrUrl);
+      final uri = isApiEndpoint ? _buildUri(pathOrUrl) : resolveBackendFileUri(pathOrUrl);
       final headers = <String, String>{'Accept': '*/*'};
       if (requiresAuth && Get.isRegistered<StorageService>()) {
         final token = StorageService.to.getAccessToken();
@@ -549,14 +551,27 @@ class HttpClientService extends GetxService {
         }
       }
 
+      if (kDebugMode) {
+        debugPrint('➡️ [DOWNLOAD GET] $uri');
+      }
+
       final response = await _client
           .get(uri, headers: headers)
           .timeout(ApiConstants.receiveTimeout);
 
+      if (kDebugMode) {
+        debugPrint('⬅️ [${response.statusCode}] $uri (${response.bodyBytes.length} bytes)');
+      }
+
       if (response.statusCode == 401 && requiresAuth && !isRetry) {
         final refreshed = await _handleTokenRefresh();
         if (refreshed) {
-          return await downloadBinary(pathOrUrl, requiresAuth: requiresAuth, isRetry: true);
+          return await downloadBinary(
+            pathOrUrl,
+            requiresAuth: requiresAuth,
+            isApiEndpoint: isApiEndpoint,
+            isRetry: true,
+          );
         }
         return (
           success: false,

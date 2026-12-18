@@ -211,6 +211,14 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      icon: Icons.contact_mail_outlined,
+                      title: 'leads.title'.tr,
+                      onTap: () {
+                        Get.back();
+                        Get.toNamed(Routes.GOV_LEADS);
+                      },
+                    ),
+                    _buildNavItem(
                       icon: Icons.add_circle_outline_rounded,
                       title: 'launch_new_campaign'.tr,
                       onTap: () {

@@ -223,6 +223,14 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    icon: Icons.contact_mail_outlined,
+                    label: 'leads.title'.tr,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Get.toNamed(Routes.ADVERTISER_LEADS);
+                    },
+                  ),
+                  _buildMenuItem(
                     icon: Icons.description_outlined,
                     label: 'campaign_reports_title'.tr,
                     onTap: () {

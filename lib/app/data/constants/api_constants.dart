@@ -18,7 +18,8 @@ class ApiConstants {
     return 'http://192.168.1.21:4000/api/v1';
   }
 
-  static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
+  static String baseUrl = "https://api.vmovexa.com/api/v1";
+  // static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
 
   static void setBaseUrl(String url) {
     baseUrl = url;
@@ -184,6 +185,8 @@ class ApiConstants {
   static const String campaignTargetingPreview = '/campaigns/targeting/preview';
   static const String campaignTargetingAvailability = '/campaigns/targeting/availability';
   static String campaignLocations(String id) => '/campaigns/$id/locations';
+  static const String campaignLeads = '/campaigns/leads';
+  static String campaignLeadsByCampaign(String id) => '/campaigns/$id/leads';
 
 // Emergency Broadcasts Endpoints
   static const String emergencyBroadcasts = '/emergency-broadcasts';
@@ -317,6 +320,8 @@ class ApiConstants {
   static String edgeDeviceToggle(String id) => '/edge-devices/$id/toggle';
   static String edgeDeviceAssign(String id) => '/edge-devices/$id/assign';
   static String edgeDeviceHandshake(String boxId) => '/edge-devices/handshake/$boxId';
+  static String edgeDeviceReportLogs(String id) => '/edge-devices/$id/report/logs';
+  static String edgeDeviceReportExport(String id) => '/edge-devices/$id/report/export';
   static const String edgeDevicePackageDownload = '/edge-devices/package/download';
   static const String edgeDeviceSetupScript = '/edge-devices/setup-script';
   static String displayConfig(String id) => '/displays/$id/config';

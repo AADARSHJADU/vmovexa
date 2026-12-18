@@ -10,6 +10,7 @@ class DisplayDevicesController extends GetxController {
   // ---------------- Loading ----------------
   final RxBool isLoading = false.obs;
   final RxBool isActionLoading = false.obs;
+  final RxnString exportingDeviceId = RxnString();
 
   // ---------------- Search ----------------
   final RxString searchQuery = ''.obs;
@@ -326,6 +327,43 @@ class DisplayDevicesController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         margin: const EdgeInsets.all(12),
       );
+    }
+  }
+
+  /// Export device & vehicle report to phone Downloads storage (GET /edge-devices/:id/report/export)
+  Future<void> exportDeviceReport(EdgeDeviceModel device) async {
+    if (exportingDeviceId.value != null) return;
+    exportingDeviceId.value = device.idStr;
+    try {
+      final res = await TechnicianService.to.exportAndSaveEdgeDeviceReport(
+        deviceId: device.idStr,
+        boxId: device.boxId,
+      );
+      if (res.success && res.filePath != null) {
+        Get.snackbar(
+          'export_logs_btn'.tr,
+          'export_report_saved_msg'.trParams({
+            'file': res.fileName ?? '',
+            'path': res.filePath!,
+          }),
+          backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.25),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
+          duration: const Duration(seconds: 4),
+        );
+      } else {
+        Get.snackbar(
+          'error'.tr,
+          res.errorMessage ?? 'export_report_failed_msg'.tr,
+          backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
+        );
+      }
+    } finally {
+      exportingDeviceId.value = null;
     }
   }
 

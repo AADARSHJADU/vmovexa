@@ -163,74 +163,133 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
         ),
         const SizedBox(height: 12),
 
-        // Action Buttons: Sync & Manage Inventory (Matching Admin Panel)
-        Row(
+        // Action Buttons: Export Logs, Sync & Manage Inventory (Matching Admin Panel TechDiagnosticsPage.jsx)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Sync Button
-            Obx(() => InkWell(
-                  onTap: controller.isSyncing.value ? null : controller.syncTelemetry,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: kCardBg,
+            Row(
+              children: [
+                // Export Logs Button
+                Expanded(
+                  child: Obx(() {
+                    final hasDevice = controller.selectedDevice.value != null;
+                    final exporting = controller.isExporting.value;
+                    final disabled = !hasDevice || exporting;
+                    return InkWell(
+                      onTap: disabled ? null : controller.exportSelectedDeviceReport,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: kCardBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        controller.isSyncing.value
-                            ? const SizedBox(
-                                width: 13,
-                                height: 13,
-                                child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
-                              )
-                            : const Icon(Icons.sync_rounded, color: Colors.white70, size: 15),
-                        const SizedBox(width: 6),
-                        Text(
-                          'sync_telemetry_btn'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                      child: Opacity(
+                        opacity: disabled ? 0.5 : 1.0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: kCardBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: hasDevice
+                                  ? const Color(0xFF34D399).withValues(alpha: 0.45)
+                                  : kCardBorder,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              exporting
+                                  ? const SizedBox(
+                                      width: 13,
+                                      height: 13,
+                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                    )
+                                  : const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 15),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  exporting ? 'exporting_text'.tr : 'export_logs_btn'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                )),
-            const SizedBox(width: 10),
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(width: 8),
+
+                // Sync Button
+                Expanded(
+                  child: Obx(() => InkWell(
+                        onTap: controller.isSyncing.value ? null : controller.syncTelemetry,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: kCardBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: kCardBorder),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              controller.isSyncing.value
+                                  ? const SizedBox(
+                                      width: 13,
+                                      height: 13,
+                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
+                                    )
+                                  : const Icon(Icons.sync_rounded, color: Colors.white70, size: 15),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'sync_telemetry_btn'.tr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
 
             // Manage Inventory Button (with Primary Gradient)
-            Expanded(
-              child: InkWell(
-                onTap: controller.goToManageInventory,
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryGradient.colors.first.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+            InkWell(
+              onTap: controller.goToManageInventory,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.primaryGradient.colors.first.withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'manage_inventory_btn'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          'manage_inventory_btn'.tr,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 14),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 14),
+                  ],
                 ),
               ),
             ),

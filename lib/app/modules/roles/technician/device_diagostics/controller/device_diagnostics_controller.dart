@@ -18,6 +18,7 @@ class DeviceDiagnosticsController extends GetxController {
   final RxBool isLoadingTelemetry = false.obs;
   final RxBool isRunning = false.obs;
   final RxBool isRebooting = false.obs;
+  final RxBool isExporting = false.obs;
   final RxBool diagnosticsCompleted = false.obs;
   final RxString lastRunTime = '—'.obs;
 
@@ -734,6 +735,55 @@ class DeviceDiagnosticsController extends GetxController {
       margin: const EdgeInsets.all(12),
       duration: const Duration(seconds: 2),
     );
+  }
+
+  // ---------------- Export Device Report / Logs ----------------
+  Future<void> exportSelectedDeviceReport() async {
+    final dev = selectedDevice.value;
+    if (dev == null || dev.idStr.isEmpty) {
+      Get.snackbar(
+        'error'.tr,
+        'no_device_selected'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(12),
+      );
+      return;
+    }
+    if (isExporting.value) return;
+    isExporting.value = true;
+    try {
+      final res = await _techService.exportAndSaveEdgeDeviceReport(
+        deviceId: dev.idStr,
+        boxId: dev.boxId,
+      );
+      if (res.success && res.filePath != null) {
+        Get.snackbar(
+          'export_logs_btn'.tr,
+          'export_report_saved_msg'.trParams({
+            'file': res.fileName ?? '',
+            'path': res.filePath!,
+          }),
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.25),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(12),
+          duration: const Duration(seconds: 4),
+        );
+      } else {
+        Get.snackbar(
+          'error'.tr,
+          res.errorMessage ?? 'export_report_failed_msg'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(12),
+        );
+      }
+    } finally {
+      isExporting.value = false;
+    }
   }
 
   // ---------------- Navigation ----------------

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
@@ -870,6 +871,103 @@ class TechnicianService extends GetxService {
           createdAt: DateTime.now().toIso8601String(),
         );
       },
+    );
+  }
+
+  // ==========================================================
+  // SECTION 6: Edge Device Report Logs & Export
+  // ==========================================================
+
+  /// GET /edge-devices/:id/report/logs
+  Future<ApiResponseModel<List<Map<String, dynamic>>>> getEdgeDeviceReportLogs(
+    dynamic id, {
+    int limit = 100,
+  }) async {
+    return _http.get<List<Map<String, dynamic>>>(
+      ApiConstants.edgeDeviceReportLogs(id.toString()),
+      queryParams: {'limit': limit},
+      requiresAuth: true,
+      create: (data) {
+        final rawList = data is List
+            ? data
+            : (data is Map && data['logs'] is List ? data['logs'] as List : const []);
+        return rawList
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      },
+    );
+  }
+
+  /// GET /edge-devices/:id/report/export — Downloads report binary and saves it to phone Downloads storage.
+  Future<({bool success, String? filePath, String? fileName, String? errorMessage})>
+      exportAndSaveEdgeDeviceReport({
+    required String deviceId,
+    String? boxId,
+  }) async {
+    final trimmedId = deviceId.trim();
+    if (trimmedId.isEmpty) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: 'no_device_selected'.tr,
+      );
+    }
+
+    final dlRes = await _http.downloadBinary(
+      ApiConstants.edgeDeviceReportExport(trimmedId),
+      requiresAuth: true,
+      isApiEndpoint: true,
+    );
+    if (!dlRes.success || dlRes.bytes == null || dlRes.bytes!.isEmpty) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: dlRes.errorMessage ?? 'export_report_failed_msg'.tr,
+      );
+    }
+
+    final rawBox = (boxId != null && boxId.trim().isNotEmpty) ? boxId.trim() : trimmedId;
+    final safeBox = rawBox.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final fallbackName =
+        'edge-device-${safeBox}_${DateTime.now().millisecondsSinceEpoch}-report.xls';
+    final rawName = (dlRes.filename != null && dlRes.filename!.trim().isNotEmpty)
+        ? dlRes.filename!.trim()
+        : fallbackName;
+    final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+
+    final candidateDirs = <Directory>[
+      Directory('/storage/emulated/0/Download'),
+      Directory('/storage/emulated/0/Downloads'),
+      Directory.systemTemp,
+    ];
+
+    Object? lastError;
+    for (final dir in candidateDirs) {
+      try {
+        if (!await dir.exists()) {
+          if (dir.path != Directory.systemTemp.path) continue;
+        }
+        final targetFile = File('${dir.path}/$safeName');
+        await targetFile.writeAsBytes(dlRes.bytes!, flush: true);
+        return (
+          success: true,
+          filePath: targetFile.path,
+          fileName: safeName,
+          errorMessage: null,
+        );
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    return (
+      success: false,
+      filePath: null,
+      fileName: null,
+      errorMessage: lastError?.toString() ?? 'export_report_failed_msg'.tr,
     );
   }
 }
