@@ -289,9 +289,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                         Flexible(
                           child: Obx(
                             () => Text(
-                              controller.deskBadge.value.isNotEmpty
-                                  ? controller.deskBadge.value
-                                  : 'gov_help.desk_badge'.tr,
+                              controller.deskBadgeText,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -401,9 +399,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
           // Description
           Obx(
             () => Text(
-              controller.deskDesc.value.isNotEmpty
-                  ? controller.deskDesc.value
-                  : 'gov_help.desk_desc'.tr,
+              controller.deskDescText,
               style: const TextStyle(
                 color: Color(0xFFE0E7FF),
                 fontSize: 11,

@@ -141,7 +141,7 @@ class GovNormalizedCampaign {
       id: campCode,
       code: campCode,
       campaignNumericId: c.id,
-      name: c.title ?? c.name ?? 'Civic Broadcast Flight',
+      name: c.title ?? c.name ?? 'gov_billing.civic_broadcast_flight'.tr,
       brandName: deptName,
       rawStatus: (c.status ?? 'draft').toLowerCase(),
       budget: baseBudget,
@@ -164,6 +164,7 @@ class GovBillingInvoicesController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxBool isRefreshing = false.obs;
   final RxBool isDownloading = false.obs;
+  final RxnString downloadingInvoiceId = RxnString();
 
   // Raw API Collections
   final RxList<GovCampaignModel> rawCampaigns = <GovCampaignModel>[].obs;
@@ -209,8 +210,8 @@ class GovBillingInvoicesController extends GetxController {
       isRefreshing.value = true;
       await _fetchData();
       Get.snackbar(
-        'gov_billing.title'.tr,
-        'gov_billing.official_gst_receipts'.tr,
+        'refreshed_success'.tr,
+        'invoices_refreshed_success'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
@@ -256,7 +257,7 @@ class GovBillingInvoicesController extends GetxController {
   List<GovNormalizedCampaign> get normalizedCampaigns {
     final defaultOrg = _authService.currentUser?.organization?.name ??
         _authService.currentUser?.companyName ??
-        'Government Agency';
+        'payer_gov_agency'.tr;
 
     return rawCampaigns
         .map((c) => GovNormalizedCampaign.fromModel(c, defaultOrg))
@@ -269,12 +270,16 @@ class GovBillingInvoicesController extends GetxController {
       final s = c.rawStatus.toLowerCase();
       final ps = (c.rawModel.status ?? '').toLowerCase();
       return s == 'approved' ||
+          s == 'active' ||
           s == 'live' ||
           s == 'running' ||
+          s == 'paused' ||
           s == 'completed' ||
           ps == 'approved' ||
+          ps == 'active' ||
           ps == 'live' ||
           ps == 'running' ||
+          ps == 'paused' ||
           ps == 'completed' ||
           c.isPaid;
     }).toList();
@@ -389,7 +394,7 @@ class GovBillingInvoicesController extends GetxController {
         numericId: inv['id'],
         date: _formatDate(inv['issued_at'] ?? inv['createdAt'] ?? inv['issueDate']),
         dueDate: inv['due_at'] != null ? _formatDate(inv['due_at']) : null,
-        campaign: matchedCamp?.name ?? (inv['customer_name'] ?? inv['title'] ?? resolvedCode ?? 'Campaign Ad').toString(),
+        campaign: matchedCamp?.name ?? (inv['customer_name'] ?? inv['title'] ?? resolvedCode ?? 'campaign_ad_fallback'.tr).toString(),
         campaignCode: resolvedCode ?? '—',
         clientBrand: matchedCamp?.brandName ?? (inv['customer_name'] ?? '—').toString(),
         poReference: invPo.isNotEmpty ? invPo : null,
@@ -397,7 +402,7 @@ class GovBillingInvoicesController extends GetxController {
         amount: amount,
         baseAmount: base,
         gstAmount: gst,
-        status: isPaid ? 'Paid' : 'Pending',
+        status: isPaid ? 'gov_billing.tab_paid'.tr : 'gov_billing.tab_pending'.tr,
         isPaid: isPaid,
         paymentToken: matchedCamp?.paymentToken,
         matchedCamp: matchedCamp?.rawModel,
@@ -436,7 +441,7 @@ class GovBillingInvoicesController extends GetxController {
           amount: camp.totalBill,
           baseAmount: camp.budget,
           gstAmount: camp.gstAmount,
-          status: camp.isPaid ? 'Paid' : 'Pending',
+          status: camp.isPaid ? 'gov_billing.tab_paid'.tr : 'gov_billing.tab_pending'.tr,
           isPaid: camp.isPaid,
           paymentToken: camp.paymentToken,
           matchedCamp: camp.rawModel,
@@ -568,37 +573,41 @@ class GovBillingInvoicesController extends GetxController {
     }
   }
 
-  /// 3. Download PDF: Direct save of Tax Invoice PDF to mobile device storage
+  /// 3. Download PDF/HTML: Save formatted Tax Invoice HTML so Android viewers open it cleanly
   Future<void> downloadInvoicePdf(GovBillingInvoiceItem inv) async {
     isDownloading.value = true;
+    downloadingInvoiceId.value = inv.id;
     try {
-      final pdfContent = _generateInvoicePdfText(inv);
-      final fileName = 'INVOICE_${inv.id.replaceAll(RegExp(r"[^\w\-]"), "_")}.pdf';
+      final htmlContent = _generateInvoicePdfText(inv);
+      final fileName = 'INVOICE_${inv.id.replaceAll(RegExp(r"[^\w\-]"), "_")}.html';
 
-      Directory saveDir;
+      File? savedFile;
       if (Platform.isAndroid) {
-        final downloadDir = Directory('/storage/emulated/0/Download');
-        if (await downloadDir.exists()) {
-          saveDir = downloadDir;
-        } else {
-          saveDir = Directory.systemTemp;
-        }
-      } else {
-        saveDir = Directory.systemTemp;
+        try {
+          final downloadDir = Directory('/storage/emulated/0/Download');
+          if (await downloadDir.exists()) {
+            final target = File('${downloadDir.path}/$fileName');
+            await target.writeAsString(htmlContent, flush: true);
+            savedFile = target;
+          }
+        } catch (_) {}
       }
 
-      final file = File('${saveDir.path}/$fileName');
-      await file.writeAsString(pdfContent, flush: true);
+      if (savedFile == null) {
+        final target = File('${Directory.systemTemp.path}/$fileName');
+        await target.writeAsString(htmlContent, flush: true);
+        savedFile = target;
+      }
 
       Get.snackbar(
         'gov_billing.invoice_saved_title'.tr,
-        '${file.path} (${(inv.amount).toStringAsFixed(2)})',
+        '${savedFile.path} (${(inv.amount).toStringAsFixed(2)})',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
         duration: const Duration(seconds: 4),
         mainButton: TextButton(
-          onPressed: () => _openDownloadedFile(file.path),
+          onPressed: () => _openDownloadedFile(savedFile!.path),
           child: Text(
             'open'.tr.toUpperCase(),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -615,40 +624,88 @@ class GovBillingInvoicesController extends GetxController {
       );
     } finally {
       isDownloading.value = false;
+      downloadingInvoiceId.value = null;
     }
+  }
+
+  String _escapeHtml(String value) {
+    return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
   }
 
   String _generateInvoicePdfText(GovBillingInvoiceItem inv) {
     final currencyFormat = NumberFormat('#,##,###.00', 'en_IN');
+    final dueDateVal = inv.dueDate ?? 'gov_billing.due_immediate'.tr;
+    final statusBadgeClass = inv.isPaid ? 'paid' : 'pending';
     return '''
-================================================================
-% OFFICIAL GST TAX INVOICE - VMOVEXA GOVERNMENT TRANSIT
-================================================================
-INVOICE ID: ${inv.id}
-DATE: ${inv.date}
-DUE DATE: ${inv.dueDate ?? "Immediate"}
-PAYMENT STATUS: ${inv.status.toUpperCase()}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${_escapeHtml('gov_billing.invoice_doc_title'.tr)} - ${_escapeHtml(inv.id)}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B111E; color: #F8FAFC; padding: 24px; }
+  .card { max-width: 760px; margin: 0 auto; background: #1E293B; border: 1px solid #334155; border-radius: 14px; padding: 24px; }
+  .header { border-bottom: 2px solid #3B82F6; padding-bottom: 14px; margin-bottom: 18px; }
+  .title { font-size: 18px; font-weight: 800; color: #FFFFFF; }
+  .meta { margin-top: 8px; font-size: 12px; color: #CBD5E1; line-height: 1.6; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .paid { background: #064E3B; color: #34D399; }
+  .pending { background: #78350F; color: #FBBF24; }
+  .section { margin-top: 16px; padding: 14px; background: #0F172A; border: 1px solid #334155; border-radius: 10px; }
+  .section-title { font-size: 11px; font-weight: 700; color: #60A5FA; text-transform: uppercase; margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  td { padding: 8px 4px; border-bottom: 1px solid #334155; }
+  .num { text-align: right; font-family: monospace; }
+  .total td { border-bottom: none; font-weight: 800; font-size: 15px; color: #34D399; padding-top: 12px; }
+  .footer { margin-top: 20px; font-size: 11px; color: #94A3B8; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="title">${_escapeHtml('gov_billing.invoice_doc_title'.tr)}</div>
+    <div class="meta">
+      <b>${_escapeHtml('gov_billing.invoice_id_label'.tr)}:</b> ${_escapeHtml(inv.id)}<br>
+      <b>${_escapeHtml('receipt_date_label'.tr)}:</b> ${_escapeHtml(inv.date)}<br>
+      <b>${_escapeHtml('gov_billing.due_date_label'.tr)}:</b> ${_escapeHtml(dueDateVal)}<br>
+      <b>${_escapeHtml('receipt_payment_status_label'.tr)}:</b> <span class="badge $statusBadgeClass">${_escapeHtml(inv.status.toUpperCase())}</span>
+    </div>
+  </div>
 
-ISSUED BY:
-VMOVEXA Smart Transit & Mobility Media Network
-State Municipal Operations
-GSTIN: 07AAACG0000A1Z5
+  <div class="section">
+    <div class="section-title">${_escapeHtml('gov_billing.issued_by_label'.tr)}</div>
+    <div>${_escapeHtml('gov_billing.issuer_name'.tr)}</div>
+    <div>${_escapeHtml('gov_billing.issuer_dept'.tr)}</div>
+    <div>${_escapeHtml('lbl_gstin'.tr)}: 07AAACG0000A1Z5</div>
+  </div>
 
-BILLED TO (GOVERNMENT AGENCY):
-Department: ${inv.clientBrand}
-Campaign Title: ${inv.campaign}
-Campaign Code: ${inv.campaignCode}
+  <div class="section">
+    <div class="section-title">${_escapeHtml('gov_billing.billed_to_gov'.tr)}</div>
+    <div><b>${_escapeHtml('gov_billing.department_label'.tr)}:</b> ${_escapeHtml(inv.clientBrand)}</div>
+    <div><b>${_escapeHtml('gov_billing.campaign_title_label'.tr)}:</b> ${_escapeHtml(inv.campaign)}</div>
+    <div><b>${_escapeHtml('gov_billing.campaign_code_label'.tr)}:</b> ${_escapeHtml(inv.campaignCode)}</div>
+  </div>
 
-LINE ITEMS:
-1. Public Transit Digital Media Broadcast & Telematics
-   Base Amount:     INR ${currencyFormat.format(inv.baseAmount)}
-   CGST (9.0%):     INR ${currencyFormat.format(inv.gstAmount / 2)}
-   SGST (9.0%):     INR ${currencyFormat.format(inv.gstAmount / 2)}
-   -------------------------------------------------------------
-   TOTAL AMOUNT:    INR ${currencyFormat.format(inv.amount)}
+  <div class="section">
+    <div class="section-title">${_escapeHtml('receipt_line_items'.tr)}</div>
+    <div>1. ${_escapeHtml('gov_billing.line_item_desc'.tr)}</div>
+    <table>
+      <tr><td>${_escapeHtml('receipt_base_amount'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.baseAmount)}</td></tr>
+      <tr><td>${_escapeHtml('cgst_rate_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
+      <tr><td>${_escapeHtml('sgst_rate_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
+      <tr class="total"><td>${_escapeHtml('gov_billing.total_amount_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.amount)}</td></tr>
+    </table>
+  </div>
 
-Certified digital tax receipt issued by VMOVEXA Government Platform.
-================================================================
+  <div class="footer">${_escapeHtml('gov_billing.certified_footer'.tr)}</div>
+</div>
+</body>
+</html>
 ''';
   }
 

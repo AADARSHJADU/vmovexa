@@ -79,29 +79,47 @@ class GovRaiseTicketController extends GetxController {
 
       if (res.success && res.data != null) {
         final d = res.data!;
-        final url = d['url']?.toString() ?? d['path']?.toString() ?? d['fileUrl']?.toString() ?? file.path;
-        attachments.add({
-          'url': url,
-          'fileName': file.name,
-          'fileType': 'image',
-          'fileSize': await file.length(),
-        });
+        final url =
+            (d['url'] ?? d['path'] ?? d['fileUrl'])?.toString().trim() ?? '';
+        if (url.isNotEmpty) {
+          attachments.add({
+            'url': url,
+            'fileName': file.name,
+            'fileType': 'image',
+            'fileSize': await file.length(),
+          });
+          Get.snackbar(
+            'gov_help.attachments'.tr,
+            'gov_help.attachment_uploaded'.tr,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: const Color(0xFF10B981),
+            colorText: Colors.white,
+            margin: const EdgeInsets.all(16),
+            borderRadius: 10,
+          );
+        } else {
+          Get.snackbar(
+            'upload_failed'.tr,
+            'file_upload_failed'.tr,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.redAccent,
+            colorText: Colors.white,
+            margin: const EdgeInsets.all(16),
+            borderRadius: 10,
+          );
+        }
+      } else {
         Get.snackbar(
-          'gov_help.attachments'.tr,
-          'gov_help.attach_file'.tr,
+          'upload_failed'.tr,
+          (res.message != null && res.message!.trim().isNotEmpty)
+              ? res.message!
+              : 'file_upload_failed'.tr,
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: Colors.redAccent,
           colorText: Colors.white,
           margin: const EdgeInsets.all(16),
           borderRadius: 10,
         );
-      } else {
-        attachments.add({
-          'url': file.path,
-          'fileName': file.name,
-          'fileType': 'image',
-          'fileSize': await file.length(),
-        });
       }
     } catch (e) {
       Get.snackbar(

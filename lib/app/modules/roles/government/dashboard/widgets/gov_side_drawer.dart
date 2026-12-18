@@ -47,11 +47,11 @@ class GovSideDrawer extends StatelessWidget {
                             'assets/app_logo/newLogo.png',
                             height: 32,
                             fit: BoxFit.contain,
-                            errorBuilder: (ctx, err, stack) => const Text(
-                              'VMOVEXA',
+                            errorBuilder: (ctx, err, stack) => Text(
+                              'app_name'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                             ),
                           ),
                         ),
@@ -63,10 +63,10 @@ class GovSideDrawer extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
                           ),
-                          child: const Text(
-                            'GOV',
+                          child: Text(
+                            'gov_badge'.tr,
                             maxLines: 1,
-                            style: TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
@@ -221,7 +221,7 @@ class GovSideDrawer extends StatelessWidget {
                     _buildNavItem(
                       icon: Icons.warning_amber_rounded,
                       title: 'emergency_broadcast'.tr,
-                      badge: 'ALERT',
+                      badge: 'alert'.tr.toUpperCase(),
                       badgeColor: const Color(0xFFEF4444),
                       isActive: currentIndex == 2,
                       onTap: () {
@@ -232,7 +232,7 @@ class GovSideDrawer extends StatelessWidget {
                     _buildNavItem(
                       icon: Icons.radar_rounded,
                       title: 'sovereign_fleet_tracking'.tr,
-                      badge: 'LIVE',
+                      badge: 'live'.tr.toUpperCase(),
                       badgeColor: const Color(0xFF10B981),
                       onTap: () {
                         Get.back();

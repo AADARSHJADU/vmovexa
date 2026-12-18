@@ -119,7 +119,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
   // TOP HEADER & META SUMMARY
   // ==========================================
   Widget _buildTopHeader(GovCampaignModel c) {
-    final statusText = c.mappedStatus.toUpperCase();
+    final statusText = c.localizedStatus.toUpperCase();
     final statusColor = _getStatusColor(c.mappedStatus);
 
     return Container(
@@ -236,7 +236,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 if (c.clientName != null && c.clientName!.isNotEmpty) ...[
                   TextSpan(text: ' · ${'gov_campaign_details.nodal_contact'.tr}: '),
                   TextSpan(
-                    text: '${c.clientName} (${c.clientCompany ?? "Dept"})',
+                    text: '${c.clientName} (${c.clientCompany ?? 'gov_campaign_details.dept_short'.tr})',
                     style: const TextStyle(color: Color(0xFFCBD5E1), fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -641,7 +641,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${'gov_campaign_details.operating_slot'.tr} ${c.slotStartTime} – ${c.slotEndTime} IST · ${c.totalScreens} ${'gov_campaign_details.active_screens'.tr}',
+                  '${'gov_campaign_details.operating_slot'.tr} ${c.slotStartTime} – ${c.slotEndTime} ${'gov_campaign_details.ist'.tr} · ${c.totalScreens} ${'gov_campaign_details.active_screens'.tr}',
                   style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 10.5),
                 ),
               ],
@@ -684,13 +684,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
         'id': 'overview',
         'label': 'gov_campaign_details.overview_dept'.tr,
         'icon': Icons.business_outlined,
-        'count': 'Dept',
+        'count': 'gov_campaign_details.dept_short'.tr,
       },
       {
         'id': 'media_fleet',
         'label': 'gov_campaign_details.creatives_fleet'.tr,
         'icon': Icons.video_library_outlined,
-        'count': '${c.totalScreens} Disp',
+        'count': '${c.totalScreens} ${'gov_campaign_details.disp_short'.tr}',
       },
       {
         'id': 'schedule_budget',
@@ -904,19 +904,27 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
               const SizedBox(height: 10),
               _buildDataRow('gov_campaign_details.dept_ministry'.tr, c.departmentOrClient),
               const SizedBox(height: 10),
-              _buildDataRow('gov_campaign_details.campaign_type'.tr, c.campaignType),
+              _buildDataRow('gov_campaign_details.campaign_type'.tr, c.localizedCampaignType),
               const SizedBox(height: 10),
-              _buildDataRow('gov_campaign_details.strategic_objective'.tr, c.strategicObjective),
+              _buildDataRow('gov_campaign_details.strategic_objective'.tr, c.localizedStrategicObjective),
               const SizedBox(height: 10),
-              _buildDataRow('gov_campaign_details.industry_category'.tr, c.displayCategory),
+              _buildDataRow('gov_campaign_details.industry_category'.tr, c.localizedCategory),
               const SizedBox(height: 10),
               _buildDataRow('gov_campaign_details.submitted_on'.tr, c.submittedOnDisplay),
               const SizedBox(height: 10),
               _buildDataRow('gov_campaign_details.submitted_by'.tr, c.submittedByUser),
               const SizedBox(height: 10),
-              _buildDataRow('Screen Booking Mode', c.slotType == 'exclusive' ? 'Exclusive screen position' : 'Shared rotation'),
+              _buildDataRow(
+                'gov_campaign_details.screen_booking_mode'.tr,
+                c.slotType == 'exclusive'
+                    ? 'gov_campaign_details.exclusive_screen_position'.tr
+                    : 'gov_campaign_details.shared_rotation'.tr,
+              ),
               const SizedBox(height: 10),
-              _buildDataRow('Geo Zones', '${c.effectiveGeofences.length} zone(s)'),
+              _buildDataRow(
+                'gov_campaign_details.geo_zones'.tr,
+                'gov_campaign_details.zones_count_parens'.trParams({'count': '${c.effectiveGeofences.length}'}),
+              ),
               if (c.description != null && c.description!.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -1410,7 +1418,9 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                         const SizedBox(width: 8),
                                         Flexible(
                                           child: Text(
-                                            v.busNumber.isNotEmpty ? v.busNumber : 'Bus #${v.vehicleId}',
+                                            v.busNumber.isNotEmpty
+                                                ? v.busNumber
+                                                : 'bus_num_hash'.trParams({'id': '${v.vehicleId ?? ''}'}),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
@@ -1429,7 +1439,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                             child: Padding(
                                               padding: const EdgeInsets.only(right: 6),
                                               child: Text(
-                                                '${v.distanceM}m away',
+                                                'gov_create.distance_m_away'.trParams({'meters': '${v.distanceM}'}),
                                                 maxLines: 1,
                                                 softWrap: false,
                                                 overflow: TextOverflow.ellipsis,
@@ -1528,7 +1538,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   ),
                   child: Text(
-                    '${c.totalBuses} Buses · ${c.totalScreens} Screens',
+                    '${c.totalBuses} ${'buses_unit'.tr} · ${c.totalScreens} ${'screens_unit'.tr}',
                     style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1539,15 +1549,15 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} Corridors', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
+                        Expanded(child: _buildMetricTile('${c.targets?.length ?? 1} ${'corridors_unit'.tr}', 'gov_campaign_details.selected_routes'.tr, const Color(0xFFCBD5E1))),
                         const SizedBox(width: 8),
-                        Expanded(child: _buildMetricTile('${c.totalBuses} Buses', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
+                        Expanded(child: _buildMetricTile('${c.totalBuses} ${'buses_unit'.tr}', 'gov_campaign_details.transit_fleet'.tr, const Color(0xFF60A5FA))),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(child: _buildMetricTile('${c.totalScreens} Screens', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
+                        Expanded(child: _buildMetricTile('${c.totalScreens} ${'screens_unit'.tr}', 'gov_campaign_details.dooh_screens'.tr, const Color(0xFFA78BFA))),
                         const SizedBox(width: 8),
                         Expanded(child: _buildMetricTile('~${c.estimatedCommuters}', 'gov_campaign_details.daily_commuters'.tr, const Color(0xFF34D399))),
                       ],
@@ -1607,7 +1617,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     final target = c.targets![idx];
                     final routeCode = target['route'] is Map ? target['route']['code'] : (target['route_code'] ?? 'RTE-${idx + 1}');
                     final routeName = target['route'] is Map ? target['route']['name'] : (target['route_name'] ?? target['fleet_name'] ?? 'transit_route'.tr);
-                    final city = target['city'] ?? (target['route'] is Map ? target['route']['start_point'] : 'City Corridor');
+                    final city = target['city'] ?? (target['route'] is Map ? target['route']['start_point'] : 'gov_campaign_details.city_corridor'.tr);
                     final fleetName = target['fleet_name'] ?? 'transit_operator'.tr;
                     final busesCount = target['vehicles_count'] ?? (target['vehicle_ids'] is List ? (target['vehicle_ids'] as List).length : 1);
                     final screensCount = target['screens_count'] ?? 1;
@@ -1666,13 +1676,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  '$busesCount Buses',
+                                  '$busesCount ${'buses_unit'.tr}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                                 Text(
-                                  '$screensCount Screens',
+                                  '$screensCount ${'screens_unit'.tr}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 10, fontWeight: FontWeight.w600),
@@ -1776,7 +1786,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                 ),
                 child: Text(
-                  '${c.durationDays} Days (${c.dailyOperatingHoursDisplay})',
+                  '${c.durationDays} ${'gov_campaign_details.days_unit'.tr} (${c.localizedDailyOperatingHoursDisplay})',
                   style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1808,7 +1818,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   Expanded(
                     child: _buildScheduleInfoCard(
                       'gov_campaign_details.repeat_active_days'.tr,
-                      c.repeatFrequency,
+                      c.localizedRepeatFrequency,
                       '${c.selectedDaysList.length} ${'gov_campaign_details.of_7_days'.tr}',
                     ),
                   ),
@@ -1817,7 +1827,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                     child: _buildScheduleInfoCard(
                       'gov_campaign_details.daily_slot_hours'.tr,
                       '${c.slotStartTime} – ${c.slotEndTime}',
-                      c.dailyOperatingHoursDisplay,
+                      c.localizedDailyOperatingHoursDisplay,
                       highlightSub: true,
                     ),
                   ),
@@ -1926,7 +1936,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      '${'gov_campaign_details.total_airtime'.tr}: ~${c.totalAirtimeHours} hrs',
+                      '${'gov_campaign_details.total_airtime'.tr}: ~${c.totalAirtimeHours} ${'gov_campaign_details.hrs_unit'.tr}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.bold),
@@ -2232,7 +2242,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Payment of ₹$total ${'gov_campaign_details.payment_cleared_ready'.tr}',
+                              '${'payment_of_prefix'.tr} ₹$total ${'gov_campaign_details.payment_cleared_ready'.tr}',
                               style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 11.5, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -2276,7 +2286,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${'gov_campaign_details.settled_offline_mode'.tr}: ${c.offlineMethod.toUpperCase()}',
+                                '${'gov_campaign_details.settled_offline_mode'.tr}: ${c.localizedOfflineMethod.toUpperCase()}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
@@ -2298,15 +2308,15 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        if (c.paymentRecordedAmount != null) _buildDataRow('Amount', '₹${c.paymentRecordedAmount!.round()}'),
+                        if (c.paymentRecordedAmount != null) _buildDataRow('amount_label'.tr, '₹${c.paymentRecordedAmount!.round()}'),
                         if (c.paymentBankName != null) _buildDataRow('gov_campaign_details.bank'.tr, c.paymentBankName!),
                         if (c.paymentChequeDateDisplay != null) _buildDataRow('gov_campaign_details.cheque_date'.tr, c.paymentChequeDateDisplay!),
-                        if (c.paymentCollectorName != null) _buildDataRow('Collected By', c.paymentCollectorName!),
-                        if (c.paymentTransactionId != null) _buildDataRow('Transaction ID', c.paymentTransactionId!),
-                        if (c.paymentVerifiedByName != null) _buildDataRow('Verified By', c.paymentVerifiedByName!),
+                        if (c.paymentCollectorName != null) _buildDataRow('collected_by'.tr, c.paymentCollectorName!),
+                        if (c.paymentTransactionId != null) _buildDataRow('transaction_id_label'.tr, c.paymentTransactionId!),
+                        if (c.paymentVerifiedByName != null) _buildDataRow('gov_campaign_details.verified_by'.tr, c.paymentVerifiedByName!),
                         if (c.paymentSettledOnDisplay != null) _buildDataRow('gov_campaign_details.settled_on'.tr, c.paymentSettledOnDisplay!),
                         if (c.paymentRemarks != null && c.paymentRemarks!.trim().isNotEmpty)
-                          _buildDataRow('Remarks', c.paymentRemarks!),
+                          _buildDataRow('remarks_label'.tr, c.paymentRemarks!),
                         if (c.paymentProofUrl != null) ...[
                           const SizedBox(height: 8),
                           if (RegExp(r'\.(png|jpe?g|webp|gif)(\?|$)', caseSensitive: false).hasMatch(c.paymentProofUrl!)) ...[
@@ -2359,13 +2369,13 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'APPROVAL REQUIRED',
-                              style: TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
+                            Text(
+                              'approval_required_heading'.tr.toUpperCase(),
+                              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'This campaign is currently ${c.mappedStatus}. Customer payment checkout links and payment processing are locked until the campaign is reviewed and approved by Super Admin.',
+                              'gov_campaign_details.approval_locked_desc'.trParams({'status': c.localizedStatus}),
                               style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, height: 1.35),
                             ),
                           ],
@@ -3224,7 +3234,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                 final item = entry.value;
                 final type = (item['type'] ?? 'Image').toString();
                 final url = (item['url'] ?? '').toString();
-                final name = (item['name'] ?? 'Asset #${idx + 1}').toString();
+                final name = (item['name'] ?? '${'asset_fallback_prefix'.tr} #${idx + 1}').toString();
                 final resolution = (item['resolution'] ?? '1920 × 1080').toString();
                 final duration = (item['duration'] ?? '').toString();
                 final size = (item['size'] ?? '').toString();
@@ -3260,7 +3270,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                               border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.45)),
                             ),
                             child: Text(
-                              type.toUpperCase(),
+                              _localizedMediaTypeBadge(type),
                               style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -3464,14 +3474,14 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    ad.screensDisplayLabel,
+                                    _localizedAdScreensLabel(ad),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.w600),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    ad.scheduleSummaryText,
+                                    _localizedAdScheduleSummary(ad),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
@@ -3525,7 +3535,11 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           border: Border.all(color: AppColors.cardBorder),
         ),
         alignment: Alignment.center,
-        child: const Text('No media', style: TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+        child: Text(
+          'gov_emergency.no_media_badge'.tr,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+        ),
       );
     }
 
@@ -3545,15 +3559,15 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           width: 72,
           height: 52,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'YT'),
+          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'gov_campaign_details.yt_badge'.tr),
         ),
       );
     }
     if (isVideo) {
-      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'VIDEO');
+      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'gov_campaign_video'.tr);
     }
     if (isPdf) {
-      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'PDF');
+      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'gov_campaign_pdf'.tr);
     }
     return GestureDetector(
       onTap: () => _openFullImageDialog(resolvedUrl),
@@ -3564,7 +3578,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
           width: 72,
           height: 52,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'IMG'),
+          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'gov_campaign_details.img_badge'.tr),
         ),
       ),
     );
@@ -3664,7 +3678,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '$mType / $dur seconds${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
+                                        '${_localizedMediaTypeLower(mType)} / ${'seconds_count'.trParams({'sec': '$dur'})}${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
@@ -3868,8 +3882,8 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
   Widget _buildAdScheduleDeliveryBox(CampaignAdConfigModel ad) {
     return Obx(() {
       final showSchedule = controller.expandedScheduleAdIds.contains(ad.id);
-      final scheduleText = ad.scheduleType == 'shift' ? ad.shiftDisplayLabel : 'exact_slot_label'.tr;
-      final runningTimeText = '${ad.startTime} – ${ad.endTime}${ad.endsNextDay ? ' (+1d)' : ''}';
+      final scheduleText = ad.scheduleType == 'shift' ? _localizedAdShiftLabel(ad) : 'exact_slot_label'.tr;
+      final runningTimeText = '${ad.startTime} – ${ad.endTime}${ad.endsNextDay ? ' (${'gov_campaign_details.plus_1d'.tr})' : ''}';
       final datesText = (ad.startDate.isNotEmpty || ad.endDate.isNotEmpty)
           ? '${ad.startDate.isNotEmpty ? ad.startDate : '-'} → ${ad.endDate.isNotEmpty ? ad.endDate : '-'}'
           : '-';
@@ -3922,7 +3936,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         Expanded(
                           child: _buildScheduleFieldItem(
                             label: 'screen_label'.tr,
-                            value: ad.screensDisplayLabel,
+                            value: _localizedAdScreensLabel(ad),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -3979,7 +3993,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                         Expanded(
                           child: _buildScheduleFieldItem(
                             label: 'priority_label'.tr,
-                            value: ad.priority,
+                            value: _localizedAdPriority(ad.priority),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -4064,12 +4078,99 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
             ),
             TextButton(
               onPressed: () => Get.back(),
-              child: Text('common.close'.tr, style: const TextStyle(color: Colors.white)),
+              child: Text('close'.tr, style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _localizedMediaTypeBadge(String type) {
+    switch (type.trim().toLowerCase()) {
+      case 'video':
+        return 'gov_campaign_video'.tr;
+      case 'pdf':
+        return 'gov_campaign_pdf'.tr;
+      case 'url':
+        return 'gov_campaign_url'.tr;
+      case 'image':
+        return 'gov_campaign_image'.tr;
+      default:
+        return type.toUpperCase();
+    }
+  }
+
+  String _localizedMediaTypeLower(String mType) {
+    switch (mType.trim().toLowerCase()) {
+      case 'video':
+        return 'video_media_type'.tr;
+      case 'pdf':
+        return 'gov_campaign_pdf'.tr;
+      case 'url':
+        return 'gov_campaign_url'.tr;
+      case 'image':
+        return 'gov_emergency.type_image'.tr;
+      default:
+        return mType;
+    }
+  }
+
+  String _localizedAdScreensLabel(CampaignAdConfigModel ad) {
+    final labels = <String, String>{
+      'front': 'gov_campaign_details.screen_front'.tr,
+      'left': 'gov_campaign_details.screen_left'.tr,
+      'right': 'gov_campaign_details.screen_right'.tr,
+      'rear': 'gov_campaign_details.screen_rear'.tr,
+      'emergency': 'emergency'.tr,
+    };
+    final list = ad.screenPositions.isNotEmpty ? ad.screenPositions : [ad.screenPosition];
+    return '${list.map((p) => labels[p] ?? p).join(', ')} ${'gov_campaign_details.screen_suffix'.tr}';
+  }
+
+  String _localizedAdShiftLabel(CampaignAdConfigModel ad) {
+    switch (ad.operationalShift) {
+      case 'morning':
+        return 'morning_shift'.tr;
+      case 'evening':
+        return 'evening_shift'.tr;
+      case 'night':
+        return 'gov_campaign_details.shift_night'.tr;
+      case 'full_transit':
+        return 'shift_full_transit'.tr;
+      case 'all_day':
+        return 'shift_24_7'.tr;
+      default:
+        return ad.operationalShift ?? 'gov_campaign_details.shift_fallback'.tr;
+    }
+  }
+
+  String _localizedAdScheduleSummary(CampaignAdConfigModel ad) {
+    final suffix = ad.endsNextDay ? ' (${'gov_campaign_details.plus_1_day'.tr})' : '';
+    final hasWindow = ad.startTime.isNotEmpty || ad.endTime.isNotEmpty;
+    final windowText = '${ad.startTime.isNotEmpty ? ad.startTime : '-'}–${ad.endTime.isNotEmpty ? ad.endTime : '-'}';
+    if (ad.scheduleType == 'shift') {
+      final shift = _localizedAdShiftLabel(ad);
+      return hasWindow ? '$shift · $windowText$suffix' : shift;
+    }
+    return hasWindow ? '${'exact_slot_label'.tr} · $windowText' : 'exact_slot_label'.tr;
+  }
+
+  String _localizedAdPriority(String priority) {
+    switch (priority.trim().toLowerCase()) {
+      case 'low':
+        return 'low'.tr;
+      case 'normal':
+        return 'normal'.tr;
+      case 'high':
+        return 'high'.tr;
+      case 'urgent':
+        return 'urgent'.tr;
+      case 'emergency':
+        return 'emergency'.tr;
+      default:
+        return priority;
+    }
   }
 }
 

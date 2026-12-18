@@ -69,33 +69,7 @@ class GovCampaignDetailsController extends GetxController {
     }
   }
 
-  String getDayLabel(String day) {
-    switch (day.trim().toLowerCase()) {
-      case 'mon':
-      case 'monday':
-        return 'day_mon'.tr;
-      case 'tue':
-      case 'tuesday':
-        return 'day_tue'.tr;
-      case 'wed':
-      case 'wednesday':
-        return 'day_wed'.tr;
-      case 'thu':
-      case 'thursday':
-        return 'day_thu'.tr;
-      case 'fri':
-      case 'friday':
-        return 'day_fri'.tr;
-      case 'sat':
-      case 'saturday':
-        return 'day_sat'.tr;
-      case 'sun':
-      case 'sunday':
-        return 'day_sun'.tr;
-      default:
-        return day;
-    }
-  }
+  String getDayLabel(String day) => GovCampaignModel.localizeDay(day);
 
   String? extractYouTubeId(String url) {
     final regExp = RegExp(
@@ -191,17 +165,42 @@ class GovCampaignDetailsController extends GetxController {
   }
 
   void _initializeCampaignFromArgs() {
-    if (Get.arguments != null) {
-      if (Get.arguments is GovCampaignModel) {
-        campaign = Rx<GovCampaignModel>(Get.arguments as GovCampaignModel);
+    final dynamic arg = Get.arguments;
+    if (arg != null) {
+      if (arg is GovCampaignModel) {
+        campaign = Rx<GovCampaignModel>(arg);
         _syncControllers(campaign.value);
         if (campaign.value.id != null && campaign.value.id!.isNotEmpty) {
           fetchCampaignDetails(campaign.value.id!);
         }
         return;
-      } else if (Get.arguments is String) {
-        final idStr = Get.arguments as String;
-        campaign = Rx<GovCampaignModel>(GovCampaignModel(id: idStr, title: 'Campaign #$idStr'));
+      } else if (arg is Map && arg['campaign'] is GovCampaignModel) {
+        campaign = Rx<GovCampaignModel>(arg['campaign'] as GovCampaignModel);
+        _syncControllers(campaign.value);
+        if (campaign.value.id != null && campaign.value.id!.isNotEmpty) {
+          fetchCampaignDetails(campaign.value.id!);
+        }
+        return;
+      } else if (arg is Map && (arg['campaignId'] != null || arg['id'] != null)) {
+        final idStr = (arg['campaignId'] ?? arg['id']).toString().trim();
+        if (idStr.isNotEmpty) {
+          campaign = Rx<GovCampaignModel>(
+            GovCampaignModel(
+              id: idStr,
+              title: 'gov_analytics.campaign_v0'.trParams({'v0': idStr}),
+            ),
+          );
+          fetchCampaignDetails(idStr);
+          return;
+        }
+      } else if (arg is String && arg.trim().isNotEmpty) {
+        final idStr = arg.trim();
+        campaign = Rx<GovCampaignModel>(
+          GovCampaignModel(
+            id: idStr,
+            title: 'gov_analytics.campaign_v0'.trParams({'v0': idStr}),
+          ),
+        );
         fetchCampaignDetails(idStr);
         return;
       }
@@ -216,7 +215,7 @@ class GovCampaignDetailsController extends GetxController {
         category: 'Public Awareness',
         status: 'approved',
         priority: 'high',
-        targetArea: 'Transit Corridors',
+        targetArea: 'gov_campaign_details.fallback_target_area'.tr,
         impressions: 4200,
         reach: 3100,
         clicks: 340,
@@ -614,8 +613,16 @@ class GovCampaignDetailsController extends GetxController {
     final total = c.totalAmount > 0 ? c.totalAmount.round() : c.baseBudget.round();
     final cleanPhone = clientPhoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
     final formattedPhone = cleanPhone.length == 10 ? '91$cleanPhone' : cleanPhone;
+    final recipientName = (c.clientName != null && c.clientName!.trim().isNotEmpty)
+        ? c.clientName!.trim()
+        : 'customer_fallback'.tr;
     final message = Uri.encodeComponent(
-      'Hello ${c.clientName ?? "Customer"}, please review payment of ₹$total and sanction clearance for transit ad campaign "${c.displayName}". Public checkout URL: ${c.publicCheckoutUrl}',
+      'gov_campaign_details.wa_share_msg'.trParams({
+        'name': recipientName,
+        'amount': '$total',
+        'title': c.displayName,
+        'url': c.publicCheckoutUrl,
+      }),
     );
 
     final urlString = formattedPhone.isNotEmpty

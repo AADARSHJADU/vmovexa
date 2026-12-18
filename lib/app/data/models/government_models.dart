@@ -1,5 +1,6 @@
 // lib/app/data/models/government_models.dart
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import 'campaign_model.dart';
 
@@ -173,7 +174,10 @@ class TargetingAvailabilityModel {
     if (json == null) return TargetingAvailabilityModel();
     return TargetingAvailabilityModel(
       conflict: json['conflict'] == true,
-      message: json['message']?.toString() ?? (json['conflict'] == true ? 'Conflict detected' : 'Available'),
+      message: json['message']?.toString() ??
+          (json['conflict'] == true
+              ? 'gov_campaign_details.conflict_detected'.tr
+              : 'available'.tr),
     );
   }
 }
@@ -536,11 +540,70 @@ class GovCampaignModel {
     if (clientCompany != null && clientCompany!.isNotEmpty) return clientCompany!;
     if (brandName != null && brandName!.isNotEmpty) return brandName!;
     if (agencyName != null && agencyName!.isNotEmpty) return agencyName!;
-    if (category != null && category!.isNotEmpty) return category!;
-    return 'Department of Public Safety';
+    if (category != null && category!.isNotEmpty) return localizedCategory;
+    return 'dept_safety'.tr;
   }
 
   String get displayCategory => (category != null && category!.isNotEmpty) ? category! : 'PSA';
+
+  String get localizedCategory {
+    final raw = (category ?? '').trim();
+    if (raw.isEmpty) return 'psa_badge'.tr;
+    switch (raw.toLowerCase()) {
+      case 'public awareness':
+        return 'type_public_awareness'.tr;
+      case 'civic & public welfare':
+        return 'cat_civic_welfare'.tr;
+      case 'healthcare & sanitation':
+        return 'cat_health_sanitation'.tr;
+      case 'traffic & road safety':
+        return 'cat_traffic_safety'.tr;
+      case 'tourism & culture':
+        return 'cat_tourism_culture'.tr;
+      case 'elections & democracy':
+        return 'cat_elections'.tr;
+      case 'education & skill development':
+        return 'cat_education_skills'.tr;
+      case 'environment & green energy':
+        return 'cat_environment'.tr;
+      case 'retail':
+        return 'cat_retail'.tr;
+      case 'technology':
+        return 'cat_technology'.tr;
+      case 'fashion':
+        return 'cat_fashion'.tr;
+      case 'automotive':
+        return 'cat_automotive'.tr;
+      case 'fmcg / grocery':
+        return 'cat_fmcg_grocery'.tr;
+      case 'real estate':
+        return 'cat_real_estate'.tr;
+      case 'entertainment':
+        return 'cat_entertainment'.tr;
+      case 'healthcare':
+        return 'cat_healthcare'.tr;
+      case 'education':
+        return 'cat_education'.tr;
+      case 'finance / bfsi':
+        return 'cat_finance_bfsi'.tr;
+      case 'government / psu':
+        return 'cat_government_psu'.tr;
+      case 'hospitality / tourism':
+        return 'cat_hospitality_tourism'.tr;
+      case 'e-commerce':
+        return 'cat_ecommerce'.tr;
+      case 'telecommunications':
+        return 'cat_telecom'.tr;
+      case 'media & entertainment':
+        return 'cat_media_entertainment'.tr;
+      case 'public awareness / social':
+        return 'cat_public_awareness_social'.tr;
+      case 'psa':
+        return 'psa_badge'.tr;
+      default:
+        return raw;
+    }
+  }
 
   int get totalScreens {
     if (targets != null && targets!.isNotEmpty) {
@@ -606,7 +669,7 @@ class GovCampaignModel {
     if (broadcastStartTime != null && broadcastEndTime != null && broadcastStartTime!.isNotEmpty && broadcastEndTime!.isNotEmpty) {
       final start = broadcastStartTime!.length >= 5 ? broadcastStartTime!.substring(0, 5) : broadcastStartTime!;
       final end = broadcastEndTime!.length >= 5 ? broadcastEndTime!.substring(0, 5) : broadcastEndTime!;
-      return '$start – $end IST';
+      return '$start – $end ${'gov_campaign_details.ist'.tr}';
     }
     return null;
   }
@@ -635,7 +698,9 @@ class GovCampaignModel {
       ? title!
       : (name != null && name!.isNotEmpty)
           ? name!
-          : 'Public Campaign ${code ?? id ?? ""}';
+          : 'gov_campaign_details.public_campaign_fallback'
+              .trParams({'id': (code ?? id ?? '').trim()})
+              .trim();
 
   String get displayDates {
     if (startDate != null && endDate != null) {
@@ -643,12 +708,25 @@ class GovCampaignModel {
       final e = '${endDate!.day} ${_monthName(endDate!.month)} ${endDate!.year}';
       return '$s – $e';
     }
-    return 'Active Corridors';
+    return 'gov_campaign_details.active_corridors'.tr;
   }
 
   static String _monthName(int month) {
-    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    if (month >= 1 && month <= 12) return m[month - 1];
+    const m = [
+      'month_jan',
+      'month_feb',
+      'month_mar',
+      'month_apr',
+      'month_may',
+      'month_jun',
+      'month_jul',
+      'month_aug',
+      'month_sep',
+      'month_oct',
+      'month_nov',
+      'month_dec',
+    ];
+    if (month >= 1 && month <= 12) return m[month - 1].tr;
     return '';
   }
 
@@ -662,7 +740,7 @@ class GovCampaignModel {
           .join(', ');
       if (cities.isNotEmpty) return cities;
     }
-    return 'All Transit Corridors';
+    return 'gov_campaign_details.all_transit_corridors'.tr;
   }
 
   int get displayCoverage {
@@ -687,6 +765,9 @@ class GovCampaignModel {
 
   // Compatibility getters for view widgets
   String get type => (priority == 'emergency' || status == 'emergency') ? 'Emergency' : 'Public Information';
+  String get localizedType => (priority == 'emergency' || status == 'emergency')
+      ? 'emergency'.tr
+      : 'gov_campaign_details.public_information'.tr;
   String get dates => displayDates;
   String get locations => displayLocations;
   int get coverage => displayCoverage;
@@ -706,6 +787,41 @@ class GovCampaignModel {
     if (s == 'rejected') return 'Rejected';
     if (s == 'completed') return 'Completed';
     return 'Draft';
+  }
+
+  String get localizedStatus {
+    switch (mappedStatus) {
+      case 'Running':
+        return 'status_running'.tr;
+      case 'Paused':
+        return 'status_paused'.tr;
+      case 'Under Review':
+        return 'status_under_review'.tr;
+      case 'Approved':
+        return 'status_approved'.tr;
+      case 'Scheduled':
+        return 'status_scheduled'.tr;
+      case 'Rejected':
+        return 'status_rejected'.tr;
+      case 'Completed':
+        return 'status_completed'.tr;
+      case 'Draft':
+      default:
+        return 'status_draft'.tr;
+    }
+  }
+
+  String get localizedPaymentStatus {
+    switch (paymentStatus) {
+      case 'Treasury Paid':
+        return 'gov_payment_treasury_paid'.tr;
+      case 'Online Paid':
+        return 'gov_payment_online_paid'.tr;
+      case 'Gov Cleared':
+        return 'gov_payment_gov_cleared'.tr;
+      default:
+        return 'gov_payment_pending_sanction'.tr;
+    }
   }
 
   double get totalAmount => budget ?? 0.0;
@@ -728,7 +844,7 @@ class GovCampaignModel {
         if (f != null && f.isNotEmpty) return f;
       }
     }
-    return 'Transit Fleet';
+    return 'transit_fleet_label'.tr;
   }
 
   String get primaryMediaType {
@@ -744,7 +860,67 @@ class GovCampaignModel {
 
   String get campaignType => (rawJson?['campaign_type']?.toString() ?? rawJson?['type']?.toString() ?? 'Commercial DOOH');
 
+  String get localizedCampaignType {
+    final raw = campaignType.trim();
+    switch (raw.toLowerCase()) {
+      case 'public awareness':
+        return 'type_public_awareness'.tr;
+      case 'policy promotion':
+        return 'type_policy_promotion'.tr;
+      case 'tourism':
+        return 'type_tourism'.tr;
+      case 'election campaign':
+        return 'type_election_campaign'.tr;
+      case 'brand awareness':
+        return 'type_brand_awareness'.tr;
+      case 'product promotion':
+        return 'type_product_promotion'.tr;
+      case 'event':
+        return 'type_event'.tr;
+      case 'offer / promotion':
+        return 'type_offer_promotion'.tr;
+      case 'emergency announcement':
+        return 'gov_campaign_details.type_emergency_announcement'.tr;
+      case 'commercial dooh':
+        return 'commercial_dooh_fallback'.tr;
+      default:
+        return raw;
+    }
+  }
+
   String get strategicObjective => (rawJson?['objective']?.toString() ?? rawJson?['strategic_objective']?.toString() ?? 'Brand Awareness & High Reach');
+
+  String get localizedStrategicObjective {
+    final raw = strategicObjective.trim();
+    switch (raw.toLowerCase()) {
+      case 'citizen awareness':
+        return 'obj_citizen_awareness'.tr;
+      case 'public safety & welfare':
+        return 'obj_public_safety'.tr;
+      case 'policy & scheme dissemination':
+        return 'obj_policy_dissemination'.tr;
+      case 'tourism & cultural promotion':
+        return 'obj_tourism_promotion'.tr;
+      case 'electoral participation':
+        return 'obj_electoral_participation'.tr;
+      case 'increase brand awareness':
+        return 'objective_brand_awareness'.tr;
+      case 'drive sales':
+        return 'objective_drive_sales'.tr;
+      case 'store footfall':
+        return 'objective_store_footfall'.tr;
+      case 'product launch':
+        return 'objective_product_launch'.tr;
+      case 'lead generation':
+        return 'objective_lead_generation'.tr;
+      case 'brand awareness':
+        return 'brand_awareness_obj'.tr;
+      case 'brand awareness & high reach':
+        return 'gov_campaign_details.obj_brand_awareness_high_reach'.tr;
+      default:
+        return raw;
+    }
+  }
 
   String get submittedOnDisplay {
     if (createdAt != null) {
@@ -791,7 +967,7 @@ class GovCampaignModel {
       final cbu = rawJson!['created_by_user'];
       if (cbu is Map && cbu['email'] != null) return cbu['email'].toString();
     }
-    return 'Operations Staff';
+    return 'operations_staff_fallback'.tr;
   }
 
   String get clientCity => rawJson?['client_city']?.toString() ?? '';
@@ -833,17 +1009,21 @@ class GovCampaignModel {
           }
 
           final sizeBytes = int.tryParse(m['file_size']?.toString() ?? '');
-          final sizeStr = sizeBytes != null ? '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB' : (m['fileSize']?.toString() ?? 'Standard');
+          final sizeStr = sizeBytes != null
+              ? '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+              : (m['fileSize']?.toString() ?? 'standard_size_label'.tr);
 
           list.add({
             'id': m['id'] ?? i,
             'type': type,
             'url': ApiConstants.resolveFileUrl(url),
             'rawUrl': url,
-            'name': url.split('/').isNotEmpty ? url.split('/').last : 'Asset #${i + 1}',
+            'name': url.split('/').isNotEmpty ? url.split('/').last : '${'asset_fallback_prefix'.tr} #${i + 1}',
             'size': sizeStr,
             'resolution': m['resolution']?.toString() ?? '1920 × 1080',
-            'duration': isVideo ? '${m['duration_sec'] ?? 15} sec' : (isPdf ? 'Static PDF' : 'Static Image'),
+            'duration': isVideo
+                ? '${m['duration_sec'] ?? 15} ${'sec_abbr'.tr}'
+                : (isPdf ? 'static_pdf_label'.tr : 'static_image_label'.tr),
             'durationSec': int.tryParse(m['duration_sec']?.toString() ?? '') ?? 15,
             'ytId': ytId,
             'thumb': ytId != null ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg' : (type == 'Image' ? ApiConstants.resolveFileUrl(url) : ''),
@@ -876,9 +1056,11 @@ class GovCampaignModel {
             'url': ApiConstants.resolveFileUrl(url),
             'rawUrl': url,
             'name': m.displayName,
-            'size': m.fileSize ?? 'Standard',
+            'size': m.fileSize ?? 'standard_size_label'.tr,
             'resolution': m.resolution ?? '1920 × 1080',
-            'duration': isVideo ? '${m.durationSec ?? 15} sec' : (isPdf ? 'Static PDF' : 'Static Image'),
+            'duration': isVideo
+                ? '${m.durationSec ?? 15} ${'sec_abbr'.tr}'
+                : (isPdf ? 'static_pdf_label'.tr : 'static_image_label'.tr),
             'durationSec': m.durationSec ?? 15,
             'ytId': ytId,
             'thumb': ytId != null ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg' : (type == 'Image' ? ApiConstants.resolveFileUrl(url) : ''),
@@ -908,10 +1090,12 @@ class GovCampaignModel {
         'type': type,
         'url': ApiConstants.resolveFileUrl(url),
         'rawUrl': url,
-        'name': url.split('/').isNotEmpty ? url.split('/').last : 'Asset #1',
-        'size': 'Standard',
+        'name': url.split('/').isNotEmpty ? url.split('/').last : '${'asset_fallback_prefix'.tr} #1',
+        'size': 'standard_size_label'.tr,
         'resolution': '1920 × 1080',
-        'duration': isVideo ? '15 sec' : (isPdf ? 'Static PDF' : 'Static Image'),
+        'duration': isVideo
+            ? '15 ${'sec_abbr'.tr}'
+            : (isPdf ? 'static_pdf_label'.tr : 'static_image_label'.tr),
         'durationSec': 15,
         'ytId': ytId,
         'thumb': ytId != null ? 'https://img.youtube.com/vi/$ytId/hqdefault.jpg' : (type == 'Image' ? ApiConstants.resolveFileUrl(url) : ''),
@@ -1000,10 +1184,50 @@ class GovCampaignModel {
     }
   }
 
+  String get localizedDailyOperatingHoursDisplay {
+    if (diffMinutes < 60) {
+      return '${(diffMinutes / 60.0).toStringAsFixed(1)} ${'hours_per_day_short'.tr} ($diffMinutes ${'gov_campaign_details.mins_unit'.tr})';
+    } else if (diffMinutes % 60 == 0) {
+      return '${diffMinutes ~/ 60} ${'hours_per_day_short'.tr}';
+    } else {
+      return '${(diffMinutes / 60.0).toStringAsFixed(1)} ${'hours_per_day_short'.tr} (${diffMinutes ~/ 60}${'gov_campaign_details.hr_short'.tr} ${diffMinutes % 60}${'gov_campaign_details.min_short'.tr})';
+    }
+  }
+
   List<String> get selectedDaysList {
     if (activeDays != null && activeDays!.isNotEmpty) return activeDays!;
     return const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   }
+
+  static String localizeDay(String day) {
+    switch (day.trim().toLowerCase()) {
+      case 'mon':
+      case 'monday':
+        return 'day_mon'.tr;
+      case 'tue':
+      case 'tuesday':
+        return 'day_tue'.tr;
+      case 'wed':
+      case 'wednesday':
+        return 'day_wed'.tr;
+      case 'thu':
+      case 'thursday':
+        return 'day_thu'.tr;
+      case 'fri':
+      case 'friday':
+        return 'day_fri'.tr;
+      case 'sat':
+      case 'saturday':
+        return 'day_sat'.tr;
+      case 'sun':
+      case 'sunday':
+        return 'day_sun'.tr;
+      default:
+        return day;
+    }
+  }
+
+  List<String> get localizedDays => selectedDaysList.map(localizeDay).toList();
 
   int get activeBroadcastDaysCount {
     if (startDate != null && endDate != null) {
@@ -1030,7 +1254,22 @@ class GovCampaignModel {
     return 'Custom';
   }
 
-  String get timezoneDisplay => rawJson?['timezone']?.toString() ?? 'GMT +05:30 India Standard Time';
+  String get localizedRepeatFrequency {
+    switch (repeatFrequency.trim().toLowerCase()) {
+      case 'daily':
+        return 'preset_daily'.tr;
+      case 'weekdays':
+        return 'preset_weekdays'.tr;
+      case 'weekends':
+        return 'preset_weekends'.tr;
+      case 'custom':
+        return 'preset_custom'.tr;
+      default:
+        return repeatFrequency;
+    }
+  }
+
+  String get timezoneDisplay => rawJson?['timezone']?.toString() ?? 'gmt_05_30_india_standard_time'.tr;
 
   Map<String, dynamic>? get _pbMap {
     if (paymentBreakdown is Map) return Map<String, dynamic>.from(paymentBreakdown as Map);
@@ -1070,7 +1309,7 @@ class GovCampaignModel {
     return [
       {
         'key': 'base_amount',
-        'label': 'Base Airtime Broadcast Fee',
+        'label': 'base_airtime_broadcast_fee'.tr,
         'amount': baseBudget,
         'type': 'base',
       }
@@ -1084,8 +1323,42 @@ class GovCampaignModel {
     return null;
   }
 
-  String get offlineMethod => paymentMap?['offline_method']?.toString() ?? 'Manual Instrument';
-  String get paymentReference => paymentMap?['reference_number']?.toString() ?? paymentMap?['cheque_number']?.toString() ?? paymentMap?['utr_number']?.toString() ?? 'N/A';
+  String get offlineMethod => paymentMap?['offline_method']?.toString() ?? 'manual_instrument'.tr;
+
+  String get localizedOfflineMethod {
+    final raw = paymentMap?['offline_method']?.toString().trim();
+    if (raw == null || raw.isEmpty) return 'manual_instrument'.tr;
+    switch (raw.toLowerCase()) {
+      case 'cheque':
+        return 'payment_inst_cheque_label'.tr;
+      case 'dd':
+      case 'demand_draft':
+      case 'demand draft':
+        return 'payment_inst_dd_label'.tr;
+      case 'neft':
+        return 'payment_inst_neft_label'.tr;
+      case 'rtgs':
+        return 'payment_inst_rtgs_label'.tr;
+      case 'imps':
+        return 'payment_inst_imps_label'.tr;
+      case 'upi':
+      case 'upi / qr':
+        return 'payment_inst_upi_label'.tr;
+      case 'bank_transfer':
+      case 'bank transfer':
+        return 'payment_inst_bank_transfer_label'.tr;
+      case 'cash':
+        return 'payment_inst_cash_label'.tr;
+      case 'treasury':
+      case 'sanction':
+      case 'sanction / treasury':
+        return 'payment_inst_treasury_label'.tr;
+      default:
+        return raw;
+    }
+  }
+
+  String get paymentReference => paymentMap?['reference_number']?.toString() ?? paymentMap?['cheque_number']?.toString() ?? paymentMap?['utr_number']?.toString() ?? 'not_available_short'.tr;
   String? get paymentBankName => paymentMap?['bank_name']?.toString();
   String? get paymentChequeDateDisplay {
     final cd = paymentMap?['cheque_date'];
@@ -1129,7 +1402,17 @@ class GovCampaignModel {
     return null;
   }
 
-  bool get isPaymentSettled => (rawJson?['payment_status']?.toString().toLowerCase() == 'paid' || paymentStatus == 'Paid' || paymentStatus == 'Gov Cleared' || paymentStatus == 'Treasury Paid');
+  bool get isPaymentSettled {
+    final rawPs = (rawJson?['payment_status'] ?? '').toString().toLowerCase().trim();
+    final ps = (paymentStatus ?? '').toLowerCase().trim();
+    return rawPs == 'paid' ||
+        rawPs == 'cleared' ||
+        ps == 'paid' ||
+        ps == 'gov cleared' ||
+        ps == 'treasury paid' ||
+        ps == 'online paid' ||
+        ps == 'cleared';
+  }
   bool get isLiveBroadcast => (status?.toLowerCase() == 'live' || status?.toLowerCase() == 'running');
   bool get isPausedBroadcast => (status?.toLowerCase() == 'paused');
   bool get isApprovedStatus => (status?.toLowerCase() == 'approved' || isLiveBroadcast || isPausedBroadcast || isPaymentSettled);
@@ -1364,6 +1647,11 @@ class EmergencyBroadcastModel {
   String get displayScope => (targetScope == 'all' || targetScope == 'all_screens') ? 'Entire Transit Network' : (targetArea != null && targetArea!.isNotEmpty ? targetArea! : 'Selected Corridors');
 
   String get displayDuration => autoExpireMinutes != null ? '${(autoExpireMinutes! / 60).round()} Hours' : '6 Hours';
+
+  String get localizedDuration {
+    final hours = autoExpireMinutes != null ? (autoExpireMinutes! / 60).round() : 6;
+    return '$hours ${'hours_unit'.tr}';
+  }
 
   int get affectedBusesCount => (targets != null && targets!.isNotEmpty) ? targets!.length : ((targetScope == 'all' || targetScope == 'all_screens') ? 248 : (geofences != null && geofences!.isNotEmpty ? geofences!.length * 15 : 12));
 

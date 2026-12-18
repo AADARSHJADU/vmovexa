@@ -6,67 +6,124 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 
 class GovHelpFaqItem {
-  final String q;
-  final String a;
+  final String? qKey;
+  final String? aKey;
+  final String? rawQ;
+  final String? rawA;
 
-  GovHelpFaqItem({required this.q, required this.a});
+  GovHelpFaqItem({
+    this.qKey,
+    this.aKey,
+    String? q,
+    String? a,
+  })  : rawQ = q,
+        rawA = a;
+
+  String get q => (rawQ != null && rawQ!.isNotEmpty) ? rawQ! : (qKey?.tr ?? '');
+  String get a => (rawA != null && rawA!.isNotEmpty) ? rawA! : (aKey?.tr ?? '');
 }
 
 class GovHelpGuideItem {
-  final String title;
-  final String desc;
+  final String? titleKey;
+  final String? descKey;
+  final String? rawTitle;
+  final String? rawDesc;
   final IconData icon;
   final String? docUrl;
   final String? fileName;
 
   GovHelpGuideItem({
-    required this.title,
-    required this.desc,
+    this.titleKey,
+    this.descKey,
+    String? title,
+    String? desc,
     required this.icon,
     this.docUrl,
     this.fileName,
-  });
+  })  : rawTitle = title,
+        rawDesc = desc;
+
+  String get title =>
+      (rawTitle != null && rawTitle!.isNotEmpty) ? rawTitle! : (titleKey?.tr ?? '');
+  String get desc =>
+      (rawDesc != null && rawDesc!.isNotEmpty) ? rawDesc! : (descKey?.tr ?? '');
 
   bool get hasPdf => docUrl != null && docUrl!.trim().isNotEmpty;
 }
 
 class GovVideoTutorialItem {
   final String id;
-  final String title;
+  final String? titleKey;
+  final String? categoryKey;
+  final String? rawTitle;
+  final String? rawCategory;
   final String duration;
-  final String category;
   final String? url;
 
   GovVideoTutorialItem({
     required this.id,
-    required this.title,
+    this.titleKey,
+    this.categoryKey,
+    String? title,
+    String? category,
     required this.duration,
-    required this.category,
     this.url,
-  });
+  })  : rawTitle = title,
+        rawCategory = category;
+
+  String get title =>
+      (rawTitle != null && rawTitle!.isNotEmpty) ? rawTitle! : (titleKey?.tr ?? '');
+  String get category => (rawCategory != null && rawCategory!.isNotEmpty)
+      ? rawCategory!
+      : (categoryKey?.tr ?? '');
 }
 
 class GovHelpSupportController extends GetxController {
   final GovernmentService _service = GovernmentService.to;
 
-  // Header and Contact Details
-  final RxString pageTitle = 'gov_help.title'.tr.obs;
-  final RxString pageSummary = 'gov_help.summary'.tr.obs;
-  final RxString deskBadge = 'gov_help.desk_badge'.tr.obs;
+  // Dynamic API overrides (falls back to .tr getters so locale changes stay reactive)
+  final RxnString _apiPageTitle = RxnString();
+  final RxnString _apiPageSummary = RxnString();
+  final RxnString _apiDeskBadge = RxnString();
+  final RxnString _apiDeskDesc = RxnString();
+
   final RxString contactPhone = '1800-TRANSIT-GOV'.obs;
   final RxString contactEmail = 'civic-desk@vmovexa.com'.obs;
-  final RxString deskDesc = 'gov_help.desk_desc'.tr.obs;
+
+  String get pageTitleText =>
+      (_apiPageTitle.value != null && _apiPageTitle.value!.isNotEmpty)
+          ? _apiPageTitle.value!
+          : 'gov_help.title'.tr;
+  String get pageSummaryText =>
+      (_apiPageSummary.value != null && _apiPageSummary.value!.isNotEmpty)
+          ? _apiPageSummary.value!
+          : 'gov_help.summary'.tr;
+  String get deskBadgeText =>
+      (_apiDeskBadge.value != null && _apiDeskBadge.value!.isNotEmpty)
+          ? _apiDeskBadge.value!
+          : 'gov_help.desk_badge'.tr;
+  String get deskDescText =>
+      (_apiDeskDesc.value != null && _apiDeskDesc.value!.isNotEmpty)
+          ? _apiDeskDesc.value!
+          : 'gov_help.desk_desc'.tr;
 
   // Data Collections
   final RxList<GovHelpGuideItem> guides = <GovHelpGuideItem>[].obs;
   final RxList<GovHelpFaqItem> allFaqs = <GovHelpFaqItem>[].obs;
-  final RxList<GovHelpFaqItem> filteredFaqs = <GovHelpFaqItem>[].obs;
   final RxList<GovVideoTutorialItem> videoTutorials = <GovVideoTutorialItem>[].obs;
 
   final RxInt expandedFaqIndex = (-1).obs;
   final RxString searchQuery = ''.obs;
 
   final RxBool isLoading = false.obs;
+
+  List<GovHelpFaqItem> get filteredFaqs {
+    final q = searchQuery.value.toLowerCase().trim();
+    if (q.isEmpty) return allFaqs.toList();
+    return allFaqs
+        .where((f) => f.q.toLowerCase().contains(q) || f.a.toLowerCase().contains(q))
+        .toList();
+  }
 
   @override
   void onInit() {
@@ -76,38 +133,33 @@ class GovHelpSupportController extends GetxController {
   }
 
   void _loadDefaults() {
-    pageTitle.value = 'gov_help.title'.tr;
-    pageSummary.value = 'gov_help.summary'.tr;
-    deskBadge.value = 'gov_help.desk_badge'.tr;
-    deskDesc.value = 'gov_help.desk_desc'.tr;
-
     guides.assignAll([
       GovHelpGuideItem(
-        title: 'gov_help.guide1_title'.tr,
-        desc: 'gov_help.guide1_desc'.tr,
+        titleKey: 'gov_help.guide1_title',
+        descKey: 'gov_help.guide1_desc',
         icon: Icons.article_outlined,
-        docUrl: '/uploads/sops/gov-civic-broadcast-sop.pdf',
+        docUrl: ApiConstants.resolveFileUrl('/uploads/sops/gov-civic-broadcast-sop.pdf'),
         fileName: 'gov-civic-broadcast-sop.pdf',
       ),
       GovHelpGuideItem(
-        title: 'gov_help.guide2_title'.tr,
-        desc: 'gov_help.guide2_desc'.tr,
+        titleKey: 'gov_help.guide2_title',
+        descKey: 'gov_help.guide2_desc',
         icon: Icons.shield_outlined,
-        docUrl: '/uploads/sops/gov-disaster-sos-protocol.pdf',
+        docUrl: ApiConstants.resolveFileUrl('/uploads/sops/gov-disaster-sos-protocol.pdf'),
         fileName: 'gov-disaster-sos-protocol.pdf',
       ),
       GovHelpGuideItem(
-        title: 'gov_help.guide3_title'.tr,
-        desc: 'gov_help.guide3_desc'.tr,
+        titleKey: 'gov_help.guide3_title',
+        descKey: 'gov_help.guide3_desc',
         icon: Icons.directions_bus_outlined,
-        docUrl: '/uploads/sops/gov-commuter-density-heatmaps.pdf',
+        docUrl: ApiConstants.resolveFileUrl('/uploads/sops/gov-commuter-density-heatmaps.pdf'),
         fileName: 'gov-commuter-density-heatmaps.pdf',
       ),
       GovHelpGuideItem(
-        title: 'gov_help.guide4_title'.tr,
-        desc: 'gov_help.guide4_desc'.tr,
+        titleKey: 'gov_help.guide4_title',
+        descKey: 'gov_help.guide4_desc',
         icon: Icons.access_time_outlined,
-        docUrl: '/uploads/sops/gov-statutory-audit-logs.pdf',
+        docUrl: ApiConstants.resolveFileUrl('/uploads/sops/gov-statutory-audit-logs.pdf'),
         fileName: 'gov-statutory-audit-logs.pdf',
       ),
     ]);
@@ -115,55 +167,52 @@ class GovHelpSupportController extends GetxController {
     videoTutorials.assignAll([
       GovVideoTutorialItem(
         id: '1',
-        title: 'gov_help.guide1_title'.tr,
+        titleKey: 'gov_help.guide1_title',
         duration: '4:15',
-        category: 'Emergency Broadcast',
+        categoryKey: 'category_emergency_broadcast',
         url: 'https://vmovexa.com/academy/gov-broadcast-sop',
       ),
       GovVideoTutorialItem(
         id: '2',
-        title: 'gov_help.guide2_title'.tr,
+        titleKey: 'gov_help.guide2_title',
         duration: '5:30',
-        category: 'Disaster Protocol',
+        categoryKey: 'gov_help.video_cat_disaster',
         url: 'https://vmovexa.com/academy/gov-disaster-sos',
       ),
       GovVideoTutorialItem(
         id: '3',
-        title: 'gov_help.guide3_title'.tr,
+        titleKey: 'gov_help.guide3_title',
         duration: '3:50',
-        category: 'Transit Analytics',
+        categoryKey: 'transit_analytics',
         url: 'https://vmovexa.com/academy/gov-density-heatmaps',
       ),
       GovVideoTutorialItem(
         id: '4',
-        title: 'gov_help.guide4_title'.tr,
+        titleKey: 'gov_help.guide4_title',
         duration: '4:45',
-        category: 'Compliance Audit',
+        categoryKey: 'gov_help.video_cat_compliance',
         url: 'https://vmovexa.com/academy/gov-statutory-audit',
       ),
     ]);
 
-    final defaultFaqs = [
+    allFaqs.assignAll([
       GovHelpFaqItem(
-        q: 'gov_help.faq1_q'.tr,
-        a: 'gov_help.faq1_a'.tr,
+        qKey: 'gov_help.faq1_q',
+        aKey: 'gov_help.faq1_a',
       ),
       GovHelpFaqItem(
-        q: 'gov_help.faq2_q'.tr,
-        a: 'gov_help.faq2_a'.tr,
+        qKey: 'gov_help.faq2_q',
+        aKey: 'gov_help.faq2_a',
       ),
       GovHelpFaqItem(
-        q: 'gov_help.faq3_q'.tr,
-        a: 'gov_help.faq3_a'.tr,
+        qKey: 'gov_help.faq3_q',
+        aKey: 'gov_help.faq3_a',
       ),
       GovHelpFaqItem(
-        q: 'gov_help.faq4_q'.tr,
-        a: 'gov_help.faq4_a'.tr,
+        qKey: 'gov_help.faq4_q',
+        aKey: 'gov_help.faq4_a',
       ),
-    ];
-
-    allFaqs.assignAll(defaultFaqs);
-    filteredFaqs.assignAll(defaultFaqs);
+    ]);
   }
 
   /// Fetch dynamic content from GET /content/help?role=ROLE-GOVT-AGENCY
@@ -175,10 +224,10 @@ class GovHelpSupportController extends GetxController {
       if (res.success && res.data != null) {
         final data = res.data is Map ? res.data as Map : {};
         if (data['title'] != null && data['title'].toString().isNotEmpty) {
-          pageTitle.value = data['title'].toString();
+          _apiPageTitle.value = data['title'].toString();
         }
         if (data['summary'] != null && data['summary'].toString().isNotEmpty) {
-          pageSummary.value = data['summary'].toString();
+          _apiPageSummary.value = data['summary'].toString();
         }
 
         dynamic rawSections = data['sections'];
@@ -193,8 +242,12 @@ class GovHelpSupportController extends GetxController {
 
         if (sectionsMap['contact'] is Map) {
           final c = sectionsMap['contact'] as Map;
-          if (c['badge'] != null && c['badge'].toString().isNotEmpty) deskBadge.value = c['badge'].toString();
-          if (c['description'] != null && c['description'].toString().isNotEmpty) deskDesc.value = c['description'].toString();
+          if (c['badge'] != null && c['badge'].toString().isNotEmpty) {
+            _apiDeskBadge.value = c['badge'].toString();
+          }
+          if (c['description'] != null && c['description'].toString().isNotEmpty) {
+            _apiDeskDesc.value = c['description'].toString();
+          }
           if (c['phone'] != null && c['phone'].toString().isNotEmpty) contactPhone.value = c['phone'].toString();
           if (c['email'] != null && c['email'].toString().isNotEmpty) contactEmail.value = c['email'].toString();
         }
@@ -244,7 +297,6 @@ class GovHelpSupportController extends GetxController {
 
           if (parsed.isNotEmpty) {
             allFaqs.assignAll(parsed);
-            filterFaqs(searchQuery.value);
           }
         }
       }
@@ -257,14 +309,7 @@ class GovHelpSupportController extends GetxController {
 
   void filterFaqs(String query) {
     searchQuery.value = query;
-    if (query.trim().isEmpty) {
-      filteredFaqs.assignAll(allFaqs);
-      return;
-    }
-    final q = query.toLowerCase().trim();
-    filteredFaqs.assignAll(
-      allFaqs.where((f) => f.q.toLowerCase().contains(q) || f.a.toLowerCase().contains(q)).toList(),
-    );
+    expandedFaqIndex.value = -1;
   }
 
   void toggleFaq(int index) {

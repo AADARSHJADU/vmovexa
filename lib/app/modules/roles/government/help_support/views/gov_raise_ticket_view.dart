@@ -284,7 +284,7 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                         )
                                       : const Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF60A5FA), size: 16),
                                   label: Text(
-                                    c.isUploadingFile.value ? 'gov_help.submitting'.tr : 'gov_help.attach_file'.tr,
+                                    c.isUploadingFile.value ? 'uploading_photo'.tr : 'gov_help.attach_file'.tr,
                                     style: const TextStyle(
                                       color: Color(0xFF60A5FA),
                                       fontSize: 11,
@@ -321,7 +321,7 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                       ConstrainedBox(
                                         constraints: const BoxConstraints(maxWidth: 160),
                                         child: Text(
-                                          att['fileName']?.toString() ?? 'attachment',
+                                          att['fileName']?.toString() ?? 'attachment'.tr,
                                           style: const TextStyle(color: Colors.white, fontSize: 11),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,

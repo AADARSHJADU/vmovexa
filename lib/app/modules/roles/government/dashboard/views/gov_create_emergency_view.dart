@@ -797,7 +797,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${item.type} · ${item.size}',
+                              '${GovernmentDashboardController.localizedMediaType(item.type)} · ${GovernmentDashboardController.localizedMediaSize(item.size)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
@@ -1432,7 +1432,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                               final active = controller.activeEmergencyGeofence;
                               final km = active != null ? active.radiusKm : 2.0;
                               return Text(
-                                '${km.toStringAsFixed(1)} km (${active?.radiusM ?? 2000} m)',
+                                '${km.toStringAsFixed(1)} ${'km_short'.tr} (${active?.radiusM ?? 2000} ${'unit_m'.tr})',
                                 style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w600),
                               );
                             }),
@@ -1568,7 +1568,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   const SizedBox(height: 6),
                                   _buildCoordTextField(
                                     controller: controller.latitudeInputController,
-                                    hint: '-90 to 90',
+                                    hint: 'gov_emergency.lat_range_hint'.tr,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                                     onChanged: (v) {
                                       final d = double.tryParse(v);
@@ -1590,7 +1590,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   const SizedBox(height: 6),
                                   _buildCoordTextField(
                                     controller: controller.longitudeInputController,
-                                    hint: '-180 to 180',
+                                    hint: 'gov_emergency.lng_range_hint'.tr,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                                     onChanged: (v) {
                                       final d = double.tryParse(v);
@@ -1648,7 +1648,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           ? fence.label
                           : '${'geofence_selected_location'.tr} ${index + 1}';
                       final radiusText = fence.isValid
-                          ? '${fence.radiusKm.toStringAsFixed(1)} km'
+                          ? '${fence.radiusKm.toStringAsFixed(1)} ${'km_short'.tr}'
                           : 'geofence_complete_location'.tr;
 
                       return Container(
@@ -1901,7 +1901,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 Text(
                                   v.distanceM > 0
                                       ? 'gov_emergency.km_away'.trParams({'km': (v.distanceM / 1000).toStringAsFixed(1)})
-                                      : v.state,
+                                      : _localizedVehicleState(v.state),
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
                                 ),
                               ],
@@ -2077,7 +2077,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       children: [
                         Flexible(
                           child: Obx(() => Text(
-                                controller.autoExpireAlert.value,
+                                GovernmentDashboardController.localizedDuration(
+                                  controller.autoExpireAlert.value,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -2189,7 +2191,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             ...['2 Hours', '6 Hours', '12 Hours', '24 Hours'].map((dur) {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(dur, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                title: Text(
+                  GovernmentDashboardController.localizedDuration(dur),
+                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                ),
                 trailing: controller.autoExpireAlert.value == dur
                     ? const Icon(Icons.check_rounded, color: Color(0xFFEF4444), size: 18)
                     : null,
@@ -2203,5 +2208,18 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         ),
       ),
     );
+  }
+
+  String _localizedVehicleState(String state) {
+    switch (state.trim().toLowerCase()) {
+      case 'inside':
+        return 'geofence_state_inside'.tr;
+      case 'outside':
+        return 'geofence_state_outside'.tr;
+      case 'gps_unavailable':
+        return 'geofence_state_gps_unavailable'.tr;
+      default:
+        return state;
+    }
   }
 }

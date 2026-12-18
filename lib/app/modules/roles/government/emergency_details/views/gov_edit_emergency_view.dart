@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vmovexa/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controllers/gov_edit_emergency_controller.dart';
 
@@ -206,7 +207,7 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          label,
+                          GovernmentDashboardController.localizedSeverity(label),
                           maxLines: 1,
                           style: TextStyle(
                             color: isSelected ? color : const Color(0xFF94A3B8),
@@ -251,7 +252,7 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
               ),
               const SizedBox(width: 8),
               Obx(() => Text(
-                    '${controller.mediaItems.length} assets',
+                    'gov_emergency.n_assets'.trParams({'count': '${controller.mediaItems.length}'}),
                     style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                   )),
             ],
@@ -299,9 +300,9 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                 child: OutlinedButton.icon(
                   onPressed: () => controller.pickCreativeMedia('PDF'),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 15),
-                  label: const FittedBox(
+                  label: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('PDF', maxLines: 1),
+                    child: Text('gov_campaign_pdf'.tr, maxLines: 1),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
@@ -395,7 +396,7 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              '${item.type} · ${item.displayDurationSec}s',
+                              '${GovernmentDashboardController.localizedMediaType(item.type)} · ${item.displayDurationSec} ${'gov_emergency.sec'.tr}',
                               style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
                             ),
                           ],
@@ -686,7 +687,7 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text('${radiusKm.toStringAsFixed(1)} km', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                    Text('${radiusKm.toStringAsFixed(1)} ${'km_short'.tr}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 SliderTheme(
@@ -872,7 +873,10 @@ class GovEditEmergencyView extends GetView<GovEditEmergencyController> {
                       isDense: true,
                       style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                       items: ['2 Hours', '6 Hours', '12 Hours', '24 Hours'].map((dur) {
-                        return DropdownMenuItem(value: dur, child: Text(dur));
+                        return DropdownMenuItem(
+                          value: dur,
+                          child: Text(GovernmentDashboardController.localizedDuration(dur)),
+                        );
                       }).toList(),
                       onChanged: (v) {
                         if (v != null) controller.autoExpireAlert.value = v;

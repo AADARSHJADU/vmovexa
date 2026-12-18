@@ -20,10 +20,51 @@ class OperationalShiftDef {
   });
 
   String get displayLabel => '$label ($start–$end)';
+
+  String get localizedLabel {
+    switch (value) {
+      case 'full_transit':
+        return 'shift_full_transit'.tr;
+      case 'morning':
+        return 'morning_shift'.tr;
+      case 'evening':
+        return 'evening_shift'.tr;
+      case 'night':
+        return 'night_shift'.tr;
+      case 'all_day':
+        return 'shift_all_day_24h'.tr;
+      default:
+        return label;
+    }
+  }
+
+  String get localizedDisplayLabel =>
+      value == 'all_day' ? localizedLabel : '$localizedLabel ($start–$end)';
 }
 
 class AdvertiserAdConfig {
   static const List<String> allDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  static String localizedDay(String day) {
+    switch (day) {
+      case 'Sun':
+        return 'day_sun'.tr;
+      case 'Mon':
+        return 'day_mon'.tr;
+      case 'Tue':
+        return 'day_tue'.tr;
+      case 'Wed':
+        return 'day_wed'.tr;
+      case 'Thu':
+        return 'day_thu'.tr;
+      case 'Fri':
+        return 'day_fri'.tr;
+      case 'Sat':
+        return 'day_sat'.tr;
+      default:
+        return day;
+    }
+  }
 
   static const List<OperationalShiftDef> operationalShifts = [
     OperationalShiftDef(value: 'full_transit', label: 'Full Transit', start: '05:00', end: '23:30'),
@@ -69,7 +110,7 @@ class AdvertiserAdConfig {
 
   // Live availability status: 'incomplete' | 'checking' | 'available' | 'conflict' | 'error'
   final RxString availabilityStatus = 'incomplete'.obs;
-  final RxString availabilityMessage = 'Complete screen, location and schedule details.'.obs;
+  final RxString availabilityMessage = 'ad_availability_incomplete_msg'.tr.obs;
 
   AdvertiserAdConfig({
     required this.id,
@@ -174,7 +215,7 @@ class AdvertiserAdConfig {
           type: itemType,
           resolution: m.resolution ?? '1920x1080',
           durationSec: m.displayDurationSec ?? m.durationSec ?? cfg.displayDurationSec,
-          size: m.fileSize ?? 'Attached',
+          size: m.fileSize ?? 'attached_status_label'.tr,
           checksum: m.checksum,
         ),
       );
@@ -194,6 +235,11 @@ class AdvertiserAdConfig {
   String get effectiveAirtimeDisplay {
     final base = '$effectiveStart–$effectiveEnd';
     return endsNextDay ? '$base (+1 day)' : base;
+  }
+
+  String get localizedEffectiveAirtimeDisplay {
+    final base = '$effectiveStart–$effectiveEnd';
+    return endsNextDay ? '$base (${'plus_one_day_suffix'.tr})' : base;
   }
 
   void dispose() {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:latlong2/latlong.dart' hide Path;
 import '../../../../../theme/app_theme.dart';
 import '../../goverment_profile/view/goverment_profile_view.dart';
@@ -101,7 +100,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
   }
 
   Widget _buildTopHeader(BuildContext context, int index) {
-    String title = 'VMOVEXA';
+    String title = 'app_name'.tr;
     String subtitle = 'gov_portal_subtitle'.tr;
     bool showActions = true;
 
@@ -882,7 +881,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${'active_critical_alert'.tr}: ${active.displaySeverity}',
+                        '${'active_critical_alert'.tr}: ${GovernmentDashboardController.localizedSeverity(active.severity).toUpperCase()}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1670,7 +1669,9 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                             borderRadius: BorderRadius.circular(3),
                           ),
                           child: Text(
-                            camp.displayCategory,
+                            (camp.category != null && camp.category!.trim().isNotEmpty)
+                                ? camp.category!
+                                : 'gov_analytics.cat_psa'.tr,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 7.5,
@@ -1719,7 +1720,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              camp.departmentOrClient,
+                              _localizedCampaignDept(camp),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -1757,7 +1758,10 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              camp.displayDates,
+                              GovernmentDashboardController.formatLocalizedDateRange(
+                                camp.startDate,
+                                camp.endDate,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -1859,7 +1863,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            (camp.status ?? 'active').toUpperCase(),
+                            _localizedRecentStatus(camp.status).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -2170,7 +2174,9 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       const SizedBox(height: 12),
                       Text(
                         controller.campaignSearchQuery.value.isNotEmpty
-                            ? 'No campaigns found for "${controller.campaignSearchQuery.value}"'
+                            ? 'gov_campaigns_no_found_query'.trParams({
+                                'query': controller.campaignSearchQuery.value,
+                              })
                             : 'gov_campaign_no_found'.tr,
                         style: const TextStyle(
                           color: Colors.white,
@@ -2416,7 +2422,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       case 'Rejected':
         return 'gov_tab_rejected'.tr;
       default:
-        return tab;
+        return tab.isEmpty ? 'gov_tab_all'.tr : tab.tr;
     }
   }
 
@@ -2433,7 +2439,67 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       case 'Screens':
         return 'gov_sort_screens'.tr;
       default:
-        return sort;
+        return sort.isEmpty ? 'gov_sort_recent'.tr : sort.tr;
+    }
+  }
+
+  String _localizedRecentStatus(String? status) {
+    switch ((status ?? '').trim().toLowerCase()) {
+      case 'live':
+      case 'running':
+        return 'gov_tab_running'.tr;
+      case 'active':
+        return 'active'.tr;
+      case 'approved':
+        return 'gov_tab_approved'.tr;
+      case 'pending_approval':
+      case 'under review':
+        return 'gov_tab_under_review'.tr;
+      case 'scheduled':
+        return 'gov_tab_scheduled'.tr;
+      case 'paused':
+        return 'gov_tab_paused'.tr;
+      case 'completed':
+        return 'gov_tab_completed'.tr;
+      case 'rejected':
+        return 'gov_tab_rejected'.tr;
+      case 'draft':
+        return 'gov_tab_draft'.tr;
+      default:
+        return 'active'.tr;
+    }
+  }
+
+  String _localizedCampaignDept(GovCampaignModel camp) {
+    final val = camp.departmentOrClient;
+    if (val == 'Department of Public Safety') {
+      return 'gov_dept_public_safety'.tr;
+    }
+    return val;
+  }
+
+  String _localizedFleetOperator(GovCampaignModel camp) {
+    final val = camp.fleetOperatorName;
+    if (val == 'Transit Fleet') return 'transit_fleet_label'.tr;
+    return val;
+  }
+
+  String _getEmergencyTabLabel(String tab) {
+    switch (tab) {
+      case 'All':
+        return 'gov_emergency.tab_all'.tr;
+      case 'Active':
+        return 'gov_emergency.tab_active'.tr;
+      case 'Pending Approval':
+        return 'gov_emergency.tab_pending'.tr;
+      case 'Approved':
+        return 'gov_emergency.tab_approved'.tr;
+      case 'Revoked':
+        return 'gov_emergency.tab_revoked'.tr;
+      case 'Expired':
+        return 'gov_emergency.tab_expired'.tr;
+      default:
+        return tab.isEmpty ? 'gov_emergency.tab_all'.tr : tab.tr;
     }
   }
 
@@ -2851,7 +2917,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                     children: [
                       Expanded(
                         child: Text(
-                          c.departmentOrClient,
+                          _localizedCampaignDept(c),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -3076,7 +3142,10 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                c.displayDates,
+                                GovernmentDashboardController.formatLocalizedDateRange(
+                                  c.startDate,
+                                  c.endDate,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -3185,7 +3254,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${c.citiesCount} ${c.citiesCount == 1 ? 'gov_city_label'.tr : 'gov_cities_label'.tr} · ${c.fleetOperatorName}',
+                                '${c.citiesCount} ${c.citiesCount == 1 ? 'gov_city_label'.tr : 'gov_cities_label'.tr} · ${_localizedFleetOperator(c)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -3963,13 +4032,13 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             ),
             if (tab != 'All')
               _buildFilterChip(
-                label: '${'filter_tab_label'.tr}: $tab',
+                label: '${'filter_tab_label'.tr}: ${_getEmergencyTabLabel(tab)}',
                 color: const Color(0xFFEF4444),
                 onClear: () => controller.selectedEmergencyTab.value = 'All',
               ),
             if (sev != 'all')
               _buildFilterChip(
-                label: '${'filter_severity_label'.tr}: ${sev.toUpperCase()}',
+                label: '${'filter_severity_label'.tr}: ${GovernmentDashboardController.localizedSeverity(sev).toUpperCase()}',
                 color: const Color(0xFFF59E0B),
                 onClear: () =>
                     controller.selectedEmergencySeverity.value = 'all',
@@ -4231,7 +4300,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                item.authority!,
+                                GovernmentDashboardController.localizedAuthority(item),
                                 style: const TextStyle(
                                   color: AppColors.textMuted,
                                   fontSize: 9,
@@ -4387,7 +4456,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          '${item.displayScope} (${item.affectedBusesCount} buses)',
+                          '${GovernmentDashboardController.localizedEmergencyScope(item)} (${'gov_analytics.n_buses'.trParams({'count': '${item.affectedBusesCount}'})})',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -4413,10 +4482,14 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                       Flexible(
                         child: Text(
                           item.createdAt != null
-                              ? DateFormat(
-                                  'dd MMM, hh:mm a',
-                                ).format(item.createdAt!)
-                              : item.displayDuration,
+                              ? GovernmentDashboardController.formatLocalizedDateTime(
+                                  item.createdAt,
+                                  includeYear: false,
+                                )
+                              : GovernmentDashboardController.localizedDuration(
+                                  item.displayDuration,
+                                  autoExpireMinutes: item.autoExpireMinutes,
+                                ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -4462,7 +4535,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                            item.displaySeverity,
+                            GovernmentDashboardController.localizedSeverity(item.severity).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -5389,7 +5462,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Text(
                                       count >= 1000
-                                          ? '${(count / 1000).toStringAsFixed(1)}k'
+                                          ? '${(count / 1000).toStringAsFixed(1)}${'unit_k_abbr'.tr}'
                                           : '${count.toInt()}',
                                       maxLines: 1,
                                       style: const TextStyle(
@@ -6260,6 +6333,18 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
       textColor = const Color(0xFF94A3B8);
       if (s == 'draft') {
         label = 'draft'.tr;
+      } else if (s == 'running') {
+        label = 'gov_tab_running'.tr;
+      } else if (s == 'paused') {
+        label = 'gov_tab_paused'.tr;
+      } else if (s == 'approved') {
+        label = 'gov_tab_approved'.tr;
+      } else if (s == 'under review') {
+        label = 'gov_tab_under_review'.tr;
+      } else if (s.isEmpty) {
+        label = 'draft'.tr;
+      } else {
+        label = s.tr;
       }
     }
 

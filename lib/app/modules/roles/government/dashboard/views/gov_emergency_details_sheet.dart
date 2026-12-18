@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
@@ -166,7 +165,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                '${broadcast.displaySeverity} ${'severity_badge'.tr}',
+                                '${GovernmentDashboardController.localizedSeverity(broadcast.severity).toUpperCase()} ${'severity_badge'.tr}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -194,7 +193,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                broadcast.displayScope,
+                                GovernmentDashboardController.localizedEmergencyScope(broadcast),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -223,7 +222,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       border: Border.all(color: AppColors.cardBorder, width: 1),
                     ),
                     child: Text(
-                      broadcast.authority ?? 'state_transit_dept'.tr,
+                      (broadcast.authority != null &&
+                              broadcast.authority!.isNotEmpty &&
+                              broadcast.authority != 'Government Authority')
+                          ? broadcast.authority!
+                          : (broadcast.authority == 'Government Authority'
+                              ? 'government'.tr
+                              : 'state_transit_dept'.tr),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -289,7 +294,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         child: _buildInfoCard(
                           'gov_emergency.details_created_at'.tr,
                           broadcast.createdAt != null
-                              ? DateFormat('dd MMM yyyy, hh:mm a').format(broadcast.createdAt!)
+                              ? GovernmentDashboardController.formatLocalizedDateTime(broadcast.createdAt)
                               : '—',
                           Icons.schedule_rounded,
                         ),
@@ -298,7 +303,10 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       Expanded(
                         child: _buildInfoCard(
                           'gov_emergency.details_expiry'.tr,
-                          broadcast.displayDuration,
+                          GovernmentDashboardController.localizedDuration(
+                            broadcast.displayDuration,
+                            autoExpireMinutes: broadcast.autoExpireMinutes,
+                          ),
                           Icons.timelapse_rounded,
                         ),
                       ),
@@ -311,7 +319,9 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       Expanded(
                         child: _buildInfoCard(
                           'gov_emergency.buses_affected'.tr,
-                          '${broadcast.affectedBusesCount} Displays Active',
+                          'gov_emergency.displays_active_count'.trParams({
+                            'count': '${broadcast.affectedBusesCount}',
+                          }),
                           Icons.directions_bus_rounded,
                         ),
                       ),
@@ -330,7 +340,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                   ),
                   if (broadcast.isGeofence && broadcast.geofences?.isNotEmpty == true) ...[
                     const SizedBox(height: 16),
-                    _buildSectionHeader('Targeting Geofences', Icons.radar_rounded),
+                    _buildSectionHeader('gov_emergency.targeting_geofences'.tr, Icons.radar_rounded),
                     const SizedBox(height: 6),
                     ...(broadcast.geofences ?? []).map((g) => Container(
                           margin: const EdgeInsets.only(bottom: 6),
@@ -368,7 +378,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  '${g.radiusKm.toStringAsFixed(1)} km',
+                                  '${g.radiusKm.toStringAsFixed(1)} ${'km_short'.tr}',
                                   style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
                                 ),
                               ),

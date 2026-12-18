@@ -306,7 +306,7 @@ class GovernmentProfileView extends StatelessWidget {
 
                   // Officer Badge ID
                   Text(
-                    'Badge ID: ${c.officerId}',
+                    '${'badge_id_prefix'.tr}${c.officerId}',
                     style: const TextStyle(
                       color: Color(0xFF64748B),
                       fontSize: 10,

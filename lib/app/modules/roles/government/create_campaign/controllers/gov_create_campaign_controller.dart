@@ -24,7 +24,7 @@ class GovCreateCampaignController extends GetxController {
   // Screen Booking Mode & Independent Advertisements (Step 2)
   final RxString slotType = 'shared'.obs; // 'shared' | 'exclusive'
   final RxList<AdvertiserAdConfig> adConfigs = <AdvertiserAdConfig>[
-    AdvertiserAdConfig(id: 'ad_1', initialName: 'Advertisement 1'),
+    AdvertiserAdConfig(id: 'ad_1', initialName: 'advertisement_num'.trParams({'num': '1'})),
   ].obs;
 
   int get totalConfiguredScreensCount =>
@@ -47,7 +47,7 @@ class GovCreateCampaignController extends GetxController {
     adConfigs.add(
       AdvertiserAdConfig(
         id: 'ad_${DateTime.now().millisecondsSinceEpoch}_$idx',
-        initialName: 'Advertisement $idx',
+        initialName: 'advertisement_num'.trParams({'num': '$idx'}),
       ),
     );
   }
@@ -79,12 +79,12 @@ class GovCreateCampaignController extends GetxController {
         ad.geofences.any((g) => !g.isValid) ||
         (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0)) {
       ad.availabilityStatus.value = 'incomplete';
-      ad.availabilityMessage.value = 'Complete screen, location and schedule details.';
+      ad.availabilityMessage.value = 'ad_availability_incomplete_msg'.tr;
       return;
     }
 
     ad.availabilityStatus.value = 'checking';
-    ad.availabilityMessage.value = 'Checking screen, zone and time availability...';
+    ad.availabilityMessage.value = 'ad_availability_checking_msg'.tr;
 
     try {
       final startStr = DateFormat('yyyy-MM-dd').format(ad.startDate.value);
@@ -111,23 +111,23 @@ class GovCreateCampaignController extends GetxController {
         final res = await _govService.checkTargetingAvailability(payload);
         if (!res.success || res.data == null) {
           ad.availabilityStatus.value = 'error';
-          ad.availabilityMessage.value = res.message ?? 'Could not check live availability.';
+          ad.availabilityMessage.value = res.message ?? 'ad_availability_error_msg'.tr;
           return;
         }
         if (res.data!.conflict) {
           ad.availabilityStatus.value = 'conflict';
           ad.availabilityMessage.value = res.data!.message.isNotEmpty
               ? res.data!.message
-              : 'Screen ($position), area and schedule conflict found.';
+              : 'ad_availability_conflict_msg'.trParams({'position': localizedScreenPosition(position)});
           return;
         }
       }
 
       ad.availabilityStatus.value = 'available';
-      ad.availabilityMessage.value = 'All selected screens, zones and schedules are available.';
+      ad.availabilityMessage.value = 'ad_availability_available_msg'.tr;
     } catch (e) {
       ad.availabilityStatus.value = 'error';
-      ad.availabilityMessage.value = 'Live availability service unavailable.';
+      ad.availabilityMessage.value = 'ad_availability_unavailable_msg'.tr;
     }
   }
 
@@ -250,7 +250,7 @@ class GovCreateCampaignController extends GetxController {
   final int totalSteps = 4;
   List<String> get stepLabels => [
     'step_campaign_info'.tr,
-    'Ads & Targeting',
+    'step_ads_targeting'.tr,
     'step_budget_breakdown'.tr,
     'step_review_publish'.tr,
   ];
@@ -717,7 +717,7 @@ class GovCreateCampaignController extends GetxController {
         selectedCampaignType.value = 'Emergency Announcement';
         selectedPriority.value = 'Emergency';
         selectedCategory.value = 'Disaster & Weather Alert';
-        nameController.text = 'Public Safety Emergency Advisory';
+        nameController.text = 'gov_emergency_default_name'.tr;
       }
     }
 
@@ -881,7 +881,9 @@ class GovCreateCampaignController extends GetxController {
     } else {
       final fallbackAd = AdvertiserAdConfig(
         id: 'ad_1',
-        initialName: nameController.text.trim().isNotEmpty ? nameController.text.trim() : 'Advertisement 1',
+        initialName: nameController.text.trim().isNotEmpty
+            ? nameController.text.trim()
+            : 'advertisement_num'.trParams({'num': '1'}),
       );
       fallbackAd.creativeItems.assignAll(creativeItems);
       fallbackAd.geofences.assignAll(geofences);
@@ -1068,10 +1070,12 @@ class GovCreateCampaignController extends GetxController {
     targetList.add(
       CreativeItemModel(
         id: 'url_${DateTime.now().millisecondsSinceEpoch}',
-        name: ytId.isNotEmpty ? 'YouTube ($ytId)' : 'Online Video Stream',
+        name: ytId.isNotEmpty
+            ? 'youtube_stream_id_title'.trParams({'id': ytId})
+            : 'online_video_stream_title'.tr,
         type: 'URL',
-        size: 'Cloud Stream',
-        resolution: '1080p Stream',
+        size: 'cloud_stream_label'.tr,
+        resolution: 'stream_1080p_label'.tr,
         durationSec: 15,
         videoUrl: url,
         previewUrl: thumb.isNotEmpty ? thumb : url,
@@ -1164,7 +1168,7 @@ class GovCreateCampaignController extends GetxController {
             name: rName,
             city: rCity,
             fleetId: 1,
-            fleetName: '$rCity Urban Transit',
+            fleetName: '$rCity ${'urban_transit_suffix'.tr}',
             organizationId: 1,
             vehicleCount: 12,
             totalScreens: 24,
@@ -1175,8 +1179,8 @@ class GovCreateCampaignController extends GetxController {
                 busNumber: 'MP-04-TR-${routeNum % 100}',
                 displaysCount: 2,
                 screens: [
-                  TransitScreenModel(id: routeNum * 100 + 1, code: 'SCR-F', type: 'Front Overhead', resolution: '1920x1080', status: 'active'),
-                  TransitScreenModel(id: routeNum * 100 + 2, code: 'SCR-R', type: 'Rear Cabin Display', resolution: '1920x1080', status: 'active'),
+                  TransitScreenModel(id: routeNum * 100 + 1, code: 'SCR-F', type: 'front_overhead_screen'.tr, resolution: '1920x1080', status: 'active'),
+                  TransitScreenModel(id: routeNum * 100 + 2, code: 'SCR-R', type: 'rear_cabin_display'.tr, resolution: '1920x1080', status: 'active'),
                 ],
               ),
               TransitVehicleModel(
@@ -1184,8 +1188,8 @@ class GovCreateCampaignController extends GetxController {
                 busNumber: 'MP-04-TR-${(routeNum % 100) + 1}',
                 displaysCount: 2,
                 screens: [
-                  TransitScreenModel(id: routeNum * 100 + 3, code: 'SCR-F', type: 'Front Overhead', resolution: '1920x1080', status: 'active'),
-                  TransitScreenModel(id: routeNum * 100 + 4, code: 'SCR-R', type: 'Passenger Display', resolution: '1920x1080', status: 'active'),
+                  TransitScreenModel(id: routeNum * 100 + 3, code: 'SCR-F', type: 'front_overhead_screen'.tr, resolution: '1920x1080', status: 'active'),
+                  TransitScreenModel(id: routeNum * 100 + 4, code: 'SCR-R', type: 'passenger_display'.tr, resolution: '1920x1080', status: 'active'),
                 ],
               ),
             ],
@@ -1215,10 +1219,10 @@ class GovCreateCampaignController extends GetxController {
       TransitRouteModel(
         id: 101,
         code: 'BRTS-01',
-        name: 'BRTS Trunk Corridor 1',
+        name: 'brts_trunk_corridor_1'.tr,
         city: 'Bhopal',
         fleetId: 1,
-        fleetName: 'Bhopal City Transit',
+        fleetName: 'bhopal_city_transit'.tr,
         organizationId: 1,
         vehicleCount: 2,
         totalScreens: 4,
@@ -1229,8 +1233,8 @@ class GovCreateCampaignController extends GetxController {
             busNumber: 'MP-04-BC-1011',
             displaysCount: 2,
             screens: [
-              TransitScreenModel(id: 10111, code: 'SCR-1', type: 'Front Passenger Display', resolution: '1920x1080', status: 'active'),
-              TransitScreenModel(id: 10112, code: 'SCR-2', type: 'Center Infotainment Display', resolution: '1920x1080', status: 'active'),
+              TransitScreenModel(id: 10111, code: 'SCR-1', type: 'front_passenger_display'.tr, resolution: '1920x1080', status: 'active'),
+              TransitScreenModel(id: 10112, code: 'SCR-2', type: 'center_infotainment_display'.tr, resolution: '1920x1080', status: 'active'),
             ],
           ),
           TransitVehicleModel(
@@ -1238,8 +1242,8 @@ class GovCreateCampaignController extends GetxController {
             busNumber: 'MP-04-BC-1012',
             displaysCount: 2,
             screens: [
-              TransitScreenModel(id: 10121, code: 'SCR-1', type: 'Front Passenger Display', resolution: '1920x1080', status: 'active'),
-              TransitScreenModel(id: 10122, code: 'SCR-2', type: 'Rear Passenger Display', resolution: '1920x1080', status: 'active'),
+              TransitScreenModel(id: 10121, code: 'SCR-1', type: 'front_passenger_display'.tr, resolution: '1920x1080', status: 'active'),
+              TransitScreenModel(id: 10122, code: 'SCR-2', type: 'rear_passenger_display'.tr, resolution: '1920x1080', status: 'active'),
             ],
           ),
         ],
@@ -1267,8 +1271,8 @@ class GovCreateCampaignController extends GetxController {
         final synthRoute = TransitRouteModel(
           id: fleet.id,
           code: 'FLEET-${fleet.id}',
-          name: '${fleet.name} Transit Network',
-          city: fleet.city ?? 'Transit Network',
+          name: '${fleet.name} ${'transit_network_fallback'.tr}',
+          city: fleet.city ?? 'transit_network_fallback'.tr,
           fleetId: fleet.id,
           fleetName: fleet.name,
           organizationId: fleet.organizationId,
@@ -1643,7 +1647,7 @@ class GovCreateCampaignController extends GetxController {
         if (validFences.isEmpty) {
           isCheckingSlot.value = false;
           if (isManual) {
-            Get.snackbar('required_label'.tr, 'Please configure valid geofences before checking availability.');
+            Get.snackbar('required_label'.tr, 'configure_valid_geofences_msg'.tr);
           }
           return;
         }
@@ -1695,7 +1699,7 @@ class GovCreateCampaignController extends GetxController {
           if (isManual) {
             Get.snackbar(
               'required_label'.tr,
-              'Select at least one route in the Fleet & Screens step first.',
+              'select_route_fleet_step_msg'.tr,
               backgroundColor: const Color(0xFFEF4444),
               colorText: Colors.white,
             );
@@ -1748,14 +1752,16 @@ class GovCreateCampaignController extends GetxController {
           if (hasConflict) {
             final name = t.routeName.toString().isNotEmpty
                 ? t.routeName.toString()
-                : 'Route #${t.routeId}';
+                : 'route_hash_id'.trParams({'id': '${t.routeId}'});
             conflictingRouteNames.add(name);
           }
         }
 
         isCheckingSlot.value = false;
         if (conflictingRouteNames.isNotEmpty) {
-          final msg = 'Slot already booked on: ${conflictingRouteNames.join(', ')}. Pick another time or route.';
+          final msg = 'slot_already_booked_routes_msg'.trParams({
+            'routes': conflictingRouteNames.join(', '),
+          });
           slotConflict.value = true;
           slotConflictMessage.value = msg;
           slotAvailable.value = false;
@@ -1903,7 +1909,7 @@ class GovCreateCampaignController extends GetxController {
     final idx = breakdownItems.indexWhere((it) => it.id == id);
     if (idx < 0) return;
 
-    String label = 'Custom Line Item';
+    String label = 'fee_custom_line_item'.tr;
     String type = 'charge';
     double amount = 0.0;
     final base = baseAmountNum;
@@ -1960,7 +1966,7 @@ class GovCreateCampaignController extends GetxController {
         amount = (base * 0.10).roundToDouble();
         break;
       default:
-        label = 'Custom Surcharge / Fee';
+        label = 'item_custom_fee'.tr;
         type = 'charge';
         amount = 0.0;
     }
@@ -1979,7 +1985,13 @@ class GovCreateCampaignController extends GetxController {
   void shareQrCode() {
     final trackingUrl = trackingGatewayUrl;
     final landing = qrRedirectUrlController.text.trim();
-    final text = 'Public Welfare Broadcast QR: ${qrCodeId.value}\nTracking Gateway: $trackingUrl${landing.isNotEmpty ? "\nCitizen Portal: $landing" : ""}';
+    final text = 'gov_qr_share_details_msg'.trParams({
+      'qr': qrCodeId.value,
+      'gateway': trackingUrl,
+      'landing': landing.isNotEmpty
+          ? '\n${'gov_citizen_portal_prefix'.trParams({'url': landing})}'
+          : '',
+    });
     Get.snackbar(
       'share_qr_btn'.tr,
       text,
@@ -2018,7 +2030,7 @@ class GovCreateCampaignController extends GetxController {
       return false;
     }
     if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
-      Get.snackbar('required_label'.tr, 'Please enter a valid 10-digit mobile number.',
+      Get.snackbar('required_label'.tr, 'driver_phone_valid'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2029,20 +2041,20 @@ class GovCreateCampaignController extends GetxController {
       return false;
     }
     if (!GetUtils.isEmail(email)) {
-      Get.snackbar('required_label'.tr, 'Please enter a valid email address.',
+      Get.snackbar('required_label'.tr, 'enter_valid_email'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
     if (clientAddressController.text.trim().isEmpty ||
         clientCityController.text.trim().isEmpty ||
         clientStateController.text.trim().isEmpty) {
-      Get.snackbar('required_label'.tr, 'Please enter complete department address, city, and state.',
+      Get.snackbar('required_label'.tr, 'enter_complete_dept_address_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
     final pincode = clientPincodeController.text.trim();
     if (pincode.isEmpty || !RegExp(r'^[0-9]{6}$').hasMatch(pincode)) {
-      Get.snackbar('required_label'.tr, 'Please enter a valid 6-digit pincode.',
+      Get.snackbar('required_label'.tr, 'enter_valid_pincode_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2053,7 +2065,7 @@ class GovCreateCampaignController extends GetxController {
     if (creativeItems.any((c) => c.type.toUpperCase() == 'URL') || videoUrlController.text.trim().isNotEmpty) {
       Get.snackbar(
         'error'.tr,
-        'Upload image, video or PDF files for reliable location playback. Streaming links are not supported in government campaigns.',
+        'gov_streaming_not_supported_msg'.tr,
         backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,
         duration: const Duration(seconds: 4),
@@ -2071,14 +2083,14 @@ class GovCreateCampaignController extends GetxController {
   bool validateStep3() {
     if (deliveryMode.value == 'geofence') {
       if (geofences.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Choose one or more map locations and a radius between 0.1 and 50 km for each.',
+        Get.snackbar('required_label'.tr, 'geofence_invalid'.tr,
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       for (int i = 0; i < geofences.length; i++) {
         final g = geofences[i];
         if (!g.isValid) {
-          Get.snackbar('required_label'.tr, 'Location #${i + 1} has invalid coordinates or radius (must be 100m to 50,000m)',
+          Get.snackbar('required_label'.tr, 'geofence_loc_invalid_coords_msg'.trParams({'num': '${i + 1}'}),
               backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
           return false;
         }
@@ -2115,7 +2127,7 @@ class GovCreateCampaignController extends GetxController {
       return false;
     }
     if (slotConflict.value) {
-      Get.snackbar('slot_conflict_detected'.tr, slotConflictMessage.value.isNotEmpty ? slotConflictMessage.value : 'Please choose a different area or schedule.',
+      Get.snackbar('slot_conflict_detected'.tr, slotConflictMessage.value.isNotEmpty ? slotConflictMessage.value : 'choose_diff_area_schedule_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2131,7 +2143,7 @@ class GovCreateCampaignController extends GetxController {
   // ==========================================================
   bool validateStep2Ads() {
     if (adConfigs.isEmpty) {
-      Get.snackbar('required_label'.tr, 'Please add at least one advertisement.',
+      Get.snackbar('required_label'.tr, 'add_at_least_one_ad_msg'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2139,7 +2151,7 @@ class GovCreateCampaignController extends GetxController {
       final ad = adConfigs[i];
       final adName = ad.nameController.text.trim();
       if (adName.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Please enter name for Advertisement #${i + 1}.',
+        Get.snackbar('required_label'.tr, 'enter_ad_name_num_msg'.trParams({'num': '${i + 1}'}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
@@ -2147,7 +2159,7 @@ class GovCreateCampaignController extends GetxController {
           ad.youtubeUrlController.text.trim().isNotEmpty) {
         Get.snackbar(
           'error'.tr,
-          'Upload image, video or PDF files for reliable location playback. Streaming links are not supported in government campaigns.',
+          'gov_streaming_not_supported_msg'.tr,
           backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,
           duration: const Duration(seconds: 4),
@@ -2155,42 +2167,42 @@ class GovCreateCampaignController extends GetxController {
         return false;
       }
       if (ad.creativeItems.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Attach at least one creative file for $adName.',
+        Get.snackbar('required_label'.tr, 'attach_creative_for_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.selectedScreens.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Select at least one screen for $adName.',
+        Get.snackbar('required_label'.tr, 'select_screen_for_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.geofences.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Add at least one geo-fenced location for $adName.',
+        Get.snackbar('required_label'.tr, 'add_geofence_for_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.geofences.any((g) => !g.isValid)) {
-        Get.snackbar('required_label'.tr, 'Ensure all geo-fences for $adName have valid coordinates and radius (100m to 50 km).',
+        Get.snackbar('required_label'.tr, 'valid_geofences_for_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.selectedDays.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Select at least one active day for $adName.',
+        Get.snackbar('required_label'.tr, 'select_day_for_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.endDate.value.isBefore(ad.startDate.value)) {
-        Get.snackbar('required_label'.tr, 'End date must be on or after start date for $adName.',
+        Get.snackbar('required_label'.tr, 'end_date_after_start_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0) {
-        Get.snackbar('required_label'.tr, 'Slot end time must be after start time for $adName.',
+        Get.snackbar('required_label'.tr, 'slot_end_after_start_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.rotationWeight.value < 1 || ad.rotationWeight.value > 10) {
-        Get.snackbar('required_label'.tr, 'Rotation weight for $adName must be between 1 and 10.',
+        Get.snackbar('required_label'.tr, 'rotation_weight_range_ad_msg'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
@@ -2566,7 +2578,9 @@ class GovCreateCampaignController extends GetxController {
       hasSavedDraft.value = true;
       draftSavedAt.value = nowFormatted;
       draftInfo.value = {
-        'name': nameController.text.trim().isNotEmpty ? nameController.text.trim() : 'Public Welfare Broadcast',
+        'name': nameController.text.trim().isNotEmpty
+            ? nameController.text.trim()
+            : 'public_welfare_broadcast_preview'.tr,
         'savedTime': nowFormatted,
         'step': currentStep.value,
       };
@@ -2591,7 +2605,9 @@ class GovCreateCampaignController extends GetxController {
         hasSavedDraft.value = true;
         draftSavedAt.value = draft['savedAt']?.toString() ?? '';
         draftInfo.value = {
-          'name': draft['name']?.toString().isNotEmpty == true ? draft['name'] : 'Public Welfare Broadcast',
+          'name': draft['name']?.toString().isNotEmpty == true
+              ? draft['name']
+              : 'public_welfare_broadcast_preview'.tr,
           'savedTime': draft['savedAt']?.toString() ?? '',
           'step': draft['step'] ?? 1,
         };
@@ -2667,7 +2683,7 @@ class GovCreateCampaignController extends GetxController {
             creativeItems.add(
               CreativeItemModel(
                 id: it['id']?.toString() ?? 'media_${DateTime.now().millisecondsSinceEpoch}',
-                name: it['name']?.toString() ?? 'Asset',
+                name: it['name']?.toString() ?? 'asset_fallback_prefix'.tr,
                 type: it['type']?.toString() ?? 'Image',
                 size: it['size']?.toString() ?? '',
                 resolution: it['resolution']?.toString() ?? '1920x1080',
@@ -2712,6 +2728,34 @@ class GovCreateCampaignController extends GetxController {
     );
   }
 
+  String localizedScreenPosition(String pos) {
+    switch (pos.toLowerCase()) {
+      case 'left':
+        return 'screen_pos_left'.tr;
+      case 'right':
+        return 'screen_pos_right'.tr;
+      case 'front':
+        return 'screen_pos_front'.tr;
+      case 'rear':
+        return 'screen_pos_rear'.tr;
+      default:
+        return pos.toUpperCase();
+    }
+  }
+
+  String localizedAdPriority(String prio) {
+    switch (prio.toLowerCase()) {
+      case 'low':
+        return 'low'.tr;
+      case 'normal':
+        return 'normal'.tr;
+      case 'high':
+        return 'high'.tr;
+      default:
+        return prio;
+    }
+  }
+
   String getDropdownItemLabel(String item) {
     switch (item) {
       // Government Campaign Types
@@ -2723,6 +2767,8 @@ class GovCreateCampaignController extends GetxController {
         return 'type_tourism'.tr;
       case 'Election Campaign':
         return 'type_election_campaign'.tr;
+      case 'Emergency Announcement':
+        return 'type_emergency_announcement'.tr;
 
       // Government Objectives
       case 'Citizen Awareness':
@@ -2751,6 +2797,8 @@ class GovCreateCampaignController extends GetxController {
         return 'cat_education_skills'.tr;
       case 'Environment & Green Energy':
         return 'cat_environment'.tr;
+      case 'Disaster & Weather Alert':
+        return 'cat_disaster_weather_alert'.tr;
 
       // Fallback/Legacy
       case 'Increase Brand Awareness':

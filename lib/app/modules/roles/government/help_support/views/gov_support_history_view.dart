@@ -264,7 +264,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   }
 
   Widget _buildTicketCard(BuildContext context, GovSupportHistoryController c, Map<String, dynamic> ticket) {
-    final code = ticket['code'] ?? ticket['id'] ?? 'TICKET';
+    final code = ticket['code'] ?? ticket['id'] ?? 'ticket'.tr.toUpperCase();
     final subject = ticket['subject'] ?? 'untitled_support_ticket'.tr;
     final category = ticket['category'] != null ? c.getCategoryLabel(ticket['category'].toString()) : 'category_general'.tr;
     final priority = (ticket['priority'] ?? 'medium').toString().toLowerCase();
@@ -275,13 +275,23 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
     Color statusBg = const Color(0xFF1E293B);
     Color statusColor = const Color(0xFF94A3B8);
     Color statusBorder = const Color(0xFF334155);
-    String statusText = status.toUpperCase();
+    String statusText = 'wo_status_unknown'.tr.toUpperCase();
 
-    if (status == 'open' || status == 'in_progress') {
+    if (status == 'open') {
       statusBg = const Color(0x1F3B82F6);
       statusColor = const Color(0xFF60A5FA);
       statusBorder = const Color(0x4D3B82F6);
       statusText = 'tab_open'.tr.toUpperCase();
+    } else if (status == 'in_progress') {
+      statusBg = const Color(0x1F3B82F6);
+      statusColor = const Color(0xFF60A5FA);
+      statusBorder = const Color(0x4D3B82F6);
+      statusText = 'status_in_progress'.tr.toUpperCase();
+    } else if (status == 'pending') {
+      statusBg = const Color(0x1FF59E0B);
+      statusColor = const Color(0xFFFBBF24);
+      statusBorder = const Color(0x4DF59E0B);
+      statusText = 'pending'.tr.toUpperCase();
     } else if (status == 'resolved') {
       statusBg = const Color(0x1F10B981);
       statusColor = const Color(0xFF34D399);
@@ -435,7 +445,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   Widget _buildPaginationControls(BuildContext context, GovSupportHistoryController c) {
     return Obx(() {
       final total = c.totalPages;
-      final current = c.currentPage.value;
+      final current = c.effectivePage;
       final totalItems = c.filteredTickets.length;
 
       return Container(

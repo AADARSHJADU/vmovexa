@@ -2,23 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
+import 'package:vmovexa/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controllers/gov_emergency_details_controller.dart';
 
 class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
   const GovEmergencyDetailsView({super.key});
 
-  String _formatDate(DateTime? dt) {
-    if (dt == null) return '—';
-    try {
-      return DateFormat('dd MMM yyyy, hh:mm a').format(dt.toLocal());
-    } catch (_) {
-      return dt.toString();
-    }
-  }
+  String _formatDate(DateTime? dt) =>
+      GovernmentDashboardController.formatLocalizedDateTime(dt);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +27,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
         ),
         title: Obx(() {
           final item = controller.broadcast.value;
-          final code = item?.displayCode ?? 'Emergency Broadcast';
+          final code = item?.displayCode ?? 'emergency_broadcast'.tr;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -203,7 +197,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        '${b.displaySeverity} ${'gov_emergency.priority'.tr}',
+                        '${GovernmentDashboardController.localizedSeverity(b.severity).toUpperCase()} ${'gov_emergency.priority'.tr}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -238,7 +232,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
 
           // Subtitle (Issued by ...)
           Text(
-            '${'gov_emergency.issued_by'.tr} ${b.agencyName ?? b.authority ?? 'Government Authority'} · ${_formatDate(b.createdAt)}',
+            '${'gov_emergency.issued_by'.tr} ${GovernmentDashboardController.localizedAuthority(b)} · ${_formatDate(b.createdAt)}',
             style: const TextStyle(
               color: Color(0xFF94A3B8),
               fontSize: 11.5,
@@ -526,7 +520,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '${'gov_emergency.auto_expires'.tr} ${b.displayDuration}',
+                      '${'gov_emergency.auto_expires'.tr} ${GovernmentDashboardController.localizedDuration(b.displayDuration, autoExpireMinutes: b.autoExpireMinutes)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
@@ -730,10 +724,16 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                     lowerUrl.endsWith('.gif'));
 
             final String badgeType = ytId != null
-                ? 'YOUTUBE'
+                ? 'gov_emergency.badge_youtube'.tr
                 : (isVideo
-                    ? 'VIDEO'
-                    : (isPdf ? 'PDF' : (rawType.isNotEmpty ? rawType.toUpperCase() : 'MEDIA')));
+                    ? 'gov_campaign_video'.tr
+                    : (isPdf
+                        ? 'gov_campaign_pdf'.tr
+                        : (isImage
+                            ? 'gov_campaign_image'.tr
+                            : (rawType == 'url'
+                                ? 'gov_campaign_url'.tr
+                                : 'gov_emergency.badge_media'.tr))));
 
             void onActivateMedia() {
               if (activeUrl.isEmpty) return;
@@ -790,7 +790,10 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                       Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 16),
                                         child: Text(
-                                          activeItem?['name']?.toString() ?? 'YouTube Video',
+                                          GovernmentDashboardController.localizedMediaName(
+                                            activeItem?['name'],
+                                            'gov_emergency.fallback_youtube_video',
+                                          ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
@@ -815,7 +818,13 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                   children: [
                                     const Icon(Icons.broken_image_outlined, color: Color(0xFF64748B), size: 36),
                                     const SizedBox(height: 6),
-                                    Text(activeItem?['name']?.toString() ?? 'Advisory Visual', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                                    Text(
+                                      GovernmentDashboardController.localizedMediaName(
+                                        activeItem?['name'],
+                                        'gov_emergency.fallback_advisory_visual',
+                                      ),
+                                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -841,7 +850,10 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 16),
                                       child: Text(
-                                        activeItem?['name']?.toString() ?? 'Motion Video Stream',
+                                        GovernmentDashboardController.localizedMediaName(
+                                          activeItem?['name'],
+                                          'gov_emergency.fallback_motion_video',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
@@ -868,7 +880,10 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 16),
                                       child: Text(
-                                        activeItem?['name']?.toString() ?? 'Advisory Document',
+                                        GovernmentDashboardController.localizedMediaName(
+                                          activeItem?['name'],
+                                          'gov_emergency.fallback_advisory_doc',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
@@ -890,7 +905,10 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 16),
                                       child: Text(
-                                        activeItem?['name']?.toString() ?? 'Online Media',
+                                        GovernmentDashboardController.localizedMediaName(
+                                          activeItem?['name'],
+                                          'gov_emergency.fallback_online_media',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
@@ -930,7 +948,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                                 border: Border.all(color: Colors.white24),
                               ),
                               child: Text(
-                                totalMedia > 0 ? '${activeIdx + 1} / $totalMedia · $badgeType' : 'STANDBY',
+                                totalMedia > 0 ? '${activeIdx + 1} / $totalMedia · $badgeType' : 'standby'.tr.toUpperCase(),
                                 style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -1096,7 +1114,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 165),
                               child: Text(
-                                '${i + 1}. ${item['name'] ?? 'Asset'}',
+                                '${i + 1}. ${GovernmentDashboardController.localizedMediaName(item['name'], 'asset_fallback_prefix')}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1108,7 +1126,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '· ${item['displayDurationSec'] ?? 15}s',
+                              '· ${item['displayDurationSec'] ?? 15} ${'gov_emergency.sec'.tr}',
                               maxLines: 1,
                               style: TextStyle(
                                 color: isSelected ? const Color(0xFFFCA5A5) : const Color(0xFF64748B),
@@ -1294,7 +1312,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
 
           _buildKeyValueRow(
             'gov_emergency.target_area_label'.tr,
-            b.targetArea ?? (b.targetScope == 'all' ? 'gov_emergency.all_operating_zones'.tr : 'gov_emergency.targeted_screens'.tr),
+            GovernmentDashboardController.localizedEmergencyTargetArea(b),
           ),
           const Divider(color: Color(0xFF1E293B), height: 16),
 
@@ -1389,7 +1407,10 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(g.label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(
+                              g.label.isNotEmpty ? g.label : 'gov_create.geofence_zone'.tr,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
                             if (g.address.isNotEmpty)
                               Text(g.address, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
                             Text(
@@ -1440,7 +1461,13 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
           ),
           const SizedBox(height: 14),
 
-          _buildKeyValueRow('gov_emergency.auto_expire_duration_label'.tr, b.displayDuration),
+          _buildKeyValueRow(
+            'gov_emergency.auto_expire_duration_label'.tr,
+            GovernmentDashboardController.localizedDuration(
+              b.displayDuration,
+              autoExpireMinutes: b.autoExpireMinutes,
+            ),
+          ),
           const Divider(color: Color(0xFF1E293B), height: 16),
 
           _buildKeyValueRow('gov_emergency.submitted_at_label'.tr, _formatDate(b.createdAt)),
@@ -1563,12 +1590,16 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      b.agencyName ?? b.authority ?? 'Government Authority',
+                      GovernmentDashboardController.localizedAuthority(b),
                       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      b.agencyDepartment ?? 'gov_emergency.civil_defense_oversight'.tr,
+                      (b.agencyDepartment != null &&
+                              b.agencyDepartment!.isNotEmpty &&
+                              b.agencyDepartment != 'Civil Defense & Transit Oversight')
+                          ? b.agencyDepartment!
+                          : 'gov_emergency.civil_defense_oversight'.tr,
                       style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                     ),
                   ],
@@ -1651,7 +1682,7 @@ class GovEmergencyDetailsView extends GetView<GovEmergencyDetailsController> {
             ),
             TextButton(
               onPressed: () => Get.back(),
-              child: Text('common.close'.tr, style: const TextStyle(color: Colors.white)),
+              child: Text('close'.tr, style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),

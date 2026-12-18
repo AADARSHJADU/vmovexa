@@ -76,7 +76,8 @@ class GovEditEmergencyController extends GetxController {
 
     targetAllScreens.value = b.targetScope == 'all';
     sendPushNotification.value = b.pushNotification;
-    autoExpireAlert.value = b.displayDuration;
+    final dur = b.displayDuration;
+    autoExpireAlert.value = const ['2 Hours', '6 Hours', '12 Hours', '24 Hours'].contains(dur) ? dur : '6 Hours';
 
     if (b.geofences != null && b.geofences!.isNotEmpty) {
       emergencyGeofences.assignAll(b.geofences!);
@@ -94,11 +95,11 @@ class GovEditEmergencyController extends GetxController {
       final type = (m['mediaType']?.toString() ?? 'image').toLowerCase();
       mediaItems.add(EmergencyMediaItem(
         id: 'existing_$i',
-        name: m['name']?.toString() ?? 'Creative ${i + 1}',
+        name: m['name']?.toString() ?? 'creative_asset_num'.trParams({'num': '${i + 1}'}),
         type: type == 'video' ? 'Video' : (type == 'pdf' ? 'PDF' : 'Image'),
         url: url,
         previewUrl: url,
-        size: 'Ready',
+        size: 'ready_label'.tr,
         resolution: '1920x1080',
         durationSec: int.tryParse(m['displayDurationSec']?.toString() ?? '15') ?? 15,
         displayDurationSec: int.tryParse(m['displayDurationSec']?.toString() ?? '15') ?? 15,
@@ -275,7 +276,7 @@ class GovEditEmergencyController extends GetxController {
             type: 'Video',
             localPath: file.path,
             previewUrl: file.path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -299,7 +300,7 @@ class GovEditEmergencyController extends GetxController {
             type: 'PDF',
             localPath: path,
             previewUrl: path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -344,7 +345,7 @@ class GovEditEmergencyController extends GetxController {
               type: resolvedType,
               localPath: path,
               previewUrl: path,
-              size: '$sizeMb MB',
+              size: '$sizeMb ${'unit_mb'.tr}',
               resolution: '1920x1080',
               durationSec: 15,
               displayDurationSec: 15,
@@ -365,7 +366,7 @@ class GovEditEmergencyController extends GetxController {
             type: 'Image',
             localPath: file.path,
             previewUrl: file.path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -398,12 +399,12 @@ class GovEditEmergencyController extends GetxController {
 
     mediaItems.add(EmergencyMediaItem(
       id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
-      name: raw.split('/').last.split('?').first.isNotEmpty ? raw.split('/').last.split('?').first : 'Online Media',
+      name: raw.split('/').last.split('?').first.isNotEmpty ? raw.split('/').last.split('?').first : 'gov_emergency.fallback_online_media'.tr,
       type: type,
       url: raw,
       previewUrl: raw,
-      size: 'Web Stream',
-      resolution: 'Adaptive',
+      size: 'gov_emergency.web_stream'.tr,
+      resolution: 'gov_emergency.adaptive_resolution'.tr,
       durationSec: 15,
       displayDurationSec: 15,
     ));

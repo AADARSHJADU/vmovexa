@@ -44,6 +44,9 @@ class GovSupportHistoryController extends GetxController {
           allTickets.assignAll(list.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList());
         }
       }
+      if (currentPage.value > totalPages) {
+        currentPage.value = 1;
+      }
     } catch (e) {
       debugPrint('[GovSupportHistory] Error loading tickets: $e');
     } finally {
@@ -86,13 +89,12 @@ class GovSupportHistoryController extends GetxController {
     return (count / pageSize.value).ceil();
   }
 
+  int get effectivePage => currentPage.value.clamp(1, totalPages);
+
   List<Map<String, dynamic>> get paginatedTickets {
     final list = filteredTickets;
-    final from = (currentPage.value - 1) * pageSize.value;
+    final from = (effectivePage - 1) * pageSize.value;
     if (from >= list.length) {
-      if (currentPage.value > 1) {
-        currentPage.value = 1;
-      }
       return list.take(pageSize.value).toList();
     }
     return list.skip(from).take(pageSize.value).toList();
@@ -100,11 +102,11 @@ class GovSupportHistoryController extends GetxController {
 
   int get paginationStartIndex {
     if (filteredTickets.isEmpty) return 0;
-    return (currentPage.value - 1) * pageSize.value + 1;
+    return (effectivePage - 1) * pageSize.value + 1;
   }
 
   int get paginationEndIndex {
-    final end = currentPage.value * pageSize.value;
+    final end = effectivePage * pageSize.value;
     return end > filteredTickets.length ? filteredTickets.length : end;
   }
 

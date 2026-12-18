@@ -763,14 +763,14 @@ class GovLiveTrackingController extends GetxController {
   }
 
   String localizedStatus(String s) {
-    switch (s) {
-      case 'Broadcasting':
+    switch (s.trim().toLowerCase()) {
+      case 'broadcasting':
         return 'gov_tracking.status_broadcasting'.tr;
-      case 'Standby':
+      case 'standby':
         return 'gov_tracking.status_standby'.tr;
-      case 'Offline':
+      case 'offline':
         return 'gov_tracking.status_offline'.tr;
-      case 'All':
+      case 'all':
       default:
         return 'gov_tracking.tab_all'.tr;
     }
@@ -778,13 +778,25 @@ class GovLiveTrackingController extends GetxController {
 
   ({String label, Color color}) formatSignal(String signal) {
     final s = signal.trim().toLowerCase();
-    if (s == 'no_fix' || s == 'no signal' || s.isEmpty) {
+    if (s == 'no_fix' || s == 'no_signal' || s == 'no signal' || s.isEmpty) {
       return (label: 'gov_tracking.signal_no_fix'.tr, color: const Color(0xFF94A3B8));
     }
-    if (s == 'good' || s == 'gps fix' || s == 'online') {
+    if (s == 'good' || s == 'gps_fix' || s == 'gps fix' || s == 'online' || s == 'active') {
       return (label: 'gov_tracking.signal_gps_fix'.tr, color: const Color(0xFF10B981));
     }
-    return (label: signal.replaceAll('_', ' '), color: const Color(0xFF60A5FA));
+    if (s == 'weak' || s == 'weak_signal' || s == 'weak signal' || s == 'poor') {
+      return (label: 'weak_signal'.tr, color: const Color(0xFFF59E0B));
+    }
+    if (s == 'fair' || s == 'moderate') {
+      return (label: 'strength_fair'.tr, color: const Color(0xFFF59E0B));
+    }
+    if (s == 'strong' || s == 'excellent') {
+      return (label: 'strength_strong'.tr, color: const Color(0xFF10B981));
+    }
+    if (s == 'offline' || s == 'disconnected') {
+      return (label: 'gov_tracking.status_offline'.tr, color: const Color(0xFF94A3B8));
+    }
+    return (label: 'wo_urgency_unknown'.tr, color: const Color(0xFF60A5FA));
   }
 
   void _showSuccess(String msg) {

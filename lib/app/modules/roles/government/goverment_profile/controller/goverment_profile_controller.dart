@@ -132,11 +132,11 @@ class GovernmentProfileController extends GetxController {
     if (u?.role != null && u!.role!.isNotEmpty) {
       final r = u.role!.toUpperCase().replaceAll('_', ' ');
       if (r.contains('GOVERN') || r.contains('AUTHORITY')) {
-        return 'PUBLIC TRANSIT AUTHORITY';
+        return 'public_transit_authority'.tr;
       }
       return r;
     }
-    return 'PUBLIC TRANSIT AUTHORITY';
+    return 'public_transit_authority'.tr;
   }
 
   String get officerOrg {
@@ -169,7 +169,7 @@ class GovernmentProfileController extends GetxController {
 
   String get officerPhone {
     final u = user.value ?? _authService.currentUser;
-    return (u?.phone != null && u!.phone!.isNotEmpty) ? u.phone! : 'Public Transit Desk';
+    return (u?.phone != null && u!.phone!.isNotEmpty) ? u.phone! : 'public_transit_desk'.tr;
   }
 
   String get avatarUrl {

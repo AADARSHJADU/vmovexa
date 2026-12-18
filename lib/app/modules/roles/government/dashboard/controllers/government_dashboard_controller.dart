@@ -737,6 +737,174 @@ class GovernmentDashboardController extends GetxController {
   // ==========================================
   final ImagePicker _mediaPicker = ImagePicker();
 
+  String displayCityFilter(String city) =>
+      city == 'All' ? 'gov_emergency.city_all'.tr : city;
+
+  static const List<String> _monthKeys = [
+    'month_jan',
+    'month_feb',
+    'month_mar',
+    'month_apr',
+    'month_may',
+    'month_jun',
+    'month_jul',
+    'month_aug',
+    'month_sep',
+    'month_oct',
+    'month_nov',
+    'month_dec',
+  ];
+
+  static const List<String> _weekdayKeys = [
+    'weekday_monday',
+    'weekday_tuesday',
+    'weekday_wednesday',
+    'weekday_thursday',
+    'weekday_friday',
+    'weekday_saturday',
+    'weekday_sunday',
+  ];
+
+  static String localizedMonth(int month) {
+    if (month < 1 || month > 12) return '';
+    return _monthKeys[month - 1].tr;
+  }
+
+  static String localizedWeekday(int weekday) {
+    if (weekday < 1 || weekday > 7) return '';
+    return _weekdayKeys[weekday - 1].tr;
+  }
+
+  static String formatLocalizedDateTime(DateTime? dt, {bool includeYear = true}) {
+    if (dt == null) return '—';
+    final local = dt.toLocal();
+    final day = local.day.toString().padLeft(2, '0');
+    final mon = localizedMonth(local.month);
+    final hour12 = (local.hour % 12 == 0 ? 12 : local.hour % 12).toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'time_pm'.tr : 'time_am'.tr;
+    if (includeYear) {
+      return '$day $mon ${local.year}, $hour12:$min $period';
+    }
+    return '$day $mon, $hour12:$min $period';
+  }
+
+  static String formatLocalizedDateRange(DateTime? start, DateTime? end) {
+    if (start != null && end != null) {
+      final s = '${start.day} ${localizedMonth(start.month)} ${start.year}';
+      final e = '${end.day} ${localizedMonth(end.month)} ${end.year}';
+      return '$s – $e';
+    }
+    return 'active_corridors'.tr;
+  }
+
+  static String localizedSeverity(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'critical':
+        return 'critical'.tr;
+      case 'high':
+        return 'high'.tr;
+      case 'medium':
+        return 'medium'.tr;
+      case 'low':
+        return 'low'.tr;
+      default:
+        return 'critical'.tr;
+    }
+  }
+
+  static String localizedDuration(String? raw, {int? autoExpireMinutes}) {
+    if (autoExpireMinutes != null) {
+      final hours = (autoExpireMinutes / 60).round();
+      if (hours == 2) return 'gov_emergency.duration_2h'.tr;
+      if (hours == 6) return 'gov_emergency.duration_6h'.tr;
+      if (hours == 12) return 'gov_emergency.duration_12h'.tr;
+      if (hours == 24) return 'gov_emergency.duration_24h'.tr;
+      return 'gov_emergency.n_hours'.trParams({'count': '$hours'});
+    }
+    switch ((raw ?? '').trim()) {
+      case '2 Hours':
+        return 'gov_emergency.duration_2h'.tr;
+      case '6 Hours':
+        return 'gov_emergency.duration_6h'.tr;
+      case '12 Hours':
+        return 'gov_emergency.duration_12h'.tr;
+      case '24 Hours':
+        return 'gov_emergency.duration_24h'.tr;
+      default:
+        return 'gov_emergency.duration_6h'.tr;
+    }
+  }
+
+  static String localizedMediaType(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'video':
+        return 'gov_emergency.type_video'.tr;
+      case 'pdf':
+        return 'gov_emergency.type_pdf'.tr;
+      case 'url':
+        return 'gov_emergency.type_url'.tr;
+      case 'image':
+      default:
+        return 'gov_emergency.type_image'.tr;
+    }
+  }
+
+  static String localizedMediaSize(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed == 'Web Stream') return 'gov_emergency.web_stream'.tr;
+    if (trimmed == 'Ready') return 'ready_label'.tr;
+    if (trimmed.endsWith(' MB')) {
+      final numPart = trimmed.substring(0, trimmed.length - 3);
+      return '$numPart ${'unit_mb'.tr}';
+    }
+    return trimmed;
+  }
+
+  static String localizedMediaName(dynamic rawName, String fallbackKey) {
+    final s = rawName?.toString().trim() ?? '';
+    if (s.isEmpty) return fallbackKey.tr;
+    if (s == 'Advisory Creative') return 'gov_emergency.fallback_advisory_creative'.tr;
+    if (s == 'Online Media') return 'gov_emergency.fallback_online_media'.tr;
+    if (s == 'Motion Video Feed' || s == 'Motion Video Stream') return 'gov_emergency.fallback_motion_video'.tr;
+    return s;
+  }
+
+  static String localizedEmergencyScope(EmergencyBroadcastModel b) {
+    if (b.targetScope == 'all' || b.targetScope == 'all_screens') {
+      return 'gov_emergency.entire_transit_network'.tr;
+    }
+    final area = b.targetArea?.trim() ?? '';
+    if (area.isNotEmpty) {
+      if (area == 'Entire Network') return 'gov_emergency.entire_network'.tr;
+      if (area == 'Entire Transit Network') return 'gov_emergency.entire_transit_network'.tr;
+      if (area == 'Geofence Zone') return 'gov_create.geofence_zone'.tr;
+      return area;
+    }
+    return 'gov_emergency.selected_corridors'.tr;
+  }
+
+  static String localizedEmergencyTargetArea(EmergencyBroadcastModel b) {
+    final area = b.targetArea?.trim() ?? '';
+    if (area.isEmpty) {
+      return b.targetScope == 'all'
+          ? 'gov_emergency.all_operating_zones'.tr
+          : 'gov_emergency.targeted_screens'.tr;
+    }
+    if (area == 'Entire Network') return 'gov_emergency.entire_network'.tr;
+    if (area == 'Entire Transit Network') return 'gov_emergency.entire_transit_network'.tr;
+    if (area == 'Geofence Zone') return 'gov_create.geofence_zone'.tr;
+    return area;
+  }
+
+  static String localizedAuthority(EmergencyBroadcastModel b) {
+    final raw = b.agencyName ?? b.authority;
+    if (raw == null || raw.trim().isEmpty || raw.trim() == 'Government Authority') {
+      return 'government'.tr;
+    }
+    return raw;
+  }
+
   List<String> get availableCities {
     final set = <String>{};
     for (final r in allFleetRoutes) {
@@ -857,9 +1025,9 @@ class GovernmentDashboardController extends GetxController {
       for (var f in fleets) {
         if (f is Map && f['routes'] is List) {
           final fId = f['id']?.toString() ?? '';
-          final fName = f['name']?.toString() ?? 'Transit Fleet';
+          final fName = f['name']?.toString() ?? 'transit_fleet_label'.tr;
           final orgId = f['organization_id']?.toString() ?? f['organizationId']?.toString();
-          final fCity = f['city']?.toString() ?? 'Transit Network';
+          final fCity = f['city']?.toString() ?? 'transit_network_fallback'.tr;
 
           for (var r in (f['routes'] as List)) {
             if (r is Map) {
@@ -871,7 +1039,7 @@ class GovernmentDashboardController extends GetxController {
                   if (v is Map) {
                     vList.add(FleetVehicleOptionModel(
                       id: v['id']?.toString() ?? '',
-                      busNumber: v['bus_number']?.toString() ?? v['busNumber']?.toString() ?? 'Bus ${v['id']}',
+                      busNumber: v['bus_number']?.toString() ?? v['busNumber']?.toString() ?? '${'bus_short'.tr} ${v['id']}',
                       displaysCount: int.tryParse(v['displaysCount']?.toString() ?? '1') ?? 1,
                     ));
                   }
@@ -888,7 +1056,7 @@ class GovernmentDashboardController extends GetxController {
                   fleetName: fName,
                   organizationId: orgId,
                   id: rid,
-                  name: r['name']?.toString() ?? 'Route $rid',
+                  name: r['name']?.toString() ?? '${'route'.tr} $rid',
                   code: r['code']?.toString() ?? 'RT-$rid',
                   city: r['city']?.toString() ?? fCity,
                   vehicles: vList,
@@ -910,11 +1078,11 @@ class GovernmentDashboardController extends GetxController {
             final key = 'route-${tr.id}';
             routeMap[tr.id] = FleetRouteOptionModel(
               routeKey: key,
-              fleetName: 'Transit Fleet',
+              fleetName: 'transit_fleet_label'.tr,
               id: tr.id,
               name: tr.name,
               code: tr.code ?? 'RT-${tr.id}',
-              city: tr.city ?? 'Transit Network',
+              city: tr.city ?? 'transit_network_fallback'.tr,
               vehicles: [
                 FleetVehicleOptionModel(id: 'v_${tr.id}_1', busNumber: 'Bus MP-04-${tr.id}01', displaysCount: 2),
                 FleetVehicleOptionModel(id: 'v_${tr.id}_2', busNumber: 'Bus MP-04-${tr.id}02', displaysCount: 2),
@@ -1007,7 +1175,7 @@ class GovernmentDashboardController extends GetxController {
             type: 'Video',
             localPath: file.path,
             previewUrl: file.path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -1031,7 +1199,7 @@ class GovernmentDashboardController extends GetxController {
             type: 'PDF',
             localPath: path,
             previewUrl: path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -1076,7 +1244,7 @@ class GovernmentDashboardController extends GetxController {
               type: resolvedType,
               localPath: path,
               previewUrl: path,
-              size: '$sizeMb MB',
+              size: '$sizeMb ${'unit_mb'.tr}',
               resolution: '1920x1080',
               durationSec: 15,
               displayDurationSec: 15,
@@ -1097,7 +1265,7 @@ class GovernmentDashboardController extends GetxController {
             type: 'Image',
             localPath: file.path,
             previewUrl: file.path,
-            size: '$sizeMb MB',
+            size: '$sizeMb ${'unit_mb'.tr}',
             resolution: '1920x1080',
             durationSec: 15,
             displayDurationSec: 15,
@@ -1137,12 +1305,12 @@ class GovernmentDashboardController extends GetxController {
 
     mediaItems.add(EmergencyMediaItem(
       id: 'emg_${DateTime.now().millisecondsSinceEpoch}',
-      name: type == 'Video' ? 'Motion Video Feed' : raw.split('/').last.split('?').first.isNotEmpty ? raw.split('/').last.split('?').first : 'Online Media',
+      name: type == 'Video' ? 'gov_emergency.fallback_motion_video'.tr : raw.split('/').last.split('?').first.isNotEmpty ? raw.split('/').last.split('?').first : 'gov_emergency.fallback_online_media'.tr,
       type: type,
       url: raw,
       previewUrl: raw,
-      size: 'Web Stream',
-      resolution: 'Adaptive',
+      size: 'gov_emergency.web_stream'.tr,
+      resolution: 'gov_emergency.adaptive_resolution'.tr,
       durationSec: 15,
       displayDurationSec: 15,
     ));
@@ -1441,12 +1609,12 @@ class GovernmentDashboardController extends GetxController {
   // ==========================================
   String get officerName {
     final u = _authService.currentUser;
-    return u?.name ?? 'Government Authority';
+    return u?.name ?? 'government'.tr;
   }
 
   String get officerDepartment {
     final u = _authService.currentUser;
-    return u?.organization?.name ?? 'State Public Transit Department';
+    return u?.organization?.name ?? 'state_transit_dept'.tr;
   }
 
   String get officerEmail {
@@ -1460,13 +1628,11 @@ class GovernmentDashboardController extends GetxController {
 
   String get currentDateFormatted {
     final now = DateTime.now();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${now.day} ${months[now.month - 1]}, ${now.year}';
+    return '${now.day} ${localizedMonth(now.month)}, ${now.year}';
   }
 
   String get currentDayName {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    return days[DateTime.now().weekday - 1];
+    return localizedWeekday(DateTime.now().weekday);
   }
 
   List<GovCampaignModel> get recentCampaigns {
@@ -1792,11 +1958,10 @@ class GovernmentDashboardController extends GetxController {
     }
 
     final list = <Map<String, dynamic>>[];
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     for (int i = count - 1; i >= 0; i--) {
       final d = today.subtract(Duration(days: i));
-      final dayLabel = '${d.day} ${monthNames[d.month - 1]}';
+      final dayLabel = '${d.day} ${localizedMonth(d.month)}';
       list.add({
         'day': dayLabel,
         'date': '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
@@ -1857,7 +2022,7 @@ class GovernmentDashboardController extends GetxController {
               'gov_analytics.campaign_v0'.trParams({'v0': campId}),
           'category': (c['category'] != null && c['category'].toString().trim().isNotEmpty)
               ? c['category'].toString()
-              : 'PSA',
+              : 'gov_analytics.cat_psa'.tr,
           'status': (c['status']?.toString() ?? 'draft').toLowerCase(),
           'reach': reachStr,
           'impressions': numFmt.format(delivered),

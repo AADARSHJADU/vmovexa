@@ -130,7 +130,7 @@ class GovComplianceReportsController extends GetxController {
       final scans = (c.qrScansCount ?? c.clicks ?? 0);
       final unique = (c.qrUniqueScanners ?? scans);
       final impressions = (c.impressions ?? 0);
-      final targetImp = (c.budget ?? 0);
+      final targetImp = (c.targetImpressions ?? 0);
       final days = max(1, daysInPeriod);
 
       final rateStr = impressions > 0
@@ -139,9 +139,10 @@ class GovComplianceReportsController extends GetxController {
       final avgPerDay = (scans / days).round();
 
       final loc = c.displayLocations.isNotEmpty ? c.displayLocations : 'gov_reports.transit_network'.tr;
+      final rawStatus = (c.status ?? 'draft').toLowerCase().trim();
 
       return {
-        'id': c.code != null && c.code!.isNotEmpty ? c.code! : (c.id != null ? 'CMP-${c.id}' : 'CMP-UNKNOWN'),
+        'id': c.code != null && c.code!.isNotEmpty ? c.code! : (c.id != null ? 'CMP-${c.id}' : 'gov_reports.cmp_unknown'.tr),
         'rawId': c.id,
         'name': c.displayName,
         'qrScans': scans,
@@ -149,9 +150,10 @@ class GovComplianceReportsController extends GetxController {
         'rate': rateStr,
         'avgPerDay': avgPerDay,
         'location': loc,
+        'rawCategory': (c.category ?? '').trim(),
         'category': (c.category != null && c.category!.isNotEmpty) ? c.category! : 'gov_reports.public_psa'.tr,
-        'status': (c.status ?? 'DRAFT').toUpperCase().replaceAll('_', ' '),
-        'rawStatus': (c.status ?? 'draft').toLowerCase(),
+        'status': localizedStatusLabel(rawStatus).toUpperCase(),
+        'rawStatus': rawStatus,
         'impressions': impressions,
         'targetImp': targetImp,
         'busesCount': c.totalBuses,
@@ -159,12 +161,32 @@ class GovComplianceReportsController extends GetxController {
     }).toList();
   }
 
-  // Filtered reports by search query
+  String localizedStatusLabel(String rawStatus) {
+    final s = rawStatus.trim().toLowerCase();
+    if (s == 'live' || s == 'active') return 'common.live'.tr;
+    if (s == 'completed') return 'common.completed'.tr;
+    if (s == 'approved') return 'common.approved'.tr;
+    if (s == 'rejected') return 'gov_analytics.status_rejected'.tr;
+    if (s == 'paused') return 'status_paused'.tr;
+    if (s == 'scheduled') return 'status_scheduled'.tr;
+    if (s == 'draft') return 'status_draft'.tr;
+    if (s == 'pending_approval' || s == 'pending') return 'pending'.tr;
+    return s.isEmpty ? 'status_draft'.tr : s.replaceAll('_', ' ');
+  }
+
+  // Filtered reports by category and search query
   List<Map<String, dynamic>> get filteredReports {
     final query = searchQuery.value.toLowerCase();
-    if (query.isEmpty) return allReportItems;
+    final cat = selectedCategory.value.trim().toLowerCase();
 
     return allReportItems.where((item) {
+      if (cat != 'all' && cat.isNotEmpty) {
+        final rawCat = item['rawCategory']?.toString().trim().toLowerCase() ?? '';
+        if (rawCat != cat) return false;
+      }
+
+      if (query.isEmpty) return true;
+
       final name = item['name']?.toString().toLowerCase() ?? '';
       final location = item['location']?.toString().toLowerCase() ?? '';
       final category = item['category']?.toString().toLowerCase() ?? '';
@@ -235,8 +257,21 @@ class GovComplianceReportsController extends GetxController {
   }
 
   String _monthName(int month) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months[(month - 1).clamp(0, 11)];
+    const monthKeys = [
+      'month_jan',
+      'month_feb',
+      'month_mar',
+      'month_apr',
+      'month_may',
+      'month_jun',
+      'month_jul',
+      'month_aug',
+      'month_sep',
+      'month_oct',
+      'month_nov',
+      'month_dec',
+    ];
+    return monthKeys[(month - 1).clamp(0, 11)].tr;
   }
 
   num get maxDayCount {
@@ -415,6 +450,31 @@ class GovComplianceReportsController extends GetxController {
     );
   }
 
+  String _csvCell(dynamic v) => '"${(v?.toString() ?? '').replaceAll('"', '""')}"';
+
+  String _escapeHtml(String value) {
+    return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+  }
+
+  String _localizedDateRangeLabel(String range) {
+    switch (range) {
+      case '30days':
+        return 'gov_analytics.last_30_days'.tr;
+      case 'month':
+        return 'gov_analytics.current_month'.tr;
+      case 'lastmonth':
+        return 'gov_analytics.last_month'.tr;
+      case '7days':
+      default:
+        return 'gov_analytics.last_7_days'.tr;
+    }
+  }
+
   Future<void> exportCsv() async {
     isExporting.value = true;
     try {
@@ -422,7 +482,18 @@ class GovComplianceReportsController extends GetxController {
       final buffer = StringBuffer();
 
       // Headers
-      buffer.writeln('"Campaign ID","Campaign Title","Category","Status","Impressions","Total QR Scans","Unique Scanners","Scan Rate","Daily Avg","Location"');
+      buffer.writeln([
+        'gov_reports.col_campaign_id'.tr,
+        'gov_reports.col_campaign_title'.tr,
+        'gov_analytics.category'.tr,
+        'common.status'.tr,
+        'gov_analytics.impressions'.tr,
+        'gov_reports.total_scans'.tr,
+        'gov_reports.unique_scanners'.tr,
+        'gov_reports.scan_rate'.tr,
+        'gov_reports.avg_day'.tr,
+        'gov_reports.primary_location'.tr,
+      ].map(_csvCell).join(','));
 
       // Rows
       for (final i in items) {
@@ -465,14 +536,15 @@ class GovComplianceReportsController extends GetxController {
     try {
       final items = filteredReports;
       final auth = AuthService.to;
-      final agencyName = auth.currentUser?.organization?.name ?? 'State Public Transit Authority';
-      final officerName = auth.currentUser?.name ?? 'Government Transit Officer';
+      final agencyName = auth.currentUser?.organization?.name ?? 'default_transit_agency'.tr;
+      final officerName = auth.currentUser?.name ?? 'gov_official_title'.tr;
+      final scopeLabel = _localizedDateRangeLabel(dateRange.value);
       final generatedAt = DateTime.now().toIso8601String();
 
       final buffer = StringBuffer();
       buffer.writeln('<!DOCTYPE html>');
       buffer.writeln('<html><head><meta charset="utf-8">');
-      buffer.writeln('<title>Government Compliance & Telemetry Audit Manifest</title>');
+      buffer.writeln('<title>${_escapeHtml('gov_reports.html_doc_title'.tr)}</title>');
       buffer.writeln('<style>');
       buffer.writeln('body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B111E; color: #F8FAFC; padding: 28px; }');
       buffer.writeln('.header { border-bottom: 2px solid #3B82F6; padding-bottom: 16px; margin-bottom: 24px; }');
@@ -490,36 +562,36 @@ class GovComplianceReportsController extends GetxController {
       buffer.writeln('</style></head><body>');
 
       buffer.writeln('<div class="header">');
-      buffer.writeln('<div class="title">OFFICIAL TRANSIT COMPLIANCE & TELEMETRY MANIFEST</div>');
-      buffer.writeln('<div class="meta">Agency: $agencyName | Officer: $officerName | Scope: ${dateRange.value} | Generated: $generatedAt</div>');
+      buffer.writeln('<div class="title">${_escapeHtml('gov_reports.html_manifest_heading'.tr)}</div>');
+      buffer.writeln('<div class="meta">${_escapeHtml('gov_reports.html_agency'.tr)}: ${_escapeHtml(agencyName)} | ${_escapeHtml('gov_reports.html_officer'.tr)}: ${_escapeHtml(officerName)} | ${_escapeHtml('gov_reports.html_scope'.tr)}: ${_escapeHtml(scopeLabel)} | ${_escapeHtml('gov_reports.html_generated'.tr)}: ${_escapeHtml(generatedAt)}</div>');
       buffer.writeln('</div>');
 
       buffer.writeln('<div class="kpis">');
-      buffer.writeln('<div class="kpi-box"><div class="kpi-label">Total DOOH Broadcasts</div><div class="kpi-val">${items.length}</div></div>');
-      buffer.writeln('<div class="kpi-box"><div class="kpi-label">Verified Plays</div><div class="kpi-val">${totalPlaysInWindow.toInt()}</div></div>');
-      buffer.writeln('<div class="kpi-box"><div class="kpi-label">Citizen QR Scans</div><div class="kpi-val">${items.fold<num>(0, (s, i) => s + (i['qrScans'] as num? ?? 0)).toInt()}</div></div>');
+      buffer.writeln('<div class="kpi-box"><div class="kpi-label">${_escapeHtml('gov_reports.html_total_broadcasts'.tr)}</div><div class="kpi-val">${items.length}</div></div>');
+      buffer.writeln('<div class="kpi-box"><div class="kpi-label">${_escapeHtml('gov_reports.html_verified_plays'.tr)}</div><div class="kpi-val">${totalPlaysInWindow.toInt()}</div></div>');
+      buffer.writeln('<div class="kpi-box"><div class="kpi-label">${_escapeHtml('gov_reports.html_citizen_scans'.tr)}</div><div class="kpi-val">${items.fold<num>(0, (s, i) => s + (i['qrScans'] as num? ?? 0)).toInt()}</div></div>');
       buffer.writeln('</div>');
 
       buffer.writeln('<table>');
       buffer.writeln('<thead><tr>');
-      buffer.writeln('<th>Campaign ID</th><th>Title</th><th>Category</th><th>Location</th><th>Impressions</th><th>QR Scans</th><th>Rate</th><th>Status</th>');
+      buffer.writeln('<th>${_escapeHtml('gov_reports.col_campaign_id'.tr)}</th><th>${_escapeHtml('gov_reports.col_title'.tr)}</th><th>${_escapeHtml('gov_analytics.category'.tr)}</th><th>${_escapeHtml('gov_reports.primary_location'.tr)}</th><th>${_escapeHtml('gov_analytics.impressions'.tr)}</th><th>${_escapeHtml('qr_scans_metric'.tr)}</th><th>${_escapeHtml('gov_reports.scan_rate'.tr)}</th><th>${_escapeHtml('common.status'.tr)}</th>');
       buffer.writeln('</tr></thead><tbody>');
 
       for (final i in items) {
         buffer.writeln('<tr>');
-        buffer.writeln('<td>${i['id']}</td>');
-        buffer.writeln('<td><b>${i['name']}</b></td>');
-        buffer.writeln('<td>${i['category']}</td>');
-        buffer.writeln('<td>${i['location']}</td>');
+        buffer.writeln('<td>${_escapeHtml(i['id']?.toString() ?? '')}</td>');
+        buffer.writeln('<td><b>${_escapeHtml(i['name']?.toString() ?? '')}</b></td>');
+        buffer.writeln('<td>${_escapeHtml(i['category']?.toString() ?? '')}</td>');
+        buffer.writeln('<td>${_escapeHtml(i['location']?.toString() ?? '')}</td>');
         buffer.writeln('<td>${i['impressions']}</td>');
         buffer.writeln('<td>${i['qrScans']}</td>');
-        buffer.writeln('<td>${i['rate']}</td>');
-        buffer.writeln('<td><span class="badge">${i['status']}</span></td>');
+        buffer.writeln('<td>${_escapeHtml(i['rate']?.toString() ?? '')}</td>');
+        buffer.writeln('<td><span class="badge">${_escapeHtml(i['status']?.toString() ?? '')}</span></td>');
         buffer.writeln('</tr>');
       }
 
       buffer.writeln('</tbody></table>');
-      buffer.writeln('<div class="footer">VMOVEXA Sovereign Public Transport DOOH Platform - Cryptographically Verified Audit Manifest</div>');
+      buffer.writeln('<div class="footer">${_escapeHtml('gov_reports.html_footer'.tr)}</div>');
       buffer.writeln('</body></html>');
 
       final fileName = 'Gov_Compliance_Audit_${dateRange.value}_${DateTime.now().millisecondsSinceEpoch}.html';

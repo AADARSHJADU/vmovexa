@@ -855,7 +855,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                 ),
                               ),
                               Text(
-                                eta != null ? '${eta.distanceKm} km' : '—',
+                                eta != null ? '${eta.distanceKm} ${'km_short'.tr}' : '—',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 14,
@@ -891,7 +891,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                               child: Text(
                                 eta.mode == 'google_routes'
                                     ? 'gov_tracking.traffic_eta'.tr
-                                    : '${'gov_tracking.estimated_eta'.tr} (${eta.assumedSpeedKmh} km/h)',
+                                    : '${'gov_tracking.estimated_eta'.tr} (${eta.assumedSpeedKmh} ${'kmh_unit'.tr})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -1758,14 +1758,15 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   }
 
   Widget _buildStatusBadge(String status) {
+    final normalized = status.trim().toLowerCase();
     Color bg;
     Color border;
     Color fg;
-    if (status == 'Broadcasting') {
+    if (normalized == 'broadcasting') {
       bg = const Color(0xFF10B981).withValues(alpha: 0.14);
       border = const Color(0xFF10B981).withValues(alpha: 0.4);
       fg = const Color(0xFF34D399);
-    } else if (status == 'Standby') {
+    } else if (normalized == 'standby') {
       bg = const Color(0xFFF59E0B).withValues(alpha: 0.14);
       border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
       fg = const Color(0xFFFBBF24);

@@ -147,6 +147,9 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               Obx(() {
                 final selectedCat = controller.selectedCategory.value;
                 final categories = controller.availableCategories;
+                final validCat = (selectedCat == 'all' || categories.contains(selectedCat))
+                    ? selectedCat
+                    : 'all';
 
                 return Container(
                   height: 38,
@@ -158,7 +161,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      value: selectedCat,
+                      value: validCat,
                       dropdownColor: AppColors.cardBg,
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
@@ -628,6 +631,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: DataTable(
+            showCheckboxColumn: false,
             horizontalMargin: 12,
             columnSpacing: 18,
             headingRowHeight: 40,
@@ -820,7 +824,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   Flexible(
                     flex: 0,
                     child: Text(
-                      'driver.trips.verified_telemetry'.tr,
+                      'gov_reports.verified_telemetry'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 9.5, fontWeight: FontWeight.bold),
@@ -869,22 +873,48 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   Widget _buildStatusBadge(String status) {
+    final s = status.trim().toLowerCase();
     Color bg;
     Color border;
     Color textColor;
-    String label = status;
+    String label = s;
 
-    if (status == 'live' || status == 'active') {
+    if (s == 'live' || s == 'active') {
       bg = const Color(0xFF10B981).withValues(alpha: 0.15);
       border = const Color(0xFF10B981).withValues(alpha: 0.4);
       textColor = const Color(0xFF34D399);
       label = 'common.live'.tr;
-    } else if (status == 'completed') {
+    } else if (s == 'completed') {
       bg = const Color(0xFF3B82F6).withValues(alpha: 0.15);
       border = const Color(0xFF3B82F6).withValues(alpha: 0.4);
       textColor = const Color(0xFF60A5FA);
       label = 'common.completed'.tr;
-    } else if (status == 'pending_approval' || status == 'scheduled' || status == 'draft') {
+    } else if (s == 'approved') {
+      bg = const Color(0xFF10B981).withValues(alpha: 0.15);
+      border = const Color(0xFF10B981).withValues(alpha: 0.4);
+      textColor = const Color(0xFF34D399);
+      label = 'common.approved'.tr;
+    } else if (s == 'rejected') {
+      bg = const Color(0xFFEF4444).withValues(alpha: 0.15);
+      border = const Color(0xFFEF4444).withValues(alpha: 0.4);
+      textColor = const Color(0xFFF87171);
+      label = 'gov_analytics.status_rejected'.tr;
+    } else if (s == 'paused') {
+      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
+      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
+      textColor = const Color(0xFFFBBF24);
+      label = 'status_paused'.tr;
+    } else if (s == 'scheduled') {
+      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
+      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
+      textColor = const Color(0xFFFBBF24);
+      label = 'status_scheduled'.tr;
+    } else if (s == 'draft') {
+      bg = const Color(0xFF64748B).withValues(alpha: 0.15);
+      border = const Color(0xFF64748B).withValues(alpha: 0.4);
+      textColor = const Color(0xFF94A3B8);
+      label = 'status_draft'.tr;
+    } else if (s == 'pending_approval' || s == 'pending') {
       bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
       border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
       textColor = const Color(0xFFFBBF24);
@@ -893,6 +923,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
       bg = const Color(0xFF64748B).withValues(alpha: 0.15);
       border = const Color(0xFF64748B).withValues(alpha: 0.4);
       textColor = const Color(0xFF94A3B8);
+      label = s.isEmpty ? 'wo_urgency_unknown'.tr : s.replaceAll('_', ' ');
     }
 
     return Container(
@@ -934,7 +965,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           children: [
             Flexible(
               child: Text(
-                '${'gov_reports.page'.tr} $currentP ${'gov_reports.of'.tr} $totalP ($total items)',
+                '${'gov_reports.page'.tr} $currentP ${'gov_reports.of'.tr} $totalP ($total ${'items_suffix'.tr})',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
