@@ -292,7 +292,7 @@ class AdvertiserLeadsController extends GetxController {
         CampaignLeadSummaryRow(
           campaignId: 'sample',
           campaignTitle: 'leads.sample_campaign'.tr,
-          campaignCode: 'DEMO-1',
+          campaignCode: 'sample_lead_code'.tr,
           advertisementId: 'sample',
           advertisementName: 'leads.sample_ad'.tr,
           scanCount: 5,
@@ -307,7 +307,7 @@ class AdvertiserLeadsController extends GetxController {
         CampaignLeadCampaignOption(
           id: 'sample',
           title: 'leads.sample_campaign'.tr,
-          code: 'DEMO-1',
+          code: 'sample_lead_code'.tr,
         ),
       ]);
 
@@ -343,7 +343,7 @@ class AdvertiserLeadsController extends GetxController {
         contacted: false,
         advertisementName: 'leads.sample_ad'.tr,
         campaignTitle: 'leads.sample_campaign'.tr,
-        campaignCode: 'DEMO-1',
+        campaignCode: 'sample_lead_code'.tr,
         createdAtRaw: dt.toIso8601String(),
         createdAt: dt,
       ),

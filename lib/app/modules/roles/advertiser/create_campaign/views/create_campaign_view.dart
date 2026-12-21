@@ -1231,7 +1231,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         children: [
                           Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 2),
-                          Text('${item.type} • ${item.size} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                          Text('${AdvertiserL10n.mediaType(item.type)} • ${item.size} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                         ],
                       ),
                     ),
@@ -2143,16 +2143,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         // Section 3: Screen Booking Mode & Independent Advertisements (Step 2)
         _buildReviewSection(
           stepIndex: 2,
-          title: 'Ads & Targeting',
+          title: 'ads_and_targeting_step'.tr,
           items: [
             {
-              'label': 'Screen Booking Mode',
-              'value': controller.slotType.value == 'exclusive' ? 'Exclusive screen position' : 'Shared rotation',
+              'label': 'screen_booking_mode'.tr,
+              'value': controller.slotType.value == 'exclusive'
+                  ? 'exclusive_screen_position'.tr
+                  : 'shared_rotation'.tr,
             },
-            {'label': 'Advertisements', 'value': '${controller.adConfigs.length}'},
-            {'label': 'Total Screens', 'value': '${controller.totalConfiguredScreensCount}'},
-            {'label': 'Total Geo Zones', 'value': '${controller.totalGeoZonesCount}'},
-            {'label': 'Media Playlist', 'value': '${controller.totalConfiguredMediaCount} ${'files_suffix'.tr}'},
+            {'label': 'advertisements_label'.tr, 'value': '${controller.adConfigs.length}'},
+            {'label': 'total_screens_label'.tr, 'value': '${controller.totalConfiguredScreensCount}'},
+            {'label': 'total_geo_zones_label'.tr, 'value': '${controller.totalGeoZonesCount}'},
+            {'label': 'media_playlist_label'.tr, 'value': '${controller.totalConfiguredMediaCount} ${'files_suffix'.tr}'},
           ],
         ),
         const SizedBox(height: 10),
@@ -2160,27 +2162,40 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ...controller.adConfigs.asMap().entries.map((entry) {
           final i = entry.key;
           final ad = entry.value;
-          final startStr = DateFormat('dd MMM yyyy').format(ad.startDate.value);
-          final endStr = DateFormat('dd MMM yyyy').format(ad.endDate.value);
+          final startStr = AdvertiserL10n.formatDate(ad.startDate.value);
+          final endStr = AdvertiserL10n.formatDate(ad.endDate.value);
           final scheduleVal = ad.scheduleType.value == 'shift'
-              ? ad.selectedShiftDef.displayLabel
+              ? ad.selectedShiftDef.localizedDisplayLabel
               : '${_formatTime12Hour(ad.slotStart.value)} – ${_formatTime12Hour(ad.slotEnd.value)}';
+          final adNameText = ad.nameController.text.trim().isEmpty
+              ? 'untitled_label'.tr
+              : ad.nameController.text.trim();
+          final screensDisplay = ad.selectedScreens
+              .map((s) => AdvertiserAdConfig.localizedScreenPosition(s))
+              .join(', ');
+          final daysDisplay = ad.selectedDays
+              .map((d) => AdvertiserAdConfig.localizedDay(d))
+              .join(', ');
+          final prioDisplay = AdvertiserAdConfig.localizedPriority(ad.priority.value);
+          final fallbackDisplay = ad.fallbackBehavior.value == 'default'
+              ? 'default_content_short'.tr
+              : 'pause_ad_short'.tr;
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _buildReviewSection(
               stepIndex: 2,
-              title: 'Ad #${i + 1}: ${ad.nameController.text.trim().isEmpty ? 'Untitled' : ad.nameController.text.trim()}',
+              title: 'ad_numbered_title'.trParams({'num': '${i + 1}', 'name': adNameText}),
               items: [
-                {'label': 'Screens', 'value': ad.selectedScreens.map((s) => s.toUpperCase()).join(', ')},
-                {'label': 'Media', 'value': '${ad.creativeItems.length} ${'files_suffix'.tr}'},
-                {'label': 'Geo Zones', 'value': '${ad.geofences.length}'},
-                {'label': 'Schedule', 'value': scheduleVal},
-                {'label': 'Effective Airtime', 'value': ad.effectiveAirtimeDisplay},
-                {'label': 'Flight Dates', 'value': '$startStr – $endStr'},
-                {'label': 'Active Days', 'value': ad.selectedDays.join(', ')},
+                {'label': 'screens_label'.tr, 'value': screensDisplay},
+                {'label': 'media_label'.tr, 'value': '${ad.creativeItems.length} ${'files_suffix'.tr}'},
+                {'label': 'geo_zones_label'.tr, 'value': '${ad.geofences.length}'},
+                {'label': 'schedule_label'.tr, 'value': scheduleVal},
+                {'label': 'effective_airtime_label'.tr, 'value': ad.localizedEffectiveAirtimeDisplay},
+                {'label': 'flight_dates'.tr, 'value': '$startStr – $endStr'},
+                {'label': 'active_days_label'.tr, 'value': daysDisplay},
                 {
-                  'label': 'Rotation / Fallback',
-                  'value': '${ad.priority.value.toUpperCase()} · Weight ${ad.rotationWeight.value} · ${ad.fallbackBehavior.value == 'default' ? 'Default content' : 'Pause ad'}',
+                  'label': 'rotation_fallback_label'.tr,
+                  'value': '$prioDisplay · ${'weight_value_label'.trParams({'val': '${ad.rotationWeight.value}'})} · $fallbackDisplay',
                 },
               ],
             ),
@@ -2632,23 +2647,23 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionHeader(
-              'Ads & Targeting',
-              'Configure screen booking mode, independent advertisements, media, geo-fences, schedule, and rotation rules.',
+              'ads_and_targeting_step'.tr,
+              'ads_and_targeting_desc'.tr,
             ),
             const SizedBox(height: 14),
 
             // Screen Booking Mode
-            const Text(
-              'Screen Booking Mode',
-              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            Text(
+              'screen_booking_mode'.tr,
+              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
                   child: _buildBookingModeCard(
-                    title: 'Shared rotation',
-                    subtitle: 'Rotate with other ads',
+                    title: 'shared_rotation'.tr,
+                    subtitle: 'rotate_with_other_ads'.tr,
                     isSelected: controller.slotType.value != 'exclusive',
                     onTap: () {
                       controller.slotType.value = 'shared';
@@ -2659,8 +2674,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBookingModeCard(
-                    title: 'Exclusive screen position',
-                    subtitle: 'Dedicated screen slot',
+                    title: 'exclusive_screen_position'.tr,
+                    subtitle: 'dedicated_screen_slot'.tr,
                     isSelected: controller.slotType.value == 'exclusive',
                     onTap: () {
                       controller.slotType.value = 'exclusive';
@@ -2689,17 +2704,17 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Independent Advertisements & Targeting',
-                          style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                          'independent_ads_targeting'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
                         ),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton.icon(
                         onPressed: controller.addAdvertisement,
                         icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Add Ad', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        label: Text('add_ad_btn'.tr, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: const Color(0xFF1D4ED8),
@@ -2715,9 +2730,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     spacing: 10,
                     runSpacing: 6,
                     children: [
-                      _buildBlueStatChip('${controller.adConfigs.length} Advertisers'),
-                      _buildBlueStatChip('${controller.totalConfiguredScreensCount} Screens'),
-                      _buildBlueStatChip('${controller.totalGeoZonesCount} Geo Zones'),
+                      _buildBlueStatChip('advertisers_count_chip'.trParams({'count': '${controller.adConfigs.length}'})),
+                      _buildBlueStatChip('screens_count_chip'.trParams({'count': '${controller.totalConfiguredScreensCount}'})),
+                      _buildBlueStatChip('geo_zones_count_chip'.trParams({'count': '${controller.totalGeoZonesCount}'})),
                     ],
                   ),
                 ],
@@ -2743,7 +2758,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Advertisement #${index + 1}',
+                            'advertisement_numbered'.trParams({'num': '${index + 1}'}),
                             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -2761,7 +2776,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       controller: ad.nameController,
                       style: const TextStyle(color: Colors.white, fontSize: 12.5),
                       decoration: InputDecoration(
-                        hintText: 'Advertisement Name',
+                        hintText: 'advertisement_name_hint'.tr,
                         hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                         prefixIcon: const Icon(Icons.campaign_outlined, color: AppColors.textMuted, size: 18),
                         filled: true,
@@ -2772,9 +2787,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 12),
 
                     // Screen Checkboxes
-                    const Text(
-                      'Target Screens',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'target_screens'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -2783,7 +2798,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: ['left', 'right', 'front', 'rear'].map((pos) {
                         final isChecked = ad.selectedScreens.contains(pos);
                         return FilterChip(
-                          label: Text(pos.toUpperCase(), style: const TextStyle(fontSize: 11)),
+                          label: Text(
+                            AdvertiserAdConfig.localizedScreenPosition(pos),
+                            style: const TextStyle(fontSize: 11),
+                          ),
                           selected: isChecked,
                           onSelected: (_) => controller.toggleAdScreen(index, pos),
                           selectedColor: const Color(0xFF3B82F6).withValues(alpha: 0.25),
@@ -2794,18 +2812,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 14),
 
                     // Media Playlist
-                    const Text(
-                      'Media Playlist (Photo, PDF, YouTube)',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'media_playlist_subtitle'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     _buildStep2Creative(adIndex: index),
                     const SizedBox(height: 14),
 
                     // Geo-fenced Locations
-                    const Text(
-                      'Geo-fenced Locations & Eligible Devices',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'geofenced_eligible_title'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     CampaignGeofenceWidget(
@@ -2835,9 +2853,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 14),
 
                     // Schedule & Operational Conditions
-                    const Text(
-                      'Schedule & Operational Conditions',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'schedule_operational_cond'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
@@ -2846,15 +2864,15 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       dropdownColor: const Color(0xFF1E293B),
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                       decoration: InputDecoration(
-                        labelText: 'Schedule type',
+                        labelText: 'schedule_type_label'.tr,
                         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                         filled: true,
                         fillColor: const Color(0xFF0F172A),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'slot', child: Text('Exact time slot', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                        DropdownMenuItem(value: 'shift', child: Text('Operational shift', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      items: [
+                        DropdownMenuItem(value: 'slot', child: Text('exact_time_slot'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'shift', child: Text('operational_shift'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (v) {
                         if (v != null) controller.updateAdScheduleType(index, v);
@@ -2868,7 +2886,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         dropdownColor: const Color(0xFF1E293B),
                         style: const TextStyle(color: Colors.white, fontSize: 12),
                         decoration: InputDecoration(
-                          labelText: 'Vehicle shift',
+                          labelText: 'vehicle_shift_label'.tr,
                           labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                           filled: true,
                           fillColor: const Color(0xFF0F172A),
@@ -2877,7 +2895,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         items: AdvertiserAdConfig.operationalShifts
                             .map((s) => DropdownMenuItem(
                                   value: s.value,
-                                  child: Text(s.displayLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  child: Text(s.localizedDisplayLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
                                 ))
                             .toList(),
                         onChanged: (v) {
@@ -2892,7 +2910,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             child: InkWell(
                               onTap: () => controller.pickAdStartTime(index, context),
                               borderRadius: BorderRadius.circular(8),
-                              child: _buildTimeInfoBox('Slot start', _formatTime12Hour(ad.slotStart.value), showClockIcon: true),
+                              child: _buildTimeInfoBox('slot_start_label'.tr, _formatTime12Hour(ad.slotStart.value), showClockIcon: true),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -2900,7 +2918,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             child: InkWell(
                               onTap: () => controller.pickAdEndTime(index, context),
                               borderRadius: BorderRadius.circular(8),
-                              child: _buildTimeInfoBox('Slot end', _formatTime12Hour(ad.slotEnd.value), showClockIcon: true),
+                              child: _buildTimeInfoBox('slot_end_label'.tr, _formatTime12Hour(ad.slotEnd.value), showClockIcon: true),
                             ),
                           ),
                         ],
@@ -2919,18 +2937,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'EFFECTIVE AIRTIME',
-                            style: TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                          Text(
+                            'effective_airtime_caps'.tr,
+                            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            ad.effectiveAirtimeDisplay,
+                            ad.localizedEffectiveAirtimeDisplay,
                             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           if (ad.scheduleType.value == 'shift')
                             Text(
-                              ad.selectedShiftDef.label,
+                              ad.selectedShiftDef.localizedLabel,
                               style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10),
                             ),
                         ],
@@ -2945,8 +2963,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             onTap: () => controller.pickAdStartDate(index, context),
                             borderRadius: BorderRadius.circular(8),
                             child: _buildTimeInfoBox(
-                              'Start date',
-                              DateFormat('dd MMM yyyy').format(ad.startDate.value),
+                              'start_date_label'.tr,
+                              AdvertiserL10n.formatDate(ad.startDate.value),
                               showCalendarIcon: true,
                             ),
                           ),
@@ -2957,8 +2975,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             onTap: () => controller.pickAdEndDate(index, context),
                             borderRadius: BorderRadius.circular(8),
                             child: _buildTimeInfoBox(
-                              'End date',
-                              DateFormat('dd MMM yyyy').format(ad.endDate.value),
+                              'end_date_label'.tr,
+                              AdvertiserL10n.formatDate(ad.endDate.value),
                               showCalendarIcon: true,
                             ),
                           ),
@@ -2967,9 +2985,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
                     const SizedBox(height: 10),
                     // Active Days (Sun..Sat)
-                    const Text(
-                      'Active days',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                    Text(
+                      'active_days'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -2986,14 +3004,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   gradient: isActive ? AppTheme.primaryGradient : null,
-                                  // color: isActive ? const Color(0xFF2563EB) : const Color(0xFF0F172A),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: AppColors.cardBorder,
                                   ),
                                 ),
                                 child: Text(
-                                  day,
+                                  AdvertiserAdConfig.localizedDay(day),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -3011,9 +3028,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 14),
 
                     // Rotation & Fallback Rules
-                    const Text(
-                      'Rotation and fallback rules',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    Text(
+                      'rotation_fallback_rules'.tr,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -3025,16 +3042,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             dropdownColor: const Color(0xFF1E293B),
                             style: const TextStyle(color: Colors.white, fontSize: 12),
                             decoration: InputDecoration(
-                              labelText: 'Campaign priority',
+                              labelText: 'campaign_priority_label'.tr,
                               labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                               filled: true,
                               fillColor: const Color(0xFF0F172A),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             ),
-                            items: const [
-                              DropdownMenuItem(value: 'low', child: Text('Low')),
-                              DropdownMenuItem(value: 'normal', child: Text('Normal')),
-                              DropdownMenuItem(value: 'high', child: Text('High')),
+                            items: [
+                              DropdownMenuItem(value: 'low', child: Text('priority_low_short'.tr)),
+                              DropdownMenuItem(value: 'normal', child: Text('priority_normal_short'.tr)),
+                              DropdownMenuItem(value: 'high', child: Text('priority_high_short'.tr)),
                             ],
                             onChanged: (v) {
                               if (v != null) ad.priority.value = v;
@@ -3056,7 +3073,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                               ad.rotationWeight.value = parsed.clamp(1, 10);
                             },
                             decoration: InputDecoration(
-                              labelText: 'Rotation weight (1-10)',
+                              labelText: 'rotation_weight_range_label'.tr,
                               labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                               filled: true,
                               fillColor: const Color(0xFF0F172A),
@@ -3073,15 +3090,15 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       dropdownColor: const Color(0xFF1E293B),
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                       decoration: InputDecoration(
-                        labelText: 'Outside zone / GPS unavailable',
+                        labelText: 'outside_zone_gps_label'.tr,
                         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                         filled: true,
                         fillColor: const Color(0xFF0F172A),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'pause', child: Text('Pause this advertisement', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                        DropdownMenuItem(value: 'default', child: Text('Use default screen content', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      items: [
+                        DropdownMenuItem(value: 'pause', child: Text('fallback_pause_ad'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'default', child: Text('fallback_default_content'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (v) {
                         if (v != null) ad.fallbackBehavior.value = v;
@@ -3102,27 +3119,27 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     Color borderColor = AppColors.cardBorder;
     Color bgColor = const Color(0xFF0F172A);
     Color badgeColor = const Color(0xFF64748B);
-    String badgeLabel = 'Details required';
+    String badgeLabel = 'details_required_badge'.tr;
     if (st == 'checking') {
       borderColor = const Color(0xFF3B82F6).withValues(alpha: 0.6);
       bgColor = const Color(0xFF1E3A8A).withValues(alpha: 0.2);
       badgeColor = const Color(0xFF3B82F6);
-      badgeLabel = 'Checking live...';
+      badgeLabel = 'checking_live_badge'.tr;
     } else if (st == 'available') {
       borderColor = const Color(0xFF10B981).withValues(alpha: 0.6);
       bgColor = const Color(0xFF064E3B).withValues(alpha: 0.25);
       badgeColor = const Color(0xFF10B981);
-      badgeLabel = 'Available';
+      badgeLabel = 'available'.tr;
     } else if (st == 'conflict') {
       borderColor = const Color(0xFFEF4444).withValues(alpha: 0.7);
       bgColor = const Color(0xFF7F1D1D).withValues(alpha: 0.25);
       badgeColor = const Color(0xFFEF4444);
-      badgeLabel = 'Conflict found';
+      badgeLabel = 'conflict_found_badge'.tr;
     } else if (st == 'error') {
       borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.6);
       bgColor = const Color(0xFF78350F).withValues(alpha: 0.2);
       badgeColor = const Color(0xFFF59E0B);
-      badgeLabel = 'Check unavailable';
+      badgeLabel = 'check_unavailable_badge'.tr;
     }
 
     return Container(
@@ -3138,10 +3155,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Real-time availability',
-                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  'real_time_availability_title'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 8),
@@ -3178,7 +3195,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Re-check now', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text('recheck_now_btn'.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           ),
         ],

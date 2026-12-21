@@ -106,7 +106,7 @@ class CampaignMediaAsset {
       final seg = url.split('/').last.split('?').first;
       if (seg.isNotEmpty) return seg;
     }
-    return 'Creative';
+    return 'creative_fallback_name'.tr;
   }
 
   Map<String, dynamic> toJson() {
@@ -210,36 +210,71 @@ class CampaignAdConfigModel {
   }
 
   String get shiftDisplayLabel {
-    const labels = {
-      'morning': 'Morning Shift',
-      'evening': 'Evening Shift',
-      'night': 'Night Shift',
-      'full_transit': 'Full Transit',
-      'all_day': '24/7 Operations',
-    };
-    return labels[operationalShift] ?? operationalShift ?? 'Shift';
+    switch (operationalShift) {
+      case 'morning':
+        return 'morning_shift'.tr;
+      case 'evening':
+        return 'evening_shift'.tr;
+      case 'night':
+        return 'night_shift'.tr;
+      case 'full_transit':
+        return 'shift_full_transit'.tr;
+      case 'all_day':
+        return 'shift_all_day_24h'.tr;
+      default:
+        return operationalShift ?? 'shift_fallback_label'.tr;
+    }
   }
 
   String get screensDisplayLabel {
-    const labels = {
-      'front': 'Front',
-      'left': 'Left',
-      'right': 'Right',
-      'rear': 'Rear',
-      'emergency': 'Emergency',
-    };
     final list = screenPositions.isNotEmpty ? screenPositions : [screenPosition];
-    return '${list.map((p) => labels[p] ?? p).join(', ')} screen';
+    final joined = list.map((p) {
+      switch (p) {
+        case 'front':
+          return 'screen_pos_front'.tr;
+        case 'left':
+          return 'screen_pos_left'.tr;
+        case 'right':
+          return 'screen_pos_right'.tr;
+        case 'rear':
+          return 'screen_pos_rear'.tr;
+        case 'emergency':
+          return 'screen_pos_emergency'.tr;
+        default:
+          return p;
+      }
+    }).join(', ');
+    return '$joined ${'screen_word_suffix'.tr}';
+  }
+
+  String get screensNamesLabel {
+    final list = screenPositions.isNotEmpty ? screenPositions : [screenPosition];
+    return list.map((p) {
+      switch (p) {
+        case 'front':
+          return 'screen_pos_front'.tr;
+        case 'left':
+          return 'screen_pos_left'.tr;
+        case 'right':
+          return 'screen_pos_right'.tr;
+        case 'rear':
+          return 'screen_pos_rear'.tr;
+        case 'emergency':
+          return 'screen_pos_emergency'.tr;
+        default:
+          return p;
+      }
+    }).join(', ');
   }
 
   String get scheduleSummaryText {
-    final suffix = endsNextDay ? ' (+1 day)' : '';
+    final suffix = endsNextDay ? ' (${'plus_one_day_suffix'.tr})' : '';
     final hasWindow = startTime.isNotEmpty || endTime.isNotEmpty;
     final windowText = '${startTime.isNotEmpty ? startTime : '-'}–${endTime.isNotEmpty ? endTime : '-'}';
     if (scheduleType == 'shift') {
       return hasWindow ? '$shiftDisplayLabel · $windowText$suffix' : shiftDisplayLabel;
     }
-    return hasWindow ? 'Exact slot · $windowText' : 'Exact slot';
+    return hasWindow ? '${'exact_slot_label'.tr} · $windowText' : 'exact_slot_label'.tr;
   }
 
   factory CampaignAdConfigModel.fromRaw(
@@ -1283,11 +1318,11 @@ class CampaignModel {
     if (brandName != null && brandName!.trim().isNotEmpty) return brandName!.trim();
     if (clientCompany != null && clientCompany!.trim().isNotEmpty) return clientCompany!.trim();
     if (clientName != null && clientName!.trim().isNotEmpty) return clientName!.trim();
-    return 'Commercial Advertiser';
+    return 'commercial_advertiser'.tr;
   }
 
   String get dateRangeText {
-    if (startDate == null && endDate == null) return 'Flexible Schedule';
+    if (startDate == null && endDate == null) return 'flexible_schedule_label'.tr;
     final s = startDate?.split('T').first ?? '';
     final e = endDate?.split('T').first ?? '';
     if (s.isNotEmpty && e.isNotEmpty) return '$s - $e';

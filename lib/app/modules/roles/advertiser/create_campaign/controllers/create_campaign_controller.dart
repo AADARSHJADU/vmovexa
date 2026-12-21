@@ -25,7 +25,10 @@ class CreateCampaignController extends GetxController {
   // Screen Booking Mode & Independent Advertisements (Step 2)
   final RxString slotType = 'shared'.obs; // 'shared' | 'exclusive'
   final RxList<AdvertiserAdConfig> adConfigs = <AdvertiserAdConfig>[
-    AdvertiserAdConfig(id: 'ad_1', initialName: 'Advertisement 1'),
+    AdvertiserAdConfig(
+      id: 'ad_1',
+      initialName: 'advertisement_numbered'.trParams({'num': '1'}),
+    ),
   ].obs;
 
   int get totalConfiguredScreensCount =>
@@ -48,7 +51,7 @@ class CreateCampaignController extends GetxController {
     adConfigs.add(
       AdvertiserAdConfig(
         id: 'ad_${DateTime.now().millisecondsSinceEpoch}_$idx',
-        initialName: 'Advertisement $idx',
+        initialName: 'advertisement_numbered'.trParams({'num': '$idx'}),
       ),
     );
   }
@@ -80,12 +83,12 @@ class CreateCampaignController extends GetxController {
         ad.geofences.any((g) => !g.isValid) ||
         (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0)) {
       ad.availabilityStatus.value = 'incomplete';
-      ad.availabilityMessage.value = 'Complete screen, location and schedule details.';
+      ad.availabilityMessage.value = 'ad_availability_incomplete_msg'.tr;
       return;
     }
 
     ad.availabilityStatus.value = 'checking';
-    ad.availabilityMessage.value = 'Checking screen, zone and time availability...';
+    ad.availabilityMessage.value = 'checking_availability_msg'.tr;
 
     try {
       final startStr = DateFormat('yyyy-MM-dd').format(ad.startDate.value);
@@ -112,23 +115,25 @@ class CreateCampaignController extends GetxController {
         final res = await _service.checkTargetingAvailability(payload);
         if (!res.success || res.data == null) {
           ad.availabilityStatus.value = 'error';
-          ad.availabilityMessage.value = res.message ?? 'Could not check live availability.';
+          ad.availabilityMessage.value = res.message ?? 'could_not_check_availability'.tr;
           return;
         }
         if (res.data!.conflict) {
           ad.availabilityStatus.value = 'conflict';
           ad.availabilityMessage.value = res.data!.message.isNotEmpty
               ? res.data!.message
-              : 'Screen ($position), area and schedule conflict found.';
+              : 'screen_conflict_msg'.trParams({
+                  'pos': AdvertiserAdConfig.localizedScreenPosition(position),
+                });
           return;
         }
       }
 
       ad.availabilityStatus.value = 'available';
-      ad.availabilityMessage.value = 'All selected screens, zones and schedules are available.';
+      ad.availabilityMessage.value = 'all_screens_available_msg'.tr;
     } catch (e) {
       ad.availabilityStatus.value = 'error';
-      ad.availabilityMessage.value = 'Live availability service unavailable.';
+      ad.availabilityMessage.value = 'availability_service_unavail'.tr;
     }
   }
 
@@ -280,7 +285,7 @@ class CreateCampaignController extends GetxController {
   final int totalSteps = 4;
   List<String> get stepLabels => [
     'step_campaign_info'.tr,
-    'Ads & Targeting',
+    'ads_and_targeting_step'.tr,
     'step_budget_breakdown'.tr,
     'step_review_publish'.tr,
   ];
@@ -1976,7 +1981,7 @@ class CreateCampaignController extends GetxController {
       return false;
     }
     if (!GetUtils.isEmail(email)) {
-      Get.snackbar('required_label'.tr, 'Please enter a valid email address.',
+      Get.snackbar('required_label'.tr, 'valid_email_required'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2109,7 +2114,7 @@ class CreateCampaignController extends GetxController {
   // ==========================================================
   bool validateStep2Ads() {
     if (adConfigs.isEmpty) {
-      Get.snackbar('required_label'.tr, 'Please add at least one advertisement.',
+      Get.snackbar('required_label'.tr, 'err_add_one_ad'.tr,
           backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
       return false;
     }
@@ -2117,7 +2122,7 @@ class CreateCampaignController extends GetxController {
       final ad = adConfigs[i];
       final adName = ad.nameController.text.trim();
       if (adName.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Please enter name for Advertisement #${i + 1}.',
+        Get.snackbar('required_label'.tr, 'err_enter_ad_name'.trParams({'num': '${i + 1}'}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
@@ -2125,7 +2130,7 @@ class CreateCampaignController extends GetxController {
         addVideoUrlToCreatives(adIndex: i);
       }
       if (ad.creativeItems.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Attach at least one creative file for $adName.',
+        Get.snackbar('required_label'.tr, 'err_attach_creative'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
@@ -2136,37 +2141,37 @@ class CreateCampaignController extends GetxController {
         return false;
       }
       if (ad.selectedScreens.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Select at least one screen for $adName.',
+        Get.snackbar('required_label'.tr, 'err_select_screen'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.geofences.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Add at least one geo-fenced location for $adName.',
+        Get.snackbar('required_label'.tr, 'err_add_geofence'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.geofences.any((g) => !g.isValid)) {
-        Get.snackbar('required_label'.tr, 'Ensure all geo-fences for $adName have valid coordinates and radius (100m to 50 km).',
+        Get.snackbar('required_label'.tr, 'err_valid_geofence'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.selectedDays.isEmpty) {
-        Get.snackbar('required_label'.tr, 'Select at least one active day for $adName.',
+        Get.snackbar('required_label'.tr, 'err_select_active_day'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.endDate.value.isBefore(ad.startDate.value)) {
-        Get.snackbar('required_label'.tr, 'End date must be on or after start date for $adName.',
+        Get.snackbar('required_label'.tr, 'err_end_before_start'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.scheduleType.value == 'slot' && ad.slotStart.value.compareTo(ad.slotEnd.value) >= 0) {
-        Get.snackbar('required_label'.tr, 'Slot end time must be after start time for $adName.',
+        Get.snackbar('required_label'.tr, 'err_slot_end_after_start'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }
       if (ad.rotationWeight.value < 1 || ad.rotationWeight.value > 10) {
-        Get.snackbar('required_label'.tr, 'Rotation weight for $adName must be between 1 and 10.',
+        Get.snackbar('required_label'.tr, 'err_rotation_weight'.trParams({'name': adName}),
             backgroundColor: const Color(0xFFEF4444), colorText: Colors.white);
         return false;
       }

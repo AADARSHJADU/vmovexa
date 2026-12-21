@@ -207,7 +207,7 @@ class AdvertiserHelpSupportController extends GetxController {
                 id: item['id']?.toString() ?? 'vid-${i + 1}',
                 title: item['title']?.toString() ?? '',
                 duration: item['duration']?.toString().trim() ?? '',
-                category: item['category']?.toString() ?? 'Getting Started',
+                category: item['category']?.toString() ?? 'getting_started_cat'.tr,
                 url: resolvedVideoUrl.isNotEmpty ? resolvedVideoUrl : null,
               ));
             }
@@ -364,7 +364,8 @@ class AdvertiserHelpSupportController extends GetxController {
   }
 
   Future<void> emailGrowthDesk() async {
-    final uri = Uri.parse('mailto:${contactEmail.value}?subject=Advertiser%20Support%20Inquiry');
+    final subject = Uri.encodeComponent('adv_support_inquiry_subject'.tr);
+    final uri = Uri.parse('mailto:${contactEmail.value}?subject=$subject');
     try {
       await launchUrl(uri);
     } catch (e) {

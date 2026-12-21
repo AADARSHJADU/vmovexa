@@ -2002,10 +2002,12 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               ),
               const SizedBox(height: 10),
               _buildTwoColInfo(
-                'Screen Booking Mode',
-                c.slotType == 'exclusive' ? 'Exclusive screen position' : 'Shared rotation',
-                'Geo Zones',
-                '${c.geofences.length} zone(s)',
+                'screen_booking_mode'.tr,
+                c.slotType == 'exclusive'
+                    ? 'exclusive_screen_position'.tr
+                    : 'shared_rotation'.tr,
+                'geo_zones_label'.tr,
+                'zones_count_val'.trParams({'count': '${c.geofences.length}'}),
               ),
               if (c.description != null && c.description!.trim().isNotEmpty) ...[
                 const SizedBox(height: 14),
@@ -4214,7 +4216,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           border: Border.all(color: AppColors.cardBorder),
         ),
         alignment: Alignment.center,
-        child: const Text('No media', style: TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+        child: Text('no_media_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
       );
     }
 
@@ -4353,7 +4355,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '$mType / $dur seconds${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
+                                        '${AdvertiserL10n.mediaType(mType)} / ${'seconds_count'.trParams({'sec': '$dur'})}${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
@@ -4542,13 +4544,17 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
   }
 
   Widget _buildAdScheduleDeliveryBox(CampaignAdConfigModel ad) {
-    final screenNames = ad.screensDisplayLabel.replaceAll(' screen', '');
+    final screenNames = ad.screensNamesLabel;
     final scheduleLabel = ad.scheduleType == 'shift' ? ad.shiftDisplayLabel : 'exact_slot_label'.tr;
-    final runningTime = '${ad.startTime} - ${ad.endTime}${ad.endsNextDay ? ' (+1 day)' : ''}';
+    final runningTime = '${ad.startTime} - ${ad.endTime}${ad.endsNextDay ? ' (${'plus_one_day_suffix'.tr})' : ''}';
     final dates = '${ad.startDate.isNotEmpty ? ad.startDate : '-'} - ${ad.endDate.isNotEmpty ? ad.endDate : '-'}';
     final activeDays = ad.activeDays.isNotEmpty ? ad.activeDays.map(controller.getDayLabel).join(', ') : '-';
     final durationText = 'seconds_count'.trParams({'sec': ad.displayDurationSec.toString()});
     final fallbackText = ad.fallbackBehavior == 'default' ? 'fallback_default_content'.tr : 'fallback_pause_ad'.tr;
+    final priorityLower = ad.priority.trim().toLowerCase();
+    final priorityText = priorityLower == 'low'
+        ? 'priority_low_short'.tr
+        : (priorityLower == 'high' ? 'priority_high_short'.tr : 'priority_normal_short'.tr);
 
     final rows = <MapEntry<String, String>>[
       MapEntry('screen_label'.tr, screenNames),
@@ -4557,7 +4563,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
       MapEntry('dates_label'.tr, dates),
       MapEntry('active_days_label'.tr, activeDays),
       MapEntry('display_duration_label'.tr, durationText),
-      MapEntry('priority_label'.tr, ad.priority),
+      MapEntry('priority_label'.tr, priorityText),
       MapEntry('rotation_weight_label'.tr, '${ad.rotationWeight}'),
       MapEntry('outside_zone_gps_label'.tr, fallbackText),
     ];

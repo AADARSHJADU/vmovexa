@@ -528,7 +528,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     _buildPickerItem(
                       title: 'all_campaigns_overview'.tr,
                       subtitle: 'aggregated_analytics'.tr,
-                      code: 'ALL-CAMPAIGNS',
+                      code: 'all_campaigns_code_label'.tr,
                       isSelected: controller.selectedCampaignId.value == 'all',
                       onTap: () {
                         controller.handleCampaignChange('all');

@@ -43,7 +43,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
       final firstLabel = geofences.isNotEmpty ? nameOf(geofences.first, 0) : 'geofence_no_locations'.tr;
       final sub = geofences.length > 1
           ? '${geofences.length} ${'geofence_locations_word'.tr}'
-          : '${geofences.isNotEmpty ? _fmtKm(geofences.first.radiusM) : '0'} km';
+          : '${geofences.isNotEmpty ? _fmtKm(geofences.first.radiusM) : '0'} ${'km_unit'.tr}';
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
@@ -123,7 +123,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${nameOf(f, i)} · ${_fmtKm(f.radiusM)} km',
+                        '${nameOf(f, i)} · ${_fmtKm(f.radiusM)} ${'km_unit'.tr}',
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -885,7 +885,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                               ),
                               Text(
                                 fence.isValid
-                                    ? '${_fmtKm(fence.radiusM)} km'
+                                    ? '${_fmtKm(fence.radiusM)} ${'km_unit'.tr}'
                                     : 'geofence_complete_location'.tr,
                                 style: TextStyle(
                                   color: fence.isValid ? AppColors.textMuted : const Color(0xFFF59E0B),

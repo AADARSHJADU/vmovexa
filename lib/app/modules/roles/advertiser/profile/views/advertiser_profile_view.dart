@@ -307,7 +307,7 @@ class AdvertiserProfileContent extends StatelessWidget {
           final name = controller.displayName.value;
           final initials = name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join('').toUpperCase();
           return Text(
-            initials.isNotEmpty ? initials : 'AD',
+            initials.isNotEmpty ? initials : 'adv_initials_fallback'.tr,
             style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
           );
         }),

@@ -505,50 +505,50 @@ class CampaignAnalyticsController extends GetxController {
       }
 
       final rows = <List<dynamic>>[
-        ['Campaign Analytics Performance Report', ''],
-        ['Generated Date', DateTime.now().toIso8601String()],
-        ['Scope', isOverview ? 'All Campaigns' : 'Selected Campaign'],
-        ['Campaign Title', title],
-        ['Campaign Code', code],
-        ['Status', status],
-        ['Total Budget (INR)', budgetNum ?? 0],
-        ['Amount Spent (INR)', spentNum ?? 0],
-        ['Impressions Delivered', impressionsNum ?? 0],
-        ['Screen Playbacks', playbacksNum ?? 0],
-        ['Smart QR Scans', scansNum ?? 0],
+        ['csv_report_title'.tr, ''],
+        ['csv_generated_date'.tr, DateTime.now().toIso8601String()],
+        ['csv_scope'.tr, isOverview ? 'csv_all_campaigns'.tr : 'csv_selected_campaign'.tr],
+        ['csv_campaign_title'.tr, title],
+        ['csv_campaign_code'.tr, code],
+        ['status_label'.tr, status],
+        ['csv_total_budget_inr'.tr, budgetNum ?? 0],
+        ['csv_amount_spent_inr'.tr, spentNum ?? 0],
+        ['csv_impressions_delivered'.tr, impressionsNum ?? 0],
+        ['csv_screen_playbacks'.tr, playbacksNum ?? 0],
+        ['csv_smart_qr_scans'.tr, scansNum ?? 0],
         if (!isOverview) ...[
-          ['Owner Type', s['ownerType'] ?? currentCampaign?.ownerType ?? ''],
-          ['Campaign Type', s['type'] ?? currentCampaign?.type ?? ''],
-          ['Category', s['category'] ?? currentCampaign?.category ?? ''],
-          ['Brand Name', s['brandName'] ?? currentCampaign?.brandName ?? ''],
-          ['Client Name', s['clientName'] ?? currentCampaign?.clientName ?? ''],
-          ['Client Company', s['clientCompany'] ?? currentCampaign?.clientCompany ?? ''],
-          ['Description', s['description'] ?? currentCampaign?.description ?? ''],
-          ['Objective', s['objective'] ?? currentCampaign?.objective ?? ''],
-          ['Target Audience', s['targetAudience'] ?? currentCampaign?.targetAudience ?? ''],
-          ['Delivery Mode', s['deliveryMode'] ?? currentCampaign?.deliveryMode ?? ''],
-          ['Start Date', s['startDate'] ?? currentCampaign?.startDate ?? ''],
-          ['End Date', s['endDate'] ?? currentCampaign?.endDate ?? ''],
-          ['Daily Start Time', s['broadcastStartTime'] ?? currentCampaign?.broadcastStartTime ?? ''],
-          ['Daily End Time', s['broadcastEndTime'] ?? currentCampaign?.broadcastEndTime ?? ''],
-          ['Active Days', (s['activeDays'] is List ? (s['activeDays'] as List).join(' | ') : currentCampaign?.activeDays.join(' | ') ?? '')],
-          ['Priority', s['priority'] ?? currentCampaign?.priority ?? ''],
-          ['Payment Status', s['paymentStatus'] ?? currentCampaign?.paymentStatus ?? ''],
+          ['csv_owner_type'.tr, s['ownerType'] ?? currentCampaign?.ownerType ?? ''],
+          ['csv_campaign_type'.tr, s['type'] ?? currentCampaign?.type ?? ''],
+          ['category_label'.tr, s['category'] ?? currentCampaign?.category ?? ''],
+          ['csv_brand_name'.tr, s['brandName'] ?? currentCampaign?.brandName ?? ''],
+          ['csv_client_name'.tr, s['clientName'] ?? currentCampaign?.clientName ?? ''],
+          ['csv_client_company'.tr, s['clientCompany'] ?? currentCampaign?.clientCompany ?? ''],
+          ['csv_description'.tr, s['description'] ?? currentCampaign?.description ?? ''],
+          ['csv_objective'.tr, s['objective'] ?? currentCampaign?.objective ?? ''],
+          ['csv_target_audience'.tr, s['targetAudience'] ?? currentCampaign?.targetAudience ?? ''],
+          ['csv_delivery_mode'.tr, s['deliveryMode'] ?? currentCampaign?.deliveryMode ?? ''],
+          ['start_date_label'.tr, s['startDate'] ?? currentCampaign?.startDate ?? ''],
+          ['end_date_label'.tr, s['endDate'] ?? currentCampaign?.endDate ?? ''],
+          ['csv_daily_start_time'.tr, s['broadcastStartTime'] ?? currentCampaign?.broadcastStartTime ?? ''],
+          ['csv_daily_end_time'.tr, s['broadcastEndTime'] ?? currentCampaign?.broadcastEndTime ?? ''],
+          ['active_days_label'.tr, (s['activeDays'] is List ? (s['activeDays'] as List).join(' | ') : currentCampaign?.activeDays.join(' | ') ?? '')],
+          ['priority_label'.tr, s['priority'] ?? currentCampaign?.priority ?? ''],
+          ['csv_payment_status'.tr, s['paymentStatus'] ?? currentCampaign?.paymentStatus ?? ''],
         ],
         ['', ''],
-        ['RATING SUMMARY', ''],
-        ['Total Ratings', isOverview ? (rawSummary?['count'] ?? 0) : (selectedReviews?.count ?? 0)],
-        ['Average Driver Rating', isOverview ? (rawSummaryAvgs?['driver'] ?? 0) : (selectedReviews?.driverAvg ?? 0)],
-        ['Average Bus Rating', isOverview ? (rawSummaryAvgs?['bus'] ?? 0) : (selectedReviews?.busAvg ?? 0)],
-        ['Average Service Rating', isOverview ? (rawSummaryAvgs?['service'] ?? 0) : (selectedReviews?.serviceAvg ?? 0)],
-        ['5 Star Ratings', ratingDist[5]],
-        ['4 Star Ratings', ratingDist[4]],
-        ['3 Star Ratings', ratingDist[3]],
-        ['2 Star Ratings', ratingDist[2]],
-        ['1 Star Ratings', ratingDist[1]],
+        ['csv_rating_summary'.tr, ''],
+        ['csv_total_ratings'.tr, isOverview ? (rawSummary?['count'] ?? 0) : (selectedReviews?.count ?? 0)],
+        ['csv_avg_driver_rating'.tr, isOverview ? (rawSummaryAvgs?['driver'] ?? 0) : (selectedReviews?.driverAvg ?? 0)],
+        ['csv_avg_bus_rating'.tr, isOverview ? (rawSummaryAvgs?['bus'] ?? 0) : (selectedReviews?.busAvg ?? 0)],
+        ['csv_avg_service_rating'.tr, isOverview ? (rawSummaryAvgs?['service'] ?? 0) : (selectedReviews?.serviceAvg ?? 0)],
+        ['csv_star_ratings'.trParams({'stars': '5'}), ratingDist[5]],
+        ['csv_star_ratings'.trParams({'stars': '4'}), ratingDist[4]],
+        ['csv_star_ratings'.trParams({'stars': '3'}), ratingDist[3]],
+        ['csv_star_ratings'.trParams({'stars': '2'}), ratingDist[2]],
+        ['csv_star_ratings'.trParams({'stars': '1'}), ratingDist[1]],
         ['', ''],
-        ['DAILY PERFORMANCE', '', ''],
-        ['Date', 'Impressions', 'Playbacks'],
+        ['csv_daily_performance'.tr, '', ''],
+        ['csv_date'.tr, 'csv_impressions'.tr, 'csv_playbacks'.tr],
         ...dailyTelemetry.map((d) => [
               d['rawDate']?.toString() ?? d['date']?.toString() ?? '',
               d['impressions']?.toString() ?? '0',
@@ -559,10 +559,10 @@ class CampaignAnalyticsController extends GetxController {
       final overviewCampaigns = s['campaigns'] is List ? s['campaigns'] as List : <dynamic>[];
       if (isOverview && overviewCampaigns.isNotEmpty) {
         rows.add(['', '']);
-        rows.add(['CAMPAIGN-WISE DETAILS', '']);
+        rows.add(['csv_campaign_wise_details'.tr, '']);
         rows.add([
-          'Campaign ID', 'Code', 'Title', 'Status', 'Type', 'Category', 'Brand',
-          'Budget (INR)', 'Impressions', 'Playbacks', 'QR Scans', 'Start Date', 'End Date', 'Delivery Mode',
+          'csv_campaign_id'.tr, 'csv_code'.tr, 'csv_title'.tr, 'status_label'.tr, 'csv_type'.tr, 'category_label'.tr, 'csv_brand'.tr,
+          'csv_budget_inr'.tr, 'csv_impressions'.tr, 'csv_playbacks'.tr, 'csv_qr_scans'.tr, 'start_date_label'.tr, 'end_date_label'.tr, 'csv_delivery_mode'.tr,
         ]);
         for (final item in overviewCampaigns.whereType<Map>()) {
           rows.add([
@@ -586,8 +586,8 @@ class CampaignAnalyticsController extends GetxController {
 
       if (reportReviews.isNotEmpty) {
         rows.add(['', '']);
-        rows.add(['INDIVIDUAL CUSTOMER RATINGS', '']);
-        rows.add(['Review ID', 'Campaign ID', 'Submitted At', 'Driver Rating', 'Bus Rating', 'Service Rating', 'Vehicle/Bus', 'Driver', 'Edge Device', 'Comment']);
+        rows.add(['csv_individual_ratings'.tr, '']);
+        rows.add(['csv_review_id'.tr, 'csv_campaign_id'.tr, 'csv_submitted_at'.tr, 'csv_driver_rating'.tr, 'csv_bus_rating'.tr, 'csv_service_rating'.tr, 'csv_vehicle_bus'.tr, 'csv_driver'.tr, 'csv_edge_device'.tr, 'csv_comment'.tr]);
         for (final r in reportReviews) {
           rows.add([
             r['id'] ?? '',

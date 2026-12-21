@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vmovexa/app/translations/models/language_model.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
@@ -233,7 +234,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
           final name = controller.displayName.value;
           final initials = name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join('').toUpperCase();
           return Text(
-            initials.isNotEmpty ? initials : 'AD',
+            initials.isNotEmpty ? initials : 'adv_initials_fallback'.tr,
             style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
           );
         }),
@@ -457,26 +458,20 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // SECTION 3: REGIONAL PREFERENCES & TIMEZONE
   // ==========================================================
   Widget _buildPreferencesCard() {
-    final languageOptions = [
-      {'code': 'en', 'name': 'English (EN)'},
-      {'code': 'hi', 'name': 'Hindi (हिन्दी)'},
-      {'code': 'bn', 'name': 'Bengali (বাংলা)'},
-      {'code': 'te', 'name': 'Telugu (తెలుగు)'},
-      {'code': 'mr', 'name': 'Marathi (मराठी)'},
-      {'code': 'ta', 'name': 'Tamil (தமிழ்)'},
-      {'code': 'gu', 'name': 'Gujarati (ગુજરાતી)'},
-      {'code': 'kn', 'name': 'Kannada (ಕನ್ನಡ)'},
-      {'code': 'ml', 'name': 'Malayalam (മലയാളം)'},
-      {'code': 'pa', 'name': 'Punjabi (ਪੰਜਾਬੀ)'},
-    ];
+    final languageOptions = LanguageModel.supportedLanguages
+        .map((lang) => {
+              'code': lang.languageCode,
+              'name': '${lang.nativeName} (${lang.languageCode.toUpperCase()})',
+            })
+        .toList();
 
-    final timezones = [
-      'Asia/Kolkata',
-      'UTC',
-      'America/New_York',
-      'Europe/London',
-      'Asia/Dubai',
-      'Asia/Singapore',
+    final timezoneItems = <MapEntry<String, String>>[
+      MapEntry('Asia/Kolkata', 'tz_asia_kolkata'.tr),
+      MapEntry('UTC', 'tz_utc'.tr),
+      MapEntry('America/New_York', 'tz_america_new_york'.tr),
+      MapEntry('Europe/London', 'tz_europe_london'.tr),
+      MapEntry('Asia/Dubai', 'tz_asia_dubai'.tr),
+      MapEntry('Asia/Singapore', 'tz_asia_singapore'.tr),
     ];
 
     return Container(
@@ -557,17 +552,17 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                 ),
                 child: Obx(() => DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: timezones.contains(controller.timeZone.value)
+                        value: timezoneItems.any((e) => e.key == controller.timeZone.value)
                             ? controller.timeZone.value
                             : 'Asia/Kolkata',
                         dropdownColor: const Color(0xFF1E293B),
                         isExpanded: true,
                         icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
                         style: const TextStyle(color: Colors.white, fontSize: 12),
-                        items: timezones.map((tz) {
+                        items: timezoneItems.map((tz) {
                           return DropdownMenuItem<String>(
-                            value: tz,
-                            child: Text(tz),
+                            value: tz.key,
+                            child: Text(tz.value),
                           );
                         }).toList(),
                         onChanged: (val) {

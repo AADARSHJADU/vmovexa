@@ -66,6 +66,35 @@ class AdvertiserAdConfig {
     }
   }
 
+  static String localizedScreenPosition(String pos) {
+    switch (pos.trim().toLowerCase()) {
+      case 'front':
+        return 'screen_pos_front'.tr;
+      case 'left':
+        return 'screen_pos_left'.tr;
+      case 'right':
+        return 'screen_pos_right'.tr;
+      case 'rear':
+        return 'screen_pos_rear'.tr;
+      case 'emergency':
+        return 'screen_pos_emergency'.tr;
+      default:
+        return pos.toUpperCase();
+    }
+  }
+
+  static String localizedPriority(String priority) {
+    switch (priority.trim().toLowerCase()) {
+      case 'low':
+        return 'priority_low_short'.tr;
+      case 'high':
+        return 'priority_high_short'.tr;
+      case 'normal':
+      default:
+        return 'priority_normal_short'.tr;
+    }
+  }
+
   static const List<OperationalShiftDef> operationalShifts = [
     OperationalShiftDef(value: 'full_transit', label: 'Full Transit', start: '05:00', end: '23:30'),
     OperationalShiftDef(value: 'morning', label: 'Morning Shift', start: '06:00', end: '14:00'),
