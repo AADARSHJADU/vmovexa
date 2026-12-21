@@ -471,7 +471,9 @@ class GovCampaignModel {
               ? json['qrCodes'][0]['scan_count']?.toString()
               : null) ??
           '0'),
-      qrUniqueScanners: int.tryParse(json['qr_unique_scanners']?.toString() ?? '0'),
+      qrUniqueScanners: int.tryParse(
+        (json['uniqueScans'] ?? json['unique_scans'] ?? json['qr_unique_scanners'])?.toString() ?? '',
+      ),
       qrScanRate: json['qr_scan_rate']?.toString(),
       qrCodeId: json['qr_code_id']?.toString() ?? json['qr_code']?.toString(),
       qrRedirectUrl: json['qr_redirect_url']?.toString() ?? json['landing_page_url']?.toString(),
@@ -1670,6 +1672,120 @@ class EmergencyBroadcastModel {
   bool get canEdit => isPendingApproval && !isLiveOverride && !isApproved;
 }
 
+/// Represents per-location impression breakdown inside `adAnalytics.advertisements[].locations`
+class GovAdLocationModel {
+  final String name;
+  final int impressions;
+
+  const GovAdLocationModel({
+    required this.name,
+    this.impressions = 0,
+  });
+
+  factory GovAdLocationModel.fromJson(Map<String, dynamic> json) {
+    final nameStr = (json['name'] ?? json['label'] ?? json['location'] ?? '').toString().trim();
+    final imp = int.tryParse((json['impressions'] ?? 0).toString()) ?? 0;
+    return GovAdLocationModel(name: nameStr, impressions: imp);
+  }
+}
+
+/// Represents per-advertisement metrics inside `adAnalytics.advertisements`
+class GovAdPerformanceItem {
+  final String id;
+  final String campaignId;
+  final String name;
+  final int impressions;
+  final int scans;
+  final int leads;
+  final List<GovAdLocationModel> locations;
+
+  const GovAdPerformanceItem({
+    required this.id,
+    required this.campaignId,
+    required this.name,
+    this.impressions = 0,
+    this.scans = 0,
+    this.leads = 0,
+    this.locations = const [],
+  });
+
+  factory GovAdPerformanceItem.fromJson(Map<String, dynamic> json) {
+    int parseI(dynamic v) => v is int ? v : (int.tryParse(v?.toString() ?? '') ?? 0);
+    final rawLocs = json['locations'] is List ? json['locations'] as List : const [];
+    return GovAdPerformanceItem(
+      id: (json['id'] ?? json['advertisementId'] ?? '').toString(),
+      campaignId: (json['campaignId'] ?? json['campaign_id'] ?? '').toString(),
+      name: (json['name'] ?? json['advertisementName'] ?? '').toString().trim(),
+      impressions: parseI(json['impressions']),
+      scans: parseI(json['scans'] ?? json['qrScans']),
+      leads: parseI(json['leads']),
+      locations: rawLocs
+          .whereType<Map>()
+          .map((e) => GovAdLocationModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
+  }
+}
+
+/// Represents per-campaign scan & lead rollup inside `adAnalytics.campaigns`
+class GovAdCampaignScanItem {
+  final String campaignId;
+  final int ratingScans;
+  final int advertisementScans;
+  final int leads;
+
+  const GovAdCampaignScanItem({
+    required this.campaignId,
+    this.ratingScans = 0,
+    this.advertisementScans = 0,
+    this.leads = 0,
+  });
+
+  factory GovAdCampaignScanItem.fromJson(Map<String, dynamic> json) {
+    int parseI(dynamic v) => v is int ? v : (int.tryParse(v?.toString() ?? '') ?? 0);
+    return GovAdCampaignScanItem(
+      campaignId: (json['campaignId'] ?? json['campaign_id'] ?? json['id'] ?? '').toString(),
+      ratingScans: parseI(json['ratingScans'] ?? json['rating_scans']),
+      advertisementScans: parseI(json['advertisementScans'] ?? json['advertisement_scans']),
+      leads: parseI(json['leads']),
+    );
+  }
+}
+
+/// Represents `adAnalytics` section returned by GET /api/v1/government/analytics
+class GovAdAnalyticsData {
+  final int ratingScans;
+  final int advertisementScans;
+  final List<GovAdCampaignScanItem> campaigns;
+  final List<GovAdPerformanceItem> advertisements;
+
+  const GovAdAnalyticsData({
+    this.ratingScans = 0,
+    this.advertisementScans = 0,
+    this.campaigns = const [],
+    this.advertisements = const [],
+  });
+
+  factory GovAdAnalyticsData.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const GovAdAnalyticsData();
+    int parseI(dynamic v) => v is int ? v : (int.tryParse(v?.toString() ?? '') ?? 0);
+    final rawCamps = json['campaigns'] is List ? json['campaigns'] as List : const [];
+    final rawAds = json['advertisements'] is List ? json['advertisements'] as List : const [];
+    return GovAdAnalyticsData(
+      ratingScans: parseI(json['ratingScans'] ?? json['rating_scans']),
+      advertisementScans: parseI(json['advertisementScans'] ?? json['advertisement_scans']),
+      campaigns: rawCamps
+          .whereType<Map>()
+          .map((e) => GovAdCampaignScanItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      advertisements: rawAds
+          .whereType<Map>()
+          .map((e) => GovAdPerformanceItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
+  }
+}
+
 /// Represents Government Agency Analytics KPI summary
 class GovAnalyticsModel {
   final int totalCampaigns;
@@ -1690,6 +1806,7 @@ class GovAnalyticsModel {
   final Map<String, dynamic> qrDeviceBreakdown;
   final List<dynamic> topCampaigns;
   final List<dynamic> daysTrend;
+  final GovAdAnalyticsData? adAnalytics;
   final Map<String, dynamic>? rawJson;
 
   GovAnalyticsModel({
@@ -1711,8 +1828,18 @@ class GovAnalyticsModel {
     this.qrDeviceBreakdown = const {},
     this.topCampaigns = const [],
     this.daysTrend = const [],
+    this.adAnalytics,
     this.rawJson,
   });
+
+  Map<String, dynamic>? get _kpisMap {
+    if (rawJson == null) return null;
+    final k = rawJson!['kpis'];
+    if (k is Map) return Map<String, dynamic>.from(k);
+    return rawJson;
+  }
+
+  bool hasKpi(String key) => _kpisMap != null && _kpisMap![key] != null;
 
   factory GovAnalyticsModel.fromJson(Map<String, dynamic>? json) {
     if (json == null) return GovAnalyticsModel();
@@ -1724,6 +1851,9 @@ class GovAnalyticsModel {
     final catList = json['availableCategories'] is List
         ? (json['availableCategories'] as List).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList()
         : <String>[];
+    final adAnalyticsMap = json['adAnalytics'] is Map
+        ? GovAdAnalyticsData.fromJson(Map<String, dynamic>.from(json['adAnalytics'] as Map))
+        : null;
 
     int? parseI(dynamic v) => v == null ? null : int.tryParse(v.toString());
 
@@ -1750,6 +1880,7 @@ class GovAnalyticsModel {
       qrDeviceBreakdown: deviceMap,
       topCampaigns: topList,
       daysTrend: trendList,
+      adAnalytics: adAnalyticsMap,
       rawJson: json,
     );
   }
@@ -2090,6 +2221,7 @@ class GovLeadModel {
   final String phone;
   final String? email;
   final String? message;
+  final bool contacted;
   final String? createdAtRaw;
   final DateTime? createdAt;
   final String? campaignTitle;
@@ -2104,6 +2236,7 @@ class GovLeadModel {
     required this.phone,
     this.email,
     this.message,
+    this.contacted = false,
     this.createdAtRaw,
     this.createdAt,
     this.campaignTitle,
@@ -2125,6 +2258,16 @@ class GovLeadModel {
       return s.isEmpty ? null : s;
     }
 
+    bool parseBool(dynamic v) {
+      if (v is bool) return v;
+      if (v is num) return v != 0;
+      if (v is String) {
+        final s = v.trim().toLowerCase();
+        return s == 'true' || s == '1';
+      }
+      return false;
+    }
+
     return GovLeadModel(
       id: (json['id'] ?? '').toString(),
       campaignId: optStr(json['campaign_id'] ?? json['campaignId'] ?? campaignMap?['id']),
@@ -2134,10 +2277,29 @@ class GovLeadModel {
       phone: optStr(json['phone']) ?? '',
       email: optStr(json['email']),
       message: optStr(json['message']),
+      contacted: parseBool(json['contacted']),
       createdAtRaw: rawCreated,
       createdAt: parsedCreated,
       campaignTitle: optStr(campaignMap?['title'] ?? json['campaign_title'] ?? json['campaignTitle']),
       campaignCode: optStr(campaignMap?['code'] ?? json['campaign_code'] ?? json['campaignCode']),
+    );
+  }
+
+  GovLeadModel copyWith({bool? contacted}) {
+    return GovLeadModel(
+      id: id,
+      campaignId: campaignId,
+      advertisementId: advertisementId,
+      advertisementName: advertisementName,
+      name: name,
+      phone: phone,
+      email: email,
+      message: message,
+      contacted: contacted ?? this.contacted,
+      createdAtRaw: createdAtRaw,
+      createdAt: createdAt,
+      campaignTitle: campaignTitle,
+      campaignCode: campaignCode,
     );
   }
 }
@@ -2149,6 +2311,8 @@ class GovLeadsPageResult {
   final int page;
   final int limit;
   final int totalPages;
+  final int scanCount;
+  final int leadCount;
 
   const GovLeadsPageResult({
     required this.leads,
@@ -2156,7 +2320,167 @@ class GovLeadsPageResult {
     required this.page,
     required this.limit,
     required this.totalPages,
+    this.scanCount = 0,
+    this.leadCount = 0,
   });
+}
+
+/// Campaign option returned in `meta.campaigns` of GET /campaigns/leads/summary
+class GovLeadCampaignOption {
+  final String id;
+  final String title;
+  final String? code;
+
+  const GovLeadCampaignOption({
+    required this.id,
+    required this.title,
+    this.code,
+  });
+
+  factory GovLeadCampaignOption.fromJson(Map<String, dynamic> json) {
+    final title = (json['title'] ?? json['name'] ?? json['code'] ?? '').toString().trim();
+    final code = json['code']?.toString().trim();
+    return GovLeadCampaignOption(
+      id: (json['id'] ?? '').toString(),
+      title: title.isEmpty ? '—' : title,
+      code: (code == null || code.isEmpty) ? null : code,
+    );
+  }
+}
+
+/// Per-campaign/advertisement scan & enquiry summary row (GET /campaigns/leads/summary)
+class GovLeadSummaryRow {
+  final String campaignId;
+  final String campaignTitle;
+  final String? campaignCode;
+  final String advertisementId;
+  final String advertisementName;
+  final int scanCount;
+  final int campaignScanCount;
+  final int leadCount;
+  final String? lastScanAtRaw;
+  final DateTime? lastScanAt;
+
+  const GovLeadSummaryRow({
+    required this.campaignId,
+    required this.campaignTitle,
+    this.campaignCode,
+    required this.advertisementId,
+    required this.advertisementName,
+    required this.scanCount,
+    required this.campaignScanCount,
+    required this.leadCount,
+    this.lastScanAtRaw,
+    this.lastScanAt,
+  });
+
+  factory GovLeadSummaryRow.fromJson(Map<String, dynamic> json) {
+    String extractLabel(dynamic v) {
+      if (v == null) return '';
+      if (v is String || v is num) return v.toString().trim();
+      if (v is Map) {
+        return (v['title'] ?? v['name'] ?? v['code'] ?? '').toString().trim();
+      }
+      return v.toString().trim();
+    }
+
+    int parseInt(dynamic v, [int fallback = 0]) =>
+        v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+    final campaignObj = json['campaign'] is Map
+        ? Map<String, dynamic>.from(json['campaign'] as Map)
+        : null;
+    final adObj = json['advertisement'] is Map
+        ? Map<String, dynamic>.from(json['advertisement'] as Map)
+        : null;
+
+    final cTitle = extractLabel(json['campaign'] ?? json['campaignTitle'] ?? json['campaign_title']);
+    final aTitle = extractLabel(json['advertisement'] ?? json['advertisementName'] ?? json['advertisement_name']);
+    final cCode = (json['campaignCode'] ?? json['campaign_code'] ?? campaignObj?['code'])?.toString().trim();
+    final rawLastScan = (json['lastScanAt'] ?? json['last_scan_at'])?.toString();
+
+    return GovLeadSummaryRow(
+      campaignId: (json['campaignId'] ?? json['campaign_id'] ?? campaignObj?['id'] ?? '').toString(),
+      campaignTitle: cTitle.isEmpty ? '—' : cTitle,
+      campaignCode: (cCode == null || cCode.isEmpty) ? null : cCode,
+      advertisementId: (json['advertisementId'] ?? json['advertisement_id'] ?? adObj?['id'] ?? '').toString(),
+      advertisementName: aTitle.isEmpty ? '—' : aTitle,
+      scanCount: parseInt(json['scanCount'] ?? json['scan_count']),
+      campaignScanCount: parseInt(json['campaignScanCount'] ?? json['campaign_scan_count'] ?? json['scanCount'] ?? json['scan_count']),
+      leadCount: parseInt(json['leadCount'] ?? json['lead_count']),
+      lastScanAtRaw: rawLastScan,
+      lastScanAt: (rawLastScan != null && rawLastScan.isNotEmpty) ? DateTime.tryParse(rawLastScan) : null,
+    );
+  }
+}
+
+/// Paginated response wrapper for GET /campaigns/leads/summary
+class GovLeadSummaryResult {
+  final List<GovLeadSummaryRow> rows;
+  final int total;
+  final int page;
+  final int limit;
+  final int totalPages;
+  final int scanCount;
+  final int leadCount;
+  final List<GovLeadCampaignOption> campaigns;
+
+  const GovLeadSummaryResult({
+    required this.rows,
+    required this.total,
+    required this.page,
+    required this.limit,
+    required this.totalPages,
+    this.scanCount = 0,
+    this.leadCount = 0,
+    this.campaigns = const [],
+  });
+}
+
+/// Contact follow-up history entry (GET /campaigns/leads/:leadId/followups)
+class GovLeadFollowupModel {
+  final String id;
+  final String method;
+  final String outcome;
+  final String notes;
+  final String? userName;
+  final String? contactedAtRaw;
+  final DateTime? contactedAt;
+  final String? nextFollowUpAtRaw;
+  final DateTime? nextFollowUpAt;
+
+  const GovLeadFollowupModel({
+    required this.id,
+    required this.method,
+    required this.outcome,
+    required this.notes,
+    this.userName,
+    this.contactedAtRaw,
+    this.contactedAt,
+    this.nextFollowUpAtRaw,
+    this.nextFollowUpAt,
+  });
+
+  factory GovLeadFollowupModel.fromJson(Map<String, dynamic> json) {
+    final userObj = json['user'] is Map
+        ? Map<String, dynamic>.from(json['user'] as Map)
+        : null;
+    final rawContacted = (json['contacted_at'] ?? json['contactedAt'])?.toString();
+    final rawNext = (json['next_follow_up_at'] ?? json['nextFollowUpAt'])?.toString();
+    final uName = (userObj?['name'] ?? json['user_name'] ?? json['userName'])?.toString().trim();
+
+    return GovLeadFollowupModel(
+      id: (json['id'] ?? '').toString(),
+      method: (json['method'] ?? 'other').toString().trim().toLowerCase(),
+      outcome: (json['outcome'] ?? 'connected').toString().trim().toLowerCase(),
+      notes: (json['notes'] ?? '').toString(),
+      userName: (uName == null || uName.isEmpty) ? null : uName,
+      contactedAtRaw: rawContacted,
+      contactedAt: (rawContacted != null && rawContacted.isNotEmpty) ? DateTime.tryParse(rawContacted) : null,
+      nextFollowUpAtRaw: rawNext,
+      nextFollowUpAt: (rawNext != null && rawNext.isNotEmpty) ? DateTime.tryParse(rawNext) : null,
+    );
+  }
 }
 
 

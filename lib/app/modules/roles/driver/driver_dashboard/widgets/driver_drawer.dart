@@ -359,10 +359,16 @@ class DriverDrawer extends StatelessWidget {
                     icon: Icons.settings_outlined,
                     title: 'account_settings'.tr,
                     iconColor: Colors.white70,
-                    isSelected: currentRoute == Routes.ACCOUNT_SETTINGS,
-                    onTap: () {
+                    isSelected: currentRoute == Routes.DRIVER_EDIT_PROFILE,
+                    onTap: () async {
                       Navigator.of(context).pop();
-                      Get.toNamed(Routes.ACCOUNT_SETTINGS);
+                      final result =
+                          await Get.toNamed(Routes.DRIVER_EDIT_PROFILE);
+                      if (result == true &&
+                          Get.isRegistered<DriverProfileController>()) {
+                        await Get.find<DriverProfileController>()
+                            .fetchProfile();
+                      }
                     },
                   ),
 
@@ -398,7 +404,10 @@ class DriverDrawer extends StatelessWidget {
                     isSelected: currentRoute == Routes.PRIVACY_POLICY,
                     onTap: () {
                       Navigator.of(context).pop();
-                      Get.toNamed(Routes.PRIVACY_POLICY);
+                      Get.toNamed(
+                        Routes.PRIVACY_POLICY,
+                        arguments: {'role': 'ROLE-DRIVER'},
+                      );
                     },
                   ),
 
@@ -410,7 +419,10 @@ class DriverDrawer extends StatelessWidget {
                     isSelected: currentRoute == Routes.TERMS_CONDITIONS,
                     onTap: () {
                       Navigator.of(context).pop();
-                      Get.toNamed(Routes.TERMS_CONDITIONS);
+                      Get.toNamed(
+                        Routes.TERMS_CONDITIONS,
+                        arguments: {'role': 'ROLE-DRIVER'},
+                      );
                     },
                   ),
                 ],

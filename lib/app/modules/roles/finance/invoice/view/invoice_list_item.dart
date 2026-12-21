@@ -125,12 +125,16 @@ class InvoiceListItem extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: invoice.type == 'ad_spend'
                                 ? const Color(0x26A855F7)
-                                : const Color(0x263B82F6),
+                                : invoice.type == 'psa_spend'
+                                    ? const Color(0x26F59E0B)
+                                    : const Color(0x263B82F6),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: invoice.type == 'ad_spend'
                                   ? const Color(0x66A855F7)
-                                  : const Color(0x663B82F6),
+                                  : invoice.type == 'psa_spend'
+                                      ? const Color(0x66F59E0B)
+                                      : const Color(0x663B82F6),
                             ),
                           ),
                           child: Text(
@@ -140,7 +144,9 @@ class InvoiceListItem extends StatelessWidget {
                             style: TextStyle(
                               color: invoice.type == 'ad_spend'
                                   ? const Color(0xFFC084FC)
-                                  : const Color(0xFF93C5FD),
+                                  : invoice.type == 'psa_spend'
+                                      ? const Color(0xFFFBBF24)
+                                      : const Color(0xFF93C5FD),
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),

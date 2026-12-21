@@ -6,7 +6,7 @@ import 'package:vmovexa/app/data/services/http_client_service.dart';
 import '../../../../../routes/app_routes.dart';
 
 class FinancePaymentsController extends GetxController {
-  // Active Status Tab: 0: 'all', 1: 'paid', 2: 'pending', 3: 'failed'
+  // Active Status Tab: 0: 'all', 1: 'paid', 2: 'pending', 3: 'failed', 4: 'refunded'
   final RxInt selectedTab = 0.obs;
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
@@ -25,6 +25,7 @@ class FinancePaymentsController extends GetxController {
   final RxInt paidCount = 0.obs;
   final RxInt pendingCount = 0.obs;
   final RxInt failedCount = 0.obs;
+  final RxInt refundedCount = 0.obs;
 
   // Search & Debounce
   final TextEditingController searchController = TextEditingController();
@@ -118,6 +119,8 @@ class FinancePaymentsController extends GetxController {
         queryParams['status'] = 'pending,created';
       } else if (selectedTab.value == 3) {
         queryParams['status'] = 'failed';
+      } else if (selectedTab.value == 4) {
+        queryParams['status'] = 'refunded';
       }
 
       // Filter parameters
@@ -194,6 +197,7 @@ class FinancePaymentsController extends GetxController {
             paidCount.value = int.tryParse((stats['successful'] ?? stats['paid'] ?? 0).toString()) ?? 0;
             pendingCount.value = int.tryParse((stats['pending'] ?? 0).toString()) ?? 0;
             failedCount.value = int.tryParse((stats['failed'] ?? 0).toString()) ?? 0;
+            refundedCount.value = int.tryParse((stats['refunded'] ?? 0).toString()) ?? 0;
           }
 
           // Parse dynamic filter options if returned

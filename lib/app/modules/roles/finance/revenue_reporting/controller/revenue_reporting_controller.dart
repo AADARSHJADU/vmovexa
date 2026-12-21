@@ -82,6 +82,8 @@ class RevenueReportingController extends GetxController {
   final RxDouble cgstTotal = 0.0.obs;
   final RxDouble sgstTotal = 0.0.obs;
   final RxDouble igstTotal = 0.0.obs;
+  final RxDouble cessTotal = 0.0.obs;
+  final RxDouble otherStatutoryTaxTotal = 0.0.obs;
   final RxDouble pendingDues = 0.0.obs;
   final RxInt activeSubs = 0.obs;
   final RxInt activeCampaigns = 0.obs;
@@ -96,12 +98,21 @@ class RevenueReportingController extends GetxController {
 
   // ---------------- TAB 2: Compiled Reports Archive States ----------------
   final RxList<RecentReport> archiveReports = <RecentReport>[].obs;
+  final RxList<String> archiveTypeOptions = <String>[
+    'revenue_summary',
+    'subscription_revenue',
+    'campaign_revenue',
+    'government_campaign_revenue',
+  ].obs;
   final RxString selectedCategoryFilter = 'all'.obs;
-  final RxString archiveSort = 'newest'.obs; // 'newest' | 'oldest'
+  final RxString archiveSort = 'newest'.obs; // 'newest' | 'oldest' | 'name' | 'category'
   final TextEditingController archiveSearchController = TextEditingController();
   final RxString archiveSearch = ''.obs;
   final RxInt archivePage = 1.obs;
   final RxInt archivePageSize = 6.obs;
+  final RxInt archiveTotalItems = 0.obs;
+  final RxInt serverArchiveTotalPages = 1.obs;
+  final RxBool isArchiveServerPaginated = false.obs;
 
   // ---------------- Last Generated Report ----------------
   final Rx<RecentReport?> generatedReport = Rx<RecentReport?>(null);
@@ -110,6 +121,11 @@ class RevenueReportingController extends GetxController {
   void onInit() {
     super.onInit();
     _initDateDefaults();
+    ever(selectedReportType, (_) => loadReportSummary());
+    debounce(archiveSearch, (_) {
+      archivePage.value = 1;
+      loadReports();
+    }, time: const Duration(milliseconds: 350));
     fetchData();
   }
 
@@ -211,6 +227,7 @@ class RevenueReportingController extends GetxController {
       final res = await FinanceService.to.getReportSummary(
         startDate: startDate.value,
         endDate: endDate.value,
+        reportType: selectedReportType.value,
       );
       if (res.success && res.data != null) {
         final d = res.data!;
@@ -226,6 +243,8 @@ class RevenueReportingController extends GetxController {
         cgstTotal.value = double.tryParse((d['cgstTotal'] ?? d['cgst_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
         sgstTotal.value = double.tryParse((d['sgstTotal'] ?? d['sgst_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
         igstTotal.value = double.tryParse((d['igstTotal'] ?? d['igst_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
+        cessTotal.value = double.tryParse((d['cessTotal'] ?? d['cess_total'] ?? d['cess'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
+        otherStatutoryTaxTotal.value = double.tryParse((d['otherStatutoryTaxTotal'] ?? d['other_statutory_tax_total'] ?? d['otherStatutoryTax'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
         activeSubs.value = int.tryParse((d['activeSubs'] ?? d['active_subscriptions'] ?? 0).toString()) ?? 0;
         activeCampaigns.value = int.tryParse((d['activeCampaigns'] ?? d['active_campaigns'] ?? 0).toString()) ?? 0;
 
@@ -308,8 +327,20 @@ class RevenueReportingController extends GetxController {
   /// GET /reports
   Future<void> loadReports() async {
     try {
-      final res = await FinanceService.to.getReports(page: 1, limit: 50);
+      final res = await FinanceService.to.getReports(
+        page: archivePage.value,
+        limit: archivePageSize.value,
+        scope: 'finance',
+        search: archiveSearch.value.trim(),
+        reportType: selectedCategoryFilter.value,
+        sort: archiveSort.value,
+      );
       if (res.data != null) {
+        Map<String, dynamic>? metaMap = res.meta;
+        if (res.data is Map && res.data['meta'] is Map && metaMap == null) {
+          metaMap = Map<String, dynamic>.from(res.data['meta'] as Map);
+        }
+
         List items = [];
         if (res.data is List) {
           items = res.data as List;
@@ -326,11 +357,72 @@ class RevenueReportingController extends GetxController {
             .map((e) => RecentReport.fromJson(Map<String, dynamic>.from(e)))
             .toList();
         archiveReports.assignAll(parsed);
+
+        final pagination = metaMap?['pagination'] is Map
+            ? Map<String, dynamic>.from(metaMap!['pagination'] as Map)
+            : (res.data is Map && res.data['pagination'] is Map
+                ? Map<String, dynamic>.from(res.data['pagination'] as Map)
+                : metaMap);
+
+        final filterOpts = pagination?['filterOptions'] is Map
+            ? Map<String, dynamic>.from(pagination!['filterOptions'] as Map)
+            : (metaMap?['filterOptions'] is Map
+                ? Map<String, dynamic>.from(metaMap!['filterOptions'] as Map)
+                : null);
+
+        if (filterOpts != null && filterOpts['reportTypes'] is List) {
+          final serverTypes = (filterOpts['reportTypes'] as List)
+              .map((e) => e?.toString().trim() ?? '')
+              .where((t) => t.isNotEmpty)
+              .toList();
+          if (selectedCategoryFilter.value != 'all' && !serverTypes.contains(selectedCategoryFilter.value)) {
+            serverTypes.add(selectedCategoryFilter.value);
+          }
+          if (serverTypes.isNotEmpty) {
+            archiveTypeOptions.assignAll(serverTypes);
+          }
+        }
+
+        final parsedTotal = int.tryParse((pagination?['total'] ?? metaMap?['total'] ?? '').toString());
+        final parsedTotalPages = int.tryParse((pagination?['totalPages'] ?? metaMap?['totalPages'] ?? '').toString());
+        isArchiveServerPaginated.value = parsedTotal != null || parsedTotalPages != null;
+        archiveTotalItems.value = parsedTotal ?? parsed.length;
+        if (parsedTotalPages != null && parsedTotalPages >= 1) {
+          serverArchiveTotalPages.value = parsedTotalPages;
+        } else {
+          serverArchiveTotalPages.value = (archiveTotalItems.value / archivePageSize.value).ceil().clamp(1, 999999);
+        }
       } else {
         archiveReports.clear();
+        archiveTotalItems.value = 0;
+        serverArchiveTotalPages.value = 1;
       }
     } catch (_) {
       archiveReports.clear();
+    }
+  }
+
+  void onArchiveCategoryChanged(String val) {
+    if (selectedCategoryFilter.value != val) {
+      selectedCategoryFilter.value = val;
+      archivePage.value = 1;
+      loadReports();
+    }
+  }
+
+  void onArchiveSortChanged(String val) {
+    if (archiveSort.value != val) {
+      archiveSort.value = val;
+      archivePage.value = 1;
+      loadReports();
+    }
+  }
+
+  void goToArchivePage(int page) {
+    final target = page.clamp(1, archiveTotalPages);
+    if (target != archivePage.value) {
+      archivePage.value = target;
+      if (isArchiveServerPaginated.value) loadReports();
     }
   }
 
@@ -379,6 +471,9 @@ class RevenueReportingController extends GetxController {
   // TAB 2 (Compiled Reports Archive) Getters & Filtering
   // ----------------------------------------------------
   List<RecentReport> get filteredArchiveReports {
+    if (isArchiveServerPaginated.value) {
+      return archiveReports.toList();
+    }
     final query = archiveSearch.value.trim().toLowerCase();
     final catFilter = selectedCategoryFilter.value;
 
@@ -393,17 +488,16 @@ class RevenueReportingController extends GetxController {
       return matchesSearch && matchesCat;
     }).toList();
 
-    // Sort matching Admin Panel 5 options
+    // Sort matching Admin Panel options (newest, oldest, name, category)
     list.sort((a, b) {
       switch (archiveSort.value) {
         case 'oldest':
           return a.dateText.compareTo(b.dateText);
-        case 'amount_high':
-          return b.totalBilled.compareTo(a.totalBilled);
-        case 'amount_low':
-          return a.totalBilled.compareTo(b.totalBilled);
+        case 'name':
         case 'title':
           return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        case 'category':
+          return a.reportType.toLowerCase().compareTo(b.reportType.toLowerCase());
         case 'newest':
         default:
           return b.dateText.compareTo(a.dateText);
@@ -415,13 +509,24 @@ class RevenueReportingController extends GetxController {
 
   List<RecentReport> get pagedArchiveReports {
     final list = filteredArchiveReports;
+    if (isArchiveServerPaginated.value) {
+      return list;
+    }
     final start = (archivePage.value - 1) * archivePageSize.value;
     if (start >= list.length) return [];
     final end = (start + archivePageSize.value).clamp(0, list.length);
     return list.sublist(start, end);
   }
 
-  int get archiveTotalPages => (filteredArchiveReports.length / archivePageSize.value).ceil().clamp(1, 9999);
+  int get archiveTotalPages => isArchiveServerPaginated.value
+      ? serverArchiveTotalPages.value
+      : (filteredArchiveReports.length / archivePageSize.value).ceil().clamp(1, 9999);
+
+  String reportTypeLabel(String typeId) {
+    final found = reportTypes.firstWhereOrNull((r) => r.id == typeId);
+    if (found != null) return found.labelKey.tr;
+    return typeId.replaceAll('_', ' ').capitalizeFirst ?? typeId;
+  }
 
   /// Open Compiled Report Details Page (Admin Panel 1:1)
   void openReportDetails(RecentReport rep) {
@@ -586,6 +691,8 @@ class RevenueReportingController extends GetxController {
     final cgst = cgstTotal.value;
     final sgst = sgstTotal.value;
     final igst = igstTotal.value;
+    final cess = cessTotal.value;
+    final otherTax = otherStatutoryTaxTotal.value;
     final dues = pendingDuesOverride ?? pendingDues.value;
 
     final buffer = StringBuffer();
@@ -599,24 +706,42 @@ class RevenueReportingController extends GetxController {
     buffer.writeln('"CGST (INR)","$cgst"');
     buffer.writeln('"SGST (INR)","$sgst"');
     buffer.writeln('"IGST (INR)","$igst"');
+    buffer.writeln('"GST Compensation Cess (INR)","$cess"');
+    buffer.writeln('"Other Statutory Tax (INR)","$otherTax"');
     buffer.writeln('"Outstanding Dues (INR)","$dues"');
 
     if (invoices.isNotEmpty) {
       buffer.writeln('');
-      buffer.writeln('"Invoice Code","Client / Payer","Issue Date","Due Date","Payer Type","Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Amount (INR)","Total Amount (INR)","Status"');
+      buffer.writeln('"Invoice ID","Invoice Code","Client / Payer","Customer GSTIN","Billing Address","PO Reference","Place of Supply","Issue Date","Due Date","Paid Date","Payer Type","Type","Currency","GST Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Compensation Cess (INR)","Other Statutory Tax (INR)","Total Tax (INR)","Breakdown Item Count","Complete Itemized Breakdown","Total Amount (INR)","Status"');
       for (final inv in invoices) {
+        final itemized = inv.items
+            .map((item) => '${item['description'] ?? ''} | Qty: ${item['qty'] ?? 0} | Rate: ${item['rate'] ?? 0} | Amount: ${item['amount'] ?? 0}')
+            .join(' || ')
+            .replaceAll('"', '""');
         final row = [
+          '"${inv.id}"',
           '"${inv.code}"',
           '"${inv.customerName.replaceAll('"', '""')}"',
+          '"${inv.gstin.replaceAll('"', '""')}"',
+          '"${inv.billingAddress.replaceAll('"', '""')}"',
+          '"${inv.poReference.replaceAll('"', '""')}"',
+          '"${inv.placeOfSupply.replaceAll('"', '""')}"',
           '"${inv.issuedAt}"',
           '"${inv.dueAt}"',
+          '"${inv.paidAt}"',
           '"${inv.formattedPayerType}"',
           '"${inv.formattedBillingStream}"',
+          '"${inv.currency}"',
+          '"${inv.gstType}"',
           inv.subtotal,
           inv.cgstAmount,
           inv.sgstAmount,
           inv.igstAmount,
+          inv.cessAmount,
+          inv.otherStatutoryTaxAmount,
           inv.taxAmount,
+          inv.items.length,
+          '"$itemized"',
           inv.total,
           '"${inv.status.toUpperCase()}"',
         ].join(',');
@@ -636,9 +761,19 @@ class RevenueReportingController extends GetxController {
   }) async {
     final cleanId = report.id.replaceAll('#', '').replaceAll(' ', '_');
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final fileName = 'VMOVEXA_${cleanId}_$timestamp.csv';
+    final isXlsx = report.format == ReportFormat.xlsx ||
+        (remoteFileUrl != null &&
+            (remoteFileUrl.toLowerCase().endsWith('.xlsx') || remoteFileUrl.contains('/download')));
 
     List<int>? fileBytes = preloadedBytes;
+    if (fileBytes == null && report.id.isNotEmpty && isXlsx) {
+      try {
+        final dl = await FinanceService.to.downloadReport(report.id);
+        if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
+          fileBytes = dl.bytes;
+        }
+      } catch (_) {}
+    }
     if (fileBytes == null && remoteFileUrl != null && remoteFileUrl.trim().isNotEmpty) {
       try {
         final dl = await HttpClientService.to.downloadBinary(remoteFileUrl.trim(), requiresAuth: true);
@@ -648,18 +783,23 @@ class RevenueReportingController extends GetxController {
       } catch (_) {}
     }
 
+    final ext = (fileBytes != null && isXlsx) ? 'xlsx' : 'csv';
+    final fileName = 'VMOVEXA_${cleanId}_$timestamp.$ext';
+
     // 1. Android Public Download Folder
     try {
       if (Platform.isAndroid) {
-        final downloadDir = Directory('/storage/emulated/0/Download');
-        if (await downloadDir.exists()) {
-          final targetFile = File('${downloadDir.path}/$fileName');
-          if (fileBytes != null) {
-            await targetFile.writeAsBytes(fileBytes, flush: true);
-          } else {
-            await targetFile.writeAsString(csvContent, flush: true);
+        for (final dirPath in const ['/storage/emulated/0/Download', '/storage/emulated/0/Downloads']) {
+          final downloadDir = Directory(dirPath);
+          if (await downloadDir.exists()) {
+            final targetFile = File('${downloadDir.path}/$fileName');
+            if (fileBytes != null) {
+              await targetFile.writeAsBytes(fileBytes, flush: true);
+            } else {
+              await targetFile.writeAsString(csvContent, flush: true);
+            }
+            return targetFile.path;
           }
-          return targetFile.path;
         }
       }
     } catch (_) {}

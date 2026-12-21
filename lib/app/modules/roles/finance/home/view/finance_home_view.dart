@@ -603,6 +603,38 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             _buildTaxRow('SGST', controller.formatCurrency(k.sgst)),
             const SizedBox(height: 8),
             _buildTaxRow('IGST', controller.formatCurrency(k.igst)),
+            const SizedBox(height: 8),
+            _buildTaxRow('gst_compensation_cess'.tr, controller.formatCurrency(k.cess)),
+            const SizedBox(height: 8),
+            _buildTaxRow('other_statutory_tax'.tr, controller.formatCurrency(k.otherStatutoryTax)),
+            const Divider(color: kBorderColor, height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'total_tax_collected'.tr,
+                    style: const TextStyle(
+                      color: Color(0xFFFBBF24),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  controller.formatCurrency(k.taxCollected),
+                  style: const TextStyle(
+                    color: Color(0xFFFBBF24),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ],
+            ),
             const Divider(color: kBorderColor, height: 18),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -748,23 +780,24 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             }
             return Column(
               children: controller.recentInvoices.map((inv) {
+                final isCancelled = inv.status == 'cancelled' || inv.status == 'canceled';
                 final isPaid = inv.status == 'paid';
                 final isOverdue = inv.status == 'overdue';
                 final statusBg = isPaid
                     ? const Color(0x2610B981)
                     : isOverdue
                         ? const Color(0x26EF4444)
-                        : const Color(0x26F59E0B);
+                        : isCancelled
+                            ? const Color(0x2694A3B8)
+                            : const Color(0x26F59E0B);
                 final statusColor = isPaid
                     ? const Color(0xFF34D399)
                     : isOverdue
                         ? const Color(0xFFF87171)
-                        : const Color(0xFFFBBF24);
-                final statusLabel = isPaid
-                    ? 'paid'.tr
-                    : isOverdue
-                        ? 'overdue'.tr
-                        : 'unpaid'.tr;
+                        : isCancelled
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFFFBBF24);
+                final statusLabel = _translateBillingStatus(inv.status);
 
                 final dateStr = inv.issuedAt != null
                     ? DateFormat('dd MMM yyyy').format(inv.issuedAt!)
@@ -895,6 +928,18 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 7. Active Subscriptions Card (Top 5 Active Client Subscriptions)
   // ==========================================================
+  String _translateBillingStatus(String rawStatus) {
+    final key = rawStatus.trim().toLowerCase();
+    if (key.isEmpty) return '—';
+    if (key == 'issued') return 'unpaid'.tr;
+    if (key == 'paid') return 'paid'.tr;
+    if (key == 'overdue') return 'overdue'.tr;
+    if (key == 'pending') return 'pending'.tr;
+    if (key == 'active') return 'active'.tr;
+    if (key == 'cancelled' || key == 'canceled') return 'cancelled'.tr;
+    return rawStatus.capitalizeFirst ?? rawStatus;
+  }
+
   Widget _buildActiveSubscriptionsCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1055,7 +1100,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                               border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                             ),
                             child: Text(
-                              sub.status.capitalizeFirst ?? 'Active',
+                              _translateBillingStatus(sub.status.isEmpty ? 'active' : sub.status),
                               style: const TextStyle(
                                 color: Color(0xFF34D399),
                                 fontSize: 9.5,

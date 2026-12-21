@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 enum ReportFormat { xlsx, pdf, csv }
@@ -82,11 +83,20 @@ class LiveInvoiceItem {
   final double cgstAmount;
   final double sgstAmount;
   final double igstAmount;
+  final double cessAmount;
+  final double otherStatutoryTaxAmount;
   final double taxAmount;
   final double total;
   final String status; // paid, issued, overdue, draft
   final String issuedAt;
   final String dueAt;
+  final String paidAt;
+  final String gstin;
+  final String billingAddress;
+  final String poReference;
+  final String placeOfSupply;
+  final String currency;
+  final String gstType;
   final List<Map<String, dynamic>> items;
 
   LiveInvoiceItem({
@@ -99,11 +109,20 @@ class LiveInvoiceItem {
     required this.cgstAmount,
     required this.sgstAmount,
     required this.igstAmount,
+    this.cessAmount = 0.0,
+    this.otherStatutoryTaxAmount = 0.0,
     required this.taxAmount,
     required this.total,
     required this.status,
     required this.issuedAt,
     required this.dueAt,
+    this.paidAt = '',
+    this.gstin = '',
+    this.billingAddress = '',
+    this.poReference = '',
+    this.placeOfSupply = '',
+    this.currency = 'INR',
+    this.gstType = '',
     this.items = const [],
   });
 
@@ -114,6 +133,8 @@ class LiveInvoiceItem {
     final rawCgst = json['cgstAmount'] ?? json['cgst_amount'] ?? 0;
     final rawSgst = json['sgstAmount'] ?? json['sgst_amount'] ?? 0;
     final rawIgst = json['igstAmount'] ?? json['igst_amount'] ?? 0;
+    final rawCess = json['cessAmount'] ?? json['cess_amount'] ?? json['cess'] ?? 0;
+    final rawOtherTax = json['otherStatutoryTaxAmount'] ?? json['other_statutory_tax_amount'] ?? json['otherStatutoryTax'] ?? 0;
 
     List<Map<String, dynamic>> parsedItems = [];
     if (json['items'] is List) {
@@ -133,11 +154,20 @@ class LiveInvoiceItem {
       cgstAmount: double.tryParse(rawCgst.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       sgstAmount: double.tryParse(rawSgst.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       igstAmount: double.tryParse(rawIgst.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
+      cessAmount: double.tryParse(rawCess.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
+      otherStatutoryTaxAmount: double.tryParse(rawOtherTax.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       taxAmount: double.tryParse(rawTax.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       total: double.tryParse(rawTotal.toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       status: (json['status'] ?? 'issued').toString().toLowerCase(),
       issuedAt: (json['issuedAt'] ?? json['issued_at'] ?? json['date'] ?? '').toString(),
       dueAt: (json['dueAt'] ?? json['due_at'] ?? '').toString(),
+      paidAt: (json['paidAt'] ?? json['paid_at'] ?? '').toString(),
+      gstin: (json['gstin'] ?? '').toString(),
+      billingAddress: (json['billingAddress'] ?? json['billing_address'] ?? '').toString(),
+      poReference: (json['poReference'] ?? json['po_reference'] ?? '').toString(),
+      placeOfSupply: (json['placeOfSupply'] ?? json['place_of_supply'] ?? '').toString(),
+      currency: (json['currency'] ?? 'INR').toString(),
+      gstType: (json['gstType'] ?? json['gst_type'] ?? '').toString(),
       items: parsedItems,
     );
   }
@@ -201,7 +231,10 @@ class RecentReport {
   final double totalRevenue;
   final double subRevenue;
   final double campaignRevenue;
+  final double governmentRevenue;
   final double taxTotal;
+  final double cessTotal;
+  final double otherStatutoryTaxTotal;
   final int activeSubs;
   final int activeCampaigns;
   final int? invoiceCount;
@@ -224,7 +257,10 @@ class RecentReport {
     this.totalRevenue = 0.0,
     this.subRevenue = 0.0,
     this.campaignRevenue = 0.0,
+    this.governmentRevenue = 0.0,
     this.taxTotal = 0.0,
+    this.cessTotal = 0.0,
+    this.otherStatutoryTaxTotal = 0.0,
     this.activeSubs = 0,
     this.activeCampaigns = 0,
     this.invoiceCount,
@@ -239,9 +275,10 @@ class RecentReport {
     Map<String, dynamic> params = {};
     if (json['params'] is Map) {
       params = Map<String, dynamic>.from(json['params']);
-    } else if (json['params'] is String) {
+    } else if (json['params'] is String && (json['params'] as String).trim().isNotEmpty) {
       try {
-        // try parse json string if needed
+        final decoded = jsonDecode(json['params'] as String);
+        if (decoded is Map) params = Map<String, dynamic>.from(decoded);
       } catch (_) {}
     }
 
@@ -272,13 +309,26 @@ class RecentReport {
     final title = (params['title'] ?? json['title'] ?? json['name'] ?? defaultTitle).toString();
 
     // Summary sub-object or top level
-    final summaryMap = json['summary'] is Map ? Map<String, dynamic>.from(json['summary']) : json;
+    Map<String, dynamic> summaryMap = {};
+    if (json['summary'] is Map) {
+      summaryMap = Map<String, dynamic>.from(json['summary']);
+    } else if (json['summary'] is String && (json['summary'] as String).trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(json['summary'] as String);
+        if (decoded is Map) summaryMap = Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    } else {
+      summaryMap = json;
+    }
     final totalBilled = double.tryParse((summaryMap['totalBilled'] ?? summaryMap['total_billed'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final pendingDues = double.tryParse((summaryMap['pendingDues'] ?? summaryMap['pending_dues'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final totalRevenue = double.tryParse((summaryMap['totalRevenue'] ?? summaryMap['total_revenue'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final subRevenue = double.tryParse((summaryMap['subRevenue'] ?? summaryMap['sub_revenue'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final campaignRevenue = double.tryParse((summaryMap['campaignRevenue'] ?? summaryMap['campaign_revenue'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
+    final governmentRevenue = double.tryParse((summaryMap['governmentRevenue'] ?? summaryMap['government_revenue'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final taxTotal = double.tryParse((summaryMap['taxTotal'] ?? summaryMap['tax_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
+    final cessTotal = double.tryParse((summaryMap['cessTotal'] ?? summaryMap['cess_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
+    final otherStatutoryTaxTotal = double.tryParse((summaryMap['otherStatutoryTaxTotal'] ?? summaryMap['other_statutory_tax_total'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0;
     final activeSubs = int.tryParse((summaryMap['activeSubs'] ?? summaryMap['active_subscriptions'] ?? 0).toString()) ?? 0;
     final activeCampaigns = int.tryParse((summaryMap['activeCampaigns'] ?? summaryMap['active_campaigns'] ?? 0).toString()) ?? 0;
 
@@ -289,12 +339,16 @@ class RecentReport {
       invCount = (summaryMap['invoices'] as List).length;
     }
 
+    final reportFormat = (fileUrl != null && fileUrl.toLowerCase().endsWith('.xlsx'))
+        ? ReportFormat.xlsx
+        : ReportFormat.csv;
+
     return RecentReport(
       id: id,
       title: title,
       period: period,
       dateText: dateText,
-      format: ReportFormat.csv,
+      format: reportFormat,
       fileSizeText: fileSizeText,
       content: content,
       reportType: repType,
@@ -305,7 +359,10 @@ class RecentReport {
       totalRevenue: totalRevenue,
       subRevenue: subRevenue,
       campaignRevenue: campaignRevenue,
+      governmentRevenue: governmentRevenue,
       taxTotal: taxTotal,
+      cessTotal: cessTotal,
+      otherStatutoryTaxTotal: otherStatutoryTaxTotal,
       activeSubs: activeSubs,
       activeCampaigns: activeCampaigns,
       invoiceCount: invCount,

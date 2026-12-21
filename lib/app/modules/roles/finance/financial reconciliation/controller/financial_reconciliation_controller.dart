@@ -1,5 +1,7 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
 import '../model/financial_reconciliation_model.dart';
 
@@ -23,6 +25,14 @@ class FinancialReconciliationController extends GetxController {
   final RxBool isLoadingTxns = false.obs;
   final RxBool isAutoMatching = false.obs;
   final RxBool isFinalizing = false.obs;
+
+  // BRS Certificate Completion State (ReconciliationCompletePage parity)
+  final RxString completedAccountName = ''.obs;
+  final RxString completedPeriod = ''.obs;
+  final RxString completedBalance = '₹0.00'.obs;
+  final RxString completedMatchedRate = '100%'.obs;
+  final RxString completedDiscrepancy = ''.obs;
+  final RxString completedStatementRef = ''.obs;
 
   @override
   void onInit() {
@@ -161,20 +171,36 @@ class FinancialReconciliationController extends GetxController {
   }
 
   // ==========================================
-  // API: Finalize & Confirm Reconciliation (Admin Panel Parity: No New Page)
+  // API: Finalize & Confirm Reconciliation -> Show BRS Certificate
   // ==========================================
   Future<void> finalizeReconciliation() async {
     isFinalizing.value = true;
     try {
       final acc = selectedAccount.value;
+      final defaultAccountName = acc?.name ?? 'consolidated_corporate_accounts'.tr;
+      final defaultBalance = acc?.ledgerBalance ??
+          (summary.value?.accounts.isNotEmpty == true ? summary.value!.accounts.first.ledgerBalance : '₹0.00');
+      final now = DateTime.now();
+      final defaultPeriod = DateFormat('MMMM yyyy').format(now);
 
       final res = await FinanceService.to.finalizeReconciliation({
-        'statementDate': DateTime.now().toIso8601String(),
-        'accountName': acc?.name ?? 'consolidated_corporate_accounts'.tr,
+        'statementDate': now.toIso8601String(),
+        'accountName': defaultAccountName,
         'accountId': acc?.id ?? 'corporate_all',
       });
 
       if (res.success) {
+        final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+        completedAccountName.value = (data['accountName'] ?? defaultAccountName).toString();
+        completedPeriod.value = (data['period'] ?? defaultPeriod).toString();
+        completedBalance.value = (data['balance'] ?? defaultBalance).toString();
+        completedMatchedRate.value = (data['matchedRate'] ?? '100%').toString();
+        completedDiscrepancy.value = (data['discrepancy'] ?? 'recon_zero_variance_balanced'.tr).toString();
+        final randCode = 1000 + Random().nextInt(9000);
+        completedStatementRef.value = (data['statementRef'] ??
+                'BRS-${now.year}${now.month.toString().padLeft(2, '0')}-$randCode')
+            .toString();
+
         Get.snackbar(
           'reconciliation'.tr,
           'recon_finalized_success'.tr,
@@ -182,10 +208,11 @@ class FinancialReconciliationController extends GetxController {
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
-        // Refresh data and return to Roster
-        await loadTransactions(acc?.id);
-        await loadReconciliationSummary();
-        currentScreenIndex.value = 0;
+        await Future.wait([
+          loadTransactions(acc?.id),
+          loadReconciliationSummary(),
+        ]);
+        currentScreenIndex.value = 2;
       } else {
         Get.snackbar(
           'reconciliation'.tr,

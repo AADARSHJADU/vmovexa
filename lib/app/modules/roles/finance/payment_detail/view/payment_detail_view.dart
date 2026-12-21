@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/payment_detail_controller.dart';
 import '../model/payment_detail_model.dart';
@@ -601,8 +602,25 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                 const SizedBox(height: 8),
               ],
 
-              // Tax Amount (fallback if cgst/sgst/igst are 0)
-              if (pay.taxAmount > 0 && pay.cgstAmount == 0 && pay.sgstAmount == 0 && pay.igstAmount == 0) ...[
+              // GST Compensation Cess
+              if (pay.cessAmount > 0) ...[
+                _buildTaxRow('gst_compensation_cess'.tr, '+ ${currencyFormatter.format(pay.cessAmount)}', isMuted: true),
+                const SizedBox(height: 8),
+              ],
+
+              // Other Statutory Tax
+              if (pay.otherStatutoryTaxAmount > 0) ...[
+                _buildTaxRow('other_statutory_tax'.tr, '+ ${currencyFormatter.format(pay.otherStatutoryTaxAmount)}', isMuted: true),
+                const SizedBox(height: 8),
+              ],
+
+              // Tax Amount (fallback if all 5 heads are 0)
+              if (pay.taxAmount > 0 &&
+                  pay.cgstAmount == 0 &&
+                  pay.sgstAmount == 0 &&
+                  pay.igstAmount == 0 &&
+                  pay.cessAmount == 0 &&
+                  pay.otherStatutoryTaxAmount == 0) ...[
                 _buildTaxRow('tax_amount'.tr, '+ ${currencyFormatter.format(pay.taxAmount)}', isMuted: true),
                 const SizedBox(height: 8),
               ],
@@ -741,7 +759,8 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                 ElevatedButton.icon(
                   onPressed: () async {
                     try {
-                      final uri = Uri.parse(pay.proofUrl!);
+                      final resolved = ApiConstants.resolveFileUrl(pay.proofUrl!);
+                      final uri = Uri.parse(resolved);
                       if (await canLaunchUrl(uri)) {
                         await launchUrl(uri, mode: LaunchMode.externalApplication);
                       }

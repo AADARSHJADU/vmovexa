@@ -138,7 +138,7 @@ class DeviceTelemetryModel {
       ramTotalMb: int.tryParse(json['ram_total_mb']?.toString() ?? json['ramTotalMb']?.toString() ?? ''),
       diskUsagePct: double.tryParse(json['disk_usage_pct']?.toString() ?? json['diskUsagePct']?.toString() ?? ''),
       temperatureCelsius: double.tryParse(json['temperature_celsius']?.toString() ?? json['temperatureCelsius']?.toString() ?? ''),
-      lastHeartbeat: (json['last_heartbeat'] ?? json['lastHeartbeat'] ?? '').toString(),
+      lastHeartbeat: (json['last_heartbeat'] ?? json['lastHeartbeat'] ?? json['captured_at'] ?? '').toString(),
       activeScreensCount: screens,
       mqttConnected: json['mqtt_connected'] == true || json['mqttConnected'] == true,
       satellitesCount: sats,

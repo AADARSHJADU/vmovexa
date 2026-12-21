@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -198,9 +199,51 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
               final isLocal = controller.filePath.value.isNotEmpty && File(controller.filePath.value).existsSync();
               final isRemote = controller.remoteUrl.value.isNotEmpty;
               final fullRemoteUrl = isRemote ? ApiConstants.resolveFileUrl(controller.remoteUrl.value) : '';
-              final isPdf = (controller.fileType.value.toLowerCase() == 'pdf') ||
-                  fullRemoteUrl.toLowerCase().endsWith('.pdf') ||
-                  controller.fileName.value.toLowerCase().endsWith('.pdf');
+              final ext = controller.fileType.value.toLowerCase();
+              final lowerName = controller.fileName.value.toLowerCase();
+              final lowerRemote = fullRemoteUrl.toLowerCase();
+              final isPdf = ext == 'pdf' || lowerRemote.endsWith('.pdf') || lowerName.endsWith('.pdf');
+              final isDocFile = ext == 'doc' ||
+                  ext == 'docx' ||
+                  lowerRemote.endsWith('.doc') ||
+                  lowerRemote.endsWith('.docx') ||
+                  lowerName.endsWith('.doc') ||
+                  lowerName.endsWith('.docx');
+              final isNonImageDoc = isPdf || isDocFile;
+
+              Widget buildNonImageCard() {
+                final badgeColor = isPdf ? const Color(0xFFEF4444) : const Color(0xFF38BDF8);
+                final icon = isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined;
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: badgeColor.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: badgeColor, size: 36),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        controller.fileName.value.isNotEmpty ? controller.fileName.value : 'attached_file'.tr,
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isLocal ? 'ready_to_submit'.tr : 'pdf_stored_securely'.tr,
+                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    ),
+                  ],
+                );
+              }
 
               return Container(
                 height: 200,
@@ -212,43 +255,20 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                 ),
                 alignment: Alignment.center,
                 child: isLocal
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.file(
-                          File(controller.filePath.value),
-                          width: double.infinity,
-                          height: 200,
-                          fit: BoxFit.contain,
-                        ),
-                      )
+                    ? (isNonImageDoc
+                        ? buildNonImageCard()
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.file(
+                              File(controller.filePath.value),
+                              width: double.infinity,
+                              height: 200,
+                              fit: BoxFit.contain,
+                            ),
+                          ))
                     : isRemote
-                        ? (isPdf
-                            ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(14),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFEF4444), size: 36),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    child: Text(
-                                      controller.fileName.value.isNotEmpty ? controller.fileName.value : 'attached_file'.tr,
-                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text('pdf_stored_securely'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10)),
-                                ],
-                              )
+                        ? (isNonImageDoc
+                            ? buildNonImageCard()
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
                                 child: Image.network(
@@ -321,12 +341,42 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
     );
   }
 
-  void _openFullscreen(BuildContext context) {
+  Future<void> _openFullscreen(BuildContext context) async {
     final isLocal = controller.filePath.value.isNotEmpty && File(controller.filePath.value).existsSync();
     final isRemote = controller.remoteUrl.value.isNotEmpty;
     if (!isLocal && !isRemote) return;
 
     final fullRemoteUrl = isRemote ? ApiConstants.resolveFileUrl(controller.remoteUrl.value) : '';
+    final ext = controller.fileType.value.toLowerCase();
+    final lowerName = controller.fileName.value.toLowerCase();
+    final lowerRemote = fullRemoteUrl.toLowerCase();
+    final isNonImageDoc = ext == 'pdf' ||
+        ext == 'doc' ||
+        ext == 'docx' ||
+        lowerName.endsWith('.pdf') ||
+        lowerName.endsWith('.doc') ||
+        lowerName.endsWith('.docx') ||
+        lowerRemote.endsWith('.pdf') ||
+        lowerRemote.endsWith('.doc') ||
+        lowerRemote.endsWith('.docx');
+
+    if (isNonImageDoc) {
+      if (isRemote && fullRemoteUrl.isNotEmpty) {
+        final uri = Uri.tryParse(fullRemoteUrl);
+        if (uri != null) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      } else {
+        Get.snackbar(
+          controller.fileName.value.isNotEmpty ? controller.fileName.value : 'document_details'.tr,
+          'ready_to_submit'.tr,
+          backgroundColor: const Color(0xFF15151F),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+      return;
+    }
 
     Get.dialog(
       Dialog(

@@ -318,22 +318,26 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
 
   Widget _buildDocumentsList() {
     return Obx(
-      () => Column(
-        children: controller.documents
-            .map(
-              (doc) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _DocumentCard(
-                  document: doc,
-                  onTap: () => controller.onDocumentTap(doc),
-                  onDelete: doc.status != DocumentReqStatus.notUploaded && doc.status != DocumentReqStatus.uploaded
-                      ? () => controller.deleteDocument(doc.id)
-                      : null,
+      () {
+        final canEdit = !controller.isVerified.value || controller.isRejected.value;
+        return Column(
+          children: controller.documents
+              .map(
+                (doc) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _DocumentCard(
+                    document: doc,
+                    isLocked: !canEdit,
+                    onTap: () => controller.onDocumentTap(doc),
+                    onDelete: canEdit && doc.status != DocumentReqStatus.notUploaded
+                        ? () => controller.deleteDocument(doc.id)
+                        : null,
+                  ),
                 ),
-              ),
-            )
-            .toList(),
-      ),
+              )
+              .toList(),
+        );
+      },
     );
   }
 
@@ -377,11 +381,13 @@ class _DocumentCard extends StatelessWidget {
   final DocumentRequirement document;
   final VoidCallback onTap;
   final VoidCallback? onDelete;
+  final bool isLocked;
 
   const _DocumentCard({
     required this.document,
     required this.onTap,
     this.onDelete,
+    this.isLocked = false,
   });
 
   static const Color kCardBg = DriverDocumentsView.kCardBg;
@@ -567,7 +573,7 @@ class _DocumentCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ] else ...[
+            ] else if (!isLocked) ...[
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,

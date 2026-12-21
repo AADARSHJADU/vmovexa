@@ -5,6 +5,8 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/driver_staff/views/driver_staff_view.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class ScheduleSlotController extends GetxController {
@@ -28,8 +30,11 @@ class ScheduleSlotController extends GetxController {
   // Resource Lists
   final RxList<Map<String, dynamic>> allVehicles = <Map<String, dynamic>>[].obs;
   final RxList<Map<String, dynamic>> routeVehicles = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> unavailableRouteVehicles = <Map<String, dynamic>>[].obs;
   final RxList<Map<String, dynamic>> routes = <Map<String, dynamic>>[].obs;
   final RxList<Map<String, dynamic>> drivers = <Map<String, dynamic>>[].obs;
+  final RxnString skippedDriverNotice = RxnString();
+  VehicleSlotModel? _editSlotMeta;
 
   // Section 1: Transit Corridor & Vehicle Assignment
   final RxnString selectedRouteId = RxnString();
@@ -123,7 +128,9 @@ class ScheduleSlotController extends GetxController {
         }
 
         if (slotData != null) {
+          _editSlotMeta = slotData;
           _populateFromSlot(slotData);
+          _ensureEditMetaInOptions(slotData);
           if (selectedRouteId.value != null && selectedRouteId.value!.isNotEmpty) {
             await loadRouteVehicles(selectedRouteId.value!);
           }
@@ -162,11 +169,41 @@ class ScheduleSlotController extends GetxController {
     notesController.text = s.notes ?? '';
   }
 
-  static const String _excludedStatuses = 'pending_approval,pending,rejected';
-
-  static bool _isAllowedStatus(String rawStatus) {
-    final st = rawStatus.trim().toLowerCase();
-    return st != 'pending_approval' && st != 'pending' && st != 'rejected';
+  void _ensureEditMetaInOptions(VehicleSlotModel s) {
+    if (s.routeId.isNotEmpty && !routes.any((r) => r['id'] == s.routeId)) {
+      routes.add({
+        'id': s.routeId,
+        'label': '${s.routeName ?? s.routeId} — [${'eligibility.unavailable'.tr}]',
+        'name': s.routeName ?? s.routeId,
+        'code': s.routeCode ?? '',
+        'start_point': s.routeStartPoint ?? '',
+        'end_point': s.routeEndPoint ?? '',
+        'distance_km': s.routeDistanceKm ?? 0.0,
+        'status': 'inactive',
+      });
+    }
+    if (s.driverId != null &&
+        s.driverId!.isNotEmpty &&
+        !drivers.any((d) => d['id'] == s.driverId)) {
+      final elig = SlotEligibility.evaluateDriver(
+        status: s.driverStatus ?? 'inactive',
+        documentsVerified: false,
+      );
+      drivers.add({
+        'id': s.driverId!,
+        'label': SlotEligibility.formatDriverOptionLabel(
+          name: s.driverName ?? s.driverId!,
+          phone: s.driverPhone ?? '',
+          empId: s.driverEmpId ?? '',
+          eligibility: elig,
+        ),
+        'name': s.driverName ?? s.driverId!,
+        'phone': s.driverPhone ?? '',
+        'emp_id': s.driverEmpId ?? '',
+        'status': s.driverStatus ?? '',
+        'eligibility': elig,
+      });
+    }
   }
 
   Future<void> _fetchResources() async {
@@ -192,23 +229,25 @@ class ScheduleSlotController extends GetxController {
     try {
       final vRes = await _fleetService.getVehicles(
         limit: 100,
-        excludeStatus: _excludedStatuses,
+        status: SlotEligibility.validVehicleStatusList.join(','),
       );
       if (vRes.success && vRes.data != null) {
         final map = <String, Map<String, dynamic>>{};
         for (final VehicleItemModel v in vRes.data!) {
-          if (!_isAllowedStatus(v.status)) continue;
+          final elig = SlotEligibility.evaluateVehicle(v.status);
+          if (!elig.eligible) continue;
           final idStr = v.id.toString().trim();
           if (idStr.isEmpty) continue;
+          final baseName = v.busNumber.isNotEmpty
+              ? (v.model.isNotEmpty ? '${v.busNumber} (${v.model})' : v.busNumber)
+              : (v.registrationNumber.isNotEmpty
+                  ? (v.model.isNotEmpty
+                      ? '${v.registrationNumber} (${v.model})'
+                      : v.registrationNumber)
+                  : '${'bus_hash_prefix'.tr}$idStr');
           map[idStr] = {
             'id': idStr,
-            'label': v.busNumber.isNotEmpty
-                ? (v.model.isNotEmpty ? '${v.busNumber} (${v.model})' : v.busNumber)
-                : (v.registrationNumber.isNotEmpty
-                    ? (v.model.isNotEmpty
-                        ? '${v.registrationNumber} (${v.model})'
-                        : v.registrationNumber)
-                    : '${'bus_hash_prefix'.tr}$idStr'),
+            'label': '$baseName — [${elig.tag}]',
             'bus_number':
                 v.busNumber.isNotEmpty ? v.busNumber : v.registrationNumber,
             'plate': v.registrationNumber,
@@ -216,6 +255,7 @@ class ScheduleSlotController extends GetxController {
             'route_id': v.routeId?.toString() ?? '',
             'assigned_driver_id': v.assignedDriverId?.toString() ?? '',
             'status': v.status,
+            'eligibility': elig,
           };
         }
         allVehicles.assignAll(map.values.toList());
@@ -231,22 +271,25 @@ class ScheduleSlotController extends GetxController {
     try {
       final rRes = await _fleetService.getRoutes(
         limit: 100,
-        excludeStatus: _excludedStatuses,
+        status: 'active',
       );
       if (rRes.success && rRes.data != null) {
         final map = <String, Map<String, dynamic>>{};
         for (final RouteItemModel r in rRes.data!) {
-          if (!_isAllowedStatus(r.status)) continue;
+          final elig = SlotEligibility.evaluateRoute(r.status);
+          if (!elig.eligible) continue;
           final idStr = (r.id ?? '').toString().trim();
           if (idStr.isEmpty) continue;
+          final baseLabel = r.code.isNotEmpty ? '${r.name} (${r.code})' : r.name;
           map[idStr] = {
             'id': idStr,
-            'label': r.code.isNotEmpty ? '${r.name} (${r.code})' : r.name,
+            'label': '$baseLabel — [${elig.tag}]',
             'name': r.name,
             'code': r.code,
             'start_point': r.startPoint,
             'end_point': r.endPoint,
             'distance_km': r.totalDistanceKm,
+            'status': r.status,
           };
         }
         routes.assignAll(map.values.toList());
@@ -260,21 +303,27 @@ class ScheduleSlotController extends GetxController {
 
   Future<bool> _fetchDrivers() async {
     try {
-      final dRes = await _fleetService.getDrivers(
-        limit: 100,
-        excludeStatus: _excludedStatuses,
-      );
+      final dRes = await _fleetService.getDrivers(limit: 100);
       if (dRes.success && dRes.data != null) {
+        final sorted = SlotEligibility.sortDriverItems(dRes.data!);
         final map = <String, Map<String, dynamic>>{};
-        for (final DriverItemModel d in dRes.data!) {
-          if (!_isAllowedStatus(d.status)) continue;
+        for (final DriverItemModel d in sorted) {
           final idStr = d.id.toString().trim();
           if (idStr.isEmpty) continue;
+          final elig = SlotEligibility.evaluateDriverItem(d);
           map[idStr] = {
             'id': idStr,
-            'label': d.phone.isNotEmpty ? '${d.name} (${d.phone})' : d.name,
+            'label': SlotEligibility.formatDriverOptionLabel(
+              name: d.name,
+              phone: d.phone,
+              empId: d.empId,
+              eligibility: elig,
+            ),
             'name': d.name,
             'phone': d.phone,
+            'emp_id': d.empId,
+            'status': d.status,
+            'eligibility': elig,
           };
         }
         drivers.assignAll(map.values.toList());
@@ -290,6 +339,7 @@ class ScheduleSlotController extends GetxController {
   Future<void> loadRouteVehicles(String routeId) async {
     if (routeId.isEmpty) {
       routeVehicles.clear();
+      unavailableRouteVehicles.clear();
       return;
     }
 
@@ -308,7 +358,7 @@ class ScheduleSlotController extends GetxController {
         _fleetService.getVehicles(
           routeId: routeId,
           limit: 100,
-          excludeStatus: _excludedStatuses,
+          status: SlotEligibility.validVehicleStatusList.join(','),
         ),
       );
 
@@ -319,6 +369,7 @@ class ScheduleSlotController extends GetxController {
         for (final v in allVehicles) v['id'].toString(): v,
       };
       final merged = <String, Map<String, dynamic>>{};
+      final blocked = <String, Map<String, dynamic>>{};
 
       // 1. From route assignments
       if (assignRes != null && assignRes.success && assignRes.data != null) {
@@ -327,19 +378,29 @@ class ScheduleSlotController extends GetxController {
           if (vid.isEmpty) continue;
           if (fleetVehicleMap.containsKey(vid)) {
             merged[vid] = fleetVehicleMap[vid]!;
-          } else if (!isFleetPortal) {
+          } else {
+            final vElig = SlotEligibility.evaluateVehicle(
+              a.vehicleStatus.isNotEmpty ? a.vehicleStatus : null,
+            );
             final reg = a.vehicleRegNo.isNotEmpty
                 ? a.vehicleRegNo
                 : '${'bus_hash_prefix'.tr}$vid';
-            merged[vid] = {
+            final item = {
               'id': vid,
               'label': a.vehicleModel.isNotEmpty
-                  ? '$reg (${a.vehicleModel})'
-                  : reg,
+                  ? '$reg (${a.vehicleModel}) — [${vElig.tag}]'
+                  : '$reg — [${vElig.tag}]',
               'bus_number': reg,
               'model': a.vehicleModel,
               'assigned_driver_id': '',
+              'status': a.vehicleStatus,
+              'eligibility': vElig,
             };
+            if (vElig.eligible && !isFleetPortal) {
+              merged[vid] = item;
+            } else if (!vElig.eligible) {
+              blocked[vid] = item;
+            }
           }
         }
       }
@@ -347,7 +408,6 @@ class ScheduleSlotController extends GetxController {
       // 2. From direct /vehicles?route_id= query
       if (directRes != null && directRes.success && directRes.data != null) {
         for (final VehicleItemModel v in directRes.data!) {
-          if (!_isAllowedStatus(v.status)) continue;
           final vid = v.id.toString().trim();
           if (vid.isEmpty) continue;
           if (isFleetPortal &&
@@ -355,20 +415,29 @@ class ScheduleSlotController extends GetxController {
               !fleetVehicleMap.containsKey(vid)) {
             continue;
           }
-          merged[vid] = fleetVehicleMap[vid] ??
+          final vElig = SlotEligibility.evaluateVehicle(v.status);
+          final base = v.busNumber.isNotEmpty
+              ? (v.model.isNotEmpty ? '${v.busNumber} (${v.model})' : v.busNumber)
+              : (v.registrationNumber.isNotEmpty
+                  ? v.registrationNumber
+                  : '${'bus_hash_prefix'.tr}$vid');
+          final entry = fleetVehicleMap[vid] ??
               {
                 'id': vid,
-                'label': v.busNumber.isNotEmpty
-                    ? (v.model.isNotEmpty ? '${v.busNumber} (${v.model})' : v.busNumber)
-                    : (v.registrationNumber.isNotEmpty
-                        ? v.registrationNumber
-                        : '${'bus_hash_prefix'.tr}$vid'),
+                'label': '$base — [${vElig.tag}]',
                 'bus_number':
                     v.busNumber.isNotEmpty ? v.busNumber : v.registrationNumber,
                 'plate': v.registrationNumber,
                 'model': v.model,
                 'assigned_driver_id': v.assignedDriverId?.toString() ?? '',
+                'status': v.status,
+                'eligibility': vElig,
               };
+          if (vElig.eligible) {
+            merged[vid] = entry;
+          } else {
+            blocked[vid] = entry;
+          }
         }
       }
 
@@ -379,17 +448,31 @@ class ScheduleSlotController extends GetxController {
         }
       }
 
-      // 4. Preserve existing saved vehicle in edit mode
+      // 4. Preserve existing saved vehicle in edit mode so status warning displays
       final currentVid = selectedVehicleId.value;
       if (isEditMode &&
           currentVid != null &&
           currentVid.isNotEmpty &&
-          !merged.containsKey(currentVid) &&
-          fleetVehicleMap.containsKey(currentVid)) {
-        merged[currentVid] = fleetVehicleMap[currentVid]!;
+          !merged.containsKey(currentVid)) {
+        if (fleetVehicleMap.containsKey(currentVid)) {
+          merged[currentVid] = fleetVehicleMap[currentVid]!;
+        } else if (_editSlotMeta != null && _editSlotMeta!.vehicleId == currentVid) {
+          final vElig = SlotEligibility.evaluateVehicle(_editSlotMeta!.vehicleStatus);
+          final reg = _editSlotMeta!.busNumber ?? _editSlotMeta!.vehiclePlate ?? currentVid;
+          merged[currentVid] = {
+            'id': currentVid,
+            'label': '$reg — [${vElig.tag}]',
+            'bus_number': reg,
+            'model': _editSlotMeta!.vehicleModel ?? '',
+            'assigned_driver_id': '',
+            'status': _editSlotMeta!.vehicleStatus ?? '',
+            'eligibility': vElig,
+          };
+        }
       }
 
       routeVehicles.assignAll(merged.values.toList());
+      unavailableRouteVehicles.assignAll(blocked.values.toList());
 
       if (currentVid != null &&
           currentVid.isNotEmpty &&
@@ -405,8 +488,10 @@ class ScheduleSlotController extends GetxController {
   void onRouteChanged(String? routeId) {
     selectedRouteId.value = routeId;
     fieldErrors.remove('route_id');
+    skippedDriverNotice.value = null;
     if (routeId == null || routeId.isEmpty) {
       routeVehicles.clear();
+      unavailableRouteVehicles.clear();
       selectedVehicleId.value = null;
       conflictWarning.value = null;
       return;
@@ -417,6 +502,7 @@ class ScheduleSlotController extends GetxController {
   void onVehicleChanged(String? vehicleId) {
     selectedVehicleId.value = vehicleId;
     fieldErrors.remove('vehicle_id');
+    skippedDriverNotice.value = null;
 
     if (vehicleId != null && vehicleId.isNotEmpty) {
       final v = routeVehicles.firstWhereOrNull((x) => x['id'] == vehicleId) ??
@@ -424,10 +510,18 @@ class ScheduleSlotController extends GetxController {
       final autoDriverId = v?['assigned_driver_id']?.toString() ?? '';
       if (autoDriverId.isNotEmpty &&
           (selectedDriverId.value == null || selectedDriverId.value!.isEmpty)) {
-        final exists = drivers.any((d) => d['id'] == autoDriverId);
-        if (exists) {
-          selectedDriverId.value = autoDriverId;
-          fieldErrors.remove('driver_id');
+        final cand = drivers.firstWhereOrNull((d) => d['id'] == autoDriverId);
+        if (cand != null) {
+          final elig = cand['eligibility'] as DriverEligibilityResult?;
+          if (elig == null || elig.eligible) {
+            selectedDriverId.value = autoDriverId;
+            fieldErrors.remove('driver_id');
+          } else {
+            skippedDriverNotice.value = 'eligibility.skipped_default_driver_notice'.trParams({
+              'name': (cand['name'] ?? '').toString(),
+              'tag': elig.optionTag,
+            });
+          }
         }
       }
     }
@@ -435,6 +529,7 @@ class ScheduleSlotController extends GetxController {
   }
 
   void onDriverChanged(String? driverId) {
+    skippedDriverNotice.value = null;
     selectedDriverId.value = driverId;
     fieldErrors.remove('driver_id');
   }
@@ -574,6 +669,84 @@ class ScheduleSlotController extends GetxController {
         allVehicles.firstWhereOrNull((v) => v['id'] == id);
   }
 
+  Map<String, dynamic>? get selectedDriverObj {
+    final id = selectedDriverId.value;
+    if (id == null) return null;
+    return drivers.firstWhereOrNull((d) => d['id'] == id);
+  }
+
+  RouteEligibilityResult? get selectedRouteEligibility {
+    final r = selectedRouteObj;
+    if (r == null) return null;
+    return SlotEligibility.evaluateRoute(r['status']?.toString());
+  }
+
+  VehicleEligibilityResult? get selectedVehicleEligibility {
+    final v = selectedVehicleObj;
+    if (v == null) return null;
+    final stored = v['eligibility'];
+    if (stored is VehicleEligibilityResult) return stored;
+    return SlotEligibility.evaluateVehicle(v['status']?.toString());
+  }
+
+  DriverEligibilityResult? get selectedDriverEligibility {
+    final d = selectedDriverObj;
+    if (d == null) return null;
+    final stored = d['eligibility'];
+    if (stored is DriverEligibilityResult) return stored;
+    return null;
+  }
+
+  ({int active, int inactive, int docPending}) get driverRosterStats {
+    int active = 0;
+    int inactive = 0;
+    int docPending = 0;
+    for (final d in drivers) {
+      final elig = d['eligibility'] as DriverEligibilityResult?;
+      if (elig == null) continue;
+      if (elig.eligible) {
+        active++;
+      } else {
+        if (!elig.isStatusActive) inactive++;
+        if (!elig.isDocVerified) docPending++;
+      }
+    }
+    return (active: active, inactive: inactive, docPending: docPending);
+  }
+
+  String get excludedVehiclesSummary {
+    return unavailableRouteVehicles
+        .map((uv) {
+          final name = (uv['bus_number'] ?? '#${uv['id']}').toString();
+          final tag = (uv['eligibility'] as VehicleEligibilityResult?)?.tag ??
+              SlotEligibility.evaluateVehicle(uv['status']?.toString()).tag;
+          return '$name ($tag)';
+        })
+        .join(', ');
+  }
+
+  void goToRoutesList() {
+    Get.toNamed(Routes.ROUTES_LIST)?.then((_) => _fetchRoutes());
+  }
+
+  void goToDriversRoster() {
+    Get.to(
+      () => Scaffold(
+        backgroundColor: const Color(0xFF0A0B14),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF0A0B14),
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.white),
+          title: Text(
+            'drivers_roster'.tr,
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        body: const SafeArea(child: DriverStaffListView()),
+      ),
+    )?.then((_) => _fetchDrivers());
+  }
+
   String get shiftDurationStr =>
       VehicleSlotModel.calculateDuration(startTime.value, endTime.value);
 
@@ -617,14 +790,24 @@ class ScheduleSlotController extends GetxController {
 
   Future<void> submitForm() async {
     final errors = <String, String>{};
+    final routeElig = selectedRouteEligibility;
+    final vehElig = selectedVehicleEligibility;
+    final drvElig = selectedDriverEligibility;
+
     if (selectedRouteId.value == null || selectedRouteId.value!.isEmpty) {
       errors['route_id'] = 'please_select_route_err'.tr;
+    } else if (routeElig != null && !routeElig.eligible && routeElig.reason != null) {
+      errors['route_id'] = routeElig.reason!;
     }
     if (selectedVehicleId.value == null || selectedVehicleId.value!.isEmpty) {
       errors['vehicle_id'] = 'please_select_vehicle_err'.tr;
+    } else if (vehElig != null && !vehElig.eligible && vehElig.reason != null) {
+      errors['vehicle_id'] = vehElig.reason!;
     }
     if (selectedDriverId.value == null || selectedDriverId.value!.isEmpty) {
       errors['driver_id'] = 'please_select_driver_err'.tr;
+    } else if (drvElig != null && !drvElig.eligible && drvElig.reason != null) {
+      errors['driver_id'] = drvElig.reason!;
     }
     if (startTime.value.isEmpty) {
       errors['start_time'] = 'start_time_required_err'.tr;

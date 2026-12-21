@@ -152,8 +152,7 @@ class ConnectivityTroubleshootingController extends GetxController {
         telemetry.value = DeviceTelemetryModel(
           deviceId: devId,
           status: isOnline ? 'online' : 'offline',
-          cellularNetwork: selectedDevice.value?.simNetwork ?? '4G LTE',
-          activeScreensCount: 2,
+          cellularNetwork: selectedDevice.value?.simNetwork ?? '',
           mqttConnected: isOnline,
         );
       }
@@ -205,10 +204,12 @@ class ConnectivityTroubleshootingController extends GetxController {
     isTestingConnection.value = true;
     try {
       final devId = selectedDevice.value!.idStr;
+      final sw = Stopwatch()..start();
       final res = await _techService.runConnectivityTest(
         devId,
         testType: 'full_diagnostics',
       );
+      sw.stop();
 
       if (res.success && res.data is ConnectivityTestModel) {
         latestTest.value = res.data as ConnectivityTestModel;
@@ -216,9 +217,12 @@ class ConnectivityTroubleshootingController extends GetxController {
 
       await loadDeviceData(devId);
 
+      final pingMs = latestTest.value?.latency ?? sw.elapsedMilliseconds;
+      final lossPct = latestTest.value?.packetLoss ?? 0;
+
       Get.snackbar(
         'connectivity_test_recorded'.tr,
-        '${'ping_latency_is'.tr}${latestTest.value?.latency ?? 32} ms, ${'packet_loss_rssi'.tr}${latestTest.value?.packetLoss ?? 0}%',
+        '${'ping_latency_is'.tr}$pingMs ms, ${'packet_loss_rssi'.tr}$lossPct%',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,

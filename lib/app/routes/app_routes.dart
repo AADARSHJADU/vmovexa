@@ -92,6 +92,7 @@ abstract class Routes {
   static const CAMPAIGN_DETAILS = '/campaign-details';
   static const CAMPAIGN_ANALYTICS = '/campaign-analytics';
   static const ADVERTISER_LEADS = '/advertiser-leads';
+  static const ADVERTISER_LEAD_DETAILS = '/advertiser-lead-details';
   static const ADVERTISER_REPORTS = '/advertiser-reports';
   static const ADVERTISER_BILLING = '/advertiser-billing';
   static const ADVERTISER_PROFILE = '/advertiser-profile';
@@ -111,6 +112,7 @@ abstract class Routes {
   static const GOV_COMPLIANCE_REPORTS = '/government-compliance-reports';
   static const GOV_LIVE_TRACKING = '/government-live-tracking';
   static const GOV_LEADS = '/government-leads';
+  static const GOV_LEAD_DETAILS = '/government-lead-details';
   static const GOV_HELP_SUPPORT = '/government-help-support';
   static const GOV_RAISE_TICKET = '/government-raise-ticket';
   static const GOV_SUPPORT_HISTORY = '/government-support-history';
@@ -121,6 +123,7 @@ abstract class Routes {
   static const TECHNICIAN_WORK_ORDERS = '/technician-work-orders';
   static const TECHNICIAN_WORK_ORDER_DETAILS = '/technician-work-order-details';
   static const TECH_EDGE_SETUP = '/technician-edge-setup';
+  static const EDGE_DEVICE_DETAILS = '/edge-device-details';
   static const REGISTER_DISPLAY_DEVICE = '/register-display-device';
   static const HARDWARE_CONFIGURATION = '/hardware-configuration';
   static const GPS_INSTALLATION = '/gps-installation';
@@ -143,6 +146,7 @@ abstract class Routes {
   static const DRIVER_INCIDENT_DETAILS = '/driver-incident-details';
   static const DRIVER_SCHEDULE = '/driver-schedule';
   static const DRIVER_PROFILE = '/driver-profile';
+  static const DRIVER_EDIT_PROFILE = '/driver-edit-profile';
   static const DRIVER_DOCUMENT = '/driver-documents';
   static const DRIVER_HELP_SUPPORT = '/driver-help-support';
   static const DRIVER_SUPPORT_HISTORY = '/driver-support-history';

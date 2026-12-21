@@ -75,6 +75,8 @@ class PaymentDetailModel {
   final double cgstAmount;
   final double sgstAmount;
   final double igstAmount;
+  final double cessAmount;
+  final double otherStatutoryTaxAmount;
   final double taxAmount;
   final double totalAmount;
 
@@ -160,6 +162,8 @@ class PaymentDetailModel {
     required this.cgstAmount,
     required this.sgstAmount,
     required this.igstAmount,
+    this.cessAmount = 0.0,
+    this.otherStatutoryTaxAmount = 0.0,
     required this.taxAmount,
     required this.totalAmount,
     this.invoiceId,
@@ -323,6 +327,8 @@ class PaymentDetailModel {
     final cgstAmt = double.tryParse((invoice?['cgst_amount'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
     final sgstAmt = double.tryParse((invoice?['sgst_amount'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
     final igstAmt = double.tryParse((invoice?['igst_amount'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
+    final cessAmt = double.tryParse((invoice?['cess_amount'] ?? invoice?['cess'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
+    final otherTaxAmt = double.tryParse((invoice?['other_statutory_tax_amount'] ?? invoice?['otherStatutoryTax'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
     final taxAmt = double.tryParse((invoice?['tax_amount'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
 
     // Dates
@@ -497,6 +503,8 @@ class PaymentDetailModel {
       cgstAmount: cgstAmt,
       sgstAmount: sgstAmt,
       igstAmount: igstAmt,
+      cessAmount: cessAmt,
+      otherStatutoryTaxAmount: otherTaxAmt,
       taxAmount: taxAmt,
       totalAmount: totalAmt,
       invoiceId: invoice?['id']?.toString(),

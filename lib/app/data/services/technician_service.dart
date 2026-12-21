@@ -551,7 +551,30 @@ class TechnicianService extends GetxService {
     );
   }
 
-  /// GET /edge-devices/package/download
+  /// GET /edge-devices/package/download — Downloads VMOVEXA Core ZIP to phone Downloads storage.
+  Future<({bool success, String? filePath, String? fileName, String? errorMessage})>
+      downloadAndSaveEdgeCorePackage() async {
+    final dlRes = await _http.downloadBinary(
+      ApiConstants.edgeDevicePackageDownload,
+      requiresAuth: true,
+      isApiEndpoint: true,
+    );
+    if (!dlRes.success || dlRes.bytes == null || dlRes.bytes!.isEmpty) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: dlRes.errorMessage ?? 'download_failed'.tr,
+      );
+    }
+
+    final rawName = (dlRes.filename != null && dlRes.filename!.trim().isNotEmpty)
+        ? dlRes.filename!.trim()
+        : 'vmovexa-edge-core-v1.0.zip';
+    return _saveBinaryToDownloads(bytes: dlRes.bytes!, rawFileName: rawName);
+  }
+
+  /// GET /edge-devices/package/download (Legacy JSON fallback)
   Future<ApiResponseModel<dynamic>> getEdgeDevicePackageDownload() async {
     return _http.get(
       ApiConstants.edgeDevicePackageDownload,
@@ -936,8 +959,15 @@ class TechnicianService extends GetxService {
     final rawName = (dlRes.filename != null && dlRes.filename!.trim().isNotEmpty)
         ? dlRes.filename!.trim()
         : fallbackName;
-    final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    return _saveBinaryToDownloads(bytes: dlRes.bytes!, rawFileName: rawName);
+  }
 
+  Future<({bool success, String? filePath, String? fileName, String? errorMessage})>
+      _saveBinaryToDownloads({
+    required List<int> bytes,
+    required String rawFileName,
+  }) async {
+    final safeName = rawFileName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
     final candidateDirs = <Directory>[
       Directory('/storage/emulated/0/Download'),
       Directory('/storage/emulated/0/Downloads'),
@@ -951,7 +981,7 @@ class TechnicianService extends GetxService {
           if (dir.path != Directory.systemTemp.path) continue;
         }
         final targetFile = File('${dir.path}/$safeName');
-        await targetFile.writeAsBytes(dlRes.bytes!, flush: true);
+        await targetFile.writeAsBytes(bytes, flush: true);
         return (
           success: true,
           filePath: targetFile.path,

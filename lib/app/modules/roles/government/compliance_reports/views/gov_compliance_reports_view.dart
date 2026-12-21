@@ -84,6 +84,10 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
 
                 // 5. Pagination
                 _buildPaginationSection(),
+                const SizedBox(height: 16),
+
+                // 6. Impressions by Location (from adAnalytics.advertisements)
+                _buildLocationImpressionsSection(),
                 const SizedBox(height: 24),
               ],
             ),
@@ -283,6 +287,128 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 );
               }),
             ],
+          ),
+          const SizedBox(height: 12),
+
+          // Excel Campaign Selector + Direct Export Excel Bar
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.cardBorder, width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.table_view_rounded, color: Color(0xFF60A5FA), size: 15),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'gov_reports.excel_campaign'.tr,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Obx(() {
+                        final opts = controller.excelCampaignOptions;
+                        final selected = controller.selectedExcelCampaign.value;
+                        final safeVal = (selected == 'all' || opts.any((o) => o['id'] == selected))
+                            ? selected
+                            : 'all';
+                        return Container(
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: safeVal,
+                              isExpanded: true,
+                              dropdownColor: AppColors.cardBg,
+                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                              items: [
+                                DropdownMenuItem<String>(
+                                  value: 'all',
+                                  child: Text('gov_analytics.all_campaigns'.tr, overflow: TextOverflow.ellipsis),
+                                ),
+                                ...opts.map(
+                                  (o) => DropdownMenuItem<String>(
+                                    value: o['id'],
+                                    child: Text(o['name'] ?? '—', overflow: TextOverflow.ellipsis),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (val) {
+                                if (val != null) {
+                                  controller.selectedExcelCampaign.value = val;
+                                }
+                              },
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() {
+                      final isExp = controller.isExporting.value;
+                      return InkWell(
+                        onTap: isExp ? null : () => controller.exportExcel(),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 15),
+                              const SizedBox(width: 5),
+                              Text(
+                                'gov_analytics.export_excel'.tr,
+                                style: const TextStyle(
+                                  color: Color(0xFF34D399),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'gov_reports.excel_note'.tr,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -942,6 +1068,139 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
         ),
       ),
     );
+  }
+
+  // 6. Impressions by Location Section (from adAnalytics.advertisements)
+  Widget _buildLocationImpressionsSection() {
+    return Obx(() {
+      final rows = controller.locationImpressionRows;
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.location_on_outlined, color: Color(0xFF60A5FA), size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'gov_reports.impressions_by_location'.tr,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'gov_reports.impressions_by_location_sub'.tr,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Text(
+                    '${rows.length}',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'gov_analytics.no_location_impressions'.tr,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                ),
+              )
+            else
+              ...rows.map((r) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              r['locationName']?.toString() ?? '—',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${r['campaignName']} · ${r['adName']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                        ),
+                        child: Text(
+                          '${r['impressions'] ?? 0}',
+                          style: const TextStyle(
+                            color: Color(0xFF60A5FA),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      );
+    });
   }
 
   // 5. Pagination Section

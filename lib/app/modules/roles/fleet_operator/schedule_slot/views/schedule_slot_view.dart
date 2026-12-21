@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import '../controllers/schedule_slot_controller.dart';
 
 class ScheduleSlotView extends GetView<ScheduleSlotController> {
@@ -151,6 +152,75 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                   .toList(),
               onChanged: controller.onRouteChanged,
             ),
+            if (controller.routes.isEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 17),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'eligibility.no_active_routes_sched'.tr,
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: controller.goToRoutesList,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          'routes'.tr,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (controller.selectedRouteEligibility != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  EligibilityTagPill(
+                    label: controller.selectedRouteEligibility!.tag,
+                    tone: controller.selectedRouteEligibility!.tone,
+                    showDot: true,
+                  ),
+                  if (!controller.selectedRouteEligibility!.eligible &&
+                      controller.selectedRouteEligibility!.reason != null)
+                    Text(
+                      controller.selectedRouteEligibility!.reason!,
+                      style: const TextStyle(
+                        color: Color(0xFFF87171),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ],
             if (controller.fieldErrors['route_id'] != null)
               _buildErrorText(controller.fieldErrors['route_id']!),
 
@@ -176,17 +246,80 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               enabled: hasRoute && !loadingRouteVeh && routeVehList.isNotEmpty,
               items: routeVehList
                   .map(
-                    (v) => DropdownMenuItem<String>(
-                      value: v['id'].toString(),
-                      child: Text(
-                        v['label'].toString(),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    (v) {
+                      final vElig = v['eligibility'] as VehicleEligibilityResult?;
+                      final isEnabled = (vElig?.eligible ?? true) ||
+                          v['id'] == controller.selectedVehicleId.value;
+                      return DropdownMenuItem<String>(
+                        value: v['id'].toString(),
+                        enabled: isEnabled,
+                        child: Text(
+                          v['label'].toString(),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isEnabled ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                      );
+                    },
                   )
                   .toList(),
               onChanged: controller.onVehicleChanged,
             ),
+            if (controller.selectedVehicleEligibility != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  EligibilityTagPill(
+                    label: controller.selectedVehicleEligibility!.tag,
+                    tone: controller.selectedVehicleEligibility!.tone,
+                    showDot: true,
+                  ),
+                  if (!controller.selectedVehicleEligibility!.eligible &&
+                      controller.selectedVehicleEligibility!.reason != null)
+                    Text(
+                      controller.selectedVehicleEligibility!.reason!,
+                      style: const TextStyle(
+                        color: Color(0xFFF87171),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (hasRoute && !loadingRouteVeh && controller.unavailableRouteVehicles.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'eligibility.excluded_vehicles_notice'.trParams({
+                          'count': '${controller.unavailableRouteVehicles.length}',
+                          'list': controller.excludedVehiclesSummary,
+                        }),
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (controller.fieldErrors['vehicle_id'] != null)
               _buildErrorText(controller.fieldErrors['vehicle_id']!),
 
@@ -251,17 +384,128 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               enabled: controller.drivers.isNotEmpty,
               items: controller.drivers
                   .map(
-                    (d) => DropdownMenuItem<String>(
-                      value: d['id'].toString(),
-                      child: Text(
-                        d['label'].toString(),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    (d) {
+                      final dElig = d['eligibility'] as DriverEligibilityResult?;
+                      final isEnabled = (dElig?.eligible ?? true) ||
+                          d['id'] == controller.selectedDriverId.value;
+                      return DropdownMenuItem<String>(
+                        value: d['id'].toString(),
+                        enabled: isEnabled,
+                        child: Text(
+                          d['label'].toString(),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isEnabled ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                      );
+                    },
                   )
                   .toList(),
               onChanged: controller.onDriverChanged,
             ),
+            if (controller.drivers.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  EligibilityTagPill(
+                    label: 'eligibility.count_active_verified'.trParams({
+                      'count': '${controller.driverRosterStats.active}',
+                    }),
+                    tone: EligibilityTone.emerald,
+                    kind: EligibilityKind.active,
+                  ),
+                  if (controller.driverRosterStats.inactive > 0)
+                    EligibilityTagPill(
+                      label: 'eligibility.count_not_active'.trParams({
+                        'count': '${controller.driverRosterStats.inactive}',
+                      }),
+                      tone: EligibilityTone.rose,
+                      kind: EligibilityKind.inactive,
+                    ),
+                  if (controller.driverRosterStats.docPending > 0)
+                    EligibilityTagPill(
+                      label: 'eligibility.count_doc_pending'.trParams({
+                        'count': '${controller.driverRosterStats.docPending}',
+                      }),
+                      tone: EligibilityTone.amber,
+                      kind: EligibilityKind.docPending,
+                    ),
+                ],
+              ),
+            ],
+            if (controller.selectedDriverEligibility != null) ...[
+              const SizedBox(height: 8),
+              DriverEligibilityBadgeRow(eligibility: controller.selectedDriverEligibility!),
+              if (!controller.selectedDriverEligibility!.eligible &&
+                  controller.selectedDriverEligibility!.reason != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline_rounded, color: Color(0xFFF87171), size: 16),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          controller.selectedDriverEligibility!.reason!,
+                          style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: controller.goToDriversRoster,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDC2626),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            'eligibility.review'.tr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+            if (controller.skippedDriverNotice.value != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, color: Color(0xFFFBBF24), size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        controller.skippedDriverNotice.value!,
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (controller.fieldErrors['driver_id'] != null)
               _buildErrorText(controller.fieldErrors['driver_id']!),
 

@@ -125,7 +125,8 @@ class FleetDetailsController extends GetxController {
         final filtered = res.data!.where((v) {
           final vFleetName = (v.fleetName ?? '').trim().toLowerCase();
           final matchesName = currentFleetName.isNotEmpty && vFleetName == currentFleetName;
-          return matchesName || v.id == currentId;
+          final matchesFleetId = v.fleetId != null && v.fleetId.toString().trim().toLowerCase() == currentId;
+          return matchesName || matchesFleetId;
         }).toList();
 
         assignedVehicles.assignAll(filtered);

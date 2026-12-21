@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/slot_eligibility.dart';
 import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
@@ -302,13 +303,15 @@ class VehicleSlotsController extends GetxController {
   Future<void> loadFormResources() async {
     isLoadingResources.value = true;
     try {
-      final vRes = await _fleetService.getVehicles(limit: 100);
+      final vRes = await _fleetService.getVehicles(
+        limit: 100,
+        status: SlotEligibility.validVehicleStatusList.join(','),
+      );
       if (vRes.success && vRes.data != null) {
-        final activeVehicles = vRes.data!.where((v) {
-          final s = v.status.trim().toLowerCase();
-          return s != 'pending_approval' && s != 'pending' && s != 'rejected';
-        }).toList();
-        vehicles.assignAll((activeVehicles.isNotEmpty ? activeVehicles : vRes.data!)
+        final activeVehicles = vRes.data!
+            .where((v) => SlotEligibility.evaluateVehicle(v.status).eligible)
+            .toList();
+        vehicles.assignAll((activeVehicles)
             .map((v) => {
                   'id': v.id.toString(),
                   'label': v.registrationNumber.isNotEmpty
@@ -329,9 +332,10 @@ class VehicleSlotsController extends GetxController {
     } catch (_) {}
 
     try {
-      final rRes = await _fleetService.getRoutes(limit: 100);
+      final rRes = await _fleetService.getRoutes(limit: 100, status: 'active');
       if (rRes.success && rRes.data != null) {
         routes.assignAll(rRes.data!
+            .where((r) => SlotEligibility.evaluateRoute(r.status).eligible)
             .map((r) => {
                   'id': r.id.toString(),
                   'label': r.code.isNotEmpty ? '[${r.code}] ${r.name}' : r.name,

@@ -642,12 +642,40 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                             Text(_formatCurrency(inv.sgstAmount > 0 ? inv.sgstAmount : inv.taxAmount / 2), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
-                      ] else ...[
+                      ] else if (inv.igstAmount > 0) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('igst'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            Text(_formatCurrency(inv.igstAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ] else if (inv.taxAmount > 0 && inv.cessAmount == 0 && inv.otherStatutoryTaxAmount == 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('gst_18'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                             Text(_formatCurrency(inv.taxAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ],
+                      if (inv.cessAmount > 0) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('gst_compensation_cess'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            Text(_formatCurrency(inv.cessAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ],
+                      if (inv.otherStatutoryTaxAmount > 0) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('other_statutory_tax'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            Text(_formatCurrency(inv.otherStatutoryTaxAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],

@@ -6,6 +6,8 @@ import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import 'package:vmovexa/app/modules/roles/technician/home/controller/home_controller.dart';
+import 'package:vmovexa/app/modules/roles/technician/profile/controller/profile_controller.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../controller/technician_dashboard_controller.dart';
 
@@ -122,9 +124,12 @@ class TechnicianDrawer extends StatelessWidget {
                   _buildDrawerItem(
                     title: 'account_settings'.tr,
                     icon: 'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
-                    onTap: () {
+                    onTap: () async {
                       Get.back();
-                      Get.toNamed(Routes.ACCOUNT_SETTINGS);
+                      final res = await Get.toNamed(Routes.TECHNICIAN_EDIT_PROFILE);
+                      if (res == true && Get.isRegistered<ProfileController>()) {
+                        Get.find<ProfileController>().loadProfileData(showLoader: false);
+                      }
                     },
                   ),
                   _buildDrawerItem(
@@ -140,7 +145,7 @@ class TechnicianDrawer extends StatelessWidget {
                     icon: 'assets/icons/fleet_operator_icons/privacyPolicyA.svg',
                     onTap: () {
                       Get.back();
-                      Get.toNamed(Routes.PRIVACY_POLICY);
+                      Get.toNamed(Routes.PRIVACY_POLICY, arguments: {'role': 'ROLE-CENTRAL-TECH'});
                     },
                   ),
                   _buildDrawerItem(
@@ -148,7 +153,7 @@ class TechnicianDrawer extends StatelessWidget {
                     icon: 'assets/icons/advertiser_ic/termConditionHeaderA.svg',
                     onTap: () {
                       Get.back();
-                      Get.toNamed(Routes.TERMS_CONDITIONS);
+                      Get.toNamed(Routes.TERMS_CONDITIONS, arguments: {'role': 'ROLE-CENTRAL-TECH'});
                     },
                   ),
                   _buildDrawerItem(
@@ -193,19 +198,22 @@ class TechnicianDrawer extends StatelessWidget {
   }
 
   Widget _buildDrawerHeader(TechnicianDashboardController controller) {
-    final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
-    final userName = user?.name ?? 'Central Technician';
-    final userEmail = user?.email ?? 'tech@vmovexa.com';
-    final userRole = user?.role ?? 'ROLE-TECHNICIAN';
-    final rawAvatar = user?.avatarUrl;
-    final avatarUrl = ApiConstants.resolveFileUrl(rawAvatar);
+    final homeCtrl = Get.isRegistered<HomeController>() ? Get.find<HomeController>() : null;
 
-    return InkWell(
-      onTap: () {
-        Get.back();
-        controller.onNavItemTapped(3); // Profile tab
-      },
-      child: Container(
+    Widget buildHeaderContent() {
+      final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
+      final userName = (homeCtrl != null && homeCtrl.technicianName.value.isNotEmpty)
+          ? homeCtrl.technicianName.value
+          : (user?.name ?? 'Central Technician');
+      final userEmail = (homeCtrl != null && homeCtrl.technicianEmail.value.isNotEmpty)
+          ? homeCtrl.technicianEmail.value
+          : (user?.email ?? 'tech@vmovexa.com');
+      final userRole = user?.role ?? 'ROLE-TECHNICIAN';
+      final avatarUrl = homeCtrl != null
+          ? homeCtrl.avatarUrl.value
+          : ApiConstants.resolveFileUrl(user?.avatarUrl);
+
+      return Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
@@ -281,7 +289,15 @@ class TechnicianDrawer extends StatelessWidget {
             const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
           ],
         ),
-      ),
+      );
+    }
+
+    return InkWell(
+      onTap: () {
+        Get.back();
+        controller.onNavItemTapped(3); // Profile tab
+      },
+      child: homeCtrl != null ? Obx(buildHeaderContent) : buildHeaderContent(),
     );
   }
 

@@ -283,7 +283,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           'id': 'fuel',
           'title': 'fuel_ev_health_card'.tr,
           'desc': 'fuel_ev_health_desc'.tr,
-          'count': 'fleet_health_pct_stat'.trParams({'pct': controller.fleetEfficiencyScore.toString()}),
+          'count': controller.fleetEfficiencyScore != null
+              ? 'fleet_health_pct_stat'.trParams({'pct': controller.fleetEfficiencyScore.toString()})
+              : '—',
           'sub': 'telemetry_units_online_sub'.trParams({
             'online': controller.telemetryUnitsOnline.toString(),
             'total': controller.totalVehiclesCount.toString(),
@@ -499,8 +501,11 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   Widget _buildEfficiencyScoreCard() {
     return Obx(() {
       final score = controller.fleetEfficiencyScore;
-      final hasData = score > 0;
+      final hasData = score != null;
       final badgeColor = hasData ? const Color(0xFF10B981) : Colors.grey.shade400;
+      final onTime = controller.onTimeRate;
+      final gpsOnline = controller.pingReliability;
+      final avgSpd = controller.averageSpeed;
 
       return Container(
         width: double.infinity,
@@ -543,14 +548,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   CustomPaint(
                     size: const Size(150, 150),
                     painter: _DonutEfficiencyPainter(
-                      scorePercentage: (score / 100.0).clamp(0.0, 1.0),
+                      scorePercentage: ((score ?? 0) / 100.0).clamp(0.0, 1.0),
                     ),
                   ),
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '$score%',
+                        hasData ? '$score%' : '—',
                         style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
                       ),
                       Row(
@@ -576,9 +581,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildEfficiencySubItem('on_time_dispatch'.tr, '${controller.onTimeRate}%', const Color(0xFF38BDF8)),
-                _buildEfficiencySubItem('ping_reliability'.tr, '${controller.pingReliability}%', const Color(0xFF10B981)),
-                _buildEfficiencySubItem('avg_speed_tab'.tr, '${controller.averageSpeed.toStringAsFixed(1)} km/h', const Color(0xFFA855F7)),
+                _buildEfficiencySubItem('on_time_dispatch'.tr, onTime != null ? '$onTime%' : '—', const Color(0xFF38BDF8)),
+                _buildEfficiencySubItem('gps_devices_online_label'.tr, gpsOnline != null ? '$gpsOnline%' : '—', const Color(0xFF10B981)),
+                _buildEfficiencySubItem('avg_speed_tab'.tr, avgSpd != null ? '${avgSpd.toStringAsFixed(1)} km/h' : '—', const Color(0xFFA855F7)),
               ],
             ),
           ],
@@ -709,7 +714,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${selectedPoint.value} ${selectedPoint.unit}${selectedPoint.isPeak ? " ${"reading_peak".tr}" : ""}',
+                    selectedPoint.value == null
+                        ? 'no_data_label'.tr
+                        : '${selectedPoint.value} ${selectedPoint.unit}${selectedPoint.isPeak ? " ${"reading_peak".tr}" : ""}',
                     style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -766,7 +773,11 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'live_mqtt_units_sub'.tr,
+                          controller.tripsError.value
+                              ? 'analytics.trip_load_failed'.tr
+                              : (controller.tripsLoading.value
+                                  ? 'analytics.loading_trips'.tr
+                                  : 'analytics.based_on_started_trips'.tr),
                           style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -777,10 +788,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'peak_summary'.trParams({
-                    'val': maxVal.toStringAsFixed(1),
-                    'unit': selectedPoint.unit,
-                  }),
+                  controller.hasChartTelemetry
+                      ? 'peak_summary'.trParams({
+                          'val': maxVal.toStringAsFixed(1),
+                          'unit': selectedPoint.unit,
+                        })
+                      : 'analytics.peak_none'.tr,
                   style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -792,7 +805,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   }
 
   Widget _buildChartBarColumn(DailyMetricPoint p, int i, bool isSelected, double maxVal) {
-    final heightPct = (p.value / maxVal).clamp(0.12, 1.0);
+    final val = p.value;
+    final double barHeight = (maxVal > 0 && val != null && val > 0)
+        ? (100 * (val / maxVal).clamp(0.02, 1.0))
+        : 0.0;
     return GestureDetector(
       onTap: () => controller.selectedDayIndex.value = i,
       child: Container(
@@ -818,7 +834,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               width: isSelected ? 24 : 18,
-              height: 100 * heightPct,
+              height: barHeight,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: p.gradientColors,
@@ -826,21 +842,23 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   end: Alignment.topCenter,
                 ),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                border: isSelected ? Border.all(color: Colors.white, width: 1.5) : null,
-                boxShadow: isSelected
+                border: isSelected && barHeight > 0 ? Border.all(color: Colors.white, width: 1.5) : null,
+                boxShadow: isSelected && barHeight > 0
                     ? [BoxShadow(color: p.gradientColors.last.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, -2))]
                     : [],
               ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Container(
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                  ),
-                ),
-              ),
+              child: (val != null && val > 0)
+                  ? Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                        ),
+                      ),
+                    )
+                  : null,
             ),
             const SizedBox(height: 6),
             Text(

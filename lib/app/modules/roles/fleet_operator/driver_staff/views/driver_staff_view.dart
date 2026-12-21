@@ -7,6 +7,7 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 
 class DriverStaffController extends GetxController {
   final searchController = TextEditingController();
@@ -557,20 +558,16 @@ class DriverStaffListView extends StatelessWidget {
   }
 
   Widget _buildDriverCard(BuildContext context, DriverStaffController controller, DriverItemModel d) {
+    final dElig = SlotEligibility.evaluateDriverItem(d);
     Color dutyColor = const Color(0xFF64748B);
-    String dutyLabel = d.status.toUpperCase();
     if (d.isOnDuty) {
       dutyColor = const Color(0xFF3B82F6);
-      dutyLabel = 'ON DUTY';
-    } else if (d.isAvailable) {
+    } else if (dElig.eligible) {
       dutyColor = const Color(0xFF10B981);
-      dutyLabel = 'AVAILABLE';
     } else if (d.isPendingApproval) {
       dutyColor = const Color(0xFFF59E0B);
-      dutyLabel = 'PENDING';
-    } else if (d.isComplianceBlocked) {
+    } else if (d.isComplianceBlocked || dElig.isKycRejected) {
       dutyColor = const Color(0xFFEF4444);
-      dutyLabel = 'BLOCKED';
     }
 
     final avatarUrl = ApiConstants.resolveFileUrl(d.avatarUrl);
@@ -727,58 +724,14 @@ class DriverStaffListView extends StatelessWidget {
                   ),
                 ),
 
-                // Duty & KYC Badges
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: dutyColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: dutyColor.withValues(alpha: 0.4)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(width: 5, height: 5, decoration: BoxDecoration(color: dutyColor, shape: BoxShape.circle)),
-                          const SizedBox(width: 4),
-                          Text(dutyLabel, style: TextStyle(color: dutyColor, fontSize: 9, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    if (d.kycRejected)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
-                        ),
-                        child: Text('kyc_rejected_caps'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 8, fontWeight: FontWeight.bold)),
-                      )
-                    else if (d.isVerified)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
-                        ),
-                        child: Text('verified_caps'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 8, fontWeight: FontWeight.bold)),
-                      )
-                    else
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
-                        ),
-                        child: Text('docs_pending_caps'.tr, style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 8, fontWeight: FontWeight.bold)),
-                      ),
-                  ],
+                // Duty & KYC Badges (unified with SlotEligibility / DriverEligibilityBadges.jsx)
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      DriverEligibilityBadgeRow(eligibility: dElig, compact: true),
+                    ],
+                  ),
                 ),
               ],
             ),

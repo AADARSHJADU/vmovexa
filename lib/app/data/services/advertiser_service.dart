@@ -798,6 +798,76 @@ class AdvertiserService extends GetxService {
     return _http.delete(ApiConstants.notificationDelete(id), requiresAuth: true);
   }
 
+  /// GET /api/v1/campaigns/leads/summary — Per-advertisement scan counts vs. lead counts
+  Future<ApiResponseModel<CampaignLeadSummaryResult>> getCampaignLeadsSummary({
+    int page = 1,
+    int limit = 10,
+    String? search,
+    String sort = 'newest',
+    String? campaignId,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'limit': limit,
+    };
+    if (search != null && search.trim().isNotEmpty) {
+      query['search'] = search.trim();
+    }
+    if (sort.isNotEmpty && sort != 'newest') {
+      query['sort'] = sort;
+    }
+    if (campaignId != null && campaignId.isNotEmpty && campaignId != 'all') {
+      query['campaignId'] = campaignId;
+    }
+
+    final res = await _http.get<List<CampaignLeadSummaryRow>>(
+      ApiConstants.campaignLeadsSummary,
+      queryParams: query,
+      requiresAuth: true,
+      create: (data) => _parseLeadSummaryRows(data),
+    );
+
+    final list = res.data ?? const <CampaignLeadSummaryRow>[];
+    final meta = res.meta ?? const <String, dynamic>{};
+    final pagRaw = meta['pagination'];
+    final pag = pagRaw is Map ? Map<String, dynamic>.from(pagRaw) : const <String, dynamic>{};
+    int parseInt(dynamic v, int fallback) =>
+        v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+    final total = parseInt(pag['total'], list.length);
+    final currentPage = parseInt(pag['page'], page);
+    final currentLimit = parseInt(pag['limit'], limit);
+    final calcPages = currentLimit > 0 ? (total / currentLimit).ceil() : 1;
+    final totalPages = parseInt(pag['totalPages'], calcPages < 1 ? 1 : calcPages);
+
+    final rawCampaigns = meta['campaigns'];
+    final campaigns = rawCampaigns is List
+        ? rawCampaigns
+            .whereType<Map>()
+            .map((e) => CampaignLeadCampaignOption.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : <CampaignLeadCampaignOption>[];
+
+    return ApiResponseModel<CampaignLeadSummaryResult>(
+      success: res.success,
+      message: res.message,
+      error: res.error,
+      errors: res.errors,
+      statusCode: res.statusCode,
+      meta: res.meta,
+      data: CampaignLeadSummaryResult(
+        rows: list,
+        total: total,
+        page: currentPage,
+        limit: currentLimit,
+        totalPages: totalPages < 1 ? 1 : totalPages,
+        scanCount: parseInt(meta['scanCount'], 0),
+        leadCount: parseInt(meta['leadCount'], 0),
+        campaigns: campaigns,
+      ),
+    );
+  }
+
   /// GET /api/v1/campaigns/leads — Paginated campaign QR enquiry leads
   Future<ApiResponseModel<CampaignLeadsPageResult>> getCampaignLeads({
     int page = 1,
@@ -805,6 +875,8 @@ class AdvertiserService extends GetxService {
     String? search,
     String? contact,
     String sort = 'newest',
+    String? campaignId,
+    String? advertisementId,
   }) async {
     final query = <String, dynamic>{
       'page': page,
@@ -819,6 +891,12 @@ class AdvertiserService extends GetxService {
     if (sort.isNotEmpty && sort != 'newest') {
       query['sort'] = sort;
     }
+    if (campaignId != null && campaignId.isNotEmpty && campaignId != 'all') {
+      query['campaignId'] = campaignId;
+    }
+    if (advertisementId != null && advertisementId.isNotEmpty) {
+      query['advertisementId'] = advertisementId;
+    }
 
     final res = await _http.get<List<CampaignLeadModel>>(
       ApiConstants.campaignLeads,
@@ -828,7 +906,8 @@ class AdvertiserService extends GetxService {
     );
 
     final list = res.data ?? const <CampaignLeadModel>[];
-    final pagRaw = res.meta?['pagination'];
+    final meta = res.meta ?? const <String, dynamic>{};
+    final pagRaw = meta['pagination'];
     final pag = pagRaw is Map ? Map<String, dynamic>.from(pagRaw) : const <String, dynamic>{};
     int parseInt(dynamic v, int fallback) =>
         v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
@@ -852,7 +931,76 @@ class AdvertiserService extends GetxService {
         page: currentPage,
         limit: currentLimit,
         totalPages: totalPages < 1 ? 1 : totalPages,
+        scanCount: parseInt(meta['scanCount'], 0),
+        leadCount: parseInt(meta['leadCount'], total),
       ),
+    );
+  }
+
+  /// GET /api/v1/campaigns/leads/:leadId — Individual lead detail
+  Future<ApiResponseModel<CampaignLeadModel>> getCampaignLeadDetails(String leadId) async {
+    return _http.get<CampaignLeadModel>(
+      ApiConstants.campaignLeadOne(leadId),
+      requiresAuth: true,
+      create: (data) {
+        if (data is Map) {
+          return CampaignLeadModel.fromJson(Map<String, dynamic>.from(data));
+        }
+        return const CampaignLeadModel(id: '', name: '', phone: '');
+      },
+    );
+  }
+
+  /// GET /api/v1/campaigns/leads/:leadId/followups — Contact history for one lead
+  Future<ApiResponseModel<List<CampaignLeadFollowupModel>>> getCampaignLeadFollowups(
+    String leadId,
+  ) async {
+    return _http.get<List<CampaignLeadFollowupModel>>(
+      ApiConstants.campaignLeadFollowups(leadId),
+      requiresAuth: true,
+      create: (data) => _parseFollowupList(data),
+    );
+  }
+
+  /// POST /api/v1/campaigns/leads/:leadId/followups — Log follow-up note
+  Future<ApiResponseModel<CampaignLeadFollowupModel?>> addCampaignLeadFollowup(
+    String leadId, {
+    required String method,
+    required String outcome,
+    required String notes,
+    required DateTime contactedAt,
+    DateTime? nextFollowUpAt,
+  }) async {
+    final body = <String, dynamic>{
+      'method': method,
+      'outcome': outcome,
+      'notes': notes.trim(),
+      'contactedAt': contactedAt.toUtc().toIso8601String(),
+      'nextFollowUpAt': nextFollowUpAt?.toUtc().toIso8601String(),
+    };
+
+    return _http.post<CampaignLeadFollowupModel?>(
+      ApiConstants.campaignLeadFollowups(leadId),
+      body: body,
+      requiresAuth: true,
+      create: (data) => data is Map
+          ? CampaignLeadFollowupModel.fromJson(Map<String, dynamic>.from(data))
+          : null,
+    );
+  }
+
+  /// PATCH /api/v1/campaigns/leads/:leadId/contact — Toggle contacted state
+  Future<ApiResponseModel<CampaignLeadModel?>> updateCampaignLeadContacted(
+    String leadId,
+    bool contacted,
+  ) async {
+    return _http.patch<CampaignLeadModel?>(
+      ApiConstants.campaignLeadContact(leadId),
+      body: {'contacted': contacted},
+      requiresAuth: true,
+      create: (data) => data is Map
+          ? CampaignLeadModel.fromJson(Map<String, dynamic>.from(data))
+          : null,
     );
   }
 
@@ -863,6 +1011,34 @@ class AdvertiserService extends GetxService {
       requiresAuth: true,
       create: (data) => _parseLeadList(data),
     );
+  }
+
+  List<CampaignLeadSummaryRow> _parseLeadSummaryRows(dynamic data) {
+    dynamic rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      rawList = data['rows'] ?? data['items'] ?? data['data'];
+    }
+    if (rawList is! List) return <CampaignLeadSummaryRow>[];
+    return rawList
+        .whereType<Map>()
+        .map((e) => CampaignLeadSummaryRow.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  List<CampaignLeadFollowupModel> _parseFollowupList(dynamic data) {
+    dynamic rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      rawList = data['rows'] ?? data['items'] ?? data['followups'] ?? data['data'];
+    }
+    if (rawList is! List) return <CampaignLeadFollowupModel>[];
+    return rawList
+        .whereType<Map>()
+        .map((e) => CampaignLeadFollowupModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   List<CampaignLeadModel> _parseLeadList(dynamic data) {

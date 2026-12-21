@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -109,9 +110,16 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       _buildIssueSymptomsCard(order),
                       const SizedBox(height: 14),
 
-                      // 4. Resolution Summary Card (if resolved/closed)
-                      if (isResolved) ...[
+                      // 4. Resolution Summary Card (when resolution notes exist)
+                      if (order.resolutionNotes != null &&
+                          order.resolutionNotes!.trim().isNotEmpty) ...[
                         _buildResolutionSummaryCard(order),
+                        const SizedBox(height: 14),
+                      ],
+
+                      // 4b. Client Performance Review Card (if rated)
+                      if (order.rating != null && order.rating! > 0) ...[
+                        _buildClientRatingCard(order),
                         const SizedBox(height: 14),
                       ],
 
@@ -122,6 +130,19 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       // 6. Maintenance Depot Location Card
                       _buildDepotCard(order),
                       const SizedBox(height: 14),
+
+                      // 6b. Fleet & Depot Operations Contacts
+                      if (_hasOperationsContacts(order)) ...[
+                        _buildOperationsContactsCard(order),
+                        const SizedBox(height: 14),
+                      ],
+
+                      // 6c. Requesting Tenant Contact
+                      if (order.requestedByName != null &&
+                          order.requestedByName!.trim().isNotEmpty) ...[
+                        _buildRequesterContactCard(order),
+                        const SizedBox(height: 14),
+                      ],
 
                       // 7. Activity Logs & Audit History
                       _buildAuditTrailCard(order),
@@ -262,8 +283,113 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+
+          // 4 Header Summary Tiles (Target Bus, Company, Operating Fleet, Field Site)
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 2.5,
+            children: [
+              _buildSummaryTile(
+                label: 'target_bus_label'.tr,
+                value: order.busNumber,
+                accentColor: const Color(0xFF3B82F6),
+                isMonospace: true,
+              ),
+              _buildSummaryTile(
+                label: 'company_label'.tr,
+                value: order.organizationName?.isNotEmpty == true
+                    ? order.organizationName!
+                    : 'not_available'.tr,
+                accentColor: const Color(0xFF64748B),
+              ),
+              _buildSummaryTile(
+                label: 'operating_fleet'.tr,
+                value: order.fleetName?.isNotEmpty == true
+                    ? order.fleetName!
+                    : 'not_available'.tr,
+                accentColor: const Color(0xFF64748B),
+              ),
+              _buildSummaryTile(
+                label: 'field_site'.tr,
+                value: order.depotName.isNotEmpty
+                    ? order.depotName
+                    : 'main_transit_yard'.tr,
+                accentColor: const Color(0xFF10B981),
+                icon: Icons.pin_drop_outlined,
+                onTap: controller.openDepotInMaps,
+              ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSummaryTile({
+    required String label,
+    required String value,
+    required Color accentColor,
+    IconData? icon,
+    bool isMonospace = false,
+    VoidCallback? onTap,
+  }) {
+    final card = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 11, color: accentColor),
+                const SizedBox(width: 4),
+              ],
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accentColor,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              fontFamily: isMonospace ? 'monospace' : null,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: card,
     );
   }
 
@@ -631,8 +757,177 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.organizationName != null && order.organizationName!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
-              label: 'operating_fleet'.tr,
+              label: 'company_organization_label'.tr,
               value: order.organizationName!,
+            ),
+          ],
+          if (order.vehicleType != null && order.vehicleType!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'vehicle_type_label'.tr,
+              value: order.vehicleType!,
+            ),
+          ],
+          if (order.fleetName != null && order.fleetName!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'operating_fleet'.tr,
+              value: order.fleetName!,
+            ),
+          ],
+          if (order.fleetType != null && order.fleetType!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'fleet_type_label'.tr,
+              value: order.fleetType!,
+            ),
+          ],
+          if (order.assignedRoute != null && order.assignedRoute!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'assigned_route_label'.tr,
+              value: order.assignedRoute!,
+            ),
+          ],
+          if (order.vin != null && order.vin!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'vin_chassis_label'.tr,
+              value: order.vin!,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // 4b. Client Performance Review Card (if rated)
+  Widget _buildClientRatingCard(WorkOrderModel order) {
+    final score = order.rating ?? 0;
+    final filledStars = score.round().clamp(0, 5);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF451A03).withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 18),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'client_performance_review'.tr.toUpperCase(),
+                      style: const TextStyle(
+                        color: Color(0xFFFDE68A),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    Text(
+                      'verified_customer_feedback'.tr,
+                      style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ...List.generate(
+                      5,
+                      (i) => Icon(
+                        i < filledStars ? Icons.star_rounded : Icons.star_border_rounded,
+                        size: 13,
+                        color: i < filledStars ? const Color(0xFFFBBF24) : Colors.white24,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${score.toStringAsFixed(1)} / 5',
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (order.ratingComment != null && order.ratingComment!.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.25)),
+              ),
+              child: Text(
+                '"${order.ratingComment!.trim()}"',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+          if (order.ratingTags.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: order.ratingTags.map((tag) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.check_rounded, size: 12, color: Color(0xFFFBBF24)),
+                      const SizedBox(width: 4),
+                      Text(
+                        tag,
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 10.5, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          if (order.ratedAt != null && order.ratedAt!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${'submitted_on'.tr} ${order.ratedAt!}',
+              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
             ),
           ],
         ],
@@ -642,6 +937,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
 
   // 6. Maintenance Depot Location Card
   Widget _buildDepotCard(WorkOrderModel order) {
+    final fullAddr = order.fullDepotAddress;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -671,14 +967,29 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
 
           _buildInfoRow(
             label: 'depot_name'.tr,
-            value: order.depotName,
+            value: order.depotName.isNotEmpty ? order.depotName : 'main_transit_yard'.tr,
             isHighlight: true,
           ),
-          if (order.depotAddress != null && order.depotAddress!.isNotEmpty) ...[
+          if (fullAddr.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
-              label: 'location_address'.tr,
-              value: order.depotAddress!,
+              label: 'full_address_label'.tr,
+              value: fullAddr,
+            ),
+          ],
+          if (order.hasDepotCoordinates) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'coordinates_label'.tr,
+              value: '${order.depotLatitude!.toStringAsFixed(6)}, ${order.depotLongitude!.toStringAsFixed(6)}',
+            ),
+          ],
+          if (order.eta != null && order.eta!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildInfoRow(
+              label: 'eta_label'.tr,
+              value: order.eta!,
+              isHighlight: true,
             ),
           ],
           if (order.maintenanceBay != null && order.maintenanceBay!.isNotEmpty) ...[
@@ -686,6 +997,244 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             _buildInfoRow(
               label: 'maintenance_bay'.tr,
               value: order.maintenanceBay!,
+            ),
+          ],
+          if (order.hasDepotCoordinates) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                ApiConstants.buildGoogleStaticMapUrl(
+                  lat: order.depotLatitude,
+                  lng: order.depotLongitude,
+                  zoom: 15,
+                  width: 600,
+                  height: 240,
+                ),
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: controller.openDepotInMaps,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2563EB),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.map_outlined, size: 16),
+              label: Text(
+                'open_in_maps'.tr,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _hasOperationsContacts(WorkOrderModel order) {
+    return (order.depotOperatorName?.isNotEmpty == true) ||
+        (order.depotContactPerson?.isNotEmpty == true) ||
+        (order.fleetContactPerson?.isNotEmpty == true) ||
+        (order.depotEmergencyPhone?.isNotEmpty == true);
+  }
+
+  Widget _buildOperationsContactsCard(WorkOrderModel order) {
+    final opName = order.depotOperatorName ?? order.depotContactPerson;
+    final opPhone = order.depotOperatorPhone ?? order.depotContactPhone;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111827),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.contact_phone_outlined, color: Color(0xFF818CF8), size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'operations_contacts'.tr.toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    Text(
+                      'operator_and_fleet_contact'.tr,
+                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (opName != null && opName.isNotEmpty) ...[
+            _buildContactBlock(
+              title: 'depot_operator_label'.tr,
+              name: opName,
+              phone: opPhone,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (order.fleetContactPerson != null && order.fleetContactPerson!.isNotEmpty) ...[
+            _buildContactBlock(
+              title: 'fleet_contact_label'.tr,
+              name: order.fleetDesignation != null && order.fleetDesignation!.isNotEmpty
+                  ? '${order.fleetContactPerson!} - ${order.fleetDesignation!}'
+                  : order.fleetContactPerson!,
+              phone: order.fleetPhone,
+              email: order.fleetEmail,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (order.depotEmergencyPhone != null && order.depotEmergencyPhone!.isNotEmpty)
+            InkWell(
+              onTap: () => controller.callPhone(order.depotEmergencyPhone!),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'depot_emergency_label'.tr,
+                      style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      order.depotEmergencyPhone!,
+                      style: const TextStyle(color: Color(0xFFF87171), fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequesterContactCard(WorkOrderModel order) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111827),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.phone_in_talk_rounded, color: Color(0xFFA855F7), size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'depot_contact_label'.tr.toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    Text(
+                      'requester_onsite_label'.tr,
+                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildContactBlock(
+            title: 'name'.tr,
+            name: order.requestedByName ?? '—',
+            phone: order.requestedByPhone,
+            email: order.requestedByEmail,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactBlock({
+    required String title,
+    required String name,
+    String? phone,
+    String? email,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFF1E293B)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
+          const SizedBox(height: 3),
+          Text(
+            name,
+            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+          ),
+          if (phone != null && phone.trim().isNotEmpty) ...[
+            const SizedBox(height: 5),
+            InkWell(
+              onTap: () => controller.callPhone(phone),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.phone_rounded, size: 13, color: Color(0xFF38BDF8)),
+                  const SizedBox(width: 5),
+                  Text(
+                    phone,
+                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (email != null && email.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            InkWell(
+              onTap: () => controller.sendEmail(email),
+              child: Text(
+                email,
+                style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontFamily: 'monospace'),
+              ),
             ),
           ],
         ],
@@ -883,6 +1432,20 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                         'completed_tested'.tr,
                         style: const TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold),
                       ),
+                      if (order.status.toLowerCase() == 'closed') ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'archived_by_depot'.tr,
+                            style: const TextStyle(color: Colors.white60, fontSize: 10),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -963,6 +1526,26 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
         bg = const Color(0xFF10B981).withValues(alpha: 0.18);
         dot = const Color(0xFF10B981);
         label = 'resolved'.tr;
+        break;
+      case 'closed':
+        bg = const Color(0xFF64748B).withValues(alpha: 0.18);
+        dot = const Color(0xFF94A3B8);
+        label = 'closed'.tr;
+        break;
+      case 'rejected':
+        bg = const Color(0xFFEF4444).withValues(alpha: 0.18);
+        dot = const Color(0xFFF87171);
+        label = 'rejected'.tr;
+        break;
+      case 'approved':
+        bg = const Color(0xFFA855F7).withValues(alpha: 0.18);
+        dot = const Color(0xFFC084FC);
+        label = 'approved'.tr;
+        break;
+      case 'submitted':
+        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
+        dot = const Color(0xFFFBBF24);
+        label = 'pending'.tr;
         break;
       case 'on_site':
       case 'in_progress':

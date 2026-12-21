@@ -59,6 +59,11 @@ class UserModel {
   final String? timezone;
   final String? companyName;
   final Map<String, dynamic>? advertiser;
+  final Map<String, dynamic>? driver;
+  final String? fleetId;
+  final String? fleetName;
+  final String? depotId;
+  final String? depotName;
 
   UserModel({
     this.id,
@@ -81,6 +86,11 @@ class UserModel {
     this.timezone,
     this.companyName,
     this.advertiser,
+    this.driver,
+    this.fleetId,
+    this.fleetName,
+    this.depotId,
+    this.depotName,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -133,6 +143,11 @@ class UserModel {
     Map<String, dynamic>? parsedAdvertiser;
     if (json['advertiser'] is Map) {
       parsedAdvertiser = Map<String, dynamic>.from(json['advertiser'] as Map);
+    }
+
+    Map<String, dynamic>? parsedDriver;
+    if (json['driver'] is Map) {
+      parsedDriver = Map<String, dynamic>.from(json['driver'] as Map);
     }
 
     // Parse branch / division - matching Admin Panel: user.branch || user.division
@@ -190,12 +205,48 @@ class UserModel {
         json['organization_name']?.toString() ??
         parsedOrg?.name;
 
-    // Parse code / empId - exactly matching Admin Panel:
-    // user.advertiser?.code || user.enrollment_no || user.code || (user.id ? `ADV-${user.id}` : 'ADV-001')
+    // Parse code / empId without forcing ADV- prefix onto non-advertiser roles
+    final roleUpper = (parsedRole ?? '').toUpperCase();
     String? parsedCode = parsedAdvertiser?['code']?.toString() ??
         json['code']?.toString() ??
         json['enrollment_no']?.toString() ??
-        (json['id'] != null ? 'ADV-${json['id']}' : 'ADV-001');
+        json['badgeId']?.toString() ??
+        json['badge_id']?.toString();
+    if (parsedCode == null && roleUpper.contains('ADVERTIS')) {
+      parsedCode = json['id'] != null ? 'ADV-${json['id']}' : 'ADV-001';
+    }
+
+    final Map<String, dynamic>? parsedFleetProfile =
+        json['fleetOperatorProfile'] is Map
+            ? Map<String, dynamic>.from(json['fleetOperatorProfile'] as Map)
+            : null;
+    final String? parsedFleetId =
+        (json['fleet_id'] ??
+                json['fleetId'] ??
+                parsedFleetProfile?['fleet_id'] ??
+                parsedFleetProfile?['fleetId'])
+            ?.toString();
+    final String? parsedFleetName =
+        (json['fleet_name'] ??
+                json['fleetName'] ??
+                parsedFleetProfile?['fleet_name'] ??
+                parsedFleetProfile?['fleetName'])
+            ?.toString();
+    final dynamic rawDepotObj =
+        json['depot'] is Map ? json['depot'] : parsedFleetProfile?['depot'];
+    final String? parsedDepotId =
+        (parsedFleetProfile?['depot_id'] ??
+                parsedFleetProfile?['depotId'] ??
+                json['depot_id'] ??
+                json['depotId'] ??
+                (rawDepotObj is Map ? rawDepotObj['id'] : null))
+            ?.toString();
+    final String? parsedDepotName =
+        ((rawDepotObj is Map ? (rawDepotObj['name'] ?? rawDepotObj['code']) : null) ??
+                (json['depot'] is String ? json['depot'] : null) ??
+                json['depot_name'] ??
+                json['depotName'])
+            ?.toString();
 
     return UserModel(
       id: json['id']?.toString(),
@@ -218,6 +269,11 @@ class UserModel {
       timezone: parsedTimezone,
       companyName: parsedCompanyName,
       advertiser: parsedAdvertiser,
+      driver: parsedDriver,
+      fleetId: parsedFleetId,
+      fleetName: parsedFleetName,
+      depotId: parsedDepotId,
+      depotName: parsedDepotName,
     );
   }
 
@@ -245,6 +301,11 @@ class UserModel {
       'company_name': companyName,
       'companyName': companyName,
       if (advertiser != null) 'advertiser': advertiser,
+      if (driver != null) 'driver': driver,
+      if (fleetId != null) 'fleet_id': fleetId,
+      if (fleetName != null) 'fleet_name': fleetName,
+      if (depotId != null) 'depot_id': depotId,
+      if (depotName != null) 'depot_name': depotName,
     };
   }
 
@@ -310,6 +371,11 @@ class UserModel {
     String? timezone,
     String? companyName,
     Map<String, dynamic>? advertiser,
+    Map<String, dynamic>? driver,
+    String? fleetId,
+    String? fleetName,
+    String? depotId,
+    String? depotName,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -332,6 +398,11 @@ class UserModel {
       timezone: timezone ?? this.timezone,
       companyName: companyName ?? this.companyName,
       advertiser: advertiser ?? this.advertiser,
+      driver: driver ?? this.driver,
+      fleetId: fleetId ?? this.fleetId,
+      fleetName: fleetName ?? this.fleetName,
+      depotId: depotId ?? this.depotId,
+      depotName: depotName ?? this.depotName,
     );
   }
 }

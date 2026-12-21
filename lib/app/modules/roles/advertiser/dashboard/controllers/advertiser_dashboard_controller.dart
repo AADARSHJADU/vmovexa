@@ -1157,6 +1157,13 @@ class AdvertiserDashboardController extends GetxController {
     return sum;
   }
 
+  /// Matches admin panel AdvertiserDashboardPage (`a.totalLeads == null ? null : Number(a.totalLeads)`).
+  int? get submittedLeadsCount {
+    final raw = overviewStats['totalLeads'];
+    if (raw == null) return null;
+    return int.tryParse(raw.toString());
+  }
+
   double get totalSpentAmount {
     if (overviewStats['spent'] != null) {
       return double.tryParse(overviewStats['spent'].toString()) ?? 0.0;

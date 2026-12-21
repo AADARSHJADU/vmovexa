@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -106,11 +107,38 @@ class UploadDocumentController extends GetxController {
     }
   }
 
+  /// Picks a PDF, DOC, DOCX, or image file up to 10 MB (matching Web MultipleDocumentUploader).
+  Future<void> onPickDocumentFile() async {
+    try {
+      final List<PlatformFile> files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'doc', 'docx'],
+      );
+      if (files.isEmpty) return;
+      final path = files.first.path;
+      if (path == null || path.isEmpty) return;
+      await _processPickedFile(path);
+    } catch (e) {
+      Get.snackbar('common.error'.tr, '${'upload_failed'.tr}: $e', backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+    }
+  }
+
   Future<void> _processPickedFile(String path) async {
     final file = File(path);
     if (!await file.exists()) return;
 
     final bytes = await file.length();
+    if (bytes > 10 * 1024 * 1024) {
+      Get.snackbar(
+        'validation_error'.tr,
+        'driver_doc_max_size_err'.tr,
+        backgroundColor: const Color(0xFF15151F),
+        colorText: Colors.redAccent,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     final mb = (bytes / (1024 * 1024)).toStringAsFixed(2);
     final ext = path.split('.').last.toUpperCase();
     final name = path.split(Platform.pathSeparator).last;
@@ -166,6 +194,15 @@ class UploadDocumentController extends GetxController {
               onTap: () {
                 Get.back();
                 onPickFromGallery();
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF10B981)),
+              title: Text('choose_file_pdf_doc'.tr, style: const TextStyle(color: Colors.white)),
+              onTap: () {
+                Get.back();
+                onPickDocumentFile();
               },
             ),
           ],
@@ -236,6 +273,8 @@ class UploadDocumentController extends GetxController {
         apiType = 'insurance';
       } else if (apiType.contains('badge') || apiType.contains('training')) {
         apiType = 'badge';
+      } else if (apiType.contains('other')) {
+        apiType = 'other';
       }
 
       // 2. Register document via POST /me/driver/documents

@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:vmovexa/app/modules/roles/driver/profile/model/driver_document.dart';
-import 'package:vmovexa/app/theme/app_theme.dart';
-
-import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/models/user_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
@@ -13,44 +8,37 @@ import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
-import 'package:vmovexa/app/modules/roles/fleet_operator/account_settings/controllers/account_settings_controller.dart';
+import 'package:vmovexa/app/routes/app_routes.dart';
+import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 import '../../../../../theme/app_colors.dart';
-import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class DriverProfileController extends GetxController {
   DriverService get _driverService => DriverService.to;
 
   // ==========================================================
-  // Identity
+  // Identity & Details (mirrors DriverProfilePage.jsx)
   // ==========================================================
+  final Rxn<DriverProfileData> profileData = Rxn<DriverProfileData>();
   final RxString fullName = 'Driver'.obs;
   final RxString roleLabel = 'Commercial Driver'.obs;
   final RxString companyName = 'VMOVEXA Transit'.obs;
-  final RxString driverId = '--'.obs;
-  final RxString phone = '--'.obs;
-  final RxString email = '--'.obs;
-  final RxString licenseNumber = '--'.obs;
-  final RxString licenseExpiry = '--'.obs;
-  final RxString assignedVehicleText = 'Not Assigned'.obs;
+  final RxString driverId = '—'.obs;
+  final RxString accountStatus = 'ACTIVE DRIVER'.obs;
+  final RxString phone = '—'.obs;
+  final RxString email = '—'.obs;
+  final RxString emergencyPhone = '—'.obs;
+  final RxString bloodGroup = '—'.obs;
+  final RxString depotName = '—'.obs;
+  final RxString activeShift = '—'.obs;
+  final RxString licenseNumber = '—'.obs;
+  final RxString licenseType = '—'.obs;
+  final RxString licenseExpiry = '—'.obs;
+  final RxString assignedVehicleText = 'Unassigned'.obs;
   final RxString dutyStatus = 'off_duty'.obs;
   final RxString avatarUrl = ''.obs;
   final RxBool isUploadingAvatar = false.obs;
-
-  // ==========================================================
-  // Stats (Routes / Schedules / Notifications / Documents)
-  // ==========================================================
-  final RxInt routesCount = 0.obs;
-  final RxInt schedulesCount = 0.obs;
-  final RxInt notificationsCount = 0.obs;
-  final RxInt documentsCount = 0.obs;
-
-  // ==========================================================
-  // Documents
-  // ==========================================================
-  final RxList<DriverDocument> documents = <DriverDocument>[].obs;
-  final RxList<DriverDocumentItem> rawDocuments = <DriverDocumentItem>[].obs;
-
   final RxBool isLoading = false.obs;
 
   @override
@@ -62,11 +50,7 @@ class DriverProfileController extends GetxController {
   Future<void> fetchProfile() async {
     isLoading.value = true;
     try {
-      await Future.wait([
-        _loadProfileData(),
-        _loadDocumentsData(),
-        _loadStatsData(),
-      ]);
+      await _loadProfileData();
     } catch (e) {
       debugPrint('DriverProfileController fetch error: $e');
     } finally {
@@ -75,143 +59,227 @@ class DriverProfileController extends GetxController {
   }
 
   Future<void> _loadProfileData() async {
-    // 1. Initialise from storage cache so values appear immediately
-    if (Get.isRegistered<StorageService>()) {
-      final cachedUser = StorageService.to.getUser();
-      if (cachedUser != null) {
-        if (cachedUser.avatarUrl != null && cachedUser.avatarUrl!.isNotEmpty) {
-          avatarUrl.value = cachedUser.avatarUrl!;
-        }
-        if (cachedUser.name != null && cachedUser.name!.isNotEmpty) {
-          fullName.value = cachedUser.name!;
-        }
-        if (cachedUser.email != null && cachedUser.email!.isNotEmpty) {
-          email.value = cachedUser.email!;
-        }
-        if (cachedUser.phone != null && cachedUser.phone!.isNotEmpty) {
-          phone.value = cachedUser.phone!;
-        }
-      }
+    UserModel? liveUser =
+        Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
+    if (liveUser != null) {
+      _applyProfileData(user: liveUser);
     }
 
-    final response = await _driverService.getProfile();
-    if (response.success && response.data != null) {
-      final p = response.data!;
-      fullName.value = p.name ?? fullName.value;
-      roleLabel.value = p.licenseType ?? 'Commercial Driver';
-      companyName.value = p.organization?.name ?? companyName.value;
-      driverId.value = p.id ?? (p.licenseNumber ?? driverId.value);
-      phone.value = p.phone ?? phone.value;
-      email.value = p.email ?? email.value;
-      licenseNumber.value = p.licenseNumber ?? licenseNumber.value;
-      licenseExpiry.value = p.licenseExpiry ?? licenseExpiry.value;
-      dutyStatus.value = p.dutyStatus ?? dutyStatus.value;
-      if (p.assignedVehicle != null) {
-        assignedVehicleText.value = p.assignedVehicle!.displayName;
-      }
-      if (p.avatarUrl != null && p.avatarUrl!.isNotEmpty) {
-        avatarUrl.value = p.avatarUrl!;
-      }
-    }
+    DriverProfileData? liveProfile;
+    DriverActiveRouteData? liveActiveRoute;
 
-    // 2. Fetch latest user profile from /auth/me to guarantee fresh avatar_url
-    try {
-      if (Get.isRegistered<AuthService>()) {
-        final meRes = await AuthService.to.getMe();
-        if (meRes.success && meRes.data != null) {
-          if (meRes.data!.avatarUrl != null && meRes.data!.avatarUrl!.isNotEmpty) {
-            avatarUrl.value = meRes.data!.avatarUrl!;
-            if (Get.isRegistered<DriverHomeController>()) {
-              Get.find<DriverHomeController>().avatarUrl.value = meRes.data!.avatarUrl!;
-            }
+    await Future.wait([
+      _driverService.getProfile().then((res) {
+        if (res.success && res.data != null) {
+          liveProfile = res.data;
+        }
+      }).catchError((_) {}),
+      if (Get.isRegistered<AuthService>())
+        AuthService.to.getMe().then((res) {
+          if (res.success && res.data != null) {
+            liveUser = res.data;
           }
-          if (meRes.data!.name != null && meRes.data!.name!.isNotEmpty) {
-            fullName.value = meRes.data!.name!;
-          }
+        }).catchError((_) {}),
+      _driverService.getActiveRoute().then((res) {
+        if (res.success && res.data != null) {
+          liveActiveRoute = res.data;
         }
-      }
-    } catch (_) {}
+      }).catchError((_) {}),
+    ]);
+
+    _applyProfileData(
+      user: liveUser,
+      profile: liveProfile,
+      activeRoute: liveActiveRoute,
+    );
   }
 
-  Future<void> _loadStatsData() async {
-    // 1. Trips count
-    try {
-      final tripsRes = await _driverService.getTrips(page: 1, limit: 1);
-      if (tripsRes.success && tripsRes.data != null) {
-        routesCount.value = tripsRes.data!.count;
-      }
-    } catch (_) {}
-
-    // 2. Schedule trips count
-    try {
-      final schedRes = await _driverService.getTodaySchedule();
-      if (schedRes.success && schedRes.data != null) {
-        schedulesCount.value = schedRes.data!.upcomingTrips.length + (schedRes.data!.assignedRoute != null ? 1 : 0);
-      }
-    } catch (_) {}
-
-    // 3. Notifications unread count
-    try {
-      final notifRes = await _driverService.getNotifications(page: 1, limit: 50);
-      if (notifRes.success && notifRes.data != null) {
-        notificationsCount.value = notifRes.data!.where((n) => n['is_read'] != true && n['read'] != true).length;
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _loadDocumentsData() async {
-    final response = await _driverService.getDocuments();
-    if (response.success && response.data != null) {
-      rawDocuments.assignAll(response.data!);
-      documentsCount.value = response.data!.length;
-
-      final docs = response.data!.map((item) {
-        DocumentStatus status;
-        String statusLabel = 'Uploaded';
-        final s = (item.status ?? '').toLowerCase();
-        if (s == 'verified') {
-          status = DocumentStatus.verified;
-          statusLabel = 'Verified';
-        } else if (s == 'rejected') {
-          status = DocumentStatus.rejected;
-          statusLabel = 'Rejected';
-        } else if (s == 'pending' || s == 'under_review') {
-          status = DocumentStatus.underReview;
-          statusLabel = 'Under Review';
-        } else {
-          status = DocumentStatus.uploaded;
-          statusLabel = 'Uploaded';
-        }
-
-        IconData icon = Icons.description_outlined;
-        final type = (item.type ?? '').toLowerCase();
-        if (type.contains('license')) {
-          icon = Icons.badge_outlined;
-        } else if (type.contains('insurance')) {
-          icon = Icons.shield_outlined;
-        } else if (type.contains('medical')) {
-          icon = Icons.medical_services_outlined;
-        }
-
-        return DriverDocument(
-          id: item.id ?? item.type ?? 'doc',
-          title: item.typeLabel ?? _capitalize(item.type ?? 'Document'),
-          icon: icon,
-          status: status,
-          statusLabel: statusLabel,
-        );
-      }).toList();
-
-      documents.assignAll(docs);
-    } else {
-      documents.clear();
-      documentsCount.value = 0;
+  void _applyProfileData({
+    UserModel? user,
+    DriverProfileData? profile,
+    DriverActiveRouteData? activeRoute,
+  }) {
+    if (profile != null) {
+      profileData.value = profile;
     }
+    final driverMap = user?.driver;
+
+    final resolvedAvatar = _firstNonEmpty([
+      user?.avatarUrl,
+      driverMap?['avatar']?.toString(),
+      driverMap?['avatar_url']?.toString(),
+      profile?.avatarUrl,
+    ]);
+    if (resolvedAvatar != null) {
+      avatarUrl.value = resolvedAvatar;
+      if (Get.isRegistered<DriverHomeController>()) {
+        Get.find<DriverHomeController>().avatarUrl.value = resolvedAvatar;
+      }
+    }
+
+    fullName.value = _firstNonEmpty([
+          user?.name,
+          profile?.name,
+        ]) ??
+        fullName.value;
+
+    companyName.value = _firstNonEmpty([
+          profile?.organization?.name,
+          user?.organization?.name,
+          user?.organizationName,
+          user?.companyName,
+        ]) ??
+        companyName.value;
+
+    driverId.value = _firstNonEmpty([
+          profile?.badgeId,
+          driverMap?['badge_id']?.toString(),
+          driverMap?['code']?.toString(),
+          driverMap?['emp_id']?.toString(),
+          user?.enrollmentNo,
+          user?.code,
+          profile?.id != null ? 'DRV-${profile!.id}' : null,
+          driverMap?['id'] != null ? 'DRV-${driverMap!['id']}' : null,
+        ]) ??
+        '—';
+
+    email.value = _firstNonEmpty([
+          user?.email,
+          profile?.email,
+        ]) ??
+        '—';
+
+    phone.value = _firstNonEmpty([
+          user?.phone,
+          profile?.phone,
+        ]) ??
+        '—';
+
+    emergencyPhone.value = _firstNonEmpty([
+          driverMap?['emergency_contact']?.toString(),
+          driverMap?['emergency_phone']?.toString(),
+          driverMap?['emergencyPhone']?.toString(),
+          profile?.emergencyContactPhone,
+        ]) ??
+        '—';
+
+    bloodGroup.value = _firstNonEmpty([
+          driverMap?['blood_group']?.toString(),
+          driverMap?['bloodGroup']?.toString(),
+          profile?.bloodGroup,
+        ]) ??
+        '—';
+
+    depotName.value = _firstNonEmpty([
+          profile?.depotName,
+          driverMap?['depot'] is Map
+              ? driverMap!['depot']['name']?.toString()
+              : null,
+          activeRoute?.depot?.name,
+          driverMap?['depot'] is String ? driverMap!['depot']?.toString() : null,
+          driverMap?['home_depot']?.toString(),
+          driverMap?['homeDepot']?.toString(),
+          user?.depotName,
+        ]) ??
+        '—';
+
+    assignedVehicleText.value = _firstNonEmpty([
+          profile?.assignedVehicle?.busNumber,
+          driverMap?['assignedBus'] is Map
+              ? driverMap!['assignedBus']['bus_number']?.toString()
+              : null,
+          activeRoute?.assignedBus?.busNumber,
+          activeRoute?.busNumber,
+          profile?.assignedVehicle?.registrationNumber,
+          driverMap?['assignedBus'] is Map
+              ? driverMap!['assignedBus']['registration_number']?.toString()
+              : null,
+          profile?.assignedBusNumber,
+          driverMap?['assigned_bus_number']?.toString(),
+          driverMap?['assignedBusNumber']?.toString(),
+          driverMap?['assigned_bus_no']?.toString(),
+          driverMap?['assigned_bus_id'] != null
+              ? 'Bus #${driverMap!['assigned_bus_id']}'
+              : null,
+        ]) ??
+        'Unassigned';
+
+    dutyStatus.value = _firstNonEmpty([
+          profile?.dutyStatus,
+          driverMap?['duty_status']?.toString(),
+          driverMap?['dutyStatus']?.toString(),
+        ]) ??
+        dutyStatus.value;
+
+    final rawShift = _firstNonEmpty([
+      driverMap?['shift']?.toString(),
+      driverMap?['active_shift']?.toString(),
+      driverMap?['activeShift']?.toString(),
+      driverMap?['shift_type']?.toString(),
+      driverMap?['shiftType']?.toString(),
+    ]);
+    activeShift.value = rawShift ?? _getDutyStatusLabel(dutyStatus.value);
+
+    licenseNumber.value = _firstNonEmpty([
+          driverMap?['dl_number']?.toString(),
+          driverMap?['license_number']?.toString(),
+          driverMap?['licenseNumber']?.toString(),
+          profile?.licenseNumber,
+        ]) ??
+        '—';
+
+    licenseType.value = _firstNonEmpty([
+          driverMap?['license_type']?.toString(),
+          driverMap?['licenseType']?.toString(),
+          profile?.licenseType,
+        ]) ??
+        '—';
+
+    if (licenseType.value != '—') {
+      roleLabel.value = licenseType.value;
+    }
+
+    final rawExpiry = _firstNonEmpty([
+      driverMap?['license_expiry']?.toString(),
+      driverMap?['licenseExpiry']?.toString(),
+      profile?.licenseExpiry,
+    ]);
+    licenseExpiry.value = rawExpiry != null ? _formatDate(rawExpiry) : '—';
+
+    final rawStatus = _firstNonEmpty([
+      profile?.status,
+      driverMap?['status']?.toString(),
+      user?.status,
+    ]);
+    accountStatus.value = rawStatus != null
+        ? rawStatus.replaceAll('_', ' ').toUpperCase()
+        : 'ACTIVE DRIVER';
   }
 
-  String _capitalize(String text) {
-    if (text.isEmpty) return text;
-    return text[0].toUpperCase() + text.substring(1);
+  String? _firstNonEmpty(List<String?> candidates) {
+    for (final c in candidates) {
+      if (c != null && c.trim().isNotEmpty && c.trim() != 'null') {
+        return c.trim();
+      }
+    }
+    return null;
+  }
+
+  String _formatDate(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.length >= 10 && RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(trimmed)) {
+      return trimmed.substring(0, 10);
+    }
+    return trimmed;
+  }
+
+  String get licenseTypeAndExpiry {
+    final type = licenseType.value;
+    final exp = licenseExpiry.value;
+    if (type != '—' && exp != '—') return '$type — $exp';
+    if (type != '—') return type;
+    if (exp != '—') return exp;
+    return '—';
   }
 
   Future<void> onRefresh() async {
@@ -221,8 +289,11 @@ class DriverProfileController extends GetxController {
   // ==========================================================
   // Actions
   // ==========================================================
-  void onOpenSettings() {
-    Get.toNamed(Routes.ACCOUNT_SETTINGS);
+  Future<void> onOpenSettings() async {
+    final result = await Get.toNamed(Routes.DRIVER_EDIT_PROFILE);
+    if (result == true) {
+      await fetchProfile();
+    }
   }
 
   void onViewCompanyDetails() {
@@ -252,7 +323,11 @@ class DriverProfileController extends GetxController {
           children: [
             Text(
               'change_profile_photo'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
@@ -268,10 +343,23 @@ class DriverProfileController extends GetxController {
                   gradient: AppTheme.primaryGradient,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.camera_alt_outlined, color: Colors.white, size: 22),
+                child: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
-              title: Text('take_photo'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-              subtitle: Text('open_camera_capture'.tr, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+              title: Text(
+                'take_photo'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'open_camera_capture'.tr,
+                style: const TextStyle(color: Colors.white38, fontSize: 11),
+              ),
               onTap: () {
                 Get.back();
                 _pickAndUploadAvatar(ImageSource.camera);
@@ -286,10 +374,23 @@ class DriverProfileController extends GetxController {
                   color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.photo_library_outlined, color: Color(0xFF38BDF8), size: 22),
+                child: const Icon(
+                  Icons.photo_library_outlined,
+                  color: Color(0xFF38BDF8),
+                  size: 22,
+                ),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-              subtitle: Text('select_photo_device'.tr, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+              title: Text(
+                'choose_from_gallery'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'select_photo_device'.tr,
+                style: const TextStyle(color: Colors.white38, fontSize: 11),
+              ),
               onTap: () {
                 Get.back();
                 _pickAndUploadAvatar(ImageSource.gallery);
@@ -338,48 +439,24 @@ class DriverProfileController extends GetxController {
         if (rawUrl != null && rawUrl.isNotEmpty) {
           avatarUrl.value = rawUrl;
 
-          // Update backend profile
           if (Get.isRegistered<AuthService>()) {
-            await AuthService.to.updateMe({'avatar_url': rawUrl});
+            await AuthService.to.updateMe({
+              'avatar_url': rawUrl,
+              'avatarUrl': rawUrl,
+            });
           }
 
-          // Update cached user in storage
           if (Get.isRegistered<StorageService>()) {
             final currentUser = StorageService.to.getUser();
             if (currentUser != null) {
-              final updated = UserModel(
-                id: currentUser.id,
-                code: currentUser.code,
-                enrollmentNo: currentUser.enrollmentNo,
-                name: currentUser.name,
-                email: currentUser.email,
-                phone: currentUser.phone,
-                avatarUrl: rawUrl,
-                role: currentUser.role,
-                roleId: currentUser.roleId,
-                organizationId: currentUser.organizationId,
-                organizationName: currentUser.organizationName,
-                status: currentUser.status,
-                organization: currentUser.organization,
-                permissions: currentUser.permissions,
-                branch: currentUser.branch,
-                officeAddress: currentUser.officeAddress,
-                language: currentUser.language,
-                timezone: currentUser.timezone,
-                companyName: currentUser.companyName,
+              await StorageService.to.saveUser(
+                currentUser.copyWith(avatarUrl: rawUrl),
               );
-              await StorageService.to.saveUser(updated);
             }
           }
 
-          // Sync with DriverHomeController
           if (Get.isRegistered<DriverHomeController>()) {
             Get.find<DriverHomeController>().avatarUrl.value = rawUrl;
-          }
-
-          // Sync with AccountSettingsController if active
-          if (Get.isRegistered<AccountSettingsController>()) {
-            Get.find<AccountSettingsController>().avatarUrl.value = ApiConstants.resolveFileUrl(rawUrl);
           }
 
           Get.snackbar(
@@ -414,100 +491,12 @@ class DriverProfileController extends GetxController {
     }
   }
 
-  void onStatTap(String label) {
-    switch (label) {
-      case 'Routes':
-        Get.toNamed(Routes.MY_ROUTE);
-        break;
-      case 'Schedules':
-        Get.toNamed(Routes.DRIVER_SCHEDULE);
-        break;
-      case 'Notifications':
-        Get.toNamed(Routes.DRIVER_NOTIFICATION);
-        break;
-      case 'Documents':
-        Get.toNamed(Routes.DRIVER_DOCUMENT);
-        break;
-    }
-  }
-
-  void onPersonalInformationTap() {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('driver_info'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildInfoRow('profile_label_name'.tr, fullName.value),
-            _buildInfoRow('profile_label_phone'.tr, phone.value),
-            _buildInfoRow('profile_label_email'.tr, email.value),
-            _buildInfoRow('profile_label_license_no'.tr, licenseNumber.value),
-            _buildInfoRow('profile_label_license_expiry'.tr, licenseExpiry.value),
-            _buildInfoRow('profile_label_vehicle'.tr, assignedVehicleText.value),
-            _buildInfoRow('profile_label_duty_status'.tr, _getDutyStatusLabel(dutyStatus.value)),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('close'.tr, style: const TextStyle(color: Colors.white54)),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                Get.back();
-                Get.toNamed(Routes.ACCOUNT_SETTINGS);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Text('edit_profile'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('$label:', style: const TextStyle(color: Colors.white54, fontSize: 12)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void onSecurityTap() {
     Get.toNamed(Routes.CHANGE_PASSWORD);
   }
 
   void onNotificationPreferencesTap() {
     Get.toNamed(Routes.NOTIFICATION_SETTINGS);
-  }
-
-  void onDocumentTap(DriverDocument document) {
-    Get.toNamed(Routes.DRIVER_DOCUMENT, arguments: {'documentId': document.id});
   }
 
   void onHelpSupportTap() {
@@ -517,7 +506,10 @@ class DriverProfileController extends GetxController {
   void onAboutTap() {
     Get.defaultDialog(
       title: 'about_vmovexa'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      titleStyle: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+      ),
       backgroundColor: AppColors.cardBg,
       content: Column(
         children: [
@@ -544,35 +536,6 @@ class DriverProfileController extends GetxController {
   void confirmLogout() => showAppLogoutConfirmDialog(logout);
 
   Future<void> logout() => performAppLogout();
-  // Future<void> onLogout() async {
-  //   Get.dialog(
-  //     AlertDialog(
-  //       backgroundColor: const Color(0xFF15151F),
-  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  //       title: Text('logout_from_portal'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-  //       content: Text(
-  //         'logout_driver_confirm_msg'.tr,
-  //         style: const TextStyle(color: Colors.white60, fontSize: 13),
-  //       ),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Get.back(),
-  //           child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
-  //         ),
-  //         TextButton(
-  //           onPressed: () async {
-  //             Get.back();
-  //             if (Get.isRegistered<AuthService>()) {
-  //               await AuthService.to.logout();
-  //             }
-  //             Get.offAllNamed(Routes.LOGIN);
-  //           },
-  //           child: Text('yes_logout'.tr, style: const TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.w700)),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   String _getDutyStatusLabel(String status) {
     switch (status.toLowerCase()) {

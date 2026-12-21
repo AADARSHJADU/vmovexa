@@ -2,13 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/trip_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 
 class DailyMetricPoint {
   final String label;
-  final double value;
+  final double? value;
   final String unit;
   final List<Color> gradientColors;
   final bool isPeak;
@@ -27,6 +28,8 @@ class VehicleAnalyticsController extends GetxController {
 
   // --- Loading & State ---
   final RxBool isLoading = false.obs;
+  final RxBool tripsLoading = false.obs;
+  final RxBool tripsError = false.obs;
   final RxBool isExporting = false.obs;
 
   // --- Real Data Collections ---
@@ -65,33 +68,37 @@ class VehicleAnalyticsController extends GetxController {
   // --- Fetch All Data ---
   Future<void> fetchReportData() async {
     isLoading.value = true;
+    tripsLoading.value = true;
+    tripsError.value = false;
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<dynamic>([
         _fleetService.getVehicles(limit: 100),
         _fleetService.getDrivers(limit: 100),
         _fleetService.getFleets(limit: 100),
-        _fleetService.getTrips(limit: 100),
+        _fetchAllTrips(),
       ]);
 
       final vRes = results[0];
-      if (vRes.success && vRes.data != null) {
-        vehicles.assignAll(vRes.data as List<VehicleItemModel>);
+      if (vRes is ApiResponseModel<List<VehicleItemModel>> &&
+          vRes.success &&
+          vRes.data != null) {
+        vehicles.assignAll(vRes.data!);
       }
 
       final dRes = results[1];
-      if (dRes.success && dRes.data != null) {
-        drivers.assignAll(dRes.data as List<DriverItemModel>);
+      if (dRes is ApiResponseModel<List<DriverItemModel>> &&
+          dRes.success &&
+          dRes.data != null) {
+        drivers.assignAll(dRes.data!);
       }
 
       final fRes = results[2];
-      if (fRes.success && fRes.data != null) {
-        fleets.assignAll(fRes.data as List<FleetItemModel>);
+      if (fRes is ApiResponseModel<List<FleetItemModel>> &&
+          fRes.success &&
+          fRes.data != null) {
+        fleets.assignAll(fRes.data!);
       }
 
-      final tRes = results[3];
-      if (tRes.success && tRes.data != null) {
-        trips.assignAll(tRes.data as List<TripItemModel>);
-      }
       _syncSelectedDayIndex();
     } catch (e) {
       Get.snackbar(
@@ -103,6 +110,34 @@ class VehicleAnalyticsController extends GetxController {
       );
     } finally {
       isLoading.value = false;
+      tripsLoading.value = false;
+    }
+  }
+
+  Future<void> _fetchAllTrips() async {
+    try {
+      final first = await _fleetService.getTrips(page: 1, limit: 100);
+      if (!first.success || first.data == null) {
+        trips.clear();
+        tripsError.value = true;
+        return;
+      }
+      final all = <TripItemModel>[...first.data!];
+      final pagRaw = first.meta?['pagination'];
+      final pag = pagRaw is Map
+          ? Map<String, dynamic>.from(pagRaw)
+          : const <String, dynamic>{};
+      final totalPages = int.tryParse((pag['totalPages'] ?? 1).toString()) ?? 1;
+      for (int page = 2; page <= totalPages; page++) {
+        final next = await _fleetService.getTrips(page: page, limit: 100);
+        if (next.success && next.data != null) {
+          all.addAll(next.data!);
+        }
+      }
+      trips.assignAll(all);
+    } catch (_) {
+      trips.clear();
+      tripsError.value = true;
     }
   }
 
@@ -141,32 +176,32 @@ class VehicleAnalyticsController extends GetxController {
 
   int get telemetryUnitsOnline => onRouteCount;
 
-  int get fleetEfficiencyScore {
+  int? get fleetEfficiencyScore {
     final vals = vehicles
         .map((v) => v.efficiency)
         .whereType<double>()
         .where((e) => e.isFinite)
         .toList();
-    if (vals.isEmpty) return 0;
+    if (vals.isEmpty) return null;
     final avg = vals.reduce((a, b) => a + b) / vals.length;
     return avg.round().clamp(0, 100);
   }
 
-  int get onTimeRate {
-    final timed = trips.where((t) => t.isOnTime != null).toList();
-    if (timed.isEmpty) return 0;
+  int? get onTimeRate {
+    final timed = periodTrips.where((t) => t.isOnTime != null).toList();
+    if (timed.isEmpty) return null;
     final onTimeCount = timed.where((t) => t.isOnTime == true).length;
     return ((onTimeCount / timed.length) * 100).round();
   }
 
-  int get pingReliability {
+  int? get pingReliability {
     final telemetryVehicles = vehicles
         .where((v) =>
             (v.gpsStatus != null && v.gpsStatus!.isNotEmpty) ||
             (v.gpsDeviceId != null && v.gpsDeviceId!.isNotEmpty) ||
             (v.edgeDeviceBoxId != null && v.edgeDeviceBoxId!.isNotEmpty))
         .toList();
-    if (telemetryVehicles.isEmpty) return 0;
+    if (telemetryVehicles.isEmpty) return null;
     final onlineCount = telemetryVehicles.where((v) {
       final status = (v.gpsStatus ?? '').toLowerCase();
       return status == 'online' || status == 'active';
@@ -174,13 +209,13 @@ class VehicleAnalyticsController extends GetxController {
     return ((onlineCount / telemetryVehicles.length) * 100).round();
   }
 
-  double get averageSpeed {
-    final vals = trips
+  double? get averageSpeed {
+    final vals = periodTrips
         .map((t) => t.avgSpeed)
         .whereType<double>()
         .where((s) => s.isFinite)
         .toList();
-    if (vals.isEmpty) return 0.0;
+    if (vals.isEmpty) return null;
     return vals.reduce((a, b) => a + b) / vals.length;
   }
 
@@ -219,19 +254,45 @@ class VehicleAnalyticsController extends GetxController {
   List<TripItemModel> get filteredTrips {
     return trips.where((t) {
       if (selectedFleetId.value != 'all') {
-        VehicleItemModel? linkedVeh;
-        for (final v in vehicles) {
-          if (v.id.toString() == t.vehicleId?.toString()) {
-            linkedVeh = v;
-            break;
-          }
-        }
-        if (linkedVeh != null &&
+        VehicleItemModel? linkedVeh = t.vehicle != null
+            ? vehicles.firstWhereOrNull((v) => v.id.toString() == t.vehicle!.id.toString())
+            : null;
+        linkedVeh ??= vehicles.firstWhereOrNull((v) => v.id.toString() == t.vehicleId?.toString());
+        if (linkedVeh == null ||
             linkedVeh.fleetId?.toString() != selectedFleetId.value) {
           return false;
         }
       }
       return true;
+    }).toList();
+  }
+
+  int get _timeframeDayCount {
+    switch (timeframe.value) {
+      case 'today':
+        return 1;
+      case 'week':
+        return 7;
+      case 'month':
+        return 30;
+      default:
+        return 90;
+    }
+  }
+
+  /// Trips strictly started within the active timeframe window (`ReportsAnalyticsPage.jsx`)
+  List<TripItemModel> get periodTrips {
+    final dayCount = _timeframeDayCount;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: dayCount - 1));
+    final end = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    return filteredTrips.where((t) {
+      final raw = t.startedAt;
+      if (raw == null || raw.isEmpty) return false;
+      final parsed = DateTime.tryParse(raw)?.toLocal();
+      if (parsed == null) return false;
+      return !parsed.isBefore(start) && parsed.isBefore(end);
     }).toList();
   }
 
@@ -244,26 +305,11 @@ class VehicleAnalyticsController extends GetxController {
 
   // --- Telematics Performance Trend Bar Chart Data (Matches Admin Panel Timeframe & Logic) ---
   List<DailyMetricPoint> get chartData {
-    final int dayCount;
-    switch (timeframe.value) {
-      case 'today':
-        dayCount = 1;
-        break;
-      case 'week':
-        dayCount = 7;
-        break;
-      case 'month':
-        dayCount = 30;
-        break;
-      default:
-        dayCount = 90;
-        break;
-    }
-
+    final int dayCount = _timeframeDayCount;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final metric = chartMetric.value;
-    final sourceTrips = filteredTrips;
+    final sourceTrips = periodTrips;
 
     final String unit;
     final List<Color> colors;
@@ -295,14 +341,8 @@ class VehicleAnalyticsController extends GetxController {
           .subtract(Duration(days: dayCount - index - 1));
 
       final matching = sourceTrips.where((t) {
-        final raw = (t.startedAt != null && t.startedAt!.isNotEmpty)
-            ? t.startedAt
-            : (t.createdAt != null && t.createdAt!.isNotEmpty)
-                ? t.createdAt
-                : (t.endedAt != null && t.endedAt!.isNotEmpty)
-                    ? t.endedAt
-                    : null;
-        if (raw == null) return false;
+        final raw = t.startedAt;
+        if (raw == null || raw.isEmpty) return false;
         final parsed = DateTime.tryParse(raw)?.toLocal();
         if (parsed == null) return false;
         return parsed.year == date.year &&
@@ -310,30 +350,43 @@ class VehicleAnalyticsController extends GetxController {
             parsed.day == date.day;
       }).toList();
 
-      double val = 0.0;
+      double? val;
       if (metric == 'trips') {
         val = matching.length.toDouble();
       } else if (matching.isNotEmpty) {
         if (metric == 'speed') {
           final values = matching
-              .map((t) => (t.avgSpeed != null && t.avgSpeed!.isFinite) ? t.avgSpeed! : 0.0)
+              .map((t) => t.avgSpeed)
+              .whereType<double>()
+              .where((v) => v.isFinite)
               .toList();
-          val = values.reduce((a, b) => a + b) / values.length;
+          if (values.isNotEmpty) {
+            val = values.reduce((a, b) => a + b) / values.length;
+          }
         } else if (metric == 'efficiency') {
           final values = matching
-              .map((t) => (t.efficiency != null && t.efficiency!.isFinite) ? t.efficiency! : 0.0)
+              .map((t) => t.efficiency)
+              .whereType<double>()
+              .where((v) => v.isFinite)
               .toList();
-          val = values.reduce((a, b) => a + b) / values.length;
+          if (values.isNotEmpty) {
+            val = values.reduce((a, b) => a + b) / values.length;
+          }
         } else {
-          val = matching.fold<double>(
-            0.0,
-            (acc, t) => acc + (t.distanceKm.isFinite ? t.distanceKm : 0.0),
-          );
+          final values = matching
+              .map((t) => t.coveredKm)
+              .where((v) => v.isFinite)
+              .toList();
+          if (values.isNotEmpty) {
+            val = values.reduce((a, b) => a + b);
+          }
         }
       }
 
-      val = double.parse(val.toStringAsFixed(1));
-      if (val > maxVal) maxVal = val;
+      if (val != null) {
+        val = double.parse(val.toStringAsFixed(1));
+        if (val > maxVal) maxVal = val;
+      }
 
       points.add(
         DailyMetricPoint(
@@ -363,14 +416,19 @@ class VehicleAnalyticsController extends GetxController {
     return points;
   }
 
+  bool get hasChartTelemetry =>
+      !tripsError.value &&
+      !tripsLoading.value &&
+      chartData.any((p) => p.value != null);
+
   double get maxChartValue {
     final list = chartData;
-    if (list.isEmpty) return 1.0;
-    double maxV = list.first.value;
+    double maxV = 0.0;
     for (final item in list) {
-      if (item.value > maxV) maxV = item.value;
+      final v = item.value;
+      if (v != null && v > maxV) maxV = v;
     }
-    return maxV > 0 ? maxV : 1.0;
+    return maxV;
   }
 
   // --- CSV Export Generation (Matches Admin Panel Format Exactly) ---
@@ -517,13 +575,30 @@ class VehicleAnalyticsController extends GetxController {
                       label: Text('save_csv_file'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       onPressed: () async {
                         try {
-                          final dir = Directory.systemTemp;
-                          final file = File('${dir.path}/$fileName');
-                          await file.writeAsString(csvText);
+                          File? savedFile;
+                          for (final candidateDir in [
+                            Directory('/storage/emulated/0/Download'),
+                            Directory('/storage/emulated/0/Downloads'),
+                            Directory.systemTemp,
+                          ]) {
+                            try {
+                              if (!await candidateDir.exists() &&
+                                  candidateDir.path != Directory.systemTemp.path) {
+                                continue;
+                              }
+                              final f = File('${candidateDir.path}/$fileName');
+                              await f.writeAsString(csvText);
+                              savedFile = f;
+                              break;
+                            } catch (_) {}
+                          }
+                          if (savedFile == null) {
+                            throw Exception('Could not write file');
+                          }
                           Get.back();
                           Get.snackbar(
                             'report_exported'.tr,
-                            'saved_to_path'.trParams({'path': file.path}),
+                            'saved_to_path'.trParams({'path': savedFile.path}),
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: const Color(0xFF10B981),
                             colorText: Colors.white,

@@ -205,7 +205,6 @@ class TechWorkOrdersController extends GetxController {
       final res = await TechnicianService.to.updateMyWorkOrderStatus(
         order.id,
         status: 'on_site',
-        resolutionNotes: 'Technician arrived on-site and initiated diagnostics',
       );
       if (res.success) {
         Get.snackbar(

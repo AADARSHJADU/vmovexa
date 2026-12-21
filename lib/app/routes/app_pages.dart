@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/driver/edit_profile/bindings/driver_edit_profile_binding.dart';
+import 'package:vmovexa/app/modules/roles/driver/edit_profile/view/driver_edit_profile_view.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/bindings/driver_bindings.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/bindings/driver_documents_binding.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/driver_documents_view.dart';
@@ -79,6 +81,8 @@ import '../modules/roles/technician/device_diagostics/bindings/device_diagnostic
 import '../modules/roles/technician/device_diagostics/view/device_diagnostics_view.dart';
 import '../modules/roles/technician/display_devices/register_new_device/bindings/register_device_binding.dart';
 import '../modules/roles/technician/display_devices/register_new_device/view/register_device_view.dart';
+import '../modules/roles/technician/display_devices/device_details/bindings/edge_device_detail_binding.dart';
+import '../modules/roles/technician/display_devices/device_details/view/edge_device_detail_view.dart';
 import '../modules/roles/technician/gps_installation/bindings/gps_installation_binding.dart';
 import '../modules/roles/technician/gps_installation/view/gps_installation_view.dart';
 import '../modules/roles/technician/hardware_configuration/bindings/hardware_config_binding.dart';
@@ -259,6 +263,8 @@ import '../modules/roles/advertiser/campaign_analytics/bindings/campaign_analyti
 import '../modules/roles/advertiser/campaign_analytics/views/campaign_analytics_view.dart';
 import '../modules/roles/advertiser/leads/bindings/advertiser_leads_binding.dart';
 import '../modules/roles/advertiser/leads/views/advertiser_leads_view.dart';
+import '../modules/roles/advertiser/leads/bindings/advertiser_lead_details_binding.dart';
+import '../modules/roles/advertiser/leads/views/advertiser_lead_details_view.dart';
 
 import '../modules/roles/advertiser/reports/bindings/advertiser_reports_binding.dart';
 import '../modules/roles/advertiser/reports/views/advertiser_reports_view.dart';
@@ -298,6 +304,8 @@ import '../modules/roles/government/live_tracking/bindings/gov_live_tracking_bin
 import '../modules/roles/government/live_tracking/views/gov_live_tracking_view.dart';
 import '../modules/roles/government/leads/bindings/gov_leads_binding.dart';
 import '../modules/roles/government/leads/views/gov_leads_view.dart';
+import '../modules/roles/government/leads/bindings/gov_lead_details_binding.dart';
+import '../modules/roles/government/leads/views/gov_lead_details_view.dart';
 import '../modules/roles/government/help_support/bindings/gov_help_support_binding.dart';
 import '../modules/roles/government/help_support/views/gov_help_support_view.dart';
 import '../modules/roles/government/help_support/views/gov_raise_ticket_view.dart';
@@ -662,6 +670,12 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
     GetPage(
+      name: Routes.ADVERTISER_LEAD_DETAILS,
+      page: () => const AdvertiserLeadDetailsView(),
+      binding: AdvertiserLeadDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
       name: Routes.ADVERTISER_REPORTS,
       page: () => const AdvertiserReportsView(),
       binding: AdvertiserReportsBinding(),
@@ -776,6 +790,12 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
     GetPage(
+      name: Routes.GOV_LEAD_DETAILS,
+      page: () => const GovLeadDetailsView(),
+      binding: GovLeadDetailsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
       name: Routes.GOV_HELP_SUPPORT,
       page: () => const GovHelpSupportView(),
       binding: GovHelpSupportBinding(),
@@ -817,6 +837,12 @@ class AppPages {
       name: Routes.TECH_EDGE_SETUP,
       page: () => const TechEdgeSetupView(),
       binding: TechEdgeSetupBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.EDGE_DEVICE_DETAILS,
+      page: () => const EdgeDeviceDetailView(),
+      binding: EdgeDeviceDetailBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(
@@ -944,6 +970,12 @@ class AppPages {
       name: Routes.DRIVER_PROFILE,
       page: () => const DriverProfileView(),
       binding: DriverProfileBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.DRIVER_EDIT_PROFILE,
+      page: () => const DriverEditProfileView(),
+      binding: DriverEditProfileBinding(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

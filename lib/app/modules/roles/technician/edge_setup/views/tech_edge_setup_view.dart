@@ -160,12 +160,14 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           ),
           const SizedBox(height: 14),
 
-          // 3 Steps
-          _buildStepRow('1', 'step_connect_usb'.tr, 'step_connect_usb_detail'.tr),
+          // 4 Steps matching TechEdgeSetupPage.jsx
+          _buildStepRow('1', 'step_download_zip'.tr, 'step_download_zip_detail'.tr),
           const SizedBox(height: 10),
-          _buildStepRow('2', 'step_run_command'.tr, 'step_run_command_detail'.tr),
+          _buildStepRow('2', 'step_open_folder'.tr, 'step_open_folder_detail'.tr),
           const SizedBox(height: 10),
-          _buildStepRow('3', 'step_verify_live'.tr, 'step_verify_live_detail'.tr),
+          _buildStepRow('3', 'step_connect_usb'.tr, 'step_connect_usb_detail'.tr),
+          const SizedBox(height: 10),
+          _buildStepRow('4', 'step_run_one_command'.tr, 'step_run_one_command_detail'.tr),
           const SizedBox(height: 16),
 
           // The Command Box
@@ -186,18 +188,32 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             child: Row(
               children: [
                 const Expanded(
-                  child: Text(
-                    'deploy_edge.bat',
-                    style: TextStyle(
-                      color: Color(0xFF34D399),
-                      fontSize: 13.5,
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.bold,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        r'# Example: D:\vmovexa_core>',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 11,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        r'.\deploy_edge.bat',
+                        style: TextStyle(
+                          color: Color(0xFF34D399),
+                          fontSize: 13.5,
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 InkWell(
-                  onTap: () => controller.copyCommand('deploy_edge.bat', 'deploy_edge.bat'),
+                  onTap: () => controller.copyCommand(r'.\deploy_edge.bat', 'install_command_label'.tr),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -310,14 +326,47 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'offline_package'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      'step_1_download_package'.tr,
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        'required_badge'.tr,
+                        style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 9, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   'offline_package_detail'.tr,
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF05070D).withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFF1E293B)),
+                  ),
+                  child: Text(
+                    '${'example_path_label'.tr} D:\\vmovexa_core\\deploy_edge.bat',
+                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontFamily: 'monospace'),
+                  ),
                 ),
               ],
             ),
@@ -433,22 +482,30 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: devList.any((d) => d.boxId == controller.targetBoxId.value)
+                  value: (controller.targetBoxId.value == 'APC3588Q26360091' ||
+                          devList.any((d) => d.boxId == controller.targetBoxId.value))
                       ? controller.targetBoxId.value
                       : null,
                   hint: Text('select_deployed_device_hint'.tr, style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   isExpanded: true,
                   dropdownColor: const Color(0xFF1E293B),
                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                  items: devList.map((d) {
-                    final veh = d.vehicleRegistration.isNotEmpty && d.vehicleRegistration != '—'
-                        ? ' (${d.vehicleRegistration})'
-                        : '';
-                    return DropdownMenuItem<String>(
-                      value: d.boxId,
-                      child: Text('${d.boxId}$veh'),
-                    );
-                  }).toList(),
+                  items: [
+                    if (!devList.any((d) => d.boxId == 'APC3588Q26360091'))
+                      DropdownMenuItem<String>(
+                        value: 'APC3588Q26360091',
+                        child: Text('apc3588_simulated_bus_1'.tr),
+                      ),
+                    ...devList.map((d) {
+                      final veh = d.vehicleRegistration.isNotEmpty && d.vehicleRegistration != '—'
+                          ? ' (${d.vehicleRegistration})'
+                          : '';
+                      return DropdownMenuItem<String>(
+                        value: d.boxId,
+                        child: Text('${d.boxId}$veh'),
+                      );
+                    }),
+                  ],
                   onChanged: (val) {
                     if (val != null) {
                       controller.targetBoxId.value = val;

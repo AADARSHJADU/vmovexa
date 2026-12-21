@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Status of an invoice, drives badge color + summary counts.
-enum InvoiceStatus { paid, pending, overdue }
+enum InvoiceStatus { paid, pending, overdue, cancelled }
 
 extension InvoiceStatusX on InvoiceStatus {
   String get label {
@@ -13,6 +13,8 @@ extension InvoiceStatusX on InvoiceStatus {
         return 'unpaid'.tr;
       case InvoiceStatus.overdue:
         return 'overdue'.tr;
+      case InvoiceStatus.cancelled:
+        return 'cancelled'.tr;
     }
   }
 
@@ -24,6 +26,8 @@ extension InvoiceStatusX on InvoiceStatus {
         return const Color(0xFFF59E0B); // amber
       case InvoiceStatus.overdue:
         return const Color(0xFFEF4444); // red
+      case InvoiceStatus.cancelled:
+        return const Color(0xFF94A3B8); // slate
     }
   }
 
@@ -35,6 +39,8 @@ extension InvoiceStatusX on InvoiceStatus {
         return const Color(0x1FF59E0B);
       case InvoiceStatus.overdue:
         return const Color(0x1FEF4444);
+      case InvoiceStatus.cancelled:
+        return const Color(0x1F94A3B8);
     }
   }
 
@@ -46,6 +52,8 @@ extension InvoiceStatusX on InvoiceStatus {
         return const Color(0x4DF59E0B);
       case InvoiceStatus.overdue:
         return const Color(0x4DEF4444);
+      case InvoiceStatus.cancelled:
+        return const Color(0x4D94A3B8);
     }
   }
 
@@ -57,6 +65,8 @@ extension InvoiceStatusX on InvoiceStatus {
         return Icons.access_time_rounded;
       case InvoiceStatus.overdue:
         return Icons.cancel;
+      case InvoiceStatus.cancelled:
+        return Icons.block_rounded;
     }
   }
 }
@@ -101,6 +111,8 @@ class InvoiceModel {
   final double cgstAmount;
   final double sgstAmount;
   final double igstAmount;
+  final double cessAmount;
+  final double otherStatutoryTaxAmount;
   final InvoiceStatus status;
   final String rawStatus;
   final String gstin;
@@ -124,6 +136,8 @@ class InvoiceModel {
     required this.cgstAmount,
     required this.sgstAmount,
     required this.igstAmount,
+    this.cessAmount = 0.0,
+    this.otherStatutoryTaxAmount = 0.0,
     required this.status,
     required this.rawStatus,
     required this.gstin,
@@ -166,6 +180,8 @@ class InvoiceModel {
       parsedStatus = InvoiceStatus.paid;
     } else if (statusStr == 'overdue') {
       parsedStatus = InvoiceStatus.overdue;
+    } else if (statusStr == 'cancelled' || statusStr == 'canceled') {
+      parsedStatus = InvoiceStatus.cancelled;
     } else {
       parsedStatus = InvoiceStatus.pending;
     }
@@ -200,6 +216,8 @@ class InvoiceModel {
     final parsedCgst = double.tryParse((json['cgst_amount'] ?? json['cgst'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
     final parsedSgst = double.tryParse((json['sgst_amount'] ?? json['sgst'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
     final parsedIgst = double.tryParse((json['igst_amount'] ?? json['igst'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
+    final parsedCess = double.tryParse((json['cess_amount'] ?? json['cessAmount'] ?? json['cess'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
+    final parsedOtherTax = double.tryParse((json['other_statutory_tax_amount'] ?? json['otherStatutoryTaxAmount'] ?? json['otherStatutoryTax'] ?? 0).toString().replaceAll(',', '')) ?? 0.0;
 
     // Organization / customer resolution
     final org = json['organization'] is Map ? Map<String, dynamic>.from(json['organization'] as Map) : null;
@@ -253,6 +271,8 @@ class InvoiceModel {
       cgstAmount: parsedCgst,
       sgstAmount: parsedSgst,
       igstAmount: parsedIgst,
+      cessAmount: parsedCess,
+      otherStatutoryTaxAmount: parsedOtherTax,
       status: parsedStatus,
       rawStatus: statusStr,
       gstin: gstin,
@@ -287,7 +307,9 @@ class InvoiceModel {
 
   String get categoryDisplay {
     if (type == 'ad_spend') return 'cat_transit_ad'.tr;
+    if (type == 'psa_spend') return 'cat_gov_psa'.tr;
     if (type == 'saas_subscription') return 'cat_fleet_saas'.tr;
+    if (type == 'payout') return 'cat_platform_payout'.tr;
     return 'cat_platform_billing'.tr;
   }
 }

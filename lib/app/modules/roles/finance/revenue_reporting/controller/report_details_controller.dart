@@ -24,6 +24,8 @@ class ReportDetailsController extends GetxController {
   final RxDouble cgstTotal = 0.0.obs;
   final RxDouble sgstTotal = 0.0.obs;
   final RxDouble igstTotal = 0.0.obs;
+  final RxDouble cessTotal = 0.0.obs;
+  final RxDouble otherStatutoryTaxTotal = 0.0.obs;
   final RxDouble pendingDues = 0.0.obs;
 
   // Itemized Invoices List (Admin Panel 1:1)
@@ -95,6 +97,8 @@ class ReportDetailsController extends GetxController {
     final calculatedCgst = invoices.fold<double>(0.0, (sum, i) => sum + i.cgstAmount);
     final calculatedSgst = invoices.fold<double>(0.0, (sum, i) => sum + i.sgstAmount);
     final calculatedIgst = invoices.fold<double>(0.0, (sum, i) => sum + i.igstAmount);
+    final calculatedCess = invoices.fold<double>(0.0, (sum, i) => sum + i.cessAmount);
+    final calculatedOtherTax = invoices.fold<double>(0.0, (sum, i) => sum + i.otherStatutoryTaxAmount);
     final calculatedDues = invoices.where((i) => ['issued', 'overdue'].contains(i.status)).fold<double>(0.0, (sum, i) => sum + i.total);
 
     totalBilled.value = double.tryParse((summary['totalBilled'] ?? summary['total_billed'] ?? calculatedBilled).toString()) ?? (fallbackBilled ?? calculatedBilled);
@@ -103,6 +107,8 @@ class ReportDetailsController extends GetxController {
     cgstTotal.value = double.tryParse((summary['cgstTotal'] ?? summary['cgst_total'] ?? calculatedCgst).toString()) ?? calculatedCgst;
     sgstTotal.value = double.tryParse((summary['sgstTotal'] ?? summary['sgst_total'] ?? calculatedSgst).toString()) ?? calculatedSgst;
     igstTotal.value = double.tryParse((summary['igstTotal'] ?? summary['igst_total'] ?? calculatedIgst).toString()) ?? calculatedIgst;
+    cessTotal.value = double.tryParse((summary['cessTotal'] ?? summary['cess_total'] ?? calculatedCess).toString()) ?? calculatedCess;
+    otherStatutoryTaxTotal.value = double.tryParse((summary['otherStatutoryTaxTotal'] ?? summary['other_statutory_tax_total'] ?? calculatedOtherTax).toString()) ?? calculatedOtherTax;
     pendingDues.value = double.tryParse((summary['pendingDues'] ?? summary['pending_dues'] ?? calculatedDues).toString()) ?? (fallbackPending ?? calculatedDues);
 
     if (totalBilled.value == 0 && totalRevenue.value > 0) {
@@ -190,31 +196,45 @@ class ReportDetailsController extends GetxController {
     try {
       final title = reportTitle.value.isNotEmpty ? reportTitle.value : 'Financial Statement REP-${reportId.value}';
       final cleanTitle = title.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_');
-      final fileName = '${cleanTitle}_REP-${reportId.value}.csv';
+      final trimmedUrl = fileUrl.value.trim();
+      final isXlsx = trimmedUrl.toLowerCase().endsWith('.xlsx') || trimmedUrl.contains('/download');
 
       List<int>? remoteBytes;
-      if (fileUrl.value.trim().isNotEmpty && fileUrl.value.trim().endsWith('.csv')) {
+      if (isXlsx && reportId.value.isNotEmpty) {
         try {
-          final dl = await HttpClientService.to.downloadBinary(fileUrl.value.trim(), requiresAuth: true);
+          final dl = await FinanceService.to.downloadReport(reportId.value);
+          if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
+            remoteBytes = dl.bytes;
+          }
+        } catch (_) {}
+      }
+      if (remoteBytes == null && trimmedUrl.isNotEmpty && (trimmedUrl.endsWith('.csv') || isXlsx)) {
+        try {
+          final dl = await HttpClientService.to.downloadBinary(trimmedUrl, requiresAuth: true);
           if (dl.success && dl.bytes != null && dl.bytes!.isNotEmpty) {
             remoteBytes = dl.bytes;
           }
         } catch (_) {}
       }
 
+      final ext = (remoteBytes != null && isXlsx) ? 'xlsx' : 'csv';
+      final fileName = '${cleanTitle}_REP-${reportId.value}.$ext';
       final csvContent = _buildCsvReportString(title);
 
       String savedPath = '';
       if (Platform.isAndroid) {
-        final downloadDir = Directory('/storage/emulated/0/Download');
-        if (await downloadDir.exists()) {
-          final target = File('${downloadDir.path}/$fileName');
-          if (remoteBytes != null) {
-            await target.writeAsBytes(remoteBytes, flush: true);
-          } else {
-            await target.writeAsString(csvContent, flush: true);
+        for (final dirPath in const ['/storage/emulated/0/Download', '/storage/emulated/0/Downloads']) {
+          final downloadDir = Directory(dirPath);
+          if (await downloadDir.exists()) {
+            final target = File('${downloadDir.path}/$fileName');
+            if (remoteBytes != null) {
+              await target.writeAsBytes(remoteBytes, flush: true);
+            } else {
+              await target.writeAsString(csvContent, flush: true);
+            }
+            savedPath = target.path;
+            break;
           }
-          savedPath = target.path;
         }
       }
 
@@ -264,23 +284,41 @@ class ReportDetailsController extends GetxController {
     buffer.writeln('"CGST (INR)","${cgstTotal.value}"');
     buffer.writeln('"SGST (INR)","${sgstTotal.value}"');
     buffer.writeln('"IGST (INR)","${igstTotal.value}"');
+    buffer.writeln('"GST Compensation Cess (INR)","${cessTotal.value}"');
+    buffer.writeln('"Other Statutory Tax (INR)","${otherStatutoryTaxTotal.value}"');
     buffer.writeln('"Outstanding Receivables (INR)","${pendingDues.value}"');
     buffer.writeln('');
-    buffer.writeln('"Invoice Code","Client / Payer Entity","Issue Date","Due Date","Payer Type","Billing Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Amount (INR)","Gross Total (INR)","Status"');
+    buffer.writeln('"Invoice ID","Invoice Code","Client / Payer Entity","Customer GSTIN","Billing Address","PO Reference","Place of Supply","Issue Date","Due Date","Paid Date","Payer Type","Billing Type","Currency","GST Type","Taxable Subtotal (INR)","CGST (INR)","SGST (INR)","IGST (INR)","GST Compensation Cess (INR)","Other Statutory Tax (INR)","Total Tax (INR)","Breakdown Item Count","Complete Itemized Breakdown","Gross Total (INR)","Status"');
 
     for (final inv in allInvoices) {
+      final itemized = inv.items
+          .map((item) => '${item['description'] ?? ''} | Qty: ${item['qty'] ?? 0} | Rate: ${item['rate'] ?? 0} | Amount: ${item['amount'] ?? 0}')
+          .join(' || ')
+          .replaceAll('"', '""');
       final row = [
+        '"${inv.id}"',
         '"${inv.code}"',
         '"${inv.customerName.replaceAll('"', '""')}"',
+        '"${inv.gstin.replaceAll('"', '""')}"',
+        '"${inv.billingAddress.replaceAll('"', '""')}"',
+        '"${inv.poReference.replaceAll('"', '""')}"',
+        '"${inv.placeOfSupply.replaceAll('"', '""')}"',
         '"${inv.issuedAt}"',
         '"${inv.dueAt}"',
+        '"${inv.paidAt}"',
         '"${inv.formattedPayerType}"',
         '"${inv.formattedBillingStream}"',
+        '"${inv.currency}"',
+        '"${inv.gstType}"',
         inv.subtotal,
         inv.cgstAmount,
         inv.sgstAmount,
         inv.igstAmount,
+        inv.cessAmount,
+        inv.otherStatutoryTaxAmount,
         inv.taxAmount,
+        inv.items.length,
+        '"$itemized"',
         inv.total,
         '"${inv.status.toUpperCase()}"',
       ].join(',');

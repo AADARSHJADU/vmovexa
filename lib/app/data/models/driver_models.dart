@@ -3,34 +3,46 @@
 class AssignedVehicle {
   final String? id;
   final String? registrationNumber;
+  final String? busNumber;
   final String? make;
   final String? model;
+  final String? depotName;
 
   AssignedVehicle({
     this.id,
     this.registrationNumber,
+    this.busNumber,
     this.make,
     this.model,
+    this.depotName,
   });
 
   factory AssignedVehicle.fromJson(Map<String, dynamic>? json) {
     if (json == null) return AssignedVehicle();
+    final depotMap = json['depot'] is Map ? json['depot'] as Map : null;
     return AssignedVehicle(
       id: json['id']?.toString(),
-      registrationNumber: json['registration_number']?.toString(),
+      registrationNumber: json['registration_number']?.toString() ?? json['registrationNumber']?.toString(),
+      busNumber: json['bus_number']?.toString() ?? json['busNumber']?.toString(),
       make: json['make']?.toString(),
       model: json['model']?.toString(),
+      depotName: depotMap?['name']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'registration_number': registrationNumber,
+    'bus_number': busNumber,
     'make': make,
     'model': model,
+    if (depotName != null) 'depot_name': depotName,
   };
 
   String get displayName {
+    if (busNumber != null && busNumber!.isNotEmpty) {
+      return busNumber!;
+    }
     if (registrationNumber != null && registrationNumber!.isNotEmpty) {
       if (make != null && make!.isNotEmpty) {
         return '$registrationNumber ($make ${model ?? ""})'.trim();
@@ -63,9 +75,12 @@ class DriverOrganization {
 
 class DriverProfileData {
   final String? id;
+  final String? badgeId;
   final String? name;
   final String? phone;
   final String? email;
+  final String? bloodGroup;
+  final String? depotName;
   final String? licenseNumber;
   final String? licenseExpiry;
   final String? licenseType;
@@ -91,9 +106,12 @@ class DriverProfileData {
 
   DriverProfileData({
     this.id,
+    this.badgeId,
     this.name,
     this.phone,
     this.email,
+    this.bloodGroup,
+    this.depotName,
     this.licenseNumber,
     this.licenseExpiry,
     this.licenseType,
@@ -132,31 +150,59 @@ class DriverProfileData {
         json['kyc_rejected'] == 1 ||
         json['kyc_rejected']?.toString() == 'true';
 
+    final dynamic rawBusObj = json['assigned_vehicle'] ?? json['assignedBus'] ?? json['assigned_bus'];
+    final AssignedVehicle? parsedVehicle = rawBusObj is Map
+        ? AssignedVehicle.fromJson(Map<String, dynamic>.from(rawBusObj))
+        : (json['assignedVehicle'] is Map
+            ? AssignedVehicle.fromJson(Map<String, dynamic>.from(json['assignedVehicle'] as Map))
+            : null);
+
     String? assignedBusNum;
     if (json['assigned_bus_number'] != null) {
       assignedBusNum = json['assigned_bus_number']?.toString();
     } else if (json['assignedBusNumber'] != null) {
       assignedBusNum = json['assignedBusNumber']?.toString();
-    } else if (json['assigned_bus'] is Map) {
-      assignedBusNum = (json['assigned_bus'] as Map)['bus_number']?.toString();
+    } else if (parsedVehicle?.busNumber != null && parsedVehicle!.busNumber!.isNotEmpty) {
+      assignedBusNum = parsedVehicle.busNumber;
+    } else if (parsedVehicle?.registrationNumber != null && parsedVehicle!.registrationNumber!.isNotEmpty) {
+      assignedBusNum = parsedVehicle.registrationNumber;
+    } else if (json['assigned_bus_no'] != null) {
+      assignedBusNum = json['assigned_bus_no']?.toString();
+    } else if (json['assigned_bus_id'] != null) {
+      assignedBusNum = 'Bus #${json['assigned_bus_id']}';
     }
+
+    final depotMap = json['depot'] is Map ? json['depot'] as Map : null;
+    final String? parsedDepot = depotMap?['name']?.toString() ??
+        parsedVehicle?.depotName ??
+        (json['depot'] is String ? json['depot']?.toString() : null) ??
+        json['home_depot']?.toString() ??
+        json['homeDepot']?.toString();
+
+    final String? parsedBadge = json['badge_id']?.toString() ??
+        json['badgeId']?.toString() ??
+        json['code']?.toString() ??
+        json['emp_id']?.toString();
 
     return DriverProfileData(
       id: json['id']?.toString(),
+      badgeId: parsedBadge,
       name: json['name']?.toString() ?? json['full_name']?.toString(),
       phone: json['phone']?.toString(),
       email: json['email']?.toString(),
+      bloodGroup: json['blood_group']?.toString() ?? json['bloodGroup']?.toString(),
+      depotName: parsedDepot,
       licenseNumber: json['license_number']?.toString() ?? json['licenseNumber']?.toString() ?? json['dl_number']?.toString() ?? json['dlNumber']?.toString(),
       licenseExpiry: json['license_expiry']?.toString() ?? json['licenseExpiry']?.toString() ?? json['dl_expiry']?.toString() ?? json['dlExpiry']?.toString(),
-      licenseType: json['license_type']?.toString(),
+      licenseType: json['license_type']?.toString() ?? json['licenseType']?.toString(),
       address: json['address']?.toString(),
       emergencyContactName: json['emergency_contact_name']?.toString(),
-      emergencyContactPhone: json['emergency_contact_phone']?.toString(),
+      emergencyContactPhone: json['emergency_contact']?.toString() ??
+          json['emergencyPhone']?.toString() ??
+          json['emergency_contact_phone']?.toString(),
       dutyStatus: json['duty_status']?.toString() ?? 'off_duty',
       status: json['status']?.toString() ?? 'active',
-      assignedVehicle: json['assigned_vehicle'] is Map
-          ? AssignedVehicle.fromJson(Map<String, dynamic>.from(json['assigned_vehicle']))
-          : null,
+      assignedVehicle: parsedVehicle,
       organization: json['organization'] is Map
           ? DriverOrganization.fromJson(Map<String, dynamic>.from(json['organization']))
           : null,

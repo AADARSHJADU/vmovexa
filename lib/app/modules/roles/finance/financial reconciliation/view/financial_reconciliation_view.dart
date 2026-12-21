@@ -4,6 +4,7 @@ import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/financial_reconciliation_controller.dart';
 import '../model/financial_reconciliation_model.dart';
 import 'start_reconciliation_view.dart';
+import 'reconciliation_complete_view.dart';
 
 const Color kBgColor = Color(0xFF0C0C14);
 const Color kCardBg = Color(0xFF13131F);
@@ -20,6 +21,8 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
       body: SafeArea(
         child: Obx(() {
           switch (controller.currentScreenIndex.value) {
+            case 2:
+              return const ReconciliationCompleteView();
             case 1:
               return const StartReconciliationView();
             case 0:

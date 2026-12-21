@@ -4719,7 +4719,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
   // ==========================================
   Widget _buildAnalyticsTab(BuildContext context) {
     return Obx(() {
-      final isQrTab = controller.analyticsMainTab.value == 'qr';
+      final activeTab = controller.analyticsMainTab.value;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4755,10 +4755,12 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!isQrTab) ...[
+                    if (activeTab == 'overview') ...[
                       _buildNetworkOverviewContent(),
-                    ] else ...[
+                    ] else if (activeTab == 'qr') ...[
                       _buildQrAnalyticsContent(),
+                    ] else ...[
+                      _buildAdPerformanceContent(),
                     ],
                     const SizedBox(height: 24),
                   ],
@@ -5028,6 +5030,59 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                   ),
                 );
               }),
+
+              // Export Excel CTA
+              Obx(() {
+                final isExp = controller.isExportingAnalyticsExcel.value;
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: isExp ? null : () => controller.exportAnalyticsExcel(),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isExp)
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            else
+                              const Icon(
+                                Icons.table_view_rounded,
+                                color: Colors.white,
+                                size: 15,
+                              ),
+                            const SizedBox(width: 6),
+                            Text(
+                              isExp
+                                  ? 'gov_analytics.exporting'.tr
+                                  : 'gov_analytics.export_excel'.tr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ],
@@ -5035,10 +5090,63 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
     );
   }
 
-  // 2. Main Tab Switcher (Network Overview vs QR Citizen Analytics) with AppTheme.primaryGradient
+  // 2. Main Tab Switcher (Network Overview / QR Citizen Analytics / Advertisement Performance)
   Widget _buildAnalyticsMainTabSwitcher() {
     return Obx(() {
-      final isQrTab = controller.analyticsMainTab.value == 'qr';
+      final activeTab = controller.analyticsMainTab.value;
+
+      Widget buildTabPill({
+        required String id,
+        required IconData icon,
+        required String label,
+      }) {
+        final isActive = activeTab == id;
+        return Expanded(
+          child: GestureDetector(
+            onTap: () => controller.analyticsMainTab.value = id,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              decoration: BoxDecoration(
+                gradient: isActive ? AppTheme.primaryGradient : null,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: isActive
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFF3B82F6).withValues(alpha: 0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    color: isActive ? Colors.white : AppColors.textMuted,
+                    size: 15,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isActive ? Colors.white : AppColors.textMuted,
+                        fontSize: 10.5,
+                        fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
 
       return Container(
         padding: const EdgeInsets.all(4),
@@ -5049,109 +5157,22 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
         ),
         child: Row(
           children: [
-            // Network Overview Tab
-            Expanded(
-              child: GestureDetector(
-                onTap: () => controller.analyticsMainTab.value = 'overview',
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    gradient: !isQrTab ? AppTheme.primaryGradient : null,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: !isQrTab
-                        ? [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF3B82F6,
-                              ).withValues(alpha: 0.35),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.bar_chart_rounded,
-                        color: !isQrTab ? Colors.white : AppColors.textMuted,
-                        size: 17,
-                      ),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          'gov_analytics.network_overview'.tr,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: !isQrTab
-                                ? Colors.white
-                                : AppColors.textMuted,
-                            fontSize: 11.5,
-                            fontWeight: !isQrTab
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            buildTabPill(
+              id: 'overview',
+              icon: Icons.bar_chart_rounded,
+              label: 'gov_analytics.network_overview'.tr,
             ),
             const SizedBox(width: 4),
-
-            // QR Citizen Analytics Tab
-            Expanded(
-              child: GestureDetector(
-                onTap: () => controller.analyticsMainTab.value = 'qr',
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    gradient: isQrTab ? AppTheme.primaryGradient : null,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: isQrTab
-                        ? [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF3B82F6,
-                              ).withValues(alpha: 0.35),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.qr_code_2_rounded,
-                        color: isQrTab ? Colors.white : AppColors.textMuted,
-                        size: 17,
-                      ),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          'gov_analytics.qr_citizen_analytics'.tr,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: isQrTab ? Colors.white : AppColors.textMuted,
-                            fontSize: 11.5,
-                            fontWeight: isQrTab
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            buildTabPill(
+              id: 'qr',
+              icon: Icons.qr_code_2_rounded,
+              label: 'gov_analytics.qr_citizen_analytics'.tr,
+            ),
+            const SizedBox(width: 4),
+            buildTabPill(
+              id: 'advertisements',
+              icon: Icons.campaign_rounded,
+              label: 'gov_analytics.ad_performance'.tr,
             ),
           ],
         ),
@@ -6669,6 +6690,493 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 3: ADVERTISEMENT PERFORMANCE CONTENT
+  // ==========================================
+  Widget _buildAdPerformanceContent() {
+    return Obx(() {
+      final campOptions = controller.analyticsAdCampaignOptions;
+      final selectedCamp = controller.selectedAnalyticsCampaign.value;
+      final safeCamp = (selectedCamp == 'all' ||
+              campOptions.any((c) => c['id'] == selectedCamp))
+          ? selectedCamp
+          : 'all';
+
+      final matchingAds = controller.matchingAdAnalytics;
+      final selectedAd = controller.selectedAnalyticsAd.value;
+      final safeAd =
+          (selectedAd == 'all' || matchingAds.any((a) => a.id == selectedAd))
+              ? selectedAd
+              : 'all';
+
+      final scope = controller.activeAdScanScope;
+      final ads = controller.visibleAdAnalytics;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Campaign & Advertisement Filter Card
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'gov_analytics.campaign_filter'.tr,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: safeCamp,
+                      isExpanded: true,
+                      dropdownColor: AppColors.cardBg,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white70,
+                        size: 18,
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      items: [
+                        DropdownMenuItem<String>(
+                          value: 'all',
+                          child: Text(
+                            'gov_analytics.all_campaigns'.tr,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ...campOptions.map(
+                          (c) => DropdownMenuItem<String>(
+                            value: c['id'],
+                            child: Text(
+                              c['name'] ?? '—',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          controller.setAnalyticsCampaign(val);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'gov_analytics.advertisement_filter'.tr,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: safeAd,
+                      isExpanded: true,
+                      dropdownColor: AppColors.cardBg,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white70,
+                        size: 18,
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      items: [
+                        DropdownMenuItem<String>(
+                          value: 'all',
+                          child: Text(
+                            'gov_analytics.all_advertisements'.tr,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ...matchingAds.map(
+                          (ad) => DropdownMenuItem<String>(
+                            value: ad.id,
+                            child: Text(
+                              ad.name.isNotEmpty ? ad.name : ad.id,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          controller.selectedAnalyticsAd.value = val;
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // All-dates scope note
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: Color(0xFF60A5FA),
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'gov_analytics.ad_perf_all_dates_note'.tr,
+                    style: const TextStyle(
+                      color: Color(0xFF93C5FD),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 3 KPI Cards: Rating QR scans, Advertisement QR scans, Submitted enquiries
+          Row(
+            children: [
+              Expanded(
+                child: _buildKpiCard(
+                  title: 'gov_analytics.rating_qr_scans'.tr,
+                  value: '${scope.ratingScans}',
+                  subtitle: 'gov_analytics.feedback_qr_sub'.tr,
+                  dotColor: const Color(0xFFF59E0B),
+                  icon: Icons.star_rate_rounded,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildKpiCard(
+                  title: 'gov_analytics.ad_qr_scans'.tr,
+                  value: '${scope.advertisementScans}',
+                  subtitle: 'gov_analytics.ad_qr_sub'.tr,
+                  dotColor: const Color(0xFF3B82F6),
+                  icon: Icons.qr_code_scanner_rounded,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.people_alt_rounded,
+                    color: Color(0xFF34D399),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'gov_analytics.submitted_enquiries'.tr,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'gov_analytics.enquiries_sub'.tr,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${scope.leads}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Breakdown List Header
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'gov_analytics.ad_perf_breakdown'.tr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black26,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Text(
+                  '${ads.length} ${'items_suffix'.tr}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          if (ads.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.analytics_outlined,
+                    color: AppColors.textMuted,
+                    size: 34,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'gov_analytics.no_ad_perf'.tr,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...ads.map((ad) => _buildAdPerformanceCard(ad)),
+
+          const SizedBox(height: 24),
+        ],
+      );
+    });
+  }
+
+  Widget _buildAdPerformanceCard(GovAdPerformanceItem ad) {
+    final campaignTitle = controller.campaignNameById(ad.campaignId);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            ad.name.isNotEmpty ? ad.name : ad.id,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${'leads.campaign'.tr}: $campaignTitle',
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildAdMetricChip(
+                'gov_analytics.impressions'.tr,
+                '${ad.impressions}',
+                const Color(0xFF60A5FA),
+              ),
+              const SizedBox(width: 8),
+              _buildAdMetricChip(
+                'leads.scans'.tr,
+                '${ad.scans}',
+                const Color(0xFFFBBF24),
+              ),
+              const SizedBox(width: 8),
+              _buildAdMetricChip(
+                'leads.enquiries'.tr,
+                '${ad.leads}',
+                const Color(0xFF34D399),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'gov_analytics.impressions_by_location'.tr,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          if (ad.locations.isEmpty)
+            Text(
+              'gov_analytics.no_location_impressions'.tr,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+              ),
+            )
+          else
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: ad.locations
+                  .map(
+                    (loc) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black26,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        '${loc.name.isNotEmpty ? loc.name : '—'}: ${loc.impressions}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdMetricChip(String label, String value, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 9.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

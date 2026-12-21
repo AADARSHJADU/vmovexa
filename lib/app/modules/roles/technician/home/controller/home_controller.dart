@@ -82,12 +82,18 @@ class HomeController extends GetxController {
     technicianRole.value = (rawRole != null && rawRole.isNotEmpty)
         ? rawRole.replaceAll('ROLE-', '').replaceAll('-', ' ')
         : 'Central Field Technician';
-    depotName.value = user.organizationName?.toString() ?? 'Central Depot';
-    badgeId.value = user.code?.toString() ??
-        user.enrollmentNo?.toString() ??
-        (user.id != null ? 'TECH-${user.id}' : 'TECH-001');
-    if (user.avatarUrl != null) {
+    depotName.value = user.depotName?.toString() ??
+        user.companyName?.toString() ??
+        user.organization?.name?.toString() ??
+        user.organizationName?.toString() ??
+        'Central Depot';
+    badgeId.value = user.enrollmentNo?.toString() ??
+        user.code?.toString() ??
+        (user.id != null ? 'TECH-${user.id}' : 'TECH-501');
+    if (user.avatarUrl != null && user.avatarUrl.toString().trim().isNotEmpty) {
       avatarUrl.value = ApiConstants.resolveFileUrl(user.avatarUrl.toString());
+    } else {
+      avatarUrl.value = '';
     }
   }
 
@@ -118,26 +124,32 @@ class HomeController extends GetxController {
 
   Future<void> _fetchStatsAndKpis() async {
     try {
-      final statsRes = await TechnicianService.to.getTechnicianStats();
-      if (statsRes.success && statsRes.data != null) {
-        stats.value = statsRes.data!;
-        if (stats.value.totalDevices > 0) {
-          totalDevicesCount.value = stats.value.totalDevices;
-          onlineDevicesCount.value = stats.value.onlineDevices;
-          offlineDevicesCount.value = stats.value.offlineDevices;
-          issuesDevicesCount.value = stats.value.issuesDevices;
-          return;
-        }
+      final results = await Future.wait([
+        TechnicianService.to.getTechnicianStats(),
+        TechnicianService.to.getEdgeDevices(page: 1, limit: 100),
+      ]);
+
+      final statsRes = results[0] as dynamic;
+      final devRes = results[1] as dynamic;
+
+      if (statsRes.success == true && statsRes.data != null) {
+        stats.value = statsRes.data as TechnicianStatsModel;
       }
 
-      // Fallback: Query edge devices directly if totalDevices wasn't provided in stats
-      final res = await TechnicianService.to.getEdgeDevices(page: 1, limit: 100);
-      if (res.success && res.data != null) {
-        final List<EdgeDeviceModel> list = res.data!;
+      // Match TechnicianDashboard.jsx: compute KPI counts directly from edge devices list
+      if (devRes.success == true && devRes.data != null) {
+        final List<EdgeDeviceModel> list = devRes.data as List<EdgeDeviceModel>;
+        final online = list.where((d) => d.status.toLowerCase() == 'online').length;
+        final offline = list.where((d) => d.status.toLowerCase() == 'offline').length;
         totalDevicesCount.value = list.length;
-        onlineDevicesCount.value = list.where((d) => d.status.toLowerCase() == 'online').length;
-        offlineDevicesCount.value = list.where((d) => d.status.toLowerCase() == 'offline').length;
-        issuesDevicesCount.value = list.where((d) => d.hasIssues).length;
+        onlineDevicesCount.value = online;
+        offlineDevicesCount.value = offline;
+        issuesDevicesCount.value = (list.length - online - offline).clamp(0, list.length);
+      } else if (statsRes.success == true && statsRes.data != null) {
+        totalDevicesCount.value = stats.value.totalDevices;
+        onlineDevicesCount.value = stats.value.onlineDevices;
+        offlineDevicesCount.value = stats.value.offlineDevices;
+        issuesDevicesCount.value = stats.value.issuesDevices;
       }
     } catch (_) {}
   }

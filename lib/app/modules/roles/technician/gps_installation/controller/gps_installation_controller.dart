@@ -287,7 +287,8 @@ class GpsInstallationController extends GetxController {
         'powerWire': powerWire.value,
         'simProvider': simCardProvider.value,
         'vehicleId': veh.id,
-        if (veh.fleetId != null) 'organizationId': veh.fleetId,
+        if ((veh.organizationId ?? veh.fleetId) != null)
+          'organizationId': veh.organizationId ?? veh.fleetId,
       };
 
       final regRes = await TechnicianService.to.registerGpsDevice(gpsPayload);

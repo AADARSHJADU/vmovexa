@@ -198,6 +198,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         {'id': 1, 'label': 'common_paid'.tr, 'count': controller.paidCount.value},
         {'id': 2, 'label': 'common_pending'.tr, 'count': controller.pendingCount.value},
         {'id': 3, 'label': 'common_failed'.tr, 'count': controller.failedCount.value},
+        if (controller.refundedCount.value > 0 || currentTab == 4)
+          {'id': 4, 'label': 'common_refunded'.tr, 'count': controller.refundedCount.value},
       ];
 
       return SingleChildScrollView(

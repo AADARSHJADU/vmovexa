@@ -1,4 +1,5 @@
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -106,26 +107,36 @@ class AssignDriverView extends GetView<AssignDriverController> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Tabs (Reactive counts & active state)
+                    // Tabs (All / Available / Assigned matching AssignDriverPage.jsx)
                     Obx(
                       () => Container(
+                        padding: const EdgeInsets.only(bottom: 10),
                         decoration: const BoxDecoration(
                           border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
                         ),
-                        child: Row(
-                          children: [
-                            _buildTabItem(
-                              '${'available_tab'.tr} (${controller.availableCount.toString().padLeft(2, '0')})',
-                              controller.selectedTab.value == 'Available',
-                              () => controller.switchTab('Available'),
-                            ),
-                            const SizedBox(width: 20),
-                            _buildTabItem(
-                              '${'assigned_tab'.tr} (${controller.assignedCount.toString().padLeft(2, '0')})',
-                              controller.selectedTab.value == 'Assigned',
-                              () => controller.switchTab('Assigned'),
-                            ),
-                          ],
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildTabItem(
+                                '${'all'.tr} (${controller.allCount.toString().padLeft(2, '0')})',
+                                controller.selectedTab.value == 'All',
+                                () => controller.switchTab('All'),
+                              ),
+                              const SizedBox(width: 10),
+                              _buildTabItem(
+                                '${'available_tab'.tr} (${controller.availableCount.toString().padLeft(2, '0')})',
+                                controller.selectedTab.value == 'Available',
+                                () => controller.switchTab('Available'),
+                              ),
+                              const SizedBox(width: 10),
+                              _buildTabItem(
+                                '${'assigned_tab'.tr} (${controller.assignedCount.toString().padLeft(2, '0')})',
+                                controller.selectedTab.value == 'Assigned',
+                                () => controller.switchTab('Assigned'),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -160,7 +171,11 @@ class AssignDriverView extends GetView<AssignDriverController> {
                               const Icon(Icons.person_off_outlined, color: AppColors.textMuted, size: 36),
                               const SizedBox(height: 10),
                               Text(
-                                'No ${controller.selectedTab.value.toLowerCase()} drivers found${controller.searchPattern.value.isNotEmpty ? ' matching "${controller.searchPattern.value}"' : ''}.',
+                                controller.searchPattern.value.isNotEmpty
+                                    ? 'eligibility.no_drivers_matching'.trParams({
+                                        'query': controller.searchPattern.value,
+                                      })
+                                    : 'eligibility.no_drivers_in_tab'.tr,
                                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                                 textAlign: TextAlign.center,
                               ),
@@ -249,9 +264,22 @@ class AssignDriverView extends GetView<AssignDriverController> {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  'Vehicle ${controller.vehicleName}',
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Vehicle ${controller.vehicleName}',
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    if (controller.vehicleStatus != null && controller.vehicleStatus!.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      EligibilityTagPill(
+                        label: SlotEligibility.evaluateVehicle(controller.vehicleStatus).tag,
+                        tone: SlotEligibility.evaluateVehicle(controller.vehicleStatus).tone,
+                        showDot: true,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -314,200 +342,153 @@ class AssignDriverView extends GetView<AssignDriverController> {
   Widget _buildDriverCard(DriverModel driver) {
     return Obx(() {
       final isSelected = controller.isDriverSelected(driver);
-      return Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.12) : AppColors.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
-            width: isSelected ? 1.8 : 1.2,
-          ),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => controller.selectDriver(driver),
+      final elig = driver.eligibility;
+      final isEligible = elig.eligible;
+      return Opacity(
+        opacity: isEligible ? 1.0 : 0.78,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.12) : AppColors.cardBg,
             borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  // Driver circular image avatar with status dot
-                  Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: const Color(0xFF6366F1).withValues(alpha: 0.15),
-                        backgroundImage: (driver.avatarUrl != null && driver.avatarUrl!.isNotEmpty)
-                            ? NetworkImage(driver.avatarUrl!)
-                            : null,
-                        child: (driver.avatarUrl == null || driver.avatarUrl!.isEmpty)
-                            ? Text(
-                                driver.name.isNotEmpty ? driver.name.substring(0, 1).toUpperCase() : 'D',
-                                style: const TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold, fontSize: 16),
-                              )
-                            : null,
-                      ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: driver.isAvailable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.background, width: 1.5),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  // Driver details structured in two columns to prevent overflow
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            border: Border.all(
+              color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
+              width: isSelected ? 1.8 : 1.2,
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => controller.selectDriver(driver),
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        // Col 1: Driver name and IDs
+                        Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 22,
+                              backgroundColor: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                              backgroundImage: (driver.avatarUrl != null && driver.avatarUrl!.isNotEmpty)
+                                  ? NetworkImage(driver.avatarUrl!)
+                                  : null,
+                              child: (driver.avatarUrl == null || driver.avatarUrl!.isEmpty)
+                                  ? Text(
+                                      driver.name.isNotEmpty ? driver.name.substring(0, 1).toUpperCase() : 'D',
+                                      style: const TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold, fontSize: 16),
+                                    )
+                                  : null,
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: isEligible ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: AppColors.background, width: 1.5),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
-                          flex: 3,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 driver.name,
-                                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  _buildGradientIcon(Icons.badge_outlined, size: 12),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      driver.empId,
-                                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
                               const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  _buildGradientIcon(Icons.credit_card_outlined, size: 12),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      driver.dlNo,
-                                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                '${driver.empId} • ${driver.dlNo}',
+                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${'license_expiry'.tr}: ${driver.dlExpiry}',
+                                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 8),
-                        // Col 2: License Expiry & Status
-                        Expanded(
-                          flex: 3,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        OutlinedButton(
+                          onPressed: isEligible ? () => controller.selectDriver(driver) : null,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: !isEligible
+                                  ? const Color(0xFF475569)
+                                  : (isSelected ? const Color(0xFF10B981) : const Color(0xFF8B5CF6)),
+                            ),
+                            backgroundColor: isSelected
+                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                                : Colors.transparent,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            minimumSize: Size.zero,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (isSelected) ...[
+                                const Icon(Icons.check, color: Color(0xFF10B981), size: 13),
+                                const SizedBox(width: 4),
+                              ],
                               Text(
-                                'license_expiry'.tr,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
-                              ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  _buildGradientIcon(Icons.calendar_today_outlined, size: 10),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      driver.dlExpiry,
-                                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w500),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'status'.tr,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
-                              ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: driver.isAvailable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      driver.status,
-                                      style: TextStyle(
-                                        color: driver.isAvailable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                                !isEligible
+                                    ? 'eligibility.unavailable'.tr
+                                    : (isSelected ? 'selected'.tr : 'assign'.tr),
+                                style: TextStyle(
+                                  color: !isEligible
+                                      ? const Color(0xFF64748B)
+                                      : (isSelected ? const Color(0xFF10B981) : Colors.white),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Assign / Selected Button
-                  OutlinedButton(
-                    onPressed: () => controller.selectDriver(driver),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: isSelected ? const Color(0xFF10B981) : const Color(0xFF8B5CF6)),
-                      backgroundColor: isSelected ? const Color(0xFF10B981).withValues(alpha: 0.15) : Colors.transparent,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      minimumSize: Size.zero,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isSelected) ...[
-                          const Icon(Icons.check, color: Color(0xFF10B981), size: 13),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          isSelected ? 'selected'.tr : 'assign'.tr,
-                          style: TextStyle(
-                            color: isSelected ? const Color(0xFF10B981) : Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                    const SizedBox(height: 10),
+                    DriverEligibilityBadgeRow(eligibility: elig, compact: true),
+                    if (!isEligible && elig.reason != null) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 14),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              elig.reason!,
+                              style: const TextStyle(
+                                color: Color(0xFFFDE68A),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),

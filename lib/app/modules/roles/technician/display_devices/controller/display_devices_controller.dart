@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
@@ -25,6 +26,7 @@ class DisplayDevicesController extends GetxController {
   // ---------------- Pagination ----------------
   final RxInt currentPage = 1.obs;
   final int pageSize = 6;
+  Timer? _pollTimer;
 
   // Filtered list (search + tab filter applied)
   List<EdgeDeviceModel> get filteredDevices {
@@ -91,6 +93,16 @@ class DisplayDevicesController extends GetxController {
     super.onInit();
     fetchDevices();
     loadVehicles();
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (_) => fetchDevices(silent: true),
+    );
+  }
+
+  @override
+  void onClose() {
+    _pollTimer?.cancel();
+    super.onClose();
   }
 
   Future<void> loadVehicles() async {
@@ -102,19 +114,19 @@ class DisplayDevicesController extends GetxController {
     } catch (_) {}
   }
 
-  Future<void> fetchDevices() async {
-    isLoading.value = true;
+  Future<void> fetchDevices({bool silent = false}) async {
+    if (!silent) isLoading.value = true;
     try {
       final res = await TechnicianService.to.getEdgeDevices(page: 1, limit: 100);
       if (res.success && res.data != null) {
         allDevices.assignAll(res.data!);
-      } else {
+      } else if (!silent) {
         allDevices.clear();
       }
     } catch (_) {
-      allDevices.clear();
+      if (!silent) allDevices.clear();
     } finally {
-      isLoading.value = false;
+      if (!silent) isLoading.value = false;
     }
   }
 
@@ -365,6 +377,13 @@ class DisplayDevicesController extends GetxController {
     } finally {
       exportingDeviceId.value = null;
     }
+  }
+
+  /// Navigate to full-page Edge Device Details (matches EdgeDeviceDetailsPage.jsx)
+  void goToDeviceDetails(EdgeDeviceModel device) {
+    Get.toNamed(Routes.EDGE_DEVICE_DETAILS, arguments: device)?.then((_) {
+      fetchDevices(silent: true);
+    });
   }
 
   /// Navigate to full-page Edit Device (matches Admin Panel RegisterEdgeDevicePage edit flow)

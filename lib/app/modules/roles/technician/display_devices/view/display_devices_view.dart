@@ -685,6 +685,20 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               ),
               const SizedBox(width: 8),
 
+              // View Details (Eye) Button
+              IconButton(
+                onPressed: () => controller.goToDeviceDetails(device),
+                tooltip: 'view_details'.tr,
+                icon: const Icon(Icons.visibility_outlined, color: Color(0xFF60A5FA), size: 18),
+                constraints: const BoxConstraints(),
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E293B),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.all(8),
+                ),
+              ),
+              const SizedBox(width: 8),
+
               // Quick Export Logs Button
               Obx(() {
                 final isExporting = controller.exportingDeviceId.value == device.idStr;
@@ -731,6 +745,9 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                   constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                   onSelected: (action) {
                     switch (action) {
+                      case 'details':
+                        controller.goToDeviceDetails(device);
+                        break;
                       case 'export':
                         controller.exportDeviceReport(device);
                         break;
@@ -749,6 +766,23 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                     }
                   },
                   itemBuilder: (_) => [
+                    PopupMenuItem<String>(
+                      value: 'details',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.visibility_outlined, color: Color(0xFF60A5FA), size: 17),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'view_details'.tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     PopupMenuItem<String>(
                       value: 'export',
                       child: Row(

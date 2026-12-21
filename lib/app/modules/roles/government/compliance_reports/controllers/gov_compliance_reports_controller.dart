@@ -14,6 +14,7 @@ class GovComplianceReportsController extends GetxController {
 
   final RxString dateRange = '7days'.obs; // '7days' | '30days' | 'month' | 'lastmonth'
   final RxString selectedCategory = 'all'.obs;
+  final RxString selectedExcelCampaign = 'all'.obs;
   final TextEditingController searchController = TextEditingController();
   final RxString searchQuery = ''.obs;
   final RxString viewMode = 'card'.obs; // 'card' | 'table'
@@ -100,8 +101,54 @@ class GovComplianceReportsController extends GetxController {
     }
   }
 
-  // Distinct category options for filter
+  // Distinct campaign options for Excel export & Location Breakdown
+  List<Map<String, String>> get excelCampaignOptions {
+    final seen = <String>{};
+    final out = <Map<String, String>>[];
+    for (final c in campaigns) {
+      final cid = (c.id ?? '').trim();
+      if (cid.isNotEmpty && seen.add(cid)) {
+        out.add({'id': cid, 'name': c.displayName});
+      }
+    }
+    return out;
+  }
+
+  String _campaignNameById(String campaignId) {
+    for (final c in campaigns) {
+      if ((c.id ?? '').trim() == campaignId.trim()) {
+        return c.displayName;
+      }
+    }
+    return campaignId.isEmpty ? '—' : campaignId;
+  }
+
+  List<Map<String, dynamic>> get locationImpressionRows {
+    final ads = analytics.value.adAnalytics?.advertisements ?? const <GovAdPerformanceItem>[];
+    final cid = selectedExcelCampaign.value;
+    final rows = <Map<String, dynamic>>[];
+
+    for (final ad in ads) {
+      if (cid != 'all' && ad.campaignId != cid) continue;
+      final cName = _campaignNameById(ad.campaignId);
+      final aName = ad.name.isNotEmpty ? ad.name : ad.id;
+      for (final loc in ad.locations) {
+        rows.add({
+          'campaignName': cName,
+          'adName': aName,
+          'locationName': loc.name.isNotEmpty ? loc.name : '—',
+          'impressions': loc.impressions,
+        });
+      }
+    }
+    return rows;
+  }
+
+  // Distinct category options for filter (prefer analytics.availableCategories like GovReportsPage.jsx)
   List<String> get availableCategories {
+    if (analytics.value.availableCategories.isNotEmpty) {
+      return analytics.value.availableCategories;
+    }
     final list = <String>{};
     if (campaigns.isNotEmpty) {
       for (final c in campaigns) {
@@ -124,14 +171,97 @@ class GovComplianceReportsController extends GetxController {
     return 7;
   }
 
-  // Mapped Report Items
+  int? _tryInt(dynamic val) {
+    if (val == null) return null;
+    if (val is int) return val;
+    if (val is num) return val.toInt();
+    return int.tryParse(val.toString().trim());
+  }
+
+  GovCampaignModel? _findCampaignByIdOrCode(String idStr, String codeStr) {
+    for (final c in campaigns) {
+      if (idStr.isNotEmpty && (c.id ?? '').trim() == idStr) return c;
+      if (codeStr.isNotEmpty && (c.code ?? '').trim() == codeStr) return c;
+    }
+    return null;
+  }
+
+  // Mapped Report Items (matching GovReportsPage.jsx: prefer analytics.topCampaigns, fallback to campaigns)
   List<Map<String, dynamic>> get allReportItems {
+    final days = max(1, daysInPeriod);
+    final rawTop = analytics.value.rawJson?['topCampaigns'];
+
+    if (rawTop is List) {
+      return analytics.value.topCampaigns.whereType<Map>().map((raw) {
+        final c = Map<String, dynamic>.from(raw);
+        final rawId = (c['id'] ?? '').toString().trim();
+        final rawCode = (c['code'] ?? c['campaign_code'] ?? '').toString().trim();
+        final matched = _findCampaignByIdOrCode(rawId, rawCode);
+
+        final qrList = c['qrCodes'] is List ? c['qrCodes'] as List : null;
+        final firstQrScan = (qrList != null && qrList.isNotEmpty && qrList.first is Map)
+            ? _tryInt((qrList.first as Map)['scan_count'])
+            : null;
+
+        final scans = _tryInt(c['qrScans'] ?? c['qr_scans_count'] ?? c['qr_scans']) ??
+            firstQrScan ??
+            matched?.qrScansCount ??
+            matched?.clicks ??
+            0;
+        final unique = _tryInt(c['uniqueScans'] ?? c['unique_scans'] ?? c['qr_unique_scanners']) ??
+            matched?.qrUniqueScanners ??
+            scans;
+        final impressions = _tryInt(c['impressions'] ?? c['impressions_delivered']) ??
+            matched?.impressions ??
+            0;
+        final targetImp = _tryInt(c['targetImpressions'] ?? c['target_impressions'] ?? c['budget']) ??
+            matched?.targetImpressions ??
+            0;
+
+        final rateStr = impressions > 0
+            ? '${((scans / impressions) * 100).toStringAsFixed(2)}%'
+            : '0.00%';
+        final avgPerDay = (scans / days).round();
+
+        final loc = (c['location'] ?? c['target_area'] ?? c['agencyName'] ?? c['brand_name'] ?? '').toString().trim();
+        final resolvedLoc = loc.isNotEmpty
+            ? loc
+            : (matched != null && matched.displayLocations.isNotEmpty
+                ? matched.displayLocations
+                : 'gov_reports.transit_network'.tr);
+
+        final rawCat = (c['category'] ?? matched?.category ?? '').toString().trim();
+        final rawStatus = (c['status'] ?? matched?.status ?? 'draft').toString().toLowerCase().trim();
+        final displayCode = rawCode.isNotEmpty
+            ? rawCode
+            : (rawId.isNotEmpty ? 'CMP-$rawId' : (matched?.code ?? 'gov_reports.cmp_unknown'.tr));
+        final name = (c['name'] ?? c['title'] ?? '').toString().trim();
+
+        return {
+          'id': displayCode,
+          'rawId': rawId.isNotEmpty ? rawId : matched?.id,
+          'name': name.isNotEmpty ? name : (matched?.displayName ?? 'untitled_campaign'.tr),
+          'qrScans': scans,
+          'unique': unique,
+          'rate': rateStr,
+          'avgPerDay': avgPerDay,
+          'location': resolvedLoc,
+          'rawCategory': rawCat,
+          'category': rawCat.isNotEmpty ? rawCat : 'gov_reports.public_psa'.tr,
+          'status': localizedStatusLabel(rawStatus).toUpperCase(),
+          'rawStatus': rawStatus,
+          'impressions': impressions,
+          'targetImp': targetImp,
+          'busesCount': _tryInt(c['busesCount']) ?? matched?.totalBuses ?? 0,
+        };
+      }).toList();
+    }
+
     return campaigns.map((c) {
       final scans = (c.qrScansCount ?? c.clicks ?? 0);
       final unique = (c.qrUniqueScanners ?? scans);
       final impressions = (c.impressions ?? 0);
       final targetImp = (c.targetImpressions ?? 0);
-      final days = max(1, daysInPeriod);
 
       final rateStr = impressions > 0
           ? '${((scans / impressions) * 100).toStringAsFixed(2)}%'
@@ -358,7 +488,20 @@ class GovComplianceReportsController extends GetxController {
               ),
               const SizedBox(height: 18),
 
-              // Option 1: CSV Export
+              // Option 1: Excel (.xlsx) Export
+              _buildExportOptionTile(
+                icon: Icons.table_view_rounded,
+                iconColor: const Color(0xFF3B82F6),
+                title: 'gov_reports.export_excel'.tr,
+                subtitle: 'gov_reports.export_excel_desc'.tr,
+                onTap: () {
+                  Get.back();
+                  exportExcel();
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Option 2: CSV Export
               _buildExportOptionTile(
                 icon: Icons.table_chart_rounded,
                 iconColor: const Color(0xFF10B981),
@@ -472,6 +615,41 @@ class GovComplianceReportsController extends GetxController {
       case '7days':
       default:
         return 'gov_analytics.last_7_days'.tr;
+    }
+  }
+
+  Future<void> exportExcel() async {
+    if (isExporting.value) return;
+    isExporting.value = true;
+    try {
+      final res = await _govService.generateAndDownloadGovernmentExcelReport(
+        campaignId: selectedExcelCampaign.value,
+        category: selectedCategory.value,
+        filePrefix: 'Government_Compliance_Report',
+      );
+      if (res.success && res.filePath != null) {
+        _showDownloadCompleteSheet(
+          savedPath: res.filePath!,
+          fileName: res.fileName ?? 'Government_Compliance_Report.xlsx',
+          format: 'Excel (.xlsx)',
+        );
+      } else {
+        Get.snackbar(
+          'gov_reports.export_failed'.tr,
+          res.errorMessage ?? 'gov_reports.excel_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.9),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'gov_reports.export_failed'.tr,
+        e.toString(),
+        backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.9),
+        colorText: Colors.white,
+      );
+    } finally {
+      isExporting.value = false;
     }
   }
 

@@ -127,24 +127,31 @@ class TechEdgeSetupController extends GetxController {
   }
 
   Future<void> downloadCorePackage() async {
+    if (isDownloading.value) return;
     isDownloading.value = true;
     try {
-      final res = await TechnicianService.to.getEdgeDevicePackageDownload();
-      if (res.success) {
+      final res = await TechnicianService.to.downloadAndSaveEdgeCorePackage();
+      if (res.success && res.filePath != null) {
         Get.snackbar(
           'package_download_initiated'.tr,
-          'VMOVEXA Core installer ZIP package requested.',
+          'export_report_saved_msg'.trParams({
+            'file': res.fileName ?? 'vmovexa-edge-core-v1.0.zip',
+            'path': res.filePath!,
+          }),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.25),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
+          duration: const Duration(seconds: 4),
         );
       } else {
         Get.snackbar(
           'download_failed'.tr,
-          res.displayErrorMessage,
+          res.errorMessage ?? 'pkg_download_failed'.tr,
           backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
         );
       }
     } catch (e) {
@@ -154,6 +161,7 @@ class TechEdgeSetupController extends GetxController {
         backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
       );
     } finally {
       isDownloading.value = false;

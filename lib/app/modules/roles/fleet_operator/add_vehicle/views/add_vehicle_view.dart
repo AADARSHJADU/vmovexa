@@ -128,13 +128,13 @@ class AddVehicleView extends GetView<AddVehicleController> {
     );
   }
 
-  // ---------------- Mode Notice Banner ----------------
+  // ---------------- Mode / Approval Notice Banner ----------------
   Widget _buildModeNoticeBanner() {
     return Obx(() {
       final isEdit = controller.isEditMode.value;
-      final Color bgColor = isEdit ? const Color(0x1A3B82F6) : const Color(0x1A10B981);
-      final Color borderColor = isEdit ? const Color(0x4D3B82F6) : const Color(0x4D10B981);
-      final Color textColor = isEdit ? const Color(0xFF60A5FA) : const Color(0xFF34D399);
+      final Color bgColor = isEdit ? const Color(0x1A3B82F6) : const Color(0x1AF59E0B);
+      final Color borderColor = isEdit ? const Color(0x4D3B82F6) : const Color(0x4DF59E0B);
+      final Color textColor = isEdit ? const Color(0xFF60A5FA) : const Color(0xFFFBBF24);
 
       return Container(
         width: double.infinity,
@@ -145,16 +145,34 @@ class AddVehicleView extends GetView<AddVehicleController> {
           border: Border.all(color: borderColor),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(isEdit ? Icons.edit_note_rounded : Icons.directions_bus_rounded, color: textColor, size: 20),
+            Icon(
+              isEdit ? Icons.edit_note_rounded : Icons.warning_amber_rounded,
+              color: textColor,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                isEdit
-                    ? '${'editing_vehicle_prefix'.tr} ${controller.regNoController.text.isNotEmpty ? controller.regNoController.text : "Commercial Bus"}'
-                    : 'reg_new_vehicle_desc'.tr,
-                style: TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.w600),
-              ),
+              child: isEdit
+                  ? Text(
+                      '${'editing_vehicle_prefix'.tr} ${controller.regNoController.text.isNotEmpty ? controller.regNoController.text : "Commercial Bus"}',
+                      style: TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.w600),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'awaiting_admin_approval'.tr,
+                          style: TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'fleet_op_vehicle_approval_desc'.tr,
+                          style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11, height: 1.3),
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -205,44 +223,57 @@ class AddVehicleView extends GetView<AddVehicleController> {
       title: 'fleet_vehicle_identity'.tr,
       icon: Icons.directions_bus_outlined,
       children: [
-        // Fleet Assignment Dropdown
-        _buildLabel('assigned_fleet_division_req'.tr),
+        // Auto-linked Fleet & Depot Chips (matching AddVehiclePage.jsx isFleetPortal)
         Obx(() {
-          final items = controller.fleetsList;
-          final currentVal = controller.selectedFleetId.value;
-          final fallback = controller.initialFleetName.value.isNotEmpty
+          final fleetLabel = controller.initialFleetName.value.isNotEmpty
               ? controller.initialFleetName.value
-              : (currentVal != null ? 'Fleet #$currentVal' : null);
-          return _buildDropdownContainer(
-            value: currentVal,
-            hint: 'select_fleet_division'.tr,
-            fallbackLabel: fallback,
-            items: items.map((f) => DropdownMenuItem(value: f.id.toString(), child: Text(f.name))).toList(),
-            onChanged: (val) {
-              controller.selectedFleetId.value = val?.toString();
-              controller.fieldErrors.remove('fleetId');
-            },
-          );
-        }),
-        const SizedBox(height: 14),
-
-        // Assigned Depot Dropdown
-        _buildLabel('assigned_home_depot_req'.tr),
-        Obx(() {
-          final items = controller.depotsList;
-          final currentVal = controller.selectedDepotId.value;
-          final fallback = controller.initialDepotName.value.isNotEmpty
+              : (controller.selectedFleetId.value != null
+                  ? 'Fleet #${controller.selectedFleetId.value}'
+                  : 'my_fleet_label'.tr);
+          final depotLabel = controller.initialDepotName.value.isNotEmpty
               ? controller.initialDepotName.value
-              : (currentVal != null ? 'Depot #$currentVal' : null);
-          return _buildDropdownContainer(
-            value: currentVal,
-            hint: 'select_home_depot'.tr,
-            fallbackLabel: fallback,
-            items: items.map((d) => DropdownMenuItem(value: d.id.toString(), child: Text('${d.name} (${d.city})'))).toList(),
-            onChanged: (val) {
-              controller.selectedDepotId.value = val?.toString();
-              controller.fieldErrors.remove('depotId');
-            },
+              : (controller.selectedDepotId.value != null
+                  ? 'Depot #${controller.selectedDepotId.value}'
+                  : 'assigned_depot_label'.tr);
+
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'assignment_details_label'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildAutoLinkedChip(
+                      prefix: 'fleet_label_short'.tr,
+                      value: fleetLabel,
+                      badge: 'auto_linked_badge'.tr,
+                      icon: Icons.directions_bus_rounded,
+                      accentColor: const Color(0xFF3B82F6),
+                    ),
+                    _buildAutoLinkedChip(
+                      prefix: 'depot_label_short'.tr,
+                      value: depotLabel,
+                      badge: 'fixed_badge'.tr,
+                      icon: Icons.location_on_rounded,
+                      accentColor: const Color(0xFF10B981),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           );
         }),
         const SizedBox(height: 14),
@@ -259,6 +290,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                     controller: controller.regNoController,
                     hint: 'reg_plate_hint'.tr,
                     errorKey: 'plate',
+                    uppercase: true,
                   ),
                 ],
               ),
@@ -273,6 +305,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                     controller: controller.chassisNoController,
                     hint: 'chassis_vin_hint'.tr,
                     errorKey: 'vin',
+                    uppercase: true,
                   ),
                 ],
               ),
@@ -305,8 +338,8 @@ class AddVehicleView extends GetView<AddVehicleController> {
                   _buildLabel('capacity_seats_req'.tr),
                   _buildTextField(
                     controller: controller.capacityController,
-                    hint: '42',
-                    keyboardType: TextInputType.number,
+                    hint: '42 Seater',
+                    keyboardType: TextInputType.text,
                     errorKey: 'capacity',
                   ),
                 ],
@@ -358,18 +391,17 @@ class AddVehicleView extends GetView<AddVehicleController> {
         ),
         const SizedBox(height: 14),
 
-        // Fuel Type Dropdown
+        // Fuel Type Dropdown (matching AddVehiclePage.jsx: Electric (EV), CNG, Diesel, Hybrid)
         _buildLabel('fuel_propulsion_req'.tr),
         Obx(
           () => _buildDropdownContainer(
             value: controller.selectedFuelType.value,
             hint: 'select_fuel_type'.tr,
             items: controller.fuelTypes.map((ft) {
-              final label = ft == 'electric' ? 'fuel_electric_ev'.tr : ft.toUpperCase();
-              return DropdownMenuItem(value: ft, child: Text(label));
+              return DropdownMenuItem(value: ft, child: Text(_getFuelTypeLabel(ft)));
             }).toList(),
             onChanged: (val) {
-              if (val != null) controller.selectedFuelType.value = val;
+              if (val != null) controller.selectedFuelType.value = val.toString();
             },
           ),
         ),
@@ -377,13 +409,81 @@ class AddVehicleView extends GetView<AddVehicleController> {
     );
   }
 
-  // ---------------- Section 2: Route & Crew Assignment ----------------
+  Widget _buildAutoLinkedChip({
+    required String prefix,
+    required String value,
+    required String badge,
+    required IconData icon,
+    required Color accentColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.inputBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            prefix,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 6),
+          Icon(icon, color: accentColor, size: 13),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: accentColor.withValues(alpha: 0.4)),
+            ),
+            child: Text(
+              badge,
+              style: TextStyle(color: accentColor, fontSize: 9.5, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------- Section 2: Route Details (matching AddVehiclePage.jsx) ----------------
   Widget _buildSection2RouteAndCrew(BuildContext context) {
     return _buildCardWrapper(
-      title: 'route_crew_assignment'.tr,
+      title: 'route_details_section'.tr,
       icon: Icons.alt_route_rounded,
       children: [
-        _buildLabel('assigned_transit_route_req'.tr),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'assigned_transit_route_req'.tr,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+            GestureDetector(
+              onTap: controller.createNewRoute,
+              child: Text(
+                'create_route_link'.tr,
+                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11.5, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
         Obx(() {
           final routes = controller.routesList
               .where((r) => r.status.toLowerCase().trim() != 'pending_approval')
@@ -396,6 +496,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
             value: currentVal,
             hint: 'select_transit_route'.tr,
             fallbackLabel: fallback,
+            hasError: controller.fieldErrors.containsKey('assignedRoute'),
             items: routes.map((r) {
               final distStr = r.totalDistanceKm > 0 ? ' (${r.totalDistanceKm} km)' : '';
               return DropdownMenuItem(value: r.id.toString(), child: Text('${r.name}$distStr'));
@@ -437,27 +538,6 @@ class AddVehicleView extends GetView<AddVehicleController> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
-
-        // Assigned Driver
-        _buildLabel('designated_primary_driver'.tr),
-        Obx(() {
-          final drivers = controller.driversList;
-          final currentVal = controller.selectedDriverId.value;
-          final fallback = controller.initialDriverName.value.isNotEmpty
-              ? controller.initialDriverName.value
-              : (currentVal != null ? 'Driver #$currentVal' : null);
-          return _buildDropdownContainer(
-            value: currentVal,
-            hint: 'unassigned_select_driver'.tr,
-            fallbackLabel: fallback,
-            items: [
-              DropdownMenuItem(value: null, child: Text('unassigned_select_driver'.tr)),
-              ...drivers.map((d) => DropdownMenuItem(value: d.id.toString(), child: Text('${d.name} (${d.phone})'))),
-            ],
-            onChanged: (val) => controller.selectedDriverId.value = val?.toString(),
-          );
-        }),
       ],
     );
   }
@@ -817,8 +897,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '${controller.totalDisplays} ',
-                    //Screens Installed
+                    '${controller.totalDisplays} ${'screens_installed_suffix'.tr}',
                     style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -828,7 +907,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
         ),
         const SizedBox(height: 14),
 
-        // 4 Display Screen Placement Counters (+ / -)
+        // 4 Display Screen Placement Counters (Front, Left, Right, Rear — matching AddVehiclePage.jsx)
         Obx(
           () => Column(
             children: [
@@ -836,19 +915,21 @@ class AddVehicleView extends GetView<AddVehicleController> {
                 children: [
                   Expanded(
                     child: _buildCounterItem(
-                      'left_side_displays'.tr,
-                      controller.leftDisplay.value,
-                      controller.incrementLeft,
-                      controller.decrementLeft,
+                      'front_screen_label'.tr,
+                      controller.frontDisplay.value,
+                      controller.incrementFront,
+                      controller.decrementFront,
+                      accentColor: const Color(0xFFF59E0B),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildCounterItem(
-                      'right_side_displays'.tr,
-                      controller.rightDisplay.value,
-                      controller.incrementRight,
-                      controller.decrementRight,
+                      'left_side_displays'.tr,
+                      controller.leftDisplay.value,
+                      controller.incrementLeft,
+                      controller.decrementLeft,
+                      accentColor: const Color(0xFF8B5CF6),
                     ),
                   ),
                 ],
@@ -858,19 +939,21 @@ class AddVehicleView extends GetView<AddVehicleController> {
                 children: [
                   Expanded(
                     child: _buildCounterItem(
-                      'rear_window_display'.tr,
-                      controller.rearDisplay.value,
-                      controller.incrementRear,
-                      controller.decrementRear,
+                      'right_side_displays'.tr,
+                      controller.rightDisplay.value,
+                      controller.incrementRight,
+                      controller.decrementRight,
+                      accentColor: const Color(0xFF8B5CF6),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildCounterItem(
-                      'emergency_exit_display'.tr,
-                      controller.emergencyDisplay.value,
-                      controller.incrementEmergency,
-                      controller.decrementEmergency,
+                      'rear_window_display'.tr,
+                      controller.rearDisplay.value,
+                      controller.incrementRear,
+                      controller.decrementRear,
+                      accentColor: const Color(0xFFEC4899),
                     ),
                   ),
                 ],
@@ -878,11 +961,134 @@ class AddVehicleView extends GetView<AddVehicleController> {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+
+        // Edge HDMI Output Mapping Card (matching AddVehiclePage.jsx)
+        _buildHdmiMappingSection(),
       ],
     );
   }
 
-  Widget _buildCounterItem(String label, int count, VoidCallback onInc, VoidCallback onDec) {
+  Widget _buildHdmiMappingSection() {
+    final positions = [
+      ('front', 'front_screen_dropdown'.tr),
+      ('left', 'left_screen_dropdown'.tr),
+      ('right', 'right_screen_dropdown'.tr),
+      ('rear', 'rear_screen_dropdown'.tr),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A0F1D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF1E293B)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'edge_hdmi_output_mapping'.tr,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'hdmi_mapping_desc'.tr,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.35),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFF06B6D4).withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFF06B6D4).withValues(alpha: 0.38)),
+            ),
+            child: Text(
+              'hdmi_emergency_badge'.tr,
+              style: const TextStyle(color: Color(0xFF67E8F9), fontSize: 10, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Obx(() {
+            // Read observable map so Obx tracks changes
+            final currentMap = Map<String, String>.from(controller.hdmiMapping);
+            return GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 2.05,
+              children: positions.map((pos) {
+                final key = pos.$1;
+                final label = pos.$2;
+                final selectedPort = currentMap[key] ?? 'HDMI_1';
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFF334155)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: AddVehicleController.hdmiPorts.contains(selectedPort)
+                                ? selectedPort
+                                : 'HDMI_1',
+                            isExpanded: true,
+                            dropdownColor: const Color(0xFF1E293B),
+                            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            items: AddVehicleController.hdmiPorts
+                                .map((port) => DropdownMenuItem<String>(
+                                      value: port,
+                                      child: Text(port.replaceAll('_', ' ')),
+                                    ))
+                                .toList(),
+                            onChanged: (port) {
+                              if (port != null) {
+                                controller.updateHdmiMapping(key, port);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCounterItem(
+    String label,
+    int count,
+    VoidCallback onInc,
+    VoidCallback onDec, {
+    Color accentColor = AppColors.primaryButtonBlue,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -929,7 +1135,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryButtonBlue,
+                    color: accentColor,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Icon(Icons.add, color: Colors.white, size: 14),
@@ -985,23 +1191,29 @@ class AddVehicleView extends GetView<AddVehicleController> {
     );
   }*/
   Widget _buildSection5GpsAndStatus(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildLabel('operational_duty_status_req'.tr),
-        Obx(
-              () => Row(
+    return Obx(() {
+      if (!controller.isEditMode.value) {
+        return const SizedBox.shrink();
+      }
+      return _buildCardWrapper(
+        title: 'vehicle_status_section'.tr,
+        icon: Icons.toggle_on_outlined,
+        children: [
+          Text(
+            'select_vehicle_status_desc'.tr,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          Row(
             children: [
-              _buildStatusPill('active', 'status_active_live'.tr, const Color(0xFF10B981)),
-              const SizedBox(width: 8),
-              _buildStatusPill('in_depot', 'status_in_depot'.tr, const Color(0xFF38BDF8)),
-              const SizedBox(width: 8),
-              _buildStatusPill('maintenance', 'status_maintenance'.tr, const Color(0xFFF59E0B)),
+              _buildStatusPill('Active', 'status_active_label'.tr, const Color(0xFF10B981)),
+              const SizedBox(width: 10),
+              _buildStatusPill('Inactive', 'status_inactive_label'.tr, const Color(0xFF3B82F6)),
             ],
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
   }
 
   Widget _buildStatusPill(String statusKey, String label, Color color) {
@@ -1306,7 +1518,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
           ? (isEdit ? 'saving_changes'.tr : 'registering_vehicle'.tr)
           : isEdit
               ? 'save_vehicle_changes'.tr
-              : 'register_vehicle'.tr;
+              : 'submit_for_approval'.tr;
 
       return Column(
         children: [
@@ -1390,6 +1602,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
     required String hint,
     required String errorKey,
     TextInputType keyboardType = TextInputType.text,
+    bool uppercase = false,
   }) {
     return Obx(() {
       final hasError = this.controller.fieldErrors.containsKey(errorKey);
@@ -1408,6 +1621,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
         child: TextField(
           controller: controller,
           keyboardType: keyboardType,
+          textCapitalization: uppercase ? TextCapitalization.characters : TextCapitalization.none,
           style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
             hintText: hint,
@@ -1415,7 +1629,18 @@ class AddVehicleView extends GetView<AddVehicleController> {
             border: InputBorder.none,
             isDense: true,
           ),
-          onChanged: (_) => this.controller.fieldErrors.remove(errorKey),
+          onChanged: (val) {
+            if (uppercase) {
+              final upper = val.toUpperCase();
+              if (upper != val) {
+                controller.value = TextEditingValue(
+                  text: upper,
+                  selection: TextSelection.collapsed(offset: upper.length),
+                );
+              }
+            }
+            this.controller.fieldErrors.remove(errorKey);
+          },
         ),
       );
     });
@@ -1427,6 +1652,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
     required List<DropdownMenuItem<dynamic>> items,
     required ValueChanged<dynamic> onChanged,
     String? fallbackLabel,
+    bool hasError = false,
   }) {
     final String? valStr = value?.toString();
 
@@ -1475,7 +1701,10 @@ class AddVehicleView extends GetView<AddVehicleController> {
       decoration: BoxDecoration(
         color: AppColors.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.inputBorder, width: 1.2),
+        border: Border.all(
+          color: hasError ? const Color(0xFFEF4444) : AppColors.inputBorder,
+          width: 1.2,
+        ),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<dynamic>(
@@ -1685,6 +1914,21 @@ class AddVehicleView extends GetView<AddVehicleController> {
         ),
       ),
     );
+  }
+
+  String _getFuelTypeLabel(String fuel) {
+    switch (fuel) {
+      case 'Electric (EV)':
+        return 'fuel_electric_ev_opt'.tr;
+      case 'CNG':
+        return 'fuel_cng_opt'.tr;
+      case 'Diesel':
+        return 'fuel_diesel_opt'.tr;
+      case 'Hybrid':
+        return 'fuel_hybrid_opt'.tr;
+      default:
+        return fuel;
+    }
   }
 
   String _getVehicleTypeLabel(String type) {

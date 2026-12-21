@@ -49,6 +49,10 @@ class DeviceDiagnosticsController extends GetxController {
   final RxBool autoScroll = true.obs;
   final ScrollController terminalScrollController = ScrollController();
   Timer? _heartbeatTimer;
+  Timer? _telemetryTimer;
+
+  static const int _gpsStaleAfterMs = 30000;
+  final Rxn<Map<String, dynamic>> latestGps = Rxn<Map<String, dynamic>>();
 
   // ---------------- Backward Compatibility Fields ----------------
   final RxString deviceId = 'VMX-DISP-001'.obs;
@@ -101,6 +105,22 @@ class DeviceDiagnosticsController extends GetxController {
     }).toList();
   }
 
+  bool get isGpsFixFresh {
+    final tele = telemetry.value;
+    final gps = latestGps.value;
+    final hasNewerNoFix = tele?.gpsLocked == false && tele?.lat == null;
+    if (hasNewerNoFix) return false;
+
+    if (gps != null && gps['lat'] != null && gps['lng'] != null && gps['gps_locked'] != false && gps['is_stale'] != true) {
+      final rawTs = (gps['recorded_at'] ?? gps['at'] ?? gps['ts'] ?? '').toString();
+      final recordedAt = DateTime.tryParse(rawTs);
+      if (recordedAt != null) {
+        return DateTime.now().difference(recordedAt).inMilliseconds <= _gpsStaleAfterMs;
+      }
+    }
+    return tele?.gpsLocked == true && tele?.lat != null && tele?.lng != null;
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -112,11 +132,20 @@ class DeviceDiagnosticsController extends GetxController {
     _heartbeatTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       _updateHeartbeatDiff();
     });
+
+    // Poll live device details & telemetry every 10 seconds (matches TechDiagnosticsPage.jsx)
+    _telemetryTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      final dev = selectedDevice.value;
+      if (dev != null && dev.idStr.isNotEmpty) {
+        loadTelemetryAndTests(dev.idStr, silent: true);
+      }
+    });
   }
 
   @override
   void onClose() {
     _heartbeatTimer?.cancel();
+    _telemetryTimer?.cancel();
     terminalScrollController.dispose();
     super.onClose();
   }
@@ -205,20 +234,31 @@ class DeviceDiagnosticsController extends GetxController {
   }
 
   // ---------------- Load Telemetry & Past Tests ----------------
-  Future<void> loadTelemetryAndTests(String devId) async {
+  Future<void> loadTelemetryAndTests(String devId, {bool silent = false}) async {
     if (devId.isEmpty) return;
-    isLoadingTelemetry.value = true;
+    if (!silent) isLoadingTelemetry.value = true;
     try {
       final results = await Future.wait([
+        _techService.getEdgeDevice(devId),
         _techService.getDeviceTelemetry(devId),
         _techService.getConnectivityTests(devId),
       ]);
 
-      final teleRes = results[0];
-      final testRes = results[1];
+      final devRes = results[0];
+      final teleRes = results[1];
+      final testRes = results[2];
+
+      EdgeDeviceModel? freshDev;
+      if (devRes.success && devRes.data is EdgeDeviceModel) {
+        freshDev = devRes.data as EdgeDeviceModel;
+        selectedDevice.value = freshDev;
+        latestGps.value = freshDev.latestGps;
+      }
 
       if (teleRes.success && teleRes.data is DeviceTelemetryModel) {
         telemetry.value = teleRes.data as DeviceTelemetryModel;
+      } else if (freshDev?.telemetry != null) {
+        telemetry.value = freshDev!.telemetry;
       } else {
         telemetry.value = DeviceTelemetryModel(
           deviceId: devId,
@@ -245,7 +285,7 @@ class DeviceDiagnosticsController extends GetxController {
     } catch (e) {
       debugPrint('Error loading telemetry for $devId: $e');
     } finally {
-      isLoadingTelemetry.value = false;
+      if (!silent) isLoadingTelemetry.value = false;
     }
   }
 
@@ -386,14 +426,17 @@ class DeviceDiagnosticsController extends GetxController {
     ));
 
     try {
-      // Step 1: Real GPS Check
+      // Step 1: Real GPS Check (with 30s staleness guard matching TechDiagnosticsPage.jsx)
       await Future.delayed(const Duration(milliseconds: 400));
       final tele = telemetry.value;
-      final bool hasGpsFix = tele?.gpsLocked == true || (tele?.lat != null && tele?.lng != null);
-      final satsCount = tele?.satellitesCount;
+      final gps = latestGps.value;
+      final bool hasGpsFix = isGpsFixFresh;
+      final effectiveLat = hasGpsFix ? (gps?['lat'] ?? tele?.lat) : null;
+      final effectiveLng = hasGpsFix ? (gps?['lng'] ?? tele?.lng) : null;
+      final satsCount = hasGpsFix ? (gps?['satellites'] ?? tele?.satellitesCount) : 0;
       diagnosticSteps[0].status = hasGpsFix ? 'pass' : 'warning';
       diagnosticSteps[0].detail = hasGpsFix
-          ? 'Fix verified: ${tele?.lat?.toStringAsFixed(4) ?? "0.0000"}°, ${tele?.lng?.toStringAsFixed(4) ?? "0.0000"}° · ${satsCount != null ? "$satsCount ${'satellites_count_text'.tr}" : "gps_3d_lock_badge".tr}'
+          ? 'Fix verified: ${effectiveLat != null ? double.tryParse(effectiveLat.toString())?.toStringAsFixed(4) ?? effectiveLat : "0.0000"}°, ${effectiveLng != null ? double.tryParse(effectiveLng.toString())?.toStringAsFixed(4) ?? effectiveLng : "0.0000"}° · ${satsCount != null ? "$satsCount ${'satellites_count_text'.tr}" : "gps_3d_lock_badge".tr}'
           : 'awaiting_fix_label'.tr;
       diagnosticSteps[1].status = 'running';
       diagnosticSteps.refresh();

@@ -182,11 +182,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             '${controller.activeSubs.value} ${'active_subscriptions'.tr}';
       } else if (controller.selectedReportType.value == 'revenue_summary') {
         realizedSub =
-            'Subs ${currencyFormatter.format(controller.subRevenue.value)} · Ads ${currencyFormatter.format(controller.campaignRevenue.value)}';
+            'Subs ${currencyFormatter.format(controller.subRevenue.value)} · Ads ${currencyFormatter.format(controller.campaignRevenue.value)} · Gov ${currencyFormatter.format(controller.governmentRevenue.value)}';
       }
 
       final gstBreakdownSub =
-          'CGST ${currencyFormatter.format(controller.cgstTotal.value)} · SGST ${currencyFormatter.format(controller.sgstTotal.value)}';
+          'CGST ${currencyFormatter.format(controller.cgstTotal.value)} · SGST ${currencyFormatter.format(controller.sgstTotal.value)} · IGST ${currencyFormatter.format(controller.igstTotal.value)} | ${'cess_short'.tr} ${currencyFormatter.format(controller.cessTotal.value)} · ${'other_short'.tr} ${currencyFormatter.format(controller.otherStatutoryTaxTotal.value)}';
 
       return GridView.count(
         crossAxisCount: 2,
@@ -648,7 +648,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           Obx(() {
             final isLedger = controller.activeTab.value == 'ledger';
             final liveCount = controller.liveInvoices.length;
-            final archiveCount = controller.archiveReports.length;
+            final archiveCount = controller.archiveTotalItems.value > 0
+                ? controller.archiveTotalItems.value
+                : controller.archiveReports.length;
 
             return Container(
               padding: const EdgeInsets.all(4),
@@ -1205,21 +1207,24 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                             ),
                           ),
                         ),
-                        DropdownMenuItem(
-                          value: 'revenue_summary',
-                          child: Text(
-                            'finance_report_type_all_revenue'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                        ...controller.archiveTypeOptions.map(
+                          (type) => DropdownMenuItem(
+                            value: type,
+                            child: Text(
+                              controller.reportTypeLabel(type),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          controller.selectedCategoryFilter.value = val;
-                          controller.archivePage.value = 1;
+                          controller.onArchiveCategoryChanged(val);
                         }
                       },
                     ),
@@ -1271,29 +1276,19 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           ),
                         ),
                         DropdownMenuItem(
-                          value: 'amount_high',
-                          child: Text(
-                            'highest_amount'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'amount_low',
-                          child: Text(
-                            'lowest_amount'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'title',
+                          value: 'name',
                           child: Text(
                             'name_az'.tr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'category',
+                          child: Text(
+                            'category_az'.tr,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -1303,8 +1298,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          controller.archiveSort.value = val;
-                          controller.archivePage.value = 1;
+                          controller.onArchiveSortChanged(val);
                         }
                       },
                     ),
@@ -1375,15 +1369,17 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               _buildPaginationControls(
                 currentPage: controller.archivePage.value,
                 totalPages: controller.archiveTotalPages,
-                totalItems: controller.filteredArchiveReports.length,
+                totalItems: controller.archiveTotalItems.value > 0
+                    ? controller.archiveTotalItems.value
+                    : controller.filteredArchiveReports.length,
                 onPrev: () {
                   if (controller.archivePage.value > 1) {
-                    controller.archivePage.value--;
+                    controller.goToArchivePage(controller.archivePage.value - 1);
                   }
                 },
                 onNext: () {
                   if (controller.archivePage.value < controller.archiveTotalPages) {
-                    controller.archivePage.value++;
+                    controller.goToArchivePage(controller.archivePage.value + 1);
                   }
                 },
               ),

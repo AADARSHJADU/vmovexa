@@ -290,22 +290,24 @@ class ProfileView extends GetView<ProfileController> {
                         ),
                       ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
 
                       Text(
-                        '${'tech_id'.tr}: ${data.techId}',
+                        data.organizationName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         softWrap: true,
                         style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 10.5,
-                          height: 1.4,
+                          color: Colors.white70,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
 
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
 
                       Text(
-                        '${'employee_id'.tr}: ${data.employeeId}',
+                        '${'tech_id'.tr}: ${data.techId}',
                         softWrap: true,
                         style: const TextStyle(
                           color: AppColors.textSecondary,

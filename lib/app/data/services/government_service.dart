@@ -1,4 +1,5 @@
 // lib/app/data/services/government_service.dart
+import 'dart:io';
 import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
@@ -773,21 +774,105 @@ class GovernmentService extends GetxService {
     );
   }
 
-  /// 33. GET /api/v1/campaigns/leads — Paginated campaign QR enquiry leads
+  /// 33. GET /api/v1/campaigns/leads/summary — Per-advertisement scan vs. lead counts
+  Future<ApiResponseModel<GovLeadSummaryResult>> getCampaignLeadsSummary({
+    int page = 1,
+    int limit = 10,
+    String? search,
+    String sort = 'newest',
+    String? campaignId,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'limit': limit,
+    };
+    if (search != null && search.trim().isNotEmpty) {
+      query['search'] = search.trim();
+    }
+    if (sort.isNotEmpty && sort != 'newest') {
+      query['sort'] = sort;
+    }
+    if (campaignId != null && campaignId.isNotEmpty && campaignId != 'all') {
+      query['campaignId'] = campaignId;
+    }
+
+    final res = await _http.get<List<GovLeadSummaryRow>>(
+      ApiConstants.campaignLeadsSummary,
+      queryParams: query,
+      requiresAuth: true,
+      create: (data) => _parseLeadSummaryRows(data),
+    );
+
+    final list = res.data ?? const <GovLeadSummaryRow>[];
+    final meta = res.meta ?? const <String, dynamic>{};
+    final pagRaw = meta['pagination'];
+    final pag = pagRaw is Map ? Map<String, dynamic>.from(pagRaw) : const <String, dynamic>{};
+    int parseInt(dynamic v, int fallback) =>
+        v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+    final total = parseInt(pag['total'], list.length);
+    final currentPage = parseInt(pag['page'], page);
+    final currentLimit = parseInt(pag['limit'], limit);
+    final calcPages = currentLimit > 0 ? (total / currentLimit).ceil() : 1;
+    final totalPages = parseInt(pag['totalPages'], calcPages < 1 ? 1 : calcPages);
+
+    final rawCampaigns = meta['campaigns'];
+    final campaigns = rawCampaigns is List
+        ? rawCampaigns
+            .whereType<Map>()
+            .map((e) => GovLeadCampaignOption.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : <GovLeadCampaignOption>[];
+
+    return ApiResponseModel<GovLeadSummaryResult>(
+      success: res.success,
+      message: res.message,
+      error: res.error,
+      errors: res.errors,
+      statusCode: res.statusCode,
+      meta: res.meta,
+      data: GovLeadSummaryResult(
+        rows: list,
+        total: total,
+        page: currentPage,
+        limit: currentLimit,
+        totalPages: totalPages < 1 ? 1 : totalPages,
+        scanCount: parseInt(meta['scanCount'], 0),
+        leadCount: parseInt(meta['leadCount'], 0),
+        campaigns: campaigns,
+      ),
+    );
+  }
+
+  /// 34. GET /api/v1/campaigns/leads — Paginated campaign QR enquiry leads
   Future<ApiResponseModel<GovLeadsPageResult>> getCampaignLeads({
     int page = 1,
     int limit = 10,
     String? search,
     String? contact,
     String sort = 'newest',
+    String? campaignId,
+    String? advertisementId,
   }) async {
     final query = <String, dynamic>{
       'page': page,
       'limit': limit,
-      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-      if (contact != null && contact.isNotEmpty && contact != 'all') 'contact': contact,
-      if (sort.isNotEmpty && sort != 'newest') 'sort': sort,
     };
+    if (search != null && search.trim().isNotEmpty) {
+      query['search'] = search.trim();
+    }
+    if (contact != null && contact.isNotEmpty && contact != 'all') {
+      query['contact'] = contact;
+    }
+    if (sort.isNotEmpty && sort != 'newest') {
+      query['sort'] = sort;
+    }
+    if (campaignId != null && campaignId.isNotEmpty && campaignId != 'all') {
+      query['campaignId'] = campaignId;
+    }
+    if (advertisementId != null && advertisementId.isNotEmpty) {
+      query['advertisementId'] = advertisementId;
+    }
 
     final res = await _http.get<List<GovLeadModel>>(
       ApiConstants.campaignLeads,
@@ -797,7 +882,8 @@ class GovernmentService extends GetxService {
     );
 
     final list = res.data ?? const <GovLeadModel>[];
-    final pagRaw = res.meta?['pagination'];
+    final meta = res.meta ?? const <String, dynamic>{};
+    final pagRaw = meta['pagination'];
     final pag = pagRaw is Map ? Map<String, dynamic>.from(pagRaw) : const <String, dynamic>{};
     int parseInt(dynamic v, int fallback) =>
         v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
@@ -821,17 +907,220 @@ class GovernmentService extends GetxService {
         page: currentPage,
         limit: currentLimit,
         totalPages: totalPages < 1 ? 1 : totalPages,
+        scanCount: parseInt(meta['scanCount'], 0),
+        leadCount: parseInt(meta['leadCount'], total),
       ),
     );
   }
 
-  /// 34. GET /api/v1/campaigns/:id/leads — Up to 500 leads for a specific campaign
+  /// 35. GET /api/v1/campaigns/leads/:leadId — Individual lead detail
+  Future<ApiResponseModel<GovLeadModel>> getCampaignLeadDetails(String leadId) async {
+    return _http.get<GovLeadModel>(
+      ApiConstants.campaignLeadOne(leadId),
+      requiresAuth: true,
+      create: (data) {
+        if (data is Map) {
+          return GovLeadModel.fromJson(Map<String, dynamic>.from(data));
+        }
+        return const GovLeadModel(id: '', name: '', phone: '');
+      },
+    );
+  }
+
+  /// 36. GET /api/v1/campaigns/leads/:leadId/followups — Contact history for one lead
+  Future<ApiResponseModel<List<GovLeadFollowupModel>>> getCampaignLeadFollowups(
+    String leadId,
+  ) async {
+    return _http.get<List<GovLeadFollowupModel>>(
+      ApiConstants.campaignLeadFollowups(leadId),
+      requiresAuth: true,
+      create: (data) => _parseFollowupList(data),
+    );
+  }
+
+  /// 37. POST /api/v1/campaigns/leads/:leadId/followups — Log follow-up note
+  Future<ApiResponseModel<GovLeadFollowupModel?>> addCampaignLeadFollowup(
+    String leadId, {
+    required String method,
+    required String outcome,
+    required String notes,
+    required DateTime contactedAt,
+    DateTime? nextFollowUpAt,
+  }) async {
+    final body = <String, dynamic>{
+      'method': method,
+      'outcome': outcome,
+      'notes': notes.trim(),
+      'contactedAt': contactedAt.toUtc().toIso8601String(),
+      'nextFollowUpAt': nextFollowUpAt?.toUtc().toIso8601String(),
+    };
+
+    return _http.post<GovLeadFollowupModel?>(
+      ApiConstants.campaignLeadFollowups(leadId),
+      body: body,
+      requiresAuth: true,
+      create: (data) => data is Map
+          ? GovLeadFollowupModel.fromJson(Map<String, dynamic>.from(data))
+          : null,
+    );
+  }
+
+  /// 38. PATCH /api/v1/campaigns/leads/:leadId/contact — Toggle contacted state
+  Future<ApiResponseModel<GovLeadModel?>> updateCampaignLeadContacted(
+    String leadId,
+    bool contacted,
+  ) async {
+    return _http.patch<GovLeadModel?>(
+      ApiConstants.campaignLeadContact(leadId),
+      body: {'contacted': contacted},
+      requiresAuth: true,
+      create: (data) => data is Map
+          ? GovLeadModel.fromJson(Map<String, dynamic>.from(data))
+          : null,
+    );
+  }
+
+  /// 39. GET /api/v1/campaigns/:id/leads — Up to 500 leads for a specific campaign
   Future<ApiResponseModel<List<GovLeadModel>>> getCampaignLeadsByCampaign(String campaignId) async {
     return _http.get<List<GovLeadModel>>(
       ApiConstants.campaignLeadsByCampaign(campaignId),
       requiresAuth: true,
       create: (data) => _parseLeadList(data),
     );
+  }
+
+  /// 40. POST /api/v1/reports/generate (format: xlsx) + binary download to Downloads folder
+  Future<({bool success, String? filePath, String? fileName, String? errorMessage})>
+      generateAndDownloadGovernmentExcelReport({
+    String? campaignId,
+    String? category,
+    String filePrefix = 'Government_Campaign_Report',
+  }) async {
+    final params = <String, dynamic>{
+      'campaignId': (campaignId != null && campaignId.isNotEmpty && campaignId != 'all')
+          ? campaignId
+          : null,
+      'ownerType': 'government',
+      if (category != null && category.isNotEmpty && category != 'all') 'category': category,
+    };
+
+    final genRes = await _http.post<Map<String, dynamic>>(
+      ApiConstants.reportGenerate,
+      body: {
+        'reportType': 'campaign_performance',
+        'format': 'xlsx',
+        'params': params,
+      },
+      requiresAuth: true,
+      create: (data) => data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{},
+    );
+
+    if (!genRes.success || genRes.data == null) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: genRes.displayErrorMessage,
+      );
+    }
+
+    final report = genRes.data!;
+    final reportId = (report['id'] ?? '').toString().trim();
+    final status = (report['status'] ?? '').toString().toLowerCase();
+    final fileUrl = (report['file_url'] ?? report['fileUrl'] ?? '').toString().trim();
+
+    if (status != 'ready' || (fileUrl.isEmpty && reportId.isEmpty)) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: 'gov_reports.excel_failed'.tr,
+      );
+    }
+
+    final dlRes = fileUrl.isNotEmpty
+        ? await _http.downloadBinary(fileUrl, requiresAuth: true)
+        : await _http.downloadBinary(
+            ApiConstants.reportDownload(reportId),
+            requiresAuth: true,
+            isApiEndpoint: true,
+          );
+
+    if (!dlRes.success || dlRes.bytes == null || dlRes.bytes!.isEmpty) {
+      return (
+        success: false,
+        filePath: null,
+        fileName: null,
+        errorMessage: dlRes.errorMessage ?? 'gov_reports.excel_failed'.tr,
+      );
+    }
+
+    final safePrefix = filePrefix.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final suffix = reportId.isNotEmpty ? reportId : '${DateTime.now().millisecondsSinceEpoch}';
+    final rawName = (dlRes.filename != null && dlRes.filename!.trim().isNotEmpty)
+        ? dlRes.filename!.trim()
+        : '${safePrefix}_$suffix.xlsx';
+    final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+
+    final candidateDirs = <Directory>[
+      Directory('/storage/emulated/0/Download'),
+      Directory('/storage/emulated/0/Downloads'),
+      Directory.systemTemp,
+    ];
+
+    Object? lastError;
+    for (final dir in candidateDirs) {
+      try {
+        if (!await dir.exists()) {
+          if (dir.path != Directory.systemTemp.path) continue;
+        }
+        final targetFile = File('${dir.path}/$safeName');
+        await targetFile.writeAsBytes(dlRes.bytes!, flush: true);
+        return (
+          success: true,
+          filePath: targetFile.path,
+          fileName: safeName,
+          errorMessage: null,
+        );
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    return (
+      success: false,
+      filePath: null,
+      fileName: null,
+      errorMessage: lastError?.toString() ?? 'gov_reports.excel_failed'.tr,
+    );
+  }
+
+  List<GovLeadSummaryRow> _parseLeadSummaryRows(dynamic data) {
+    dynamic rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      rawList = data['rows'] ?? data['items'] ?? data['data'];
+    }
+    if (rawList is! List) return <GovLeadSummaryRow>[];
+    return rawList
+        .whereType<Map>()
+        .map((e) => GovLeadSummaryRow.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  List<GovLeadFollowupModel> _parseFollowupList(dynamic data) {
+    dynamic rawList;
+    if (data is List) {
+      rawList = data;
+    } else if (data is Map) {
+      rawList = data['rows'] ?? data['items'] ?? data['followups'] ?? data['data'];
+    }
+    if (rawList is! List) return <GovLeadFollowupModel>[];
+    return rawList
+        .whereType<Map>()
+        .map((e) => GovLeadFollowupModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   List<GovLeadModel> _parseLeadList(dynamic data) {

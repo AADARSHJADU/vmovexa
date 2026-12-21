@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'tech_work_orders_controller.dart';
@@ -71,6 +72,37 @@ class TechWorkOrderDetailController extends GetxController {
     }
   }
 
+  String get depotMapQuery {
+    final ord = order.value;
+    if (ord == null) return 'Depot';
+    if (ord.hasDepotCoordinates) {
+      return '${ord.depotLatitude},${ord.depotLongitude}';
+    }
+    final addr = ord.fullDepotAddress;
+    if (addr.isNotEmpty) return addr;
+    if (ord.depotName.isNotEmpty) return ord.depotName;
+    return 'Depot';
+  }
+
+  Future<void> openDepotInMaps() async {
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(depotMapQuery)}',
+    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> callPhone(String phone) async {
+    final cleaned = phone.trim();
+    if (cleaned.isEmpty) return;
+    await launchUrl(Uri(scheme: 'tel', path: cleaned));
+  }
+
+  Future<void> sendEmail(String email) async {
+    final cleaned = email.trim();
+    if (cleaned.isEmpty) return;
+    await launchUrl(Uri(scheme: 'mailto', path: cleaned));
+  }
+
   /// Format SLA status and countdown matching Web formatSlaCountdown
   Map<String, dynamic> get slaInfo {
     final ord = order.value;
@@ -138,7 +170,6 @@ class TechWorkOrderDetailController extends GetxController {
       final res = await TechnicianService.to.updateMyWorkOrderStatus(
         ord.id,
         status: 'on_site',
-        resolutionNotes: 'Technician arrived on-site and initiated diagnostics',
       );
       if (res.success) {
         Get.snackbar(

@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
@@ -1637,11 +1640,13 @@ class GovernmentDashboardController extends GetxController {
 
   List<GovCampaignModel> get recentCampaigns {
     final nonDraft = campaigns.where((c) => (c.status ?? '').toLowerCase() != 'draft').toList();
-    return nonDraft.take(3).toList();
+    return nonDraft.take(5).toList();
   }
 
   int get kpiActiveCampaignsCount {
-    if (analytics.value.activeCampaigns > 0) return analytics.value.activeCampaigns;
+    if (analytics.value.hasKpi('activeCampaigns')) {
+      return analytics.value.activeCampaigns;
+    }
     return campaigns.where((c) {
       final s = (c.status ?? '').toLowerCase();
       return s == 'live' || s == 'active' || s == 'approved';
@@ -1649,7 +1654,9 @@ class GovernmentDashboardController extends GetxController {
   }
 
   int get kpiScheduledCampaignsCount {
-    if (analytics.value.pendingApprovals > 0) return analytics.value.pendingApprovals;
+    if (analytics.value.hasKpi('pendingApprovals')) {
+      return analytics.value.pendingApprovals;
+    }
     return campaigns.where((c) {
       final s = (c.status ?? '').toLowerCase();
       return s == 'pending_approval' || s == 'scheduled' || s == 'draft';
@@ -1657,8 +1664,10 @@ class GovernmentDashboardController extends GetxController {
   }
 
   int get kpiCompletedCampaignsCount {
-    if (analytics.value.completedCampaigns > 0) return analytics.value.completedCampaigns;
-    return campaigns.where((c) => (c.status ?? '') == 'completed').length;
+    if (analytics.value.hasKpi('completedCampaigns')) {
+      return analytics.value.completedCampaigns;
+    }
+    return campaigns.where((c) => (c.status ?? '').toLowerCase() == 'completed').length;
   }
 
   int get kpiVehiclesWithGpsCount => liveTracking.value.withGps;
@@ -1845,11 +1854,14 @@ class GovernmentDashboardController extends GetxController {
   // ==========================================
   // TRANSIT ANALYTICS STATE & GETTERS (Mirroring GovAnalyticsDashboardPage.jsx)
   // ==========================================
-  final RxString analyticsMainTab = 'overview'.obs; // 'overview' | 'qr'
+  final RxString analyticsMainTab = 'overview'.obs; // 'overview' | 'qr' | 'advertisements'
   final RxString analyticsDateRange = '7days'.obs; // '7days' | '30days' | 'month'
   final RxString analyticsCategory = 'all'.obs;
   final RxString analyticsViewMode = 'card'.obs; // 'card' | 'table'
   final RxBool isAnalyticsRefreshing = false.obs;
+  final RxString selectedAnalyticsCampaign = 'all'.obs;
+  final RxString selectedAnalyticsAd = 'all'.obs;
+  final RxBool isExportingAnalyticsExcel = false.obs;
 
   Future<void> refreshTransitAnalytics() async {
     isAnalyticsRefreshing.value = true;
@@ -2207,6 +2219,270 @@ class GovernmentDashboardController extends GetxController {
       return '${rate.toStringAsFixed(2)}%';
     }
     return '0.00%';
+  }
+
+  // ==========================================
+  // ADVERTISEMENT PERFORMANCE TAB & EXCEL EXPORT
+  // ==========================================
+
+  void setAnalyticsCampaign(String value) {
+    if (selectedAnalyticsCampaign.value != value) {
+      selectedAnalyticsCampaign.value = value;
+      selectedAnalyticsAd.value = 'all';
+    }
+  }
+
+  GovAdAnalyticsData get adAnalyticsData =>
+      analytics.value.adAnalytics ?? const GovAdAnalyticsData();
+
+  List<Map<String, String>> get analyticsAdCampaignOptions {
+    final seen = <String>{};
+    final out = <Map<String, String>>[];
+    for (final c in campaigns) {
+      final cid = (c.id ?? '').trim();
+      if (cid.isNotEmpty && seen.add(cid)) {
+        out.add({'id': cid, 'name': c.displayName});
+      }
+    }
+    return out;
+  }
+
+  String campaignNameById(String campaignId) {
+    for (final c in campaigns) {
+      if ((c.id ?? '').trim() == campaignId.trim()) {
+        return c.displayName;
+      }
+    }
+    return campaignId.isEmpty ? '—' : campaignId;
+  }
+
+  List<GovAdPerformanceItem> get matchingAdAnalytics {
+    final items = adAnalyticsData.advertisements;
+    final cid = selectedAnalyticsCampaign.value;
+    if (cid == 'all') return items;
+    return items.where((a) => a.campaignId == cid).toList();
+  }
+
+  List<GovAdPerformanceItem> get visibleAdAnalytics {
+    final aid = selectedAnalyticsAd.value;
+    if (aid == 'all') return matchingAdAnalytics;
+    return matchingAdAnalytics.where((a) => a.id == aid).toList();
+  }
+
+  ({int ratingScans, int advertisementScans, int leads}) get activeAdScanScope {
+    final cid = selectedAnalyticsCampaign.value;
+    final aid = selectedAnalyticsAd.value;
+    final data = adAnalyticsData;
+
+    GovAdCampaignScanItem? findCampScan(String campaignId) {
+      for (final c in data.campaigns) {
+        if (c.campaignId == campaignId) return c;
+      }
+      return null;
+    }
+
+    if (aid != 'all') {
+      final adScans = visibleAdAnalytics.fold<int>(0, (s, a) => s + a.scans);
+      final adLeads = visibleAdAnalytics.fold<int>(0, (s, a) => s + a.leads);
+      final rating = cid != 'all' ? (findCampScan(cid)?.ratingScans ?? 0) : 0;
+      return (ratingScans: rating, advertisementScans: adScans, leads: adLeads);
+    }
+
+    if (cid != 'all') {
+      final match = findCampScan(cid);
+      final sumAds = matchingAdAnalytics.fold<int>(0, (s, a) => s + a.scans);
+      final sumLeads = matchingAdAnalytics.fold<int>(0, (s, a) => s + a.leads);
+      return (
+        ratingScans: match?.ratingScans ?? 0,
+        advertisementScans: match?.advertisementScans ?? sumAds,
+        leads: match?.leads ?? sumLeads,
+      );
+    }
+
+    final totalAdLeads = data.campaigns.isNotEmpty
+        ? data.campaigns.fold<int>(0, (s, c) => s + c.leads)
+        : data.advertisements.fold<int>(0, (s, a) => s + a.leads);
+    final totalAdScans = data.advertisementScans > 0
+        ? data.advertisementScans
+        : data.advertisements.fold<int>(0, (s, a) => s + a.scans);
+
+    return (
+      ratingScans: data.ratingScans,
+      advertisementScans: totalAdScans,
+      leads: totalAdLeads,
+    );
+  }
+
+  Future<void> exportAnalyticsExcel() async {
+    if (isExportingAnalyticsExcel.value) return;
+    isExportingAnalyticsExcel.value = true;
+    try {
+      final cid = analyticsMainTab.value == 'advertisements'
+          ? selectedAnalyticsCampaign.value
+          : 'all';
+      final res = await _govService.generateAndDownloadGovernmentExcelReport(
+        campaignId: cid,
+        category: analyticsCategory.value,
+        filePrefix: 'Government_Transit_Analytics',
+      );
+      if (res.success && res.filePath != null) {
+        _showExcelDownloadCompleteSheet(
+          savedPath: res.filePath!,
+          fileName: res.fileName ?? 'Government_Transit_Analytics.xlsx',
+        );
+      } else {
+        Get.snackbar(
+          'gov_reports.export_failed'.tr,
+          res.errorMessage ?? 'gov_reports.excel_failed'.tr,
+          backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.9),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'gov_reports.export_failed'.tr,
+        e.toString(),
+        backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.9),
+        colorText: Colors.white,
+      );
+    } finally {
+      isExportingAnalyticsExcel.value = false;
+    }
+  }
+
+  void _showExcelDownloadCompleteSheet({
+    required String savedPath,
+    required String fileName,
+  }) {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(22),
+        decoration: const BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                    width: 1.5,
+                  ),
+                ),
+                child: const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 28),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'gov_reports.download_complete'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'gov_reports.file_saved_downloads'.tr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.black26,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fileName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      savedPath,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text(
+                        'gov_reports.done'.tr,
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Get.back();
+                        final uri = Uri.file(savedPath);
+                        if (await canLaunchUrl(uri)) {
+                          await launchUrl(uri);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            'gov_reports.open_file'.tr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
+    );
   }
 
   @override

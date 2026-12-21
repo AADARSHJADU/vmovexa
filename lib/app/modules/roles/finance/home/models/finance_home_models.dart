@@ -25,6 +25,8 @@ class FinanceKpiModel {
   final double cgst;
   final double sgst;
   final double igst;
+  final double cess;
+  final double otherStatutoryTax;
 
   const FinanceKpiModel({
     this.totalRevenue = 0.0,
@@ -44,6 +46,8 @@ class FinanceKpiModel {
     this.cgst = 0.0,
     this.sgst = 0.0,
     this.igst = 0.0,
+    this.cess = 0.0,
+    this.otherStatutoryTax = 0.0,
   });
 
   factory FinanceKpiModel.empty() => const FinanceKpiModel();
@@ -84,6 +88,8 @@ class FinanceKpiModel {
       cgst: parseNum(json['cgst'] ?? json['cgst_amount'] ?? json['cgstTotal']),
       sgst: parseNum(json['sgst'] ?? json['sgst_amount'] ?? json['sgstTotal']),
       igst: parseNum(json['igst'] ?? json['igst_amount'] ?? json['igstTotal']),
+      cess: parseNum(json['cess'] ?? json['cess_amount'] ?? json['cessTotal']),
+      otherStatutoryTax: parseNum(json['otherStatutoryTax'] ?? json['other_statutory_tax'] ?? json['otherStatutoryTaxTotal'] ?? json['other_statutory_tax_amount']),
     );
   }
 }

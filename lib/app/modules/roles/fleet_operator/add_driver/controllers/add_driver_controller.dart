@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../data/services/http_client_service.dart';
@@ -16,6 +17,12 @@ class DriverModel {
   final String? phone;
   final String? assignedBusId;
   final String? assignedVehicleReg;
+  final bool documentsVerified;
+  final bool aadhaarVerified;
+  final bool kycRejected;
+  final String userStatus;
+  final String? rejectionReason;
+  final String licenseType;
 
   DriverModel({
     this.id,
@@ -28,7 +35,22 @@ class DriverModel {
     this.phone,
     this.assignedBusId,
     this.assignedVehicleReg,
+    this.documentsVerified = false,
+    this.aadhaarVerified = false,
+    this.kycRejected = false,
+    this.userStatus = '',
+    this.rejectionReason,
+    this.licenseType = '',
   });
+
+  DriverEligibilityResult get eligibility => SlotEligibility.evaluateDriver(
+        status: status,
+        userStatus: userStatus,
+        documentsVerified: documentsVerified,
+        aadhaarVerified: aadhaarVerified,
+        kycRejected: kycRejected,
+        rejectionReason: rejectionReason,
+      );
 
   bool get isAssigned {
     final s = status.toLowerCase();
@@ -38,7 +60,7 @@ class DriverModel {
     return false;
   }
 
-  bool get isAvailable => !isAssigned;
+  bool get isAvailable => eligibility.eligible;
 }
 
 class ShiftPreset {

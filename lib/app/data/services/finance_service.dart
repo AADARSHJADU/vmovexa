@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:get/get.dart';
 import '../constants/api_constants.dart';
 import '../models/api_response_model.dart';
@@ -28,6 +29,7 @@ class FinanceService extends GetxService {
     String? period,
     String? startDate,
     String? endDate,
+    String? reportType,
   }) async {
     final queryParams = <String, dynamic>{
       if (month != null) 'month': month,
@@ -35,6 +37,7 @@ class FinanceService extends GetxService {
       if (period != null) 'period': period,
       if (startDate != null && startDate.isNotEmpty) 'startDate': startDate,
       if (endDate != null && endDate.isNotEmpty) 'endDate': endDate,
+      if (reportType != null && reportType.isNotEmpty) 'reportType': reportType,
     };
 
     return _http.get<Map<String, dynamic>>(
@@ -49,10 +52,18 @@ class FinanceService extends GetxService {
   Future<ApiResponseModel<dynamic>> getReports({
     int page = 1,
     int limit = 50,
+    String? scope = 'finance',
+    String? search,
+    String? reportType,
+    String? sort,
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'limit': limit,
+      if (scope != null && scope.isNotEmpty) 'scope': scope,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (reportType != null && reportType.isNotEmpty && reportType != 'all') 'reportType': reportType,
+      if (sort != null && sort.isNotEmpty) 'sort': sort,
     };
 
     return _http.get<dynamic>(
@@ -91,6 +102,15 @@ class FinanceService extends GetxService {
     );
   }
 
+  /// GET /reports/:id/download
+  Future<({bool success, Uint8List? bytes, String? filename, String? errorMessage})>
+      downloadReport(String id) async {
+    return _http.downloadBinary(
+      ApiConstants.reportDownload(id),
+      requiresAuth: true,
+    );
+  }
+
   // ==========================================================
   // SECTION 2: Invoices
   // ==========================================================
@@ -100,6 +120,8 @@ class FinanceService extends GetxService {
     int page = 1,
     int limit = 20,
     String? status,
+    String? type,
+    String? sort,
     String? search,
     String? startDate,
     String? endDate,
@@ -108,6 +130,8 @@ class FinanceService extends GetxService {
       'page': page,
       'limit': limit,
       if (status != null && status.isNotEmpty && status.toLowerCase() != 'all') 'status': status.toLowerCase(),
+      if (type != null && type.isNotEmpty && type.toLowerCase() != 'all') 'type': type,
+      if (sort != null && sort.isNotEmpty) 'sort': sort,
       if (search != null && search.isNotEmpty) 'search': search,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,

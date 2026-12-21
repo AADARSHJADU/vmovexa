@@ -466,9 +466,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         ),
         const SizedBox(height: 12),
         _buildKpiCard(
-          label: 'qr_scan_leads'.tr,
-          value: hasStats ? controller.formatCount(controller.qrScansCount) : '—',
-          sub: hasStats ? 'recorded_qr_scans_sub'.tr : unavailable,
+          label: 'advertiser.dashboard.submitted_leads'.tr,
+          value: (hasStats && controller.submittedLeadsCount != null)
+              ? controller.formatCount(controller.submittedLeadsCount!)
+              : '—',
+          sub: hasStats ? 'advertiser.dashboard.submitted_enquiries'.tr : unavailable,
           icon: Icons.qr_code_scanner_rounded,
           iconColor: const Color(0xFF10B981),
           bgColor: const Color(0xFF10B981).withValues(alpha: 0.14),

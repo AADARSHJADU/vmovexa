@@ -798,16 +798,23 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
       final isOnline = controller.isOnline;
 
       // Card 1 GPS Data
-      final hasGpsFix = tele?.gpsLocked == true || (tele?.lat != null && tele?.lng != null);
+      // Card 1 GPS Data (with 30s staleness guard matching TechDiagnosticsPage.jsx)
+      final gps = controller.latestGps.value;
+      final hasGpsFix = controller.isGpsFixFresh;
       final gpsDisconnected = tele?.gpsConnected == false;
       final gpsStatusLabel = hasGpsFix
           ? 'gps_3d_lock_badge'.tr
           : (gpsDisconnected ? 'gps_disconnected_badge'.tr : 'gps_no_fix_badge'.tr);
-      final coordsText = (tele?.lat != null && tele?.lng != null)
-          ? '${tele!.lat!.toStringAsFixed(4)}, ${tele.lng!.toStringAsFixed(4)}'
+      final latVal = hasGpsFix ? double.tryParse((gps?['lat'] ?? tele?.lat ?? '').toString()) : null;
+      final lngVal = hasGpsFix ? double.tryParse((gps?['lng'] ?? tele?.lng ?? '').toString()) : null;
+      final satsVal = hasGpsFix ? (gps?['satellites'] ?? tele?.satellitesCount ?? 0) : 0;
+      final spdVal = hasGpsFix ? double.tryParse((gps?['speed'] ?? tele?.speed ?? '').toString()) : null;
+      final hdgVal = hasGpsFix ? double.tryParse((gps?['heading'] ?? tele?.heading ?? '').toString()) : null;
+      final coordsText = (latVal != null && lngVal != null)
+          ? '${latVal.toStringAsFixed(4)}, ${lngVal.toStringAsFixed(4)}'
           : 'awaiting_fix_label'.tr;
-      final speedHeadingText = (tele?.speed != null || tele?.heading != null)
-          ? '${tele?.speed?.toStringAsFixed(1) ?? "0.0"} km/h · ${tele?.heading != null ? "${tele!.heading!.round()}°" : "—"}'
+      final speedHeadingText = (spdVal != null || hdgVal != null)
+          ? '${spdVal?.toStringAsFixed(1) ?? "0.0"} km/h · ${hdgVal != null ? "${hdgVal.round()}°" : "—"}'
           : '0.0 km/h · —';
 
       // Card 2 Thermals & CPU/RAM
@@ -836,7 +843,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
             metrics: [
               _buildMetricItem(
                 label: 'satellites_locked_label'.tr,
-                value: '${tele?.satellitesCount ?? 0} ${'satellites_count_text'.tr}',
+                value: '$satsVal ${'satellites_count_text'.tr}',
                 valueColor: hasGpsFix ? kEmeraldText : Colors.white70,
               ),
               _buildMetricItem(

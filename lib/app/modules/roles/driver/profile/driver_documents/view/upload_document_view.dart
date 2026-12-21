@@ -78,6 +78,12 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  _PickOptionCard(
+                    icon: Icons.upload_file_outlined,
+                    label: 'choose_file_pdf_doc'.tr,
+                    onTap: controller.onPickDocumentFile,
+                  ),
                   const SizedBox(height: 22),
                   _buildTipsCard(),
                 ],

@@ -82,7 +82,10 @@ class LiveTrackingController extends GetxController {
   Future<void> initLiveTracking() async {
     isLoading.value = true;
     try {
-      final vRes = await FleetService.to.getVehicles(limit: 50);
+      final vRes = await FleetService.to.getVehicles(
+        limit: 100,
+        excludeStatus: 'pending,pending_approval',
+      );
       if (vRes.success && vRes.data != null && vRes.data!.isNotEmpty) {
         // Exclude pending_approval vehicles to match web frontend telematics
         final activeVehicles = vRes.data!.where((v) {
@@ -90,7 +93,12 @@ class LiveTrackingController extends GetxController {
           return s != 'pending' && s != 'pending_approval';
         }).toList();
 
-        vehiclesList.assignAll(activeVehicles.isNotEmpty ? activeVehicles : vRes.data!);
+        if (activeVehicles.isEmpty) {
+          vehiclesList.clear();
+          _setEmptyState();
+          return;
+        }
+        vehiclesList.assignAll(activeVehicles);
 
         VehicleItemModel? target;
         if (vehicleId != null && vehicleId!.isNotEmpty) {

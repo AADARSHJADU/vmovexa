@@ -61,6 +61,8 @@ class FleetItemModel {
   final dynamic depotId;
   final dynamic organizationId;
   final String fleetType;
+  final String? email;
+  final String? code;
   final String? updatedAt;
 
   FleetItemModel({
@@ -74,6 +76,8 @@ class FleetItemModel {
     this.depotId,
     this.organizationId,
     this.fleetType = 'Fleet',
+    this.email,
+    this.code,
     this.updatedAt,
   });
 
@@ -89,6 +93,8 @@ class FleetItemModel {
       depotId: json['depot_id'] ?? json['depotId'] ?? json['depot']?['id'],
       organizationId: json['organization_id'] ?? json['organizationId'] ?? json['organization']?['id'],
       fleetType: json['fleet_type']?.toString() ?? json['type']?.toString() ?? 'Fleet',
+      email: json['email']?.toString(),
+      code: json['code']?.toString(),
       updatedAt: json['updated_at'] ?? json['updatedAt'] ?? json['created_at'],
     );
   }
@@ -133,6 +139,7 @@ class VehicleItemModel {
   final String model;
   final int? year;
   final int capacity;
+  final String capacityLabel;
   final String vehicleType;
   final String fuelType;
   final String status;
@@ -149,10 +156,12 @@ class VehicleItemModel {
   final String? source;
   final String? destination;
   final int displaysCount;
+  final int frontDisplays;
   final int leftDisplays;
   final int rightDisplays;
   final int rearDisplays;
   final int emergencyDisplays;
+  final Map<String, String> hdmiOutputMapping;
   final String? gpsDeviceId;
   final List<FleetDocumentModel> documents;
   final List<String> photos;
@@ -186,6 +195,7 @@ class VehicleItemModel {
     this.model = '',
     this.year,
     this.capacity = 42,
+    this.capacityLabel = '42 Seater',
     this.vehicleType = 'Non-Sleeper',
     this.fuelType = 'electric',
     this.status = 'active',
@@ -202,10 +212,17 @@ class VehicleItemModel {
     this.source,
     this.destination,
     this.displaysCount = 6,
+    this.frontDisplays = 1,
     this.leftDisplays = 2,
     this.rightDisplays = 2,
     this.rearDisplays = 1,
-    this.emergencyDisplays = 1,
+    this.emergencyDisplays = 0,
+    this.hdmiOutputMapping = const {
+      'front': 'HDMI_1',
+      'left': 'HDMI_2',
+      'right': 'HDMI_3',
+      'rear': 'HDMI_4',
+    },
     this.gpsDeviceId,
     this.documents = const [],
     this.photos = const [],
@@ -233,28 +250,51 @@ class VehicleItemModel {
   });
 
   factory VehicleItemModel.fromJson(Map<String, dynamic> json) {
-    // Displays Layout calculation
+    // Displays Layout calculation (matching AddVehiclePage.jsx)
+    int frontD = 1;
     int leftD = 2;
     int rightD = 2;
     int rearD = 1;
-    int emergD = 1;
+    int emergD = 0;
+    final hdmiMap = <String, String>{
+      'front': 'HDMI_1',
+      'left': 'HDMI_2',
+      'right': 'HDMI_3',
+      'rear': 'HDMI_4',
+    };
 
-    if (json['display_layout'] is Map) {
-      final layout = Map<String, dynamic>.from(json['display_layout'] as Map);
+    final rawLayout = json['display_layout'] ?? json['displayLayout'];
+    if (rawLayout is Map) {
+      final layout = Map<String, dynamic>.from(rawLayout);
+      frontD = _toInt(layout['front'] ?? 1);
       leftD = _toInt(layout['left_side'] ?? layout['leftSide'] ?? 2);
       rightD = _toInt(layout['right_side'] ?? layout['rightSide'] ?? 2);
       rearD = _toInt(layout['rear'] ?? 1);
-      emergD = _toInt(layout['emergency_exit'] ?? layout['emergencyExit'] ?? 1);
+      emergD = _toInt(layout['emergency_exit'] ?? layout['emergencyExit'] ?? 0);
+
+      final rawOutputs = layout['output_mapping'] ?? layout['outputMapping'];
+      if (rawOutputs is List) {
+        for (final item in rawOutputs) {
+          if (item is Map) {
+            final pos = (item['logicalPosition'] ?? item['logical_position'] ?? '').toString().trim();
+            final port = (item['port'] ?? item['hdmiOutput'] ?? item['hdmi_output'] ?? '').toString().trim();
+            if (hdmiMap.containsKey(pos) && port.isNotEmpty) {
+              hdmiMap[pos] = port;
+            }
+          }
+        }
+      }
     } else if (json['displays_count'] != null) {
       final total = _toInt(json['displays_count']);
-      final perSide = total > 0 ? (total ~/ 3).clamp(1, 10) : 2;
+      final perSide = total > 0 ? (total ~/ 4).clamp(1, 10) : 2;
+      frontD = 1;
       leftD = perSide;
       rightD = perSide;
       rearD = 1;
-      emergD = (total - (perSide * 2) - 1).clamp(0, 10);
+      emergD = 0;
     }
 
-    final totalD = _toInt(json['displays_count'] ?? (leftD + rightD + rearD + emergD));
+    final totalD = _toInt(json['displays_count'] ?? (frontD + leftD + rightD + rearD));
 
     // Compliance documents
     List<FleetDocumentModel> docs = [];
@@ -301,6 +341,9 @@ class VehicleItemModel {
       model: json['model']?.toString() ?? '',
       year: json['year'] is int ? json['year'] : int.tryParse(json['year']?.toString() ?? ''),
       capacity: _toInt(json['capacity']),
+      capacityLabel: (json['capacity'] != null && json['capacity'].toString().trim().isNotEmpty)
+          ? json['capacity'].toString().trim()
+          : '42 Seater',
       vehicleType: json['vehicle_type']?.toString() ?? json['vehicleType']?.toString() ?? 'Non-Sleeper',
       fuelType: json['fuel_type']?.toString() ?? json['fuelType']?.toString() ?? 'electric',
       status: json['status']?.toString() ?? 'active',
@@ -321,10 +364,12 @@ class VehicleItemModel {
       source: json['source']?.toString() ?? json['route']?['start_point']?.toString() ?? '',
       destination: json['destination']?.toString() ?? json['route']?['end_point']?.toString() ?? '',
       displaysCount: totalD,
+      frontDisplays: frontD,
       leftDisplays: leftD,
       rightDisplays: rightD,
       rearDisplays: rearD,
       emergencyDisplays: emergD,
+      hdmiOutputMapping: hdmiMap,
       gpsDeviceId: json['edgeDevice']?['serial_number']?.toString() ??
           json['gpsDevice']?['serial_number']?.toString() ??
           json['gps_device_id']?.toString() ??
@@ -1136,6 +1181,7 @@ class RouteAssignmentModel {
   final dynamic vehicleId;
   final String vehicleRegNo;
   final String vehicleModel;
+  final String vehicleStatus;
   final String shift;
   final String status;
   final String notes;
@@ -1146,6 +1192,7 @@ class RouteAssignmentModel {
     required this.vehicleId,
     this.vehicleRegNo = '',
     this.vehicleModel = '',
+    this.vehicleStatus = '',
     this.shift = 'Full Day',
     this.status = 'active',
     this.notes = '',
@@ -1155,13 +1202,16 @@ class RouteAssignmentModel {
   factory RouteAssignmentModel.fromJson(Map<String, dynamic> json) {
     String regNo = '';
     String model = '';
+    String vehStatus = '';
     if (json['vehicle'] is Map) {
       final v = json['vehicle'] as Map<String, dynamic>;
       regNo = (v['bus_number'] ?? v['registration_number'] ?? v['reg_no'] ?? '').toString();
       model = (v['model'] ?? v['make'] ?? '').toString();
+      vehStatus = (v['status'] ?? '').toString();
     } else {
       regNo = (json['bus_number'] ?? json['vehicle_reg_no'] ?? json['registration_number'] ?? '').toString();
       model = (json['vehicle_model'] ?? json['model'] ?? '').toString();
+      vehStatus = (json['vehicle_status'] ?? json['vehicleStatus'] ?? '').toString();
     }
 
     return RouteAssignmentModel(
@@ -1169,6 +1219,7 @@ class RouteAssignmentModel {
       vehicleId: json['vehicle_id'] ?? (json['vehicle'] is Map ? json['vehicle']['id'] : null),
       vehicleRegNo: regNo.isNotEmpty ? regNo : 'Vehicle #${json['vehicle_id']}',
       vehicleModel: model,
+      vehicleStatus: vehStatus,
       shift: (json['shift'] ?? 'Full Day').toString(),
       status: (json['status'] ?? 'active').toString(),
       notes: (json['notes'] ?? '').toString(),

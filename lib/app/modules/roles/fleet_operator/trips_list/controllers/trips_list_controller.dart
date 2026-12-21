@@ -67,8 +67,18 @@ class TripsListController extends GetxController {
 
       if (res.success && res.data != null) {
         trips.assignAll(res.data!);
-        totalItems.value = res.data!.length;
-        totalPages.value = (totalItems.value / pageSize.value).ceil().clamp(1, 999);
+        final pagination = res.meta?['pagination'];
+        if (pagination is Map) {
+          final parsedTotal = int.tryParse(pagination['total']?.toString() ?? '');
+          final parsedTotalPages = int.tryParse(
+            pagination['totalPages']?.toString() ?? pagination['total_pages']?.toString() ?? '',
+          );
+          totalItems.value = parsedTotal ?? res.data!.length;
+          totalPages.value = (parsedTotalPages ?? (totalItems.value / pageSize.value).ceil()).clamp(1, 999);
+        } else {
+          totalItems.value = res.data!.length;
+          totalPages.value = (totalItems.value / pageSize.value).ceil().clamp(1, 999);
+        }
       } else {
         trips.clear();
         totalItems.value = 0;

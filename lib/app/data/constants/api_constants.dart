@@ -18,8 +18,8 @@ class ApiConstants {
     return 'http://192.168.1.21:4000/api/v1';
   }
 
-  static String baseUrl = "https://api.vmovexa.com/api/v1";
-  // static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
+  // static String baseUrl = "https://api.vmovexa.com/api/v1";
+  static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
 
   static void setBaseUrl(String url) {
     baseUrl = url;
@@ -186,6 +186,10 @@ class ApiConstants {
   static const String campaignTargetingAvailability = '/campaigns/targeting/availability';
   static String campaignLocations(String id) => '/campaigns/$id/locations';
   static const String campaignLeads = '/campaigns/leads';
+  static const String campaignLeadsSummary = '/campaigns/leads/summary';
+  static String campaignLeadOne(String leadId) => '/campaigns/leads/$leadId';
+  static String campaignLeadFollowups(String leadId) => '/campaigns/leads/$leadId/followups';
+  static String campaignLeadContact(String leadId) => '/campaigns/leads/$leadId/contact';
   static String campaignLeadsByCampaign(String id) => '/campaigns/$id/leads';
 
 // Emergency Broadcasts Endpoints
@@ -251,6 +255,7 @@ class ApiConstants {
   static const String financeReportSummary = '/finance/report-summary';
   static const String reports = '/reports';
   static String reportOne(String id) => '/reports/$id';
+  static String reportDownload(String id) => '/reports/$id/download';
   static const String reportGenerate = '/reports/generate';
 
   // Organizations & Tenants Endpoints (Multi-Tenant Management)

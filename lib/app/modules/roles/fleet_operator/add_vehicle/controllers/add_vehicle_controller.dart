@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
+import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
+import 'package:vmovexa/app/routes/app_routes.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../../vehicle_list/views/vehicle_list_view.dart';
 
@@ -21,11 +23,11 @@ class AddVehicleController extends GetxController {
   final regNoController = TextEditingController();
   final chassisNoController = TextEditingController();
   final modelNoController = TextEditingController();
-  final capacityController = TextEditingController(text: '42');
+  final capacityController = TextEditingController(text: '42 Seater');
   final sourceController = TextEditingController();
   final destController = TextEditingController();
 
-  // Dropdown Lists & Selections
+  // Dropdown Lists & Auto-linked Fleet / Depot
   final RxList<FleetItemModel> fleetsList = <FleetItemModel>[].obs;
   final RxnString selectedFleetId = RxnString();
   final RxString initialFleetName = ''.obs;
@@ -34,21 +36,14 @@ class AddVehicleController extends GetxController {
   final RxnString selectedDepotId = RxnString();
   final RxString initialDepotName = ''.obs;
 
-  final RxList<DriverItemModel> driversList = <DriverItemModel>[].obs;
-  final RxnString selectedDriverId = RxnString();
-  final RxString initialDriverName = ''.obs;
-
   final RxList<RouteItemModel> routesList = <RouteItemModel>[].obs;
   final RxnString selectedRouteId = RxnString();
   final RxString initialRouteName = ''.obs;
 
-  final RxList<GpsDeviceItemModel> gpsList = <GpsDeviceItemModel>[].obs;
-  final RxnString selectedGpsDeviceId = RxnString();
-
-  // Classification & Fuel types
+  // Classification & Fuel types (matching AddVehiclePage.jsx)
   final List<String> vehicleTypes = const [
-    'Non-Sleeper',
     '24L Sleeper',
+    'Non-Sleeper',
     'Mini Bus',
     'AC Bus',
     'Electric Bus',
@@ -56,23 +51,29 @@ class AddVehicleController extends GetxController {
   final RxString selectedVehicleType = 'Non-Sleeper'.obs;
 
   final List<String> fuelTypes = const [
-    'electric',
-    'diesel',
-    'cng',
-    'petrol',
+    'Electric (EV)',
+    'CNG',
+    'Diesel',
+    'Hybrid',
   ];
-  final RxString selectedFuelType = 'electric'.obs;
+  final RxString selectedFuelType = 'Electric (EV)'.obs;
 
-  final RxString status = 'active'.obs;
+  // Fleet Portal: create => 'pending_approval'; edit => 'Active' | 'Inactive'
+  final RxString status = 'pending_approval'.obs;
 
-  // Display Screen Configuration Counters (Matching Admin Panel)
+  // Display Screen Configuration Counters (matching AddVehiclePage.jsx)
+  final RxInt frontDisplay = 1.obs;
   final RxInt leftDisplay = 2.obs;
   final RxInt rightDisplay = 2.obs;
   final RxInt rearDisplay = 1.obs;
-  final RxInt emergencyDisplay = 1.obs;
 
   int get totalDisplays =>
-      leftDisplay.value + rightDisplay.value + rearDisplay.value + emergencyDisplay.value;
+      frontDisplay.value + leftDisplay.value + rightDisplay.value + rearDisplay.value;
+
+  void incrementFront() => frontDisplay.value++;
+  void decrementFront() {
+    if (frontDisplay.value > 0) frontDisplay.value--;
+  }
 
   void incrementLeft() => leftDisplay.value++;
   void decrementLeft() {
@@ -89,9 +90,34 @@ class AddVehicleController extends GetxController {
     if (rearDisplay.value > 0) rearDisplay.value--;
   }
 
-  void incrementEmergency() => emergencyDisplay.value++;
-  void decrementEmergency() {
-    if (emergencyDisplay.value > 0) emergencyDisplay.value--;
+  // Edge HDMI Output Mapping (matching AddVehiclePage.jsx)
+  static const List<String> hdmiPorts = [
+    'HDMI_1',
+    'HDMI_2',
+    'HDMI_3',
+    'HDMI_4',
+  ];
+
+  final RxMap<String, String> hdmiMapping = <String, String>{
+    'front': 'HDMI_1',
+    'left': 'HDMI_2',
+    'right': 'HDMI_3',
+    'rear': 'HDMI_4',
+  }.obs;
+
+  void updateHdmiMapping(String logicalPosition, String port) {
+    final previousPort = hdmiMapping[logicalPosition];
+    String? occupiedPosition;
+    for (final entry in hdmiMapping.entries) {
+      if (entry.key != logicalPosition && entry.value == port) {
+        occupiedPosition = entry.key;
+        break;
+      }
+    }
+    hdmiMapping[logicalPosition] = port;
+    if (occupiedPosition != null && previousPort != null) {
+      hdmiMapping[occupiedPosition] = previousPort;
+    }
   }
 
   // Documents Map (keys: 'rc', 'fitness', 'transport_license', 'insurance')
@@ -150,10 +176,9 @@ class AddVehicleController extends GetxController {
       await Future.wait([
         _loadFleets(),
         _loadDepots(),
-        _loadDrivers(),
         _loadRoutes(),
-        _loadGpsDevices(),
       ]);
+      _resolveFleetPortalAutoLink();
     } catch (e) {
       debugPrint('Error loading vehicle form options: $e');
     } finally {
@@ -166,9 +191,6 @@ class AddVehicleController extends GetxController {
       final res = await FleetService.to.getFleets(limit: 100);
       if (res.success && res.data != null) {
         fleetsList.assignAll(res.data!);
-        if (!isEditMode.value && selectedFleetId.value == null && fleetsList.isNotEmpty) {
-          selectedFleetId.value = fleetsList.first.id.toString();
-        }
       }
     } catch (_) {}
   }
@@ -178,20 +200,81 @@ class AddVehicleController extends GetxController {
       final res = await FleetService.to.getDepots(limit: 100);
       if (res.success && res.data != null) {
         depotsList.assignAll(res.data!);
-        if (!isEditMode.value && selectedDepotId.value == null && depotsList.isNotEmpty) {
-          selectedDepotId.value = depotsList.first.id.toString();
-        }
       }
     } catch (_) {}
   }
 
-  Future<void> _loadDrivers() async {
-    try {
-      final res = await FleetService.to.getDrivers(limit: 100);
-      if (res.success && res.data != null) {
-        driversList.assignAll(res.data!);
+  void _resolveFleetPortalAutoLink() {
+    final user = Get.isRegistered<AuthService>() ? AuthService.to.currentUser : null;
+
+    if (isEditMode.value) {
+      if (initialFleetName.value.isEmpty && selectedFleetId.value != null) {
+        final f = fleetsList.firstWhereOrNull((e) => e.id.toString() == selectedFleetId.value);
+        if (f != null) initialFleetName.value = f.name;
       }
-    } catch (_) {}
+      if (initialDepotName.value.isEmpty && selectedDepotId.value != null) {
+        final d = depotsList.firstWhereOrNull((e) => e.id.toString() == selectedDepotId.value);
+        if (d != null) initialDepotName.value = d.name;
+      }
+      return;
+    }
+
+    // Match AddVehiclePage.jsx isFleetPortal auto-linked Fleet & Depot logic
+    final userId = user?.id?.trim() ?? '';
+    final userFleetId = user?.fleetId?.trim() ?? '';
+    final userEmail = user?.email?.trim().toLowerCase() ?? '';
+    final userName = user?.name?.trim().toLowerCase() ?? '';
+
+    FleetItemModel? matchedFleet;
+    if (selectedFleetId.value != null && selectedFleetId.value!.isNotEmpty) {
+      matchedFleet = fleetsList.firstWhereOrNull((f) => f.id.toString() == selectedFleetId.value);
+    }
+    matchedFleet ??= fleetsList.firstWhereOrNull((f) {
+      if (userFleetId.isNotEmpty && f.id.toString() == userFleetId) return true;
+      if (userId.isNotEmpty && f.id.toString() == userId) return true;
+      if (userEmail.isNotEmpty && (f.email ?? '').trim().toLowerCase() == userEmail) return true;
+      if (userName.isNotEmpty && f.name.trim().toLowerCase() == userName) return true;
+      return false;
+    });
+    if (matchedFleet == null && fleetsList.length == 1) {
+      matchedFleet = fleetsList.first;
+    }
+
+    final resolvedFleetId = selectedFleetId.value?.isNotEmpty == true
+        ? selectedFleetId.value
+        : (matchedFleet?.id ?? (userFleetId.isNotEmpty ? userFleetId : (userId.isNotEmpty ? userId : null)));
+    final resolvedFleetName = matchedFleet?.name ??
+        ((user?.fleetName?.trim().isNotEmpty == true)
+            ? user!.fleetName!
+            : ((user?.name?.trim().isNotEmpty == true) ? user!.name! : 'my_fleet_label'.tr));
+
+    if (resolvedFleetId != null && resolvedFleetId.isNotEmpty) {
+      selectedFleetId.value = resolvedFleetId;
+    }
+    initialFleetName.value = resolvedFleetName;
+
+    final rawDepotId = user?.depotId?.trim().isNotEmpty == true
+        ? user!.depotId!.trim()
+        : (matchedFleet?.depotId?.toString().trim() ?? '');
+    DepotItemModel? matchedDepot;
+    if (rawDepotId.isNotEmpty) {
+      matchedDepot = depotsList.firstWhereOrNull((d) => d.id.toString() == rawDepotId);
+    } else if (depotsList.length == 1) {
+      matchedDepot = depotsList.first;
+    }
+
+    final resolvedDepotId = matchedDepot?.id.toString() ?? (rawDepotId.isNotEmpty ? rawDepotId : null);
+    final resolvedDepotName = matchedDepot?.name ??
+        matchedFleet?.depotName ??
+        user?.depotName ??
+        (resolvedDepotId != null && resolvedDepotId.isNotEmpty
+            ? 'Depot #$resolvedDepotId'
+            : 'assigned_depot_label'.tr);
+
+    if (resolvedDepotId != null && resolvedDepotId.isNotEmpty) {
+      selectedDepotId.value = resolvedDepotId;
+    }
+    initialDepotName.value = resolvedDepotName;
   }
 
   Future<void> _loadRoutes() async {
@@ -210,13 +293,9 @@ class AddVehicleController extends GetxController {
     } catch (_) {}
   }
 
-  Future<void> _loadGpsDevices() async {
-    try {
-      final res = await FleetService.to.getGpsDevicesList(limit: 100);
-      if (res.success && res.data != null) {
-        gpsList.assignAll(res.data!);
-      }
-    } catch (_) {}
+  Future<void> createNewRoute() async {
+    await Get.toNamed(Routes.ADD_ROUTE);
+    await _loadRoutes();
   }
 
   Future<void> _loadVehicleDetails(String id) async {
@@ -235,37 +314,46 @@ class AddVehicleController extends GetxController {
     }
   }
 
+  String _normalizeFuelType(String? raw) {
+    final lower = (raw ?? '').trim().toLowerCase();
+    if (lower.contains('hybrid')) return 'Hybrid';
+    if (lower.contains('cng')) return 'CNG';
+    if (lower.contains('diesel')) return 'Diesel';
+    if (lower.contains('electric') || lower == 'ev') return 'Electric (EV)';
+    if (fuelTypes.contains(raw)) return raw!;
+    return 'Electric (EV)';
+  }
+
   void _populateFromVehicleModel(VehicleItemModel v) {
     regNoController.text = v.registrationNumber;
     chassisNoController.text = v.vin;
     modelNoController.text = v.model;
-    capacityController.text = v.capacity.toString();
+    capacityController.text = v.capacityLabel.isNotEmpty ? v.capacityLabel : '${v.capacity} Seater';
     sourceController.text = v.source ?? '';
     destController.text = v.destination ?? '';
 
     if (vehicleTypes.contains(v.vehicleType)) {
       selectedVehicleType.value = v.vehicleType;
     }
-    if (fuelTypes.contains(v.fuelType.toLowerCase())) {
-      selectedFuelType.value = v.fuelType.toLowerCase();
-    }
-    status.value = v.status;
+    selectedFuelType.value = _normalizeFuelType(v.fuelType);
+
+    final rawSt = v.status.toLowerCase().trim();
+    status.value = (rawSt == 'offline' || rawSt == 'inactive') ? 'Inactive' : 'Active';
 
     if (v.fleetName != null && v.fleetName!.isNotEmpty) initialFleetName.value = v.fleetName!;
     if (v.depotName != null && v.depotName!.isNotEmpty) initialDepotName.value = v.depotName!;
-    if (v.assignedDriverName != null && v.assignedDriverName!.isNotEmpty) initialDriverName.value = v.assignedDriverName!;
     if (v.assignedRoute != null && v.assignedRoute!.isNotEmpty) initialRouteName.value = v.assignedRoute!;
 
     if (v.fleetId != null) selectedFleetId.value = v.fleetId.toString();
     if (v.depotId != null) selectedDepotId.value = v.depotId.toString();
-    if (v.assignedDriverId != null) selectedDriverId.value = v.assignedDriverId.toString();
     if (v.routeId != null) selectedRouteId.value = v.routeId.toString();
-    if (v.gpsDeviceId != null) selectedGpsDeviceId.value = v.gpsDeviceId.toString();
 
+    frontDisplay.value = v.frontDisplays;
     leftDisplay.value = v.leftDisplays;
     rightDisplay.value = v.rightDisplays;
     rearDisplay.value = v.rearDisplays;
-    emergencyDisplay.value = v.emergencyDisplays;
+    hdmiMapping.assignAll(v.hdmiOutputMapping);
+    _resolveFleetPortalAutoLink();
 
     for (final doc in v.documents) {
       final cat = doc.category.toLowerCase();
@@ -300,7 +388,7 @@ class AddVehicleController extends GetxController {
     regNoController.text = (data['bus_number'] ?? data['registration_number'] ?? data['registrationNumber'] ?? '').toString();
     chassisNoController.text = (data['vin'] ?? data['chassis_number'] ?? data['chassisNumber'] ?? '').toString();
     modelNoController.text = (data['model'] ?? '').toString();
-    capacityController.text = (data['capacity'] ?? '42').toString();
+    capacityController.text = (data['capacity'] ?? '42 Seater').toString();
     sourceController.text = (data['source'] ?? '').toString();
     destController.text = (data['destination'] ?? '').toString();
 
@@ -309,22 +397,15 @@ class AddVehicleController extends GetxController {
       selectedVehicleType.value = vt.toString();
     }
 
-    final ft = (data['fuel_type'] ?? data['fuelType'] ?? '').toString().toLowerCase();
-    if (fuelTypes.contains(ft)) {
-      selectedFuelType.value = ft;
-    }
+    selectedFuelType.value = _normalizeFuelType((data['fuel_type'] ?? data['fuelType'])?.toString());
 
-    final st = data['status']?.toString();
-    if (st != null && st.isNotEmpty) {
-      status.value = st;
-    }
+    final st = (data['status'] ?? '').toString().toLowerCase().trim();
+    status.value = (st == 'offline' || st == 'inactive') ? 'Inactive' : 'Active';
 
     final fName = data['fleet_name'] ?? data['fleet']?['name'];
     if (fName != null) initialFleetName.value = fName.toString();
     final dName = data['depot_name'] ?? data['depot']?['name'];
     if (dName != null) initialDepotName.value = dName.toString();
-    final drvName = data['assigned_driver_name'] ?? data['driver']?['name'];
-    if (drvName != null) initialDriverName.value = drvName.toString();
     final rName = data['assigned_route'] ?? data['route']?['name'];
     if (rName != null) initialRouteName.value = rName.toString();
 
@@ -334,30 +415,39 @@ class AddVehicleController extends GetxController {
     final dId = data['depot_id'] ?? data['depotId'] ?? data['depot']?['id'];
     if (dId != null) selectedDepotId.value = dId.toString();
 
-    final drvId = data['assigned_driver_id'] ?? data['driver_id'] ?? data['driver']?['id'];
-    if (drvId != null) selectedDriverId.value = drvId.toString();
-
     final rId = data['route_id'] ?? data['routeId'] ?? data['route']?['id'];
     if (rId != null) selectedRouteId.value = rId.toString();
 
-    final gpsId = data['gps_device_id'] ?? data['edge_device_id'] ?? data['gpsDevice']?['serial_number'];
-    if (gpsId != null) selectedGpsDeviceId.value = gpsId.toString();
-
-    // Display Layout
-    if (data['display_layout'] is Map) {
-      final layout = Map<String, dynamic>.from(data['display_layout'] as Map);
-      leftDisplay.value = int.tryParse(layout['left_side']?.toString() ?? '2') ?? 2;
-      rightDisplay.value = int.tryParse(layout['right_side']?.toString() ?? '2') ?? 2;
+    // Display Layout & HDMI Output Mapping
+    final rawLayout = data['display_layout'] ?? data['displayLayout'];
+    if (rawLayout is Map) {
+      final layout = Map<String, dynamic>.from(rawLayout);
+      frontDisplay.value = int.tryParse(layout['front']?.toString() ?? '1') ?? 1;
+      leftDisplay.value = int.tryParse((layout['left_side'] ?? layout['leftSide'])?.toString() ?? '2') ?? 2;
+      rightDisplay.value = int.tryParse((layout['right_side'] ?? layout['rightSide'])?.toString() ?? '2') ?? 2;
       rearDisplay.value = int.tryParse(layout['rear']?.toString() ?? '1') ?? 1;
-      emergencyDisplay.value = int.tryParse(layout['emergency_exit']?.toString() ?? '1') ?? 1;
+
+      final savedOutputs = layout['output_mapping'] ?? layout['outputMapping'];
+      if (savedOutputs is List) {
+        for (final output in savedOutputs) {
+          if (output is Map) {
+            final pos = (output['logicalPosition'] ?? output['logical_position'] ?? '').toString().trim();
+            final port = (output['port'] ?? output['hdmiOutput'] ?? output['hdmi_output'] ?? '').toString().trim();
+            if (hdmiMapping.containsKey(pos) && port.isNotEmpty) {
+              hdmiMapping[pos] = port;
+            }
+          }
+        }
+      }
     } else if (data['displays_count'] != null) {
       final total = int.tryParse(data['displays_count'].toString()) ?? 6;
-      final perSide = total > 0 ? (total ~/ 3).clamp(1, 10) : 2;
+      final perSide = total > 0 ? (total ~/ 4).clamp(1, 10) : 2;
+      frontDisplay.value = 1;
       leftDisplay.value = perSide;
       rightDisplay.value = perSide;
       rearDisplay.value = 1;
-      emergencyDisplay.value = (total - (perSide * 2) - 1).clamp(0, 10);
     }
+    _resolveFleetPortalAutoLink();
 
     // Documents
     if (data['documents'] is List) {
@@ -413,7 +503,8 @@ class AddVehicleController extends GetxController {
   }
 
   void onRouteChanged(dynamic routeId) {
-    selectedRouteId.value = routeId;
+    selectedRouteId.value = routeId?.toString();
+    fieldErrors.remove('assignedRoute');
     if (routeId == null) return;
 
     final matched = routesList.firstWhereOrNull((r) => r.id.toString() == routeId.toString());
@@ -563,7 +654,7 @@ class AddVehicleController extends GetxController {
     }
   }
 
-  // ---------------- Validation & Submission ----------------
+  // ---------------- Validation & Submission (matching AddVehiclePage.jsx + 4 required docs) ----------------
   bool validateForm() {
     fieldErrors.clear();
 
@@ -572,6 +663,8 @@ class AddVehicleController extends GetxController {
       fieldErrors['plate'] = 'plate_required'.tr;
     } else if (plate.length < 5) {
       fieldErrors['plate'] = 'plate_min5'.tr;
+    } else if (!RegExp(r'^[A-Z0-9\s-]{5,20}$', caseSensitive: false).hasMatch(plate)) {
+      fieldErrors['plate'] = 'plate_format_invalid'.tr;
     }
 
     final vin = chassisNoController.text.trim();
@@ -579,20 +672,31 @@ class AddVehicleController extends GetxController {
       fieldErrors['vin'] = 'vin_required'.tr;
     } else if (vin.length < 6) {
       fieldErrors['vin'] = 'vin_min6'.tr;
+    } else if (!RegExp(r'^[A-Z0-9-]{6,30}$', caseSensitive: false).hasMatch(vin)) {
+      fieldErrors['vin'] = 'vin_format_invalid'.tr;
     }
 
     final model = modelNoController.text.trim();
     if (model.isEmpty) {
       fieldErrors['model'] = 'model_required'.tr;
+    } else if (model.length < 2) {
+      fieldErrors['model'] = 'model_min2'.tr;
     }
 
-    final capacity = int.tryParse(capacityController.text.trim());
-    if (capacity == null || capacity < 1 || capacity > 150) {
-      fieldErrors['capacity'] = 'capacity_valid_range'.tr;
+    final capacityStr = capacityController.text.trim();
+    if (capacityStr.isEmpty) {
+      fieldErrors['capacity'] = 'capacity_required_msg'.tr;
+    } else {
+      final numMatch = RegExp(r'\d+').firstMatch(capacityStr);
+      final parsedCap = numMatch != null ? int.tryParse(numMatch.group(0)!) : null;
+      if (parsedCap == null || parsedCap < 1 || parsedCap > 150) {
+        fieldErrors['capacity'] = 'capacity_valid_range'.tr;
+      }
     }
 
-    if (selectedDepotId.value == null && depotsList.isNotEmpty) {
-      fieldErrors['depotId'] = 'depot_select_required'.tr;
+    if ((selectedRouteId.value == null || selectedRouteId.value!.trim().isEmpty) &&
+        initialRouteName.value.trim().isEmpty) {
+      fieldErrors['assignedRoute'] = 'route_required_msg'.tr;
     }
 
     if (sourceController.text.trim().isEmpty) {
@@ -603,18 +707,18 @@ class AddVehicleController extends GetxController {
       fieldErrors['destination'] = 'dest_required'.tr;
     }
 
-    const requiredDocs = {
-      'rc': 'RC',
-      'fitness': 'Fitness Certificate',
-      'transport_license': 'Transport License',
-      'insurance': 'Insurance',
+    final requiredDocs = <String, String>{
+      'rc': 'doc_registration_rc'.tr,
+      'fitness': 'doc_fitness_cert'.tr,
+      'transport_license': 'doc_transport_license'.tr,
+      'insurance': 'doc_insurance_policy'.tr,
     };
     final missingDocs = requiredDocs.entries
         .where((e) => !documentsMap.containsKey(e.key) || documentsMap[e.key]!.url.trim().isEmpty)
         .map((e) => e.value)
         .toList();
     if (missingDocs.isNotEmpty) {
-      fieldErrors['documents'] = 'Please upload all required documents: ${missingDocs.join(', ')}';
+      fieldErrors['documents'] = 'docs_required_msg'.trParams({'docs': missingDocs.join(', ')});
     }
 
     if (fieldErrors.isNotEmpty) {
@@ -658,8 +762,14 @@ class AddVehicleController extends GetxController {
       }
 
       final matchedRoute = routesList.firstWhereOrNull((r) => r.id.toString() == selectedRouteId.value?.toString());
+      final submitStatus = isEditMode.value
+          ? ((status.value == 'Inactive' || status.value == 'offline') ? 'offline' : 'in_depot')
+          : 'pending_approval';
+      final user = Get.isRegistered<AuthService>() ? AuthService.to.currentUser : null;
 
       final payload = {
+        if (user?.organizationId != null && user!.organizationId!.isNotEmpty)
+          'organization_id': int.tryParse(user.organizationId!) ?? user.organizationId,
         'bus_number': regNoController.text.trim(),
         'registration_number': regNoController.text.trim(),
         'vin': chassisNoController.text.trim(),
@@ -676,29 +786,31 @@ class AddVehicleController extends GetxController {
           'depot_id': int.tryParse(selectedDepotId.value!) ?? selectedDepotId.value,
           'depotId': int.tryParse(selectedDepotId.value!) ?? selectedDepotId.value,
         },
-        if (selectedDriverId.value != null && selectedDriverId.value!.isNotEmpty) ...{
-          'assigned_driver_id': int.tryParse(selectedDriverId.value!) ?? selectedDriverId.value,
-          'driver_id': int.tryParse(selectedDriverId.value!) ?? selectedDriverId.value,
-        },
         if (selectedRouteId.value != null && selectedRouteId.value!.isNotEmpty) ...{
           'route_id': int.tryParse(selectedRouteId.value!) ?? selectedRouteId.value,
         },
-        'assigned_route': matchedRoute?.name ?? sourceController.text.trim(),
+        'assigned_route': matchedRoute?.name ?? (initialRouteName.value.isNotEmpty ? initialRouteName.value : sourceController.text.trim()),
         'source': sourceController.text.trim(),
         'destination': destController.text.trim(),
         'displays_count': totalDisplays,
         'display_layout': {
+          'front': frontDisplay.value,
           'left_side': leftDisplay.value,
           'right_side': rightDisplay.value,
           'rear': rearDisplay.value,
-          'emergency_exit': emergencyDisplay.value,
+          'emergency_exit': 0,
+          'output_mapping': ['front', 'left', 'right', 'rear']
+              .map((logicalPosition) => {
+                    'logicalPosition': logicalPosition,
+                    'port': hdmiMapping[logicalPosition] ?? 'HDMI_1',
+                    'enabled': true,
+                    'rotationDeg': 0,
+                  })
+              .toList(),
+          'emergency_mode': 'all_enabled_outputs',
           'total': totalDisplays,
         },
-        if (selectedGpsDeviceId.value != null) ...{
-          'gps_device_id': selectedGpsDeviceId.value,
-          'edge_device_id': selectedGpsDeviceId.value,
-        },
-        'status': status.value,
+        'status': submitStatus,
         'documents': docsPayload,
         'photos': busPhotos.toList(),
         'bus_images': busPhotos.toList(),
@@ -707,19 +819,6 @@ class AddVehicleController extends GetxController {
       if (isEditMode.value && editVehicleId != null) {
         final res = await FleetService.to.updateVehicle(editVehicleId!, payload);
         if (res.success) {
-          // If GPS Device changed
-          if (selectedGpsDeviceId.value != null && selectedGpsDeviceId.value!.isNotEmpty) {
-            try {
-              await FleetService.to.assignGpsToVehicle(editVehicleId!, selectedGpsDeviceId.value!);
-            } catch (_) {}
-          }
-          // If Driver changed
-          if (selectedDriverId.value != null) {
-            try {
-              await FleetService.to.assignDriverToVehicle(editVehicleId!, selectedDriverId.value!.toString());
-            } catch (_) {}
-          }
-
           Get.back(result: true);
 
           if (Get.isRegistered<FleetOpDashboardController>()) {
@@ -738,31 +837,11 @@ class AddVehicleController extends GetxController {
             colorText: Colors.white,
           );
         } else {
-          Get.snackbar(
-            'update_failed'.tr,
-            res.message ?? 'failed_update_vehicle'.tr,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.redAccent,
-            colorText: Colors.white,
-          );
+          _handleServerValidationError(res.message, isUpdate: true);
         }
       } else {
         final res = await FleetService.to.addVehicle(payload);
         if (res.success) {
-          final newVehicleId = res.data?['id']?.toString();
-          if (newVehicleId != null) {
-            if (selectedGpsDeviceId.value != null && selectedGpsDeviceId.value!.isNotEmpty) {
-              try {
-                await FleetService.to.assignGpsToVehicle(newVehicleId, selectedGpsDeviceId.value!);
-              } catch (_) {}
-            }
-            if (selectedDriverId.value != null) {
-              try {
-                await FleetService.to.assignDriverToVehicle(newVehicleId, selectedDriverId.value!.toString());
-              } catch (_) {}
-            }
-          }
-
           Get.back(result: true);
 
           if (Get.isRegistered<FleetOpDashboardController>()) {
@@ -775,19 +854,13 @@ class AddVehicleController extends GetxController {
 
           Get.snackbar(
             'vehicle_registered'.tr,
-            'vehicle_registered_success'.tr,
+            'vehicle_submitted_approval_success'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
           );
         } else {
-          Get.snackbar(
-            'registration_failed'.tr,
-            res.message ?? 'failed_add_vehicle'.tr,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.redAccent,
-            colorText: Colors.white,
-          );
+          _handleServerValidationError(res.message, isUpdate: false);
         }
       }
     } catch (e) {
@@ -801,6 +874,29 @@ class AddVehicleController extends GetxController {
     } finally {
       isSubmitting.value = false;
     }
+  }
+
+  void _handleServerValidationError(String? rawMsg, {required bool isUpdate}) {
+    final msg = (rawMsg ?? '').trim();
+    final msgLower = msg.toLowerCase();
+    if (msgLower.contains('unique') ||
+        msgLower.contains('already exists') ||
+        msgLower.contains('duplicate')) {
+      if (msgLower.contains('vin') || msgLower.contains('chassis')) {
+        fieldErrors['vin'] = 'vin_already_registered'.tr;
+      } else {
+        fieldErrors['plate'] = 'plate_already_registered'.tr;
+      }
+    }
+    Get.snackbar(
+      isUpdate ? 'update_failed'.tr : 'registration_failed'.tr,
+      msg.isNotEmpty
+          ? msg
+          : (isUpdate ? 'failed_update_vehicle'.tr : 'failed_add_vehicle'.tr),
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.redAccent,
+      colorText: Colors.white,
+    );
   }
 
   @override

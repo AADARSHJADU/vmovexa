@@ -136,40 +136,49 @@ class DriverDocumentsController extends GetxController {
     if (n.contains('badge') || n.contains('training') || n.contains('safety')) {
       return 'badge';
     }
-    return n;
+    if (n.contains('other')) {
+      return 'other';
+    }
+    return 'other';
   }
 
   void _buildDocumentList(List<DriverDocumentItem> apiDocs) {
-    // Map of known required docs matching web app
+    // 6 categories matching Web MultipleDocumentUploader.jsx
     final requiredTypes = <String, Map<String, dynamic>>{
-      'license': {
-        'title': 'Driving License',
-        'category': 'Commercial DL',
-        'icon': Icons.badge_outlined,
-        'mandatory': true,
-      },
       'aadhaar': {
         'title': 'ID Proof (Aadhaar / PAN)',
         'category': 'Identity & KYC',
         'icon': Icons.badge_outlined,
         'mandatory': true,
       },
-      'medical': {
-        'title': 'Medical Certificate',
-        'category': 'Medical & Fitness',
-        'icon': Icons.medical_services_outlined,
+      'license': {
+        'title': 'Driving License',
+        'category': 'Driving License',
+        'icon': Icons.badge_outlined,
         'mandatory': true,
       },
       'insurance': {
-        'title': 'Depot Agreement / Insurance',
+        'title': 'Depot Agreement / Contract',
         'category': 'Depot Agreement & Contract',
         'icon': Icons.shield_outlined,
         'mandatory': true,
       },
+      'medical': {
+        'title': 'Medical Certificate',
+        'category': 'Medical Certificate',
+        'icon': Icons.medical_services_outlined,
+        'mandatory': true,
+      },
       'badge': {
-        'title': 'Driver Badge & Safety',
+        'title': 'Training & Safety',
         'category': 'Training & Safety',
         'icon': Icons.military_tech_outlined,
+        'mandatory': false,
+      },
+      'other': {
+        'title': 'Other Certificate',
+        'category': 'Other Certificate',
+        'icon': Icons.description_outlined,
         'mandatory': false,
       },
     };
@@ -242,10 +251,10 @@ class DriverDocumentsController extends GetxController {
 
     documents.assignAll(result);
 
-    // Profile is authoritative for driver document verification, matching Admin Panel (DriverDocumentsPage.jsx)
+    // Profile is authoritative for driver document verification, matching Web DriverDocumentsPage.jsx
     final p = driverProfile.value;
     if (p != null) {
-      final isDocVerified = p.documentsVerified ?? p.verified ?? true;
+      final isDocVerified = p.documentsVerified ?? p.verified ?? p.aadhaarVerified ?? false;
       isVerified.value = !isRejected.value && isDocVerified;
     }
   }
@@ -310,8 +319,19 @@ class DriverDocumentsController extends GetxController {
 
   void onDocumentTap(DocumentRequirement doc) {
     Get.delete<UploadDocumentController>(force: true);
+    final isLocked = isVerified.value && !isRejected.value;
 
     if (doc.status == DocumentReqStatus.notUploaded) {
+      if (isLocked) {
+        Get.snackbar(
+          'verified'.tr,
+          'doc_verified_locked'.tr,
+          backgroundColor: const Color(0xFF15151F),
+          colorText: const Color(0xFF10B981),
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
       Get.put(UploadDocumentController(
         documentTitle: doc.title,
         documentIcon: doc.icon,
@@ -328,7 +348,7 @@ class DriverDocumentsController extends GetxController {
         existingFileName: doc.fileName,
         existingFileSize: doc.fileSize,
         existingStatus: doc.status.label,
-        isReadOnly: doc.status == DocumentReqStatus.uploaded,
+        isReadOnly: isLocked || (doc.status == DocumentReqStatus.uploaded && !isRejected.value),
       ));
       Get.to(() => const PreviewDocumentView());
     }

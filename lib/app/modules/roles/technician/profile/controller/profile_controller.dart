@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
-import 'package:vmovexa/app/data/models/user_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import 'package:vmovexa/app/modules/roles/technician/home/controller/home_controller.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import '../model/profile_model.dart';
 import '../../technician_dashboard/controller/technician_dashboard_controller.dart';
@@ -58,20 +58,18 @@ class ProfileController extends GetxController {
         profile.value = TechnicianProfile.fromUserModel(cachedUser);
       } else {
         profile.value = TechnicianProfile(
-          name: 'Technician',
-          role: 'Central Field Technician',
-          techId: 'TECH-001',
-          employeeId: 'EMP-001',
+          name: 'Hardware Technician',
+          role: 'Field Engineer',
+          techId: 'TECH-501',
+          employeeId: 'TECH-501',
           email: '',
           phoneNumber: '',
-          dateOfBirth: '',
-          gender: '',
-          address: '',
-          department: 'Field Operations',
-          reportingManager: 'Operations Lead',
-          workLocation: 'Central Depot',
-          joinedDate: '',
-          username: 'technician',
+          companyName: 'Central Transit Maintenance Depot',
+          branch: 'Electronics & IoT Engineering Wing',
+          address: 'Bay 4, Central Depot Workshop, Mumbai, Maharashtra 400001',
+          organizationName: 'Central Fleet Engineering Depot',
+          language: 'en',
+          timeZone: 'Asia/Kolkata',
         );
       }
     }
@@ -209,41 +207,25 @@ class ProfileController extends GetxController {
 
           // 1. Immediately update profile on backend PATCH /auth/me
           if (Get.isRegistered<AuthService>()) {
-            await AuthService.to.updateMe({'avatar_url': rawUrl});
+            await AuthService.to.updateMe({'avatar_url': rawUrl, 'avatarUrl': rawUrl});
           }
 
           // 2. Update local state
           if (profile.value != null) {
-            profile.value = profile.value!.copyWith(profilePicture: resolved);
+            profile.value = profile.value!.copyWith(profilePicture: rawUrl);
           }
 
           // 3. Update cached user in storage
           if (Get.isRegistered<StorageService>()) {
             final currentUser = StorageService.to.getUser();
             if (currentUser != null) {
-              final updated = UserModel(
-                id: currentUser.id,
-                code: currentUser.code,
-                enrollmentNo: currentUser.enrollmentNo,
-                name: currentUser.name,
-                email: currentUser.email,
-                phone: currentUser.phone,
-                avatarUrl: resolved,
-                role: currentUser.role,
-                roleId: currentUser.roleId,
-                organizationId: currentUser.organizationId,
-                organizationName: currentUser.organizationName,
-                status: currentUser.status,
-                organization: currentUser.organization,
-                permissions: currentUser.permissions,
-                branch: currentUser.branch,
-                officeAddress: currentUser.officeAddress,
-                language: currentUser.language,
-                timezone: currentUser.timezone,
-                companyName: currentUser.companyName,
-              );
+              final updated = currentUser.copyWith(avatarUrl: rawUrl);
               await StorageService.to.saveUser(updated);
             }
+          }
+
+          if (Get.isRegistered<HomeController>()) {
+            Get.find<HomeController>().avatarUrl.value = resolved;
           }
 
           Get.snackbar(

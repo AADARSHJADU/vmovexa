@@ -38,7 +38,9 @@ class InvoiceView extends GetView<InvoiceController> {
                       _buildStatusTabs(),
                       const SizedBox(height: 12),
                       _buildSearchBar(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
+                      _buildTypeAndSortRow(),
+                      const SizedBox(height: 14),
                       _buildListHeader(),
                       const SizedBox(height: 10),
                       _buildInvoiceList(),
@@ -236,13 +238,87 @@ class InvoiceView extends GetView<InvoiceController> {
     );
   }
 
+  // ---------------- Type & Sort Dropdowns (InvoicesListPage.jsx parity) ----------------
+  Widget _buildTypeAndSortRow() {
+    return Obx(() {
+      return Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: AppColors.inputBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: controller.typeFilter.value,
+                  isExpanded: true,
+                  dropdownColor: AppColors.cardBg,
+                  icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textMuted, size: 18),
+                  style: GoogleFonts.raleway(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+                  items: [
+                    DropdownMenuItem(value: 'all', child: Text('all_invoice_types'.tr, overflow: TextOverflow.ellipsis)),
+                    ...controller.availableTypes.map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(controller.formatTypeLabel(t), overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) controller.onTypeFilterChanged(v);
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: AppColors.inputBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: controller.sortBy.value,
+                  isExpanded: true,
+                  dropdownColor: AppColors.cardBg,
+                  icon: const Icon(Icons.sort_rounded, color: AppColors.textMuted, size: 18),
+                  style: GoogleFonts.raleway(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+                  items: [
+                    DropdownMenuItem(value: 'newest', child: Text('sort_newest'.tr, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'oldest', child: Text('sort_oldest'.tr, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'amount_high', child: Text('sort_amount_high'.tr, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'amount_low', child: Text('sort_amount_low'.tr, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'due_soon', child: Text('sort_due_soon'.tr, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'client', child: Text('sort_client_az'.tr, overflow: TextOverflow.ellipsis)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) controller.onSortChanged(v);
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
   // ---------------- List Header ----------------
   Widget _buildListHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Obx(() => Text(
-              '${'invoices_count_title'.tr} (${controller.filteredInvoices.length})',
+              '${'invoices_count_title'.tr} (${controller.totalItems.value > 0 ? controller.totalItems.value : controller.filteredInvoices.length})',
               style: GoogleFonts.raleway(
                 color: AppColors.textPrimary,
                 fontSize: 14,

@@ -168,12 +168,35 @@ class WorkOrderModel {
   final String? vehicleModel;
   final String? organizationName;
   final String? depotAddress;
+  final String? depotCity;
+  final String? depotState;
+  final String? depotPincode;
+  final String? depotCountry;
+  final double? depotLatitude;
+  final double? depotLongitude;
+  final String? depotOperatorName;
+  final String? depotOperatorPhone;
+  final String? depotContactPerson;
+  final String? depotContactPhone;
+  final String? depotEmergencyPhone;
+  final String? vehicleType;
+  final String? vin;
+  final String? assignedRoute;
+  final String? fleetName;
+  final String? fleetType;
+  final String? fleetContactPerson;
+  final String? fleetDesignation;
+  final String? fleetPhone;
+  final String? fleetEmail;
+  final String? eta;
   final String? maintenanceBay;
   final List<String> partsReplaced;
   final String? assignedByName;
   final String? assignedByEmail;
   final String? resolvedByName;
   final String? requestedByName;
+  final String? requestedByPhone;
+  final String? requestedByEmail;
   final String? assignedTechnicianId;
   final double? rating;
   final List<String> ratingTags;
@@ -206,12 +229,35 @@ class WorkOrderModel {
     this.vehicleModel,
     this.organizationName,
     this.depotAddress,
+    this.depotCity,
+    this.depotState,
+    this.depotPincode,
+    this.depotCountry,
+    this.depotLatitude,
+    this.depotLongitude,
+    this.depotOperatorName,
+    this.depotOperatorPhone,
+    this.depotContactPerson,
+    this.depotContactPhone,
+    this.depotEmergencyPhone,
+    this.vehicleType,
+    this.vin,
+    this.assignedRoute,
+    this.fleetName,
+    this.fleetType,
+    this.fleetContactPerson,
+    this.fleetDesignation,
+    this.fleetPhone,
+    this.fleetEmail,
+    this.eta,
     this.maintenanceBay,
     this.partsReplaced = const [],
     this.assignedByName,
     this.assignedByEmail,
     this.resolvedByName,
     this.requestedByName,
+    this.requestedByPhone,
+    this.requestedByEmail,
     this.assignedTechnicianId,
     this.rating,
     this.ratingTags = const [],
@@ -223,6 +269,20 @@ class WorkOrderModel {
     this.technician,
     this.timeline = const [],
   });
+
+  String get fullDepotAddress {
+    final parts = [depotAddress, depotCity, depotState, depotPincode, depotCountry]
+        .where((e) => e != null && e.trim().isNotEmpty)
+        .map((e) => e!.trim())
+        .toList();
+    return parts.join(', ');
+  }
+
+  bool get hasDepotCoordinates =>
+      depotLatitude != null &&
+      depotLongitude != null &&
+      depotLatitude!.abs() <= 90 &&
+      depotLongitude!.abs() <= 180;
 
   static String _nonEmpty(dynamic val, [String fallback = '']) {
     if (val == null) return fallback;
@@ -278,9 +338,17 @@ class WorkOrderModel {
     final vehicleMap = json['vehicle'] is Map
         ? Map<String, dynamic>.from(json['vehicle'] as Map)
         : null;
+    final fleetMap = (vehicleMap?['fleet'] is Map
+            ? Map<String, dynamic>.from(vehicleMap!['fleet'] as Map)
+            : (json['fleet'] is Map ? Map<String, dynamic>.from(json['fleet'] as Map) : null));
     final depotMap = json['depot'] is Map
         ? Map<String, dynamic>.from(json['depot'] as Map)
         : null;
+    final depotOpMap = depotMap?['assignedOperator'] is Map
+        ? Map<String, dynamic>.from(depotMap!['assignedOperator'] as Map)
+        : (depotMap?['assigned_operator'] is Map
+            ? Map<String, dynamic>.from(depotMap!['assigned_operator'] as Map)
+            : null);
     final orgMap = json['organization'] is Map
         ? Map<String, dynamic>.from(json['organization'] as Map)
         : null;
@@ -334,6 +402,13 @@ class WorkOrderModel {
     final depotAddr = depotMap?['address']?.toString() ??
         json['depot_address']?.toString() ??
         json['depotAddress']?.toString();
+    final depotLat = double.tryParse(depotMap?['latitude']?.toString() ?? '');
+    final depotLng = double.tryParse(depotMap?['longitude']?.toString() ?? '');
+    final routeFallback = (vehicleMap?['source'] != null && vehicleMap?['destination'] != null)
+        ? '${vehicleMap!['source']} -> ${vehicleMap['destination']}'
+        : null;
+    final assignedRouteStr = _nonEmpty(vehicleMap?['assigned_route'] ?? routeFallback);
+    final vinStr = _nonEmpty(vehicleMap?['vin'] ?? vehicleMap?['chassis_number']);
     final bayStr = json['maintenance_bay']?.toString() ??
         json['bay']?.toString() ??
         json['slot']?.toString();
@@ -347,6 +422,8 @@ class WorkOrderModel {
     final reqByName = reqByMap?['name']?.toString() ??
         json['requested_by_name']?.toString() ??
         json['requestedByName']?.toString();
+    final reqByPhone = reqByMap?['phone']?.toString() ?? json['requested_by_phone']?.toString();
+    final reqByEmail = reqByMap?['email']?.toString() ?? json['requested_by_email']?.toString();
     final techIdStr = _nonEmpty(
       json['assigned_technician_id'] ??
           json['technician_id'] ??
@@ -394,12 +471,35 @@ class WorkOrderModel {
       vehicleModel: vehModel,
       organizationName: orgName,
       depotAddress: depotAddr,
+      depotCity: depotMap?['city']?.toString(),
+      depotState: depotMap?['state']?.toString(),
+      depotPincode: depotMap?['pincode']?.toString(),
+      depotCountry: depotMap?['country']?.toString(),
+      depotLatitude: depotLat,
+      depotLongitude: depotLng,
+      depotOperatorName: depotOpMap?['name']?.toString(),
+      depotOperatorPhone: depotOpMap?['phone']?.toString(),
+      depotContactPerson: depotMap?['contact_person']?.toString(),
+      depotContactPhone: depotMap?['contact_phone']?.toString(),
+      depotEmergencyPhone: depotMap?['emergency_phone']?.toString(),
+      vehicleType: vehicleMap?['vehicle_type']?.toString(),
+      vin: vinStr.isNotEmpty ? vinStr : null,
+      assignedRoute: assignedRouteStr.isNotEmpty ? assignedRouteStr : null,
+      fleetName: fleetMap?['name']?.toString(),
+      fleetType: fleetMap?['fleet_type']?.toString(),
+      fleetContactPerson: fleetMap?['contact_person']?.toString(),
+      fleetDesignation: fleetMap?['designation']?.toString(),
+      fleetPhone: fleetMap?['phone']?.toString(),
+      fleetEmail: fleetMap?['email']?.toString(),
+      eta: json['eta']?.toString(),
       maintenanceBay: bayStr,
       partsReplaced: parts,
       assignedByName: assignedBy,
       assignedByEmail: assignedByMail,
       resolvedByName: resolvedBy,
       requestedByName: reqByName,
+      requestedByPhone: reqByPhone,
+      requestedByEmail: reqByEmail,
       assignedTechnicianId: techIdStr.isNotEmpty ? techIdStr : null,
       rating: ratingVal,
       ratingTags: rTags,

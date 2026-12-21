@@ -3,6 +3,7 @@ import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/notification_model.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
+import 'package:vmovexa/app/routes/app_routes.dart';
 import '../model/alert_item_model.dart';
 
 class AlertsController extends GetxController {
@@ -157,7 +158,7 @@ class AlertsController extends GetxController {
         FleetService.to.markNotificationRead(alert.id);
       }
     } catch (_) {}
-    Get.toNamed('/device-diagnostics', arguments: {
+    Get.toNamed(Routes.DEVICE_DIAGNOSTICS, arguments: {
       'deviceId': alert.deviceId,
       'deviceType': 'Display Device',
       'vehicleNumber': alert.vehicleNumber,

@@ -4,10 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class AdvertiserLeadsController extends GetxController {
   final AdvertiserService _advService = AdvertiserService.to;
+
+  // Level 1 (null) = Campaign/Ad scan summary; Level 2 (non-null) = Submitted enquiries for selected row
+  final Rxn<CampaignLeadSummaryRow> selectedSummary = Rxn<CampaignLeadSummaryRow>();
+
+  final RxList<CampaignLeadSummaryRow> summaryRows = <CampaignLeadSummaryRow>[].obs;
+  final RxList<CampaignLeadCampaignOption> campaignOptions = <CampaignLeadCampaignOption>[].obs;
+  final RxInt summaryScanCount = 0.obs;
+  final RxInt summaryLeadCount = 0.obs;
 
   final RxList<CampaignLeadModel> leads = <CampaignLeadModel>[].obs;
   final RxBool isLoading = true.obs;
@@ -21,7 +30,8 @@ class AdvertiserLeadsController extends GetxController {
   final TextEditingController searchController = TextEditingController();
   final RxString searchText = ''.obs;
   final RxString activeSearchQuery = ''.obs;
-  final RxString contactFilter = 'all'.obs; // 'all' | 'email' | 'message'
+  final RxString campaignFilter = 'all'.obs; // Level 1 filter
+  final RxString contactFilter = 'all'.obs; // Level 2 filter: 'all' | 'email' | 'message'
   final RxString sortOrder = 'newest'.obs; // 'newest' | 'oldest'
 
   final RxInt currentPage = 1.obs;
@@ -33,11 +43,13 @@ class AdvertiserLeadsController extends GetxController {
 
   Timer? _debounceTimer;
 
+  bool get isDetailLevel => selectedSummary.value != null;
+
   @override
   void onInit() {
     super.onInit();
     searchController.addListener(_onSearchChanged);
-    fetchLeads();
+    fetchCurrentView();
   }
 
   @override
@@ -57,21 +69,63 @@ class AdvertiserLeadsController extends GetxController {
       if (activeSearchQuery.value != trimmed) {
         activeSearchQuery.value = trimmed;
         currentPage.value = 1;
-        if (isDemoMode.value) {
-          _applyDemoData();
-        } else {
-          fetchLeads();
-        }
+        fetchCurrentView();
       }
     });
   }
 
-  Future<void> fetchLeads({bool silent = false}) async {
+  Future<void> fetchCurrentView({bool silent = false}) async {
     if (isDemoMode.value) {
       _applyDemoData();
       return;
     }
+    if (isDetailLevel) {
+      await _fetchLeads(silent: silent);
+    } else {
+      await _fetchSummary(silent: silent);
+    }
+  }
 
+  Future<void> _fetchSummary({bool silent = false}) async {
+    if (!silent) {
+      isLoading.value = true;
+    }
+    hasError.value = false;
+    errorMessage.value = '';
+
+    try {
+      final res = await _advService.getCampaignLeadsSummary(
+        page: currentPage.value,
+        limit: pageSize.value,
+        search: activeSearchQuery.value,
+        sort: sortOrder.value,
+        campaignId: campaignFilter.value,
+      );
+
+      if (res.success && res.data != null) {
+        summaryRows.assignAll(res.data!.rows);
+        totalItems.value = res.data!.total;
+        totalPages.value = res.data!.totalPages;
+        summaryScanCount.value = res.data!.scanCount;
+        summaryLeadCount.value = res.data!.leadCount;
+        if (res.data!.campaigns.isNotEmpty || campaignFilter.value == 'all') {
+          campaignOptions.assignAll(res.data!.campaigns);
+        }
+      } else {
+        hasError.value = true;
+        errorMessage.value = res.displayErrorMessage;
+      }
+    } catch (e) {
+      hasError.value = true;
+      errorMessage.value = e.toString();
+    } finally {
+      isLoading.value = false;
+      isRefreshing.value = false;
+    }
+  }
+
+  Future<void> _fetchLeads({bool silent = false}) async {
+    final sel = selectedSummary.value;
     if (!silent) {
       isLoading.value = true;
     }
@@ -85,6 +139,8 @@ class AdvertiserLeadsController extends GetxController {
         search: activeSearchQuery.value,
         contact: contactFilter.value,
         sort: sortOrder.value,
+        campaignId: sel?.campaignId,
+        advertisementId: sel?.advertisementId,
       );
 
       if (res.success && res.data != null) {
@@ -107,81 +163,105 @@ class AdvertiserLeadsController extends GetxController {
   Future<void> handleRefresh() async {
     if (isRefreshing.value) return;
     isRefreshing.value = true;
-    await fetchLeads(silent: true);
+    await fetchCurrentView(silent: true);
     isRefreshing.value = false;
   }
 
   void toggleDemoMode() {
     isDemoMode.value = !isDemoMode.value;
+    selectedSummary.value = null;
+    campaignFilter.value = 'all';
+    contactFilter.value = 'all';
     currentPage.value = 1;
-    if (isDemoMode.value) {
-      _applyDemoData();
-    } else {
-      fetchLeads();
-    }
+    _resetSearchImmediate();
+    fetchCurrentView();
+  }
+
+  void openSummary(CampaignLeadSummaryRow row) {
+    selectedSummary.value = row;
+    contactFilter.value = 'all';
+    currentPage.value = 1;
+    _resetSearchImmediate();
+    fetchCurrentView();
+  }
+
+  void backToSummary() {
+    selectedSummary.value = null;
+    currentPage.value = 1;
+    _resetSearchImmediate();
+    fetchCurrentView();
+  }
+
+  void setCampaignFilter(String value) {
+    if (campaignFilter.value == value) return;
+    campaignFilter.value = value;
+    currentPage.value = 1;
+    fetchCurrentView();
   }
 
   void setContactFilter(String value) {
     if (contactFilter.value == value) return;
     contactFilter.value = value;
     currentPage.value = 1;
-    if (isDemoMode.value) {
-      _applyDemoData();
-    } else {
-      fetchLeads();
-    }
+    fetchCurrentView();
   }
 
   void setSortOrder(String value) {
     if (sortOrder.value == value) return;
     sortOrder.value = value;
     currentPage.value = 1;
-    if (isDemoMode.value) {
-      _applyDemoData();
-    } else {
-      fetchLeads();
-    }
+    fetchCurrentView();
   }
 
   void setPageSize(int size) {
     if (pageSize.value == size) return;
     pageSize.value = size;
     currentPage.value = 1;
-    if (isDemoMode.value) {
-      _applyDemoData();
-    } else {
-      fetchLeads();
-    }
+    fetchCurrentView();
   }
 
   void goToPage(int page) {
     if (page < 1 || page > totalPages.value || page == currentPage.value) return;
     currentPage.value = page;
-    if (isDemoMode.value) {
-      _applyDemoData();
-    } else {
-      fetchLeads();
-    }
+    fetchCurrentView();
+  }
+
+  void _resetSearchImmediate() {
+    _debounceTimer?.cancel();
+    searchController.clear();
+    searchText.value = '';
+    activeSearchQuery.value = '';
   }
 
   void clearSearch() {
     searchController.clear();
+    searchText.value = '';
     if (activeSearchQuery.value.isNotEmpty) {
       _debounceTimer?.cancel();
       activeSearchQuery.value = '';
       currentPage.value = 1;
-      if (isDemoMode.value) {
-        _applyDemoData();
-      } else {
-        fetchLeads();
-      }
+      fetchCurrentView();
     }
   }
 
-  void openCampaignDetails(CampaignLeadModel lead) {
-    final cid = lead.campaignId;
-    if (cid == null || cid.isEmpty || isDemoMode.value) return;
-    Get.toNamed(Routes.CAMPAIGN_DETAILS, arguments: {'id': cid});
+  Future<void> openLeadDetails(CampaignLeadModel lead) async {
+    final result = await Get.toNamed(
+      Routes.ADVERTISER_LEAD_DETAILS,
+      arguments: {
+        'leadId': lead.id,
+        'lead': lead,
+        'selected': selectedSummary.value,
+        'demo': isDemoMode.value,
+      },
+    );
+    if (result == true && !isDemoMode.value) {
+      await fetchCurrentView(silent: true);
+    }
+  }
+
+  void openCampaignDetails(String? campaignId) {
+    if (campaignId == null || campaignId.isEmpty || isDemoMode.value) return;
+    Get.toNamed(Routes.CAMPAIGN_DETAILS, arguments: {'id': campaignId});
   }
 
   Future<void> copyText(String value, String label) async {
@@ -198,50 +278,87 @@ class AdvertiserLeadsController extends GetxController {
     );
   }
 
-  List<CampaignLeadModel> _buildDemoRows() {
-    return List.generate(14, (index) {
-      final numLabel = (index + 1).toString().padLeft(2, '0');
-      final dt = DateTime.utc(2026, 12, 18 - index, 8, 30);
-      return CampaignLeadModel(
-        id: 'D$numLabel',
-        name: '${'leads.sample_name'.tr} ${index + 1}',
-        phone: '90000000${index + 10}',
-        email: 'sample${index + 1}@example.com',
-        message: 'leads.sample_message'.tr,
-        advertisementName: '${'leads.sample_ad'.tr} ${(index % 3) + 1}',
-        campaignTitle: '${'leads.sample_campaign'.tr} ${(index % 4) + 1}',
-        campaignCode: 'DEMO-${index + 1}',
-        createdAtRaw: dt.toIso8601String(),
-        createdAt: dt,
-      );
-    });
-  }
-
   void _applyDemoData() {
     isLoading.value = false;
     hasError.value = false;
     errorMessage.value = '';
 
     final q = activeSearchQuery.value.toLowerCase();
-    final filter = contactFilter.value;
     final oldestFirst = sortOrder.value == 'oldest';
+    final dt = DateTime.utc(2026, 12, 18, 8, 30);
 
-    final filtered = _buildDemoRows().where((lead) {
-      if (filter == 'email' && (lead.email == null || lead.email!.isEmpty)) {
-        return false;
-      }
-      if (filter == 'message' && (lead.message == null || lead.message!.isEmpty)) {
-        return false;
-      }
+    if (!isDetailLevel) {
+      final sampleSummary = [
+        CampaignLeadSummaryRow(
+          campaignId: 'sample',
+          campaignTitle: 'leads.sample_campaign'.tr,
+          campaignCode: 'DEMO-1',
+          advertisementId: 'sample',
+          advertisementName: 'leads.sample_ad'.tr,
+          scanCount: 5,
+          campaignScanCount: 5,
+          leadCount: 1,
+          lastScanAtRaw: dt.toIso8601String(),
+          lastScanAt: dt,
+        ),
+      ];
+
+      campaignOptions.assignAll([
+        CampaignLeadCampaignOption(
+          id: 'sample',
+          title: 'leads.sample_campaign'.tr,
+          code: 'DEMO-1',
+        ),
+      ]);
+
+      final filtered = sampleSummary.where((row) {
+        if (campaignFilter.value != 'all' && row.campaignId != campaignFilter.value) {
+          return false;
+        }
+        if (q.isEmpty) return true;
+        return [
+          row.campaignTitle,
+          row.campaignCode ?? '',
+          row.advertisementName,
+        ].any((v) => v.toLowerCase().contains(q));
+      }).toList();
+
+      summaryScanCount.value = 5;
+      summaryLeadCount.value = 1;
+      totalItems.value = filtered.length;
+      totalPages.value = 1;
+      summaryRows.assignAll(filtered);
+      return;
+    }
+
+    final sampleLeads = [
+      CampaignLeadModel(
+        id: 'sample-1',
+        campaignId: 'sample',
+        advertisementId: 'sample',
+        name: 'leads.sample_name'.tr,
+        phone: '9000000010',
+        email: 'sample@example.com',
+        message: 'leads.sample_message'.tr,
+        contacted: false,
+        advertisementName: 'leads.sample_ad'.tr,
+        campaignTitle: 'leads.sample_campaign'.tr,
+        campaignCode: 'DEMO-1',
+        createdAtRaw: dt.toIso8601String(),
+        createdAt: dt,
+      ),
+    ];
+
+    final filter = contactFilter.value;
+    final filtered = sampleLeads.where((lead) {
+      if (filter == 'email' && (lead.email == null || lead.email!.isEmpty)) return false;
+      if (filter == 'message' && (lead.message == null || lead.message!.isEmpty)) return false;
       if (q.isEmpty) return true;
       return [
         lead.name,
         lead.phone,
         lead.email ?? '',
         lead.message ?? '',
-        lead.advertisementName ?? '',
-        lead.campaignTitle ?? '',
-        lead.campaignCode ?? '',
       ].any((v) => v.toLowerCase().contains(q));
     }).toList();
 
@@ -251,30 +368,19 @@ class AdvertiserLeadsController extends GetxController {
       return oldestFirst ? aMs.compareTo(bMs) : bMs.compareTo(aMs);
     });
 
-    final total = filtered.length;
-    final size = pageSize.value;
-    final pages = total == 0 ? 1 : (total / size).ceil();
-    if (currentPage.value > pages) currentPage.value = pages;
-
-    final start = (currentPage.value - 1) * size;
-    final end = (start + size) > total ? total : (start + size);
-
-    totalItems.value = total;
-    totalPages.value = pages;
-    leads.assignAll(start < total ? filtered.sublist(start, end) : <CampaignLeadModel>[]);
+    totalItems.value = filtered.length;
+    totalPages.value = 1;
+    leads.assignAll(filtered);
   }
 
-  String formatLeadDate(CampaignLeadModel lead) {
-    final dt = lead.createdAt?.toLocal();
+  String formatDate(DateTime? dt, String? rawFallback) {
     if (dt == null) {
-      return (lead.createdAtRaw != null && lead.createdAtRaw!.isNotEmpty)
-          ? lead.createdAtRaw!
-          : '—';
+      return (rawFallback != null && rawFallback.isNotEmpty) ? rawFallback : '—';
     }
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final hh = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final mm = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}, $hh:$mm $period';
+    final local = dt.toLocal();
+    final hh = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final mm = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'time_pm'.tr : 'time_am'.tr;
+    return '${AdvertiserL10n.formatDate(local)}, $hh:$mm $period';
   }
 }

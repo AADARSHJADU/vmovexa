@@ -2089,6 +2089,7 @@ class CampaignLeadModel {
   final String phone;
   final String? email;
   final String? message;
+  final bool contacted;
   final String? createdAtRaw;
   final DateTime? createdAt;
   final String? campaignTitle;
@@ -2103,6 +2104,7 @@ class CampaignLeadModel {
     required this.phone,
     this.email,
     this.message,
+    this.contacted = false,
     this.createdAtRaw,
     this.createdAt,
     this.campaignTitle,
@@ -2124,6 +2126,16 @@ class CampaignLeadModel {
       return s.isEmpty ? null : s;
     }
 
+    bool parseBool(dynamic v) {
+      if (v is bool) return v;
+      if (v is num) return v != 0;
+      if (v is String) {
+        final s = v.trim().toLowerCase();
+        return s == 'true' || s == '1';
+      }
+      return false;
+    }
+
     return CampaignLeadModel(
       id: (json['id'] ?? '').toString(),
       campaignId: optStr(json['campaign_id'] ?? json['campaignId'] ?? campaignMap?['id']),
@@ -2133,10 +2145,29 @@ class CampaignLeadModel {
       phone: optStr(json['phone']) ?? '',
       email: optStr(json['email']),
       message: optStr(json['message']),
+      contacted: parseBool(json['contacted']),
       createdAtRaw: rawCreated,
       createdAt: parsedCreated,
       campaignTitle: optStr(campaignMap?['title'] ?? json['campaign_title'] ?? json['campaignTitle']),
       campaignCode: optStr(campaignMap?['code'] ?? json['campaign_code'] ?? json['campaignCode']),
+    );
+  }
+
+  CampaignLeadModel copyWith({bool? contacted}) {
+    return CampaignLeadModel(
+      id: id,
+      campaignId: campaignId,
+      advertisementId: advertisementId,
+      advertisementName: advertisementName,
+      name: name,
+      phone: phone,
+      email: email,
+      message: message,
+      contacted: contacted ?? this.contacted,
+      createdAtRaw: createdAtRaw,
+      createdAt: createdAt,
+      campaignTitle: campaignTitle,
+      campaignCode: campaignCode,
     );
   }
 }
@@ -2148,6 +2179,8 @@ class CampaignLeadsPageResult {
   final int page;
   final int limit;
   final int totalPages;
+  final int scanCount;
+  final int leadCount;
 
   const CampaignLeadsPageResult({
     required this.leads,
@@ -2155,6 +2188,166 @@ class CampaignLeadsPageResult {
     required this.page,
     required this.limit,
     required this.totalPages,
+    this.scanCount = 0,
+    this.leadCount = 0,
   });
+}
+
+/// Campaign dropdown option returned in `meta.campaigns` of GET /campaigns/leads/summary
+class CampaignLeadCampaignOption {
+  final String id;
+  final String title;
+  final String? code;
+
+  const CampaignLeadCampaignOption({
+    required this.id,
+    required this.title,
+    this.code,
+  });
+
+  factory CampaignLeadCampaignOption.fromJson(Map<String, dynamic> json) {
+    final title = (json['title'] ?? json['name'] ?? json['code'] ?? '').toString().trim();
+    final code = json['code']?.toString().trim();
+    return CampaignLeadCampaignOption(
+      id: (json['id'] ?? '').toString(),
+      title: title.isEmpty ? '—' : title,
+      code: (code == null || code.isEmpty) ? null : code,
+    );
+  }
+}
+
+/// Per-campaign/advertisement scan & enquiry summary row (GET /campaigns/leads/summary)
+class CampaignLeadSummaryRow {
+  final String campaignId;
+  final String campaignTitle;
+  final String? campaignCode;
+  final String advertisementId;
+  final String advertisementName;
+  final int scanCount;
+  final int campaignScanCount;
+  final int leadCount;
+  final String? lastScanAtRaw;
+  final DateTime? lastScanAt;
+
+  const CampaignLeadSummaryRow({
+    required this.campaignId,
+    required this.campaignTitle,
+    this.campaignCode,
+    required this.advertisementId,
+    required this.advertisementName,
+    required this.scanCount,
+    required this.campaignScanCount,
+    required this.leadCount,
+    this.lastScanAtRaw,
+    this.lastScanAt,
+  });
+
+  factory CampaignLeadSummaryRow.fromJson(Map<String, dynamic> json) {
+    String extractLabel(dynamic v) {
+      if (v == null) return '';
+      if (v is String || v is num) return v.toString().trim();
+      if (v is Map) {
+        return (v['title'] ?? v['name'] ?? v['code'] ?? '').toString().trim();
+      }
+      return v.toString().trim();
+    }
+
+    int parseInt(dynamic v, [int fallback = 0]) =>
+        v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+    final campaignObj = json['campaign'] is Map
+        ? Map<String, dynamic>.from(json['campaign'] as Map)
+        : null;
+    final adObj = json['advertisement'] is Map
+        ? Map<String, dynamic>.from(json['advertisement'] as Map)
+        : null;
+
+    final cTitle = extractLabel(json['campaign'] ?? json['campaignTitle'] ?? json['campaign_title']);
+    final aTitle = extractLabel(json['advertisement'] ?? json['advertisementName'] ?? json['advertisement_name']);
+    final cCode = (json['campaignCode'] ?? json['campaign_code'] ?? campaignObj?['code'])?.toString().trim();
+    final rawLastScan = (json['lastScanAt'] ?? json['last_scan_at'])?.toString();
+
+    return CampaignLeadSummaryRow(
+      campaignId: (json['campaignId'] ?? json['campaign_id'] ?? campaignObj?['id'] ?? '').toString(),
+      campaignTitle: cTitle.isEmpty ? '—' : cTitle,
+      campaignCode: (cCode == null || cCode.isEmpty) ? null : cCode,
+      advertisementId: (json['advertisementId'] ?? json['advertisement_id'] ?? adObj?['id'] ?? '').toString(),
+      advertisementName: aTitle.isEmpty ? '—' : aTitle,
+      scanCount: parseInt(json['scanCount'] ?? json['scan_count']),
+      campaignScanCount: parseInt(json['campaignScanCount'] ?? json['campaign_scan_count'] ?? json['scanCount'] ?? json['scan_count']),
+      leadCount: parseInt(json['leadCount'] ?? json['lead_count']),
+      lastScanAtRaw: rawLastScan,
+      lastScanAt: (rawLastScan != null && rawLastScan.isNotEmpty) ? DateTime.tryParse(rawLastScan) : null,
+    );
+  }
+}
+
+/// Paginated response wrapper for GET /campaigns/leads/summary
+class CampaignLeadSummaryResult {
+  final List<CampaignLeadSummaryRow> rows;
+  final int total;
+  final int page;
+  final int limit;
+  final int totalPages;
+  final int scanCount;
+  final int leadCount;
+  final List<CampaignLeadCampaignOption> campaigns;
+
+  const CampaignLeadSummaryResult({
+    required this.rows,
+    required this.total,
+    required this.page,
+    required this.limit,
+    required this.totalPages,
+    this.scanCount = 0,
+    this.leadCount = 0,
+    this.campaigns = const [],
+  });
+}
+
+/// Contact follow-up history entry (GET /campaigns/leads/:leadId/followups)
+class CampaignLeadFollowupModel {
+  final String id;
+  final String method;
+  final String outcome;
+  final String notes;
+  final String? userName;
+  final String? contactedAtRaw;
+  final DateTime? contactedAt;
+  final String? nextFollowUpAtRaw;
+  final DateTime? nextFollowUpAt;
+
+  const CampaignLeadFollowupModel({
+    required this.id,
+    required this.method,
+    required this.outcome,
+    required this.notes,
+    this.userName,
+    this.contactedAtRaw,
+    this.contactedAt,
+    this.nextFollowUpAtRaw,
+    this.nextFollowUpAt,
+  });
+
+  factory CampaignLeadFollowupModel.fromJson(Map<String, dynamic> json) {
+    final userObj = json['user'] is Map
+        ? Map<String, dynamic>.from(json['user'] as Map)
+        : null;
+    final rawContacted = (json['contacted_at'] ?? json['contactedAt'])?.toString();
+    final rawNext = (json['next_follow_up_at'] ?? json['nextFollowUpAt'])?.toString();
+    final uName = (userObj?['name'] ?? json['user_name'] ?? json['userName'])?.toString().trim();
+
+    return CampaignLeadFollowupModel(
+      id: (json['id'] ?? '').toString(),
+      method: (json['method'] ?? 'other').toString().trim().toLowerCase(),
+      outcome: (json['outcome'] ?? 'connected').toString().trim().toLowerCase(),
+      notes: (json['notes'] ?? '').toString(),
+      userName: (uName == null || uName.isEmpty) ? null : uName,
+      contactedAtRaw: rawContacted,
+      contactedAt: (rawContacted != null && rawContacted.isNotEmpty) ? DateTime.tryParse(rawContacted) : null,
+      nextFollowUpAtRaw: rawNext,
+      nextFollowUpAt: (rawNext != null && rawNext.isNotEmpty) ? DateTime.tryParse(rawNext) : null,
+    );
+  }
 }
 
