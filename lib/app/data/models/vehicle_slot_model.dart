@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 class VehicleSlotModel {
   final String id;
   final String slotCode;
@@ -253,7 +255,7 @@ class VehicleSlotModel {
     final h = int.tryParse(parts[0]);
     final m = int.tryParse(parts[1]);
     if (h == null || m == null) return clean;
-    final period = h >= 12 ? 'PM' : 'AM';
+    final period = h >= 12 ? 'pm_label'.tr : 'am_label'.tr;
     final displayH = h % 12 == 0 ? 12 : h % 12;
     return '$displayH:${m.toString().padLeft(2, '0')} $period';
   }

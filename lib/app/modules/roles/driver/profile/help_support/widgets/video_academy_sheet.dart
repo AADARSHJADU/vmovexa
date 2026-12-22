@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/driver_l10n.dart';
 import '../model/help_support_models.dart';
 
 class VideoAcademySheet extends StatelessWidget {
@@ -55,7 +56,7 @@ class VideoAcademySheet extends StatelessWidget {
                         border: Border.all(color: AppTheme.gradientBlue.withOpacity(0.4)),
                       ),
                       child: Text(
-                        academy.badge,
+                        DriverL10n.localizeHelpFallback(academy.badge),
                         style: TextStyle(
                           color: AppTheme.gradientBlue,
                           fontSize: 10,
@@ -66,7 +67,7 @@ class VideoAcademySheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      academy.title,
+                      DriverL10n.localizeHelpFallback(academy.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -77,7 +78,7 @@ class VideoAcademySheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      academy.description,
+                      DriverL10n.localizeHelpFallback(academy.description),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white54, fontSize: 11.5),
@@ -148,7 +149,7 @@ class VideoAcademySheet extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '•  ${video.duration}',
+                                      '•  ${DriverL10n.localizeHelpFallback(video.duration)}',
                                       style: const TextStyle(color: Colors.white38, fontSize: 10),
                                     ),
                                     const Spacer(),
@@ -159,7 +160,7 @@ class VideoAcademySheet extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        video.level,
+                                        DriverL10n.localizeHelpFallback(video.level),
                                         style: const TextStyle(
                                           color: Color(0xFF2ECC71),
                                           fontSize: 9,
@@ -171,7 +172,7 @@ class VideoAcademySheet extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  video.title,
+                                  DriverL10n.localizeHelpFallback(video.title),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 13,
@@ -180,7 +181,7 @@ class VideoAcademySheet extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  video.desc,
+                                  DriverL10n.localizeHelpFallback(video.desc),
                                   style: const TextStyle(color: Colors.white60, fontSize: 11),
                                 ),
                               ],
@@ -221,7 +222,7 @@ class VideoAcademySheet extends StatelessWidget {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          ch,
+                                          DriverL10n.localizeHelpFallback(ch),
                                           style: const TextStyle(color: Colors.white54, fontSize: 10.5),
                                         ),
                                       ),

@@ -1,6 +1,7 @@
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/models/trip_models.dart';
@@ -207,7 +208,7 @@ class TripsListView extends GetView<TripsListController> {
         children: [
           _buildKpiCard(
             title: 'total_active_records'.tr,
-            value: '${controller.totalRecordedCount} Trips',
+            value: '${controller.totalRecordedCount} ${'fleet_trips_unit'.tr}',
             subtitle: 'assigned_tracked'.tr,
             icon: Icons.directions_bus_rounded,
             iconColor: const Color(0xFF3B82F6),
@@ -215,7 +216,7 @@ class TripsListView extends GetView<TripsListController> {
           ),
           _buildKpiCard(
             title: 'in_progress'.tr,
-            value: '${controller.inProgressCount} Moving',
+            value: '${controller.inProgressCount} ${'fleet_moving_suffix'.tr}',
             subtitle: 'live_gnss_streaming'.tr,
             icon: Icons.speed_rounded,
             iconColor: const Color(0xFF10B981),
@@ -223,7 +224,7 @@ class TripsListView extends GetView<TripsListController> {
           ),
           _buildKpiCard(
             title: 'completed'.tr,
-            value: '${controller.completedCount} Logged',
+            value: '${controller.completedCount} ${'fleet_logged_suffix'.tr}',
             subtitle: 'verified_log'.tr,
             icon: Icons.check_circle_outline_rounded,
             iconColor: const Color(0xFF3B82F6),
@@ -231,7 +232,7 @@ class TripsListView extends GetView<TripsListController> {
           ),
           _buildKpiCard(
             title: 'scheduled_tab'.tr,
-            value: '${controller.scheduledCount} Upcoming',
+            value: '${controller.scheduledCount} ${'fleet_upcoming_suffix'.tr}',
             subtitle: 'queued_dispatch'.tr,
             icon: Icons.access_time_rounded,
             iconColor: const Color(0xFFF59E0B),
@@ -587,7 +588,9 @@ class TripsListView extends GetView<TripsListController> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              trip.startedAt != null ? 'Started: ${_formatTime(trip.startedAt!)}' : 'Started: Scheduled',
+                              trip.startedAt != null
+                                  ? '${'started_prefix'.tr} ${_formatTime(trip.startedAt!)}'
+                                  : '${'started_prefix'.tr} ${'scheduled'.tr}',
                               style: const TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 9.5,
@@ -635,8 +638,8 @@ class TripsListView extends GetView<TripsListController> {
                             ),
                             Text(
                               trip.endedAt != null
-                                  ? 'Ended: ${_formatTime(trip.endedAt!)}'
-                                  : 'ETA: ${trip.eta}',
+                                  ? '${'ended_prefix'.tr} ${_formatTime(trip.endedAt!)}'
+                                  : '${'eta_prefix'.tr} ${trip.eta}',
                               style: const TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 9.5,
@@ -699,7 +702,7 @@ class TripsListView extends GetView<TripsListController> {
               children: [
                 Expanded(
                   child: _buildMetricPill(
-                    'DRIVER',
+                    'driver'.tr.toUpperCase(),
                     driverName,
                     isHighlight: false,
                   ),
@@ -707,18 +710,18 @@ class TripsListView extends GetView<TripsListController> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: _buildMetricPill(
-                    'AVG SPEED',
-                    trip.avgSpeed != null ? '${trip.avgSpeed!.toStringAsFixed(0)} km/h' : '—',
+                    'avg_speed_cap'.tr,
+                    trip.avgSpeed != null ? '${trip.avgSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}' : '—',
                     isHighlight: false,
                   ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: _buildMetricPill(
-                    'LIVE SPEED',
+                    'live_speed_cap'.tr,
                     trip.currentSpeed != null
-                        ? '${trip.currentSpeed!.toStringAsFixed(0)} km/h'
-                        : (trip.status == 'completed' ? '0 km/h' : '—'),
+                        ? '${trip.currentSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}'
+                        : (trip.status == 'completed' ? '0 ${'kmh_unit'.tr}' : '—'),
                     isHighlight: trip.status == 'in_progress',
                   ),
                 ),
@@ -915,10 +918,7 @@ class TripsListView extends GetView<TripsListController> {
   String _formatTime(String raw) {
     try {
       final dt = DateTime.parse(raw).toLocal();
-      final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-      final amPm = dt.hour >= 12 ? 'PM' : 'AM';
-      final min = dt.minute.toString().padLeft(2, '0');
-      return '$hour:$min $amPm';
+      return FleetL10n.formatClock12(dt);
     } catch (_) {
       return raw;
     }

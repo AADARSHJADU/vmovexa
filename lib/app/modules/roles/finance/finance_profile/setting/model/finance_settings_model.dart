@@ -74,7 +74,7 @@ class FinanceSettingsModel {
     final uName = user?.name?.toString() ?? '';
     final uEmail = user?.email?.toString() ?? '';
     final uPhone = user?.phone?.toString() ?? '';
-    final uRole = user?.displayRole?.toString() ?? 'Finance Officer';
+    final uRole = user?.displayRole?.toString() ?? 'finance_officer'.tr;
     final uCode = user?.enrollmentNo?.toString() ?? user?.code?.toString() ?? '';
     final uOrg = user?.companyName?.toString() ?? user?.organization?.name?.toString() ?? 'VMOVEXA';
     final uAddr = user?.organization?.officeAddress?.toString() ?? user?.officeAddress?.toString() ?? '';
@@ -97,11 +97,8 @@ class FinanceSettingsModel {
       branch: uBranch,
       upiId: '',
       logoUrl: user?.avatarUrl?.toString() ?? '',
-      termsAndConditions: '1. Payment is due within 15 days of invoice issue date.\n'
-          '2. Overdue payments incur interest at 18% p.a.\n'
-          '3. Subject to jurisdiction only.\n'
-          '4. Computer generated invoice under GST rules, signature not required.',
-      footerNote: 'This is a computer-generated tax invoice under GST rules and requires no physical signature.',
+      termsAndConditions: 'fin_default_terms_conditions'.tr,
+      footerNote: 'fin_default_footer_note'.tr,
       signatoryName: uName,
       signatoryDesignation: uRole,
       signatoryEmpId: uCode,
@@ -136,7 +133,7 @@ class FinanceSettingsModel {
     final uName = user?.name?.toString() ?? '';
     final uEmail = user?.email?.toString() ?? '';
     final uPhone = user?.phone?.toString() ?? '';
-    final uRole = user?.displayRole?.toString() ?? 'Finance Officer';
+    final uRole = user?.displayRole?.toString() ?? 'finance_officer'.tr;
     final uCode = user?.enrollmentNo?.toString() ?? user?.code?.toString() ?? '';
     final uOrg = user?.companyName?.toString() ?? user?.organization?.name?.toString() ?? 'VMOVEXA PRIVATE LIMITED';
 
@@ -156,8 +153,8 @@ class FinanceSettingsModel {
       branch: (json['branch'] ?? '').toString(),
       upiId: (json['upi_id'] ?? json['upiId'] ?? design['upiId'] ?? design['upi_id'] ?? '').toString(),
       logoUrl: (json['logo_url'] ?? json['logoUrl'] ?? '').toString(),
-      termsAndConditions: (json['terms_and_conditions'] ?? json['termsAndConditions'] ?? '1. Payment is due within 15 days of invoice issue date.\n2. Overdue payments incur interest at 18% p.a.\n3. Subject to jurisdiction only.\n4. Computer generated invoice under GST rules, signature not required.').toString(),
-      footerNote: (json['footer_note'] ?? json['footerNote'] ?? design['footerNote'] ?? 'This is a computer-generated tax invoice under GST rules and requires no physical signature.').toString(),
+      termsAndConditions: (json['terms_and_conditions'] ?? json['termsAndConditions'] ?? 'fin_default_terms_conditions'.tr).toString(),
+      footerNote: (json['footer_note'] ?? json['footerNote'] ?? design['footerNote'] ?? 'fin_default_footer_note'.tr).toString(),
       signatoryName: (json['signatory_name'] ?? json['signatoryName'] ?? uName).toString(),
       signatoryDesignation: (json['signatory_designation'] ?? json['signatoryDesignation'] ?? uRole).toString(),
       signatoryEmpId: (json['signatory_emp_id'] ?? json['signatoryEmpId'] ?? uCode).toString(),

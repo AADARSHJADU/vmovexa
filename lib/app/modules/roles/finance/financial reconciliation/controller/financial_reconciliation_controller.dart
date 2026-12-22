@@ -1,8 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
+import '../../utils/finance_l10n.dart';
 import '../model/financial_reconciliation_model.dart';
 
 class FinancialReconciliationController extends GetxController {
@@ -181,7 +181,7 @@ class FinancialReconciliationController extends GetxController {
       final defaultBalance = acc?.ledgerBalance ??
           (summary.value?.accounts.isNotEmpty == true ? summary.value!.accounts.first.ledgerBalance : '₹0.00');
       final now = DateTime.now();
-      final defaultPeriod = DateFormat('MMMM yyyy').format(now);
+      final defaultPeriod = FinanceL10n.formatFullMonthYear(now);
 
       final res = await FinanceService.to.finalizeReconciliation({
         'statementDate': now.toIso8601String(),

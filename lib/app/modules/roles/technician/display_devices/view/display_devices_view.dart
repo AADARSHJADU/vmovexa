@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/display_devices_controller.dart';
 
 class DisplayDevicesView extends GetView<DisplayDevicesController> {
@@ -113,7 +114,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       ),
                       child: Obx(
                             () => Text(
-                          '${controller.allDevices.length} UNITS',
+                          '${controller.allDevices.length} ${'tech_units_caps'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -128,11 +129,11 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                 ],
               ),
               const SizedBox(height: 3),
-              const Text(
-                'RK3588 edge player boxes, display screens & IoT telematics',
+              Text(
+                'tech_display_devices_sub'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11,
                 ),
@@ -387,7 +388,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              label,
+              TechnicianL10n.displayFilterTab(label),
               style: TextStyle(
                 color: isSelected ? Colors.white : AppColors.textMuted,
                 fontSize: 11.5,
@@ -610,7 +611,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                         ),
                       ),
                       child: Text(
-                        isActive ? 'Active' : 'Inactive',
+                        isActive ? 'active'.tr : 'inactive'.tr,
                         style: TextStyle(
                           color: isActive ? const Color(0xFF38BDF8) : Colors.white54,
                           fontSize: 9.5,
@@ -633,7 +634,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           ),
           const SizedBox(height: 2),
           Text(
-            'MAC: ${device.mac.isNotEmpty ? device.mac : "—"}',
+            '${'tech_mac_prefix'.tr}: ${device.mac.isNotEmpty ? device.mac : "—"}',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontFamily: 'monospace'),
           ),
 

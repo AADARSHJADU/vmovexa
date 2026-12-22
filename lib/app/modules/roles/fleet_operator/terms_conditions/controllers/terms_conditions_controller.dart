@@ -21,8 +21,8 @@ class TermsSectionItem {
 }
 
 class TermsConditionsController extends GetxController {
-  final RxString pageTitle = 'Fleet Manager Terms & Operational Rules'.obs;
-  final RxString pageSubtitle = 'Depot dispatch standards, vehicle roadworthiness inspection SLAs, and route punctuality governance'.obs;
+  final RxString pageTitle = 'terms_fleet_title'.tr.obs;
+  final RxString pageSubtitle = 'terms_fleet_subtitle'.tr.obs;
   final RxString version = '1.0'.obs;
 
   final RxList<TermsSectionItem> sections = <TermsSectionItem>[].obs;
@@ -96,133 +96,133 @@ class TermsConditionsController extends GetxController {
     final isAdv = activeRole.contains('ADV');
 
     if (isAdv) {
-      pageTitle.value = 'Advertiser Terms & Campaign SLA';
-      pageSubtitle.value = 'Ad creative specifications, impression verification guarantees, and playback compliance rules';
+      pageTitle.value = 'terms_adv_title'.tr;
+      pageSubtitle.value = 'terms_adv_subtitle'.tr;
       sections.assignAll([
         TermsSectionItem(
           id: '1',
-          title: '1. Ad Creative Specifications & Quality Standards',
-          content: 'All creative media submitted for transit display must adhere strictly to standard 16:9 widescreen formats (1920x1080 resolution), MP4 H.264 video encoding (max 30 seconds, 30 fps), or high-resolution JPEG/PNG images under 50 MB. Content must comply with Advertising Standards Council of India (ASCI) guidelines.',
+          title: 'terms_adv_sec_1_title'.tr,
+          content: 'terms_adv_sec_1_content'.tr,
         ),
         TermsSectionItem(
           id: '2',
-          title: '2. GPS Proof-of-Play Verification SLA',
-          content: 'VMOVEXA guarantees that ad playback timestamps, GPS coordinates, and vehicle IDs are captured on onboard hardware and synced via MQTT telemetry. In the event of vehicle mechanical breakdown or screen hardware downtime exceeding 4 continuous hours, campaign flight hours will be credited back automatically.',
+          title: 'terms_adv_sec_2_title'.tr,
+          content: 'terms_adv_sec_2_content'.tr,
         ),
         TermsSectionItem(
           id: '3',
-          title: '3. Smart QR Lead Attribution & Consumer Privacy',
-          content: 'Interactive QR codes dynamically generated for transit campaigns capture timestamped scan counts, approximate commuter location nodes, and device browser profiles without collecting personally identifiable information (PII). All attribution data remains proprietary to the advertiser.',
+          title: 'terms_adv_sec_3_title'.tr,
+          content: 'terms_adv_sec_3_content'.tr,
         ),
         TermsSectionItem(
           id: '4',
-          title: '4. Campaign Verification, Budgeting & Billing',
-          content: 'Submitted campaigns undergo administrative review within 4 to 12 hours. Budgets are charged on a daily or total cap schedule. Statutory 18% GST is applied to ad spend, and GST tax credit invoices are generated upon approval of payment.',
+          title: 'terms_adv_sec_4_title'.tr,
+          content: 'terms_adv_sec_4_content'.tr,
         ),
         TermsSectionItem(
           id: '5',
-          title: '5. Cancellation, Re-scheduling & Refund Policy',
-          content: 'Advertisers may pause active campaigns at any time via the dashboard. Wallet credits corresponding to unspent flight time are returned immediately to the advertiser wallet. Cash refunds to source accounts are processed within 5 to 7 business days upon request.',
+          title: 'terms_adv_sec_5_title'.tr,
+          content: 'terms_adv_sec_5_content'.tr,
         ),
       ]);
     } else if (isFinance) {
-      pageTitle.value = 'Finance Officer Terms & Reconciliation Rules';
-      pageSubtitle.value = 'Revenue ledger standards, payment gateway settlements, and statutory GST reconciliation';
+      pageTitle.value = 'terms_fin_title'.tr;
+      pageSubtitle.value = 'terms_fin_subtitle'.tr;
       sections.assignAll([
         TermsSectionItem(
           id: '1',
-          title: '1. Automated Tax Invoicing & SAC Codes',
-          content: 'All invoices generated through VMOVEXA must include statutory 6-digit SAC codes, GSTIN breakdown (CGST, SGST, IGST), and legal registered address of the transacting entity.',
+          title: 'terms_fin_sec_1_title'.tr,
+          content: 'terms_fin_sec_1_content'.tr,
         ),
         TermsSectionItem(
           id: '2',
-          title: '2. Bank Wire & Auto-Reconciliation Standards',
-          content: 'Manual bank transfer uploads must match UTR reference numbers within 48 hours. Discrepant amounts will remain flagged under pending unallocated deposits until verified.',
+          title: 'terms_fin_sec_2_title'.tr,
+          content: 'terms_fin_sec_2_content'.tr,
         ),
         TermsSectionItem(
           id: '3',
-          title: '3. Payment Gateway Settlement SLAs',
-          content: 'Card, NetBanking, and UPI settlements via Razorpay/Stripe follow T+2 business day settlement schedules. Chargebacks or gateway holds must be reviewed within 7 business days.',
+          title: 'terms_fin_sec_3_title'.tr,
+          content: 'terms_fin_sec_3_content'.tr,
         ),
         TermsSectionItem(
           id: '4',
-          title: '4. GST Filing & Statutory Compliance Liability',
-          content: 'Officers are responsible for reviewing monthly GSTR-1 and GSTR-3B summary schedules before final filing cutoff dates. The platform provides automated ledger exports for verification.',
+          title: 'terms_fin_sec_4_title'.tr,
+          content: 'terms_fin_sec_4_content'.tr,
         ),
         TermsSectionItem(
           id: '5',
-          title: '5. Credit Ledger & Refund Authorization',
-          content: 'Refund vouchers and tenant credit memo issuances require dual-tier sign-off and must be supported by valid operational reason codes.',
+          title: 'terms_fin_sec_5_title'.tr,
+          content: 'terms_fin_sec_5_content'.tr,
         ),
       ]);
     } else if (isTech) {
-      pageTitle.value = 'Central Technician Terms & SLA';
-      pageSubtitle.value = 'Hardware installation protocols, CAN-bus calibration, and depot maintenance standards';
+      pageTitle.value = 'terms_tech_title'.tr;
+      pageSubtitle.value = 'terms_tech_subtitle'.tr;
       sections.assignAll([
         TermsSectionItem(
           id: '1',
-          title: '1. Hardware Installation Standards',
-          content: 'All hardware mountings, wiring harnesses, and edge device installations must adhere to VMOVEXA automotive electrical safety protocols and depot engineering specifications.',
+          title: 'terms_tech_sec_1_title'.tr,
+          content: 'terms_tech_sec_1_content'.tr,
         ),
         TermsSectionItem(
           id: '2',
-          title: '2. Edge & GPS Device Handling',
-          content: 'Technicians are responsible for careful handling, firmware verification, and tamper-free pairing of edge computing units and GPS trackers during depot dispatches.',
+          title: 'terms_tech_sec_2_title'.tr,
+          content: 'terms_tech_sec_2_content'.tr,
         ),
         TermsSectionItem(
           id: '3',
-          title: '3. Diagnostic & Telemetry Verification',
-          content: 'Before marking a work order as completed, technicians must verify sensor ping, CAN-bus telemetry, and GPS satellite lock through diagnostic self-tests.',
+          title: 'terms_tech_sec_3_title'.tr,
+          content: 'terms_tech_sec_3_content'.tr,
         ),
         TermsSectionItem(
           id: '4',
-          title: '4. Depot Safety & Operational Compliance',
-          content: 'All on-site operations must comply with municipal depot safety protocols, vehicle ignition lockouts, and supervisor handover sign-offs.',
+          title: 'terms_tech_sec_4_title'.tr,
+          content: 'terms_tech_sec_4_content'.tr,
         ),
         TermsSectionItem(
           id: '5',
-          title: '5. Spare Parts & Inventory Accountability',
-          content: 'All serial numbers of replaced sensors, harnesses, and telematics units must be updated in the system inventory register before leaving the depot.',
+          title: 'terms_tech_sec_5_title'.tr,
+          content: 'terms_tech_sec_5_content'.tr,
         ),
         TermsSectionItem(
           id: '6',
-          title: '6. Shift SLAs & Emergency Support',
-          content: 'Technicians must respond to critical edge offline or tracker failure tickets within assigned resolution windows.',
+          title: 'terms_tech_sec_6_title'.tr,
+          content: 'terms_tech_sec_6_content'.tr,
         ),
       ]);
     } else {
-      pageTitle.value = 'Fleet Manager Terms & Operational Rules';
-      pageSubtitle.value = 'Depot dispatch standards, vehicle roadworthiness inspection SLAs, and route punctuality governance';
+      pageTitle.value = 'terms_fleet_title'.tr;
+      pageSubtitle.value = 'terms_fleet_subtitle'.tr;
       sections.assignAll([
         TermsSectionItem(
           id: '1',
-          title: '1. Fleet Operator Eligibility & Depot Authorization',
-          content: 'By operating a transit fleet on the VMOVEXA platform, the fleet operator certifies possession of valid municipal stage carriage permits, comprehensive commercial vehicle insurance, and statutory vehicle fitness certifications.',
+          title: 'terms_fleet_sec_1_title'.tr,
+          content: 'terms_fleet_sec_1_content'.tr,
         ),
         TermsSectionItem(
           id: '2',
-          title: '2. IoT Telemetry Device Care & Binding',
-          content: 'Operators are responsible for maintaining uninterrupted power delivery to onboard IoT GPS trackers and RK3588 transit ad display matrices. Intentional tampering, manual power detachment, or antenna jamming constitutes a material breach.',
+          title: 'terms_fleet_sec_2_title'.tr,
+          content: 'terms_fleet_sec_2_content'.tr,
         ),
         TermsSectionItem(
           id: '3',
-          title: '3. Route Adherence & Punctuality SLAs',
-          content: 'Assigned vehicles must adhere strictly to verified transit stops and published timetable schedules. Unscheduled route diversions exceeding 15 minutes must be recorded with valid transit justifications.',
+          title: 'terms_fleet_sec_3_title'.tr,
+          content: 'terms_fleet_sec_3_content'.tr,
         ),
         TermsSectionItem(
           id: '4',
-          title: '4. Driver Staff Vetting & Rostering',
-          content: 'Operators must ensure all rostered drivers hold valid commercial driver licenses (HTV/PSV), undergo annual medical fitness assessments, and carry clean criminal background checks.',
+          title: 'terms_fleet_sec_4_title'.tr,
+          content: 'terms_fleet_sec_4_content'.tr,
         ),
         TermsSectionItem(
           id: '5',
-          title: '5. Maintenance & Breakdown Protocols',
-          content: 'In the event of road accidents or mechanical breakdowns, the fleet manager must log an incident in the operator console within 30 minutes and deploy an authorized replacement vehicle.',
+          title: 'terms_fleet_sec_5_title'.tr,
+          content: 'terms_fleet_sec_5_content'.tr,
         ),
         TermsSectionItem(
           id: '6',
-          title: '6. Payment Reconciliation & Revenue Sharing',
-          content: 'Transit ad revenue sharing and platform subscription fees are calculated on the 1st of each calendar month. Settlement disputes must be filed within 14 business days of invoice issuance.',
+          title: 'terms_fleet_sec_6_title'.tr,
+          content: 'terms_fleet_sec_6_content'.tr,
         ),
       ]);
     }
@@ -285,7 +285,7 @@ class TermsConditionsController extends GetxController {
             if (item is Map) {
               list.add(TermsSectionItem(
                 id: item['id']?.toString() ?? 'sec-$i',
-                title: item['title']?.toString() ?? item['question']?.toString() ?? 'Clause ${i + 1}',
+                title: item['title']?.toString() ?? item['question']?.toString() ?? 'clause_numbered'.trParams({'num': '${i + 1}'}),
                 content: item['content']?.toString() ?? item['answer']?.toString() ?? item['body']?.toString() ?? '',
               ));
             }

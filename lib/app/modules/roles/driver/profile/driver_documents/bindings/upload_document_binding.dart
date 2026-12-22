@@ -17,7 +17,7 @@ class UploadDocumentBinding extends Bindings {
       final args = Get.arguments;
       Get.put(
         UploadDocumentController(
-          documentTitle: (args is Map ? args['documentTitle'] : null) ?? 'Document',
+          documentTitle: (args is Map ? args['documentTitle'] : null) ?? 'drv_doc_fallback'.tr,
           documentIcon: (args is Map ? args['documentIcon'] : null) ?? Icons.description_outlined,
         ),
       );

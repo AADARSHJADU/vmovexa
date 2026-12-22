@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/driver_home_controller.dart';
 
 class DriverHomeView extends GetView<DriverHomeController> {
@@ -175,7 +176,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
             children: [
               Expanded(
                 child: Text(
-                  '${'good_morning'.tr} ${controller.driverName.value}!',
+                  '${'good_morning'.tr} ${DriverL10n.localizeLabel(controller.driverName.value)}!',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -427,7 +428,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                         children: [
                           Flexible(
                             child: Text(
-                              controller.routeName.value,
+                              DriverL10n.localizeLabel(controller.routeName.value),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
@@ -439,7 +440,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              '(${controller.busNumber.value})',
+                              '(${DriverL10n.localizeLabel(controller.busNumber.value)})',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -542,7 +543,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                     children: [
                       Flexible(
                         child: Text(
-                          controller.busNumber.value,
+                          DriverL10n.localizeLabel(controller.busNumber.value),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -558,7 +559,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          controller.vehicleType.value,
+                          DriverL10n.localizeLabel(controller.vehicleType.value),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white54, fontSize: 11),
@@ -570,7 +571,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            controller.shiftTypeLabel.value,
+                            DriverL10n.localizeShiftType(controller.shiftTypeLabel.value),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -956,7 +957,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                   children: [
                     Flexible(
                       child: Text(
-                        shift.routeNumber ?? 'ROUTE',
+                        DriverL10n.localizeLabel(shift.routeNumber ?? 'ROUTE'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -976,7 +977,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          shift.shiftTypeLabel!,
+                          DriverL10n.localizeShiftType(shift.shiftTypeLabel),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
@@ -1033,7 +1034,7 @@ class DriverHomeView extends GetView<DriverHomeController> {
                   ),
                 ),
                 child: Text(
-                  shift.status ?? 'Scheduled',
+                  DriverL10n.localizeLabel(shift.status ?? 'Scheduled'),
                   style: TextStyle(
                     color: shift.isCompleted
                         ? const Color(0xFF34D399)

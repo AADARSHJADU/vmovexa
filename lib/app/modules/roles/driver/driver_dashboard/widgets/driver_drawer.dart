@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../../home/controller/driver_home_controller.dart';
 import '../../profile/controller/driver_profile_controller.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/driver_dashboard_controller.dart';
 
 class DriverDrawer extends StatelessWidget {
@@ -47,10 +48,10 @@ class DriverDrawer extends StatelessWidget {
               final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
 
               final driverName = profileCtrl?.fullName.value.isNotEmpty == true && profileCtrl!.fullName.value != 'Driver'
-                  ? profileCtrl.fullName.value
+                  ? DriverL10n.localizeLabel(profileCtrl.fullName.value)
                   : (homeCtrl?.driverName.value.isNotEmpty == true && homeCtrl!.driverName.value != 'Driver'
-                      ? homeCtrl.driverName.value
-                      : (user?.name?.isNotEmpty == true ? user!.name! : 'Driver'));
+                      ? DriverL10n.localizeLabel(homeCtrl.driverName.value)
+                      : (user?.name?.isNotEmpty == true ? user!.name! : 'driver'.tr));
 
               final avatarRaw = profileCtrl?.avatarUrl.value.isNotEmpty == true
                   ? profileCtrl!.avatarUrl.value
@@ -59,10 +60,10 @@ class DriverDrawer extends StatelessWidget {
                       : (user?.avatarUrl ?? ''));
 
               final orgName = profileCtrl?.companyName.value.isNotEmpty == true
-                  ? profileCtrl!.companyName.value
+                  ? DriverL10n.localizeLabel(profileCtrl!.companyName.value)
                   : (user?.organizationName?.isNotEmpty == true
                       ? user!.organizationName!
-                      : 'VMOVEXA Transit');
+                      : 'drv_transit_brand'.tr);
 
               final badgeId = profileCtrl?.driverId.value.isNotEmpty == true && profileCtrl!.driverId.value != '—'
                   ? profileCtrl.driverId.value

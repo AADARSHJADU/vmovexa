@@ -740,8 +740,13 @@ class GovernmentDashboardController extends GetxController {
   // ==========================================
   final ImagePicker _mediaPicker = ImagePicker();
 
-  String displayCityFilter(String city) =>
-      city == 'All' ? 'gov_emergency.city_all'.tr : city;
+  String displayCityFilter(String city) {
+    final c = city.trim().toLowerCase();
+    if (c == 'all') return 'gov_emergency.city_all'.tr;
+    if (c == 'bhopal') return 'city_bhopal'.tr;
+    if (c == 'indore') return 'city_indore'.tr;
+    return city;
+  }
 
   static const List<String> _monthKeys = [
     'month_jan',
@@ -857,9 +862,18 @@ class GovernmentDashboardController extends GetxController {
     final trimmed = raw.trim();
     if (trimmed == 'Web Stream') return 'gov_emergency.web_stream'.tr;
     if (trimmed == 'Ready') return 'ready_label'.tr;
-    if (trimmed.endsWith(' MB')) {
-      final numPart = trimmed.substring(0, trimmed.length - 3);
+    final lower = trimmed.toLowerCase();
+    if (lower.endsWith(' mb')) {
+      final numPart = trimmed.substring(0, trimmed.length - 3).trim();
       return '$numPart ${'unit_mb'.tr}';
+    }
+    if (lower.endsWith(' kb')) {
+      final numPart = trimmed.substring(0, trimmed.length - 3).trim();
+      return '$numPart ${'unit_kb'.tr}';
+    }
+    if (lower.endsWith(' gb')) {
+      final numPart = trimmed.substring(0, trimmed.length - 3).trim();
+      return '$numPart ${'unit_gb'.tr}';
     }
     return trimmed;
   }
@@ -1087,8 +1101,8 @@ class GovernmentDashboardController extends GetxController {
               code: tr.code ?? 'RT-${tr.id}',
               city: tr.city ?? 'transit_network_fallback'.tr,
               vehicles: [
-                FleetVehicleOptionModel(id: 'v_${tr.id}_1', busNumber: 'Bus MP-04-${tr.id}01', displaysCount: 2),
-                FleetVehicleOptionModel(id: 'v_${tr.id}_2', busNumber: 'Bus MP-04-${tr.id}02', displaysCount: 2),
+                FleetVehicleOptionModel(id: 'v_${tr.id}_1', busNumber: '${'bus_short'.tr} MP-04-${tr.id}01', displaysCount: 2),
+                FleetVehicleOptionModel(id: 'v_${tr.id}_2', busNumber: '${'bus_short'.tr} MP-04-${tr.id}02', displaysCount: 2),
               ],
               vehicleCount: 2,
               screensPerVehicle: 2,
@@ -1104,13 +1118,13 @@ class GovernmentDashboardController extends GetxController {
           FleetRouteOptionModel(
             routeKey: 'route-101',
             id: '101',
-            name: 'Route 101 - Coastal Express',
+            name: 'gov_emergency.fallback_route_101'.tr,
             code: 'RT-101',
-            city: 'Bhopal',
+            city: 'gov_city_bhopal'.tr,
             vehicles: [
-              FleetVehicleOptionModel(id: 'b1', busNumber: 'Bus MP-04-101A', displaysCount: 2),
-              FleetVehicleOptionModel(id: 'b2', busNumber: 'Bus MP-04-101B', displaysCount: 2),
-              FleetVehicleOptionModel(id: 'b3', busNumber: 'Bus MP-04-101C', displaysCount: 1),
+              FleetVehicleOptionModel(id: 'b1', busNumber: '${'bus_short'.tr} MP-04-101A', displaysCount: 2),
+              FleetVehicleOptionModel(id: 'b2', busNumber: '${'bus_short'.tr} MP-04-101B', displaysCount: 2),
+              FleetVehicleOptionModel(id: 'b3', busNumber: '${'bus_short'.tr} MP-04-101C', displaysCount: 1),
             ],
             vehicleCount: 3,
             screensPerVehicle: 2,
@@ -1119,12 +1133,12 @@ class GovernmentDashboardController extends GetxController {
           FleetRouteOptionModel(
             routeKey: 'route-204',
             id: '204',
-            name: 'Route 204 - Metro Ring Road Corridor',
+            name: 'gov_emergency.fallback_route_204'.tr,
             code: 'RT-204',
-            city: 'Indore',
+            city: 'gov_city_indore'.tr,
             vehicles: [
-              FleetVehicleOptionModel(id: 'b4', busNumber: 'Bus MP-09-204A', displaysCount: 2),
-              FleetVehicleOptionModel(id: 'b5', busNumber: 'Bus MP-09-204B', displaysCount: 2),
+              FleetVehicleOptionModel(id: 'b4', busNumber: '${'bus_short'.tr} MP-09-204A', displaysCount: 2),
+              FleetVehicleOptionModel(id: 'b5', busNumber: '${'bus_short'.tr} MP-09-204B', displaysCount: 2),
             ],
             vehicleCount: 2,
             screensPerVehicle: 2,
@@ -1133,12 +1147,12 @@ class GovernmentDashboardController extends GetxController {
           FleetRouteOptionModel(
             routeKey: 'route-305',
             id: '305',
-            name: 'Route 305 - Downtown Transit Hub',
+            name: 'gov_emergency.fallback_route_305'.tr,
             code: 'RT-305',
-            city: 'Bhopal',
+            city: 'gov_city_bhopal'.tr,
             vehicles: [
-              FleetVehicleOptionModel(id: 'b6', busNumber: 'Bus MP-04-305A', displaysCount: 2),
-              FleetVehicleOptionModel(id: 'b7', busNumber: 'Bus MP-04-305B', displaysCount: 1),
+              FleetVehicleOptionModel(id: 'b6', busNumber: '${'bus_short'.tr} MP-04-305A', displaysCount: 2),
+              FleetVehicleOptionModel(id: 'b7', busNumber: '${'bus_short'.tr} MP-04-305B', displaysCount: 1),
             ],
             vehicleCount: 2,
             screensPerVehicle: 2,
@@ -1469,7 +1483,7 @@ class GovernmentDashboardController extends GetxController {
       if (autoExpireAlert.value.contains('24')) autoExpireMins = 1440;
 
       final payload = {
-        'title': '$headline: Transit Override',
+        'title': '$headline: ${'gov_emergency.transit_override_suffix'.tr}',
         'headline': headline,
         'message': headline,
         'bodyText': headline,
@@ -2032,9 +2046,10 @@ class GovernmentDashboardController extends GetxController {
           'name': c['name']?.toString() ??
               c['title']?.toString() ??
               'gov_analytics.campaign_v0'.trParams({'v0': campId}),
-          'category': (c['category'] != null && c['category'].toString().trim().isNotEmpty)
-              ? c['category'].toString()
-              : 'gov_analytics.cat_psa'.tr,
+          'category': GovCampaignModel.localizeCategory(
+            c['category']?.toString(),
+            fallbackKey: 'gov_analytics.cat_psa',
+          ),
           'status': (c['status']?.toString() ?? 'draft').toLowerCase(),
           'reach': reachStr,
           'impressions': numFmt.format(delivered),
@@ -2090,9 +2105,10 @@ class GovernmentDashboardController extends GetxController {
         'id': c.id ?? 'camp_$i',
         'rank': i + 1,
         'name': c.displayName,
-        'category': (c.category != null && c.category!.trim().isNotEmpty)
-            ? c.category!
-            : 'gov_analytics.cat_general_psa'.tr,
+        'category': GovCampaignModel.localizeCategory(
+          c.category,
+          fallbackKey: 'gov_analytics.cat_general_psa',
+        ),
         'status': (c.status ?? 'draft').toLowerCase(),
         'reach': reachStr,
         'impressions': numFmt.format(delivered),

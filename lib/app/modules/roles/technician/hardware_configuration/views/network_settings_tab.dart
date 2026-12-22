@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
 import 'shared_widgets.dart';
 
@@ -82,7 +83,11 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  _telemetryItem('connection_type_label'.tr, controller.networkType.value, Colors.white),
+                  _telemetryItem(
+                    'connection_type_label'.tr,
+                    TechnicianL10n.displayHardwareOption(controller.networkType.value),
+                    Colors.white,
+                  ),
                   _telemetryItem(
                     'ssid_network_label'.tr,
                     controller.ssidCtrl.text.isNotEmpty
@@ -113,6 +118,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
               label: 'net_interface'.tr,
               value: controller.networkType.value,
               items: controller.networkTypeOptions,
+              labelBuilder: TechnicianL10n.displayHardwareOption,
               onChanged: controller.setNetworkType,
             ),
             const SizedBox(height: 14),

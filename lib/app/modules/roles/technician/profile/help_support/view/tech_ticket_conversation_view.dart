@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/technician_l10n.dart';
 import '../controller/tech_ticket_conversation_controller.dart';
 import '../model/tech_help_support_models.dart';
 
@@ -144,7 +145,7 @@ class TechTicketConversationView extends GetView<TechTicketConversationControlle
                           border: Border.all(color: ticket.statusColor.withOpacity(0.4)),
                         ),
                         child: Text(
-                          ticket.status.toUpperCase(),
+                          TechnicianL10n.displayTicketStatus(ticket.status).toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -159,7 +160,9 @@ class TechTicketConversationView extends GetView<TechTicketConversationControlle
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  ticket?.category ?? 'Hardware Support',
+                  ticket != null
+                      ? TechnicianL10n.displayTicketCategory(ticket.category)
+                      : 'hardware_support'.tr,
                   style: const TextStyle(color: Colors.white38, fontSize: 11),
                 ),
               ],
@@ -195,7 +198,7 @@ class TechTicketConversationView extends GetView<TechTicketConversationControlle
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  '${'priority'.tr}: ${ticket.priority.toUpperCase()}',
+                  '${'priority'.tr}: ${TechnicianL10n.displayPriority(ticket.priority).toUpperCase()}',
                   style: TextStyle(
                     color: ticket.priorityColor,
                     fontSize: 9,

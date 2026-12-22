@@ -4,6 +4,7 @@ import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/technician_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/technician_l10n.dart';
 import '../model/hardware_status_device_model.dart';
 
 class HardwareStatusController extends GetxController {
@@ -31,19 +32,10 @@ class HardwareStatusController extends GetxController {
   // ---------------- Last updated ----------------
   final Rxn<DateTime> lastUpdatedDateTime = Rxn<DateTime>();
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   String get lastUpdatedText {
     final dt = lastUpdatedDateTime.value;
     if (dt == null) return '—';
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${dt.day}, ${dt.year} \u2022 ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    return TechnicianL10n.formatMonthDayYearTime(dt);
   }
 
   // ---------------- KPIs (Matching TechHardwareStatusPage.jsx) ----------------
@@ -266,7 +258,7 @@ class HardwareStatusController extends GetxController {
         'deviceId': dev?.boxId.isNotEmpty == true
             ? dev!.boxId
             : (dev?.idStr.isNotEmpty == true ? dev!.idStr : v.id),
-        'deviceType': dev?.deviceType ?? 'Display Screen',
+        'deviceType': dev?.deviceType ?? 'tech_display_screen'.tr,
         'vehicleNumber': v.registrationNumber,
         'device': dev,
         'vehicle': v,
@@ -304,7 +296,7 @@ class HardwareStatusController extends GetxController {
   void onDeviceTap(HardwareStatusDevice device) {
     Get.toNamed(Routes.DEVICE_DIAGNOSTICS, arguments: {
       'deviceId': device.deviceId,
-      'deviceType': 'Display Device',
+      'deviceType': 'tech_display_device'.tr,
       'vehicleNumber': device.vehicleNumber,
     });
   }

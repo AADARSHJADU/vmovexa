@@ -554,7 +554,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
             ),
             Obx(
               () => Text(
-                '${controller.guides.length} SOPs',
+                'fin_sops_count'.trParams({'count': '${controller.guides.length}'}),
                 style: const TextStyle(
                   color: Color(0xFF818CF8),
                   fontSize: 10,

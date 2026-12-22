@@ -780,9 +780,9 @@ class CampaignDetailsController extends GetxController {
       String sizeText = 'standard_size_label'.tr;
       final sizeBytes = num.tryParse(m.fileSize ?? '');
       if (sizeBytes != null && sizeBytes > 0) {
-        sizeText = '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+        sizeText = '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} ${'mb_unit'.tr}';
       } else if (m.fileSize != null && m.fileSize!.trim().isNotEmpty) {
-        sizeText = m.fileSize!;
+        sizeText = AdvertiserL10n.mediaSize(m.fileSize!);
       }
 
       final uriName = rawUrl.split('/').where((s) => s.isNotEmpty).isNotEmpty

@@ -121,7 +121,7 @@ class AddDriverController extends GetxController {
   final emergencyContactPhoneController = TextEditingController();
 
   // Operations & Work details
-  final experienceYearsController = TextEditingController(text: '5 Years');
+  final experienceYearsController = TextEditingController(text: 'default_5_years'.tr);
   final joiningDateController = TextEditingController();
   final notesController = TextEditingController();
 
@@ -277,7 +277,7 @@ class AddDriverController extends GetxController {
         : 'Spouse';
     emergencyContactPhoneController.text = d.emergencyContact;
 
-    experienceYearsController.text = d.experienceYears.isNotEmpty ? d.experienceYears : '5 Years';
+    experienceYearsController.text = d.experienceYears.isNotEmpty ? d.experienceYears : '5 ${'years_exp'.tr}';
     joiningDateController.text = d.joiningDate;
     notesController.text = d.notes;
     status.value = d.status.isNotEmpty ? d.status : 'available';
@@ -372,7 +372,7 @@ class AddDriverController extends GetxController {
     if (p != null && p.start.isNotEmpty) {
       return p.durationLabel;
     }
-    return '${shiftStartTime.value} - ${shiftEndTime.value} (Custom)';
+    return '${shiftStartTime.value} - ${shiftEndTime.value} (${'fleet_custom_shift_tag'.tr})';
   }
 
   void onResidentialPlaceSelected(GooglePlaceItemModel place) {
@@ -572,7 +572,7 @@ class AddDriverController extends GetxController {
       }
 
       final newDoc = FleetDocumentModel(
-        name: file.name.isNotEmpty ? file.name : '$category Image',
+        name: file.name.isNotEmpty ? file.name : 'fleet_doc_image_fmt'.trParams({'cat': category}),
         category: category,
         purpose: category,
         url: docUrl,
@@ -782,7 +782,7 @@ class AddDriverController extends GetxController {
 
     // 11. Compliance KYC Document (at least 1 required)
     if (documents.isEmpty) {
-      _showError('Please upload at least one compliance KYC document.');
+      _showError('fleet_upload_one_kyc_err'.tr);
       return;
     }
 

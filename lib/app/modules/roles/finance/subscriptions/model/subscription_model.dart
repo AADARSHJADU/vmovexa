@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 enum SubscriptionStatus {
   active,
@@ -14,19 +15,19 @@ extension SubscriptionStatusX on SubscriptionStatus {
   String get label {
     switch (this) {
       case SubscriptionStatus.active:
-        return 'Active';
+        return 'active'.tr;
       case SubscriptionStatus.paymentPending:
-        return 'Payment Pending';
+        return 'payment_pending_status'.tr;
       case SubscriptionStatus.pendingApproval:
-        return 'Pending Approval';
+        return 'status_pending_approval'.tr;
       case SubscriptionStatus.approved:
-        return 'Approved';
+        return 'approved'.tr;
       case SubscriptionStatus.suspended:
-        return 'Suspended';
+        return 'status_suspended'.tr;
       case SubscriptionStatus.expiringSoon:
-        return 'Expiring Soon';
+        return 'fin_status_expiring_soon'.tr;
       case SubscriptionStatus.inactive:
-        return 'Inactive';
+        return 'inactive'.tr;
     }
   }
 
@@ -238,7 +239,7 @@ class Subscription {
     }
 
     final rawOrgId = (json['id'] ?? json['_id'] ?? '').toString();
-    final name = (json['name'] ?? json['organization_name'] ?? json['companyName'] ?? json['tenant_name'] ?? (rawOrgId.isNotEmpty ? 'Organization #$rawOrgId' : '-')).toString();
+    final name = (json['name'] ?? json['organization_name'] ?? json['companyName'] ?? json['tenant_name'] ?? (rawOrgId.isNotEmpty ? 'fin_org_numbered'.trParams({'id': rawOrgId}) : '-')).toString();
     final initials = name.isNotEmpty && name != '-'
         ? name.trim().split(' ').map((p) => p.isNotEmpty ? p[0] : '').take(2).join().toUpperCase()
         : 'TO';
@@ -255,7 +256,7 @@ class Subscription {
     }
     if (plan.isEmpty && json['plan_id'] != null) {
       pId = json['plan_id']?.toString();
-      plan = 'Plan #$pId';
+      plan = 'fin_plan_numbered'.trParams({'id': pId ?? ''});
     }
 
     // Admin user details

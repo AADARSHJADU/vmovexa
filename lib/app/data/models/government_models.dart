@@ -548,12 +548,21 @@ class GovCampaignModel {
 
   String get displayCategory => (category != null && category!.isNotEmpty) ? category! : 'PSA';
 
-  String get localizedCategory {
-    final raw = (category ?? '').trim();
-    if (raw.isEmpty) return 'psa_badge'.tr;
+  /// Localizes raw campaign category strings across dashboard, analytics, details, and reports.
+  static String localizeCategory(String? rawCategory, {String fallbackKey = 'psa_badge'}) {
+    final raw = (rawCategory ?? '').trim();
+    if (raw.isEmpty) return fallbackKey.tr;
     switch (raw.toLowerCase()) {
       case 'public awareness':
         return 'type_public_awareness'.tr;
+      case 'policy promotion':
+        return 'type_policy_promotion'.tr;
+      case 'tourism':
+        return 'type_tourism'.tr;
+      case 'election campaign':
+        return 'type_election_campaign'.tr;
+      case 'emergency announcement':
+        return 'type_emergency_announcement'.tr;
       case 'civic & public welfare':
         return 'cat_civic_welfare'.tr;
       case 'healthcare & sanitation':
@@ -568,6 +577,8 @@ class GovCampaignModel {
         return 'cat_education_skills'.tr;
       case 'environment & green energy':
         return 'cat_environment'.tr;
+      case 'disaster & weather alert':
+        return 'cat_disaster_weather_alert'.tr;
       case 'retail':
         return 'cat_retail'.tr;
       case 'technology':
@@ -600,12 +611,16 @@ class GovCampaignModel {
         return 'cat_media_entertainment'.tr;
       case 'public awareness / social':
         return 'cat_public_awareness_social'.tr;
+      case 'public psa':
+        return 'gov_reports.public_psa'.tr;
       case 'psa':
         return 'psa_badge'.tr;
       default:
         return raw;
     }
   }
+
+  String get localizedCategory => localizeCategory(category);
 
   int get totalScreens {
     if (targets != null && targets!.isNotEmpty) {
@@ -1012,7 +1027,7 @@ class GovCampaignModel {
 
           final sizeBytes = int.tryParse(m['file_size']?.toString() ?? '');
           final sizeStr = sizeBytes != null
-              ? '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+              ? '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} ${'unit_mb'.tr}'
               : (m['fileSize']?.toString() ?? 'standard_size_label'.tr);
 
           list.add({
@@ -1541,7 +1556,7 @@ class EmergencyBroadcastModel {
         final map = Map<String, dynamic>.from(m);
         final rawUrl = map['mediaUrl'] ?? map['media_url'] ?? map['url'] ?? '';
         return {
-          'name': (map['name'] ?? 'Creative Asset').toString(),
+          'name': (map['name'] ?? 'gov_emergency.creative_asset'.tr).toString(),
           'mediaUrl': ApiConstants.resolveFileUrl(rawUrl.toString()),
           'mediaType': (map['mediaType'] ?? map['media_type'] ?? 'image').toString().toLowerCase(),
           'displayDurationSec': int.tryParse(map['displayDurationSec']?.toString() ?? map['durationSec']?.toString() ?? '15') ?? 15,
@@ -1565,7 +1580,7 @@ class EmergencyBroadcastModel {
     return EmergencyBroadcastModel(
       id: rawId,
       code: json['code']?.toString() ?? (rawId != null && rawId.isNotEmpty ? (rawId.startsWith('EMG-') ? rawId : 'EMG-$rawId') : 'EMG-101'),
-      title: json['title']?.toString() ?? json['headline']?.toString() ?? 'Emergency Broadcast',
+      title: json['title']?.toString() ?? json['headline']?.toString() ?? 'gov_emergency.title_fallback'.tr,
       headline: json['headline']?.toString() ?? json['title']?.toString(),
       message: json['message']?.toString() ?? json['bodyText']?.toString() ?? json['body_text']?.toString() ?? '',
       bodyText: json['bodyText']?.toString() ?? json['body_text']?.toString() ?? json['message']?.toString(),
@@ -1644,7 +1659,7 @@ class EmergencyBroadcastModel {
 
   String get displayCode => (code != null && code!.isNotEmpty) ? code! : ((id != null && id!.isNotEmpty) ? (id!.startsWith('EMG-') ? id! : 'EMG-$id') : 'EMG-101');
 
-  String get displayHeadline => (headline != null && headline!.trim().isNotEmpty) ? headline!.trim() : (title ?? 'Emergency Advisory');
+  String get displayHeadline => (headline != null && headline!.trim().isNotEmpty) ? headline!.trim() : (title ?? 'gov_emergency.headline_fallback'.tr);
 
   String get displayScope => (targetScope == 'all' || targetScope == 'all_screens') ? 'Entire Transit Network' : (targetArea != null && targetArea!.isNotEmpty ? targetArea! : 'Selected Corridors');
 
@@ -1918,7 +1933,7 @@ class LiveTrackingVehicle {
     this.lng,
     this.speed,
     this.speedKmh = 0,
-    this.speedText = '0 km/h',
+    this.speedText = '',
     this.screenStatus = 'Broadcasting',
     this.routeId,
     this.routeName,
@@ -1957,8 +1972,8 @@ class LiveTrackingVehicle {
     final parsedSpeedKmh = parseD(json['speedKmh'] ?? json['speed_kmh'] ?? json['speed']) ?? 0.0;
     final rawSpeedStr = json['speed']?.toString().trim();
     final resolvedSpeedText = (rawSpeedStr != null && rawSpeedStr.isNotEmpty && rawSpeedStr.contains('km'))
-        ? rawSpeedStr
-        : '${parsedSpeedKmh.round()} km/h';
+        ? rawSpeedStr.replaceAll(RegExp(r'km\s*/\s*h', caseSensitive: false), 'kmh_unit'.tr)
+        : '${parsedSpeedKmh.round()} ${'kmh_unit'.tr}';
 
     final rawRoute = json['route'] ?? json['routeName'] ?? json['route_name'];
     final rawDriver = json['driver'] ?? json['driverName'] ?? json['driver_name'];
@@ -1988,7 +2003,7 @@ class LiveTrackingVehicle {
       routeId: json['routeId']?.toString() ?? json['route_id']?.toString(),
       routeName: (rawRoute != null && rawRoute.toString().trim().isNotEmpty)
           ? rawRoute.toString().trim()
-          : 'Metro Transit Route',
+          : 'gov_tracking.metro_transit_route'.tr,
       driverName: rawDriver?.toString(),
       campaign: json['campaign']?.toString(),
       signal: rawSignal.isNotEmpty ? rawSignal : (gpsAvailable ? 'good' : 'no_fix'),
@@ -2009,9 +2024,9 @@ class LiveTrackingVehicle {
   String get busNumber => registrationNumber ?? id;
   String get status => screenStatus;
   bool get isActive => screenStatus.toLowerCase() == 'broadcasting' || screenStatus.toLowerCase() == 'active';
-  String get displaySpeed => speedText.isNotEmpty ? speedText : (speed != null ? '${speed!.toStringAsFixed(0)} km/h' : '0 km/h');
+  String get displaySpeed => speedText.isNotEmpty ? speedText : (speed != null ? '${speed!.toStringAsFixed(0)} ${'kmh_unit'.tr}' : '0 ${'kmh_unit'.tr}');
   String get displayDriver => (driverName != null && driverName!.trim().isNotEmpty) ? driverName!.trim() : '—';
-  String get displayRoute => (routeName != null && routeName!.trim().isNotEmpty) ? routeName!.trim() : 'Metro Transit Corridor';
+  String get displayRoute => (routeName != null && routeName!.trim().isNotEmpty) ? routeName!.trim() : 'gov_tracking.metro_transit_corridor'.tr;
   bool matchesSearch(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
@@ -2126,7 +2141,7 @@ class TrackingRouteModel {
     if (json == null) return TrackingRouteModel(id: '', name: '');
     return TrackingRouteModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['routeName']?.toString() ?? 'Route',
+      name: json['name']?.toString() ?? json['routeName']?.toString() ?? 'gov_tracking.col_route'.tr,
       code: json['code']?.toString(),
       city: json['city']?.toString(),
     );

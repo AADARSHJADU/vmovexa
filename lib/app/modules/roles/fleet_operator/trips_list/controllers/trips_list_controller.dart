@@ -111,8 +111,8 @@ class TripsListController extends GetxController {
     Get.toNamed(Routes.TRIP_DETAILS, arguments: {
       'trip': trip,
       'tripId': trip.id,
-      'vehicleName': trip.vehicle?.busNumber ?? 'Transit Bus',
-      'driverName': trip.driver?.name ?? 'Assigned Driver',
+      'vehicleName': trip.vehicle?.busNumber ?? 'transit_bus'.tr,
+      'driverName': trip.driver?.name ?? 'assigned_driver'.tr,
     });
   }
 

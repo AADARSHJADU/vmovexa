@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/finance_home_controller.dart';
 
 class FinanceHomeView extends GetView<FinanceHomeController> {
@@ -598,11 +598,11 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             const SizedBox(height: 14),
             _buildTaxRow('base_revenue_label'.tr, controller.formatCurrency(k.baseRevenue)),
             const SizedBox(height: 8),
-            _buildTaxRow('CGST', controller.formatCurrency(k.cgst)),
+            _buildTaxRow('fin_cgst_short'.tr, controller.formatCurrency(k.cgst)),
             const SizedBox(height: 8),
-            _buildTaxRow('SGST', controller.formatCurrency(k.sgst)),
+            _buildTaxRow('fin_sgst_short'.tr, controller.formatCurrency(k.sgst)),
             const SizedBox(height: 8),
-            _buildTaxRow('IGST', controller.formatCurrency(k.igst)),
+            _buildTaxRow('fin_igst_short'.tr, controller.formatCurrency(k.igst)),
             const SizedBox(height: 8),
             _buildTaxRow('gst_compensation_cess'.tr, controller.formatCurrency(k.cess)),
             const SizedBox(height: 8),
@@ -800,7 +800,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 final statusLabel = _translateBillingStatus(inv.status);
 
                 final dateStr = inv.issuedAt != null
-                    ? DateFormat('dd MMM yyyy').format(inv.issuedAt!)
+                    ? FinanceL10n.formatDate(inv.issuedAt!)
                     : '—';
 
                 return Padding(
@@ -1018,9 +1018,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             }
             return Column(
               children: controller.activeSubscriptions.map((sub) {
-                final cycleDisplay = sub.billingCycle.isNotEmpty
-                    ? sub.billingCycle.capitalizeFirst ?? sub.billingCycle
-                    : 'monthly_cycle'.tr;
+                final cycleDisplay = FinanceL10n.displayBillingCycle(sub.billingCycle);
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),

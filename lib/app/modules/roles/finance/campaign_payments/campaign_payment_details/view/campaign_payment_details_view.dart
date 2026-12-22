@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart' as cm;
 import 'package:vmovexa/app/theme/app_colors.dart';
+import '../../../utils/finance_l10n.dart';
 import '../../model/campaign_payment_model.dart';
 import '../controller/campaign_payment_details_controller.dart';
 
@@ -293,7 +293,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                 value: camp.detailTotalPayable != null
                     ? '₹${camp.detailTotalPayable!.toStringAsFixed(0)}'
                     : 'not_recorded'.tr,
-                subtitle: camp.paymentStatus.capitalizeFirst,
+                subtitle: camp.isPaid ? 'status_paid'.tr : 'pending'.tr,
                 icon: Icons.payments_outlined,
                 color: const Color(0xFF10B981),
               ),
@@ -308,7 +308,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                 title: 'flight_duration'.tr,
                 value: '${camp.durationDays} ${'days'.tr}',
                 subtitle: camp.startDate != null
-                    ? DateFormat('d MMM yyyy').format(camp.startDate!)
+                    ? FinanceL10n.formatDate(camp.startDate!, padDay: false)
                     : null,
                 icon: Icons.flight_takeoff_outlined,
                 color: const Color(0xFFF59E0B),
@@ -318,8 +318,8 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
             Expanded(
               child: _buildMetricTile(
                 title: 'slot_playtime'.tr,
-                value: '${camp.durationPerPlaySec}s ${'per_play'.tr}',
-                subtitle: camp.slotType.capitalizeFirst,
+                value: '${camp.durationPerPlaySec}${'fin_sec_short'.tr} ${'per_play'.tr}',
+                subtitle: FinanceL10n.displaySlotType(camp.slotType),
                 icon: Icons.play_circle_outline,
                 color: const Color(0xFFA855F7),
               ),
@@ -651,9 +651,11 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                 Expanded(
                   child: _buildDetailBox(
                     label: 'payment_method'.tr,
-                    value: camp.paymentMethod?.capitalizeFirst ?? (camp.isPaid ? 'settled'.tr : 'unpaid'.tr),
+                    value: camp.paymentMethod != null
+                        ? FinanceL10n.displayPaymentMethod(camp.paymentMethod!)
+                        : (camp.isPaid ? 'settled'.tr : 'unpaid'.tr),
                     subValue: camp.paidAt != null
-                        ? '${'paid'.tr}: ${DateFormat('d MMM yyyy, h:mm a').format(camp.paidAt!)}'
+                        ? '${'paid'.tr}: ${FinanceL10n.formatDateTime(camp.paidAt!, padDay: false, padHour: false)}'
                         : null,
                   ),
                 ),
@@ -757,8 +759,8 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
 
   // ----------------- Section 3: Broadcast Flight Window -----------------
   Widget _buildFlightWindowSection(CampaignPaymentModel camp) {
-    final startStr = camp.startDate != null ? DateFormat('d MMM yyyy').format(camp.startDate!) : '—';
-    final endStr = camp.endDate != null ? DateFormat('d MMM yyyy').format(camp.endDate!) : '—';
+    final startStr = camp.startDate != null ? FinanceL10n.formatDate(camp.startDate!, padDay: false) : '—';
+    final endStr = camp.endDate != null ? FinanceL10n.formatDate(camp.endDate!, padDay: false) : '—';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -807,7 +809,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
               Expanded(
                 child: _buildDetailBox(
                   label: 'daily_window'.tr,
-                  value: '${camp.broadcastStartTime} – ${camp.broadcastEndTime}',
+                  value: '${FinanceL10n.formatTimeString(camp.broadcastStartTime)} – ${FinanceL10n.formatTimeString(camp.broadcastEndTime)}',
                   subValue: '${'loop'.tr}: ${camp.frequency}',
                 ),
               ),
@@ -818,7 +820,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
           _buildDetailBox(
             label: 'active_days'.tr,
             value: camp.activeDaysFormatted,
-            subValue: '${'slot_type'.tr}: ${camp.slotType.capitalizeFirst} • ${camp.durationPerPlaySec}s ${'duration'.tr}',
+            subValue: '${'slot_type'.tr}: ${FinanceL10n.displaySlotType(camp.slotType)} • ${camp.durationPerPlaySec}${'fin_sec_short'.tr} ${'duration'.tr}',
           ),
         ],
       ),
@@ -906,7 +908,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                 final ytId = controller.extractYouTubeId(rawUrl);
                 final fileName = rawUrl.split('/').where((s) => s.isNotEmpty).isNotEmpty
                     ? rawUrl.split('/').where((s) => s.isNotEmpty).last.split('?').first
-                    : 'Asset #$idx';
+                    : 'fin_asset_numbered'.trParams({'idx': '$idx'});
 
                 return Container(
                   margin: EdgeInsets.only(bottom: idx == assets.length ? 0 : 10),
@@ -938,7 +940,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                               border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.45)),
                             ),
                             child: Text(
-                              asset.mediaType.toUpperCase(),
+                              FinanceL10n.displayMediaType(asset.mediaType).toUpperCase(),
                               style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -946,7 +948,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${asset.resolution} · ${asset.durationSec}s',
+                        '${asset.resolution} · ${asset.durationSec}${'fin_sec_short'.tr}',
                         style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
                       ),
                       const SizedBox(height: 10),
@@ -1204,7 +1206,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
           border: Border.all(color: const Color(0xFF334155)),
         ),
         alignment: Alignment.center,
-        child: const Text('No media', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.bold)),
+        child: Text('fin_no_media'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.bold)),
       );
     }
 
@@ -1229,10 +1231,10 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
       );
     }
     if (isVideo) {
-      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'VIDEO');
+      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'fin_media_video'.tr);
     }
     if (isPdf) {
-      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'PDF');
+      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'finance_help.pdf_badge'.tr);
     }
     return GestureDetector(
       onTap: () => _showImagePreviewDialog(context, resolvedUrl, asset.displayName),
@@ -1243,7 +1245,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
           width: 72,
           height: 52,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'IMG'),
+          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'fin_media_img'.tr),
         ),
       ),
     );
@@ -1343,7 +1345,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '$mType / $dur seconds${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
+                                        '${FinanceL10n.displayMediaType(mType)} / ${'seconds_count'.trParams({'sec': '$dur'})}${asset.fileSize != null ? ' / ${FinanceL10n.formatFileSize(asset.fileSize.toString())}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
@@ -1548,7 +1550,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
     return Obx(() {
       final showSchedule = controller.expandedScheduleAdIds.contains(ad.id);
       final scheduleText = ad.scheduleType == 'shift' ? ad.shiftDisplayLabel : 'exact_slot_label'.tr;
-      final runningTimeText = '${ad.startTime} – ${ad.endTime}${ad.endsNextDay ? ' (+1d)' : ''}';
+      final runningTimeText = '${ad.startTime} – ${ad.endTime}${ad.endsNextDay ? ' (${'fin_next_day_short'.tr})' : ''}';
       final datesText = (ad.startDate.isNotEmpty || ad.endDate.isNotEmpty)
           ? '${ad.startDate.isNotEmpty ? ad.startDate : '-'} → ${ad.endDate.isNotEmpty ? ad.endDate : '-'}'
           : '-';
@@ -1859,7 +1861,7 @@ class CampaignPaymentDetailsView extends GetView<CampaignPaymentDetailsControlle
                         const SizedBox(width: 10),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () => controller.copyCode(imageUrl, 'Image URL'),
+                            onPressed: () => controller.copyCode(imageUrl, 'fin_image_url_label'.tr),
                             icon: const Icon(Icons.copy, size: 14, color: Color(0xFF10B981)),
                             label: Text(
                               'copy'.tr,

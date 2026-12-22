@@ -243,7 +243,7 @@ class AddRouteView extends GetView<AddRouteController> {
         _buildTextField(
           controller: controller.nameController,
           label: 'route_name_req'.tr,
-          hint: 'e.g. Route 7A: Rajwada to Vijay Nagar Square',
+          hint: 'route_name_hint_example'.tr,
           prefixIcon: Icons.route_rounded,
         ),
         const SizedBox(height: 12),
@@ -356,7 +356,7 @@ class AddRouteView extends GetView<AddRouteController> {
               _buildTextField(
                 controller: controller.startAddressController,
                 label: 'origin_landmark_street'.tr,
-                hint: 'e.g. MG Road, Near Rajwada Garden',
+                hint: 'fleet_hint_origin_street'.tr,
               ),
               const SizedBox(height: 10),
               Row(
@@ -387,7 +387,7 @@ class AddRouteView extends GetView<AddRouteController> {
                     child: _buildTextField(
                       controller: controller.startCityController,
                       label: 'city_label'.tr,
-                      hint: 'e.g. Indore',
+                      hint: 'fleet_hint_city_eg'.tr,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -395,7 +395,7 @@ class AddRouteView extends GetView<AddRouteController> {
                     child: _buildTextField(
                       controller: controller.startStateController,
                       label: 'state_label'.tr,
-                      hint: 'e.g. Madhya Pradesh',
+                      hint: 'fleet_hint_state_eg'.tr,
                     ),
                   ),
                 ],
@@ -449,7 +449,7 @@ class AddRouteView extends GetView<AddRouteController> {
               _buildTextField(
                 controller: controller.endAddressController,
                 label: 'destination_landmark_street'.tr,
-                hint: 'e.g. AB Road, Near C21 Mall',
+                hint: 'fleet_hint_dest_street'.tr,
               ),
               const SizedBox(height: 10),
               Row(
@@ -480,7 +480,7 @@ class AddRouteView extends GetView<AddRouteController> {
                     child: _buildTextField(
                       controller: controller.endCityController,
                       label: 'city_label'.tr,
-                      hint: 'e.g. Indore',
+                      hint: 'fleet_hint_city_eg'.tr,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -488,7 +488,7 @@ class AddRouteView extends GetView<AddRouteController> {
                     child: _buildTextField(
                       controller: controller.endStateController,
                       label: 'state_label'.tr,
-                      hint: 'e.g. Madhya Pradesh',
+                      hint: 'fleet_hint_state_eg'.tr,
                     ),
                   ),
                 ],
@@ -567,8 +567,8 @@ class AddRouteView extends GetView<AddRouteController> {
                       const SizedBox(width: 8),
                       Text(
                         controller.isComputingRoute.value
-                            ? 'Calculating via Google Routes API...'
-                            : 'Calculate via Google Routes API\n(Road Distance & Polyline)',
+                            ? 'fleet_calc_google_routes'.tr
+                            : 'fleet_calc_google_routes_btn'.tr,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -794,7 +794,7 @@ class AddRouteView extends GetView<AddRouteController> {
           _buildTextField(
             controller: stop.addressController,
             label: 'landmark_street_address'.tr,
-            hint: 'e.g. Near 56 Dukan Road Crossing',
+            hint: 'fleet_hint_stop_street'.tr,
           ),
           const SizedBox(height: 8),
 
@@ -840,7 +840,7 @@ class AddRouteView extends GetView<AddRouteController> {
                 child: _buildTextField(
                   controller: stop.etaController,
                   label: 'expected_eta'.tr,
-                  hint: 'e.g. +15 mins',
+                  hint: 'fleet_hint_eta'.tr,
                 ),
               ),
               const SizedBox(width: 10),

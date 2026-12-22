@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../data/models/trip_models.dart';
@@ -157,7 +157,7 @@ class TripDetailsController extends GetxController {
     if (raw == null || raw.trim().isEmpty) return '—';
     try {
       final dt = DateTime.parse(raw);
-      return DateFormat('hh:mm a').format(dt.toLocal());
+      return FleetL10n.formatClock12(dt.toLocal());
     } catch (_) {
       return raw;
     }
@@ -208,7 +208,7 @@ class TripDetailsController extends GetxController {
     if (vType != null && vType.isNotEmpty) {
       return vType;
     }
-    return 'Transit Bus';
+    return 'transit_bus'.tr;
   }
 
   String get fleetName {
@@ -223,7 +223,7 @@ class TripDetailsController extends GetxController {
     if (rawDriverName.isNotEmpty && rawDriverName != '—') {
       return rawDriverName;
     }
-    return 'No Driver Assigned';
+    return 'no_driver_assigned'.tr;
   }
 
   String get driverPhone {
@@ -289,36 +289,36 @@ class TripDetailsController extends GetxController {
   }
 
   String get totalDistanceStr =>
-      totalDistance > 0 ? '${totalDistance.toStringAsFixed(1)} km' : '—';
+      totalDistance > 0 ? '${totalDistance.toStringAsFixed(1)} ${'km_unit'.tr}' : '—';
   String get coveredDistanceStr =>
-      coveredDistance > 0 ? '${coveredDistance.toStringAsFixed(1)} km ($progressPercent%)' : '0.0 km (0%)';
+      coveredDistance > 0 ? '${coveredDistance.toStringAsFixed(1)} ${'km_unit'.tr} ($progressPercent%)' : '0.0 ${'km_unit'.tr} (0%)';
   String get remainingDistanceStr =>
-      totalDistance > 0 ? '${remainingDistance.toStringAsFixed(1)} km' : '—';
+      totalDistance > 0 ? '${remainingDistance.toStringAsFixed(1)} ${'km_unit'.tr}' : '—';
 
   String get etaStr {
     if (trip.value?.eta != null && trip.value!.eta.isNotEmpty) {
       return trip.value!.eta;
     }
-    return status == 'completed' ? 'Completed' : 'On Schedule';
+    return status == 'completed' ? 'completed'.tr : 'on_schedule'.tr;
   }
 
   String get currentSpeedStr {
     if (trip.value?.currentSpeed != null) {
-      return '${trip.value!.currentSpeed!.toStringAsFixed(0)} km/h';
+      return '${trip.value!.currentSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}';
     }
-    return status == 'completed' ? '0 km/h' : '—';
+    return status == 'completed' ? '0 ${'kmh_unit'.tr}' : '—';
   }
 
   String get avgSpeedStr {
     if (trip.value?.avgSpeed != null) {
-      return '${trip.value!.avgSpeed!.toStringAsFixed(0)} km/h';
+      return '${trip.value!.avgSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}';
     }
     return '—';
   }
 
   String get maxSpeedStr {
     if (trip.value?.maxSpeed != null) {
-      return '${trip.value!.maxSpeed!.toStringAsFixed(0)} km/h';
+      return '${trip.value!.maxSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}';
     }
     return '—';
   }
@@ -327,7 +327,7 @@ class TripDetailsController extends GetxController {
     if (trip.value?.punctualityStatus != null && trip.value!.punctualityStatus.isNotEmpty) {
       return trip.value!.punctualityStatus;
     }
-    return 'On Schedule';
+    return 'on_schedule'.tr;
   }
 
   String get gpsStatus {
@@ -335,7 +335,7 @@ class TripDetailsController extends GetxController {
     if (st != null && st.isNotEmpty) {
       return st.toUpperCase();
     }
-    return 'CONNECTED';
+    return 'connected_status'.tr.toUpperCase();
   }
 
   String get gpsCode {
@@ -343,7 +343,7 @@ class TripDetailsController extends GetxController {
     if (devId != null && devId.isNotEmpty && devId != 'Active Onboard') {
       return devId;
     }
-    return 'Active Onboard';
+    return 'active_onboard'.tr;
   }
 
   String get batteryFuel {
@@ -351,7 +351,7 @@ class TripDetailsController extends GetxController {
     if (fuel != null && fuel.isNotEmpty) {
       return fuel.toUpperCase();
     }
-    return 'ELECTRIC / DIESEL';
+    return 'electric_diesel_upper'.tr;
   }
 
   String get status {
@@ -371,7 +371,7 @@ class TripDetailsController extends GetxController {
     });
     Get.snackbar(
       'copied_title'.tr,
-      'Trip code $code copied to clipboard',
+      'trip_code_copied_msg'.trParams({'code': code}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,
@@ -387,7 +387,7 @@ class TripDetailsController extends GetxController {
     if (cleanPhone.isEmpty || driverPhone == '—') {
       Get.snackbar(
         'driver'.tr,
-        'Driver contact number is not available.',
+        'driver_contact_unavailable'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -402,7 +402,7 @@ class TripDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'driver'.tr,
-          'Opening dialer for $cleanPhone...',
+          'opening_dialer_for'.trParams({'phone': cleanPhone}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF6366F1),
           colorText: Colors.white,
@@ -411,7 +411,7 @@ class TripDetailsController extends GetxController {
     } catch (_) {
       Get.snackbar(
         'driver'.tr,
-        'Dialing $cleanPhone...',
+        'dialing_phone'.trParams({'phone': cleanPhone}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -431,7 +431,7 @@ class TripDetailsController extends GetxController {
     } else {
       Get.snackbar(
         'navigation'.tr,
-        'Destination coordinates or address not available.',
+        'dest_coords_unavailable'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.orangeAccent,
         colorText: Colors.white,
@@ -445,7 +445,7 @@ class TripDetailsController extends GetxController {
       } else {
         Get.snackbar(
           'navigation'.tr,
-          'Opening navigation...',
+          'opening_navigation'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF3B82F6),
           colorText: Colors.white,
@@ -454,7 +454,7 @@ class TripDetailsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'navigation'.tr,
-        'Could not launch maps navigation: $e',
+        'could_not_launch_maps'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -707,7 +707,7 @@ class TripDetailsController extends GetxController {
 
       Get.snackbar(
         'export_pdf_btn'.tr,
-        'Trip Sheet PDF saved to: ${file.path}',
+        'trip_pdf_saved_to'.trParams({'path': file.path}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
@@ -722,7 +722,7 @@ class TripDetailsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'export_pdf_btn'.tr,
-        'Export failed: $e',
+        'export_failed_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -735,43 +735,42 @@ class TripDetailsController extends GetxController {
   String _generateTripPdfText() {
     return '''%PDF-1.4
 %=======================================================
-% OFFICIAL VMOVEXA TRANSIT TRIP REPORT & TELEMETRY MANIFEST
+% ${'fleet_pdf_manifest_header'.tr}
 %=======================================================
-TRIP ID: $tripId
-DATE: ${DateTime.now().toIso8601String().substring(0, 10)}
-STATUS: ${status.toUpperCase()}
-VEHICLE: $vehicleName ($vehicleModel)
-FLEET: $fleetName
-GPS TRACKER: $gpsCode (Status: $gpsStatus)
-BATTERY / FUEL: $batteryFuel
+${'trip_id_label'.tr.toUpperCase()}: $tripId
+${'date'.tr.toUpperCase()}: ${DateTime.now().toIso8601String().substring(0, 10)}
+${'status_label'.tr.toUpperCase()}: ${status.toUpperCase()}
+${'vehicle_label'.tr.toUpperCase()}: $vehicleName ($vehicleModel)
+${'fleet_label'.tr.toUpperCase()}: $fleetName
+${'fleet_pdf_gps_tracker'.tr}: $gpsCode (${'status_label'.tr}: $gpsStatus)
+${'fuel_battery'.tr.toUpperCase()}: $batteryFuel
 
-ASSIGNED OPERATOR / DRIVER:
-Name: $driverName
-Phone: $driverPhone
-License: $driverLicense
+${'fleet_pdf_assigned_driver'.tr}:
+${'name'.tr}: $driverName
+${'phone'.tr}: $driverPhone
+${'fleet_pdf_license_label'.tr}: $driverLicense
 
-ROUTE TELEMETRY & PROGRESS:
-Origin Terminal: $origin
-Departure Time: $originTime
-Destination Terminal: $destination
-Scheduled Arrival / ETA: $destinationTime
-Total Route Distance: $totalDistanceStr
-Covered Distance: $coveredDistanceStr
-Remaining Distance: $remainingDistanceStr
-Current Speed: $currentSpeedStr
-Average Speed: $avgSpeedStr
-Punctuality: $punctualityStatus
+${'fleet_pdf_route_telemetry'.tr}:
+${'fleet_pdf_origin_terminal'.tr}: $origin
+${'fleet_pdf_departure_time'.tr}: $originTime
+${'fleet_pdf_dest_terminal'.tr}: $destination
+${'fleet_pdf_sched_eta'.tr}: $destinationTime
+${'fleet_pdf_total_dist'.tr}: $totalDistanceStr
+${'fleet_pdf_covered_dist'.tr}: $coveredDistanceStr
+${'fleet_pdf_remaining_dist'.tr}: $remainingDistanceStr
+${'fleet_pdf_current_speed'.tr}: $currentSpeedStr
+${'fleet_pdf_avg_speed'.tr}: $avgSpeedStr
+${'fleet_pdf_punctuality'.tr}: $punctualityStatus
 
-WAYPOINT TIMELINE:
-1. Departs: $origin ($originTime)
-2. Mid-Corridor Checkpoint: En Route ($coveredDistanceStr)
-3. Live Coordinates: ${lat != null && lng != null ? '$lat, $lng' : 'Tracking Active'}
-4. Arrival Terminal: $destination ($destinationTime)
+${'fleet_pdf_waypoint_timeline'.tr}:
+1. ${'fleet_trip_initiated'.tr}: $origin ($originTime)
+2. ${'fleet_corridor_checkpoint'.tr}: ($coveredDistanceStr)
+3. ${'fleet_pdf_live_coords'.tr}: ${lat != null && lng != null ? '$lat, $lng' : 'fleet_tracking_active'.tr}
+4. ${'fleet_terminal_arrival'.tr}: $destination ($destinationTime)
 
 -------------------------------------------------------
-OFFICIAL CERTIFICATION:
-This document is a certified digital transit log generated
-by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
+${'fleet_pdf_certification'.tr}:
+${'fleet_pdf_cert_body'.tr}
 -------------------------------------------------------
 ''';
   }
@@ -905,7 +904,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
       } else {
         Get.snackbar(
           'open_file'.tr,
-          'File saved at $filePath',
+          'file_saved_at_path'.trParams({'path': filePath}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF6366F1),
           colorText: Colors.white,
@@ -914,7 +913,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
     } catch (_) {
       Get.snackbar(
         'open_file'.tr,
-        'File saved at $filePath',
+        'file_saved_at_path'.trParams({'path': filePath}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,
@@ -932,7 +931,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
     if (idToEnd.isEmpty) {
       Get.snackbar(
         'error'.tr,
-        'Trip ID not available to complete.',
+        'fleet_trip_id_unavail'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -947,7 +946,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
       if (res.success) {
         Get.snackbar(
           'completed'.tr,
-          'Trip marked as completed successfully!',
+          'fleet_trip_completed_ok'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF10B981),
           colorText: Colors.white,
@@ -959,7 +958,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
           'error'.tr,
           (res.message != null && res.message!.isNotEmpty)
               ? res.message!
-              : 'Failed to complete trip.',
+              : 'fleet_trip_complete_fail'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white,
@@ -968,7 +967,7 @@ by VMOVEXA Intelligent Fleet Telematics Cloud Platform.
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Failed to complete trip: $e',
+        'fleet_trip_complete_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,

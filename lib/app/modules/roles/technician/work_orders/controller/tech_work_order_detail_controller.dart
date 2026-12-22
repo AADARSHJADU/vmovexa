@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
+import '../../utils/technician_l10n.dart';
 import 'tech_work_orders_controller.dart';
 
 class TechWorkOrderDetailController extends GetxController {
@@ -136,7 +137,7 @@ class TechWorkOrderDetailController extends GetxController {
       final overdueMins = diff.inMinutes.abs();
       final h = overdueMins ~/ 60;
       final m = overdueMins % 60;
-      final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
+      final timeStr = TechnicianL10n.formatDurationHm(h, m);
       return {
         'type': 'overdue',
         'text': '${'sla_overdue_by'.tr} $timeStr',
@@ -148,7 +149,7 @@ class TechWorkOrderDetailController extends GetxController {
       final remMins = diff.inMinutes;
       final h = remMins ~/ 60;
       final m = remMins % 60;
-      final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
+      final timeStr = TechnicianL10n.formatDurationHm(h, m);
       final isUrgent = diff.inHours < 1;
       return {
         'type': 'pending',

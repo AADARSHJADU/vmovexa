@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 
 class InvoiceListItem extends StatelessWidget {
   final InvoiceModel invoice;
@@ -20,7 +21,7 @@ class InvoiceListItem extends StatelessWidget {
 
   String _formatDate(DateTime? d) {
     if (d == null) return '—';
-    return DateFormat('dd MMM yyyy').format(d);
+    return FinanceL10n.formatDate(d);
   }
 
   String _formatCurrency(double amount) {

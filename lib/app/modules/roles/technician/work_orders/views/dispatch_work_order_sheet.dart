@@ -28,7 +28,7 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
   final _descriptionCtrl = TextEditingController();
   final _instructionsCtrl = TextEditingController();
   final _slaHoursCtrl = TextEditingController(text: '24');
-  final _etaCtrl = TextEditingController(text: '2 hours');
+  final _etaCtrl = TextEditingController(text: 'tech_eta_2_hours'.tr);
 
   String _selectedUrgency = 'normal';
 

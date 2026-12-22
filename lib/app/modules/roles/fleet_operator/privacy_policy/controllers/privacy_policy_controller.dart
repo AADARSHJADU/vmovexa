@@ -21,8 +21,8 @@ class PolicySectionItem {
 }
 
 class PrivacyPolicyController extends GetxController {
-  final RxString pageTitle = 'Fleet Operations Privacy Policy'.obs;
-  final RxString pageSubtitle = 'Depot telematics monitoring, shift log privacy, and vehicle tracking data governance'.obs;
+  final RxString pageTitle = 'privacy_fleet_title'.tr.obs;
+  final RxString pageSubtitle = 'privacy_fleet_subtitle'.tr.obs;
   final RxString version = '1.0'.obs;
 
   final RxList<PolicySectionItem> sections = <PolicySectionItem>[].obs;
@@ -96,123 +96,123 @@ class PrivacyPolicyController extends GetxController {
     final isAdv = activeRole.contains('ADV');
 
     if (isAdv) {
-      pageTitle.value = 'Advertiser Privacy & Data Policy';
-      pageSubtitle.value = 'Audience analytics privacy, aggregated impression metrics, and campaign commercial confidentiality';
+      pageTitle.value = 'privacy_adv_title'.tr;
+      pageSubtitle.value = 'privacy_adv_subtitle'.tr;
       sections.assignAll([
         PolicySectionItem(
           id: '1',
-          title: '1. Commuter Anonymization & Edge Privacy',
-          content: 'VMOVEXA transit displays and optical sensors compute aggregated demographic and footfall counts entirely at the edge. No facial images, personal identifiers, or biometric templates of commuters are captured, stored, or transmitted to cloud servers.',
+          title: 'privacy_adv_sec_1_title'.tr,
+          content: 'privacy_adv_sec_1_content'.tr,
         ),
         PolicySectionItem(
           id: '2',
-          title: '2. Aggregated Impression Telemetry & Proof-of-Play',
-          content: 'Playback logs, vehicle route telemetry, and impression verification statistics are aggregated into hourly and daily audit records. Advertisers receive detailed performance metrics without compromising individual vehicle passenger privacy.',
+          title: 'privacy_adv_sec_2_title'.tr,
+          content: 'privacy_adv_sec_2_content'.tr,
         ),
         PolicySectionItem(
           id: '3',
-          title: '3. Commercial Campaign Confidentiality',
-          content: 'Unreleased ad creatives, flight target corridors, budgeting parameters, and conversion ROI analytics remain strictly confidential and are isolated within the advertiser account under encrypted enterprise tenant boundaries.',
+          title: 'privacy_adv_sec_3_title'.tr,
+          content: 'privacy_adv_sec_3_content'.tr,
         ),
         PolicySectionItem(
           id: '4',
-          title: '4. Dynamic QR Attribution & Cookie-Free Tracking',
-          content: 'Passenger interactions with campaign QR codes use server-side session redirects without third-party tracking cookies or cross-site tracking fingerprints, ensuring full compliance with modern global data privacy standards.',
+          title: 'privacy_adv_sec_4_title'.tr,
+          content: 'privacy_adv_sec_4_content'.tr,
         ),
         PolicySectionItem(
           id: '5',
-          title: '5. Data Retention & DPDP / GDPR Compliance',
-          content: 'Campaign audit trails and proof-of-play records are retained for a statutory period of 24 months for advertiser tax reconciliation and compliance verification, after which raw logs are automatically purged.',
+          title: 'privacy_adv_sec_5_title'.tr,
+          content: 'privacy_adv_sec_5_content'.tr,
         ),
       ]);
     } else if (isFinance) {
-      pageTitle.value = 'Financial Data & Ledger Privacy Policy';
-      pageSubtitle.value = 'Banking credential security, PCI-DSS compliance, and statutory financial record retention';
+      pageTitle.value = 'privacy_fin_title'.tr;
+      pageSubtitle.value = 'privacy_fin_subtitle'.tr;
       sections.assignAll([
         PolicySectionItem(
           id: '1',
-          title: '1. Banking Encryption & PCI-DSS Compliance',
-          content: 'All payment gateway credentials, merchant tokens, bank account hashes, and UPI identifiers are processed with end-to-end TLS 1.3 encryption and strictly adhere to PCI-DSS Level 1 compliance standards.',
+          title: 'privacy_fin_sec_1_title'.tr,
+          content: 'privacy_fin_sec_1_content'.tr,
         ),
         PolicySectionItem(
           id: '2',
-          title: '2. Financial Ledger Isolation & Access Controls',
-          content: 'Tenant revenue ledgers, debit/credit entries, and settlement reconciliation logs are strictly isolated under role-based financial controls, preventing unauthorized cross-tenant exposure.',
+          title: 'privacy_fin_sec_2_title'.tr,
+          content: 'privacy_fin_sec_2_content'.tr,
         ),
         PolicySectionItem(
           id: '3',
-          title: '3. Statutory GST & Tax Audit Retention',
-          content: 'Tax invoices, SAC codes, and e-way bill records are securely archived for statutory compliance in alignment with Indian GST and corporate tax audit requirements.',
+          title: 'privacy_fin_sec_3_title'.tr,
+          content: 'privacy_fin_sec_3_content'.tr,
         ),
         PolicySectionItem(
           id: '4',
-          title: '4. Payment Gateway Security & Settlement Tokenization',
-          content: 'Payment card details and net banking authentication tokens are never stored directly on our core servers; they are tokenized via certified payment aggregators.',
+          title: 'privacy_fin_sec_4_title'.tr,
+          content: 'privacy_fin_sec_4_content'.tr,
         ),
         PolicySectionItem(
           id: '5',
-          title: '5. Audit Trail & Financial Transparency',
-          content: 'Every financial reconciliation entry, transaction dispute, and refund approval is immutably timestamped with officer credentials for periodic internal and external audits.',
+          title: 'privacy_fin_sec_5_title'.tr,
+          content: 'privacy_fin_sec_5_content'.tr,
         ),
       ]);
     } else if (isTech) {
-      pageTitle.value = 'Technician Telemetry Privacy Policy';
-      pageSubtitle.value = 'Diagnostic sensor isolation, technician geolocation handling, and hardware log security';
+      pageTitle.value = 'privacy_tech_title'.tr;
+      pageSubtitle.value = 'privacy_tech_subtitle'.tr;
       sections.assignAll([
         PolicySectionItem(
           id: '1',
-          title: '1. Diagnostic Sensor & Telemetry Isolation',
-          content: 'Telemetry and sensor diagnostic data collected during hardware installation and edge device inspection are strictly isolated to system verification and device calibration.',
+          title: 'privacy_tech_sec_1_title'.tr,
+          content: 'privacy_tech_sec_1_content'.tr,
         ),
         PolicySectionItem(
           id: '2',
-          title: '2. Geolocation & Dispatch Privacy',
-          content: 'Technician location data is accessed only during assigned work order windows to verify on-site device installations and route dispatches.',
+          title: 'privacy_tech_sec_2_title'.tr,
+          content: 'privacy_tech_sec_2_content'.tr,
         ),
         PolicySectionItem(
           id: '3',
-          title: '3. Hardware Configuration & Credential Safety',
-          content: 'All edge unit API keys, MQTT broker credentials, and firmware hashes are encrypted end-to-end and inaccessible to unauthorized parties.',
+          title: 'privacy_tech_sec_3_title'.tr,
+          content: 'privacy_tech_sec_3_content'.tr,
         ),
         PolicySectionItem(
           id: '4',
-          title: '4. Work Order Logs & Audit Governance',
-          content: 'Diagnostic history, device pairing records, and completed work orders are retained for maintenance history and operational audit compliance.',
+          title: 'privacy_tech_sec_4_title'.tr,
+          content: 'privacy_tech_sec_4_content'.tr,
         ),
       ]);
     } else {
-      pageTitle.value = 'Fleet Operations Privacy Policy';
-      pageSubtitle.value = 'Depot telematics monitoring, shift log privacy, and vehicle tracking data governance';
+      pageTitle.value = 'privacy_fleet_title'.tr;
+      pageSubtitle.value = 'privacy_fleet_subtitle'.tr;
       sections.assignAll([
         PolicySectionItem(
           id: '1',
-          title: '1. Information We Collect',
-          content: 'We collect personal identification information (Name, email address, phone number), fleet vehicle telemetry data (GPS coordinates, speed, ignition status, engine diagnostics), and depot operational logs essential for fleet monitoring and dispatch services.',
+          title: 'privacy_fleet_sec_1_title'.tr,
+          content: 'privacy_fleet_sec_1_content'.tr,
         ),
         PolicySectionItem(
           id: '2',
-          title: '2. Real-time Telemetry & GPS Tracking',
-          content: 'Real-time GPS coordinates are captured at scheduled intervals while vehicles are in operation to optimize transit routes, ensure driver and vehicle safety, calculate accurate arrival estimates, and verify proof-of-play metrics for mounted transit screens.',
+          title: 'privacy_fleet_sec_2_title'.tr,
+          content: 'privacy_fleet_sec_2_content'.tr,
         ),
         PolicySectionItem(
           id: '3',
-          title: '3. Data Security & Storage',
-          content: 'All vehicle telemetry and operator credentials are encrypted in transit via TLS 1.3 and at rest using AES-256 standards. System access is restricted to authorized personnel according to role-based access controls.',
+          title: 'privacy_fleet_sec_3_title'.tr,
+          content: 'privacy_fleet_sec_3_content'.tr,
         ),
         PolicySectionItem(
           id: '4',
-          title: '4. Third-Party Disclosures & Integrations',
-          content: 'We do not sell your personal or fleet data. Telemetry logs may be shared with municipal transit authorities, Fastag toll aggregators, or contracted emergency services strictly to fulfill regulatory obligations and emergency dispatch.',
+          title: 'privacy_fleet_sec_4_title'.tr,
+          content: 'privacy_fleet_sec_4_content'.tr,
         ),
         PolicySectionItem(
           id: '5',
-          title: '5. Data Retention & Access Rights',
-          content: 'Operational trip logs and telemetry histories are retained for a minimum of 180 days for audit compliance. Fleet operators maintain the right to inspect, correct, or request deletion of account records subject to statutory retention guidelines.',
+          title: 'privacy_fleet_sec_5_title'.tr,
+          content: 'privacy_fleet_sec_5_content'.tr,
         ),
         PolicySectionItem(
           id: '6',
-          title: '6. Shift Log Governance & Driver Privacy',
-          content: 'Driver biometric attendance and duty logs are processed exclusively for payroll verification and duty allocation, with privacy measures that prevent unauthorized surveillance during non-duty hours.',
+          title: 'privacy_fleet_sec_6_title'.tr,
+          content: 'privacy_fleet_sec_6_content'.tr,
         ),
       ]);
     }
@@ -276,7 +276,7 @@ class PrivacyPolicyController extends GetxController {
             if (item is Map) {
               list.add(PolicySectionItem(
                 id: item['id']?.toString() ?? 'sec-$i',
-                title: item['title']?.toString() ?? item['question']?.toString() ?? 'Section ${i + 1}',
+                title: item['title']?.toString() ?? item['question']?.toString() ?? 'section_numbered'.trParams({'num': '${i + 1}'}),
                 content: item['content']?.toString() ?? item['answer']?.toString() ?? item['body']?.toString() ?? '',
               ));
             }

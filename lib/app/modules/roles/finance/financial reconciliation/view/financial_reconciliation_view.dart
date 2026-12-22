@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/financial_reconciliation_controller.dart';
 import '../model/financial_reconciliation_model.dart';
 import 'start_reconciliation_view.dart';
@@ -438,7 +439,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                   ),
                 ),
                 child: Text(
-                  '● ${acc.status}',
+                  '● ${FinanceL10n.displayReconStatus(acc.status)}',
                   style: TextStyle(
                     color: isReconciled ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
                     fontSize: 10,
@@ -576,7 +577,11 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          'Page $current of $total ($count accounts)',
+          'fin_page_x_of_y_accounts'.trParams({
+            'cur': '$current',
+            'tot': '$total',
+            'cnt': '$count',
+          }),
           style: const TextStyle(color: Colors.white38, fontSize: 11),
         ),
         Row(

@@ -10,6 +10,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/driver/driver_dashboard/controller/driver_dashboard_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import '../view/document_submitted_view.dart';
 import '../view/preview_document_view.dart';
 import 'driver_documents_controller.dart';
@@ -57,11 +58,6 @@ class UploadDocumentController extends GetxController {
 
   final RxString previewQualityLabel = 'looks_good'.tr.obs;
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   @override
   void onInit() {
     super.onInit();
@@ -69,18 +65,15 @@ class UploadDocumentController extends GetxController {
       remoteUrl.value = existingUrl!;
       hasFile.value = true;
       fileName.value = existingFileName ?? existingUrl!.split('/').last;
-      fileSizeText.value = existingFileSize ?? 'Attached';
-      documentStatus.value = existingStatus ?? 'Uploaded';
+      fileSizeText.value = existingFileSize ?? 'drv_doc_attached_size'.tr;
+      documentStatus.value = existingStatus ?? 'drv_doc_uploaded'.tr;
       currentStep.value = 2; // Show preview directly
     }
   }
 
   String _formatDateTime(DateTime dt) {
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '${dt.day} $month ${dt.year}, ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    final local = dt.toLocal();
+    return '${local.day} ${DriverL10n.shortMonth(local.month)} ${local.year}, ${DriverL10n.formatClock12(local, padHour: true)}';
   }
 
   String get uploadedOnText => uploadedOnDateTime.value == null ? '—' : _formatDateTime(uploadedOnDateTime.value!);
@@ -147,7 +140,7 @@ class UploadDocumentController extends GetxController {
     remoteUrl.value = ''; // replaced by newly picked local file
     hasFile.value = true;
     fileName.value = name;
-    fileSizeText.value = '$mb MB';
+    fileSizeText.value = '$mb ${'drv_unit_mb'.tr}';
     fileType.value = ext;
     uploadedOnDateTime.value = DateTime.now();
 
@@ -256,7 +249,7 @@ class UploadDocumentController extends GetxController {
       }
 
       if (uploadedUrl == null || uploadedUrl.isEmpty) {
-        throw Exception('Server did not return a valid file URL for uploaded document.');
+        throw Exception('drv_err_missing_upload_url'.tr);
       }
 
       // Map doc title to valid API type (license, aadhaar, pan, medical, badge, insurance)
@@ -278,8 +271,8 @@ class UploadDocumentController extends GetxController {
       }
 
       // 2. Register document via POST /me/driver/documents
-      final finalFileName = fileName.value.isNotEmpty ? fileName.value : (uploadedFileName ?? 'Document');
-      final finalFileSize = fileSizeText.value.isNotEmpty ? fileSizeText.value : (uploadedFileSize ?? 'Attached');
+      final finalFileName = fileName.value.isNotEmpty ? fileName.value : (uploadedFileName ?? 'drv_doc_fallback'.tr);
+      final finalFileSize = fileSizeText.value.isNotEmpty ? fileSizeText.value : (uploadedFileSize ?? 'drv_doc_attached_size'.tr);
 
       await _driverService.uploadDocumentRecord(
         type: apiType,

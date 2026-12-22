@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import '../../utils/finance_l10n.dart';
 
 /// Payment status kind for UI themes
 enum PaymentStatusKind { paid, pending, failed, refunded, other }
@@ -286,9 +286,9 @@ class PaymentDetailModel {
 
     final rawClientType = (json['client_type'] ?? '').toString();
     final readableClientTypeStr = rawClientType == 'app'
-        ? 'Mobile App'
+        ? 'fin_client_mobile_app'.tr
         : rawClientType == 'web'
-            ? 'Web'
+            ? 'fin_client_web'.tr
             : rawClientType.replaceAll('_', ' ');
 
     final currencyStr = (json['currency'] ?? 'INR').toString().toUpperCase();
@@ -561,29 +561,12 @@ class PaymentDetailModel {
   }
 
   static String _formatDisplayDateTime(DateTime dt) {
-    return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+    return FinanceL10n.formatDateTime(dt);
   }
 
   static String _formatMethodLabel(String? raw) {
     if (raw == null || raw.isEmpty) return '—';
-    final map = {
-      'upi': 'UPI',
-      'upi_manual': 'UPI (Manual)',
-      'netbanking': 'Net Banking',
-      'bank_transfer': 'Bank Transfer',
-      'bank_wire': 'Bank Wire',
-      'neft': 'NEFT',
-      'rtgs': 'RTGS',
-      'imps': 'IMPS',
-      'cheque': 'Cheque',
-      'demand_draft': 'Demand Draft',
-      'cash': 'Cash',
-      'card': 'Card',
-      'razorpay': 'Razorpay',
-      'stripe': 'Stripe',
-      'other': 'Other',
-    };
-    return map[raw.toLowerCase()] ?? raw.replaceAll('_', ' ').toUpperCase();
+    return FinanceL10n.displayPaymentMethod(raw);
   }
 
   static String _formatPurposeLabel(String raw) {

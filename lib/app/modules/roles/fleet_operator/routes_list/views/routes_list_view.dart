@@ -404,7 +404,7 @@ class RoutesListView extends GetView<RoutesListController> {
               const SizedBox(height: 6),
               Text(
                 controller.searchQuery.value.isNotEmpty
-                    ? 'No corridors match "${controller.searchQuery.value}".'
+                    ? 'no_corridors_match_query'.trParams({'query': controller.searchQuery.value})
                     : 'create_first_route'.tr,
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 textAlign: TextAlign.center,
@@ -476,15 +476,15 @@ class RoutesListView extends GetView<RoutesListController> {
     if (route.isActive) {
       statusColor = const Color(0xFF10B981);
       statusBg = const Color(0xFF10B981).withValues(alpha: 0.15);
-      statusLabel = 'Active';
+      statusLabel = 'active_status_label'.tr;
     } else if (route.isPending) {
       statusColor = const Color(0xFFF59E0B);
       statusBg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
-      statusLabel = 'Pending Approval';
+      statusLabel = 'pending_approval'.tr;
     } else {
       statusColor = const Color(0xFFEF4444);
       statusBg = const Color(0xFFEF4444).withValues(alpha: 0.15);
-      statusLabel = 'Rejected';
+      statusLabel = 'status_rejected'.tr;
     }
 
     return Container(
@@ -726,12 +726,12 @@ class RoutesListView extends GetView<RoutesListController> {
                   children: [
                     _buildMetricChip(
                       icon: Icons.straighten_rounded,
-                      text: route.totalDistanceKm > 0 ? '${route.totalDistanceKm} km' : '— km',
+                      text: route.totalDistanceKm > 0 ? '${route.totalDistanceKm} ${'km_unit'.tr}' : '— ${'km_unit'.tr}',
                       color: const Color(0xFF38BDF8),
                     ),
                     _buildMetricChip(
                       icon: Icons.timer_outlined,
-                      text: route.totalDurationMin > 0 ? '~${route.totalDurationMin} min' : '— min',
+                      text: route.totalDurationMin > 0 ? '~${route.totalDurationMin} ${'min_short'.tr}' : '— ${'min_short'.tr}',
                       color: const Color(0xFFA78BFA),
                     ),
                     _buildMetricChip(

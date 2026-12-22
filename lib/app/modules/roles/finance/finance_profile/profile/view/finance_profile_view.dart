@@ -70,7 +70,7 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                           title: 'personal_profile_settings'.tr,
                           subtitle: 'personal_profile_sub'.tr,
                           onTap: controller.onPersonalProfileSettingsTap,
-                          trailingText: 'Edit →',
+                          trailingText: '${'edit'.tr} →',
                         ),
                         _MenuItem(
                           icon: Icons.lock_outline,

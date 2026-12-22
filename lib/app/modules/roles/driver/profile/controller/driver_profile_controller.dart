@@ -199,7 +199,7 @@ class DriverProfileController extends GetxController {
           driverMap?['assignedBusNumber']?.toString(),
           driverMap?['assigned_bus_no']?.toString(),
           driverMap?['assigned_bus_id'] != null
-              ? 'Bus #${driverMap!['assigned_bus_id']}'
+              ? 'drv_bus_numbered'.trParams({'id': '${driverMap!['assigned_bus_id']}'})
               : null,
         ]) ??
         'Unassigned';

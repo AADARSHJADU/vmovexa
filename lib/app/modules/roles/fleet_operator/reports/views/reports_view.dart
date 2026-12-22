@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/fleet_l10n_helper.dart';
 
 class ReportsView extends StatelessWidget {
   const ReportsView({super.key});
@@ -121,24 +122,24 @@ class ReportsView extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
-                Icon(
+              children: [
+                const Icon(
                   Icons.calendar_today_rounded,
                   color: Colors.white,
                   size: 11,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
-                  '12 May – 20 May 2025',
-                  style: TextStyle(
+                  'sample_date_range_reports'.tr,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,
                 ),
-                SizedBox(width: 4),
-                Icon(
+                const SizedBox(width: 4),
+                const Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: Colors.white,
                   size: 12,
@@ -420,15 +421,15 @@ class ReportsView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDonutLegendItem('Bhopal', '21.3%', const Color(0xFF3B82F6)),
+                    _buildDonutLegendItem('city_bhopal'.tr, '21.3%', const Color(0xFF3B82F6)),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('Indore', '17.8%', const Color(0xFF10B981)),
+                    _buildDonutLegendItem('city_indore'.tr, '17.8%', const Color(0xFF10B981)),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('Jabalpur', '15.3%', const Color(0xFF8B5CF6)),
+                    _buildDonutLegendItem('city_jabalpur'.tr, '15.3%', const Color(0xFF8B5CF6)),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('Gwalior', '12.9%', const Color(0xFFF59E0B)),
+                    _buildDonutLegendItem('city_gwalior'.tr, '12.9%', const Color(0xFFF59E0B)),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('Ujjain', '9.5%', const Color(0xFFEF4444)),
+                    _buildDonutLegendItem('city_ujjain'.tr, '9.5%', const Color(0xFFEF4444)),
                   ],
                 ),
               ],
@@ -458,7 +459,7 @@ class ReportsView extends StatelessWidget {
     final List<Map<String, dynamic>> items = [
       {
         'rank': 1,
-        'title': 'Road Safety Awareness',
+        'title': 'campaign_road_safety'.tr,
         'scans': '2,152',
         'unique': '1,542',
         'rate': '2.85%',
@@ -467,7 +468,7 @@ class ReportsView extends StatelessWidget {
       },
       {
         'rank': 2,
-        'title': 'Monsoon Preparedness',
+        'title': 'campaign_monsoon_prep'.tr,
         'scans': '1,842',
         'unique': '1,321',
         'rate': '2.42%',
@@ -476,7 +477,7 @@ class ReportsView extends StatelessWidget {
       },
       {
         'rank': 3,
-        'title': 'Clean City Initiative',
+        'title': 'campaign_clean_city'.tr,
         'scans': '1,596',
         'unique': '1,134',
         'rate': '2.18%',
@@ -485,7 +486,7 @@ class ReportsView extends StatelessWidget {
       },
       {
         'rank': 4,
-        'title': 'Dengue Prevention Drive',
+        'title': 'campaign_dengue_drive'.tr,
         'scans': '1,254',
         'unique': '964',
         'rate': '1.95%',
@@ -691,7 +692,8 @@ class ReportsPerformanceTrendPainter extends CustomPainter {
     final double chartHeight = size.height - 24;
     final double chartWidth = size.width - 24;
 
-    final List<String> dates = ['12 May', '13 May', '14 May', '15 May', '16 May', '17 May', '18 May', '19 May', '20 May'];
+    final may = FleetL10n.shortMonth(5);
+    final List<String> dates = ['12 $may', '13 $may', '14 $may', '15 $may', '16 $may', '17 $may', '18 $may', '19 $may', '20 $may'];
     final double stepX = chartWidth / (dates.length - 1);
 
     // Impressions (blue)
@@ -967,9 +969,9 @@ class ReportsQrLocationDonutPainter extends CustomPainter {
 
     // Draw center total Scans
     final countPainter = TextPainter(
-      text: const TextSpan(
-        text: '8,642\nTotal',
-        style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold, height: 1.2),
+      text: TextSpan(
+        text: '8,642\n${'total'.tr}',
+        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold, height: 1.2),
       ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,

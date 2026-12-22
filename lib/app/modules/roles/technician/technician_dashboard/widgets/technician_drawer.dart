@@ -8,6 +8,7 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/technician/home/controller/home_controller.dart';
 import 'package:vmovexa/app/modules/roles/technician/profile/controller/profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/technician_l10n.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../controller/technician_dashboard_controller.dart';
 
@@ -204,7 +205,7 @@ class TechnicianDrawer extends StatelessWidget {
       final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
       final userName = (homeCtrl != null && homeCtrl.technicianName.value.isNotEmpty)
           ? homeCtrl.technicianName.value
-          : (user?.name ?? 'Central Technician');
+          : (user?.name ?? 'tech_central_technician'.tr);
       final userEmail = (homeCtrl != null && homeCtrl.technicianEmail.value.isNotEmpty)
           ? homeCtrl.technicianEmail.value
           : (user?.email ?? 'tech@vmovexa.com');
@@ -275,7 +276,7 @@ class TechnicianDrawer extends StatelessWidget {
                       border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
                     ),
                     child: Text(
-                      userRole.replaceAll('ROLE-', '').replaceAll('-', ' '),
+                      TechnicianL10n.displayRole(userRole),
                       style: const TextStyle(
                         color: Color(0xFF818CF8),
                         fontSize: 9,

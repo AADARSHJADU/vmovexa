@@ -196,7 +196,7 @@ class MyRouteController extends GetxController {
 
       Get.snackbar(
         'driver_routes.live_in_transit'.tr,
-        tripRes.message ?? 'Trip started! You are now live on route.',
+        tripRes.message ?? 'drv_trip_started_msg'.tr,
         backgroundColor: const Color(0xFF15151F),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -235,7 +235,7 @@ class MyRouteController extends GetxController {
 
       Get.snackbar(
         'driver_routes.shift_run_completed'.tr,
-        endRes.message ?? 'Trip completed successfully and archived to your log!',
+        endRes.message ?? 'drv_trip_completed_msg'.tr,
         backgroundColor: const Color(0xFF15151F),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

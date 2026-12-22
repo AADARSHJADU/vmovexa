@@ -128,7 +128,7 @@ class CampaignMediaAsset {
       fileUrl: json['file_url']?.toString() ?? json['fileUrl']?.toString() ?? json['url']?.toString() ?? '',
       mediaType: (json['media_type'] ?? json['mediaType'] ?? json['type'] ?? 'image').toString().toLowerCase(),
       durationSec: int.tryParse((json['display_duration_sec'] ?? json['duration_sec'] ?? json['duration'] ?? 15).toString()) ?? 15,
-      resolution: json['resolution']?.toString() ?? 'Standard',
+      resolution: json['resolution']?.toString() ?? 'type_standard'.tr,
     );
   }
 }
@@ -239,7 +239,7 @@ class CampaignPaymentModel {
     final titleStr = json['title']?.toString() ??
         json['name']?.toString() ??
         json['campaign_name']?.toString() ??
-        'Commercial Campaign';
+        'fin_commercial_campaign'.tr;
 
     final brandStr = json['brand_name']?.toString() ?? json['brand']?.toString() ?? '';
     final statusStr = (json['status'] ?? 'pending').toString().toLowerCase();
@@ -343,7 +343,7 @@ class CampaignPaymentModel {
       paymentMethod: json['payment_method']?.toString() ?? pmt?['method']?.toString(),
       paymentToken: json['payment_token']?.toString() ?? json['token']?.toString(),
       scheduleStatus: json['schedule_status']?.toString(),
-      slotType: json['slot_type']?.toString() ?? 'Exclusive',
+      slotType: json['slot_type']?.toString() ?? 'fin_slot_exclusive'.tr,
       durationPerPlaySec: int.tryParse(json['duration_per_play_sec']?.toString() ?? '15') ?? 15,
       startDate: start,
       endDate: end,
@@ -351,7 +351,7 @@ class CampaignPaymentModel {
       broadcastStartTime: startT,
       broadcastEndTime: endT,
       activeDaysFormatted: daysStr,
-      frequency: json['frequency']?.toString() ?? 'Daily loop',
+      frequency: json['frequency']?.toString() ?? 'fin_freq_daily_loop'.tr,
       clientName: clientN,
       clientCompany: clientC,
       clientPhone: clientP,

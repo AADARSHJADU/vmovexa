@@ -1120,7 +1120,7 @@ class RouteDetailsView extends GetView<RouteDetailsController> {
                       if (stop.distanceKm > 0)
                         _buildStopMetaText('${'distance_label'.tr} ${stop.distanceKm} ${'km_short'.tr}'),
                       if (stop.geofenceRadius > 0)
-                        _buildStopMetaText('${'geofence_label'.tr} ${stop.geofenceRadius}m'),
+                        _buildStopMetaText('${'geofence_label'.tr} ${stop.geofenceRadius}${'unit_m'.tr}'),
                     ],
                   ),
                 ],

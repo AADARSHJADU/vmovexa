@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/technician_l10n.dart';
 import '../controller/tech_support_history_controller.dart';
 import '../model/tech_help_support_models.dart';
 
@@ -318,7 +319,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                     border: Border.all(color: ticket.priorityColor.withOpacity(0.4)),
                   ),
                   child: Text(
-                    ticket.priority.toUpperCase(),
+                    TechnicianL10n.displayPriority(ticket.priority).toUpperCase(),
                     style: TextStyle(
                       color: ticket.priorityColor,
                       fontSize: 8.5,
@@ -335,7 +336,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                     border: Border.all(color: ticket.statusColor.withOpacity(0.4)),
                   ),
                   child: Text(
-                    ticket.status.toUpperCase(),
+                    TechnicianL10n.displayTicketStatus(ticket.status).toUpperCase(),
                     style: TextStyle(
                       color: ticket.statusColor,
                       fontSize: 9,
@@ -382,7 +383,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    ticket.category,
+                    TechnicianL10n.displayTicketCategory(ticket.category),
                     style: const TextStyle(color: Colors.white60, fontSize: 10),
                   ),
                 ),

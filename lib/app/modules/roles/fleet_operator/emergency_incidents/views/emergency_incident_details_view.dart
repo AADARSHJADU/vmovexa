@@ -1,13 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../data/models/incident_model.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
+import '../../utils/fleet_l10n_helper.dart';
 import '../controllers/emergency_incidents_controller.dart';
 
 class EmergencyIncidentDetailsView extends GetView<EmergencyIncidentsController> {
@@ -248,7 +248,7 @@ class EmergencyIncidentDetailsView extends GetView<EmergencyIncidentsController>
 
   Widget _buildHeaderCard(IncidentItemModel inc) {
     final dateStr = inc.createdAt != null && inc.createdAt!.isNotEmpty
-        ? DateFormat('dd MMM yyyy · hh:mm a').format(DateTime.tryParse(inc.createdAt!) ?? DateTime.now())
+        ? FleetL10n.formatDateTime(DateTime.tryParse(inc.createdAt!) ?? DateTime.now())
         : 'recorded'.tr;
 
     final isResolved = ['resolved', 'closed'].contains(inc.status.toLowerCase());

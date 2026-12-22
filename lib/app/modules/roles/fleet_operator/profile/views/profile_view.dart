@@ -297,7 +297,7 @@ class ProfileView extends StatelessWidget {
   Widget _buildAvatarFallback(String name) {
     final initials = name.trim().isNotEmpty
         ? name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join().toUpperCase()
-        : 'OP';
+        : 'op_initials_fallback'.tr;
     return Center(
       child: Text(
         initials,

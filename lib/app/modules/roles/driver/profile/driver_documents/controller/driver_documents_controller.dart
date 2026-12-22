@@ -9,6 +9,7 @@ import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 
 class DriverDocumentsController extends GetxController {
   static DriverDocumentsController get to => Get.find<DriverDocumentsController>();
@@ -83,7 +84,7 @@ class DriverDocumentsController extends GetxController {
         if (rej != null && rej.isNotEmpty) {
           rejectionReason.value = rej;
         } else if (isRejected.value) {
-          rejectionReason.value = 'Documents failed compliance check. Please re-upload legible files.';
+          rejectionReason.value = 'drv_doc_rejected_reason'.tr;
         }
 
         final isDocVerified = p.documentsVerified ?? p.verified ?? p.aadhaarVerified ?? false;
@@ -202,8 +203,8 @@ class DriverDocumentsController extends GetxController {
       }
 
       final info = requiredTypes[normKey] ?? {
-        'title': doc.typeLabel ?? _capitalize(rawKey.isNotEmpty ? rawKey : 'Document'),
-        'category': doc.typeLabel ?? 'Compliance Document',
+        'title': doc.typeLabel ?? _capitalize(rawKey.isNotEmpty ? rawKey : 'drv_doc_fallback'.tr),
+        'category': doc.typeLabel ?? 'drv_doc_compliance'.tr,
         'icon': Icons.description_outlined,
         'mandatory': false,
       };
@@ -215,12 +216,12 @@ class DriverDocumentsController extends GetxController {
         validText = 'valid_till_prefix'.trParams({'date': doc.expiryDate!});
       }
 
-      final fileName = doc.fileName ?? (doc.url != null ? doc.url!.split('/').last : 'Document Attached');
+      final fileName = doc.fileName ?? (doc.url != null ? doc.url!.split('/').last : 'drv_doc_attached_file'.tr);
 
       result.add(DocumentRequirement(
         id: doc.id ?? normKey,
-        title: info['title'] as String,
-        category: info['category'] as String,
+        title: DriverL10n.localizeDocTitle(normKey, info['title'] as String),
+        category: DriverL10n.localizeDocCategory(normKey, info['category'] as String),
         docType: normKey,
         icon: info['icon'] as IconData,
         isMandatory: info['mandatory'] as bool,
@@ -239,8 +240,8 @@ class DriverDocumentsController extends GetxController {
       if (!matchedSlots.contains(key)) {
         result.add(DocumentRequirement(
           id: key,
-          title: info['title'] as String,
-          category: info['category'] as String,
+          title: DriverL10n.localizeDocTitle(key, info['title'] as String),
+          category: DriverL10n.localizeDocCategory(key, info['category'] as String),
           docType: key,
           icon: info['icon'] as IconData,
           isMandatory: info['mandatory'] as bool,

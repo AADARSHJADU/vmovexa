@@ -24,8 +24,8 @@ class AddDepotController extends GetxController {
 
   // Location
   final addressController = TextEditingController();
-  final cityController = TextEditingController(text: 'Indore');
-  final stateController = TextEditingController(text: 'Madhya Pradesh');
+  final cityController = TextEditingController(text: 'default_city_indore'.tr);
+  final stateController = TextEditingController(text: 'default_state_mp'.tr);
   final pincodeController = TextEditingController();
   final latitudeController = TextEditingController(text: '22.7533');
   final longitudeController = TextEditingController(text: '75.8937');

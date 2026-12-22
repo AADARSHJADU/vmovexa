@@ -1231,7 +1231,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         children: [
                           Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 2),
-                          Text('${AdvertiserL10n.mediaType(item.type)} • ${item.size} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                          Text('${AdvertiserL10n.mediaType(item.type)} • ${AdvertiserL10n.mediaSize(item.size)} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                         ],
                       ),
                     ),
@@ -2119,9 +2119,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           items: [
             {'label': 'campaign_name_label'.tr, 'value': controller.nameController.text},
             {'label': 'brand_name_label'.tr, 'value': controller.brandNameController.text},
-            {'label': 'campaign_type_label'.tr, 'value': controller.selectedCampaignType.value},
-            {'label': 'objective_label'.tr, 'value': controller.selectedObjective.value},
-            {'label': 'campaign_category_label'.tr, 'value': controller.selectedCategory.value},
+            {'label': 'campaign_type_label'.tr, 'value': controller.getCampaignTypeLabel(controller.selectedCampaignType.value)},
+            {'label': 'objective_label'.tr, 'value': controller.getObjectiveLabel(controller.selectedObjective.value)},
+            {'label': 'campaign_category_label'.tr, 'value': controller.getCategoryLabel(controller.selectedCategory.value)},
           ],
         ),
         const SizedBox(height: 10),
@@ -2634,12 +2634,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   }
 
   String _formatTime12Hour(String hhmm) {
-    try {
-      final parsed = DateFormat('HH:mm').parse(hhmm.trim());
-      return DateFormat('hh:mm a').format(parsed);
-    } catch (_) {
-      return hhmm;
-    }
+    return AdvertiserL10n.formatHhmm12(hhmm);
   }
 
   Widget _buildStep2AdsAndTargeting(BuildContext context) {

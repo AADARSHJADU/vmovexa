@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
 import 'shared_widgets.dart';
 
@@ -41,6 +42,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   label: 'screen_timeout'.tr,
                   value: controller.screenTimeout.value,
                   items: controller.screenTimeoutOptions,
+                  labelBuilder: TechnicianL10n.displayHardwareOption,
                   onChanged: controller.setScreenTimeout,
                 ),
               ),
@@ -51,6 +53,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   label: 'display_mode'.tr,
                   value: controller.displayMode.value,
                   items: controller.displayModeOptions,
+                  labelBuilder: TechnicianL10n.displayHardwareOption,
                   onChanged: controller.setDisplayMode,
                 ),
               ),
@@ -61,6 +64,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   label: 'screen_orientation'.tr,
                   value: controller.screenOrientation.value,
                   items: controller.screenOrientationOptions,
+                  labelBuilder: TechnicianL10n.displayHardwareOption,
                   onChanged: controller.setScreenOrientation,
                 ),
               ),
@@ -110,6 +114,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   label: 'audio_source'.tr,
                   value: controller.audioSource.value,
                   items: controller.audioSourceOptions,
+                  labelBuilder: TechnicianL10n.displayHardwareOption,
                   onChanged: controller.setAudioSource,
                 ),
               ),
@@ -146,6 +151,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   label: 'power_mode'.tr,
                   value: controller.powerMode.value,
                   items: controller.powerModeOptions,
+                  labelBuilder: TechnicianL10n.displayHardwareOption,
                   onChanged: controller.setPowerMode,
                 ),
               ),
@@ -193,11 +199,11 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
           child: TextField(
             controller: controller,
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               border: InputBorder.none,
               isDense: true,
-              hintText: '06:00 AM',
-              hintStyle: TextStyle(color: Colors.white30, fontSize: 12),
+              hintText: '06:00 ${'am_label'.tr}',
+              hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
             ),
           ),
         ),

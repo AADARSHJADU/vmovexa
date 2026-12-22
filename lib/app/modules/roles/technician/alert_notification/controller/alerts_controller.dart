@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/notification_model.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/technician_l10n.dart';
 import '../model/alert_item_model.dart';
 
 class AlertsController extends GetxController {
@@ -89,8 +90,8 @@ class AlertsController extends GetxController {
             title: n.title,
             message: n.body,
             deviceId: n.metadata['deviceId']?.toString() ?? 'VMX-DEV-${n.id}',
-            vehicleNumber: n.metadata['vehicleNumber']?.toString() ?? 'Fleet Vehicle',
-            depotLocation: n.metadata['depot']?.toString() ?? 'Depot',
+            vehicleNumber: n.metadata['vehicleNumber']?.toString() ?? 'tech_fleet_vehicle'.tr,
+            depotLocation: n.metadata['depot']?.toString() ?? 'depot'.tr,
             timestamp: DateTime.tryParse(n.createdAt) ?? DateTime.now(),
             severity: sev,
             isRead: n.isRead.value,
@@ -160,7 +161,7 @@ class AlertsController extends GetxController {
     } catch (_) {}
     Get.toNamed(Routes.DEVICE_DIAGNOSTICS, arguments: {
       'deviceId': alert.deviceId,
-      'deviceType': 'Display Device',
+      'deviceType': 'tech_display_device'.tr,
       'vehicleNumber': alert.vehicleNumber,
     });
   }
@@ -182,19 +183,5 @@ class AlertsController extends GetxController {
   void onBackPressed() => Get.back();
 
   // ---------------- Timestamp formatting ----------------
-  String formatTimestamp(DateTime dt) {
-    final now = DateTime.now();
-    final isToday = dt.year == now.year && dt.month == now.month && dt.day == now.day;
-    final yesterday = now.subtract(const Duration(days: 1));
-    final isYesterday = dt.year == yesterday.year && dt.month == yesterday.month && dt.day == yesterday.day;
-
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    final time = '${hour12.toString().padLeft(2, '0')}:$minute $period';
-
-    if (isToday) return time;
-    if (isYesterday) return 'Yesterday $time';
-    return '${dt.day}/${dt.month}/${dt.year} $time';
-  }
+  String formatTimestamp(DateTime dt) => TechnicianL10n.formatRecentDateTime(dt);
 }

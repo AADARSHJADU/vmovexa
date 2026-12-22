@@ -459,14 +459,22 @@ class GovBillingInvoicesController extends GetxController {
   }
 
   String _formatDate(dynamic d) {
-    if (d == null) return DateFormat('MM/dd/yyyy').format(DateTime.now());
-    if (d is DateTime) return DateFormat('MM/dd/yyyy').format(d);
-    try {
-      final parsed = DateTime.parse(d.toString());
-      return DateFormat('MM/dd/yyyy').format(parsed);
-    } catch (_) {
-      return d.toString();
+    DateTime parsed;
+    if (d == null) {
+      parsed = DateTime.now();
+    } else if (d is DateTime) {
+      parsed = d;
+    } else {
+      try {
+        parsed = DateTime.parse(d.toString());
+      } catch (_) {
+        return d.toString();
+      }
     }
+    final local = parsed.toLocal();
+    final dd = local.day.toString().padLeft(2, '0');
+    final mon = GovernmentDashboardController.localizedMonth(local.month);
+    return '$dd $mon ${local.year}';
   }
 
   // KPI Summary Computations
@@ -673,7 +681,7 @@ class GovBillingInvoicesController extends GetxController {
       <b>${_escapeHtml('gov_billing.invoice_id_label'.tr)}:</b> ${_escapeHtml(inv.id)}<br>
       <b>${_escapeHtml('receipt_date_label'.tr)}:</b> ${_escapeHtml(inv.date)}<br>
       <b>${_escapeHtml('gov_billing.due_date_label'.tr)}:</b> ${_escapeHtml(dueDateVal)}<br>
-      <b>${_escapeHtml('receipt_payment_status_label'.tr)}:</b> <span class="badge $statusBadgeClass">${_escapeHtml(inv.status.toUpperCase())}</span>
+      <b>${_escapeHtml('receipt_payment_status_label'.tr)}:</b> <span class="badge $statusBadgeClass">${_escapeHtml((inv.isPaid ? 'gov_billing.tab_paid'.tr : 'gov_billing.tab_pending'.tr).toUpperCase())}</span>
     </div>
   </div>
 
@@ -695,10 +703,10 @@ class GovBillingInvoicesController extends GetxController {
     <div class="section-title">${_escapeHtml('receipt_line_items'.tr)}</div>
     <div>1. ${_escapeHtml('gov_billing.line_item_desc'.tr)}</div>
     <table>
-      <tr><td>${_escapeHtml('receipt_base_amount'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.baseAmount)}</td></tr>
-      <tr><td>${_escapeHtml('cgst_rate_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
-      <tr><td>${_escapeHtml('sgst_rate_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
-      <tr class="total"><td>${_escapeHtml('gov_billing.total_amount_label'.tr)}</td><td class="num">INR ${currencyFormat.format(inv.amount)}</td></tr>
+      <tr><td>${_escapeHtml('receipt_base_amount'.tr)}</td><td class="num">${_escapeHtml('gov_billing.currency_inr'.tr)} ${currencyFormat.format(inv.baseAmount)}</td></tr>
+      <tr><td>${_escapeHtml('cgst_rate_label'.tr)}</td><td class="num">${_escapeHtml('gov_billing.currency_inr'.tr)} ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
+      <tr><td>${_escapeHtml('sgst_rate_label'.tr)}</td><td class="num">${_escapeHtml('gov_billing.currency_inr'.tr)} ${currencyFormat.format(inv.gstAmount / 2)}</td></tr>
+      <tr class="total"><td>${_escapeHtml('gov_billing.total_amount_label'.tr)}</td><td class="num">${_escapeHtml('gov_billing.currency_inr'.tr)} ${currencyFormat.format(inv.amount)}</td></tr>
     </table>
   </div>
 

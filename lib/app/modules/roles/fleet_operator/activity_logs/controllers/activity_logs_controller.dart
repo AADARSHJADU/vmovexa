@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/activity_log_model.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
+import '../../utils/fleet_l10n_helper.dart';
 
 class ActivityLogsController extends GetxController {
   final FleetService _fleetService = FleetService.to;
@@ -174,13 +175,20 @@ class ActivityLogsController extends GetxController {
   }
 
   String get paginationRangeText {
-    if (totalItems == 0) return 'Showing 0 - 0 of 0 entries';
+    if (totalItems == 0) return 'showing_entries_zero'.tr;
     final start = (currentPage.value - 1) * pageSize.value + 1;
     final end = min(currentPage.value * pageSize.value, totalItems);
-    return 'Showing $start - $end of $totalItems entries';
+    return 'showing_entries_range'.trParams({
+      'start': '$start',
+      'end': '$end',
+      'total': '$totalItems',
+    });
   }
 
-  String get pageIndicatorText => 'Page ${currentPage.value} of $totalPages';
+  String get pageIndicatorText => 'page_of_total'.trParams({
+        'page': '${currentPage.value}',
+        'total': '$totalPages',
+      });
 
   bool get canPrev => currentPage.value > 1;
   bool get canNext => currentPage.value < totalPages;
@@ -288,14 +296,24 @@ class ActivityLogsController extends GetxController {
       return;
     }
 
-    final headers = ['ID', 'Timestamp', 'Severity', 'Category', 'Action', 'User', 'Email', 'Role', 'IP Address'];
+    final headers = [
+      'csv_id'.tr,
+      'csv_timestamp'.tr,
+      'csv_severity'.tr,
+      'csv_category'.tr,
+      'csv_action'.tr,
+      'csv_user'.tr,
+      'csv_email'.tr,
+      'csv_role'.tr,
+      'csv_ip_address'.tr,
+    ];
     final rows = <String>[headers.join(',')];
 
     for (final l in filteredLogs) {
       rows.add([
         l.id,
         '"${l.createdAt.isNotEmpty ? l.createdAt : l.timestamp}"',
-        '"${l.severity}"',
+        '"${FleetL10n.severityLabel(l.severity)}"',
         '"${l.category}"',
         '"${l.action.replaceAll('"', '""')}"',
         '"${l.actorName.replaceAll('"', '""')}"',

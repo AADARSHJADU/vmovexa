@@ -5,6 +5,7 @@ import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../controllers/dashboard_controller.dart';
 
 class FleetOpDrawer extends StatelessWidget {
@@ -24,7 +25,7 @@ class FleetOpDrawer extends StatelessWidget {
             // Drawer Header with Live Profile Avatar
             Obx(() {
               final user = controller.user.value ?? (Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null);
-              final userName = user?.name ?? 'Fleet Operator';
+              final userName = user?.name ?? 'fleet_operator'.tr;
               final userEmail = user?.email ?? 'operator@vmovexa.com';
               final userRole = user?.role ?? 'ROLE-FLEET-OPERATOR';
               final rawAvatar = user?.avatarUrl;
@@ -97,7 +98,7 @@ class FleetOpDrawer extends StatelessWidget {
                                 border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
                               ),
                               child: Text(
-                                userRole.replaceAll('ROLE-', '').replaceAll('-', ' '),
+                                FleetL10n.roleLabel(userRole),
                                 style: const TextStyle(
                                   color: Color(0xFF818CF8),
                                   fontSize: 9,

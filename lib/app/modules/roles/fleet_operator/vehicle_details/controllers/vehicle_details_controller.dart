@@ -61,7 +61,9 @@ class VehicleDetailsController extends GetxController {
     final v = vehicle.value;
     if (v == null) return 'general_fleet'.tr;
     if (v.fleetName != null && v.fleetName!.trim().isNotEmpty) return v.fleetName!;
-    if (v.fleetId != null && v.fleetId.toString().isNotEmpty) return 'Fleet #${v.fleetId}';
+    if (v.fleetId != null && v.fleetId.toString().isNotEmpty) {
+      return 'fleet_numbered'.trParams({'id': '${v.fleetId}'});
+    }
     return 'general_fleet'.tr;
   }
 
@@ -104,7 +106,9 @@ class VehicleDetailsController extends GetxController {
     final assigned = vehicle.value?.assignedDriverName?.trim() ?? '';
     if (assigned.isNotEmpty) return assigned;
     final dId = vehicle.value?.assignedDriverId;
-    if (dId != null && dId.toString().isNotEmpty) return 'Driver #$dId';
+    if (dId != null && dId.toString().isNotEmpty) {
+      return 'driver_numbered'.trParams({'id': '$dId'});
+    }
     return 'unassigned'.tr;
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/hardware_config_controller.dart';
+import '../../utils/technician_l10n.dart';
 import 'shared_widgets.dart';
 
 class SystemSettingsTab extends GetView<HardwareConfigController> {
@@ -44,7 +45,12 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
               children: [
                 _infoTile('mac_address_label'.tr, (dev != null && dev.mac.isNotEmpty) ? dev.mac : '—', isMonospace: true),
                 _infoTile('box_id_label'.tr, (dev != null && dev.boxId.isNotEmpty) ? dev.boxId : (dev?.id?.toString() ?? '—')),
-                _infoTile('status'.tr, (dev?.status ?? 'offline').toUpperCase(), isStatus: true, status: dev?.status ?? 'offline'),
+                _infoTile(
+                  'status'.tr,
+                  TechnicianL10n.displayConnectivityStatus(dev?.status ?? 'offline').toUpperCase(),
+                  isStatus: true,
+                  status: dev?.status ?? 'offline',
+                ),
                 _infoTile(
                   'edge_agent_engine'.tr,
                   '${(dev != null && dev.agentVersion.isNotEmpty) ? dev.agentVersion : "—"} · ${(dev != null && dev.simNetwork.isNotEmpty) ? dev.simNetwork : "—"}',

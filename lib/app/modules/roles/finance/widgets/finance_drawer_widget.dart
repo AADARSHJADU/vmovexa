@@ -19,7 +19,7 @@ class FinanceDrawerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String userName = 'Finance Officer';
+    String userName = 'finance_officer'.tr;
     String userEmail = '';
     String userRole = 'finance_officer'.tr.toUpperCase();
     String initial = 'F';

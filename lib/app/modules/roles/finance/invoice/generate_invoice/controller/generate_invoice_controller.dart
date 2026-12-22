@@ -24,7 +24,7 @@ class GenerateInvoiceItemState {
   double get unitRate => double.tryParse(rateCtrl.text.trim()) ?? 0.0;
   double get total => quantity * unitRate;
 
-  String get description => descCtrl.text.trim().isEmpty ? 'Item' : descCtrl.text.trim();
+  String get description => descCtrl.text.trim().isEmpty ? 'fin_item_fallback'.tr : descCtrl.text.trim();
   String get hsnSac => '998363';
   double get rate => unitRate;
   double get amount => total;
@@ -71,7 +71,7 @@ class GenerateInvoiceController extends GetxController {
 
   // ---------------- Compatibility & Preview Properties ----------------
   final RxString invoiceNumber = 'INV-2026-PREVIEW'.obs;
-  final RxString currency = 'INR - Indian Rupee (₹)'.obs;
+  final RxString currency = 'fin_currency_inr'.tr.obs;
   final RxBool isDownloading = false.obs;
 
   TextEditingController get notesCtrl => deliveryTermsCtrl;
@@ -102,28 +102,28 @@ class GenerateInvoiceController extends GetxController {
     try {
       final buffer = StringBuffer();
       buffer.writeln('==================================================');
-      buffer.writeln('          VMOVEXA ENTERPRISE TAX INVOICE          ');
+      buffer.writeln('          ${'fin_txt_inv_header'.tr}          ');
       buffer.writeln('==================================================');
-      buffer.writeln('Invoice No: ${invoiceNumber.value}');
-      buffer.writeln('Invoice Date: $invoiceDateText');
-      buffer.writeln('Due Date: $dueDateFormatted');
-      buffer.writeln('PO Reference: ${poReferenceCtrl.text.trim().isEmpty ? 'N/A' : poReferenceCtrl.text.trim()}');
+      buffer.writeln('${'fin_txt_inv_no'.tr}: ${invoiceNumber.value}');
+      buffer.writeln('${'issue_date_label'.tr}: $invoiceDateText');
+      buffer.writeln('${'due_date_label'.tr}: $dueDateFormatted');
+      buffer.writeln('${'fin_txt_po_ref'.tr}: ${poReferenceCtrl.text.trim().isEmpty ? 'not_available_short'.tr : poReferenceCtrl.text.trim()}');
       buffer.writeln('--------------------------------------------------');
-      buffer.writeln('BILLED TO:');
-      buffer.writeln('Customer: ${customerNameCtrl.text.trim().isEmpty ? 'Valued Client' : customerNameCtrl.text.trim()}');
-      buffer.writeln('GSTIN: ${gstinCtrl.text.trim().isEmpty ? 'Unregistered' : gstinCtrl.text.trim()}');
-      buffer.writeln('Address: ${billingAddressCtrl.text.trim().isEmpty ? 'N/A' : billingAddressCtrl.text.trim()}');
+      buffer.writeln('${'receipt_billed_to'.tr.toUpperCase()}:');
+      buffer.writeln('${'customer_name'.tr}: ${customerNameCtrl.text.trim().isEmpty ? 'fin_valued_client'.tr : customerNameCtrl.text.trim()}');
+      buffer.writeln('${'lbl_gstin'.tr}: ${gstinCtrl.text.trim().isEmpty ? 'unregistered_b2c'.tr : gstinCtrl.text.trim()}');
+      buffer.writeln('${'address'.tr}: ${billingAddressCtrl.text.trim().isEmpty ? 'not_available_short'.tr : billingAddressCtrl.text.trim()}');
       buffer.writeln('--------------------------------------------------');
-      buffer.writeln('LINE ITEMS:');
-      buffer.writeln('Item | Qty | Unit Rate (INR) | Total (INR)');
+      buffer.writeln('${'receipt_line_items'.tr.toUpperCase()}:');
+      buffer.writeln('${'fin_item_fallback'.tr} | ${'qty_col'.tr} | ${'unit_rate_inr'.tr} | ${'total'.tr}');
       for (final it in items) {
         buffer.writeln('${it.description} | ${it.quantity} | ₹${it.rate.toStringAsFixed(2)} | ₹${it.amount.toStringAsFixed(2)}');
       }
       buffer.writeln('--------------------------------------------------');
-      buffer.writeln('Subtotal: ₹${subtotal.value.toStringAsFixed(2)}');
-      buffer.writeln('CGST (9%): ₹${cgst.toStringAsFixed(2)}');
-      buffer.writeln('SGST (9%): ₹${sgst.toStringAsFixed(2)}');
-      buffer.writeln('TOTAL AMOUNT DUE: ₹${grandTotal.toStringAsFixed(2)}');
+      buffer.writeln('${'subtotal'.tr}: ₹${subtotal.value.toStringAsFixed(2)}');
+      buffer.writeln('${'cgst_9_colon'.tr} ₹${cgst.toStringAsFixed(2)}');
+      buffer.writeln('${'sgst_9_colon'.tr} ₹${sgst.toStringAsFixed(2)}');
+      buffer.writeln('${'fin_txt_total_due'.tr}: ₹${grandTotal.toStringAsFixed(2)}');
       buffer.writeln('==================================================');
 
       final cleanInv = invoiceNumber.value.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');

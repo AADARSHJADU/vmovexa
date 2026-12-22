@@ -92,7 +92,7 @@ class EmergencyIncidentsController extends GetxController {
   final TextEditingController reportCityCtrl = TextEditingController();
   final TextEditingController reportStateCtrl = TextEditingController();
   final TextEditingController reportPincodeCtrl = TextEditingController();
-  final TextEditingController reportCountryCtrl = TextEditingController(text: 'India');
+  final TextEditingController reportCountryCtrl = TextEditingController(text: 'default_country_india'.tr);
   final TextEditingController reportLandmarkCtrl = TextEditingController();
   final TextEditingController reportLatitudeCtrl = TextEditingController();
   final TextEditingController reportLongitudeCtrl = TextEditingController();

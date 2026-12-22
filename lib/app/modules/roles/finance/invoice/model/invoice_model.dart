@@ -88,7 +88,7 @@ class InvoiceLineItem {
 
   factory InvoiceLineItem.fromJson(Map<String, dynamic> json) {
     return InvoiceLineItem(
-      description: json['description']?.toString() ?? 'Service Item',
+      description: json['description']?.toString() ?? 'fin_service_item'.tr,
       hsn: json['hsn']?.toString() ?? json['sac']?.toString() ?? '997331',
       qty: int.tryParse(json['qty']?.toString() ?? json['quantity']?.toString() ?? '1') ?? 1,
       rate: double.tryParse((json['rate'] ?? json['price'] ?? json['amount'] ?? 0).toString().replaceAll(',', '')) ?? 0.0,
@@ -225,7 +225,7 @@ class InvoiceModel {
         org?['name']?.toString() ??
         json['billing_name']?.toString() ??
         json['company']?.toString() ??
-        'Client Entity';
+        'fin_client_entity'.tr;
 
     final gstin = json['gstin']?.toString() ?? org?['gstin']?.toString() ?? '';
     final billingAddress = json['billing_address']?.toString() ??
@@ -249,7 +249,9 @@ class InvoiceModel {
 
     if (lineItems.isEmpty) {
       lineItems.add(InvoiceLineItem(
-        description: poRef.isNotEmpty ? 'VMOVEXA SaaS Subscription — $poRef' : (typeStr == 'ad_spend' ? 'Transit Digital DOOH Ad Broadcast Services' : 'VMOVEXA SaaS Subscription Plan'),
+        description: poRef.isNotEmpty
+            ? 'fin_saas_sub_po_ref'.trParams({'ref': poRef})
+            : (typeStr == 'ad_spend' ? 'fin_transit_dooh_desc'.tr : 'fin_saas_sub_plan_desc'.tr),
         hsn: typeStr == 'ad_spend' ? '998363' : '997331',
         qty: 1,
         rate: parsedSubtotal > 0 ? parsedSubtotal : parsedTotal,
@@ -317,21 +319,35 @@ class InvoiceModel {
 /// Helper function to convert numeric amount to Indian currency words
 String amountInWords(double num) {
   final n = num.round();
-  if (n <= 0) return 'Zero Rupees Only';
-  const a = [
-    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'
+  if (n <= 0) return 'fin_num_zero_rupees_only'.tr;
+  const aKeys = [
+    '', 'fin_num_1', 'fin_num_2', 'fin_num_3', 'fin_num_4', 'fin_num_5',
+    'fin_num_6', 'fin_num_7', 'fin_num_8', 'fin_num_9', 'fin_num_10',
+    'fin_num_11', 'fin_num_12', 'fin_num_13', 'fin_num_14', 'fin_num_15',
+    'fin_num_16', 'fin_num_17', 'fin_num_18', 'fin_num_19',
   ];
-  const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const bKeys = [
+    '', '', 'fin_num_20', 'fin_num_30', 'fin_num_40', 'fin_num_50',
+    'fin_num_60', 'fin_num_70', 'fin_num_80', 'fin_num_90',
+  ];
 
   String inWords(int val) {
-    if (val < 20) return a[val];
-    if (val < 100) return '${b[val ~/ 10]}${val % 10 != 0 ? ' ${a[val % 10]}' : ''}';
-    if (val < 1000) return '${a[val ~/ 100]} Hundred${val % 100 != 0 ? ' and ${inWords(val % 100)}' : ''}';
-    if (val < 100000) return '${inWords(val ~/ 1000)} Thousand${val % 1000 != 0 ? ' ${inWords(val % 1000)}' : ''}';
-    if (val < 10000000) return '${inWords(val ~/ 100000)} Lakh${val % 100000 != 0 ? ' ${inWords(val % 100000)}' : ''}';
-    return '${inWords(val ~/ 10000000)} Crore${val % 10000000 != 0 ? ' ${inWords(val % 10000000)}' : ''}';
+    if (val <= 0) return '';
+    if (val < 20) return aKeys[val].tr;
+    if (val < 100) {
+      return '${bKeys[val ~/ 10].tr}${val % 10 != 0 ? ' ${aKeys[val % 10].tr}' : ''}';
+    }
+    if (val < 1000) {
+      return '${aKeys[val ~/ 100].tr} ${'fin_num_hundred'.tr}${val % 100 != 0 ? ' ${'fin_num_and'.tr} ${inWords(val % 100)}' : ''}';
+    }
+    if (val < 100000) {
+      return '${inWords(val ~/ 1000)} ${'fin_num_thousand'.tr}${val % 1000 != 0 ? ' ${inWords(val % 1000)}' : ''}';
+    }
+    if (val < 10000000) {
+      return '${inWords(val ~/ 100000)} ${'fin_num_lakh'.tr}${val % 100000 != 0 ? ' ${inWords(val % 100000)}' : ''}';
+    }
+    return '${inWords(val ~/ 10000000)} ${'fin_num_crore'.tr}${val % 10000000 != 0 ? ' ${inWords(val % 10000000)}' : ''}';
   }
 
-  return '${inWords(n).trim()} Rupees Only';
+  return '${inWords(n).trim()} ${'fin_num_rupees_only'.tr}';
 }

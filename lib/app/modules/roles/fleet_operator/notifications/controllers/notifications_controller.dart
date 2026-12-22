@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/modules/auth/login/controllers/login_controller.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 
 class AppNotification {
   final String id;
@@ -240,10 +241,7 @@ class NotificationsController extends GetxController {
       final now = DateTime.now();
       final diff = now.difference(dt);
 
-      final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-      final period = dt.hour >= 12 ? 'PM' : 'AM';
-      final min = dt.minute.toString().padLeft(2, '0');
-      final timePart = '$hour:$min $period';
+      final timePart = FleetL10n.formatClock12(dt, padHour: false);
 
       if (diff.inDays == 0 && now.day == dt.day) {
         return '${'today'.tr}, $timePart';

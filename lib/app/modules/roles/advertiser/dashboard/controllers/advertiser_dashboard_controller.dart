@@ -770,10 +770,10 @@ class AdvertiserDashboardController extends GetxController {
 
   final RxInt selectedNavIndex = 0.obs;
   final RxString tab4Mode = 'profile'.obs; // 'profile', 'billing', 'help'
-  final RxString selectedReportCampaign = 'All Campaigns'.obs;
-  final RxString selectedReportRange = 'All Time'.obs;
-  final RxList<String> reportCampaigns = <String>['All Campaigns'].obs;
-  final RxList<String> reportRanges = <String>['All Time'].obs;
+  final RxString selectedReportCampaign = 'csv_all_campaigns'.tr.obs;
+  final RxString selectedReportRange = 'all_time'.tr.obs;
+  final RxList<String> reportCampaigns = <String>['csv_all_campaigns'.tr].obs;
+  final RxList<String> reportRanges = <String>['all_time'.tr].obs;
 
   void switchToBillingPayment() {
     Get.toNamed(Routes.ADVERTISER_BILLING);
@@ -949,8 +949,8 @@ class AdvertiserDashboardController extends GetxController {
   }
 
   void _syncReportOptions() {
-    final titles = <String>['All Campaigns'];
-    final ranges = <String>['All Time'];
+    final titles = <String>['csv_all_campaigns'.tr];
+    final ranges = <String>['all_time'.tr];
     for (final c in allCampaigns) {
       if (c.displayTitle.isNotEmpty && !titles.contains(c.displayTitle)) {
         titles.add(c.displayTitle);
@@ -1201,7 +1201,7 @@ class AdvertiserDashboardController extends GetxController {
   String formatMoney(num? amount) {
     if (amount == null) return '—';
     final v = amount.toDouble();
-    if (v >= 100000) return '₹ ${(v / 100000).toStringAsFixed(2)}L';
+    if (v >= 100000) return '₹ ${(v / 100000).toStringAsFixed(2)}${'unit_lakh_abbr'.tr}';
     return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(v)}';
   }
 

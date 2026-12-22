@@ -7,6 +7,7 @@ import '../../../../../data/models/device_telemetry_model.dart';
 import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/services/technician_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/technician_l10n.dart';
 import '../model/diagnostic_check_model.dart';
 
 class DeviceDiagnosticsController extends GetxController {
@@ -56,18 +57,13 @@ class DeviceDiagnosticsController extends GetxController {
 
   // ---------------- Backward Compatibility Fields ----------------
   final RxString deviceId = 'VMX-DISP-001'.obs;
-  final RxString deviceType = 'Display Device'.obs;
-  final RxString vehicleNumber = 'Bus MH12 AB 1234'.obs;
+  final RxString deviceType = 'tech_display_device'.tr.obs;
+  final RxString vehicleNumber = 'VMX-DISP-001'.obs;
   final RxList<DiagnosticCheck> checks = <DiagnosticCheck>[].obs;
   final RxBool hasRunOnce = false.obs;
   final Rxn<DateTime> lastRunDateTime = Rxn<DateTime>();
 
   bool get isOnline => (selectedDevice.value?.status ?? '').toLowerCase() == 'online';
-
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
 
   String get lastRunText => lastRunTime.value;
 
@@ -156,7 +152,7 @@ class DeviceDiagnosticsController extends GetxController {
       type: 'SYSTEM',
       time: _currentTimeString(),
       badge: 'WS CONNECT',
-      message: 'Socket.IO real-time stream established. Subscribed to live device telemetry.',
+      message: 'tech_diag_ws_connected'.tr,
       badgeColor: const Color(0xFF10B981),
     ));
   }
@@ -263,7 +259,7 @@ class DeviceDiagnosticsController extends GetxController {
         telemetry.value = DeviceTelemetryModel(
           deviceId: devId,
           status: isOnline ? 'online' : 'offline',
-          cellularNetwork: selectedDevice.value?.simNetwork.isNotEmpty == true ? selectedDevice.value!.simNetwork : '4G LTE',
+          cellularNetwork: selectedDevice.value?.simNetwork.isNotEmpty == true ? selectedDevice.value!.simNetwork : 'tech_net_4g_lte'.tr,
           mqttConnected: isOnline,
         );
       }
@@ -303,7 +299,10 @@ class DeviceDiagnosticsController extends GetxController {
       type: 'SYSTEM',
       time: _currentTimeString(),
       badge: 'TARGET SWITCH',
-      message: 'Target Edge Box selected: ${dev.displayId} (MAC: ${dev.mac.isNotEmpty ? dev.mac : "—"})',
+      message: 'tech_diag_target_selected'.trParams({
+        'id': dev.displayId,
+        'mac': dev.mac.isNotEmpty ? dev.mac : '—',
+      }),
       badgeColor: const Color(0xFF3B82F6),
     ));
   }
@@ -318,18 +317,7 @@ class DeviceDiagnosticsController extends GetxController {
 
     try {
       final dt = DateTime.parse(hb);
-      final diff = DateTime.now().difference(dt);
-      if (diff.inSeconds < 10) {
-        lastHeartbeatDiff.value = 'just now (active)';
-      } else if (diff.inSeconds < 60) {
-        lastHeartbeatDiff.value = '${diff.inSeconds}s ago';
-      } else if (diff.inMinutes < 60) {
-        lastHeartbeatDiff.value = '${diff.inMinutes}m ago';
-      } else if (diff.inHours < 24) {
-        lastHeartbeatDiff.value = '${diff.inHours}h ago';
-      } else {
-        lastHeartbeatDiff.value = '${diff.inDays}d ago';
-      }
+      lastHeartbeatDiff.value = TechnicianL10n.formatRelativeTime(dt, activeSuffix: true);
     } catch (_) {
       lastHeartbeatDiff.value = hb;
     }
@@ -351,13 +339,13 @@ class DeviceDiagnosticsController extends GetxController {
         type: 'MQTT',
         time: _currentTimeString(),
         badge: 'PING ACK',
-        message: 'Live platform latency response: ${rtt}ms roundtrip | Device: $boxId',
+        message: 'tech_diag_ping_ack'.trParams({'ms': '$rtt', 'id': boxId}),
         badgeColor: const Color(0xFFB042FF),
       ));
 
       Get.snackbar(
         'ping_platform_btn'.tr,
-        '${'ping_roundtrip_latency_success'.tr} ${rtt}ms',
+        '${'ping_roundtrip_latency_success'.tr} $rtt ${'ms_unit'.tr}',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF3B82F6),
         colorText: Colors.white,
@@ -388,28 +376,28 @@ class DeviceDiagnosticsController extends GetxController {
       DiagnosticStepModel(
         id: 1,
         nameKey: 'diag_step1_name',
-        nameDefault: 'Serial Port Interface & NMEA GNSS Stream (/dev/ttyUSB0)',
+        nameDefault: 'diag_step1_name'.tr,
         status: 'running',
         detail: 'diag_step1_desc'.tr,
       ),
       DiagnosticStepModel(
         id: 2,
         nameKey: 'diag_step2_name',
-        nameDefault: 'MQTT Message Broker & API Roundtrip Latency',
+        nameDefault: 'diag_step2_name'.tr,
         status: 'pending',
         detail: 'diag_step2_desc'.tr,
       ),
       DiagnosticStepModel(
         id: 3,
         nameKey: 'diag_step3_name',
-        nameDefault: 'SoC Thermals & CPU/RAM Resource Audit',
+        nameDefault: 'diag_step3_name'.tr,
         status: 'pending',
         detail: 'diag_step3_desc'.tr,
       ),
       DiagnosticStepModel(
         id: 4,
         nameKey: 'diag_step4_name',
-        nameDefault: 'Fleet Telematics Binding & Vehicle Mapping',
+        nameDefault: 'diag_step4_name'.tr,
         status: 'pending',
         detail: 'diag_step4_desc'.tr,
       ),
@@ -421,7 +409,7 @@ class DeviceDiagnosticsController extends GetxController {
       type: 'DIAGS',
       time: _currentTimeString(),
       badge: 'DIAG START',
-      message: 'Executing real hardware diagnostics routine for box ${selectedDevice.value?.displayId}...',
+      message: 'tech_diag_start_log'.trParams({'id': selectedDevice.value?.displayId ?? '—'}),
       badgeColor: const Color(0xFFF59E0B),
     ));
 
@@ -436,7 +424,11 @@ class DeviceDiagnosticsController extends GetxController {
       final satsCount = hasGpsFix ? (gps?['satellites'] ?? tele?.satellitesCount) : 0;
       diagnosticSteps[0].status = hasGpsFix ? 'pass' : 'warning';
       diagnosticSteps[0].detail = hasGpsFix
-          ? 'Fix verified: ${effectiveLat != null ? double.tryParse(effectiveLat.toString())?.toStringAsFixed(4) ?? effectiveLat : "0.0000"}°, ${effectiveLng != null ? double.tryParse(effectiveLng.toString())?.toStringAsFixed(4) ?? effectiveLng : "0.0000"}° · ${satsCount != null ? "$satsCount ${'satellites_count_text'.tr}" : "gps_3d_lock_badge".tr}'
+          ? 'tech_diag_fix_verified'.trParams({
+              'lat': effectiveLat != null ? double.tryParse(effectiveLat.toString())?.toStringAsFixed(4) ?? effectiveLat.toString() : '0.0000',
+              'lng': effectiveLng != null ? double.tryParse(effectiveLng.toString())?.toStringAsFixed(4) ?? effectiveLng.toString() : '0.0000',
+              'sats': satsCount != null ? '$satsCount ${'satellites_count_text'.tr}' : 'gps_3d_lock_badge'.tr,
+            })
           : 'awaiting_fix_label'.tr;
       diagnosticSteps[1].status = 'running';
       diagnosticSteps.refresh();
@@ -446,7 +438,12 @@ class DeviceDiagnosticsController extends GetxController {
         type: 'GPS',
         time: _currentTimeString(),
         badge: 'GPS FIX',
-        message: 'NMEA FIX: lat=${tele?.lat ?? "—"}, lng=${tele?.lng ?? "—"} | speed=${tele?.speed ?? 0.0} km/h | sats=${satsCount ?? 0} | port=/dev/ttyUSB0',
+        message: 'tech_diag_nmea_fix_log'.trParams({
+          'lat': '${tele?.lat ?? "—"}',
+          'lng': '${tele?.lng ?? "—"}',
+          'speed': '${tele?.speed ?? 0.0}',
+          'sats': '${satsCount ?? 0}',
+        }),
         badgeColor: const Color(0xFF10B981),
       ));
 
@@ -460,7 +457,7 @@ class DeviceDiagnosticsController extends GetxController {
       brokerLatency.value = realLatency;
 
       diagnosticSteps[1].status = realLatency < 1000 ? 'pass' : 'warning';
-      diagnosticSteps[1].detail = 'Broker & platform reachable · Live latency: ${realLatency}ms · Port 1883';
+      diagnosticSteps[1].detail = 'tech_diag_broker_reachable'.trParams({'ms': '$realLatency'});
       diagnosticSteps[2].status = 'running';
       diagnosticSteps.refresh();
 
@@ -469,7 +466,7 @@ class DeviceDiagnosticsController extends GetxController {
         type: 'MQTT',
         time: _currentTimeString(),
         badge: 'BROKER ACK',
-        message: 'Broker connection verified on port 1883 · Roundtrip latency: ${realLatency}ms',
+        message: 'tech_diag_broker_ack'.trParams({'ms': '$realLatency'}),
         badgeColor: const Color(0xFF3B82F6),
       ));
 
@@ -479,7 +476,7 @@ class DeviceDiagnosticsController extends GetxController {
       final tempPass = tele != null && tele.socTemp != '—';
       diagnosticSteps[2].status = tempPass ? 'pass' : 'warning';
       diagnosticSteps[2].detail = hasTelemetry
-          ? 'SoC Temp: ${tele.socTemp} · CPU: ${tele.cpuUsage} · RAM: ${tele.ramUsage} · Storage: ${tele.storageFree}'
+          ? '${'soc_temp_label'.tr}: ${tele.socTemp} · ${'cpu_label'.tr}: ${tele.cpuUsage} · ${'ram_label'.tr}: ${tele.ramUsage} · ${'storage_label'.tr}: ${tele.storageFree}'
           : 'no_data_badge'.tr;
       diagnosticSteps[3].status = 'running';
       diagnosticSteps.refresh();
@@ -489,7 +486,12 @@ class DeviceDiagnosticsController extends GetxController {
         type: 'HEALTH',
         time: _currentTimeString(),
         badge: 'HEALTH PKT',
-        message: 'SoC thermals: ${tele?.socTemp ?? "—"} | CPU: ${tele?.cpuUsage ?? "—"} | RAM: ${tele?.ramUsage ?? "—"} | Storage: ${tele?.storageFree ?? "—"}',
+        message: 'tech_diag_health_pkt_log'.trParams({
+          'temp': tele?.socTemp ?? '—',
+          'cpu': tele?.cpuUsage ?? '—',
+          'ram': tele?.ramUsage ?? '—',
+          'storage': tele?.storageFree ?? '—',
+        }),
         badgeColor: const Color(0xFF10B981),
       ));
 
@@ -513,18 +515,14 @@ class DeviceDiagnosticsController extends GetxController {
 
       final now = DateTime.now();
       lastRunDateTime.value = now;
-      final month = _monthNames[now.month - 1];
-      final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
-      final minute = now.minute.toString().padLeft(2, '0');
-      final period = now.hour >= 12 ? 'PM' : 'AM';
-      final formattedTime = '$month ${now.day}, ${now.year} • ${hour12.toString().padLeft(2, '0')}:$minute $period';
+      final formattedTime = TechnicianL10n.formatMonthDayYearTime(now);
       lastRunTime.value = formattedTime;
 
       diagnosticResult.value = DiagnosticAssessmentResult(
-        status: isOnline ? 'PASSED' : 'CHECK REQUIRED',
+        status: isOnline ? 'tech_passed_caps'.tr : 'tech_check_required_caps'.tr,
         timestamp: formattedTime,
         summary: isOnline
-            ? '${'diag_all_verified_msg'.tr} (${realLatency}ms)'
+            ? '${'diag_all_verified_msg'.tr} ($realLatency ${'ms_unit'.tr})'
             : 'diag_review_warnings_msg'.tr,
         latency: realLatency,
       );
@@ -537,7 +535,10 @@ class DeviceDiagnosticsController extends GetxController {
         type: 'DIAGS',
         time: _currentTimeString(),
         badge: 'DIAG COMPLETE',
-        message: 'Diagnostic routine completed. Real latency measured: ${realLatency}ms. Telemetry status: ${isOnline ? "HEALTHY" : "WARNING"}.',
+        message: 'tech_diag_complete_log'.trParams({
+          'ms': '$realLatency',
+          'status': isOnline ? 'healthy'.tr.toUpperCase() : 'warning'.tr.toUpperCase(),
+        }),
         badgeColor: const Color(0xFF10B981),
       ));
 
@@ -647,7 +648,7 @@ class DeviceDiagnosticsController extends GetxController {
                             type: 'SYSTEM',
                             time: _currentTimeString(),
                             badge: 'REBOOT',
-                            message: 'Remote reboot signal sent to box $boxId (Client ID: core-$boxId)',
+                            message: 'tech_diag_reboot_log'.trParams({'id': boxId}),
                             badgeColor: const Color(0xFFEF4444),
                           ));
 

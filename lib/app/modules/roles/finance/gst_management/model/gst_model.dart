@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// Customer GSTIN Filing Summary Item matching Admin Panel 1:1
 class CustomerGstinItem {
   final String gstin;
@@ -20,7 +22,7 @@ class CustomerGstinItem {
       invoicesCount: int.tryParse((json['invoicesCount'] ?? json['invoices_count'] ?? 0).toString()) ?? 0,
       taxableAmount: double.tryParse((json['taxableAmount'] ?? json['taxable_amount'] ?? json['taxable'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
       totalTax: double.tryParse((json['totalTax'] ?? json['total_tax'] ?? json['amount'] ?? 0).toString().replaceAll(',', '').replaceAll('₹', '')) ?? 0.0,
-      status: (json['status'] ?? 'Recorded').toString(),
+      status: (json['status'] ?? 'fin_status_recorded'.tr).toString(),
     );
   }
 }
@@ -113,7 +115,7 @@ class GstSummaryModel {
       gstin: '—',
       state: '—',
       stateCode: '',
-      filingFrequency: 'Monthly (GSTR-1 & GSTR-3B)',
+      filingFrequency: 'fin_gst_filing_freq_monthly'.tr,
       jurisdiction: '—',
       customerGstinSummary: [],
       breakup: [],
@@ -135,7 +137,7 @@ class GstSummaryModel {
     final gstin = (json['gstin'] ?? json['gstin_number'] ?? '—').toString();
     final state = (json['state'] ?? '—').toString();
     final stateCode = (json['stateCode'] ?? json['state_code'] ?? '').toString();
-    final filingFrequency = (json['filingFrequency'] ?? json['filing_frequency'] ?? 'Monthly (GSTR-1 & GSTR-3B)').toString();
+    final filingFrequency = (json['filingFrequency'] ?? json['filing_frequency'] ?? 'fin_gst_filing_freq_monthly'.tr).toString();
     final jurisdiction = (json['jurisdiction'] ?? '—').toString();
 
     // Tab 2: Customer GSTIN Filing Summary

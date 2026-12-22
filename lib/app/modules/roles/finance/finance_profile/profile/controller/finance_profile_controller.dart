@@ -14,8 +14,8 @@ import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class FinanceProfileController extends GetxController {
   // ---------------- Identity (from session user & GET /auth/me) ----------------
-  final RxString fullName = 'Finance Officer'.obs;
-  final RxString roleLabel = 'FINANCE OFFICER'.obs;
+  final RxString fullName = 'finance_officer'.tr.obs;
+  final RxString roleLabel = 'finance_officer'.tr.toUpperCase().obs;
   final RxString email = ''.obs;
   final RxString phone = ''.obs;
   final RxString initials = 'F'.obs;

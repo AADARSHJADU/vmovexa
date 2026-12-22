@@ -18,11 +18,11 @@ class NotificationSettingsController extends GetxController {
   final RxBool securityAlerts = true.obs;
 
   // Channel Status Labels
-  final RxString pushChannelStatus = 'Enabled'.obs;
-  final RxString emailChannelStatus = 'Enabled'.obs;
-  final RxString smsChannelStatus = 'Disabled'.obs;
-  final RxString inAppChannelStatus = 'Enabled'.obs;
-  final RxString whatsappChannelStatus = 'Disabled'.obs;
+  final RxString pushChannelStatus = 'status_enabled'.tr.obs;
+  final RxString emailChannelStatus = 'status_enabled'.tr.obs;
+  final RxString smsChannelStatus = 'status_disabled'.tr.obs;
+  final RxString inAppChannelStatus = 'status_enabled'.tr.obs;
+  final RxString whatsappChannelStatus = 'status_disabled'.tr.obs;
 
   final RxBool isLoading = false.obs;
   final RxBool isSaving = false.obs;
@@ -45,23 +45,23 @@ class NotificationSettingsController extends GetxController {
 
           if (settings.containsKey('channel_in_app')) {
             inAppNotifications.value = settings['channel_in_app'] == true;
-            inAppChannelStatus.value = inAppNotifications.value ? 'Enabled' : 'Disabled';
+            inAppChannelStatus.value = inAppNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
           }
           if (settings.containsKey('channel_push')) {
             pushNotifications.value = settings['channel_push'] == true;
-            pushChannelStatus.value = pushNotifications.value ? 'Enabled' : 'Disabled';
+            pushChannelStatus.value = pushNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
           }
           if (settings.containsKey('channel_email')) {
             emailNotifications.value = settings['channel_email'] == true;
-            emailChannelStatus.value = emailNotifications.value ? 'Enabled' : 'Disabled';
+            emailChannelStatus.value = emailNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
           }
           if (settings.containsKey('channel_sms')) {
             smsNotifications.value = settings['channel_sms'] == true;
-            smsChannelStatus.value = smsNotifications.value ? 'Enabled' : 'Disabled';
+            smsChannelStatus.value = smsNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
           }
           if (settings.containsKey('channel_whatsapp')) {
             whatsappNotifications.value = settings['channel_whatsapp'] == true;
-            whatsappChannelStatus.value = whatsappNotifications.value ? 'Enabled' : 'Disabled';
+            whatsappChannelStatus.value = whatsappNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
           }
 
           // Alerts
@@ -132,7 +132,7 @@ class NotificationSettingsController extends GetxController {
       _updateStatusLabels();
       Get.snackbar(
         'error'.tr,
-        'Failed to connect: $e',
+        'failed_to_connect_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,
@@ -142,11 +142,11 @@ class NotificationSettingsController extends GetxController {
   }
 
   void _updateStatusLabels() {
-    inAppChannelStatus.value = inAppNotifications.value ? 'Enabled' : 'Disabled';
-    pushChannelStatus.value = pushNotifications.value ? 'Enabled' : 'Disabled';
-    emailChannelStatus.value = emailNotifications.value ? 'Enabled' : 'Disabled';
-    smsChannelStatus.value = smsNotifications.value ? 'Enabled' : 'Disabled';
-    whatsappChannelStatus.value = whatsappNotifications.value ? 'Enabled' : 'Disabled';
+    inAppChannelStatus.value = inAppNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
+    pushChannelStatus.value = pushNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
+    emailChannelStatus.value = emailNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
+    smsChannelStatus.value = smsNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
+    whatsappChannelStatus.value = whatsappNotifications.value ? 'status_enabled'.tr : 'status_disabled'.tr;
   }
 
   /// Bulk save configurations (optional button at bottom)

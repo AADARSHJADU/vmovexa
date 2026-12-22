@@ -2,13 +2,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import '../../subscriptions/controller/subscriptions_controller.dart';
 import '../../subscriptions/model/subscription_model.dart';
 import '../../subscriptions/onboard_tenant/controller/onboard_tenant_controller.dart';
 import '../../subscriptions/onboard_tenant/view/onboard_tenant_view.dart';
+import '../../utils/finance_l10n.dart';
 
 class ManageSubscriptionController extends GetxController {
   ManageSubscriptionController({required this.subscription});
@@ -136,7 +136,7 @@ class ManageSubscriptionController extends GetxController {
     if (dt != null) {
       try {
         final d = DateTime.parse(dt.toString());
-        return DateFormat('dd MMM yyyy').format(d);
+        return FinanceL10n.formatDate(d);
       } catch (_) {}
     }
     return subscription.dateRangeText.isNotEmpty ? subscription.dateRangeText : '—';
@@ -233,10 +233,10 @@ class ManageSubscriptionController extends GetxController {
     if (dt != null) {
       try {
         final d = DateTime.parse(dt.toString());
-        return DateFormat('dd MMM yyyy, hh:mm a').format(d);
+        return FinanceL10n.formatDateTime(d);
       } catch (_) {}
     }
-    return isPaid ? 'Active' : 'Awaiting Activation';
+    return isPaid ? 'active'.tr : 'fin_awaiting_activation'.tr;
   }
 
   String get formattedRenewalDate {
@@ -245,10 +245,10 @@ class ManageSubscriptionController extends GetxController {
     if (dt != null) {
       try {
         final d = DateTime.parse(dt.toString());
-        return DateFormat('dd MMM yyyy').format(d);
+        return FinanceL10n.formatDate(d);
       } catch (_) {}
     }
-    return isPaid ? 'Renews Monthly' : 'Monthly upon activation';
+    return isPaid ? 'fin_renews_monthly'.tr : 'fin_monthly_upon_activation'.tr;
   }
 
   String get portalSlug =>

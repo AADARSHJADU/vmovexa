@@ -268,7 +268,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Vehicle ${controller.vehicleName}',
+                      '${'vehicle_label'.tr} ${controller.vehicleName}',
                       style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     if (controller.vehicleStatus != null && controller.vehicleStatus!.isNotEmpty) ...[

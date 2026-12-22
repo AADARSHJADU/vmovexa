@@ -87,7 +87,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
           const CustomBackButton(),
           Expanded(
             child: Obx(() {
-              final code = controller.order.value?.code ?? 'Work Order';
+              final code = controller.order.value?.code ?? 'drv_wo_title_fallback'.tr;
               return Text(
                 code,
                 textAlign: TextAlign.center,

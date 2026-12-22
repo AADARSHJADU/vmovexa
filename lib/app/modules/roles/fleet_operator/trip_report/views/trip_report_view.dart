@@ -284,9 +284,9 @@ class TripReportView extends GetView<TripReportController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildOverviewStat('18.6 km', 'total_distance'.tr, Icons.swap_calls_rounded),
-              _buildOverviewStat('1h 15m', 'total_duration'.tr, Icons.access_time_rounded),
-              _buildOverviewStat('38 km/h', 'average_speed'.tr, Icons.speed_rounded),
+              _buildOverviewStat('18.6 ${'km_unit'.tr}', 'total_distance'.tr, Icons.swap_calls_rounded),
+              _buildOverviewStat('1${'h_short'.tr} 15${'m_short'.tr}', 'total_duration'.tr, Icons.access_time_rounded),
+              _buildOverviewStat('38 ${'kmh_unit'.tr}', 'average_speed'.tr, Icons.speed_rounded),
             ],
           ),
         ],
@@ -343,13 +343,13 @@ class TripReportView extends GetView<TripReportController> {
   Widget _buildTripAnalyticsRow() {
     return Row(
       children: [
-        Expanded(child: _buildAnalyticCard('18.6 km', 'total_distance'.tr, Icons.timeline_rounded)),
+        Expanded(child: _buildAnalyticCard('18.6 ${'km_unit'.tr}', 'total_distance'.tr, Icons.timeline_rounded)),
         const SizedBox(width: 8),
-        Expanded(child: _buildAnalyticCard('1h 02m', 'duration'.tr, Icons.drive_eta_rounded)),
+        Expanded(child: _buildAnalyticCard('1${'h_short'.tr} 02${'m_short'.tr}', 'duration'.tr, Icons.drive_eta_rounded)),
         const SizedBox(width: 8),
-        Expanded(child: _buildAnalyticCard('13m', 'time'.tr, Icons.hourglass_empty_rounded)),
+        Expanded(child: _buildAnalyticCard('13${'m_short'.tr}', 'time'.tr, Icons.hourglass_empty_rounded)),
         const SizedBox(width: 8),
-        Expanded(child: _buildAnalyticCard('68 km/h', 'speed'.tr, Icons.speed_rounded)),
+        Expanded(child: _buildAnalyticCard('68 ${'kmh_unit'.tr}', 'speed'.tr, Icons.speed_rounded)),
       ],
     );
   }
@@ -384,10 +384,10 @@ class TripReportView extends GetView<TripReportController> {
       ),
       child: Column(
         children: [
-          _buildTimelineStep('08:10 AM', 'Trip Started', 'MG Road, Indiranagar', const Color(0xFF8B5CF6), isFirst: true),
-          _buildTimelineStep('08:25 AM', 'Commercial Street', 'Bengaluru', const Color(0xFF8B5CF6)),
-          _buildTimelineStep('08:40 AM', 'Indiranagar', 'Bengaluru', const Color(0xFF8B5CF6)),
-          _buildTimelineStep('09:25 AM', 'Trip Completed', 'Kempegowda Bus Station, Bengaluru', Colors.redAccent, isLast: true),
+          _buildTimelineStep('08:10 ${'am_label'.tr}', 'trip_started'.tr, 'sample_loc_mg_road'.tr, const Color(0xFF8B5CF6), isFirst: true),
+          _buildTimelineStep('08:25 ${'am_label'.tr}', 'sample_loc_commercial_st'.tr, 'city_bengaluru'.tr, const Color(0xFF8B5CF6)),
+          _buildTimelineStep('08:40 ${'am_label'.tr}', 'sample_loc_indiranagar'.tr, 'city_bengaluru'.tr, const Color(0xFF8B5CF6)),
+          _buildTimelineStep('09:25 ${'am_label'.tr}', 'trip_completed'.tr, 'sample_loc_kempegowda'.tr, Colors.redAccent, isLast: true),
         ],
       ),
     );

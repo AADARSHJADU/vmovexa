@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/translations/models/language_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import '../controller/driver_edit_profile_controller.dart';
 
 class DriverEditProfileView extends GetView<DriverEditProfileController> {
@@ -360,7 +361,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           _buildTextField(
             label: 'driver_current_bus'.tr,
             controller: controller.assignedBusController,
-            hint: 'Unassigned',
+            hint: 'unassigned'.tr,
             icon: Icons.directions_bus_outlined,
             enabled: false,
           ),
@@ -419,7 +420,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                 return DropdownMenuItem<String>(
                   value: tz['code'],
                   child: Text(
-                    tz['name']!,
+                    DriverL10n.localizeTimezone(tz['code']!, fallback: tz['name']),
                     style: const TextStyle(color: Colors.white, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

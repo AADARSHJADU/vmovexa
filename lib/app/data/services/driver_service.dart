@@ -268,7 +268,7 @@ class DriverService extends GetxService {
 
     final effectiveDocName = (docName != null && docName.trim().isNotEmpty)
         ? docName.trim()
-        : (fileName != null && fileName.trim().isNotEmpty ? fileName.trim() : 'Driver Document');
+        : (fileName != null && fileName.trim().isNotEmpty ? fileName.trim() : 'drv_service_doc_default'.tr);
 
     final body = <String, dynamic>{
       'docType': normalizedDocType,
@@ -721,7 +721,7 @@ class DriverService extends GetxService {
         return DriverSupportTicketModel(
           id: id,
           code: '#TKT-$id',
-          subject: 'Support Ticket',
+          subject: 'drv_service_ticket_default'.tr,
           category: 'General',
           description: '',
         );
@@ -796,7 +796,7 @@ class DriverService extends GetxService {
         return TicketMessageModel(
           id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
           body: body,
-          senderName: 'You',
+          senderName: 'drv_service_you'.tr,
           senderRole: 'driver',
           isStaff: false,
           createdAt: DateTime.now().toIso8601String(),

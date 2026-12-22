@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/gps_installation_controller.dart';
 
 class GpsInstallationView extends GetView<GpsInstallationController> {
@@ -175,11 +176,11 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                   items: list.map((VehicleItemModel v) {
                     final depotStr = v.depotName != null && v.depotName!.isNotEmpty
                         ? v.depotName!
-                        : (v.depotId != null ? 'Depot ${v.depotId}' : '—');
+                        : (v.depotId != null ? 'depot_numbered'.trParams({'id': '${v.depotId}'}) : '—');
                     return DropdownMenuItem<String>(
                       value: v.id,
                       child: Text(
-                        '${v.registrationNumber} — ${v.vehicleType} ($depotStr)',
+                        '${v.registrationNumber} — ${TechnicianL10n.displayVehicleType(v.vehicleType)} ($depotStr)',
                         overflow: TextOverflow.ellipsis,
                       ),
                     );
@@ -221,7 +222,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
 
             final depot = veh.depotName != null && veh.depotName!.isNotEmpty
                 ? veh.depotName!
-                : (veh.depotId != null ? 'Depot #${veh.depotId}' : '—');
+                : (veh.depotId != null ? 'depot_numbered'.trParams({'id': '${veh.depotId}'}) : '—');
             final code = veh.code.isNotEmpty ? veh.code : '—';
             final org = veh.fleetId != null ? veh.fleetId.toString() : '—';
 
@@ -271,7 +272,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${veh.vehicleType} · $depot',
+                    '${TechnicianL10n.displayVehicleType(veh.vehicleType)} · $depot',
                     style: const TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
@@ -439,7 +440,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                 items: options.map((opt) {
                   return DropdownMenuItem<String>(
                     value: opt,
-                    child: Text(opt, overflow: TextOverflow.ellipsis),
+                    child: Text(TechnicianL10n.displayGpsOption(opt), overflow: TextOverflow.ellipsis),
                   );
                 }).toList(),
                 onChanged: (v) {

@@ -681,7 +681,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                           decoration: InputDecoration(
                             hintText: '2',
                             hintStyle: const TextStyle(color: AppColors.textMuted),
-                            suffixText: 'km',
+                            suffixText: 'km_unit'.tr,
                             suffixStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                             filled: true,
                             fillColor: const Color(0xFF0F172A),

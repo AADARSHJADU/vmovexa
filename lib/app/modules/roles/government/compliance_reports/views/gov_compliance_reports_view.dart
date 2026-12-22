@@ -176,7 +176,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                         ),
                         ...categories.map((cat) => DropdownMenuItem<String>(
                           value: cat,
-                          child: Text(cat),
+                          child: Text(controller.localizedCategory(cat)),
                         )),
                       ],
                       onChanged: (val) {
@@ -548,7 +548,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   Text(
-                                    count > 0 ? (count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}k' : '${count.toInt()}') : '—',
+                                    count > 0 ? (count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}${'unit_k_abbr'.tr}' : '${count.toInt()}') : '—',
                                     style: TextStyle(
                                       color: count > 0 ? const Color(0xFF60A5FA) : AppColors.textMuted,
                                       fontSize: isFewItems ? 9.5 : 8,

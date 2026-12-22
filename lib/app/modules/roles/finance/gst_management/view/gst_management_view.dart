@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/gst_management_controller.dart';
 import '../model/gst_model.dart';
 
@@ -284,7 +285,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
       final parts = ym.split('-');
       if (parts.length == 2) {
         final d = DateTime(int.parse(parts[0]), int.parse(parts[1]));
-        return DateFormat('MMM yyyy').format(d);
+        return FinanceL10n.formatMonthYear(d);
       }
     } catch (_) {}
     return ym;

@@ -6,6 +6,7 @@ import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
+import '../../utils/fleet_l10n_helper.dart';
 import '../controllers/driver_details_controller.dart';
 
 class DriverDetailsView extends GetView<DriverDetailsController> {
@@ -725,7 +726,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     final busValue = (d.assignedVehicleReg != null && d.assignedVehicleReg!.trim().isNotEmpty)
         ? d.assignedVehicleReg!
         : (d.assignedBusId != null && d.assignedBusId!.trim().isNotEmpty
-            ? 'Bus #${d.assignedBusId}'
+            ? 'bus_numbered'.trParams({'id': '${d.assignedBusId}'})
             : 'unassigned'.tr);
     final shiftValue = d.activeShift.isNotEmpty ? d.activeShift : 'general_shift'.tr;
     final dlStatusValue = (d.dlStatus.isNotEmpty ? d.dlStatus : 'valid').toUpperCase();
@@ -984,7 +985,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
         children: [
           _buildTwoColGrid([
             _InfoCell('dl_number_label'.tr, d.licenseNumber.isNotEmpty ? d.licenseNumber : '—', isMono: true),
-            _InfoCell('license_type_label'.tr, d.licenseType.isNotEmpty ? d.licenseType : '—'),
+            _InfoCell('license_type_label'.tr, d.licenseType.isNotEmpty ? FleetL10n.licenseTypeLabel(d.licenseType) : '—'),
             _InfoCell('issue_date_label'.tr, d.issueDate.isNotEmpty ? d.issueDate : '—'),
             _InfoCell('dl_expiry_label'.tr, d.dlExpiry.isNotEmpty ? d.dlExpiry : '—'),
             _InfoCell('rto_authority_label'.tr, d.issuingAuthority.isNotEmpty ? d.issuingAuthority : '—'),
@@ -1302,10 +1303,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   Widget _buildAuditTrailCard(DriverItemModel d) {
     final createdByText = d.creatorName.isNotEmpty
         ? d.creatorName
-        : (d.createdById.isNotEmpty ? 'User #${d.createdById}' : 'system_admin_label'.tr);
+        : (d.createdById.isNotEmpty ? 'user_numbered'.trParams({'id': d.createdById}) : 'system_admin_label'.tr);
     final updatedByText = d.updaterName.isNotEmpty
         ? d.updaterName
-        : (d.updatedById.isNotEmpty ? 'User #${d.updatedById}' : '—');
+        : (d.updatedById.isNotEmpty ? 'user_numbered'.trParams({'id': d.updatedById}) : '—');
 
     return _buildSectionCard(
       icon: Icons.history_edu_rounded,

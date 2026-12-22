@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
+import '../../../utils/technician_l10n.dart';
 import '../controller/edge_device_detail_controller.dart';
 
 class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
@@ -160,7 +160,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'MAC: ${dev.mac.isNotEmpty ? dev.mac : '—'}${dev.agentVersion.isNotEmpty ? ' · ${dev.agentVersion}' : ''}${dev.organizationName.isNotEmpty ? ' · ${dev.organizationName}' : ''}',
+                      '${'tech_mac_prefix'.tr}: ${dev.mac.isNotEmpty ? dev.mac : '—'}${dev.agentVersion.isNotEmpty ? ' · ${dev.agentVersion}' : ''}${dev.organizationName.isNotEmpty ? ' · ${dev.organizationName}' : ''}',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                     ),
                   ],
@@ -345,7 +345,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
             ),
             _buildTelemetryCard(
               title: 'cpu_load_label'.tr,
-              badge: '8-Core ARM',
+              badge: 'tech_hw_8core_arm'.tr,
               badgeColor: const Color(0xFF3B82F6),
               value: tele?.cpuUsage ?? '—',
               subtitle: '4x Cortex-A76 + 4x A55',
@@ -354,7 +354,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
             ),
             _buildTelemetryCard(
               title: 'ram_storage_label'.tr,
-              badge: 'eMMC 32GB',
+              badge: 'tech_hw_emmc_32gb'.tr,
               badgeColor: const Color(0xFFA855F7),
               value: tele?.ramUsage ?? '—',
               subtitle: (tele != null && tele.storageFree != '—') ? '${tele.storageFree} ${'flash_free_label'.tr}' : '—',
@@ -365,7 +365,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               badge: tele?.gpsLocked == true ? 'gps_locked_badge'.tr : 'gps_acquiring_badge'.tr,
               badgeColor: tele?.gpsLocked == true ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
               value: tele?.satellitesCount != null ? '${tele!.satellitesCount}' : '—',
-              subtitle: '${'signal_colon_label'.tr} ${tele?.signalDbm != null ? '${tele!.signalDbm} dBm' : '—'}',
+              subtitle: '${'signal_colon_label'.tr} ${tele?.signalDbm != null ? '${tele!.signalDbm} ${'tech_dbm_unit'.tr}' : '—'}',
               valueColor: Colors.white,
             ),
           ],
@@ -542,14 +542,14 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                     if (gps != null) ...[
                       const SizedBox(height: 3),
                       Text(
-                        'GPS: ${gps['lat'] ?? '—'}, ${gps['lng'] ?? '—'}${gps['speed'] != null ? ' · ${gps['speed']} km/h' : ''}${gps['satellites'] != null ? ' · ${gps['satellites']} sat' : ''}',
+                        '${'gps_label'.tr}: ${gps['lat'] ?? '—'}, ${gps['lng'] ?? '—'}${gps['speed'] != null ? ' · ${gps['speed']} ${'kmh_unit'.tr}' : ''}${gps['satellites'] != null ? ' · ${gps['satellites']} ${'tech_sat_short'.tr}' : ''}',
                         style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontFamily: 'monospace'),
                       ),
                     ],
                     if (tel != null) ...[
                       const SizedBox(height: 2),
                       Text(
-                        'CPU ${tel['cpu_usage'] ?? '—'} · RAM ${tel['ram_usage'] ?? '—'} · ${tel['soc_temp'] ?? '—'}',
+                        '${'cpu_label'.tr} ${tel['cpu_usage'] ?? '—'} · ${'ram_label'.tr} ${tel['ram_usage'] ?? '—'} · ${tel['soc_temp'] ?? '—'}',
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontFamily: 'monospace'),
                       ),
                     ],
@@ -655,7 +655,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${disp.code.isNotEmpty ? disp.code : '—'} · ${disp.type.isNotEmpty ? disp.type.replaceAll('_', ' ') : 'Display'} · ${disp.resolution.isNotEmpty ? disp.resolution : '—'}${disp.size.isNotEmpty ? ' (${disp.size})' : ''} · ${disp.port.isNotEmpty ? disp.port : 'HDMI Out ${idx + 1}'}',
+                        '${disp.code.isNotEmpty ? disp.code : '—'} · ${disp.type.isNotEmpty ? disp.type.replaceAll('_', ' ') : 'tech_display_word'.tr} · ${disp.resolution.isNotEmpty ? disp.resolution : '—'}${disp.size.isNotEmpty ? ' (${disp.size})' : ''} · ${disp.port.isNotEmpty ? disp.port : 'HDMI ${idx + 1}'}',
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace'),
                       ),
                     ],
@@ -687,8 +687,8 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   // 6. Vehicle & Organization Binding
   Widget _buildVehicleBindingCard(EdgeDeviceModel dev) {
     final busLabel = dev.vehicleRegistration != '—' && dev.vehicleRegistration.isNotEmpty
-        ? 'Bus #${dev.vehicleRegistration}'
-        : (dev.vehicleId != null ? 'Vehicle #${dev.vehicleId}' : 'unassigned'.tr);
+        ? 'tech_bus_reg_numbered'.trParams({'id': dev.vehicleRegistration})
+        : (dev.vehicleId != null ? '${'vehicle'.tr} #${dev.vehicleId}' : 'unassigned'.tr);
     final vehSpec = dev.vehicleModel.isNotEmpty
         ? '${dev.vehicleModel}${dev.vehicleVin.isNotEmpty ? ' (${dev.vehicleVin})' : ''}'
         : '—';
@@ -701,7 +701,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
         ('org_code_label'.tr, dev.organizationCode.isNotEmpty ? dev.organizationCode : (dev.organizationId != null ? 'ORG #${dev.organizationId}' : '—')),
         ('assigned_bus_no_label'.tr, busLabel),
         ('veh_model_vin_label'.tr, vehSpec),
-        ('depot_id_label'.tr, dev.depotName.isNotEmpty && dev.depotName != '—' ? dev.depotName : (dev.depotId != null ? 'Depot #${dev.depotId}' : '—')),
+        ('depot_id_label'.tr, dev.depotName.isNotEmpty && dev.depotName != '—' ? dev.depotName : (dev.depotId != null ? 'depot_numbered'.trParams({'id': '${dev.depotId}'}) : '—')),
       ],
     );
   }
@@ -712,7 +712,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
       title: 'audit_history_title'.tr,
       icon: Icons.person_outline_rounded,
       rows: [
-        ('created_by'.tr, '${dev.createdByName}${dev.createdByEmail.isNotEmpty ? ' (${dev.createdByEmail})' : ''}'),
+        ('created_by'.tr, '${dev.createdByName == 'System' ? 'system'.tr : dev.createdByName}${dev.createdByEmail.isNotEmpty ? ' (${dev.createdByEmail})' : ''}'),
         ('created'.tr, _formatDateTime(dev.createdAt)),
         ('updated_by'.tr, dev.updatedByName.isNotEmpty ? '${dev.updatedByName}${dev.updatedByEmail.isNotEmpty ? ' (${dev.updatedByEmail})' : ''}' : '—'),
         ('updated_at_label'.tr, _formatDateTime(dev.updatedAt)),
@@ -769,6 +769,6 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
     if (raw.trim().isEmpty) return '—';
     final dt = DateTime.tryParse(raw.trim());
     if (dt == null) return raw;
-    return DateFormat('dd MMM yyyy, hh:mm:ss a').format(dt.toLocal());
+    return TechnicianL10n.formatDateTime(dt, includeSeconds: true);
   }
 }

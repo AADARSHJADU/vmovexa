@@ -154,7 +154,7 @@ class CampaignPaymentDetailsController extends GetxController {
   }
 
   void copyCheckoutUrl() {
-    copyCode(checkoutUrl, 'Payment URL');
+    copyCode(checkoutUrl, 'fin_payment_url_label'.tr);
   }
 
   String resolveMediaUrl(String rawUrl) {

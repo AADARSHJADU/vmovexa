@@ -7,6 +7,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import '../model/help_support_models.dart';
 import '../widgets/create_support_ticket_sheet.dart';
 import '../widgets/video_academy_sheet.dart';
+import '../../../utils/driver_l10n.dart';
 
 class DriverHelpSupportController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -87,8 +88,12 @@ class DriverHelpSupportController extends GetxController {
     if (query.isEmpty) return allFaqs;
 
     return allFaqs.where((f) {
+      final qLocal = DriverL10n.localizeHelpFallback(f.question).toLowerCase();
+      final aLocal = DriverL10n.localizeHelpFallback(f.answer).toLowerCase();
       return f.question.toLowerCase().contains(query) ||
-          f.answer.toLowerCase().contains(query);
+          f.answer.toLowerCase().contains(query) ||
+          qLocal.contains(query) ||
+          aLocal.contains(query);
     }).toList();
   }
 

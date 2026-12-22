@@ -534,7 +534,7 @@ class GovEditEmergencyController extends GetxController {
       if (autoExpireAlert.value.contains('24')) autoExpireMins = 1440;
 
       final payload = {
-        'title': '$headline: Transit Override',
+        'title': '$headline: ${'gov_emergency.transit_override_suffix'.tr}',
         'headline': headline,
         'message': headline,
         'bodyText': headline,

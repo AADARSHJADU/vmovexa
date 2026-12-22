@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 class FleetKpisModel {
   final int totalFleets;
   final int activeFleets;
@@ -75,7 +77,7 @@ class FleetItemModel {
     this.depotName,
     this.depotId,
     this.organizationId,
-    this.fleetType = 'Fleet',
+    this.fleetType = '',
     this.email,
     this.code,
     this.updatedAt,
@@ -84,7 +86,7 @@ class FleetItemModel {
   factory FleetItemModel.fromJson(Map<String, dynamic> json) {
     return FleetItemModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? 'Unnamed Fleet',
+      name: json['name']?.toString() ?? 'unnamed_fleet'.tr,
       description: json['description']?.toString() ?? '',
       status: json['status']?.toString() ?? 'active',
       vehicleCount: _toInt(json['vehicle_count'] ?? json['vehiclesCount'] ?? (json['vehicles'] is List ? json['vehicles'].length : 0)),
@@ -92,7 +94,7 @@ class FleetItemModel {
       depotName: json['depot_name'] ?? json['depot']?['name'],
       depotId: json['depot_id'] ?? json['depotId'] ?? json['depot']?['id'],
       organizationId: json['organization_id'] ?? json['organizationId'] ?? json['organization']?['id'],
-      fleetType: json['fleet_type']?.toString() ?? json['type']?.toString() ?? 'Fleet',
+      fleetType: json['fleet_type']?.toString() ?? json['type']?.toString() ?? 'fleet_fallback_name'.tr,
       email: json['email']?.toString(),
       code: json['code']?.toString(),
       updatedAt: json['updated_at'] ?? json['updatedAt'] ?? json['created_at'],
@@ -125,7 +127,7 @@ class OrganizationItemModel {
   factory OrganizationItemModel.fromJson(Map<String, dynamic> json) {
     return OrganizationItemModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['company_name']?.toString() ?? 'Organization',
+      name: json['name']?.toString() ?? json['company_name']?.toString() ?? 'organization'.tr,
       code: json['code']?.toString() ?? json['tenant_id']?.toString() ?? '',
     );
   }
@@ -335,7 +337,7 @@ class VehicleItemModel {
 
     return VehicleItemModel(
       id: json['id']?.toString() ?? '',
-      registrationNumber: json['registration_number']?.toString() ?? json['registrationNumber']?.toString() ?? json['bus_number']?.toString() ?? json['busNumber']?.toString() ?? 'N/A',
+      registrationNumber: json['registration_number']?.toString() ?? json['registrationNumber']?.toString() ?? json['bus_number']?.toString() ?? json['busNumber']?.toString() ?? 'na_short'.tr,
       vin: json['vin']?.toString() ?? json['chassis_number']?.toString() ?? json['chassisNumber']?.toString() ?? '',
       make: json['make']?.toString() ?? '',
       model: json['model']?.toString() ?? '',
@@ -343,8 +345,8 @@ class VehicleItemModel {
       capacity: _toInt(json['capacity']),
       capacityLabel: (json['capacity'] != null && json['capacity'].toString().trim().isNotEmpty)
           ? json['capacity'].toString().trim()
-          : '42 Seater',
-      vehicleType: json['vehicle_type']?.toString() ?? json['vehicleType']?.toString() ?? 'Non-Sleeper',
+          : 'seats_42_default'.tr,
+      vehicleType: json['vehicle_type']?.toString() ?? json['vehicleType']?.toString() ?? 'non_sleeper_type'.tr,
       fuelType: json['fuel_type']?.toString() ?? json['fuelType']?.toString() ?? 'electric',
       status: json['status']?.toString() ?? 'active',
       fleetId: json['fleet_id'] ?? json['fleetId'] ?? json['fleet']?['id'],
@@ -574,13 +576,13 @@ class DriverItemModel {
       return assignedVehicleReg!;
     }
     if (assignedBusId != null && assignedBusId!.trim().isNotEmpty) {
-      return 'Bus #${assignedBusId!}';
+      return '${'bus_hash_prefix'.tr} #${assignedBusId!}';
     }
-    return 'Unassigned';
+    return 'unassigned'.tr;
   }
 
   String get displayDepot => depotName.isNotEmpty ? depotName : '—';
-  String get displayShift => activeShift.isNotEmpty ? activeShift : 'General Shift';
+  String get displayShift => activeShift.isNotEmpty ? activeShift : 'general_shift'.tr;
 
   factory DriverItemModel.fromJson(Map<String, dynamic> json) {
     List<FleetDocumentModel> docs = [];
@@ -650,7 +652,7 @@ class DriverItemModel {
 
     return DriverItemModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['full_name']?.toString() ?? json['user']?['name']?.toString() ?? 'Unnamed Driver',
+      name: json['name']?.toString() ?? json['full_name']?.toString() ?? json['user']?['name']?.toString() ?? 'unnamed_driver'.tr,
       phone: json['phone']?.toString() ?? json['user']?['phone']?.toString() ?? '',
       email: json['email']?.toString() ?? json['user']?['email']?.toString() ?? '',
       empId: json['emp_id']?.toString() ?? json['empId']?.toString() ?? '',
@@ -795,7 +797,7 @@ class DepotItemModel {
 
     return DepotItemModel(
       id: json['id'],
-      name: json['name']?.toString() ?? json['code']?.toString() ?? 'Depot #${json['id']}',
+      name: json['name']?.toString() ?? json['code']?.toString() ?? 'fleet_depot_numbered'.trParams({'id': '${json['id']}'}),
       code: json['code']?.toString() ?? '',
       address: json['address']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
@@ -840,13 +842,13 @@ class DepotItemModel {
   String get displayType {
     switch (depotType.toLowerCase()) {
       case 'main_terminal':
-        return 'Main Terminal';
+        return 'main_operating_terminal'.tr;
       case 'sub_depot':
-        return 'Sub Depot';
+        return 'sub_depot_outstation'.tr;
       case 'maintenance_yard':
-        return 'Maintenance Yard';
+        return 'heavy_maintenance_yard'.tr;
       case 'parking_lot':
-        return 'Stabling Lot';
+        return 'night_stabling_lot'.tr;
       default:
         return depotType.replaceAll('_', ' ').toUpperCase();
     }
@@ -937,15 +939,15 @@ class FleetDocumentModel {
       final rawSize = json['size'] ?? json['file_size'];
       final numSize = rawSize != null ? double.tryParse(rawSize.toString()) : null;
       if (numSize != null && numSize > 0) {
-        fSize = '${(numSize / 1024).toStringAsFixed(1)} KB';
+        fSize = '${(numSize / 1024).toStringAsFixed(1)} ${'fleet_unit_kb'.tr}';
       }
     }
 
     return FleetDocumentModel(
       name: rawName?.toString() ??
-          (dType != null ? dType.replaceAll('_', ' ').toUpperCase() : 'Document'),
-      category: json['category']?.toString() ?? dType ?? 'Driving License & KYC',
-      purpose: json['purpose']?.toString() ?? json['category']?.toString() ?? 'Driving License & KYC',
+          (dType != null ? dType.replaceAll('_', ' ').toUpperCase() : 'fleet_doc_fallback'.tr),
+      category: json['category']?.toString() ?? dType ?? 'fleet_doc_kyc_fallback'.tr,
+      purpose: json['purpose']?.toString() ?? json['category']?.toString() ?? 'fleet_doc_kyc_fallback'.tr,
       url: json['url']?.toString() ??
           json['file_url']?.toString() ??
           json['filePath']?.toString() ??
@@ -1034,11 +1036,11 @@ class FleetDetailModel {
   });
 
   factory FleetDetailModel.fromJson(Map<String, dynamic> json) {
-    String rawDepotName = 'Central Base Depot';
+    String rawDepotName = 'central_base_depot'.tr;
     dynamic rawDepotId;
     if (json['depot'] is Map) {
       final d = Map<String, dynamic>.from(json['depot'] as Map);
-      rawDepotName = (d['name'] ?? d['code'] ?? 'Central Base Depot').toString();
+      rawDepotName = (d['name'] ?? d['code'] ?? 'central_base_depot'.tr).toString();
       rawDepotId = d['id'];
     } else if (json['depot_name'] != null) {
       rawDepotName = json['depot_name'].toString();
@@ -1061,17 +1063,17 @@ class FleetDetailModel {
 
     return FleetDetailModel(
       id: idStr,
-      name: json['name']?.toString() ?? 'Unnamed Fleet',
+      name: json['name']?.toString() ?? 'fleet_unnamed_fallback'.tr,
       code: codeStr,
       description: json['description']?.toString() ?? '',
       fleetType: json['fleet_type']?.toString() ?? json['fleetType']?.toString() ?? 'Intracity Transit',
       contactPerson: json['contact_person']?.toString() ?? json['contactPerson']?.toString() ?? json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
-      designation: json['designation']?.toString() ?? 'Fleet Operator Lead',
-      department: json['department']?.toString() ?? 'Transit Operations',
-      timeZone: json['time_zone']?.toString() ?? json['timezone']?.toString() ?? 'Asia/Kolkata (IST)',
-      location: json['location']?.toString() ?? json['city']?.toString() ?? 'Bangalore Central Hub',
+      designation: json['designation']?.toString() ?? 'default_designation_lead'.tr,
+      department: json['department']?.toString() ?? 'default_dept_transit'.tr,
+      timeZone: json['time_zone']?.toString() ?? json['timezone']?.toString() ?? 'tz_asia_kolkata'.tr,
+      location: json['location']?.toString() ?? json['city']?.toString() ?? 'default_hub_location'.tr,
       workingHours: json['working_hours']?.toString() ?? json['workingHours']?.toString() ?? '05:00 AM - 11:30 PM',
       assignedBuses: _toInt(json['assigned_buses'] ?? json['assignedBuses'] ?? json['vehicle_count'] ?? json['vehiclesCount']),
       activeDriversCount: _toInt(json['active_drivers_count'] ?? json['activeDriversCount'] ?? json['driver_count'] ?? json['driversCount']),
@@ -1217,7 +1219,7 @@ class RouteAssignmentModel {
     return RouteAssignmentModel(
       id: json['id'],
       vehicleId: json['vehicle_id'] ?? (json['vehicle'] is Map ? json['vehicle']['id'] : null),
-      vehicleRegNo: regNo.isNotEmpty ? regNo : 'Vehicle #${json['vehicle_id']}',
+      vehicleRegNo: regNo.isNotEmpty ? regNo : 'fleet_vehicle_numbered'.trParams({'id': '${json['vehicle_id']}'}),
       vehicleModel: model,
       vehicleStatus: vehStatus,
       shift: (json['shift'] ?? 'Full Day').toString(),
@@ -1300,8 +1302,8 @@ class RouteItemModel {
   double get distanceKm => totalDistanceKm;
   String get origin => startPoint;
   String get destination => endPoint;
-  String get originDisplay => startPoint.isNotEmpty ? startPoint : 'Origin';
-  String get destinationDisplay => endPoint.isNotEmpty ? endPoint : 'Destination';
+  String get originDisplay => startPoint.isNotEmpty ? startPoint : 'origin_label'.tr;
+  String get destinationDisplay => endPoint.isNotEmpty ? endPoint : 'destination_label'.tr;
   String get displayCode => code.isNotEmpty ? code : 'RTE-$id';
   bool get isActive => status.toLowerCase() == 'active';
   bool get isPending => status.toLowerCase() == 'pending_approval' || status.toLowerCase() == 'pending';
@@ -1347,7 +1349,7 @@ class RouteItemModel {
 
     return RouteItemModel(
       id: json['id'],
-      name: (json['name'] ?? json['code'] ?? 'Route #${json['id']}').toString(),
+      name: (json['name'] ?? json['code'] ?? 'fleet_route_numbered'.trParams({'id': '${json['id']}'})).toString(),
       code: (json['code'] ?? '').toString(),
       startPoint: sPoint,
       startLatitude: json['start_latitude'] != null ? double.tryParse(json['start_latitude'].toString()) : null,
@@ -1400,7 +1402,7 @@ class GpsDeviceItemModel {
   factory GpsDeviceItemModel.fromJson(Map<String, dynamic> json) {
     final sNum = (json['serial_number'] ?? json['serialNumber'] ?? json['code'] ?? '').toString();
     final bId = (json['box_id'] ?? json['boxId'] ?? json['imei'] ?? '').toString();
-    final dName = (json['device_name'] ?? json['name'] ?? (sNum.isNotEmpty ? sNum : 'GPS Unit #${json['id']}')).toString();
+    final dName = (json['device_name'] ?? json['name'] ?? (sNum.isNotEmpty ? sNum : 'fleet_gps_numbered'.trParams({'id': '${json['id']}'}))).toString();
 
     return GpsDeviceItemModel(
       id: json['id'],

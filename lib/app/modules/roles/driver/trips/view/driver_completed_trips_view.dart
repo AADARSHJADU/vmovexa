@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/driver_completed_trips_controller.dart';
 
 class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
@@ -201,7 +202,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             Expanded(
               child: _buildMetricCard(
                 title: 'stat_total_distance'.tr,
-                value: '${controller.totalDistanceStr} km',
+                value: DriverL10n.formatDistanceKm(controller.totalDistanceStr),
                 subtext: 'accumulated_km_sub'.tr,
                 icon: Icons.route_rounded,
                 iconColor: kBlue,
@@ -596,7 +597,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            '· $distanceStr km',
+                            '· ${DriverL10n.formatDistanceKm(distanceStr)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600),
@@ -756,8 +757,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     final displayDistance = (trip.coveredKm != null &&
             trip.coveredKm.toString() != '0.00' &&
             trip.coveredKm.toString() != '0')
-        ? '${trip.coveredKm} km'
-        : (trip.distanceKm != null ? '${trip.distanceKm} km' : '—');
+        ? DriverL10n.formatDistanceKm(trip.coveredKm)
+        : (trip.distanceKm != null ? DriverL10n.formatDistanceKm(trip.distanceKm) : '—');
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -991,44 +992,10 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // Helpers
   // =========================================================================
-  String _formatDate(String? raw) {
-    if (raw == null || raw.isEmpty) return '—';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}';
-    } catch (_) {
-      return raw;
-    }
-  }
+  String _formatDate(String? raw) => DriverL10n.formatDateString(raw);
 
-  String _formatTime(String? raw) {
-    if (raw == null || raw.isEmpty) return '—';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-      final minute = dt.minute.toString().padLeft(2, '0');
-      final period = dt.hour >= 12 ? 'PM' : 'AM';
-      return '$hour12:$minute $period';
-    } catch (_) {
-      return raw;
-    }
-  }
+  String _formatTime(String? raw) => DriverL10n.formatTimeString(raw, padHour: false);
 
-  String _computeDuration(String? startRaw, String? endRaw) {
-    if (startRaw == null || endRaw == null) return '—';
-    try {
-      final s = DateTime.parse(startRaw).toLocal();
-      final e = DateTime.parse(endRaw).toLocal();
-      final diff = e.difference(s);
-      if (diff.isNegative) return '—';
-      final h = diff.inHours;
-      final m = diff.inMinutes % 60;
-      if (h > 0) return '${h}h ${m}m';
-      if (m > 0) return '$m ${'mins_suffix'.tr}';
-      return '${diff.inSeconds % 60}s';
-    } catch (_) {
-      return '—';
-    }
-  }
+  String _computeDuration(String? startRaw, String? endRaw) =>
+      DriverL10n.computeDuration(startRaw, endRaw);
 }

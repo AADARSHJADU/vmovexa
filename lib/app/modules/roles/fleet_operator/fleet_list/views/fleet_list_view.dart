@@ -5,6 +5,7 @@ import '../../../../../theme/app_theme.dart';
 import '../controllers/fleet_list_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_l10n_helper.dart';
 
 class FleetListView extends StatelessWidget {
   final bool isEmbedded;
@@ -320,7 +321,7 @@ class FleetListView extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  fleet.status,
+                                  FleetL10n.statusLabel(fleet.status),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(

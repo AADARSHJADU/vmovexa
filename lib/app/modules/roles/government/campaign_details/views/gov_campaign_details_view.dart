@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../../routes/app_routes.dart';
 import '../controllers/gov_campaign_details_controller.dart';
+import '../../dashboard/controllers/government_dashboard_controller.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
@@ -1336,7 +1337,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      '$name · ${f.radiusKm.toStringAsFixed(1)} km',
+                                      '$name · ${f.radiusKm.toStringAsFixed(1)} ${'km_short'.tr}',
                                       style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.5, fontWeight: FontWeight.w500),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1710,7 +1711,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                           color: const Color(0xFF1E293B),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text('RTE-01', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                        child: Text('gov_campaign_details.default_route_code'.tr, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -3678,7 +3679,7 @@ class GovCampaignDetailsView extends GetView<GovCampaignDetailsController> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${_localizedMediaTypeLower(mType)} / ${'seconds_count'.trParams({'sec': '$dur'})}${asset.fileSize != null ? ' / ${asset.fileSize}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
+                                        '${_localizedMediaTypeLower(mType)} / ${'seconds_count'.trParams({'sec': '$dur'})}${asset.fileSize != null ? ' / ${GovernmentDashboardController.localizedMediaSize(asset.fileSize!)}' : ''}${asset.resolution != null ? ' / ${asset.resolution}' : ''}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(color: AppColors.textMuted, fontSize: 10),

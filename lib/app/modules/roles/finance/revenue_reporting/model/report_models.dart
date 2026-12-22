@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../utils/finance_l10n.dart';
 
 enum ReportFormat { xlsx, pdf, csv }
 
@@ -18,11 +20,11 @@ extension ReportFormatX on ReportFormat {
   String get fullLabel {
     switch (this) {
       case ReportFormat.xlsx:
-        return 'Excel (XLSX)';
+        return 'fin_fmt_excel'.tr;
       case ReportFormat.pdf:
         return 'PDF';
       case ReportFormat.csv:
-        return 'CSV Spreadsheet';
+        return 'fin_fmt_csv'.tr;
     }
   }
 
@@ -175,11 +177,11 @@ class LiveInvoiceItem {
   String get formattedPayerType {
     switch (payerType.toLowerCase()) {
       case 'tenant':
-        return 'Tenant Admin';
+        return 'payer_tenant_admin'.tr;
       case 'advertiser':
-        return 'Advertiser';
+        return 'payer_advertiser'.tr;
       case 'government':
-        return 'Government';
+        return 'payer_government'.tr;
       default:
         return payerType.replaceAll('_', ' ');
     }
@@ -188,11 +190,11 @@ class LiveInvoiceItem {
   String get formattedBillingStream {
     switch (type.toLowerCase()) {
       case 'saas_subscription':
-        return 'SaaS Subscription';
+        return 'purpose_saas_subscription'.tr;
       case 'ad_spend':
-        return 'Campaign Ad Spend';
+        return 'purpose_ad_spend'.tr;
       case 'psa_spend':
-        return 'Government PSA';
+        return 'fin_stream_gov_psa'.tr;
       default:
         return type.replaceAll('_', ' ');
     }
@@ -201,13 +203,13 @@ class LiveInvoiceItem {
   String get formattedStatusLabel {
     switch (status.toLowerCase()) {
       case 'paid':
-        return 'Paid';
+        return 'paid'.tr;
       case 'issued':
-        return 'Unpaid';
+        return 'unpaid'.tr;
       case 'overdue':
-        return 'Overdue';
+        return 'overdue'.tr;
       case 'draft':
-        return 'Draft';
+        return 'status_draft'.tr;
       default:
         return status.replaceAll('_', ' ');
     }
@@ -287,23 +289,24 @@ class RecentReport {
     final dateText = json['created_at'] != null
         ? json['created_at'].toString().split('T').first
         : (json['generatedOn'] ?? json['dateText'] ?? '—').toString();
-    final fileSizeText = (json['file_size'] ?? json['fileSize'] ?? json['fileSizeText'] ?? '—').toString();
+    final rawSizeText = (json['file_size'] ?? json['fileSize'] ?? json['fileSizeText'] ?? '—').toString();
+    final fileSizeText = FinanceL10n.formatFileSize(rawSizeText);
     final content = json['content']?.toString();
     final fileUrl = json['file_url']?.toString();
     final status = (json['status'] ?? 'ready').toString();
 
     // Determine badge and title from repType matching Admin Panel
     String badge = 'All Revenue';
-    String defaultTitle = 'All Revenue Ledger';
+    String defaultTitle = 'fin_ledger_all_revenue'.tr;
     if (repType == 'subscription_revenue') {
       badge = 'Subscription';
-      defaultTitle = 'SaaS Subscription MRR Ledger';
+      defaultTitle = 'fin_ledger_saas_mrr'.tr;
     } else if (repType == 'campaign_revenue') {
       badge = 'Ad Spend';
-      defaultTitle = 'Campaign Ad Revenue Ledger';
+      defaultTitle = 'fin_ledger_campaign_ad'.tr;
     } else if (repType == 'government_campaign_revenue') {
       badge = 'Government';
-      defaultTitle = 'Government Campaign Revenue Ledger';
+      defaultTitle = 'fin_ledger_gov_campaign'.tr;
     }
 
     final title = (params['title'] ?? json['title'] ?? json['name'] ?? defaultTitle).toString();

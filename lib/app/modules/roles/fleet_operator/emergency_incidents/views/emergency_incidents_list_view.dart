@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import '../../../../../data/models/incident_model.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
+import '../../utils/fleet_l10n_helper.dart';
 import '../controllers/emergency_incidents_controller.dart';
 
 class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
@@ -98,7 +98,7 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
     if (dt == null) {
       return raw.length >= 10 ? raw.substring(0, 10) : raw;
     }
-    return DateFormat('dd MMM yyyy, hh:mm a').format(dt.toLocal());
+    return FleetL10n.formatDateTime(dt);
   }
 
   @override
@@ -742,7 +742,7 @@ class EmergencyIncidentsListView extends GetView<EmergencyIncidentsController> {
                     border: Border.all(color: AppColors.inputBorder),
                   ),
                   child: Text(
-                    '#INC-${inc.id}',
+                    '#${'fleet_inc_code_prefix'.tr}-${inc.id}',
                     style: TextStyle(
                       color: Colors.grey.shade200,
                       fontSize: 11,

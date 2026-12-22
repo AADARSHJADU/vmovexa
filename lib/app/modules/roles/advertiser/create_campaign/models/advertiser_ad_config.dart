@@ -261,10 +261,7 @@ class AdvertiserAdConfig {
   String get effectiveEnd => scheduleType.value == 'shift' ? selectedShiftDef.end : slotEnd.value;
   bool get endsNextDay => scheduleType.value == 'shift' && selectedShiftDef.endsNextDay;
 
-  String get effectiveAirtimeDisplay {
-    final base = '$effectiveStart–$effectiveEnd';
-    return endsNextDay ? '$base (+1 day)' : base;
-  }
+  String get effectiveAirtimeDisplay => localizedEffectiveAirtimeDisplay;
 
   String get localizedEffectiveAirtimeDisplay {
     final base = '$effectiveStart–$effectiveEnd';

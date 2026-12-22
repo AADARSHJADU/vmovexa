@@ -3,13 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/create_campaign/models/advertiser_ad_config.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/create_campaign/widgets/campaign_geofence_widget.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/create_campaign/widgets/client_address_map_picker.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -1439,7 +1439,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               ),
               const SizedBox(height: 3),
               Text(
-                '${active.durationSec}${'seconds_suffix_s'.tr} ${'video_playback_label'.tr} · ${active.size}',
+                '${active.durationSec}${'seconds_suffix_s'.tr} ${'video_playback_label'.tr} · ${GovernmentDashboardController.localizedMediaSize(active.size)}',
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
               ),
             ],
@@ -1473,7 +1473,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
               ),
               const SizedBox(height: 3),
               Text(
-                '${'vector_pdf_creative'.tr} · ${active.size}',
+                '${'vector_pdf_creative'.tr} · ${GovernmentDashboardController.localizedMediaSize(active.size)}',
                 style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
               ),
               const SizedBox(height: 6),
@@ -1766,7 +1766,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
                             // const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${item.size} · ${item.resolution}',
+                                '${GovernmentDashboardController.localizedMediaSize(item.size)} · ${item.resolution}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
@@ -3375,12 +3375,7 @@ class GovCreateCampaignView extends GetView<GovCreateCampaignController> {
   }
 
   String _formatTime12Hour(String hhmm) {
-    try {
-      final parsed = DateFormat('HH:mm').parse(hhmm.trim());
-      return DateFormat('hh:mm a').format(parsed);
-    } catch (_) {
-      return hhmm;
-    }
+    return AdvertiserL10n.formatHhmm12(hhmm);
   }
 
   Widget _buildStep2AdsAndTargeting(BuildContext context) {

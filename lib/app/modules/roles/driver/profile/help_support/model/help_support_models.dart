@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../utils/driver_l10n.dart';
 
 // ============================================================================
 // 1. Contact / Emergency Hotline Model
@@ -480,11 +482,7 @@ class TicketMessageModel {
   String get formattedTime {
     if (createdAt == null || createdAt!.isEmpty) return '';
     try {
-      final dt = DateTime.parse(createdAt!).toLocal();
-      final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-      final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-      final min = dt.minute.toString().padLeft(2, '0');
-      return '$hour:$min $ampm';
+      return DriverL10n.formatClock12(DateTime.parse(createdAt!), padHour: false);
     } catch (_) {
       return createdAt!;
     }
@@ -610,7 +608,7 @@ class DriverSupportTicketModel {
     return DriverSupportTicketModel(
       id: json['id']?.toString() ?? '',
       code: json['code']?.toString() ?? (json['id'] != null ? '#TKT-${json['id']}' : '#TKT'),
-      subject: json['subject']?.toString() ?? json['title']?.toString() ?? 'Support Request',
+      subject: json['subject']?.toString() ?? json['title']?.toString() ?? 'drv_ticket_support_request'.tr,
       category: json['category']?.toString() ?? 'General',
       priority: json['priority']?.toString().toLowerCase() ?? 'medium',
       status: json['status']?.toString().toLowerCase() ?? 'open',

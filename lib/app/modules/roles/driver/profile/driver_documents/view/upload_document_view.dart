@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart' show UploadDocStepper;
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
 import '../controller/upload_document_controller.dart';
@@ -50,7 +51,7 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(controller.documentTitle, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text(DriverL10n.localizeDocTitle(controller.documentTypeKey, controller.documentTitle), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
                             Text('take_photo_sub'.tr, style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
                           ],

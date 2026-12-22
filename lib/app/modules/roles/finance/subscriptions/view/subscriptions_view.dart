@@ -1081,7 +1081,7 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
         bg = const Color(0x1EEF4444);
         break;
       case SubscriptionStatus.expiringSoon:
-        label = 'Expiring Soon';
+        label = 'fin_status_expiring_soon'.tr;
         color = const Color(0xFFFFA726);
         bg = const Color(0x1EFFA726);
         break;
@@ -1420,7 +1420,7 @@ class SubscriptionsView extends GetView<SubscriptionsController> {
 
   String _getPlanName(String planId) {
     final found = controller.plansList.firstWhereOrNull((p) => p.id == planId);
-    return found?.name ?? 'Plan #$planId';
+    return found?.name ?? 'fin_plan_numbered'.trParams({'id': planId});
   }
 
   String _getSortLabel(String sortBy) {

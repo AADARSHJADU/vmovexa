@@ -275,7 +275,7 @@ class AssignGpsController extends GetxController {
       'fleetName': fleetName,
       'vehicleName': vehicleName,
       'driverName': driverName,
-      'gpsName': 'None Connected',
+      'gpsName': 'none_connected'.tr,
     });
   }
 

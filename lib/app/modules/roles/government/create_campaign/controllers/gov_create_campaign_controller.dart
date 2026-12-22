@@ -15,6 +15,7 @@ import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import '../../../advertiser/create_campaign/models/advertiser_ad_config.dart';
 
 class GovCreateCampaignController extends GetxController {
@@ -730,7 +731,7 @@ class GovCreateCampaignController extends GetxController {
     if (geofences.isEmpty) {
       geofences.add(GovGeofenceModel(
         label: '${'geofence_selected_location'.tr} 1',
-        address: 'Indore, Madhya Pradesh',
+        address: 'gov_create.default_indore_mp'.tr,
         latitude: 22.7196,
         longitude: 75.8577,
         radiusM: 2000,
@@ -822,7 +823,7 @@ class GovCreateCampaignController extends GetxController {
               : ((c.contentType ?? '').toLowerCase() == 'pdf' ? 'PDF' : 'Image'),
           resolution: '1920x1080',
           durationSec: 15,
-          size: '2.0 MB',
+          size: '2.0 ${'unit_mb'.tr}',
         ),
       );
     }
@@ -991,7 +992,7 @@ class GovCreateCampaignController extends GetxController {
               id: 'media_${DateTime.now().millisecondsSinceEpoch}',
               name: file.name,
               type: 'Video',
-              size: '$sizeMb MB',
+              size: '$sizeMb ${'unit_mb'.tr}',
               resolution: '1920x1080',
               durationSec: 15,
               localPath: file.path,
@@ -1017,7 +1018,7 @@ class GovCreateCampaignController extends GetxController {
               id: 'pdf_${DateTime.now().millisecondsSinceEpoch}',
               name: picked.name,
               type: 'PDF',
-              size: '$sizeMb MB',
+              size: '$sizeMb ${'unit_mb'.tr}',
               resolution: '1920x1080',
               durationSec: 15,
               localPath: path,
@@ -1037,7 +1038,7 @@ class GovCreateCampaignController extends GetxController {
               id: 'media_${DateTime.now().millisecondsSinceEpoch}',
               name: file.name,
               type: 'Image',
-              size: '$sizeMb MB',
+              size: '$sizeMb ${'unit_mb'.tr}',
               resolution: '1920x1080',
               durationSec: 15,
               localPath: file.path,
@@ -1161,7 +1162,7 @@ class GovCreateCampaignController extends GetxController {
           final routeNum = int.tryParse(r.id.replaceAll(RegExp(r'[^0-9]'), '')) ?? 101;
           final rCode = r.code ?? 'RT-$routeNum';
           final rName = r.name;
-          final rCity = (r.city != null && r.city!.isNotEmpty) ? r.city! : 'Bhopal';
+          final rCity = (r.city != null && r.city!.isNotEmpty) ? r.city! : 'city_bhopal'.tr;
           return TransitRouteModel(
             id: routeNum,
             code: rCode,
@@ -1220,7 +1221,7 @@ class GovCreateCampaignController extends GetxController {
         id: 101,
         code: 'BRTS-01',
         name: 'brts_trunk_corridor_1'.tr,
-        city: 'Bhopal',
+        city: 'city_bhopal'.tr,
         fleetId: 1,
         fleetName: 'bhopal_city_transit'.tr,
         organizationId: 1,
@@ -1251,7 +1252,7 @@ class GovCreateCampaignController extends GetxController {
     ];
 
     allTransitRoutes.assignAll(fallback);
-    availableCities.assignAll(['All', 'Bhopal']);
+    availableCities.assignAll(['All', 'city_bhopal'.tr]);
     filterRoutes();
   }
 
@@ -2369,7 +2370,7 @@ class GovCreateCampaignController extends GetxController {
           ? brandNameController.text.trim()
           : (clientCompanyController.text.trim().isNotEmpty
               ? clientCompanyController.text.trim()
-              : 'Government Department');
+              : 'gov_dept_fallback'.tr);
       final dailyBudgetNum = budgetType.value == 'Daily'
           ? baseAmountNum
           : (durationDaysNumber > 0 ? finalTotalAmount / durationDaysNumber : finalTotalAmount);
@@ -2529,7 +2530,7 @@ class GovCreateCampaignController extends GetxController {
   // ==========================================================
   Future<void> saveDraft() async {
     try {
-      final nowFormatted = DateFormat('dd MMM, hh:mm a').format(DateTime.now());
+      final nowFormatted = AdvertiserL10n.formatDateTime(DateTime.now(), includeYear: false);
       final draftData = {
         'savedAt': nowFormatted,
         'step': currentStep.value,

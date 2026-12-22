@@ -729,7 +729,12 @@ class AdvertiserReportsContent extends StatelessWidget {
 
   /// Archive Card with real backend file download button
   Widget _buildReportItemCard(AdvertiserReportModel rep) {
-    final String displayFormat = rep.format == 'PDF' ? 'HTML' : rep.format;
+    final String upperFormat = rep.format.toUpperCase();
+    final String displayFormat = upperFormat == 'CSV'
+        ? 'format_csv_tab'.tr
+        : ((upperFormat == 'PDF' || upperFormat == 'HTML')
+            ? 'format_html_badge'.tr
+            : rep.format);
     Color formatBadgeColor = const Color(0xFF8B5CF6);
     if (rep.format == 'PDF' || rep.format == 'HTML') {
       formatBadgeColor = const Color(0xFFF43F5E);

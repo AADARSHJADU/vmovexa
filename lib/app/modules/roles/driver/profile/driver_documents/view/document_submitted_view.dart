@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart' show UploadDocStepper;
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
@@ -168,7 +169,10 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(controller.documentTitle, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    DriverL10n.localizeDocTitle(controller.documentTypeKey, controller.documentTitle),
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Obx(
                   () => Container(
@@ -179,7 +183,10 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
                       children: [
                         const Icon(Icons.access_time, color: Color(0xFFFFA726), size: 11),
                         const SizedBox(width: 4),
-                        Text(controller.reviewStatusLabel.value, style: const TextStyle(color: Color(0xFFFFA726), fontSize: 10.5, fontWeight: FontWeight.w600)),
+                        Text(
+                          DriverL10n.localizeLabel(controller.reviewStatusLabel.value),
+                          style: const TextStyle(color: Color(0xFFFFA726), fontSize: 10.5, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ),
@@ -190,11 +197,11 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
           _divider(),
           Obx(() => _detailRow(Icons.event_available_outlined, 'submitted_on'.tr, controller.submittedOnText)),
           _divider(),
-          Obx(() => _detailRow(Icons.description_outlined, 'attached_file'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : 'Document')),
+          Obx(() => _detailRow(Icons.description_outlined, 'attached_file'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : 'drv_doc_fallback'.tr)),
           _divider(),
-          Obx(() => _detailRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? controller.fileSizeText.value : 'Attached')),
+          Obx(() => _detailRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : 'drv_doc_attached_size'.tr)),
           _divider(),
-          Obx(() => _detailRow(Icons.access_time, 'expected_review_time_label'.tr, controller.expectedReviewTime.value, isLast: true)),
+          Obx(() => _detailRow(Icons.access_time, 'expected_review_time_label'.tr, DriverL10n.localizeLabel(controller.expectedReviewTime.value), isLast: true)),
         ],
       ),
     );

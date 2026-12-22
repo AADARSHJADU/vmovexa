@@ -434,7 +434,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           ),
           _buildKpiBox(
             title: 'distance_kpi'.tr,
-            value: '${controller.totalDistanceKm.toStringAsFixed(1)} km',
+            value: '${controller.totalDistanceKm.toStringAsFixed(1)} ${'km_unit'.tr}',
             sub: 'transit_routes_sub'.tr,
             color: const Color(0xFF10B981),
           ),
@@ -1329,7 +1329,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${t.distanceKm.toStringAsFixed(1)} km',
+                    '${t.distanceKm.toStringAsFixed(1)} ${'km_unit'.tr}',
                     style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

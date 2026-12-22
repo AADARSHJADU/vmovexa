@@ -903,7 +903,7 @@ class FleetOpDashboardView extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            '${(vehicle.speedKmh ?? 0).toStringAsFixed(0)} km/h',
+                            '${(vehicle.speedKmh ?? 0).toStringAsFixed(0)} ${'km_per_hour'.tr}',
                             style: const TextStyle(
                               color: Colors.cyanAccent,
                               fontSize: 11,

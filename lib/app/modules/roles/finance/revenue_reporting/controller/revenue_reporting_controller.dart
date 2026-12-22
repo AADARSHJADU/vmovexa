@@ -8,6 +8,7 @@ import 'package:vmovexa/app/data/services/finance_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../model/report_models.dart';
 
 class RevenueReportingController extends GetxController {
@@ -543,7 +544,7 @@ class RevenueReportingController extends GetxController {
       orElse: () => reportTypes.first,
     );
     final autoTitle = '${typeOption.labelKey.tr} ${'ledger'.tr}';
-    final periodText = '${startDate.value} to ${endDate.value}';
+    final periodText = '${startDate.value} ${'to'.tr} ${endDate.value}';
 
     try {
       final payload = {
@@ -578,7 +579,7 @@ class RevenueReportingController extends GetxController {
         }
       }
       final byteCount = remoteBytes?.length ?? utf8.encode(csvContent).length;
-      final formattedSize = '${(byteCount / 1024).toStringAsFixed(1)} KB';
+      final formattedSize = '${(byteCount / 1024).toStringAsFixed(1)} ${'fin_kb_unit'.tr}';
 
       final newReport = RecentReport(
         id: reportId.isNotEmpty ? reportId : '${DateTime.now().millisecondsSinceEpoch}',
@@ -586,7 +587,7 @@ class RevenueReportingController extends GetxController {
         reportType: selectedReportType.value,
         badge: typeOption.badge,
         period: periodText,
-        dateText: DateFormat('dd/MM/yyyy').format(DateTime.now()),
+        dateText: FinanceL10n.formatDate(DateTime.now()),
         format: ReportFormat.csv,
         fileSizeText: formattedSize,
         fileUrl: fileUrl,

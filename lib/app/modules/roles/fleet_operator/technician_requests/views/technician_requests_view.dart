@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
 import '../../../../../data/models/work_order_model.dart';
@@ -1206,8 +1206,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
 
   String _formatDate(String raw) {
     try {
-      final dt = DateTime.parse(raw).toLocal();
-      return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+      return FleetL10n.formatDateTime(DateTime.parse(raw));
     } catch (_) {
       return raw;
     }

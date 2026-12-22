@@ -81,10 +81,10 @@ class DriverCreateWorkOrderController extends GetxController {
         final profile = res.data!;
         final vehicle = profile.assignedVehicle;
         if (vehicle != null && (vehicle.registrationNumber?.isNotEmpty == true || vehicle.id?.isNotEmpty == true)) {
-          assignedBusNumber.value = vehicle.registrationNumber ?? 'Bus #${vehicle.id}';
+          assignedBusNumber.value = vehicle.registrationNumber ?? 'drv_bus_numbered'.trParams({'id': '${vehicle.id}'});
           assignedVehicleId.value = vehicle.id ?? '';
-          assignedFleetName.value = profile.organization?.name ?? 'VMOVEXA Fleet';
-          assignedDepotName.value = 'Central Maintenance Depot';
+          assignedFleetName.value = profile.organization?.name ?? 'drv_fleet_brand'.tr;
+          assignedDepotName.value = 'depot_central_maint'.tr;
           hasAssignedBus.value = true;
         } else {
           hasAssignedBus.value = false;

@@ -364,8 +364,8 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
               runSpacing: 8,
               children: List.generate(controller.attachments.length, (idx) {
                 final att = controller.attachments[idx];
-                final fileName = att['fileName']?.toString() ?? 'Attachment #${idx + 1}';
-                final fileSize = att['fileSize'] != null ? '${((att['fileSize'] as num) / 1024).round()} KB' : '';
+                final fileName = att['fileName']?.toString() ?? 'fin_attachment_numbered'.trParams({'idx': '${idx + 1}'});
+                final fileSize = att['fileSize'] != null ? '${((att['fileSize'] as num) / 1024).round()} ${'fin_kb_unit'.tr}' : '';
 
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

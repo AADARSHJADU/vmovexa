@@ -23,7 +23,7 @@ class AddVehicleController extends GetxController {
   final regNoController = TextEditingController();
   final chassisNoController = TextEditingController();
   final modelNoController = TextEditingController();
-  final capacityController = TextEditingController(text: '42 Seater');
+  final capacityController = TextEditingController(text: 'seats_42_default'.tr);
   final sourceController = TextEditingController();
   final destController = TextEditingController();
 
@@ -268,7 +268,7 @@ class AddVehicleController extends GetxController {
         matchedFleet?.depotName ??
         user?.depotName ??
         (resolvedDepotId != null && resolvedDepotId.isNotEmpty
-            ? 'Depot #$resolvedDepotId'
+            ? 'fleet_depot_numbered'.trParams({'id': resolvedDepotId})
             : 'assigned_depot_label'.tr);
 
     if (resolvedDepotId != null && resolvedDepotId.isNotEmpty) {
@@ -328,7 +328,7 @@ class AddVehicleController extends GetxController {
     regNoController.text = v.registrationNumber;
     chassisNoController.text = v.vin;
     modelNoController.text = v.model;
-    capacityController.text = v.capacityLabel.isNotEmpty ? v.capacityLabel : '${v.capacity} Seater';
+    capacityController.text = v.capacityLabel.isNotEmpty ? v.capacityLabel : '${v.capacity} ${'seater_suffix'.tr}';
     sourceController.text = v.source ?? '';
     destController.text = v.destination ?? '';
 
@@ -388,7 +388,7 @@ class AddVehicleController extends GetxController {
     regNoController.text = (data['bus_number'] ?? data['registration_number'] ?? data['registrationNumber'] ?? '').toString();
     chassisNoController.text = (data['vin'] ?? data['chassis_number'] ?? data['chassisNumber'] ?? '').toString();
     modelNoController.text = (data['model'] ?? '').toString();
-    capacityController.text = (data['capacity'] ?? '42 Seater').toString();
+    capacityController.text = (data['capacity'] ?? '42 ${'seater_suffix'.tr}').toString();
     sourceController.text = (data['source'] ?? '').toString();
     destController.text = (data['destination'] ?? '').toString();
 
@@ -642,13 +642,13 @@ class AddVehicleController extends GetxController {
   String _formatDocTypeTitle(String docType) {
     switch (docType) {
       case 'rc':
-        return 'Registration Certificate (RC)';
+        return 'fleet_doc_rc_title'.tr;
       case 'fitness':
-        return 'Fitness Certificate';
+        return 'fleet_doc_fitness_title'.tr;
       case 'transport_license':
-        return 'Commercial Transport License';
+        return 'fleet_doc_license_title'.tr;
       case 'insurance':
-        return 'Insurance Policy Paper';
+        return 'fleet_doc_insurance_title'.tr;
       default:
         return docType.toUpperCase();
     }

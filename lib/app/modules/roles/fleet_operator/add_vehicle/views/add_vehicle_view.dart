@@ -228,12 +228,12 @@ class AddVehicleView extends GetView<AddVehicleController> {
           final fleetLabel = controller.initialFleetName.value.isNotEmpty
               ? controller.initialFleetName.value
               : (controller.selectedFleetId.value != null
-                  ? 'Fleet #${controller.selectedFleetId.value}'
+                  ? 'fleet_numbered_badge'.trParams({'id': '${controller.selectedFleetId.value}'})
                   : 'my_fleet_label'.tr);
           final depotLabel = controller.initialDepotName.value.isNotEmpty
               ? controller.initialDepotName.value
               : (controller.selectedDepotId.value != null
-                  ? 'Depot #${controller.selectedDepotId.value}'
+                  ? 'fleet_depot_numbered'.trParams({'id': '${controller.selectedDepotId.value}'})
                   : 'assigned_depot_label'.tr);
 
           return Container(
@@ -338,7 +338,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
                   _buildLabel('capacity_seats_req'.tr),
                   _buildTextField(
                     controller: controller.capacityController,
-                    hint: '42 Seater',
+                    hint: '42 ${'seater_suffix'.tr}',
                     keyboardType: TextInputType.text,
                     errorKey: 'capacity',
                   ),
@@ -736,7 +736,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
           await launchUrl(uri);
         }
       } catch (e) {
-        Get.snackbar('error'.tr, 'Could not open PDF: $e', snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
+        Get.snackbar('error'.tr, 'fleet_could_not_open_pdf'.trParams({'error': '$e'}), snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.redAccent, colorText: Colors.white);
       }
       return;
     }
@@ -1679,7 +1679,7 @@ class AddVehicleView extends GetView<AddVehicleController> {
       // If the value is present but not in items (e.g. data still loading or custom ID),
       // synthesize a fallback item so Flutter never asserts
       if (matchedValue == null) {
-        final label = fallbackLabel ?? 'Selected ($valStr)';
+        final label = fallbackLabel ?? 'fleet_selected_val_fallback'.trParams({'val': valStr});
         final fallbackItem = DropdownMenuItem<dynamic>(
           value: value,
           child: Text(label, style: const TextStyle(color: Colors.white70)),

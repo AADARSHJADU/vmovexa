@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -10,6 +9,7 @@ import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/location_autocomplete_field.dart';
+import '../../utils/fleet_l10n_helper.dart';
 import '../controllers/emergency_incidents_controller.dart';
 
 class ReportIncidentView extends GetView<EmergencyIncidentsController> {
@@ -3275,9 +3275,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   Widget _buildSuccessView(BuildContext context) {
     final incident = controller.createdIncident.value;
     final dateStr = incident?.createdAt != null
-        ? DateFormat('dd MMM yyyy · hh:mm a')
-            .format(DateTime.tryParse(incident!.createdAt!) ?? DateTime.now())
-        : DateFormat('dd MMM yyyy · hh:mm a').format(DateTime.now());
+        ? FleetL10n.formatDateTime(DateTime.tryParse(incident!.createdAt!) ?? DateTime.now())
+        : FleetL10n.formatDateTime(DateTime.now());
 
     return Center(
       child: SingleChildScrollView(

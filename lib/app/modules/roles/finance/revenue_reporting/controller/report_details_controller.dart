@@ -194,7 +194,9 @@ class ReportDetailsController extends GetxController {
   Future<void> exportCsv() async {
     isDownloading.value = true;
     try {
-      final title = reportTitle.value.isNotEmpty ? reportTitle.value : 'Financial Statement REP-${reportId.value}';
+      final title = reportTitle.value.isNotEmpty
+          ? reportTitle.value
+          : '${'fin_financial_statement_prefix'.tr} REP-${reportId.value}';
       final cleanTitle = title.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_');
       final trimmedUrl = fileUrl.value.trim();
       final isXlsx = trimmedUrl.toLowerCase().endsWith('.xlsx') || trimmedUrl.contains('/download');

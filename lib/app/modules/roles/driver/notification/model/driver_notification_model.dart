@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/driver_l10n.dart';
 
 enum NotificationCategory { alert, update, system }
 
@@ -110,10 +111,10 @@ class DriverNotification {
 
   factory DriverNotification.fromJson(Map<String, dynamic> json) {
     final idStr = (json['id'] ?? json['_id'] ?? 'notif_${DateTime.now().millisecondsSinceEpoch}').toString();
-    final titleStr = (json['title'] ?? 'Notification').toString();
+    final titleStr = (json['title'] ?? 'drv_notification_fallback'.tr).toString();
     final bodyStr = (json['message'] ?? json['body'] ?? json['text'] ?? '').toString();
     final sevStr = (json['severity'] ?? json['level'] ?? 'info').toString().toLowerCase();
-    final typeStr = (json['type'] ?? json['category'] ?? json['event_key'] ?? 'Alerts').toString();
+    final typeStr = (json['type'] ?? json['category'] ?? json['event_key'] ?? 'drv_alerts_fallback'.tr).toString();
     final createdStr = (json['created_at'] ?? json['createdAt'] ?? json['timestamp'] ?? '').toString();
 
     final readAtStr = json['read_at']?.toString() ?? json['readAt']?.toString();
@@ -197,7 +198,7 @@ class DriverNotification {
       } else if (diff.inDays < 7) {
         return 'd_ago'.trParams({'d': '${diff.inDays}'});
       } else {
-        return '${dt.day}/${dt.month}/${dt.year}';
+        return DriverL10n.formatDate(dt);
       }
     } catch (_) {
       return 'recently'.tr;

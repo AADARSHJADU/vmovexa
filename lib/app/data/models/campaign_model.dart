@@ -410,7 +410,9 @@ class CampaignAdConfigModel {
       clientReference: clientRef,
       name: (raw['name']?.toString().trim().isNotEmpty == true)
           ? raw['name'].toString().trim()
-          : (associatedMedia.isNotEmpty ? associatedMedia.first.displayName : 'Advertisement ${index + 1}'),
+          : (associatedMedia.isNotEmpty
+              ? associatedMedia.first.displayName
+              : 'advertisement_numbered'.trParams({'num': '${index + 1}'})),
       sequenceOrder: int.tryParse((raw['sequence_order'] ?? raw['sequenceOrder'] ?? index + 1).toString()) ?? (index + 1),
       screenPosition: cleanPos,
       screenPositions: parsedPositions,
@@ -429,7 +431,7 @@ class CampaignAdConfigModel {
       rotationWeight: int.tryParse((raw['rotation_weight'] ?? raw['rotationWeight'] ?? 1).toString()) ?? 1,
       fallbackBehavior: (raw['fallback_behavior'] ?? raw['fallbackBehavior'] ?? 'pause').toString(),
       availabilityStatus: (avail?['status'] ?? raw['availability_status'] ?? 'unknown').toString(),
-      availabilityMessage: (avail?['message'] ?? raw['availability_message'] ?? 'Availability is checked again before dispatch.').toString(),
+      availabilityMessage: (avail?['message'] ?? raw['availability_message'] ?? 'ad_availability_dispatch_msg'.tr).toString(),
       availabilityConflict: (avail?['conflict'] ?? raw['availability_conflict']) == true,
       isEnabled: parsedEnabled,
       isLegacy: isLegacyFlag,
@@ -528,7 +530,7 @@ class CampaignAdConfigModel {
         {
           'id': legacyId,
           'client_reference': legacyId,
-          'name': json['title'] ?? json['name'] ?? 'Legacy campaign content',
+          'name': json['title'] ?? json['name'] ?? 'legacy_campaign_content'.tr,
           'screen_position': json['placement'],
           'geofences': json['geofences'],
           'active_days': json['active_days'] ?? json['activeDays'],
@@ -1305,13 +1307,13 @@ class CampaignModel {
   String get displayTitle {
     if (title != null && title!.trim().isNotEmpty) return title!.trim();
     if (name != null && name!.trim().isNotEmpty) return name!.trim();
-    return 'Campaign #$id';
+    return 'campaign_numbered'.trParams({'id': id});
   }
 
   String get displayCode {
     if (code != null && code!.isNotEmpty) return code!;
     if (id.isNotEmpty) return id.startsWith('CMP-') ? id : '#$id';
-    return '#CMP';
+    return 'campaign_code_fallback'.tr;
   }
 
   String get displayClient {
@@ -1326,12 +1328,14 @@ class CampaignModel {
     final s = startDate?.split('T').first ?? '';
     final e = endDate?.split('T').first ?? '';
     if (s.isNotEmpty && e.isNotEmpty) return '$s - $e';
-    return s.isNotEmpty ? 'From $s' : 'Until $e';
+    return s.isNotEmpty
+        ? 'from_date_prefix'.trParams({'date': s})
+        : 'until_date_prefix'.trParams({'date': e});
   }
 
   String get formattedBudget {
     if (rawBudget == null) return '—';
-    if (rawBudget! >= 100000) return '₹ ${(rawBudget! / 100000).toStringAsFixed(2)}L';
+    if (rawBudget! >= 100000) return '₹ ${(rawBudget! / 100000).toStringAsFixed(2)}${'unit_lakh_abbr'.tr}';
     return '₹ ${NumberFormat('#,##,##0.##', 'en_IN').format(rawBudget!)}';
   }
 
@@ -1493,8 +1497,8 @@ class CampaignModel {
 
   String get impressionsCount {
     final imp = stats?.impressions ?? 0;
-    if (imp >= 1000000) return '${(imp / 1000000).toStringAsFixed(1)}M';
-    if (imp >= 1000) return '${(imp / 1000).toStringAsFixed(1)}K';
+    if (imp >= 1000000) return '${(imp / 1000000).toStringAsFixed(1)}${'unit_m_abbr'.tr}';
+    if (imp >= 1000) return '${(imp / 1000).toStringAsFixed(1)}${'unit_k_abbr'.tr}';
     return imp.toString();
   }
 
@@ -1622,7 +1626,7 @@ class FleetOptionModel {
           .map((r) => TransitRouteModel.fromJson(
                 Map<String, dynamic>.from(r),
                 fleetId: json['id'] is int ? json['id'] : (int.tryParse(json['id']?.toString() ?? '0') ?? 0),
-                fleetName: json['name']?.toString() ?? 'Fleet',
+                fleetName: json['name']?.toString() ?? 'fleet_fallback_name'.tr,
                 organizationId: json['organization_id'] ?? json['organizationId'],
               ))
           .toList();
@@ -1630,7 +1634,7 @@ class FleetOptionModel {
 
     return FleetOptionModel(
       id: json['id'] is int ? json['id'] : (int.tryParse(json['id']?.toString() ?? '0') ?? 0),
-      name: json['name'] ?? json['fleet_name'] ?? 'Fleet #${json['id']}',
+      name: json['name'] ?? json['fleet_name'] ?? 'fleet_numbered'.trParams({'id': '${json['id']}'}),
       city: json['city'] ?? json['cities'] ?? json['location'],
       organizationId: json['organization_id'] ?? json['organizationId'],
       busCount: json['busCount'] ?? json['bus_count'] ?? json['vehiclesCount'] ?? json['vehicles_count'] ?? 0,
@@ -1704,12 +1708,12 @@ class TransitRouteModel {
     return TransitRouteModel(
       id: rId,
       code: json['code']?.toString() ?? 'RTE-$rId',
-      name: json['name']?.toString() ?? 'Route $rId',
+      name: json['name']?.toString() ?? 'route_numbered'.trParams({'id': '$rId'}),
       startPoint: json['startPoint'] ?? json['start_point'] ?? '',
       endPoint: json['endPoint'] ?? json['end_point'] ?? '',
-      city: json['city'] ?? json['start_city'] ?? 'Transit Network',
+      city: json['city'] ?? json['start_city'] ?? 'transit_network_fallback'.tr,
       fleetId: fleetId != 0 ? fleetId : (json['fleetId'] ?? json['fleet_id'] ?? 0),
-      fleetName: fleetName.isNotEmpty ? fleetName : (json['fleetName'] ?? json['fleet_name'] ?? 'Transit'),
+      fleetName: fleetName.isNotEmpty ? fleetName : (json['fleetName'] ?? json['fleet_name'] ?? 'transit_fallback'.tr),
       organizationId: organizationId ?? json['organizationId'] ?? json['organization_id'],
       vehicleCount: bCount,
       totalScreens: sCount,
@@ -1761,7 +1765,7 @@ class TransitVehicleModel {
     }
     return TransitVehicleModel(
       id: json['id'] is int ? json['id'] : (int.tryParse(json['id']?.toString() ?? '0') ?? 0),
-      busNumber: json['busNumber'] ?? json['bus_number'] ?? json['registration_number'] ?? 'Bus #${json['id']}',
+      busNumber: json['busNumber'] ?? json['bus_number'] ?? json['registration_number'] ?? 'bus_numbered'.trParams({'id': '${json['id']}'}),
       displaysCount: json['displaysCount'] ?? json['displays_count'] ?? sList.length,
       screens: sList,
     );
@@ -1797,7 +1801,7 @@ class TransitScreenModel {
     return TransitScreenModel(
       id: json['id'] is int ? json['id'] : (int.tryParse(json['id']?.toString() ?? '0') ?? 0),
       code: json['code']?.toString() ?? 'SCR-${json['id']}',
-      type: json['type'] ?? json['display_type'] ?? 'Passenger Display',
+      type: json['type'] ?? json['display_type'] ?? 'passenger_display_fallback'.tr,
       resolution: json['resolution'] ?? '1920x1080',
       status: json['status'] ?? 'active',
     );
@@ -2023,7 +2027,7 @@ class CampaignReviewModel {
       campaignId: json['campaignId']?.toString() ?? json['campaign_id']?.toString(),
       rating: double.tryParse(json['rating']?.toString() ?? '5.0') ?? 5.0,
       comment: json['comment'] ?? json['review'],
-      customerName: json['customerName'] ?? json['customer_name'] ?? json['user_name'] ?? 'Viewer',
+      customerName: json['customerName'] ?? json['customer_name'] ?? json['user_name'] ?? 'viewer_fallback_name'.tr,
       scannedAt: json['scannedAt'] ?? json['scanned_at'] ?? json['createdAt'],
     );
   }

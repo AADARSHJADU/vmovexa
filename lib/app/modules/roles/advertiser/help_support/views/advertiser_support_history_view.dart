@@ -264,7 +264,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
     final statusColor = c.getStatusColor(rawStatus);
     final statusLabel = c.getStatusLabel(rawStatus);
 
-    final code = ticket['code'] ?? ticket['id'] ?? 'TICKET';
+    final code = ticket['code'] ?? ticket['id'] ?? 'ticket_fallback_label'.tr;
     final subject = ticket['subject'] ?? 'no_subject_fallback'.tr;
     final category = c.getCategoryLabel(ticket['category']?.toString());
     final desc = ticket['description'] ?? '';
@@ -568,7 +568,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
     final statusColor = c.getStatusColor(rawStatus);
     final statusLabel = c.getStatusLabel(rawStatus);
 
-    final code = ticket['code'] ?? ticket['id'] ?? 'TICKET';
+    final code = ticket['code'] ?? ticket['id'] ?? 'ticket_fallback_label'.tr;
     final subject = ticket['subject'] ?? 'no_subject_fallback'.tr;
     final category = c.getCategoryLabel(ticket['category']?.toString());
     final priority = c.getPriorityLabel(ticket['priority']?.toString());

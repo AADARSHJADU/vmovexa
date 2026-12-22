@@ -181,7 +181,10 @@ class ReportGeneratedView extends GetView<RevenueReportingController> {
                           Expanded(
                             child: _buildDetailCell(
                               label: 'active_subscriptions_label'.tr,
-                              value: '${rep.activeSubs} Plans (${currencyFormatter.format(rep.subRevenue)})',
+                              value: 'fin_plans_rev_fmt'.trParams({
+                                'n': '${rep.activeSubs}',
+                                'amt': currencyFormatter.format(rep.subRevenue),
+                              }),
                               valueColor: const Color(0xFF818CF8),
                             ),
                           ),
@@ -189,7 +192,10 @@ class ReportGeneratedView extends GetView<RevenueReportingController> {
                           Expanded(
                             child: _buildDetailCell(
                               label: 'campaigns_tax_label'.tr,
-                              value: '${rep.activeCampaigns} Ads • Tax: ${currencyFormatter.format(rep.taxTotal)}',
+                              value: 'fin_ads_tax_fmt'.trParams({
+                                'n': '${rep.activeCampaigns}',
+                                'amt': currencyFormatter.format(rep.taxTotal),
+                              }),
                               valueColor: const Color(0xFF34D399),
                             ),
                           ),

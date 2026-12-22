@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import '../../technician_dashboard/controller/technician_dashboard_controller.dart';
+import '../../utils/technician_l10n.dart';
 import '../views/configuration_saved_view.dart';
 
 class HardwareConfigController extends GetxController {
@@ -284,7 +285,7 @@ class HardwareConfigController extends GetxController {
       if (res.success) {
         Get.snackbar(
           'config_pushed'.tr,
-          'Hardware parameters pushed to ${dev.boxId.isNotEmpty ? dev.boxId : devIdStr} successfully.',
+          'tech_hw_params_pushed_msg'.trParams({'id': dev.boxId.isNotEmpty ? dev.boxId : devIdStr}),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -339,7 +340,9 @@ class HardwareConfigController extends GetxController {
       final res = await TechnicianService.to.rebootEdgeDevice(devIdStr);
       Get.snackbar(
         'reboot_signal_dispatched'.tr,
-        res.message != null && res.message!.isNotEmpty ? res.message! : 'Reboot command sent to ${dev.boxId.isNotEmpty ? dev.boxId : devIdStr}.',
+        res.message != null && res.message!.isNotEmpty
+            ? res.message!
+            : 'tech_reboot_cmd_sent_msg'.trParams({'id': dev.boxId.isNotEmpty ? dev.boxId : devIdStr}),
         backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -379,7 +382,9 @@ class HardwareConfigController extends GetxController {
       final res = await TechnicianService.to.factoryResetEdgeDevice(devIdStr);
       Get.snackbar(
         'factory_reset_dispatched'.tr,
-        res.message != null && res.message!.isNotEmpty ? res.message! : 'Device ${dev.boxId.isNotEmpty ? dev.boxId : devIdStr} has been reset.',
+        res.message != null && res.message!.isNotEmpty
+            ? res.message!
+            : 'tech_device_reset_msg'.trParams({'id': dev.boxId.isNotEmpty ? dev.boxId : devIdStr}),
         backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -449,34 +454,27 @@ class HardwareConfigController extends GetxController {
 
   RxString get vehicleNumber => (selectedDevice.value?.vehicleReg.isNotEmpty == true
       ? selectedDevice.value!.vehicleReg
-      : (selectedDevice.value?.vehicleId != null ? 'Vehicle ${selectedDevice.value!.vehicleId}' : '—')).obs;
+      : (selectedDevice.value?.vehicleId != null
+          ? '${'vehicle'.tr} ${selectedDevice.value!.vehicleId}'
+          : '—')).obs;
 
   RxString get depotLocation => (selectedDevice.value?.depotName.isNotEmpty == true
       ? selectedDevice.value!.depotName
-      : 'Mumbai Central Depot').obs;
+      : 'tech_mumbai_central_depot'.tr).obs;
 
   RxBool get isDeviceOnline => (selectedDevice.value?.isOnline ?? true).obs;
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  String get savedOnText {
-    final now = DateTime.now();
-    final month = _monthNames[now.month - 1];
-    final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
-    final minute = now.minute.toString().padLeft(2, '0');
-    final period = now.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${now.day}, ${now.year}, ${hour12.toString().padLeft(2, '0')}:$minute $period';
-  }
+  String get savedOnText => TechnicianL10n.formatMonthDayYearTime(DateTime.now());
 
   RxString get savedByLabel {
     final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
-    return (user?.name != null && user!.name!.isNotEmpty ? '${user.name} (Technician)' : 'Technician').obs;
+    return (user?.name != null && user!.name!.isNotEmpty
+            ? '${user.name} (${'technician'.tr})'
+            : 'technician'.tr)
+        .obs;
   }
-  final RxString configVersionLabel = '1.2.latest (OTA Synced)'.obs;
-  final RxString sectionsUpdatedLabel = '3 of 3 Sections Verified'.obs;
+  RxString get configVersionLabel => 'tech_config_ver_ota'.tr.obs;
+  RxString get sectionsUpdatedLabel => 'tech_sections_verified_3_3'.tr.obs;
 
   void onConfigureAnotherDevice() => Get.back();
   void onConfirmSaveConfig() => onSaveConfiguration();
@@ -493,14 +491,14 @@ class HardwareConfigController extends GetxController {
   RxString get connectionType => networkType;
   RxString get wifiSsid => ssidCtrl.text.obs;
   RxBool get useProxy => peerProxy;
-  RxString get timeZoneLabel => 'Asia/Kolkata (GMT +05:30)'.obs;
+  RxString get timeZoneLabel => 'tech_tz_ist_kolkata'.tr.obs;
   RxBool get autoTimeSync => autoTime;
-  RxString get firmwareVersion => '1.2.0 (Latest)'.obs;
+  RxString get firmwareVersion => 'tech_fw_latest'.tr.obs;
   RxString get edgeAgentVersion => (selectedDevice.value?.agentVersion ?? 'v2.4.1').obs;
   RxString get assignedVehicle => vehicleNumber;
   RxString get organizationFleet => depotLocation;
-  RxString get installationPosition => 'Front Section - Bulkhead Mount'.obs;
-  RxString get vehiclePowerSource => 'Vehicle Battery (24V System)'.obs;
+  RxString get installationPosition => 'tech_install_pos_bulkhead'.tr.obs;
+  RxString get vehiclePowerSource => 'tech_power_source_24v'.tr.obs;
   void onConfigureAnotherParameter() => Get.back();
   void onBackPressed() => Get.back();
   void onGoToReviewAndSave() => onSaveConfiguration();

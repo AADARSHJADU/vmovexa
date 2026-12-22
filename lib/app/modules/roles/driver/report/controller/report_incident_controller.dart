@@ -20,6 +20,7 @@ import 'package:vmovexa/app/modules/roles/driver/report/view/additional_informat
 import 'package:vmovexa/app/modules/roles/driver/report/view/review_incident_view.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'driver_incidents_list_controller.dart';
 
 class ReportIncidentController extends GetxController {
@@ -72,23 +73,11 @@ class ReportIncidentController extends GetxController {
 
   final Rx<DateTime> selectedDateTime = DateTime.now().obs;
 
-  static const List<String> _monthNamesShort = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
+  String get incidentDateText =>
+      DriverL10n.formatShortMonthDayYear(selectedDateTime.value);
 
-  String get incidentDateText {
-    final dt = selectedDateTime.value;
-    return '${_monthNamesShort[dt.month - 1]} ${dt.day}, ${dt.year}';
-  }
-
-  String get incidentTimeText {
-    final dt = selectedDateTime.value;
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '${hour12.toString().padLeft(2, '0')}:$minute $period';
-  }
+  String get incidentTimeText =>
+      DriverL10n.formatClock12(selectedDateTime.value, padHour: true);
 
   String get incidentDateTimeCombined => '$incidentDateText · $incidentTimeText';
 
@@ -205,7 +194,7 @@ class ReportIncidentController extends GetxController {
       if (!foundActiveGps && (targetLat == 20.5937 || targetLat == 0.0)) {
         Get.snackbar(
           'gps_error'.tr,
-          'could_not_acquire_gps'.trParams({'error': 'No active route coordinates detected. Please search location above or pinpoint on map.'}),
+          'could_not_acquire_gps'.trParams({'error': 'drv_inc_no_coords_error'.tr}),
           backgroundColor: const Color(0xFF15151F),
           colorText: Colors.orangeAccent,
           snackPosition: SnackPosition.BOTTOM,
@@ -263,7 +252,10 @@ class ReportIncidentController extends GetxController {
         }
       }
     } catch (_) {
-      final fallback = 'GPS Location (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
+      final fallback = 'drv_inc_gps_location'.trParams({
+        'lat': lat.toStringAsFixed(5),
+        'lng': lng.toStringAsFixed(5),
+      });
       addressCtrl.text = fallback;
       locationCtrl.text = fallback;
       searchPlacesCtrl.text = fallback;
@@ -439,19 +431,10 @@ class ReportIncidentController extends GetxController {
   final RxString incidentId = ''.obs;
   final Rxn<DateTime> submittedOnDateTime = Rxn<DateTime>();
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   String get submittedOnText {
     final dt = submittedOnDateTime.value;
     if (dt == null) return '—';
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${dt.day}, ${dt.year} \u2022 ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    return '${DriverL10n.formatShortMonthDayYear(dt)} \u2022 ${DriverL10n.formatClock12(dt, padHour: true)}';
   }
 
   String get affectedPartiesText =>
@@ -609,7 +592,7 @@ class ReportIncidentController extends GetxController {
       final List<String> canonicalAffected = affectedParties.map((p) => p.apiValue).toList();
       final fullAddress = addressCtrl.text.trim().isNotEmpty
           ? addressCtrl.text.trim()
-          : (locationCtrl.text.trim().isNotEmpty ? locationCtrl.text.trim() : (cityCtrl.text.isNotEmpty ? '${cityCtrl.text}, ${stateCtrl.text}'.trim() : 'Road Corridor'));
+          : (locationCtrl.text.trim().isNotEmpty ? locationCtrl.text.trim() : (cityCtrl.text.isNotEmpty ? '${cityCtrl.text}, ${stateCtrl.text}'.trim() : 'drv_inc_road_corridor'.tr));
 
       // 4. Submit to API POST /me/driver/incidents
       final response = await _driverService.reportIncident(

@@ -4,6 +4,7 @@ import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/models/advertiser_billing_model.dart';
+import '../../utils/advertiser_l10n_helper.dart';
 import '../controllers/advertiser_billing_controller.dart';
 
 class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
@@ -998,7 +999,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
                   child: Text(
-                    tx.status ?? 'status_completed'.tr,
+                    AdvertiserL10n.scheduleStatus(tx.status ?? 'completed'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),

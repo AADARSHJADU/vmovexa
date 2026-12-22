@@ -11,9 +11,9 @@ class SetupCompleteController extends GetxController {
   void onInit() {
     super.onInit();
     final args = Get.arguments;
-    fleetName = (args is Map) ? (args['fleetName'] ?? 'City Bus Fleet') : 'City Bus Fleet';
-    vehicleName = (args is Map) ? (args['vehicleName'] ?? 'MH12AB1234') : 'MH12AB1234';
-    driverName = (args is Map) ? (args['driverName'] ?? 'Rajesh Kumar') : 'Rajesh Kumar';
+    fleetName = (args is Map) ? (args['fleetName'] ?? 'city_bus_fleet_default'.tr) : 'city_bus_fleet_default'.tr;
+    vehicleName = (args is Map) ? (args['vehicleName'] ?? 'sample_bus_reg_no'.tr) : 'sample_bus_reg_no'.tr;
+    driverName = (args is Map) ? (args['driverName'] ?? 'sample_driver_name'.tr) : 'sample_driver_name'.tr;
     gpsName = (args is Map) ? (args['gpsName'] ?? 'GPS-TRK-00123') : 'GPS-TRK-00123';
   }
 

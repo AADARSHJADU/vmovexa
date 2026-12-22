@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 class TripVehicleInfo {
   final String id;
   final String busNumber;
@@ -54,9 +56,9 @@ class TripDriverInfo {
   factory TripDriverInfo.fromJson(Map<String, dynamic> json) {
     return TripDriverInfo(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? 'Unassigned Driver',
+      name: json['name']?.toString() ?? 'fleet_unassigned_driver'.tr,
       phone: json['phone']?.toString() ?? '',
-      badgeId: json['badge_id']?.toString() ?? json['emp_id']?.toString() ?? 'DL Validated',
+      badgeId: json['badge_id']?.toString() ?? json['emp_id']?.toString() ?? 'fleet_dl_validated'.tr,
       dlNumber: json['dl_number']?.toString() ?? '',
     );
   }

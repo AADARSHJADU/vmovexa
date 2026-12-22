@@ -111,7 +111,7 @@ class ChangePasswordController extends GetxController {
         if (res.success) {
           Get.snackbar(
             'success'.tr,
-            res.message ?? 'Password updated successfully.',
+            res.message ?? 'password_updated_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -124,7 +124,7 @@ class ChangePasswordController extends GetxController {
         } else {
           Get.snackbar(
             'error'.tr,
-            res.message ?? 'Failed to update password. Please check your current password.',
+            res.message ?? 'password_update_failed_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
@@ -139,7 +139,7 @@ class ChangePasswordController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Server connection error: $e',
+        'server_connection_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,

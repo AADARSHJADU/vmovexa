@@ -11,7 +11,7 @@ import '../models/finance_home_models.dart';
 
 class FinanceHomeController extends GetxController {
   // ---------------- Header ----------------
-  final RxString userName = 'Finance Officer'.obs;
+  final RxString userName = 'finance_officer'.tr.obs;
   final RxString userInitial = 'F'.obs;
 
   // ---------------- Loading & Refresh ----------------

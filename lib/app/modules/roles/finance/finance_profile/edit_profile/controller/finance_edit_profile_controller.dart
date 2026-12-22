@@ -29,21 +29,23 @@ class FinanceEditProfileController extends GetxController {
   final RxString selectedTimezone = 'Asia/Kolkata'.obs;
 
   final List<Map<String, String>> languages = [
-    {'code': 'en', 'name': 'English (Default)'},
-    {'code': 'hi', 'name': 'हिंदी (Hindi)'},
-    {'code': 'kn', 'name': 'ಕನ್ನಡ (Kannada)'},
-    {'code': 'mr', 'name': 'मराठी (Marathi)'},
-    {'code': 'ta', 'name': 'தமிழ் (Tamil)'},
-    {'code': 'te', 'name': 'తెలుగు (Telugu)'},
-    {'code': 'bn', 'name': 'বাংলা (Bengali)'},
-    {'code': 'gu', 'name': 'ગુજરાતી (Gujarati)'},
+    {'code': 'en', 'name': 'English (Default)', 'labelKey': 'fin_lang_en_default'},
+    {'code': 'hi', 'name': 'हिंदी (Hindi)', 'labelKey': 'fin_lang_hi'},
+    {'code': 'mr', 'name': 'मराठी (Marathi)', 'labelKey': 'fin_lang_mr'},
+    {'code': 'gu', 'name': 'ગુજરાતી (Gujarati)', 'labelKey': 'fin_lang_gu'},
+    {'code': 'bn', 'name': 'বাংলা (Bengali)', 'labelKey': 'fin_lang_bn'},
+    {'code': 'pa', 'name': 'ਪੰਜਾਬੀ (Punjabi)', 'labelKey': 'fin_lang_pa'},
+    {'code': 'kn', 'name': 'ಕನ್ನಡ (Kannada)', 'labelKey': 'fin_lang_kn'},
+    {'code': 'te', 'name': 'తెలుగు (Telugu)', 'labelKey': 'fin_lang_te'},
+    {'code': 'ta', 'name': 'தமிழ் (Tamil)', 'labelKey': 'fin_lang_ta'},
+    {'code': 'ml', 'name': 'മലയാളം (Malayalam)', 'labelKey': 'fin_lang_ml'},
   ];
 
   final List<Map<String, String>> timezones = [
-    {'code': 'Asia/Kolkata', 'name': 'Asia/Kolkata (IST +05:30)'},
-    {'code': 'UTC', 'name': 'UTC (Universal Time Coordinated)'},
-    {'code': 'Asia/Dubai', 'name': 'Asia/Dubai (GST +04:00)'},
-    {'code': 'Asia/Singapore', 'name': 'Asia/Singapore (SGT +08:00)'},
+    {'code': 'Asia/Kolkata', 'name': 'Asia/Kolkata (IST +05:30)', 'labelKey': 'tech_tz_ist_kolkata'},
+    {'code': 'UTC', 'name': 'UTC (Universal Time Coordinated)', 'labelKey': 'tech_tz_utc'},
+    {'code': 'Asia/Dubai', 'name': 'Asia/Dubai (GST +04:00)', 'labelKey': 'fin_tz_dubai'},
+    {'code': 'Asia/Singapore', 'name': 'Asia/Singapore (SGT +08:00)', 'labelKey': 'fin_tz_singapore'},
   ];
 
   @override

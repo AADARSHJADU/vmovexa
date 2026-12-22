@@ -332,7 +332,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
               title: 'total_gst_accrued'.tr,
               value: currencyFormatter.format(controller.totalTax.value),
               subtitle:
-                  'CGST ₹${currencyFormatter.format(controller.cgstTotal.value).replaceAll('₹', '')} · SGST ₹${currencyFormatter.format(controller.sgstTotal.value).replaceAll('₹', '')} · IGST ₹${currencyFormatter.format(controller.igstTotal.value).replaceAll('₹', '')} | ${'cess_short'.tr} ₹${currencyFormatter.format(controller.cessTotal.value).replaceAll('₹', '')} · ${'other_short'.tr} ₹${currencyFormatter.format(controller.otherStatutoryTaxTotal.value).replaceAll('₹', '')}',
+                  '${'fin_cgst_short'.tr} ₹${currencyFormatter.format(controller.cgstTotal.value).replaceAll('₹', '')} · ${'fin_sgst_short'.tr} ₹${currencyFormatter.format(controller.sgstTotal.value).replaceAll('₹', '')} · ${'fin_igst_short'.tr} ₹${currencyFormatter.format(controller.igstTotal.value).replaceAll('₹', '')} | ${'cess_short'.tr} ₹${currencyFormatter.format(controller.cessTotal.value).replaceAll('₹', '')} · ${'other_short'.tr} ₹${currencyFormatter.format(controller.otherStatutoryTaxTotal.value).replaceAll('₹', '')}',
               valueColor: const Color(0xFFFBBF24),
               borderColor: const Color(0xFFD97706).withValues(alpha: 0.4),
               bgHighlight: const Color(0xFF78350F).withValues(alpha: 0.15),

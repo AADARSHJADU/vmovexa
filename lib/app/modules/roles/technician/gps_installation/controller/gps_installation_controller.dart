@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/technician_l10n.dart';
 import '../view/gps_installation_success_view.dart';
 
 class GpsInstallationController extends GetxController {
@@ -51,31 +52,24 @@ class GpsInstallationController extends GetxController {
   // ==========================================================
   final RxBool isInstalling = false.obs;
   final Rxn<DateTime> assignedOnDateTime = Rxn<DateTime>();
-  final RxString assignedByLabel = 'Technician'.obs;
+  final RxString assignedByLabel = 'technician'.tr.obs;
 
   final RxString installedBusNumber = ''.obs;
   final RxString installedDepot = ''.obs;
   final RxString installedGpsId = ''.obs;
   final RxString installedVehicleType = ''.obs;
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   String get assignedOnText {
     final dt = assignedOnDateTime.value ?? DateTime.now();
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${dt.day}, ${dt.year} · ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    return TechnicianL10n.formatMonthDayYearTime(dt);
   }
 
   // Compatibility getter for view
   String get selectedVehicleDepot =>
       selectedVehicle.value?.depotName ??
-      (selectedVehicle.value?.depotId != null ? 'Depot #${selectedVehicle.value!.depotId}' : '—');
+      (selectedVehicle.value?.depotId != null
+          ? 'depot_numbered'.trParams({'id': '${selectedVehicle.value!.depotId}'})
+          : '—');
 
   // ==========================================================
   // Lifecycle
@@ -310,14 +304,18 @@ class GpsInstallationController extends GetxController {
 
       // 3. Hydrate Success View state
       installedBusNumber.value = veh.registrationNumber;
-      installedDepot.value = veh.depotName ?? (veh.depotId != null ? 'Depot #${veh.depotId}' : '—');
+      installedDepot.value = veh.depotName ??
+          (veh.depotId != null ? 'depot_numbered'.trParams({'id': '${veh.depotId}'}) : '—');
       installedVehicleType.value = veh.vehicleType;
       installedGpsId.value = gpsDeviceId;
       assignedOnDateTime.value = DateTime.now();
 
       Get.snackbar(
         'gps_unit_registered_title'.tr,
-        'GPS device $gpsDeviceId has been assigned to ${veh.registrationNumber}.',
+        'tech_gps_assigned_msg'.trParams({
+          'id': gpsDeviceId,
+          'veh': veh.registrationNumber,
+        }),
         backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

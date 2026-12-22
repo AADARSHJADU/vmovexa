@@ -123,8 +123,10 @@ class DriverEditProfileController extends GetxController {
       driverMap?['assigned_bus_number']?.toString(),
       driverMap?['assignedBusNumber']?.toString(),
       driverMap?['assigned_bus_no']?.toString(),
-      driverMap?['assigned_bus_id'] != null ? 'Bus #${driverMap!['assigned_bus_id']}' : null,
-    ]) ?? 'Unassigned';
+      driverMap?['assigned_bus_id'] != null
+          ? 'drv_bus_numbered'.trParams({'id': '${driverMap!['assigned_bus_id']}'})
+          : null,
+    ]) ?? 'unassigned'.tr;
 
     final driverBadge = _firstNonEmpty([
       profile?.badgeId,

@@ -15,6 +15,7 @@ import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 import '../models/advertiser_ad_config.dart';
 
 class CreateCampaignController extends GetxController {
@@ -782,7 +783,12 @@ class CreateCampaignController extends GetxController {
         adConfigs.first.creativeItems.assignAll(creativeItems);
       }
     } else {
-      final fallbackAd = AdvertiserAdConfig(id: 'ad_1', initialName: nameController.text.trim().isNotEmpty ? nameController.text.trim() : 'Advertisement 1');
+      final fallbackAd = AdvertiserAdConfig(
+        id: 'ad_1',
+        initialName: nameController.text.trim().isNotEmpty
+            ? nameController.text.trim()
+            : 'advertisement_num'.trParams({'num': '1'}),
+      );
       fallbackAd.creativeItems.assignAll(creativeItems);
       fallbackAd.geofences.assignAll(
         geofences.map(
@@ -1381,62 +1387,11 @@ class CreateCampaignController extends GetxController {
     }
   }
 
-  String getCampaignTypeLabel(String type) {
-    switch (type) {
-      case 'Brand Awareness':
-        return 'type_brand_awareness'.tr;
-      case 'Product Promotion':
-        return 'type_product_promotion'.tr;
-      case 'Event':
-        return 'type_event'.tr;
-      case 'Offer / Promotion':
-        return 'type_offer_promotion'.tr;
-      default:
-        return type;
-    }
-  }
+  String getCampaignTypeLabel(String type) => AdvertiserL10n.campaignType(type);
 
-  String getObjectiveLabel(String obj) {
-    switch (obj) {
-      case 'Increase Brand Awareness':
-        return 'obj_increase_awareness'.tr;
-      case 'Drive Sales':
-        return 'obj_drive_sales'.tr;
-      case 'Store Footfall':
-        return 'obj_store_footfall'.tr;
-      case 'Product Launch':
-        return 'obj_product_launch'.tr;
-      case 'Lead Generation':
-        return 'obj_lead_gen'.tr;
-      default:
-        return obj;
-    }
-  }
+  String getObjectiveLabel(String obj) => AdvertiserL10n.objective(obj);
 
-  String getCategoryLabel(String cat) {
-    switch (cat) {
-      case 'Retail':
-        return 'cat_retail'.tr;
-      case 'Technology':
-        return 'cat_technology'.tr;
-      case 'Fashion':
-        return 'cat_fashion'.tr;
-      case 'Automotive':
-        return 'cat_automotive'.tr;
-      case 'FMCG / Grocery':
-        return 'cat_fmcg_grocery'.tr;
-      case 'Real Estate':
-        return 'cat_real_estate'.tr;
-      case 'Entertainment':
-        return 'cat_entertainment'.tr;
-      case 'Healthcare':
-        return 'cat_healthcare'.tr;
-      case 'Education':
-        return 'cat_education'.tr;
-      default:
-        return cat;
-    }
-  }
+  String getCategoryLabel(String cat) => AdvertiserL10n.category(cat);
 
   String getSchedulePresetLabel(String preset) {
     switch (preset) {
@@ -1484,6 +1439,8 @@ class CreateCampaignController extends GetxController {
         return 'slot_morning_rush'.tr;
       case 'Evening Rush':
         return 'slot_evening_rush'.tr;
+      case 'Custom Time':
+        return 'slot_custom_time'.tr;
       default:
         return title;
     }
@@ -2609,10 +2566,10 @@ class CreateCampaignController extends GetxController {
         hasSavedDraft.value = true;
         final savedAtRaw = draft['savedAt'] as String?;
         String formattedTime = draft['savedTimeFormatted'] as String? ?? '';
-        if (formattedTime.isEmpty && savedAtRaw != null) {
+        if (savedAtRaw != null) {
           try {
             final dt = DateTime.parse(savedAtRaw);
-            formattedTime = DateFormat('hh:mm a').format(dt);
+            formattedTime = AdvertiserL10n.formatClock12(dt);
           } catch (_) {}
         }
         draftSavedAt.value = formattedTime;
@@ -2637,7 +2594,7 @@ class CreateCampaignController extends GetxController {
     if (isSubmitting.value) return;
     try {
       final now = DateTime.now();
-      final timeStr = DateFormat('hh:mm a').format(now);
+      final timeStr = AdvertiserL10n.formatClock12(now);
 
       final draftPayload = <String, dynamic>{
         // Step 1: Info & Client Details

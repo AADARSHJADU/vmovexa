@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/user_model.dart';
 
 class TechnicianProfile {
@@ -35,15 +36,15 @@ class TechnicianProfile {
   factory TechnicianProfile.fromUserModel(UserModel user) {
     final fullName = (user.name != null && user.name!.trim().isNotEmpty)
         ? user.name!.trim()
-        : 'Hardware Technician';
+        : 'tech_fallback_role_name'.tr;
     final displayRole = (user.role != null && user.role!.trim().isNotEmpty)
         ? user.role!.trim()
-        : 'Field Engineer';
+        : 'tech_fallback_field_eng'.tr;
     final resolvedOrg = (user.organization?.name != null && user.organization!.name!.trim().isNotEmpty)
         ? user.organization!.name!.trim()
         : (user.organizationName != null && user.organizationName!.trim().isNotEmpty)
             ? user.organizationName!.trim()
-            : 'Central Fleet Engineering Depot';
+            : 'tech_fallback_org'.tr;
     final resolvedTechId = (user.enrollmentNo != null && user.enrollmentNo!.trim().isNotEmpty)
         ? user.enrollmentNo!.trim()
         : (user.code != null && user.code!.trim().isNotEmpty)
@@ -58,13 +59,13 @@ class TechnicianProfile {
             ? user.companyName!.trim()
             : (user.organization?.name != null && user.organization!.name!.trim().isNotEmpty)
                 ? user.organization!.name!.trim()
-                : 'Central Transit Maintenance Depot';
+                : 'tech_fallback_company'.tr;
 
     // TechAccountSettingsPage.jsx:
     // branch: user.branch || user.division || 'Electronics & IoT Engineering Wing'
     final resolvedBranch = (user.branch != null && user.branch!.trim().isNotEmpty)
         ? user.branch!.trim()
-        : 'Electronics & IoT Engineering Wing';
+        : 'tech_fallback_branch'.tr;
 
     // TechAccountSettingsPage.jsx:
     // address: user.organization?.office_address || user.address || 'Bay 4, Central Depot Workshop, Mumbai, Maharashtra 400001'
@@ -73,7 +74,7 @@ class TechnicianProfile {
         ? user.organization!.officeAddress!.trim()
         : (user.officeAddress != null && user.officeAddress!.trim().isNotEmpty)
             ? user.officeAddress!.trim()
-            : 'Bay 4, Central Depot Workshop, Mumbai, Maharashtra 400001';
+            : 'tech_fallback_address'.tr;
 
     final resolvedLang = (user.language != null && user.language!.trim().isNotEmpty)
         ? user.language!.trim()

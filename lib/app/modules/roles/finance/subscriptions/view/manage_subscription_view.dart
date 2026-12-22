@@ -164,7 +164,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      controller.locationText.isNotEmpty ? controller.locationText : 'India',
+                      controller.locationText.isNotEmpty ? controller.locationText : 'fin_country_india'.tr,
                       style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -348,7 +348,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             iconColor: const Color(0xFF818CF8),
             mainValue: controller.hasSubscriptionOrPlan ? controller.planName : 'no_plan_selected'.tr,
             subText: controller.hasSubscriptionOrPlan
-                ? '₹${controller.planMonthlyPrice.toStringAsFixed(0)} / mo • ${'monthly_saas'.tr}'
+                ? '₹${controller.planMonthlyPrice.toStringAsFixed(0)} ${'fin_per_mo_short'.tr} • ${'monthly_saas'.tr}'
                 : 'not_subscribed'.tr,
             subTextColor: controller.hasSubscriptionOrPlan ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
           ),
@@ -1250,7 +1250,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '₹${controller.planMonthlyPrice.toStringAsFixed(0)}/mo',
+                          '₹${controller.planMonthlyPrice.toStringAsFixed(0)}${'fin_per_mo_compact'.tr}',
                           style: const TextStyle(
                             color: Color(0xFF10B981),
                             fontSize: 11,

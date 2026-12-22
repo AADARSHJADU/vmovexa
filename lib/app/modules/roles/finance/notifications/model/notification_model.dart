@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/finance_l10n.dart';
 
 class FinanceNotificationModel {
   final String id;
@@ -32,8 +33,8 @@ class FinanceNotificationModel {
     }
 
     final createdAtStr = json['created_at']?.toString() ?? json['createdAt']?.toString();
-    String formattedTime = 'Just now';
-    String group = 'Today';
+    String formattedTime = 'just_now'.tr;
+    String group = 'today'.tr;
 
     if (createdAtStr != null && createdAtStr.isNotEmpty) {
       try {
@@ -41,19 +42,13 @@ class FinanceNotificationModel {
         final now = DateTime.now();
         final diff = now.difference(dt);
         if (diff.inDays == 0 && now.day == dt.day) {
-          group = 'Today';
-          final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-          final amPm = dt.hour >= 12 ? 'PM' : 'AM';
-          final min = dt.minute.toString().padLeft(2, '0');
-          formattedTime = '$hour:$min $amPm';
+          group = 'today'.tr;
+          formattedTime = FinanceL10n.formatClock12(dt, padHour: false);
         } else if (diff.inDays <= 1 || (now.day - dt.day == 1)) {
-          group = 'Yesterday';
-          final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-          final amPm = dt.hour >= 12 ? 'PM' : 'AM';
-          final min = dt.minute.toString().padLeft(2, '0');
-          formattedTime = 'Yesterday, $hour:$min $amPm';
+          group = 'yesterday'.tr;
+          formattedTime = '${'yesterday'.tr}, ${FinanceL10n.formatClock12(dt, padHour: false)}';
         } else {
-          group = '${dt.day} ${_monthName(dt.month)} ${dt.year}';
+          group = FinanceL10n.formatDate(dt, padDay: false);
           formattedTime = group;
         }
       } catch (_) {
@@ -65,18 +60,13 @@ class FinanceNotificationModel {
 
     return FinanceNotificationModel(
       id: json['id']?.toString() ?? '',
-      title: json['title']?.toString() ?? 'Notification',
+      title: json['title']?.toString() ?? 'notifications'.tr,
       description: json['body']?.toString() ?? json['message']?.toString() ?? json['description']?.toString() ?? '',
       category: cat,
       time: formattedTime,
       dateGroup: group,
       isUnread: !read,
     );
-  }
-
-  static String _monthName(int month) {
-    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return (month >= 1 && month <= 12) ? m[month - 1] : '';
   }
 
   IconData get icon {

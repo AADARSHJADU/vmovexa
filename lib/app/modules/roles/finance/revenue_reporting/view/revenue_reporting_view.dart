@@ -155,9 +155,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text(
-              'GST →',
-              style: TextStyle(
+            child: Text(
+              '${'gst'.tr} →',
+              style: const TextStyle(
                 color: Color(0xFF60A5FA),
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -182,7 +182,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             '${controller.activeSubs.value} ${'active_subscriptions'.tr}';
       } else if (controller.selectedReportType.value == 'revenue_summary') {
         realizedSub =
-            'Subs ${currencyFormatter.format(controller.subRevenue.value)} · Ads ${currencyFormatter.format(controller.campaignRevenue.value)} · Gov ${currencyFormatter.format(controller.governmentRevenue.value)}';
+            '${'fin_subs_short'.tr} ${currencyFormatter.format(controller.subRevenue.value)} · ${'fin_ads_short'.tr} ${currencyFormatter.format(controller.campaignRevenue.value)} · ${'fin_gov_short'.tr} ${currencyFormatter.format(controller.governmentRevenue.value)}';
       }
 
       final gstBreakdownSub =
@@ -1125,7 +1125,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                       ),
                     ),
                     Text(
-                      '${currencyFormatter.format(inv.subtotal)} + GST ${currencyFormatter.format(inv.taxAmount)}',
+                      '${currencyFormatter.format(inv.subtotal)} + ${'gst'.tr} ${currencyFormatter.format(inv.taxAmount)}',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 10,

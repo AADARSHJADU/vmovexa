@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_order_detail_controller.dart';
 import 'work_order_resolution_sheet.dart';
 
@@ -257,11 +257,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${'assigned_on'.tr} ${order.dispatchedAt != null
-                          ? DateFormat('MM/dd/yyyy, hh:mm:ss a').format(
-                        DateTime.parse(order.dispatchedAt!).toLocal(),
-                      )
-                          : '—'}',
+                      '${'assigned_on'.tr} ${order.dispatchedAt != null ? TechnicianL10n.formatDateTime(DateTime.parse(order.dispatchedAt!), includeSeconds: true) : '—'}',
                       style: const TextStyle(
                         color: Colors.white54,
                         fontSize: 11,
@@ -585,7 +581,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
             ),
             child: Text(
-              order.issueCategory,
+              TechnicianL10n.displayWorkOrderCategory(order.issueCategory),
               style: const TextStyle(color: Color(0xFF818CF8), fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
@@ -765,7 +761,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             const SizedBox(height: 8),
             _buildInfoRow(
               label: 'vehicle_type_label'.tr,
-              value: order.vehicleType!,
+              value: TechnicianL10n.displayVehicleType(order.vehicleType),
             ),
           ],
           if (order.fleetName != null && order.fleetName!.isNotEmpty) ...[
@@ -1582,8 +1578,6 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   String _formatTime(String dateTimeStr) {
     final dt = DateTime.tryParse(dateTimeStr);
     if (dt == null) return dateTimeStr;
-    final h = dt.hour.toString().padLeft(2, '0');
-    final m = dt.minute.toString().padLeft(2, '0');
-    return '$h:$m';
+    return TechnicianL10n.formatClock12(dt.toLocal(), padHour: true);
   }
 }

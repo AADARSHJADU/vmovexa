@@ -16,7 +16,6 @@ class ProfileController extends GetxController {
   final isLoading = false.obs;
   final isUploadingPhoto = false.obs;
   final isDarkMode = true.obs;
-  final selectedLanguage = 'English'.obs;
 
   @override
   void onInit() {
@@ -58,16 +57,16 @@ class ProfileController extends GetxController {
         profile.value = TechnicianProfile.fromUserModel(cachedUser);
       } else {
         profile.value = TechnicianProfile(
-          name: 'Hardware Technician',
-          role: 'Field Engineer',
+          name: 'tech_fallback_role_name'.tr,
+          role: 'tech_fallback_field_eng'.tr,
           techId: 'TECH-501',
           employeeId: 'TECH-501',
           email: '',
           phoneNumber: '',
-          companyName: 'Central Transit Maintenance Depot',
-          branch: 'Electronics & IoT Engineering Wing',
-          address: 'Bay 4, Central Depot Workshop, Mumbai, Maharashtra 400001',
-          organizationName: 'Central Fleet Engineering Depot',
+          companyName: 'tech_fallback_company'.tr,
+          branch: 'tech_fallback_branch'.tr,
+          address: 'tech_fallback_address'.tr,
+          organizationName: 'tech_fallback_org'.tr,
           language: 'en',
           timeZone: 'Asia/Kolkata',
         );
@@ -92,12 +91,14 @@ class ProfileController extends GetxController {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Upload Profile Photo',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'upload_profile_photo'.tr,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -107,9 +108,9 @@ class ProfileController extends GetxController {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Select photo source to update your technician avatar:',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            Text(
+              'select_photo_source_desc'.tr,
+              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -121,13 +122,13 @@ class ProfileController extends GetxController {
                 ),
                 child: const Icon(Icons.camera_alt_rounded, color: Color(0xFFB042FF), size: 22),
               ),
-              title: const Text(
-                'Take Photo with Camera',
-                style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+              title: Text(
+                'take_photo_camera'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text(
-                'Capture new photo instantly',
-                style: TextStyle(color: Color(0xFF64748B), fontSize: 11),
+              subtitle: Text(
+                'capture_instant_photo_sub'.tr,
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
               ),
               trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -146,13 +147,13 @@ class ProfileController extends GetxController {
                 ),
                 child: const Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 22),
               ),
-              title: const Text(
-                'Choose from Gallery',
-                style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+              title: Text(
+                'choose_from_gallery'.tr,
+                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text(
-                'Pick image from your device photos',
-                style: TextStyle(color: Color(0xFF64748B), fontSize: 11),
+              subtitle: Text(
+                'pick_from_device_photos_sub'.tr,
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
               ),
               trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -239,7 +240,7 @@ class ProfileController extends GetxController {
       } else {
         Get.snackbar(
           'upload_failed'.tr,
-          res.message ?? 'Failed to upload photo.',
+          res.message ?? 'failed_to_upload_photo'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFFFF4D4D).withValues(alpha: 0.9),
           colorText: Colors.white,
@@ -248,7 +249,7 @@ class ProfileController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'upload_error'.tr,
-        'An error occurred while uploading: $e',
+        '${'upload_error_prefix'.tr} $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFF4D4D).withValues(alpha: 0.9),
         colorText: Colors.white,
@@ -293,17 +294,6 @@ class ProfileController extends GetxController {
       backgroundColor: const Color(0xFF15151F),
       colorText: Colors.white,
     );
-  }
-
-  void changeLanguage() {
-    // Toggle between English and Hindi as a demonstration
-    if (selectedLanguage.value == 'English') {
-      selectedLanguage.value = 'Hindi';
-      Get.updateLocale(const Locale('hi', 'IN'));
-    } else {
-      selectedLanguage.value = 'English';
-      Get.updateLocale(const Locale('en', 'US'));
-    }
   }
 
   void toggleDarkMode(bool value) {

@@ -230,12 +230,12 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.copy_rounded, color: Colors.white, size: 14),
-                        SizedBox(width: 5),
+                      children: [
+                        const Icon(Icons.copy_rounded, color: Colors.white, size: 14),
+                        const SizedBox(width: 5),
                         Text(
-                          'Copy',
-                          style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                          'copy'.tr,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -617,7 +617,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           // Tile 1: DB Registration
           _buildStatusTile(
             title: 'db_registration'.tr,
-            badge: isReg ? 'Registered' : 'Pending',
+            badge: isReg ? 'registered'.tr : 'pending'.tr,
             badgeBg: isReg ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFFF59E0B).withValues(alpha: 0.2),
             badgeColor: isReg ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
             mainText: data?['boxId'] ?? controller.targetBoxId.value,
@@ -627,7 +627,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           // Tile 2: Broker State
           _buildStatusTile(
             title: 'broker_state'.tr,
-            badge: isOnline ? 'ONLINE' : 'OFFLINE',
+            badge: isOnline ? 'online'.tr.toUpperCase() : 'offline'.tr.toUpperCase(),
             badgeBg: isOnline ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFFEF4444).withValues(alpha: 0.2),
             badgeColor: isOnline ? const Color(0xFF34D399) : const Color(0xFFF87171),
             mainText: isOnline ? 'emqx_connected'.tr : 'no_heartbeat'.tr,
@@ -637,11 +637,11 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           // Tile 3: GPS Telemetry
           _buildStatusTile(
             title: 'gps_fix'.tr,
-            badge: isGpsLocked ? '${gps?['satellites'] ?? 0} Sats' : 'No Fix',
+            badge: isGpsLocked ? 'tech_sats_count'.trParams({'n': '${gps?['satellites'] ?? 0}'}) : 'tech_no_fix'.tr,
             badgeBg: isGpsLocked ? const Color(0xFF38BDF8).withValues(alpha: 0.2) : Colors.white12,
             badgeColor: isGpsLocked ? const Color(0xFF38BDF8) : Colors.white60,
-            mainText: isGpsLocked ? '${gps?['speed'] ?? 0} km/h Lock' : 'awaiting_sat'.tr,
-            subText: isGpsLocked ? 'Lat/Lng Broadcasting' : 'No valid satellite lock',
+            mainText: isGpsLocked ? 'tech_speed_lock'.trParams({'speed': '${gps?['speed'] ?? 0}'}) : 'awaiting_sat'.tr,
+            subText: isGpsLocked ? 'tech_lat_lng_broadcasting'.tr : 'tech_no_valid_sat_lock'.tr,
           ),
 
           // Tile 4: HW Vitals
@@ -654,8 +654,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                 ? '${telemetry['socTemp'] ?? '—'} • ${telemetry['cpuUsage'] ?? '—'}'
                 : '— • —',
             subText: telemetry != null
-                ? 'RAM: ${telemetry['ramUsage'] ?? '—'} • ${telemetry['connectedScreens'] ?? 0} Screen'
-                : 'No telemetry available',
+                ? '${'ram_label'.tr}: ${telemetry['ramUsage'] ?? '—'} • ${telemetry['connectedScreens'] ?? 0} ${'screen_label'.tr}'
+                : 'tech_no_telemetry'.tr,
           ),
         ],
       );
@@ -804,8 +804,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                   const SizedBox(height: 2),
                   Text(
                     isOnline
-                        ? 'Edge Box ${controller.targetBoxId.value} is active & transmitting live telemetry.'
-                        : 'Run deploy_edge.bat on laptop to initialize handshake.',
+                        ? 'tech_edge_box_active_banner'.trParams({'id': controller.targetBoxId.value})
+                        : 'tech_run_deploy_bat_banner'.tr,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     softWrap: true,

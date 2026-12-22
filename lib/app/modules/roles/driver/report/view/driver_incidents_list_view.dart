@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/driver_incidents_list_controller.dart';
 
 class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
@@ -541,7 +542,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              incType,
+                              _getCategoryLabel(incType),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13.5,
@@ -573,7 +574,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                         border: Border.all(color: sevColor.withValues(alpha: 0.4)),
                       ),
                       child: Text(
-                        '● ${sev.toUpperCase()}',
+                        '● ${_getSeverityLabel(sev.toUpperCase()).toUpperCase()}',
                         style: TextStyle(
                           color: sevColor,
                           fontSize: 9.5,
@@ -873,7 +874,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
     if (raw == null || raw.isEmpty) return '—';
     try {
       final dt = DateTime.parse(raw).toLocal();
-      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      return '${DriverL10n.formatDate(dt)} · ${DriverL10n.formatClock12(dt, padHour: true)}';
     } catch (_) {
       return raw;
     }
@@ -891,8 +892,18 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
         return 'cat_road_condition'.tr;
       case 'Traffic Issue':
         return 'cat_traffic_issue'.tr;
+      case 'Passenger Issue':
+        return 'incident_passenger_issue'.tr;
+      case 'Infrastructure':
+        return 'incident_infrastructure'.tr;
       case 'Safety Concern':
         return 'cat_safety_concern'.tr;
+      case 'Other':
+        return 'incident_other'.tr;
+      case 'Incident Report':
+        return 'drv_inc_report_fallback'.tr;
+      case 'Incident':
+        return 'drv_inc_fallback'.tr;
       default:
         return cat;
     }

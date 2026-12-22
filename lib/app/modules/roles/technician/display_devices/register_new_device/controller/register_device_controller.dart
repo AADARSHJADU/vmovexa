@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import '../../controller/display_devices_controller.dart';
 import '../../../technician_dashboard/controller/technician_dashboard_controller.dart';
+import '../../../utils/technician_l10n.dart';
 import '../view/register_device_view.dart';
 import '../view/registration_success_view.dart';
 
@@ -313,12 +314,14 @@ class RegisterDeviceController extends GetxController {
           ? registeredDeviceBoxId.value
           : (boxIdCtrl.text.trim().isNotEmpty ? boxIdCtrl.text.trim() : '—');
 
-  String get registeredDeviceTypeLabel => 'RK3588 Edge Box';
+  String get registeredDeviceTypeLabel => 'tech_rk3588_edge_box'.tr;
 
   RxString get selectedVehicle {
     final v = selectedVehicleModel;
     if (v != null) {
-      final label = v.registrationNumber.isNotEmpty ? 'Bus ${v.registrationNumber}' : 'Bus #${v.id}';
+      final label = v.registrationNumber.isNotEmpty
+          ? '${'bus_word'.tr} ${v.registrationNumber}'
+          : 'tech_bus_numbered'.trParams({'id': v.id.toString()});
       return label.obs;
     }
     return 'common.unassigned'.tr.obs;
@@ -326,18 +329,9 @@ class RegisterDeviceController extends GetxController {
 
   String get registeredVehicleDepot => assignedDepotName ?? '—';
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   String get registeredOnText {
     final dt = registeredOnDateTime.value ?? DateTime.now();
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${dt.day}, ${dt.year}, ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    return TechnicianL10n.formatMonthDayYearTime(dt);
   }
 
   // ---------------- QR Scan / Dialog ----------------

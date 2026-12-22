@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
@@ -1074,8 +1074,7 @@ class VehicleSlotDetailsView extends GetView<VehicleSlotDetailsController> {
 
   String _formatDate(String raw) {
     try {
-      final dt = DateTime.parse(raw).toLocal();
-      return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+      return FleetL10n.formatDateTime(DateTime.parse(raw));
     } catch (_) {
       return raw;
     }

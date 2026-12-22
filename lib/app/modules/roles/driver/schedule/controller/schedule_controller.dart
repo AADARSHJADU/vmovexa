@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/modules/roles/driver/driver_dashboard/controller/driver_dashboard_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class ScheduleController extends GetxController {
@@ -47,8 +47,8 @@ class ScheduleController extends GetxController {
   void onInit() {
     super.onInit();
     final now = DateTime.now();
-    todayDateLabel.value = DateFormat('MMMM d, y').format(now);
-    todayGroupLabel.value = 'Today, ${DateFormat('MMMM d').format(now)}';
+    todayDateLabel.value = DriverL10n.formatFullMonthDayYear(now);
+    todayGroupLabel.value = 'drv_today_date_prefix'.trParams({'date': DriverL10n.formatFullMonthDay(now)});
 
     searchController.addListener(_onSearchChanged);
     fetchSchedule();
@@ -127,10 +127,7 @@ class ScheduleController extends GetxController {
             if (sTime.contains('T')) {
               try {
                 final parsed = DateTime.parse(sTime).toLocal();
-                final hour12 = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
-                final minute = parsed.minute.toString().padLeft(2, '0');
-                final period = parsed.hour >= 12 ? 'PM' : 'AM';
-                sTime = '$hour12:$minute $period';
+                sTime = DriverL10n.formatClock12(parsed, padHour: false);
               } catch (_) {}
             }
             return DriverShiftItem(
@@ -199,10 +196,7 @@ class ScheduleController extends GetxController {
             if (sTime.contains('T')) {
               try {
                 final parsed = DateTime.parse(sTime).toLocal();
-                final hour12 = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
-                final minute = parsed.minute.toString().padLeft(2, '0');
-                final period = parsed.hour >= 12 ? 'PM' : 'AM';
-                sTime = '$hour12:$minute $period';
+                sTime = DriverL10n.formatClock12(parsed, padHour: false);
               } catch (_) {}
             }
             return DriverShiftItem(
@@ -314,7 +308,7 @@ class ScheduleController extends GetxController {
       if (diff < 0) diff += 24 * 60;
       final h = diff ~/ 60;
       final m = diff % 60;
-      return '${h}h ${m}m';
+      return '$h${'drv_unit_h'.tr} $m${'drv_unit_m'.tr}';
     } catch (_) {
       return '$start – $end';
     }

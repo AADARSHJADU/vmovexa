@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/payment_detail_controller.dart';
 import '../model/payment_detail_model.dart';
 
@@ -263,7 +264,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
     );
 
     final settledDate = pay.paidAt != null
-        ? DateFormat('dd MMM yyyy, hh:mm a').format(pay.paidAt!)
+        ? FinanceL10n.formatDateTime(pay.paidAt!)
         : '—';
 
     return Container(
@@ -527,7 +528,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
             if (pay.createdAt != null)
               _buildAuditGridItem(
                 label: 'created_at'.tr,
-                value: DateFormat('dd MMM yyyy, hh:mm a').format(pay.createdAt!),
+                value: FinanceL10n.formatDateTime(pay.createdAt!),
               ),
           ],
         ),
@@ -660,7 +661,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${'invoice_status'.tr}: ${pay.invoiceStatus?.toUpperCase() ?? 'ISSUED'}',
+                '${'invoice_status'.tr}: ${pay.invoiceStatus?.toUpperCase() ?? 'status_issued'.tr.toUpperCase()}',
                 style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
               ),
               GestureDetector(
@@ -721,7 +722,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
             if (pay.chequeNumber != null)
               _buildAuditGridItem(label: 'cheque_number'.tr, value: pay.chequeNumber!, isMono: true),
             if (pay.chequeDate != null)
-              _buildAuditGridItem(label: 'cheque_date'.tr, value: DateFormat('dd MMM yyyy').format(pay.chequeDate!)),
+              _buildAuditGridItem(label: 'cheque_date'.tr, value: FinanceL10n.formatDate(pay.chequeDate!)),
             if (pay.collectorName != null)
               _buildAuditGridItem(label: 'collected_by'.tr, value: pay.collectorName!),
             if (pay.remarks != null)
@@ -849,7 +850,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
               if (pay.clientGstin != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'GSTIN: ${pay.clientGstin}',
+                  '${'lbl_gstin'.tr}: ${pay.clientGstin}',
                   style: GoogleFonts.firaCode(color: const Color(0xFF93C5FD), fontSize: 11),
                 ),
               ],
@@ -870,7 +871,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                     value: pay.clientPhone!,
                     icon: Icons.phone_rounded,
                     onTap: () {
-                      controller.copyToClipboard(pay.clientPhone!, 'phone', 'Phone');
+                      controller.copyToClipboard(pay.clientPhone!, 'phone', 'phone'.tr);
                     },
                   ),
                 ),
@@ -882,7 +883,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                     value: pay.clientEmail!,
                     icon: Icons.mail_rounded,
                     onTap: () {
-                      controller.copyToClipboard(pay.clientEmail!, 'email', 'Email');
+                      controller.copyToClipboard(pay.clientEmail!, 'email', 'email'.tr);
                     },
                   ),
                 ),
@@ -991,7 +992,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            pay.campaignTitle ?? 'Campaign',
+                            pay.campaignTitle ?? 'campaign'.tr,
                             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           if (pay.campaignBrand != null) ...[
@@ -1034,7 +1035,10 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
               if (pay.campaignDurationSec != null)
                 _buildAuditGridItem(
                   label: 'slot_duration'.tr,
-                  value: '${pay.campaignDurationSec}s per slot (${pay.campaignSlotType ?? 'standard'})',
+                  value: 'fin_sec_per_slot_fmt'.trParams({
+                    'sec': '${pay.campaignDurationSec}',
+                    'type': pay.campaignSlotType ?? 'type_standard'.tr,
+                  }),
                 ),
               if (pay.campaignCategory != null)
                 _buildAuditGridItem(label: 'cat_objective'.tr, value: pay.campaignCategory!),
@@ -1071,7 +1075,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
                 if (pay.subscriptionPlanCode != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Code: ${pay.subscriptionPlanCode}',
+                    '${'code'.tr}: ${pay.subscriptionPlanCode}',
                     style: GoogleFonts.firaCode(color: Colors.white54, fontSize: 11),
                   ),
                 ],
@@ -1089,7 +1093,7 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
               if (pay.subscriptionPeriodStart != null || pay.subscriptionPeriodEnd != null)
                 _buildAuditGridItem(
                   label: 'billing_period'.tr,
-                  value: '${pay.subscriptionPeriodStart != null ? DateFormat('dd MMM yyyy').format(pay.subscriptionPeriodStart!) : ''} - ${pay.subscriptionPeriodEnd != null ? DateFormat('dd MMM yyyy').format(pay.subscriptionPeriodEnd!) : ''}',
+                  value: '${pay.subscriptionPeriodStart != null ? FinanceL10n.formatDate(pay.subscriptionPeriodStart!) : ''} - ${pay.subscriptionPeriodEnd != null ? FinanceL10n.formatDate(pay.subscriptionPeriodEnd!) : ''}',
                 ),
             ],
           ),

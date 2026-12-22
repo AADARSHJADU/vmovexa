@@ -191,7 +191,7 @@ class LiveMapView extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('MH12AB1234', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                      Text('sample_bus_reg_no'.tr, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 2),
                       Text('city_bus_fleet'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                     ],
@@ -224,12 +224,12 @@ class LiveMapView extends StatelessWidget {
             children: [
               _buildRowStat(
                 'driver'.tr,
-                'Rajesh Kumar',
+                'sample_driver_name'.tr,
                 svgPath: 'assets/icons/profile.svg',
               ),
               _buildRowStat(
                 'speed'.tr,
-                '42 km/h',
+                '42 ${'kmh_unit'.tr}',
                 svgPath: 'assets/icons/speed_m.svg',
               ),
               _buildRowStat(
@@ -246,10 +246,10 @@ class LiveMapView extends StatelessWidget {
             children: [
               SvgPicture.asset('assets/icons/location.svg', height: 16),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Eastern Express Highway, Ghatkopar East, Mumbai - 400075',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 10, height: 1.3),
+                  'live_map_sample_address'.tr,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, height: 1.3),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

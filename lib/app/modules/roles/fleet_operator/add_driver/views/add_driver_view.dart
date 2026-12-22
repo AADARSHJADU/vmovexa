@@ -10,6 +10,7 @@ import '../../../../../widgets/location_autocomplete_field.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../data/models/fleet_models.dart';
+import '../../utils/fleet_l10n_helper.dart';
 
 class AddDriverView extends GetView<AddDriverController> {
   const AddDriverView({super.key});
@@ -244,7 +245,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                   children: [
                                     _buildLabel('city_district'.tr),
                                     CustomTextField(
-                                      hintText: 'Indore',
+                                      hintText: 'fleet_hint_city'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
                                       controller: controller.cityController,
                                     ),
@@ -258,7 +259,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                   children: [
                                     _buildLabel('state_label'.tr),
                                     CustomTextField(
-                                      hintText: 'Madhya Pradesh',
+                                      hintText: 'fleet_hint_state'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
                                       controller: controller.stateController,
                                     ),
@@ -291,7 +292,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           // License Number & License Type
                           _buildLabel('commercial_dl_number_req'.tr),
                           CustomTextField(
-                            hintText: 'e.g. MP09-2019-009124',
+                            hintText: 'fleet_hint_dl_number'.tr,
                             prefixSvg: 'assets/icons/license.svg',
                             useGradientIcon: true,
                             controller: controller.licenseNoController,
@@ -804,7 +805,7 @@ class AddDriverView extends GetView<AddDriverController> {
       if (currentVal != null && !seenIds.contains(currentVal)) {
         final label = controller.initialDepotName.value.isNotEmpty
             ? controller.initialDepotName.value
-            : 'Depot #$currentVal';
+            : 'fleet_depot_numbered'.trParams({'id': currentVal});
         items.insert(
           0,
           DropdownMenuItem(
@@ -857,7 +858,7 @@ class AddDriverView extends GetView<AddDriverController> {
             DropdownMenuItem(
               value: idStr,
               child: Text(
-                '${veh.registrationNumber} • ${veh.vehicleType}',
+                '${veh.registrationNumber} • ${FleetL10n.vehicleTypeLabel(veh.vehicleType)}',
                 style: const TextStyle(color: Colors.white, fontSize: 13),
               ),
             ),
@@ -869,7 +870,7 @@ class AddDriverView extends GetView<AddDriverController> {
       if (currentVal.isNotEmpty && !seenIds.contains(currentVal)) {
         final label = controller.initialVehicleReg.value.isNotEmpty
             ? controller.initialVehicleReg.value
-            : 'Bus #$currentVal';
+            : 'fleet_bus_numbered'.trParams({'id': currentVal});
         items.insert(
           1,
           DropdownMenuItem(

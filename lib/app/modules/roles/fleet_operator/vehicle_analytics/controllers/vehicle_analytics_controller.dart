@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/trip_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 
 class DailyMetricPoint {
   final String label;
@@ -296,12 +297,13 @@ class VehicleAnalyticsController extends GetxController {
     }).toList();
   }
 
-  static const List<String> _shortMonths = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  String _formatShortDate(DateTime d) => '${_shortMonths[d.month - 1]} ${d.day}';
+  String _formatShortDate(DateTime d) {
+    const monthKeys = [
+      'month_jan', 'month_feb', 'month_mar', 'month_apr', 'month_may', 'month_jun',
+      'month_jul', 'month_aug', 'month_sep', 'month_oct', 'month_nov', 'month_dec',
+    ];
+    return '${monthKeys[d.month - 1].tr} ${d.day}';
+  }
 
   // --- Telematics Performance Trend Bar Chart Data (Matches Admin Panel Timeframe & Logic) ---
   List<DailyMetricPoint> get chartData {
@@ -315,11 +317,11 @@ class VehicleAnalyticsController extends GetxController {
     final List<Color> colors;
     switch (metric) {
       case 'speed':
-        unit = 'km/h';
+        unit = 'km_per_hour'.tr;
         colors = const [Color(0xFF059669), Color(0xFF14B8A6), Color(0xFFA3E635)];
         break;
       case 'trips':
-        unit = 'trips';
+        unit = 'fleet_trips_unit'.tr;
         colors = const [Color(0xFF7C3AED), Color(0xFF8B5CF6), Color(0xFFEC4899)];
         break;
       case 'efficiency':
@@ -328,7 +330,7 @@ class VehicleAnalyticsController extends GetxController {
         break;
       case 'distance':
       default:
-        unit = 'km';
+        unit = 'km_unit'.tr;
         colors = const [Color(0xFF2563EB), Color(0xFF6366F1), Color(0xFF22D3EE)];
         break;
     }
@@ -437,38 +439,38 @@ class VehicleAnalyticsController extends GetxController {
     final buffer = StringBuffer();
 
     if (type == 'vehicle') {
-      buffer.writeln('Bus Number,Model,Year,Fleet Group,Depot,Status,GPS Telemetry,Last Speed (km/h)');
+      buffer.writeln('csv_analytics_vehicle_header'.tr);
       for (final v in filteredVehicles) {
         final fName = v.fleetName ?? '';
         final dName = v.depotName ?? '';
-        final gps = v.gpsStatus ?? '';
+        final gps = v.gpsStatus != null ? FleetL10n.statusLabel(v.gpsStatus) : '';
         final spd = v.speedKmh != null ? v.speedKmh.toString() : '';
-        buffer.writeln('"${v.registrationNumber}","${v.model}","${v.year ?? ''}","$fName","$dName","${v.status}","$gps","$spd"');
+        buffer.writeln('"${v.registrationNumber}","${v.model}","${v.year ?? ''}","$fName","$dName","${FleetL10n.statusLabel(v.status)}","$gps","$spd"');
       }
     } else if (type == 'driver') {
-      buffer.writeln('Driver Name,Enrollment/License,Assigned Bus,Status,Phone,License Type');
+      buffer.writeln('csv_analytics_driver_header'.tr);
       for (final d in filteredDrivers) {
         final lic = d.licenseNumber.isNotEmpty ? d.licenseNumber : d.badgeId;
         final bus = d.assignedVehicleReg ?? '';
-        buffer.writeln('"${d.name}","$lic","$bus","${d.status}","${d.phone}","${d.licenseType}"');
+        buffer.writeln('"${d.name}","$lic","$bus","${FleetL10n.statusLabel(d.status)}","${d.phone}","${d.licenseType}"');
       }
     } else if (type == 'trip') {
-      buffer.writeln('Trip ID,Vehicle,Route Name,Status,Distance (km),Origin,Destination');
+      buffer.writeln('csv_analytics_trip_header'.tr);
       for (final t in filteredTrips) {
         final veh = t.vehicle?.busNumber ?? t.vehicleId ?? '';
         final rName = t.route?.name ?? '';
         final dist = t.distanceKm.toString();
         final orig = t.origin;
         final dest = t.destination;
-        buffer.writeln('"${t.id}","$veh","$rName","${t.status}","$dist","$orig","$dest"');
+        buffer.writeln('"${t.id}","$veh","$rName","${FleetL10n.statusLabel(t.status)}","$dist","$orig","$dest"');
       }
     } else {
-      buffer.writeln('Vehicle,Fuel/Power Type,Battery Capacity,Efficiency Rating,Telematics Health');
+      buffer.writeln('csv_analytics_energy_header'.tr);
       for (final v in filteredVehicles) {
         final bat = v.batterySocPct != null ? '${v.batterySocPct}' : '';
         final eff = v.efficiency != null ? '${v.efficiency}' : '';
         final health = v.telematicsHealth ?? '';
-        buffer.writeln('"${v.registrationNumber}","${v.fuelType}","$bat","$eff","$health"');
+        buffer.writeln('"${v.registrationNumber}","${FleetL10n.fuelTypeLabel(v.fuelType)}","$bat","$eff","$health"');
       }
     }
 
@@ -593,7 +595,7 @@ class VehicleAnalyticsController extends GetxController {
                             } catch (_) {}
                           }
                           if (savedFile == null) {
-                            throw Exception('Could not write file');
+                            throw Exception('could_not_write_file'.tr);
                           }
                           Get.back();
                           Get.snackbar(

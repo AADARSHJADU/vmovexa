@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../../theme/app_theme.dart';
+import '../../../utils/technician_l10n.dart';
 import '../controller/register_device_controller.dart';
 
 class RegisterDeviceView extends GetView<RegisterDeviceController> {
@@ -162,7 +163,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                   const Icon(Icons.qr_code_scanner_rounded, color: kPurple, size: 16),
                   const SizedBox(width: 5),
                   Text(
-                    'scan_qr'.tr.isNotEmpty ? 'scan_qr'.tr : 'Scan QR',
+                    'scan_qr'.tr,
                     style: const TextStyle(color: kPurple, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -410,7 +411,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           const SizedBox(height: 6),
           Obx(() {
             if (controller.isLoadingLookups.value) {
-              return _buildLoadingDropdown('Loading organizations...');
+              return _buildLoadingDropdown('tech_loading_orgs'.tr);
             }
 
             final currentOrgId = controller.selectedOrganizationId.value?.toString();
@@ -587,7 +588,9 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             final currentVehicleId = controller.selectedVehicleId.value?.toString();
             final items = availableList.map((v) {
               final label = v.registrationNumber.isNotEmpty ? '${'bus_prefix'.tr}${v.registrationNumber}' : '${'bus_prefix'.tr}${v.id}';
-              final sub = v.model.isNotEmpty ? ' (${v.model})' : (v.vehicleType.isNotEmpty ? ' (${v.vehicleType})' : '');
+              final sub = v.model.isNotEmpty
+                  ? ' (${v.model})'
+                  : (v.vehicleType.isNotEmpty ? ' (${TechnicianL10n.displayVehicleType(v.vehicleType)})' : '');
               return DropdownMenuItem<String>(
                 value: v.id,
                 child: Text(

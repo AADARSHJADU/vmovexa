@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
 import 'hardware_configuration_view.dart' show HardwareConfigurationView;
 
@@ -63,10 +64,10 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _kv('screen_brightness_label'.tr, '${controller.screenBrightness.value.round()}%'),
-                          _kv('screen_timeout_label'.tr, controller.screenTimeout.value),
+                          _kv('screen_timeout_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenTimeout.value)),
                           _kv('auto_brightness_label'.tr, controller.autoBrightness.value ? 'enabled_status'.tr : 'disabled_status'.tr),
-                          _kv('screen_orientation_label'.tr, controller.screenOrientation.value),
-                          _kv('display_mode_label'.tr, controller.displayMode.value),
+                          _kv('screen_orientation_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenOrientation.value)),
+                          _kv('display_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.displayMode.value)),
                         ],
                       ),
                     ),
@@ -80,7 +81,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('connection_type_label'.tr, controller.connectionType.value),
+                          _kv('connection_type_label'.tr, TechnicianL10n.displayHardwareOption(controller.connectionType.value)),
                           _kv('ssid_label'.tr, controller.wifiSsid.value),
                           _kv('ip_config_label'.tr, 'DHCP'),
                           _kv('ip_address'.tr, controller.ipAddress.value),
@@ -119,7 +120,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                         children: [
                           _kv('volume_level_label'.tr, '${controller.volumeLevel.value.round()}%'),
                           _kv('mute_label'.tr, controller.isMuted.value ? 'enabled_status'.tr : 'disabled_status'.tr),
-                          _kv('audio_output_label'.tr, controller.audioOutput.value),
+                          _kv('audio_output_label'.tr, TechnicianL10n.displayHardwareOption(controller.audioOutput.value)),
                         ],
                       ),
                     ),
@@ -133,9 +134,9 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('power_mode_label'.tr, controller.powerMode.value),
-                          _kv('auto_power_on_label'.tr, controller.autoPowerOn.value),
-                          _kv('auto_power_off_label'.tr, controller.autoPowerOff.value),
+                          _kv('power_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.powerMode.value)),
+                          _kv('auto_power_on_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOn.value)),
+                          _kv('auto_power_off_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOff.value)),
                         ],
                       ),
                     ),

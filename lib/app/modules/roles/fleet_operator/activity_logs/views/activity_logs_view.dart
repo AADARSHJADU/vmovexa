@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/activity_log_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
+import '../../utils/fleet_l10n_helper.dart';
 import '../controllers/activity_logs_controller.dart';
 
 class ActivityLogsView extends GetView<ActivityLogsController> {
@@ -967,7 +968,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
         border: Border.all(color: border),
       ),
       child: Text(
-        severity.toUpperCase(),
+        FleetL10n.severityLabel(severity).toUpperCase(),
         style: TextStyle(color: text, fontSize: 9.5, fontWeight: FontWeight.w900),
       ),
     );
@@ -1261,7 +1262,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                                 ),
                               if (log.actorRole.isNotEmpty)
                                 Text(
-                                  'Role: ${log.actorRole}',
+                                  'role_prefix_val'.trParams({'role': log.actorRole}),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.w600),
@@ -1296,13 +1297,13 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                                 style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                               Text(
-                                'IP: ${log.ipAddress}',
+                                'ip_prefix_val'.trParams({'ip': log.ipAddress}),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Colors.white60, fontSize: 10, fontFamily: 'monospace'),
                               ),
                               Text(
-                                'Event: ${log.event}',
+                                'event_prefix_val'.trParams({'event': log.event}),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 10, fontWeight: FontWeight.w600),

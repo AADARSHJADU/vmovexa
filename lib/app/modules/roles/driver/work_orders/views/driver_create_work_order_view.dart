@@ -4,6 +4,7 @@ import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import '../controllers/driver_create_work_order_controller.dart';
 
 class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController> {
@@ -295,7 +296,7 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            opt['badge']!,
+                            DriverL10n.localizeLabel(opt['badge']!),
                             style: TextStyle(
                               color: isSelected ? Colors.white : AppColors.textSecondary,
                               fontSize: 10,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
+import '../../utils/technician_l10n.dart';
 
 class TechEdgeSetupController extends GetxController {
   final targetBoxId = 'APC3588Q26360091'.obs;
@@ -75,23 +76,18 @@ class TechEdgeSetupController extends GetxController {
           'lastSeen': null,
           'gps': {'locked': false, 'satellites': 0, 'speed': 0},
           'telemetry': null,
-          'message': res.message ?? 'Device is not registered yet. Run the 1-command installer.',
+          'message': res.message ?? 'tech_device_not_reg_installer'.tr,
         };
       }
 
-      final now = DateTime.now();
-      final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
-      final m = now.minute.toString().padLeft(2, '0');
-      final s = now.second.toString().padLeft(2, '0');
-      final ampm = now.hour >= 12 ? 'PM' : 'AM';
-      lastCheckTime.value = '$h:$m:$s $ampm';
+      lastCheckTime.value = TechnicianL10n.formatClock12(DateTime.now(), padHour: false, includeSeconds: true);
 
       final isOnline = handshakeData.value?['isOnline'] == true;
       final isReg = handshakeData.value?['isRegistered'] == true;
       if (isOnline) {
         Get.snackbar(
           'online'.tr,
-          'Device $id is ONLINE & transmitting live telemetry!',
+          'tech_device_online_live_msg'.trParams({'id': id}),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.25),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -99,7 +95,7 @@ class TechEdgeSetupController extends GetxController {
       } else if (isReg) {
         Get.snackbar(
           'registered'.tr,
-          'Device $id is registered in backend.',
+          'tech_device_reg_backend_msg'.trParams({'id': id}),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.25),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -107,7 +103,7 @@ class TechEdgeSetupController extends GetxController {
       } else {
         Get.snackbar(
           'not_registered'.tr,
-          res.message ?? 'Device $id is not registered yet. Run the 1-command installer.',
+          res.message ?? 'tech_device_not_reg_id_msg'.trParams({'id': id}),
           backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.25),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,

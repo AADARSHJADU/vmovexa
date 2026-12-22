@@ -231,8 +231,8 @@ class TripDetailsView extends GetView<TripDetailsController> {
                       else
                         CustomButton(
                           text: controller.isEnding.value
-                              ? 'Completing Voyage...'
-                              : 'Complete Trip & Log Voyage',
+                              ? 'fleet_completing_voyage'.tr
+                              : 'fleet_complete_trip_btn'.tr,
                           isLoading: controller.isEnding.value,
                           onTap: controller.completeTrip,
                           isGradient: true,
@@ -348,7 +348,7 @@ class TripDetailsView extends GetView<TripDetailsController> {
                       children: [
                         Flexible(
                           child: Text(
-                            'Trip ID: ${controller.tripId}',
+                            '${'trip_id_label'.tr}: ${controller.tripId}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -744,12 +744,15 @@ class TripDetailsView extends GetView<TripDetailsController> {
     final isCompleted = controller.status == 'completed';
     final isInProgress = controller.status == 'in_progress' || controller.status == 'active';
 
-    final originSubtitle = controller.origin != '—' ? controller.origin : 'Dispatch Terminal';
-    final destSubtitle = controller.destination != '—' ? controller.destination : 'Final Depot';
+    final originSubtitle = controller.origin != '—' ? controller.origin : 'fleet_dispatch_terminal'.tr;
+    final destSubtitle = controller.destination != '—' ? controller.destination : 'fleet_final_depot'.tr;
 
     final midSubtitle = controller.coveredDistance > 0
-        ? 'Covered ${controller.coveredDistance.toStringAsFixed(1)} km • Speed: ${controller.currentSpeedStr}'
-        : 'Live corridor telemetry';
+        ? 'fleet_covered_speed_fmt'.trParams({
+            'dist': controller.coveredDistance.toStringAsFixed(1),
+            'speed': controller.currentSpeedStr,
+          })
+        : 'fleet_live_corridor_telemetry'.tr;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -763,7 +766,7 @@ class TripDetailsView extends GetView<TripDetailsController> {
           // Waypoint 1: Origin
           _buildTimelineStep(
             controller.originTime,
-            'Trip Initiated',
+            'fleet_trip_initiated'.tr,
             originSubtitle,
             true,
             isFirst: true,
@@ -771,8 +774,8 @@ class TripDetailsView extends GetView<TripDetailsController> {
           ),
           // Waypoint 2: Mid-way Status
           _buildTimelineStep(
-            '${controller.progressPercent}% En Route',
-            'Corridor Checkpoint',
+            'fleet_en_route_pct'.trParams({'pct': '${controller.progressPercent}'}),
+            'fleet_corridor_checkpoint'.tr,
             midSubtitle,
             true,
             isActive: isInProgress,
@@ -781,7 +784,7 @@ class TripDetailsView extends GetView<TripDetailsController> {
           // Waypoint 3: Destination
           _buildTimelineStep(
             controller.destinationTime,
-            isCompleted ? 'Arrived & Concluded' : 'Terminal Arrival',
+            isCompleted ? 'fleet_arrived_concluded'.tr : 'fleet_terminal_arrival'.tr,
             destSubtitle,
             false,
             isLast: true,
@@ -996,7 +999,7 @@ class TripDetailsView extends GetView<TripDetailsController> {
           _buildInfoTextRow('fuel_battery'.tr, controller.batteryFuel, suffixColor: const Color(0xFF10B981)),
           _buildInfoTextRow(
             'status'.tr,
-            controller.status == 'completed' ? 'OFF' : 'ON',
+            controller.status == 'completed' ? 'status_off_cap'.tr : 'status_on_cap'.tr,
             suffixColor: controller.status == 'completed' ? Colors.redAccent : const Color(0xFF10B981),
           ),
         ],

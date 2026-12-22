@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/my_route_controller.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 
@@ -539,7 +540,9 @@ class MyRouteView extends GetView<MyRouteController> {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  s.shiftTypeLabel ?? (badge['label'] as String),
+                                  s.shiftTypeLabel != null && s.shiftTypeLabel!.isNotEmpty
+                                      ? DriverL10n.localizeShiftType(s.shiftTypeLabel)
+                                      : (badge['label'] as String),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   softWrap: false,
@@ -761,8 +764,9 @@ class MyRouteView extends GetView<MyRouteController> {
         ? '${'driver_routes.duration_label'.tr} ${r?.duration ?? "—"}'
         : (slot?.timeWindow != null ? '${'driver_routes.window'.tr} ${slot!.timeWindow}' : 'driver_routes.slot_end_time'.tr);
 
-    final distanceVal = r?.totalDistance ??
-        (slot?.distanceKm != null ? '${slot!.distanceKm} ${'driver_routes.km'.tr}' : '—');
+    final distanceVal = r?.totalDistance != null
+        ? DriverL10n.localizeDistanceString(r!.totalDistance)
+        : (slot?.distanceKm != null ? '${slot!.distanceKm} ${'driver_routes.km'.tr}' : '—');
 
     return Container(
       width: double.infinity,
@@ -844,7 +848,9 @@ class MyRouteView extends GetView<MyRouteController> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      slot?.shiftTypeLabel ?? (shiftBadge['label'] as String),
+                      slot?.shiftTypeLabel != null && slot!.shiftTypeLabel!.isNotEmpty
+                          ? DriverL10n.localizeShiftType(slot.shiftTypeLabel)
+                          : (shiftBadge['label'] as String),
                       style: TextStyle(color: shiftBadge['text'] as Color, fontSize: 9.5, fontWeight: FontWeight.w800),
                     ),
                   ),
@@ -1103,7 +1109,7 @@ class MyRouteView extends GetView<MyRouteController> {
                     children: [
                       Text('driver_routes.distance_covered'.tr.toUpperCase(), style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 7.5, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
                       const SizedBox(height: 2),
-                      Text(r?.coveredKm != null ? '${r!.coveredKm} km' : '—', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'monospace'), textAlign: TextAlign.center),
+                      Text(r?.coveredKm != null ? '${r!.coveredKm} ${'driver_routes.km'.tr}' : '—', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'monospace'), textAlign: TextAlign.center),
                     ],
                   ),
                 ),
@@ -1472,7 +1478,7 @@ class MyRouteView extends GetView<MyRouteController> {
                               ),
                               if (stop.distance != null && stop.distance!.isNotEmpty)
                                 Text(
-                                  stop.distance!,
+                                  DriverL10n.localizeDistanceString(stop.distance),
                                   style: const TextStyle(color: Colors.white60, fontSize: 10.5, fontFamily: 'monospace', fontWeight: FontWeight.w700),
                                 ),
                             ],
@@ -1587,7 +1593,7 @@ class MyRouteView extends GetView<MyRouteController> {
               child: Column(
                 children: [
                   _buildInfoRow('driver_routes.vehicle_type'.tr, v?.vehicleType ?? '—'),
-                  _buildInfoRow('driver_routes.seating_capacity'.tr, v?.capacity != null ? '${v!.capacity} Seats' : '—'),
+                  _buildInfoRow('driver_routes.seating_capacity'.tr, v?.capacity != null ? 'drv_seats_count'.trParams({'count': '${v!.capacity}'}) : '—'),
                   _buildInfoRow('driver_routes.unit_code'.tr, v?.code ?? '—', isMono: true),
                 ],
               ),
@@ -1746,7 +1752,7 @@ class MyRouteView extends GetView<MyRouteController> {
           const SizedBox(height: 6),
           Text(
             controller.searchQuery.value.isNotEmpty
-                ? 'No trips matched your search "${controller.searchQuery.value}".'
+                ? 'drv_no_trips_search_match'.trParams({'query': controller.searchQuery.value})
                 : 'driver_routes.no_completed_trips_sub'.tr,
             style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11, height: 1.4),
             textAlign: TextAlign.center,
@@ -1895,7 +1901,7 @@ class MyRouteView extends GetView<MyRouteController> {
                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'monospace'),
                     ),
                     Text(
-                      '${'driver_routes.duration_label'.tr} $durationStr  \u00B7  ${distanceStr != null ? "$distanceStr km" : "—"}',
+                      '${'driver_routes.duration_label'.tr} $durationStr  \u00B7  ${distanceStr != null ? DriverL10n.formatDistanceKm(distanceStr) : "—"}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.w600),
@@ -2003,8 +2009,8 @@ class MyRouteView extends GetView<MyRouteController> {
     final displayDistance = (trip.coveredKm != null &&
             trip.coveredKm.toString() != '0.00' &&
             trip.coveredKm.toString() != '0')
-        ? '${trip.coveredKm} km'
-        : (trip.distanceKm != null ? '${trip.distanceKm} km' : '—');
+        ? DriverL10n.formatDistanceKm(trip.coveredKm)
+        : (trip.distanceKm != null ? DriverL10n.formatDistanceKm(trip.distanceKm) : '—');
 
     return Container(
       margin: const EdgeInsets.only(top: 14),
@@ -2137,48 +2143,16 @@ class MyRouteView extends GetView<MyRouteController> {
     return {
       'bg': const Color(0xFFDBEAFE).withOpacity(0.15),
       'text': const Color(0xFF60A5FA),
-      'label': type == 'regular_day' ? 'driver_routes.regular_day'.tr : (shiftType ?? ''),
+      'label': type == 'regular_day'
+          ? 'driver_routes.regular_day'.tr
+          : DriverL10n.localizeShiftType(shiftType),
     };
   }
 
-  String _formatDate(String? raw) {
-    if (raw == null || raw.isEmpty) return '—';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}';
-    } catch (_) {
-      return raw;
-    }
-  }
+  String _formatDate(String? raw) => DriverL10n.formatDateString(raw);
 
-  String _formatTime(String? raw) {
-    if (raw == null || raw.isEmpty) return '—';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-      final minute = dt.minute.toString().padLeft(2, '0');
-      final period = dt.hour >= 12 ? 'PM' : 'AM';
-      return '$hour12:$minute $period';
-    } catch (_) {
-      return raw;
-    }
-  }
+  String _formatTime(String? raw) => DriverL10n.formatTimeString(raw, padHour: false);
 
-  String _computeDuration(String? startRaw, String? endRaw) {
-    if (startRaw == null || endRaw == null) return '—';
-    try {
-      final s = DateTime.parse(startRaw).toLocal();
-      final e = DateTime.parse(endRaw).toLocal();
-      final diff = e.difference(s);
-      if (diff.isNegative) return '—';
-      final h = diff.inHours;
-      final m = diff.inMinutes % 60;
-      if (h > 0) return '${h}h ${m}m';
-      if (m > 0) return '$m ${'mins_suffix'.tr}';
-      return '${diff.inSeconds % 60}s';
-    } catch (_) {
-      return '—';
-    }
-  }
+  String _computeDuration(String? startRaw, String? endRaw) =>
+      DriverL10n.computeDuration(startRaw, endRaw);
 }

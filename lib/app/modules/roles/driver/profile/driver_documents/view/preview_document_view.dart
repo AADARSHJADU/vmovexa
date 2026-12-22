@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
@@ -424,7 +425,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
             children: [
               _infoRow(Icons.description_outlined, 'file_name'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : '—'),
               _divider(),
-              _infoRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? controller.fileSizeText.value : '—'),
+              _infoRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : '—'),
               _divider(),
               _infoRow(Icons.insert_drive_file_outlined, 'file_type'.tr, controller.fileType.value.isNotEmpty ? controller.fileType.value : 'IMAGE'),
               _divider(),
@@ -446,10 +447,11 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
   Widget _infoRow(IconData icon, String label, String value, {bool isLast = false, bool highlightStatus = false}) {
     Color valColor = Colors.white;
     if (highlightStatus) {
+      final rawStatus = controller.documentStatus.value.toLowerCase();
       final v = value.toLowerCase();
-      if (v.contains('verified')) {
+      if (rawStatus.contains('verified') || v.contains('verified') || v == 'verified'.tr.toLowerCase()) {
         valColor = const Color(0xFF10B981);
-      } else if (v.contains('rejected')) {
+      } else if (rawStatus.contains('rejected') || v.contains('rejected') || v == 'rejected'.tr.toLowerCase()) {
         valColor = const Color(0xFFEF4444);
       } else {
         valColor = const Color(0xFFF59E0B);

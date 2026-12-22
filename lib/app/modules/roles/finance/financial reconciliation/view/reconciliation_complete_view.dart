@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/financial_reconciliation_controller.dart';
 
 class ReconciliationCompleteView extends GetView<FinancialReconciliationController> {
@@ -12,7 +12,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
 
   @override
   Widget build(BuildContext context) {
-    final todayFormatted = DateFormat('dd MMM yyyy').format(DateTime.now());
+    final todayFormatted = FinanceL10n.formatDate(DateTime.now());
 
     return Column(
       children: [
@@ -26,7 +26,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                   : 'consolidated_corporate_accounts'.tr;
               final period = controller.completedPeriod.value.isNotEmpty
                   ? controller.completedPeriod.value
-                  : DateFormat('MMMM yyyy').format(DateTime.now());
+                  : FinanceL10n.formatFullMonthYear(DateTime.now());
               final balance = controller.completedBalance.value.isNotEmpty
                   ? controller.completedBalance.value
                   : '₹0.00';

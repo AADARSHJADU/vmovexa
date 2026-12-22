@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/driver_l10n.dart';
 import '../controller/driver_help_support_controller.dart';
 import '../model/help_support_models.dart';
 
@@ -281,7 +282,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        contact.badge.toUpperCase(),
+                        DriverL10n.localizeHelpFallback(contact.badge).toUpperCase(),
                         style: const TextStyle(
                           color: Color(0xFFFF8A80),
                           fontSize: 9.5,
@@ -301,7 +302,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      contact.description,
+                      DriverL10n.localizeHelpFallback(contact.description),
                       style: const TextStyle(color: Color(0xFFFFCDD2), fontSize: 11),
                     ),
                   ],
@@ -327,7 +328,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     const Icon(Icons.call, color: Colors.white, size: 16),
                     const SizedBox(width: 6),
                     Text(
-                      contact.ctaText,
+                      DriverL10n.localizeHelpFallback(contact.ctaText),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12.5,
@@ -533,7 +534,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                             ),
                           ),
                           child: Text(
-                            hasPdf ? 'PDF' : 'SOP',
+                            hasPdf ? 'PDF' : 'drv_sop_badge'.tr,
                             maxLines: 1,
                             style: TextStyle(
                               color: hasPdf
@@ -551,7 +552,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
                     // Guide Title
                     Text(
-                      guide.title,
+                      DriverL10n.localizeHelpFallback(guide.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -565,7 +566,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
                     // Guide Description
                     Text(
-                      guide.desc,
+                      DriverL10n.localizeHelpFallback(guide.desc),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -755,7 +756,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  faq.question,
+                                  DriverL10n.localizeHelpFallback(faq.question),
                                   style: TextStyle(
                                     color: isOpen ? Colors.white : Colors.white70,
                                     fontSize: 12.5,
@@ -775,7 +776,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                             const Divider(color: Colors.white12, height: 1),
                             const SizedBox(height: 8),
                             Text(
-                              faq.answer,
+                              DriverL10n.localizeHelpFallback(faq.answer),
                               style: const TextStyle(
                                 color: Colors.white60,
                                 fontSize: 11.5,

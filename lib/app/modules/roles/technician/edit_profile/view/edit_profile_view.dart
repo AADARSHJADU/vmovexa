@@ -469,7 +469,7 @@ class EditProfileView extends GetView<EditProfileController> {
                 return DropdownMenuItem<String>(
                   value: tz['code'],
                   child: Text(
-                    tz['name']!,
+                    (tz['labelKey'] ?? tz['name']!).tr,
                     style: const TextStyle(color: Colors.white, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

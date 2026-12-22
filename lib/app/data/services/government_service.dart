@@ -375,8 +375,8 @@ class GovernmentService extends GetxService {
         : (sanitizedMedia != null && sanitizedMedia.isNotEmpty ? sanitizedMedia.first['mediaType'] : null);
 
     final body = {
-      'title': data['title'] ?? data['headline'] ?? 'Transit Override Alert',
-      'headline': data['headline'] ?? data['title'] ?? 'Emergency Advisory',
+      'title': data['title'] ?? data['headline'] ?? 'gov_emergency.override_alert_fallback'.tr,
+      'headline': data['headline'] ?? data['title'] ?? 'gov_emergency.headline_fallback'.tr,
       'message': data['message'] ?? data['bodyText'] ?? data['body_text'] ?? '',
       'bodyText': data['bodyText'] ?? data['message'] ?? '',
       'authority': data['authority'] ?? 'Department of Public Safety',

@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_l10n.dart';
 import '../controller/invoice_details_controller.dart';
 
 class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
@@ -18,7 +19,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
 
   String _formatDate(DateTime? d) {
     if (d == null) return '—';
-    return DateFormat('dd MMM yyyy').format(d);
+    return FinanceL10n.formatDate(d);
   }
 
   String _formatCurrency(double amount) {
@@ -419,8 +420,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         const SizedBox(height: 3),
                         Text(
                           [
-                            if (supplierGstin.isNotEmpty) 'GSTIN: $supplierGstin',
-                            if (supplierPan.isNotEmpty) 'PAN: $supplierPan',
+                            if (supplierGstin.isNotEmpty) '${'lbl_gstin'.tr}: $supplierGstin',
+                            if (supplierPan.isNotEmpty) '${'fin_pan_label'.tr}: $supplierPan',
                           ].join(' • '),
                           style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
@@ -428,7 +429,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       if (supplierState.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'State: $supplierState',
+                          '${'state_label'.tr}: ${FinanceL10n.displayStateName(supplierState)}',
                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ],
@@ -467,11 +468,11 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       ],
                       const SizedBox(height: 3),
                       Text(
-                        'GSTIN: ${inv.gstin.isNotEmpty ? inv.gstin : 'unregistered_b2c'.tr}',
+                        '${'lbl_gstin'.tr}: ${inv.gstin.isNotEmpty ? inv.gstin : 'unregistered_b2c'.tr}',
                         style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        'State / UT: ${inv.placeOfSupply.isNotEmpty ? inv.placeOfSupply : 'Maharashtra'}',
+                        '${'fin_state_ut_label'.tr}: ${inv.placeOfSupply.isNotEmpty ? FinanceL10n.displayStateName(inv.placeOfSupply) : 'state_in_mh'.tr}',
                         style: const TextStyle(color: Colors.white70, fontSize: 11),
                       ),
                       const SizedBox(height: 3),
@@ -601,7 +602,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${'tax_classification'.tr}: ${inv.placeOfSupply.toLowerCase().contains('maharashtra') || inv.placeOfSupply.isEmpty ? 'Intra-State Supply (CGST 9% + SGST 9%)' : 'Inter-State Supply (IGST 18%)'}',
+                        '${'tax_classification'.tr}: ${inv.placeOfSupply.toLowerCase().contains('maharashtra') || inv.placeOfSupply.isEmpty ? 'fin_intra_state_supply'.tr : 'fin_inter_state_supply'.tr}',
                         style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                       ),
                     ],

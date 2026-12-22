@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../../../../../data/models/work_order_model.dart';
 import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
@@ -264,8 +264,7 @@ class TechnicianRequestDetailsController extends GetxController {
   String formatExactDateTime(String? raw) {
     if (raw == null || raw.trim().isEmpty) return '—';
     try {
-      final dt = DateTime.parse(raw.trim()).toLocal();
-      return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+      return FleetL10n.formatDateTime(DateTime.parse(raw.trim()));
     } catch (_) {
       return raw;
     }

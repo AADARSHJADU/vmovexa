@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 enum DeviceStatus { online, offline, maintenance }
 
@@ -6,11 +7,11 @@ extension DeviceStatusX on DeviceStatus {
   String get label {
     switch (this) {
       case DeviceStatus.online:
-        return 'Online';
+        return 'online'.tr;
       case DeviceStatus.offline:
-        return 'Offline';
+        return 'offline'.tr;
       case DeviceStatus.maintenance:
-        return 'Maintenance';
+        return 'maintenance'.tr;
     }
   }
 

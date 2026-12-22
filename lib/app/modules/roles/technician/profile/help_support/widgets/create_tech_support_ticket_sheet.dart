@@ -433,19 +433,19 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                       ],
                     ),
                     if (_isUploading)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gradientBlue),
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
-                              'Uploading attachment...',
-                              style: TextStyle(color: Colors.white54, fontSize: 11),
+                              'uploading_attachment'.tr,
+                              style: const TextStyle(color: Colors.white54, fontSize: 11),
                             ),
                           ],
                         ),

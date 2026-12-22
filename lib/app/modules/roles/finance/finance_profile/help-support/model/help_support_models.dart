@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 // ---------------- Quick Help ----------------
 class QuickHelpItem {
@@ -45,11 +46,11 @@ extension TicketStatusX on TicketStatus {
   String get label {
     switch (this) {
       case TicketStatus.inProgress:
-        return 'In Progress';
+        return 'in_progress'.tr;
       case TicketStatus.resolved:
-        return 'Resolved';
+        return 'resolved'.tr;
       case TicketStatus.closed:
-        return 'Closed';
+        return 'closed'.tr;
     }
   }
 

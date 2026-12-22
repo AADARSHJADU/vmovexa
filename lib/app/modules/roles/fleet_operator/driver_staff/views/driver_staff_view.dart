@@ -8,6 +8,7 @@ import '../../../../../data/services/fleet_service.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
+import '../../utils/fleet_l10n_helper.dart';
 
 class DriverStaffController extends GetxController {
   final searchController = TextEditingController();
@@ -772,7 +773,7 @@ class DriverStaffListView extends StatelessWidget {
                         Text('depot_and_shift_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 1),
                         Text(
-                          '${d.displayDepot} • ${d.displayShift.split('(')[0].trim()}',
+                          '${d.displayDepot} • ${FleetL10n.shiftLabel(d.displayShift.split('(')[0].trim())}',
                           style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w500),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

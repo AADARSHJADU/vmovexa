@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/device_diagnostics_controller.dart';
 
 class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
@@ -528,7 +529,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                             style: const TextStyle(color: Colors.white54, fontSize: 10),
                           ),
                           Text(
-                            d.mac.isNotEmpty ? 'MAC: ${d.mac}' : 'MAC: —',
+                            d.mac.isNotEmpty ? '${'tech_mac_prefix'.tr}: ${d.mac}' : '${'tech_mac_prefix'.tr}: —',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontFamily: 'monospace'),
@@ -715,7 +716,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                           Flexible(
                             child: Text(
                               latency != null
-                                  ? '${'ping_platform_btn'.tr} (${latency}ms)'
+                                  ? '${'ping_platform_btn'.tr} ($latency ${'ms_unit'.tr})'
                                   : 'ping_platform_btn'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -814,8 +815,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           ? '${latVal.toStringAsFixed(4)}, ${lngVal.toStringAsFixed(4)}'
           : 'awaiting_fix_label'.tr;
       final speedHeadingText = (spdVal != null || hdgVal != null)
-          ? '${spdVal?.toStringAsFixed(1) ?? "0.0"} km/h · ${hdgVal != null ? "${hdgVal.round()}°" : "—"}'
-          : '0.0 km/h · —';
+          ? '${spdVal?.toStringAsFixed(1) ?? "0.0"} ${'kmh_unit'.tr} · ${hdgVal != null ? "${hdgVal.round()}°" : "—"}'
+          : '0.0 ${'kmh_unit'.tr} · —';
 
       // Card 2 Thermals & CPU/RAM
       final hasTelemetry = tele != null && tele.socTemp != '—';
@@ -924,7 +925,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
               ),
               _buildMetricItem(
                 label: 'live_latency_label'.tr,
-                value: brokerLatency != null ? '$brokerLatency ms' : '—',
+                value: brokerLatency != null ? '$brokerLatency ${'ms_unit'.tr}' : '—',
                 valueColor: brokerLatency != null ? kEmeraldText : Colors.white70,
               ),
               _buildMetricItem(
@@ -1550,7 +1551,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                 ),
                               ),
                               child: Text(
-                                tab,
+                                TechnicianL10n.displayDiagTab(tab),
                                 style: TextStyle(
                                   color: isSelected ? Colors.white : Colors.white60,
                                   fontSize: 10,
@@ -1713,7 +1714,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                             border: Border.all(color: log.badgeColor.withValues(alpha: 0.3)),
                           ),
                           child: Text(
-                            log.badge,
+                            TechnicianL10n.displayDiagBadge(log.badge),
                             style: TextStyle(
                               color: log.badgeColor,
                               fontSize: 8.5,

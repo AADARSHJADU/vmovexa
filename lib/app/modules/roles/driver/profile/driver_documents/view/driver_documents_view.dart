@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/model/document_requirement_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/driver_documents_controller.dart';
 
@@ -186,7 +187,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                 Expanded(
                   child: _metricBox(
                     label: 'assigned_bus'.tr,
-                    value: controller.assignedBus.value,
+                    value: DriverL10n.localizeLabel(controller.assignedBus.value),
                     subtext: 'active_vehicle'.tr,
                     color: const Color(0xFF38BDF8),
                   ),
@@ -199,7 +200,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                 Expanded(
                   child: _metricBox(
                     label: 'active_shift'.tr,
-                    value: controller.activeShift.value,
+                    value: DriverL10n.localizeShiftType(controller.activeShift.value),
                     subtext: 'roster_duty'.tr,
                     color: const Color(0xFF10B981),
                   ),
@@ -208,7 +209,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                 Expanded(
                   child: _metricBox(
                     label: 'dl_validity'.tr,
-                    value: controller.dlStatus.value == 'Valid' ? 'doc_valid'.tr : controller.dlStatus.value,
+                    value: DriverL10n.localizeLabel(controller.dlStatus.value),
                     subtext: 'exp_prefix'.trParams({'date': controller.dlExpiry.value}),
                     color: const Color(0xFFFBBF24),
                   ),
@@ -440,7 +441,7 @@ class _DocumentCard extends StatelessWidget {
                           Flexible(
                             child: RichText(
                               text: TextSpan(
-                                text: document.title,
+                                text: DriverL10n.localizeDocTitle(document.docType, document.title),
                                 style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                                 children: document.isMandatory
                                     ? const [TextSpan(text: ' *', style: TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.bold))]
@@ -466,7 +467,7 @@ class _DocumentCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        document.category,
+                        DriverL10n.localizeDocCategory(document.docType, document.category),
                         style: const TextStyle(color: Colors.white38, fontSize: 10.5),
                       ),
                     ],

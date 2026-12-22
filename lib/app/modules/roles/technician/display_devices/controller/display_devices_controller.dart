@@ -178,7 +178,10 @@ class DisplayDevicesController extends GetxController {
       if (res.success) {
         Get.snackbar(
           nextStatus ? 'device_activated'.tr : 'device_deactivated'.tr,
-          '${device.boxId} is now ${nextStatus ? 'Active' : 'Inactive'}.',
+          'tech_device_toggle_status_msg'.trParams({
+            'id': device.boxId,
+            'status': nextStatus ? 'active'.tr : 'inactive'.tr,
+          }),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -254,7 +257,7 @@ class DisplayDevicesController extends GetxController {
         'reboot_dispatched'.tr,
         (res.message != null && res.message!.isNotEmpty)
             ? res.message!
-            : 'Restart command sent via MQTT to ${device.boxId}.',
+            : 'tech_mqtt_reboot_sent_msg'.trParams({'id': device.boxId}),
         backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -313,7 +316,7 @@ class DisplayDevicesController extends GetxController {
       if (res.success) {
         Get.snackbar(
           'device_deleted'.tr,
-          'Edge Device ${device.boxId} has been removed.',
+          'tech_edge_device_removed_msg'.trParams({'id': device.boxId}),
           backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,

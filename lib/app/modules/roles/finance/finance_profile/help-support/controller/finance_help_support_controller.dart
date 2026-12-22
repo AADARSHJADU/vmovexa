@@ -94,11 +94,11 @@ class SupportTicketItem {
   factory SupportTicketItem.fromJson(Map<String, dynamic> json) {
     return SupportTicketItem(
       id: json['code']?.toString() ?? json['id']?.toString() ?? 'TCK-001',
-      subject: json['subject']?.toString() ?? 'Support Request',
+      subject: json['subject']?.toString() ?? 'fin_support_request'.tr,
       category: json['category']?.toString() ?? 'General',
       priority: json['priority']?.toString() ?? 'medium',
       status: json['status']?.toString() ?? 'open',
-      date: json['created_at']?.toString() ?? json['createdAt']?.toString() ?? 'Recent',
+      date: json['created_at']?.toString() ?? json['createdAt']?.toString() ?? 'recent'.tr,
     );
   }
 }

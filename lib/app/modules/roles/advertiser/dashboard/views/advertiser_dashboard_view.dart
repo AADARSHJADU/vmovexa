@@ -3291,7 +3291,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         ),
         child: Column(
           children: tickets.take(5).map((t) {
-            final id = (t['code'] ?? t['id'] ?? 'TICKET').toString();
+            final id = (t['code'] ?? t['id'] ?? 'ticket_fallback_label'.tr).toString();
             final title = (t['subject'] ?? t['title'] ?? 'support_inquiry_fallback'.tr).toString();
             final date = (t['created_at'] ?? t['date'] ?? 'recent_fallback'.tr).toString();
             final status = (t['status'] ?? 'open').toString().toLowerCase();

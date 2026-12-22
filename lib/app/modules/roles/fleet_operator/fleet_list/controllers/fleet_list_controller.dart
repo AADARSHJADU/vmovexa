@@ -52,7 +52,7 @@ class FleetListController extends GetxController {
           vehiclesCount: f.vehicleCount > 0 ? f.vehicleCount : 12,
           driversCount: f.driverCount > 0 ? f.driverCount : 15,
           gpsOnlineCount: f.vehicleCount > 0 ? f.vehicleCount : 10,
-          lastUpdated: 'Recently synced',
+          lastUpdated: 'recently_synced'.tr,
         )).toList();
         fleets.assignAll(mapped);
       } else {
@@ -70,39 +70,39 @@ class FleetListController extends GetxController {
     fleets.assignAll([
       Fleet(
         id: 'FLT20240521001',
-        name: 'City Bus Fleet',
+        name: 'city_bus_fleet_default'.tr,
         status: 'Active',
         vehiclesCount: 24,
         driversCount: 31,
         gpsOnlineCount: 22,
-        lastUpdated: 'Today, 08:35 AM',
+        lastUpdated: 'mock_sync_today_0835'.tr,
       ),
       Fleet(
         id: 'FLT20240521002',
-        name: 'School Bus Fleet',
+        name: 'school_bus_fleet_default'.tr,
         status: 'Active',
         vehiclesCount: 18,
         driversCount: 20,
         gpsOnlineCount: 18,
-        lastUpdated: 'Today, 07:50 AM',
+        lastUpdated: 'mock_sync_today_0750'.tr,
       ),
       Fleet(
         id: 'FLT20240521003',
-        name: 'Airport Shuttle Fleet',
+        name: 'airport_shuttle_fleet_default'.tr,
         status: 'Maintenance',
         vehiclesCount: 12,
         driversCount: 15,
         gpsOnlineCount: 11,
-        lastUpdated: 'Yesterday, 09:20 PM',
+        lastUpdated: 'mock_sync_yest_2120'.tr,
       ),
       Fleet(
         id: 'FLT20240521004',
-        name: 'Intercity Coach Fleet',
+        name: 'intercity_coach_fleet_default'.tr,
         status: 'Active',
         vehiclesCount: 30,
         driversCount: 42,
         gpsOnlineCount: 28,
-        lastUpdated: 'Today, 06:15 AM',
+        lastUpdated: 'mock_sync_today_0615'.tr,
       ),
     ]);
   }

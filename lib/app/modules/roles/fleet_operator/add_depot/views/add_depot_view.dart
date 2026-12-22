@@ -300,7 +300,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                   children: [
                                     _buildLabel('city_district'.tr),
                                     CustomTextField(
-                                      hintText: 'Indore',
+                                      hintText: 'fleet_hint_city'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
                                       controller: controller.cityController,
                                     ),
@@ -314,7 +314,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                   children: [
                                     _buildLabel('state_label'.tr),
                                     CustomTextField(
-                                      hintText: 'Madhya Pradesh',
+                                      hintText: 'fleet_hint_state'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
                                       controller: controller.stateController,
                                     ),

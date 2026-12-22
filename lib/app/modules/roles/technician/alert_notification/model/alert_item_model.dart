@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 enum AlertSeverity { critical, warning, info, resolved }
 
@@ -6,13 +7,13 @@ extension AlertSeverityX on AlertSeverity {
   String get label {
     switch (this) {
       case AlertSeverity.critical:
-        return 'Critical';
+        return 'critical'.tr;
       case AlertSeverity.warning:
-        return 'Warning';
+        return 'warning'.tr;
       case AlertSeverity.info:
-        return 'Info';
+        return 'info'.tr;
       case AlertSeverity.resolved:
-        return 'Resolved';
+        return 'resolved'.tr;
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../driver_dashboard/controller/driver_dashboard_controller.dart';
+import '../../utils/driver_l10n.dart';
 import '../model/driver_dashboard_models.dart';
 
 class DriverHomeController extends GetxController {
@@ -158,10 +159,7 @@ class DriverHomeController extends GetxController {
           if (sTime.contains('T')) {
             try {
               final parsed = DateTime.parse(sTime).toLocal();
-              final hour12 = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
-              final minute = parsed.minute.toString().padLeft(2, '0');
-              final period = parsed.hour >= 12 ? 'PM' : 'AM';
-              sTime = '$hour12:$minute $period';
+              sTime = DriverL10n.formatClock12(parsed, padHour: false);
             } catch (_) {}
           }
 
@@ -207,7 +205,7 @@ class DriverHomeController extends GetxController {
       if (data.assignedRoute != null) {
         final r = data.assignedRoute!;
         if (routeName.value == 'No Route Assigned' || routeName.value.isEmpty) {
-          routeName.value = r.name ?? (r.routeNumber != null ? 'Route ${r.routeNumber}' : 'Assigned Route');
+          routeName.value = r.name ?? (r.routeNumber != null ? 'drv_route_numbered'.trParams({'num': r.routeNumber!}) : 'Assigned Route');
           routeFrom.value = r.fromStop ?? '--';
           routeTo.value = r.toStop ?? '--';
           departureLocation.value = r.fromStop ?? '--';
@@ -277,7 +275,7 @@ class DriverHomeController extends GetxController {
           id: item['id']?.toString() ?? '',
           message: item['title']?.toString() ?? item['message']?.toString() ?? 'Notification',
           subMessage: item['message']?.toString() ?? '',
-          timeAgo: item['time_ago']?.toString() ?? 'Recently',
+          timeAgo: item['time_ago']?.toString() ?? 'recently'.tr,
           icon: iconPath,
           isUnread: !isRead,
         );
@@ -334,7 +332,7 @@ class DriverHomeController extends GetxController {
   void _loadQuickActions() {
     quickActions.assignAll([
       DriverQuickAction(
-        title: 'My Assigned Routes',
+        title: 'drv_quick_assigned_routes',
         subtitle: 'live_corridor_cockpit',
         icon: 'assets/icons/bus.svg',
         color: const Color(0xFF1C68FD),
@@ -343,7 +341,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: true,
       ),
       DriverQuickAction(
-        title: 'Shift Schedule',
+        title: 'drv_quick_shift_schedule',
         subtitle: 'seven_day_roster',
         icon: 'assets/icons/calendar.svg',
         color: const Color(0xFF3F7BF5),
@@ -352,7 +350,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: true,
       ),
       DriverQuickAction(
-        title: 'Documents',
+        title: 'drv_quick_documents',
         subtitle: 'license_compliance',
         icon: 'assets/icons/advertiser_ic/layers.svg',
         color: const Color(0xFF1C68FD),
@@ -360,7 +358,7 @@ class DriverHomeController extends GetxController {
         requiresVerification: false,
       ),
       DriverQuickAction(
-        title: 'Report Road Accident',
+        title: 'drv_quick_report_accident',
         subtitle: 'sos_roadside_log',
         icon: 'assets/icons/advertiser_ic/speaker.svg',
         color: const Color(0xFFFF4D9E),

@@ -397,7 +397,7 @@ class AddRouteController extends GetxController {
         st.distanceController.text = accumulatedKm.toStringAsFixed(1);
         int estMins = (accumulatedKm / 25.0 * 60.0).round() + (i * 2);
         if (estMins < 1) estMins = 1;
-        st.etaController.text = '+$estMins mins';
+        st.etaController.text = '+$estMins ${'min_short'.tr}';
       }
     }
   }
@@ -478,7 +478,7 @@ class AddRouteController extends GetxController {
               accumulatedMins += legMins;
 
               stops[i].distanceController.text = accumulatedKm.toStringAsFixed(1);
-              stops[i].etaController.text = '+$accumulatedMins mins';
+              stops[i].etaController.text = '+$accumulatedMins ${'min_short'.tr}';
             }
           }
         }
@@ -546,7 +546,7 @@ class AddRouteController extends GetxController {
         }
         if (st.etaController.text.isEmpty) {
           final estMins = (totalKm / 25.0 * 60.0).round();
-          st.etaController.text = '+$estMins mins';
+          st.etaController.text = '+$estMins ${'min_short'.tr}';
         }
       }
     }
@@ -633,7 +633,9 @@ class AddRouteController extends GetxController {
         final stopGeofence = int.tryParse(s.geofenceController.text.trim()) ?? 50;
 
         stopsPayload.add({
-          'name': stopName.isNotEmpty ? stopName : 'Waypoint ${i + 1}',
+          'name': stopName.isNotEmpty
+              ? stopName
+              : 'waypoint_numbered'.trParams({'num': '${i + 1}'}),
           'address': s.addressController.text.trim().isNotEmpty ? s.addressController.text.trim() : null,
           'full_address': s.addressController.text.trim().isNotEmpty ? s.addressController.text.trim() : null,
           'type': 'waypoint',

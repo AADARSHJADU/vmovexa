@@ -131,7 +131,7 @@ class HardwareConfigurationView extends GetView<HardwareConfigController> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${dev?.vehicleReg ?? (dev?.vehicleId != null ? 'Vehicle ${dev!.vehicleId}' : '—')} · ${dev?.depotName ?? 'Central Depot'}',
+                  '${dev?.vehicleReg ?? (dev?.vehicleId != null ? '${'vehicle'.tr} ${dev!.vehicleId}' : '—')} · ${dev?.depotName ?? 'tech_central_depot'.tr}',
                   style: const TextStyle(color: Colors.white54, fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -189,7 +189,7 @@ class HardwareConfigurationView extends GetView<HardwareConfigController> {
                           return DropdownMenuItem<String>(
                             value: d.id.toString(),
                             child: Text(
-                              '${d.boxId.isNotEmpty ? d.boxId : d.id.toString()} (${d.vehicleReg.isNotEmpty ? d.vehicleReg : "Bus #${d.vehicleId}"})',
+                              '${d.boxId.isNotEmpty ? d.boxId : d.id.toString()} (${d.vehicleReg.isNotEmpty ? d.vehicleReg : 'tech_bus_numbered'.trParams({'id': '${d.vehicleId}'})})',
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -213,7 +213,7 @@ class HardwareConfigurationView extends GetView<HardwareConfigController> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${dev?.vehicleReg ?? (dev?.vehicleId != null ? 'Vehicle ${dev!.vehicleId}' : '—')} · ${dev?.depotName ?? 'Central Depot'}',
+                          '${dev?.vehicleReg ?? (dev?.vehicleId != null ? '${'vehicle'.tr} ${dev!.vehicleId}' : '—')} · ${dev?.depotName ?? 'tech_central_depot'.tr}',
                           style: const TextStyle(color: Colors.white38, fontSize: 10.5),
                         ),
                       ],

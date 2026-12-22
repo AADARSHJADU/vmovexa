@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
 import '../controllers/live_tracking_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../widgets/custom_button.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../data/models/fleet_models.dart';
 
@@ -408,9 +407,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildStyleButton('Map', 'roadmap', current == 'roadmap'),
-            _buildStyleButton('Sat', 'satellite', current == 'satellite'),
-            _buildStyleButton('Dark', 'dark', current == 'dark'),
+            _buildStyleButton('map_style_map'.tr, 'roadmap', current == 'roadmap'),
+            _buildStyleButton('map_style_sat'.tr, 'satellite', current == 'satellite'),
+            _buildStyleButton('map_style_dark'.tr, 'dark', current == 'dark'),
           ],
         ),
       );
@@ -488,7 +487,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       children: [
                         Expanded(
                           child: Text(
-                            controller.vehicleName.value.isEmpty ? 'Loading...' : controller.vehicleName.value,
+                            controller.vehicleName.value.isEmpty ? 'loading'.tr : controller.vehicleName.value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -515,7 +514,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                     const SizedBox(height: 2),
 
                     Text(
-                      controller.modelName.value.isEmpty ? 'Fleet vehicle' : controller.modelName.value,
+                      controller.modelName.value.isEmpty ? 'fleet_vehicle_fallback'.tr : controller.modelName.value,
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -540,7 +539,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               const SizedBox(width: 3),
                               Flexible(
                                 child: Text(
-                                  '${controller.speed.value} km/h',
+                                  '${controller.speed.value} ${'km_per_hour'.tr}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -838,7 +837,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               children: [
                                 Text(
                                   controller.sourceLocation.value.isEmpty
-                                      ? 'Depot Origin'
+                                      ? 'depot_origin'.tr
                                       : controller.sourceLocation.value,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -853,7 +852,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                                 Text(
                                   controller.destinationLocation.value.isEmpty
-                                      ? 'Destination Station'
+                                      ? 'destination_station'.tr
                                       : controller.destinationLocation.value,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -880,7 +879,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${controller.distanceRemainingKm.value > 0 ? controller.distanceRemainingKm.value.toStringAsFixed(1) : "0.0"} km',
+                          '${controller.distanceRemainingKm.value > 0 ? controller.distanceRemainingKm.value.toStringAsFixed(1) : "0.0"} ${'km_unit'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -973,7 +972,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 children: [
                   Expanded(
                     child: _buildRealtimeStatCard(
-                      '${controller.speed.value} km/h',
+                      '${controller.speed.value} ${'kmh_unit'.tr}',
                       'current_speed_stat'.tr,
                       const Icon(
                         Icons.speed,
@@ -1017,7 +1016,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                   Expanded(
                     child: _buildRealtimeStatCard(
-                      controller.ignition.value,
+                      controller.ignition.value == 'ON'
+                          ? 'status_on_cap'.tr
+                          : (controller.ignition.value == 'OFF' ? 'status_off_cap'.tr : controller.ignition.value),
                       'ignition_status_stat'.tr,
                       Icon(
                         Icons.power_settings_new_rounded,

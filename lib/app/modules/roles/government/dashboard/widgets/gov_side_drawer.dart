@@ -477,7 +477,7 @@ class GovSideDrawer extends StatelessWidget {
     final initials = name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join();
     return Center(
       child: Text(
-        initials.isNotEmpty ? initials.toUpperCase() : 'GO',
+        initials.isNotEmpty ? initials.toUpperCase() : 'gov_officer_initials'.tr,
         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
       ),
     );

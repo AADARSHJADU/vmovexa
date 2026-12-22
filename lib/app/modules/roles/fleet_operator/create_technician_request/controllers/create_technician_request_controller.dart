@@ -243,26 +243,26 @@ class CreateTechnicianRequestController extends GetxController {
       VehicleItemModel(
         id: 'v1',
         registrationNumber: 'MP09-CV-4421',
-        model: 'Tata Starbus EV',
-        depotName: 'Central Maintenance Depot',
+        model: 'sample_tata_starbus_ev'.tr,
+        depotName: 'depot_central_maint'.tr,
       ),
       VehicleItemModel(
         id: 'v2',
         registrationNumber: 'DL-01-A-4421',
-        model: 'Volvo 8400 Electric',
-        depotName: 'North Terminal Hub',
+        model: 'sample_volvo_8400'.tr,
+        depotName: 'depot_north_terminal'.tr,
       ),
       VehicleItemModel(
         id: 'v3',
         registrationNumber: 'UP-16-Z-1002',
-        model: 'Eicher Skyline Pro',
-        depotName: 'Airport Express Depot',
+        model: 'sample_eicher_skyline'.tr,
+        depotName: 'depot_airport_express'.tr,
       ),
       VehicleItemModel(
         id: 'v4',
         registrationNumber: 'DL-01-B-3104',
-        model: 'Ashok Leyland Metro',
-        depotName: 'South Yard Facility',
+        model: 'sample_ashok_leyland'.tr,
+        depotName: 'depot_south_yard'.tr,
       ),
     ];
   }
@@ -271,23 +271,23 @@ class CreateTechnicianRequestController extends GetxController {
     return [
       DepotItemModel(
         id: 'd1',
-        name: 'Central Maintenance Depot',
-        city: 'Indore',
+        name: 'depot_central_maint'.tr,
+        city: 'default_city_indore'.tr,
       ),
       DepotItemModel(
         id: 'd2',
-        name: 'North Terminal Hub',
-        city: 'Delhi',
+        name: 'depot_north_terminal'.tr,
+        city: 'city_delhi'.tr,
       ),
       DepotItemModel(
         id: 'd3',
-        name: 'Airport Express Depot',
-        city: 'Delhi NCR',
+        name: 'depot_airport_express'.tr,
+        city: 'city_delhi_ncr'.tr,
       ),
       DepotItemModel(
         id: 'd4',
-        name: 'South Yard Facility',
-        city: 'Bengaluru',
+        name: 'depot_south_yard'.tr,
+        city: 'city_bengaluru'.tr,
       ),
     ];
   }

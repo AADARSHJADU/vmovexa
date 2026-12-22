@@ -68,7 +68,9 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                       : (u?.avatarUrl ?? '');
                   final resolvedAvatar = ApiConstants.resolveFileUrl(rawAvatar);
 
-                  final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'A';
+                  final initial = name.trim().isNotEmpty
+                      ? name.trim()[0].toUpperCase()
+                      : 'adv_initials_fallback'.tr;
 
                   return Row(
                     children: [

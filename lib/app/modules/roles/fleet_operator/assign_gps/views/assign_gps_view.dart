@@ -37,7 +37,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
     return Column(
       children: [
         // Top Bar
-        _buildTopBar('Assign Edge Device & GPS'),
+        _buildTopBar('assign_edge_device_gps'.tr),
 
         Expanded(
           child: SingleChildScrollView(
@@ -50,7 +50,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                 const SizedBox(height: 16),
 
                 // 2. Search Field
-                _buildSearchField('Search fleet buses by number, model, depot...'),
+                _buildSearchField('search_fleet_buses_hint'.tr),
                 const SizedBox(height: 14),
 
                 // 3. Vehicle Selection Header
@@ -147,7 +147,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                       style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      '${d.model} • MAC: ${d.displayMacOrImei}',
+                      '${d.model} • ${'mac_address_short'.tr} ${d.displayMacOrImei}',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace'),
                     ),
                   ],
@@ -607,7 +607,7 @@ class AssignGpsView extends GetView<AssignGpsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(g.displayCode, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        Text('${g.vendor} ${g.model} • SIM: ${g.sim}', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        Text('${g.vendor} ${g.model} • ${'fleet_sim_prefix'.tr} ${g.sim}', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                       ],
                     ),
                   ),

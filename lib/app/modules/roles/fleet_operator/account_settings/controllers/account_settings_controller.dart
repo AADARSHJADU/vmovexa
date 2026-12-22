@@ -76,7 +76,7 @@ class AccountSettingsController extends GetxController {
     } else if (user.organizationName != null && user.organizationName!.isNotEmpty) {
       companyName.value = user.organizationName!;
     } else {
-      companyName.value = 'VMOVEXA Transport Solutions';
+      companyName.value = 'vmovexa_transport_default'.tr;
     }
 
     if (user.branch != null && user.branch!.isNotEmpty) {
@@ -587,7 +587,7 @@ class AccountSettingsController extends GetxController {
 
           Get.snackbar(
             'success'.tr,
-            'Your account changes have been saved successfully.',
+            'account_changes_saved_msg'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981),
             colorText: Colors.white,
@@ -607,7 +607,7 @@ class AccountSettingsController extends GetxController {
         } else {
           Get.snackbar(
             'error'.tr,
-            res.message ?? 'Unable to save profile changes.',
+            res.message ?? 'unable_save_profile'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
@@ -622,7 +622,7 @@ class AccountSettingsController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'error'.tr,
-        'Failed to connect to server: $e',
+        'failed_to_connect_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFEF4444),
         colorText: Colors.white,

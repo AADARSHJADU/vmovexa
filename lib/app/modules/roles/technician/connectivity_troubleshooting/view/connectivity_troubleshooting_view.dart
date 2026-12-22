@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/connectivity_troubleshooting_controller.dart';
 
 class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootingController> {
@@ -330,7 +331,9 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  dev?.status.toUpperCase() ?? 'OFFLINE',
+                                  dev?.status != null && dev!.status.isNotEmpty
+                                      ? (dev.isOnline ? 'online'.tr.toUpperCase() : 'offline'.tr.toUpperCase())
+                                      : 'offline'.tr.toUpperCase(),
                                   style: TextStyle(
                                     color: isOnline ? kEmeraldText : kRedText,
                                     fontSize: 9.5,
@@ -400,8 +403,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
             title: 'network_status_caps'.tr,
             statusLabel: isOnline ? 'connected'.tr : 'disconnected'.tr,
             isOk: isOnline,
-            primaryText: dev?.simNetwork.isNotEmpty == true ? dev!.simNetwork : (tele?.cellularNetwork ?? '4G LTE'),
-            secondaryText: 'Agent: ${dev?.agentVersion.isNotEmpty == true ? dev!.agentVersion : "v2.4.1"}',
+            primaryText: dev?.simNetwork.isNotEmpty == true ? dev!.simNetwork : (tele?.cellularNetwork ?? 'tech_net_4g_lte'.tr),
+            secondaryText: '${'tech_agent_prefix'.tr} ${dev?.agentVersion.isNotEmpty == true ? dev!.agentVersion : "v2.4.1"}',
           ),
           const SizedBox(height: 10),
 
@@ -417,11 +420,15 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
 
           _MatrixCard(
             title: 'last_test_caps'.tr,
-            statusLabel: test != null ? (test.isHealthy ? 'healthy'.tr : test.status) : (isOnline ? 'healthy'.tr : 'offline'.tr),
+            statusLabel: test != null
+                ? (test.isHealthy ? 'healthy'.tr : TechnicianL10n.displayConnectivityStatus(test.status))
+                : (isOnline ? 'healthy'.tr : 'offline'.tr),
             isOk: test?.isHealthy ?? isOnline,
             statusColor: kBlue,
             primaryText: test?.timestamp.isNotEmpty == true ? test!.timestamp : 'today_just_now'.tr,
-            secondaryText: test != null ? '${test.latency} ms · ${test.packetLoss}% ${'loss_text'.tr}' : '32 ms · 0.0% ${'loss_text'.tr}',
+            secondaryText: test != null
+                ? '${test.latency} ${'ms_unit'.tr} · ${test.packetLoss}% ${'loss_text'.tr}'
+                : '32 ${'ms_unit'.tr} · 0.0% ${'loss_text'.tr}',
           ),
         ],
       );
@@ -538,7 +545,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                       children: [
                         TextSpan(text: 'ping_latency_is'.tr),
                         TextSpan(
-                          text: '${test.latency} ms',
+                          text: '${test.latency} ${'ms_unit'.tr}',
                           style: const TextStyle(color: kEmeraldText, fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: 'with_text'.tr),
@@ -548,10 +555,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                         ),
                         TextSpan(text: 'packet_loss_rssi'.tr),
                         TextSpan(
-                          text: '${test.rssi ?? -68} dBm',
+                          text: '${test.rssi ?? -68} ${'tech_dbm_unit'.tr}',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                         ),
-                        TextSpan(text: '${'status_dot'.tr}${test.status}.'),
+                        TextSpan(text: '${'status_dot'.tr}${test.isHealthy ? 'healthy'.tr : TechnicianL10n.displayConnectivityStatus(test.status)}.'),
                       ],
                     ),
                   ),
@@ -685,7 +692,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                       ),
                                     ),
                                     Text(
-                                      'Vehicle ${d.vehicleRegistration} · ${d.status}',
+                                      '${'vehicle'.tr} ${d.vehicleRegistration} · ${d.isOnline ? 'online'.tr : (d.status.isNotEmpty ? d.status : 'offline'.tr)}',
                                       style: const TextStyle(color: Colors.white54, fontSize: 11),
                                     ),
                                   ],

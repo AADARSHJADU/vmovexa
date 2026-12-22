@@ -18,14 +18,14 @@ class TripReportController extends GetxController {
     final args = Get.arguments;
     if (args is Map) {
       tripId = args['tripId']?.toString() ?? 'TRIP-20260805-001';
-      vehicleName = args['vehicleName']?.toString() ?? 'MH12AB1234';
-      driverName = args['driverName']?.toString() ?? 'Rajesh Kumar';
-      date = args['date']?.toString() ?? '05 Aug 2026';
+      vehicleName = args['vehicleName']?.toString() ?? 'sample_bus_reg_no'.tr;
+      driverName = args['driverName']?.toString() ?? 'sample_driver_name'.tr;
+      date = args['date']?.toString() ?? 'sample_trip_date'.tr;
     } else {
       tripId = 'TRIP-20260805-001';
-      vehicleName = 'MH12AB1234';
-      driverName = 'Rajesh Kumar';
-      date = '05 Aug 2026';
+      vehicleName = 'sample_bus_reg_no'.tr;
+      driverName = 'sample_driver_name'.tr;
+      date = 'sample_trip_date'.tr;
     }
   }
 
@@ -33,7 +33,7 @@ class TripReportController extends GetxController {
     Clipboard.setData(ClipboardData(text: tripId));
     Get.snackbar(
       'success'.tr,
-      'Trip ID copied to clipboard.',
+      'trip_id_copied_msg'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,
@@ -45,10 +45,15 @@ class TripReportController extends GetxController {
   }
 
   void shareReport() {
-    Clipboard.setData(ClipboardData(text: 'VMOVEXA Trip Report: $tripId ($vehicleName - $driverName) on $date'));
+    Clipboard.setData(ClipboardData(text: 'trip_report_share_msg'.trParams({
+      'id': tripId,
+      'vehicle': vehicleName,
+      'driver': driverName,
+      'date': date,
+    })));
     Get.snackbar(
       'share_report_btn'.tr,
-      'Trip report manifest summary copied for sharing.',
+      'trip_report_manifest_copied'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF6366F1),
       colorText: Colors.white,
@@ -61,14 +66,14 @@ class TripReportController extends GetxController {
     try {
       final pdfContent = '''%PDF-1.4
 %=======================================================
-% OFFICIAL VMOVEXA TRANSIT TRIP REPORT & TELEMETRY MANIFEST
+% ${'fleet_pdf_manifest_header'.tr}
 %=======================================================
-TRIP ID: $tripId
-DATE: $date
-STATUS: COMPLETED
-VEHICLE: $vehicleName
-OPERATOR / DRIVER: $driverName
-PLATFORM: VMOVEXA Intelligent Fleet Telematics Cloud
+${'trip_id_label'.tr.toUpperCase()}: $tripId
+${'date'.tr.toUpperCase()}: $date
+${'status_label'.tr.toUpperCase()}: ${'completed'.tr.toUpperCase()}
+${'vehicle_label'.tr.toUpperCase()}: $vehicleName
+${'fleet_pdf_assigned_driver'.tr}: $driverName
+${'fleet_pdf_platform_label'.tr}: ${'fleet_pdf_platform_val'.tr}
 -------------------------------------------------------
 ''';
 
@@ -92,7 +97,7 @@ PLATFORM: VMOVEXA Intelligent Fleet Telematics Cloud
 
       Get.snackbar(
         'export_pdf_btn'.tr,
-        'Trip Sheet PDF saved to Download: ${file.path}',
+        'trip_pdf_saved_download'.trParams({'path': file.path}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
@@ -105,7 +110,7 @@ PLATFORM: VMOVEXA Intelligent Fleet Telematics Cloud
     } catch (e) {
       Get.snackbar(
         'export_pdf_btn'.tr,
-        'Export failed: $e',
+        'export_failed_err'.trParams({'error': '$e'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -123,7 +128,7 @@ PLATFORM: VMOVEXA Intelligent Fleet Telematics Cloud
       } else {
         Get.snackbar(
           'open_file'.tr,
-          'File saved at $filePath',
+          'file_saved_at_path'.trParams({'path': filePath}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFF6366F1),
           colorText: Colors.white,
@@ -132,7 +137,7 @@ PLATFORM: VMOVEXA Intelligent Fleet Telematics Cloud
     } catch (_) {
       Get.snackbar(
         'open_file'.tr,
-        'File saved at $filePath',
+        'file_saved_at_path'.trParams({'path': filePath}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF6366F1),
         colorText: Colors.white,

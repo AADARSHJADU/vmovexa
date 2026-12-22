@@ -32,13 +32,13 @@ class HelpGuideItem {
 }
 
 class HelpSupportController extends GetxController {
-  final RxString pageTitle = 'Fleet Operations Help & Documentation'.obs;
-  final RxString pageSummary = 'Master vehicle telemetry tracking, IoT GPS device installation, and operational fleet analytics.'.obs;
+  final RxString pageTitle = 'help_fleet_page_title'.tr.obs;
+  final RxString pageSummary = 'help_fleet_page_summary'.tr.obs;
   final RxString supportEmail = 'support@vmovexa.com'.obs;
   final RxString supportPhone = '+91 98765 43210'.obs;
-  final RxString supportHours = '24/7 Priority Support'.obs;
-  final RxString bannerTitle = "We're Here to Help!".obs;
-  final RxString bannerDescription = 'Get dedicated assistance for IoT GPS binding, vehicle telemetry issues, and dispatch inquiries.'.obs;
+  final RxString supportHours = 'help_support_hours_247'.tr.obs;
+  final RxString bannerTitle = 'help_banner_title'.tr.obs;
+  final RxString bannerDescription = 'help_banner_desc'.tr.obs;
 
   final RxList<HelpFaqItem> faqs = <HelpFaqItem>[].obs;
   final RxList<HelpGuideItem> guides = <HelpGuideItem>[].obs;
@@ -56,28 +56,28 @@ class HelpSupportController extends GetxController {
 
   void _loadDefaults() {
     guides.assignAll([
-      HelpGuideItem(title: 'Fleet SOP Manual', desc: 'Depot dispatch & driver shifts', icon: 'Document'),
-      HelpGuideItem(title: 'IoT GPS Pairing Guide', desc: 'CAN-bus & OBD-II telemetry binding', icon: 'Car'),
-      HelpGuideItem(title: 'Emergency Protocols', desc: 'Accident and breakdown management', icon: 'Shield'),
-      HelpGuideItem(title: 'Ad Screen Uptime SOP', desc: 'HDMI player & cache troubleshooting', icon: 'Clock'),
+      HelpGuideItem(title: 'help_guide_sop_title'.tr, desc: 'help_guide_sop_desc'.tr, icon: 'Document'),
+      HelpGuideItem(title: 'help_guide_gps_title'.tr, desc: 'help_guide_gps_desc'.tr, icon: 'Car'),
+      HelpGuideItem(title: 'help_guide_emergency_title'.tr, desc: 'help_guide_emergency_desc'.tr, icon: 'Shield'),
+      HelpGuideItem(title: 'help_guide_ad_uptime_title'.tr, desc: 'help_guide_ad_uptime_desc'.tr, icon: 'Clock'),
     ]);
 
     faqs.assignAll([
       HelpFaqItem(
-        question: 'How do I bind a new IoT GPS tracker to a vehicle?',
-        answer: 'Go to Fleet Vehicles, select "Bind Device", scan or enter the 15-digit IMEI number, and trigger an ignition test to verify live telemetry handshake.',
+        question: 'help_faq_1_q'.tr,
+        answer: 'help_faq_1_a'.tr,
       ),
       HelpFaqItem(
-        question: 'What triggers automated speed violation alerts?',
-        answer: 'Vehicles exceeding 60 km/h in urban zones or 80 km/h on transit corridors for more than 15 continuous seconds trigger instant telemetry alerts to the fleet supervisor.',
+        question: 'help_faq_2_q'.tr,
+        answer: 'help_faq_2_a'.tr,
       ),
       HelpFaqItem(
-        question: 'How are ad playback impressions verified?',
-        answer: 'The RK3588 display matrix registers GPS-tagged proof-of-play timestamps every time a campaign slot completes, syncing records via MQTT to the analytics engine.',
+        question: 'help_faq_3_q'.tr,
+        answer: 'help_faq_3_a'.tr,
       ),
       HelpFaqItem(
-        question: 'How do I reassign an active vehicle to a different depot?',
-        answer: 'Open Vehicle Profile > Actions > Transfer Depot, choose the target depot, and confirm handover with both depot dispatchers.',
+        question: 'help_faq_4_q'.tr,
+        answer: 'help_faq_4_a'.tr,
       ),
     ]);
   }
@@ -240,7 +240,7 @@ class HelpSupportController extends GetxController {
       } catch (e) {
         Get.snackbar(
           'error'.tr,
-          'Could not open PDF: $e',
+          'could_not_open_pdf_err'.trParams({'error': '$e'}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent.withValues(alpha: 0.85),
           colorText: Colors.white,

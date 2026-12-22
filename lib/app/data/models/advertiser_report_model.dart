@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class AdvertiserReportModel {
   final String id;
@@ -28,7 +28,7 @@ class AdvertiserReportModel {
     if (dateVal != null) {
       final parsed = DateTime.tryParse(dateVal.toString());
       if (parsed != null) {
-        formattedDate = DateFormat('dd/MM/yyyy, hh:mm a').format(parsed.toLocal());
+        formattedDate = AdvertiserL10n.formatDateTime(parsed);
       } else {
         formattedDate = dateVal.toString();
       }

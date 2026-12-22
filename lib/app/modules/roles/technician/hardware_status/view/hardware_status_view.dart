@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/models/fleet_models.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/hardware_status_controller.dart';
 
 class HardwareStatusView extends GetView<HardwareStatusController> {
@@ -668,11 +669,11 @@ class _SubsystemPill extends StatelessWidget {
     } else if (st == 'Weak Signal') {
       displayLabel = 'weak_signal'.tr;
     } else if (st == 'Not Installed') {
-      displayLabel = 'not_installed'.tr.isNotEmpty ? 'not_installed'.tr : 'Not Installed';
+      displayLabel = 'not_installed'.tr;
     } else if (st == 'Degraded / Offline') {
       displayLabel = 'degraded_offline'.tr;
     } else if (st == 'Maintenance') {
-      displayLabel = 'maintenance'.tr.isNotEmpty ? 'maintenance'.tr : 'Maintenance';
+      displayLabel = 'maintenance'.tr;
     } else if (st.startsWith('Connected')) {
       displayLabel = st.replaceFirst('Connected', 'connected'.tr);
     }
@@ -758,7 +759,7 @@ class _VehicleHardwareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final depotText = vehicle.depotName ?? vehicle.depotId?.toString() ?? 'Main Depot';
+    final depotText = vehicle.depotName ?? vehicle.depotId?.toString() ?? 'tech_main_depot'.tr;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -800,7 +801,7 @@ class _VehicleHardwareCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${vehicle.vehicleType} · $depotText',
+                      '${TechnicianL10n.displayVehicleType(vehicle.vehicleType)} · $depotText',
                       style: const TextStyle(color: Colors.white54, fontSize: 11),
                     ),
                   ],

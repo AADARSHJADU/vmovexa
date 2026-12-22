@@ -50,7 +50,7 @@ class FleetDetailsController extends GetxController {
       fleetId.value = 'FLT20240521001';
       fleet.value = FleetDetailModel(
         id: 'FLT20240521001',
-        name: 'City Bus Fleet',
+        name: 'city_bus_fleet_default'.tr,
         status: 'active',
         assignedBuses: 24,
         activeDriversCount: 31,

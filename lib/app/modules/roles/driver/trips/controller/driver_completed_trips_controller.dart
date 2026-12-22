@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/driver_l10n.dart';
 
 class DriverCompletedTripsController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -61,7 +62,7 @@ class DriverCompletedTripsController extends GetxController {
   String get driverStatus {
     final p = profile.value;
     if (p?.status != null && p!.status!.isNotEmpty) {
-      return p.status!.replaceAll('_', ' ').capitalizeFirst ?? p.status!;
+      return DriverL10n.localizeStatus(p.status);
     }
     return 'active_duty_label'.tr;
   }
@@ -72,7 +73,7 @@ class DriverCompletedTripsController extends GetxController {
       return p.name!;
     }
     final user = Get.isRegistered<StorageService>() ? StorageService.to.getUser() : null;
-    return user?.name ?? 'Driver';
+    return user?.name ?? 'driver'.tr;
   }
 
   // ---------------- Computed Metrics ----------------
@@ -102,9 +103,9 @@ class DriverCompletedTripsController extends GetxController {
     }
     final h = totalMinutes ~/ 60;
     final m = totalMinutes % 60;
-    if (h > 0) return '${h}h ${m}m';
-    if (m > 0) return '${m}m';
-    return '0m';
+    if (h > 0) return '$h${'drv_unit_h'.tr} $m${'drv_unit_m'.tr}';
+    if (m > 0) return '$m${'drv_unit_m'.tr}';
+    return '0${'drv_unit_m'.tr}';
   }
 
   // ---------------- Fetch Trips ----------------

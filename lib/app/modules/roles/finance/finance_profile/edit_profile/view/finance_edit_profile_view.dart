@@ -550,7 +550,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                     return DropdownMenuItem<String>(
                       value: lang['code'],
                       child: Text(
-                        lang['name'] ?? '',
+                        (lang['labelKey'] ?? lang['name'] ?? '').tr,
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                       ),
                     );
@@ -588,7 +588,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                     return DropdownMenuItem<String>(
                       value: tz['code'],
                       child: Text(
-                        tz['name'] ?? '',
+                        (tz['labelKey'] ?? tz['name'] ?? '').tr,
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                       ),
                     );

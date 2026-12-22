@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 // ============================================================================
 // 1. Contact / Engineering Escalation NOC Model
@@ -12,21 +13,23 @@ class TechContactInfo {
 
   TechContactInfo({
     this.theme = 'slate',
-    this.badge = 'Engineering Escalation NOC',
-    this.title = 'noc-tech@vmovexa.com / Extension 404',
-    this.description = 'Live hardware engineering dispatch for RK3588, GPS antenna, and CAN-bus troubleshooting.',
-    this.ctaText = 'Contact Engineering NOC',
-  });
+    String? badge,
+    String? title,
+    String? description,
+    String? ctaText,
+  })  : badge = badge ?? 'tech_noc_badge'.tr,
+        title = title ?? 'tech_noc_title'.tr,
+        description = description ?? 'tech_noc_desc'.tr,
+        ctaText = ctaText ?? 'tech_noc_cta'.tr;
 
   factory TechContactInfo.fromJson(Map<String, dynamic>? json) {
     if (json == null) return TechContactInfo();
     return TechContactInfo(
       theme: json['theme']?.toString() ?? 'slate',
-      badge: json['badge']?.toString() ?? 'Engineering Escalation NOC',
-      title: json['title']?.toString() ?? 'noc-tech@vmovexa.com / Extension 404',
-      description: json['description']?.toString() ??
-          'Live hardware engineering dispatch for RK3588, GPS antenna, and CAN-bus troubleshooting.',
-      ctaText: json['ctaText']?.toString() ?? 'Contact Engineering NOC',
+      badge: json['badge']?.toString() ?? 'tech_noc_badge'.tr,
+      title: json['title']?.toString() ?? 'tech_noc_title'.tr,
+      description: json['description']?.toString() ?? 'tech_noc_desc'.tr,
+      ctaText: json['ctaText']?.toString() ?? 'tech_noc_cta'.tr,
     );
   }
 }
@@ -49,10 +52,10 @@ class TechGuideItem {
 
   factory TechGuideItem.fromJson(Map<String, dynamic>? json) {
     if (json == null) {
-      return TechGuideItem(title: 'Guide', desc: '', icon: 'Document');
+      return TechGuideItem(title: 'tech_guide_default_title'.tr, desc: '', icon: 'Document');
     }
     return TechGuideItem(
-      title: json['title']?.toString() ?? 'Guide',
+      title: json['title']?.toString() ?? 'tech_guide_default_title'.tr,
       desc: json['desc']?.toString() ?? '',
       icon: json['icon']?.toString() ?? 'Document',
       url: json['url']?.toString() ?? json['docUrl']?.toString() ?? json['pdfUrl']?.toString(),
@@ -138,8 +141,8 @@ class TechVideoItem {
         id: '',
         title: '',
         duration: '',
-        level: 'Intermediate',
-        category: 'Hardware',
+        level: 'tech_level_intermediate'.tr,
+        category: 'hardware'.tr,
         views: '',
         desc: '',
       );
@@ -154,8 +157,8 @@ class TechVideoItem {
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       duration: json['duration']?.toString() ?? '',
-      level: json['level']?.toString() ?? 'Intermediate',
-      category: json['category']?.toString() ?? 'Hardware',
+      level: json['level']?.toString() ?? 'tech_level_intermediate'.tr,
+      category: json['category']?.toString() ?? 'hardware'.tr,
       views: json['views']?.toString() ?? '',
       desc: json['desc']?.toString() ?? '',
       chapters: ch,
@@ -170,11 +173,13 @@ class TechVideoAcademy {
   final List<TechVideoItem> videos;
 
   TechVideoAcademy({
-    this.badge = 'Technician Hardware Academy',
-    this.title = 'Hardware Diagnostics & Field Repair Tutorials',
-    this.description = 'Step-by-step video manuals for RK3588 board replacement, CAN-bus sniffer diagnostics, and display harness repairs.',
+    String? badge,
+    String? title,
+    String? description,
     this.videos = const [],
-  });
+  })  : badge = badge ?? 'tech_academy_badge'.tr,
+        title = title ?? 'tech_academy_title'.tr,
+        description = description ?? 'tech_academy_desc'.tr;
 
   factory TechVideoAcademy.fromJson(Map<String, dynamic>? json) {
     if (json == null) return TechVideoAcademy();
@@ -186,10 +191,9 @@ class TechVideoAcademy {
           .toList();
     }
     return TechVideoAcademy(
-      badge: json['badge']?.toString() ?? 'Technician Hardware Academy',
-      title: json['title']?.toString() ?? 'Hardware Diagnostics & Field Repair Tutorials',
-      description: json['description']?.toString() ??
-          'Step-by-step video manuals for RK3588 board replacement, CAN-bus sniffer diagnostics, and display harness repairs.',
+      badge: json['badge']?.toString() ?? 'tech_academy_badge'.tr,
+      title: json['title']?.toString() ?? 'tech_academy_title'.tr,
+      description: json['description']?.toString() ?? 'tech_academy_desc'.tr,
       videos: vids,
     );
   }
@@ -255,9 +259,8 @@ class TechHelpContentModel {
     }
 
     return TechHelpContentModel(
-      title: json['title']?.toString() ?? 'Technician Field Help & Documentation',
-      summary: json['summary']?.toString() ??
-          'Screen mounting schematics, CAN-bus pinouts, firmware flashing, and depot diagnostic toolkits.',
+      title: json['title']?.toString() ?? 'tech_help_main_title'.tr,
+      summary: json['summary']?.toString() ?? 'tech_help_main_summary'.tr,
       contact: contact,
       guides: guides,
       faqs: faqs,
@@ -267,8 +270,8 @@ class TechHelpContentModel {
 
   factory TechHelpContentModel.defaultTechnicianHelp() {
     return TechHelpContentModel(
-      title: 'Technician Field Help & Documentation',
-      summary: 'Screen mounting schematics, CAN-bus pinouts, firmware flashing, and depot diagnostic toolkits.',
+      title: 'tech_help_main_title'.tr,
+      summary: 'tech_help_main_summary'.tr,
       contact: TechContactInfo(),
       guides: defaultGuides,
       faqs: defaultFaqs,
@@ -278,26 +281,26 @@ class TechHelpContentModel {
 
   static List<TechGuideItem> get defaultGuides => [
         TechGuideItem(
-          title: 'Display Mounting Guide',
-          desc: 'Commercial 15.6" screen installation',
+          title: 'tech_guide_1_title'.tr,
+          desc: 'tech_guide_1_desc'.tr,
           icon: 'Document',
           url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
         TechGuideItem(
-          title: 'CAN-bus J1939 Pinouts',
-          desc: 'OBD-II baud rates & telemetry binding',
+          title: 'tech_guide_2_title'.tr,
+          desc: 'tech_guide_2_desc'.tr,
           icon: 'Car',
           url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
         TechGuideItem(
-          title: 'Firmware Recovery Runbook',
-          desc: 'RK3588 recovery & cache wipe SOP',
+          title: 'tech_guide_3_title'.tr,
+          desc: 'tech_guide_3_desc'.tr,
           icon: 'Shield',
           url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
         TechGuideItem(
-          title: 'Depot Spares RMA',
-          desc: 'Warranty replacement & parts inventory',
+          title: 'tech_guide_4_title'.tr,
+          desc: 'tech_guide_4_desc'.tr,
           icon: 'Clock',
           url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
@@ -305,92 +308,83 @@ class TechHelpContentModel {
 
   static List<TechFaqItem> get defaultFaqs => [
         TechFaqItem(
-          question: 'How do I perform a hard reset on the RK3588 display board?',
-          answer:
-              'Hold the recovery button located adjacent to the micro-USB OTG port for 8 seconds while powering on. The blue LED will pulse rapidly indicating recovery mode.',
+          question: 'tech_faq_1_q'.tr,
+          answer: 'tech_faq_1_a'.tr,
         ),
         TechFaqItem(
-          question: 'What is the standard baud rate for CAN-bus J1939 telematics?',
-          answer:
-              'Standard transit telemetry interfaces operate at 250 kbps (J1939-11) or 500 kbps (J1939-14) depending on the vehicle chassis generation.',
+          question: 'tech_faq_2_q'.tr,
+          answer: 'tech_faq_2_a'.tr,
         ),
         TechFaqItem(
-          question: 'How to diagnose screen flickering or black screen issues?',
-          answer:
-              'Check 12V/24V power supply ripple using a multimeter. Ensure HDMI ribbon cable is seated firmly and ad cache storage is not full.',
+          question: 'tech_faq_3_q'.tr,
+          answer: 'tech_faq_3_a'.tr,
         ),
         TechFaqItem(
-          question: 'Where do I submit completed repair work orders?',
-          answer:
-              'Open your Active Tasks, select the assigned vehicle work order, attach photos of the repair and the signed driver handover sheet, and click "Submit & Close".',
+          question: 'tech_faq_4_q'.tr,
+          answer: 'tech_faq_4_a'.tr,
         ),
       ];
 
   static TechVideoAcademy get defaultVideoAcademy => TechVideoAcademy(
-        badge: 'Technician Hardware Academy',
-        title: 'Hardware Diagnostics & Field Repair Tutorials',
-        description:
-            'Step-by-step video manuals for RK3588 board replacement, CAN-bus sniffer diagnostics, and display harness repairs.',
+        badge: 'tech_academy_badge'.tr,
+        title: 'tech_academy_title'.tr,
+        description: 'tech_academy_desc'.tr,
         videos: [
           TechVideoItem(
             id: 'tech-1',
-            title: 'RK3588 Mainboard Swap & Firmware Recovery',
-            duration: '4:45 min',
-            level: 'Advanced',
-            category: 'Mainboard',
-            views: '3.8k views',
-            desc:
-                'Hands-on guide to de-soldering, thermal paste application, mounting new RK3588 core compute board, and flashing verified boot image.',
+            title: 'tech_vid_1_title'.tr,
+            duration: 'tech_vid_1_dur'.tr,
+            level: 'tech_level_advanced'.tr,
+            category: 'tech_vid_1_cat'.tr,
+            views: 'tech_vid_1_views'.tr,
+            desc: 'tech_vid_1_desc'.tr,
             chapters: [
-              '00:00 - Safety & ESD Precautions',
-              '01:10 - Disassembling Protective Enclosure',
-              '02:20 - OTG Firmware Flashing SOP',
-              '03:45 - Post-boot Diagnostic Self-Test',
+              'tech_vid_1_ch1'.tr,
+              'tech_vid_1_ch2'.tr,
+              'tech_vid_1_ch3'.tr,
+              'tech_vid_1_ch4'.tr,
             ],
           ),
           TechVideoItem(
             id: 'tech-2',
-            title: 'CAN-bus J1939 Telemetry & OBD-II Calibration',
-            duration: '3:30 min',
-            level: 'Intermediate',
-            category: 'Wiring & Telemetry',
-            views: '4.2k views',
-            desc:
-                'Connecting oscilloscope & USB-CAN sniffer to identify CAN-High/CAN-Low pins, terminating 120-ohm resistors, and reading RPM/speed telemetry.',
+            title: 'tech_vid_2_title'.tr,
+            duration: 'tech_vid_2_dur'.tr,
+            level: 'tech_level_intermediate'.tr,
+            category: 'tech_vid_2_cat'.tr,
+            views: 'tech_vid_2_views'.tr,
+            desc: 'tech_vid_2_desc'.tr,
             chapters: [
-              '00:00 - OBD-II Pinout Overview',
-              '01:00 - Baud Rate Selection (250k vs 500k)',
-              '02:15 - Sniffing Telemetry Packets',
+              'tech_vid_2_ch1'.tr,
+              'tech_vid_2_ch2'.tr,
+              'tech_vid_2_ch3'.tr,
             ],
           ),
           TechVideoItem(
             id: 'tech-3',
-            title: 'Active GPS Antenna Installation & Signal Check',
-            duration: '2:50 min',
-            level: 'Beginner',
-            category: 'Antenna & GNSS',
-            views: '2.9k views',
-            desc:
-                'Roof mounting magnetic GPS puck antenna, routing low-loss RG174 coaxial cable, and locking 8+ satellite constellations with HDOP < 1.2.',
+            title: 'tech_vid_3_title'.tr,
+            duration: 'tech_vid_3_dur'.tr,
+            level: 'tech_level_beginner'.tr,
+            category: 'tech_vid_3_cat'.tr,
+            views: 'tech_vid_3_views'.tr,
+            desc: 'tech_vid_3_desc'.tr,
             chapters: [
-              '00:00 - Antenna Placement Best Practices',
-              '01:15 - SMA Connector Torque & Sealing',
-              '02:00 - GNSS Lock Verification',
+              'tech_vid_3_ch1'.tr,
+              'tech_vid_3_ch2'.tr,
+              'tech_vid_3_ch3'.tr,
             ],
           ),
           TechVideoItem(
             id: 'tech-4',
-            title: '15.6" Commercial Display Power & HDMI Harnessing',
-            duration: '5:15 min',
-            level: 'Intermediate',
-            category: 'Screen & Power',
-            views: '6.1k views',
-            desc:
-                'Testing 12V/24V buck converter output ripple, LVDS/eDP ribbon cable seating, and anti-glare tempered glass bracket alignment.',
+            title: 'tech_vid_4_title'.tr,
+            duration: 'tech_vid_4_dur'.tr,
+            level: 'tech_level_intermediate'.tr,
+            category: 'tech_vid_4_cat'.tr,
+            views: 'tech_vid_4_views'.tr,
+            desc: 'tech_vid_4_desc'.tr,
             chapters: [
-              '00:00 - Multimeter Power Rail Check',
-              '01:45 - Ribbon Cable Inspection',
-              '03:30 - Vibration Damper Installation',
+              'tech_vid_4_ch1'.tr,
+              'tech_vid_4_ch2'.tr,
+              'tech_vid_4_ch3'.tr,
             ],
           ),
         ],

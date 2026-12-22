@@ -52,8 +52,8 @@ class AddFleetController extends GetxController {
   final contactPersonController = TextEditingController();
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
-  final designationController = TextEditingController(text: 'Fleet Operator Lead');
-  final departmentController = TextEditingController(text: 'Transit Operations');
+  final designationController = TextEditingController(text: 'default_designation_lead'.tr);
+  final departmentController = TextEditingController(text: 'default_dept_transit'.tr);
   final passwordController = TextEditingController();
   final RxBool isPasswordVisible = false.obs;
 
@@ -61,8 +61,8 @@ class AddFleetController extends GetxController {
   final RxList<DepotItemModel> depotsList = <DepotItemModel>[].obs;
   final RxBool isLoadingDepots = false.obs;
   final Rxn<dynamic> selectedDepotId = Rxn<dynamic>();
-  final locationController = TextEditingController(text: 'Bangalore Central Hub');
-  final timeZoneController = TextEditingController(text: 'Asia/Kolkata (IST)');
+  final locationController = TextEditingController(text: 'default_hub_location'.tr);
+  final timeZoneController = TextEditingController(text: 'tz_asia_kolkata'.tr);
 
   // Working Shift Presets (mirrors Admin Panel AddFleetOperatorPage)
   final List<ShiftPreset> shiftPresets = const [
@@ -223,16 +223,16 @@ class AddFleetController extends GetxController {
     contactPersonController.text = (data['contact_person'] ?? data['contactPerson'] ?? data['name'] ?? '').toString();
     emailController.text = (data['email'] ?? '').toString();
     phoneController.text = (data['phone'] ?? '').toString();
-    designationController.text = (data['designation'] ?? 'Fleet Operator Lead').toString();
-    departmentController.text = (data['department'] ?? 'Transit Operations').toString();
+    designationController.text = (data['designation'] ?? 'default_designation_lead'.tr).toString();
+    departmentController.text = (data['department'] ?? 'default_dept_transit'.tr).toString();
 
     final depId = data['depot_id'] ?? data['depotId'] ?? data['depot']?['id'];
     if (depId != null) {
       selectedDepotId.value = depId;
     }
 
-    locationController.text = (data['location'] ?? data['city'] ?? 'Bangalore Central Hub').toString();
-    timeZoneController.text = (data['time_zone'] ?? data['timezone'] ?? 'Asia/Kolkata (IST)').toString();
+    locationController.text = (data['location'] ?? data['city'] ?? 'default_hub_location'.tr).toString();
+    timeZoneController.text = (data['time_zone'] ?? data['timezone'] ?? 'tz_asia_kolkata'.tr).toString();
 
     final hours = (data['working_hours'] ?? data['workingHours'] ?? '05:00 AM - 11:30 PM').toString();
     workingHours.value = hours;

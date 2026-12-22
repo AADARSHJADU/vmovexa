@@ -6,6 +6,7 @@ import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/services/technician_service.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../hardware_status/model/hardware_status_device_model.dart';
+import '../../utils/technician_l10n.dart';
 import '../model/troubleshoot_device_model.dart';
 
 class ConnectivityTroubleshootingController extends GetxController {
@@ -32,7 +33,7 @@ class ConnectivityTroubleshootingController extends GetxController {
   final RxList<TroubleshootDevice> allDevices = <TroubleshootDevice>[].obs;
   final RxString deviceSearchQuery = ''.obs;
   final RxBool noIssuesDetected = true.obs;
-  final RxString resolutionMessage = 'All connectivity parameters are normal.'.obs;
+  final RxString resolutionMessage = 'tech_conn_normal_msg'.tr.obs;
   final Rxn<DateTime> lastCheckedDateTime = Rxn<DateTime>();
 
   bool get isOnline => (selectedDevice.value?.status ?? '').toLowerCase() == 'online';
@@ -53,19 +54,10 @@ class ConnectivityTroubleshootingController extends GetxController {
   List<TroubleshootDevice> get filteredDevices => allDevices;
   List<TroubleshootDevice> get devicePickerPreview => allDevices.take(5).toList();
 
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   String get lastCheckedText {
     final dt = lastCheckedDateTime.value;
     if (dt == null) return '—';
-    final month = _monthNames[dt.month - 1];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${dt.day}, ${dt.year} \u2022 ${hour12.toString().padLeft(2, '0')}:$minute $period';
+    return TechnicianL10n.formatMonthDayYearTime(dt);
   }
 
   @override
@@ -106,7 +98,7 @@ class ConnectivityTroubleshootingController extends GetxController {
               onlineState: d.isOnline ? DeviceOnlineState.online : DeviceOnlineState.offline,
               networkStatus: d.isOnline ? ConnSubStatus.connected : ConnSubStatus.disconnected,
               gpsStatus: ConnSubStatus.connected,
-              lastConnectionText: d.lastHeartbeat.isNotEmpty ? d.lastHeartbeat : 'Just now',
+              lastConnectionText: d.lastHeartbeat.isNotEmpty ? d.lastHeartbeat : 'just_now'.tr,
             )));
 
         // Select initial device if not yet selected
@@ -172,8 +164,8 @@ class ConnectivityTroubleshootingController extends GetxController {
       lastCheckedDateTime.value = DateTime.now();
       noIssuesDetected.value = isOnline && (latestTest.value?.packetLoss ?? 0) < 5.0;
       resolutionMessage.value = noIssuesDetected.value
-          ? 'All connectivity parameters are normal.'
-          : 'High packet loss or device is currently offline.';
+          ? 'tech_conn_normal_msg'.tr
+          : 'tech_conn_high_loss_offline_msg'.tr;
     } catch (e) {
       debugPrint('Error loading device data for $devId: $e');
     } finally {
@@ -222,7 +214,7 @@ class ConnectivityTroubleshootingController extends GetxController {
 
       Get.snackbar(
         'connectivity_test_recorded'.tr,
-        '${'ping_latency_is'.tr}$pingMs ms, ${'packet_loss_rssi'.tr}$lossPct%',
+        '${'ping_latency_is'.tr}$pingMs ${'ms_unit'.tr}, ${'packet_loss_rssi'.tr}$lossPct%',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981),
         colorText: Colors.white,
@@ -251,7 +243,7 @@ class ConnectivityTroubleshootingController extends GetxController {
       title: 'force_reconnect_title'.tr,
       titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
       middleText:
-          '${'force_reconnect_confirm_msg'.tr} ${selectedDevice.value?.displayId}. ${'proceed_question'.tr.isNotEmpty ? 'proceed_question'.tr : 'Proceed?'}',
+          '${'force_reconnect_confirm_msg'.tr} ${selectedDevice.value?.displayId}. ${'proceed_question'.tr}',
       middleTextStyle: const TextStyle(color: Colors.white70, fontSize: 13),
       backgroundColor: const Color(0xFF15151F),
       radius: 14,
@@ -267,13 +259,13 @@ class ConnectivityTroubleshootingController extends GetxController {
           final devId = selectedDevice.value!.idStr;
           final res = await _techService.rebootEdgeDevice(
             devId,
-            reason: 'Remote network interface cycle & renew DHCP',
+            reason: 'tech_remote_net_cycle_reason'.tr,
           );
 
           if (res.success) {
             Get.snackbar(
               'reconnect_dispatched'.tr,
-              '${'reconnect_dispatched'.tr} for ${selectedDevice.value?.displayId}',
+              'tech_reconnect_dispatched_for'.trParams({'id': selectedDevice.value?.displayId ?? '—'}),
               snackPosition: SnackPosition.BOTTOM,
               backgroundColor: const Color(0xFFB042FF),
               colorText: Colors.white,

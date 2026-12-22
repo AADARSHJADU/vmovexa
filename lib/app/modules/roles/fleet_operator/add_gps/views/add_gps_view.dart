@@ -40,25 +40,25 @@ class AddGpsView extends GetView<AddGpsController> {
                         const SizedBox(height: 16),
 
                         // Section 1: Device Identity
-                        _buildSectionHeader('1. Device Hardware Identity', Icons.memory_rounded, Colors.amberAccent),
+                        _buildSectionHeader('fleet_gps_sec1_identity'.tr, Icons.memory_rounded, Colors.amberAccent),
                         const SizedBox(height: 12),
                         _buildIdentityFields(),
                         const SizedBox(height: 20),
 
                         // Section 2: SIM & Network Connectivity
-                        _buildSectionHeader('2. SIM & Network Connectivity', Icons.sim_card_outlined, const Color(0xFFA855F7)),
+                        _buildSectionHeader('fleet_gps_sec2_connectivity'.tr, Icons.sim_card_outlined, const Color(0xFFA855F7)),
                         const SizedBox(height: 12),
                         _buildConnectivityFields(),
                         const SizedBox(height: 20),
 
                         // Section 3: Vehicle & Mounting
-                        _buildSectionHeader('3. Vehicle Assignment & Mounting', Icons.directions_bus_rounded, const Color(0xFF3B82F6)),
+                        _buildSectionHeader('fleet_gps_sec3_mounting'.tr, Icons.directions_bus_rounded, const Color(0xFF3B82F6)),
                         const SizedBox(height: 12),
                         _buildMountingFields(context),
                         const SizedBox(height: 20),
 
                         // Section 4: Diagnostics & Notes
-                        _buildSectionHeader('4. Diagnostics & Installation Notes', Icons.notes_rounded, const Color(0xFF10B981)),
+                        _buildSectionHeader('fleet_gps_sec4_notes'.tr, Icons.notes_rounded, const Color(0xFF10B981)),
                         const SizedBox(height: 12),
                         _buildNotesFields(),
                         const SizedBox(height: 24),
@@ -92,7 +92,7 @@ class AddGpsView extends GetView<AddGpsController> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              isEdit ? 'Edit Edge Device Config' : 'Register New Edge Device',
+              isEdit ? 'fleet_gps_edit_title'.tr : 'fleet_gps_register_title'.tr,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
@@ -260,7 +260,7 @@ class AddGpsView extends GetView<AddGpsController> {
           _buildTextField(
             label: 'box_id_hardware_code_req'.tr,
             controller: controller.codeController,
-            hint: 'e.g. EDGE-10492',
+            hint: 'fleet_gps_hint_code'.tr,
           ),
           const SizedBox(height: 12),
 
@@ -287,12 +287,12 @@ class AddGpsView extends GetView<AddGpsController> {
                       child: TextField(
                         controller: controller.imeiController,
                         style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 865432049182341 or AA:BB:CC:DD:EE:FF',
-                          hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        decoration: InputDecoration(
+                          hintText: 'fleet_gps_hint_imei'.tr,
+                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                           border: InputBorder.none,
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(vertical: 14),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
                     ),
@@ -363,14 +363,14 @@ class AddGpsView extends GetView<AddGpsController> {
           _buildTextField(
             label: 'hardware_serial_sn'.tr,
             controller: controller.serialNoController,
-            hint: 'e.g. SN-8829104',
+            hint: 'fleet_gps_hint_serial'.tr,
           ),
           const SizedBox(height: 12),
 
           _buildTextField(
             label: 'alias_unit_label'.tr,
             controller: controller.aliasController,
-            hint: 'e.g. Express Route Bus 104 Tracker',
+            hint: 'fleet_gps_hint_alias'.tr,
           ),
         ],
       ),
@@ -645,7 +645,7 @@ class AddGpsView extends GetView<AddGpsController> {
                     Icon(isEdit ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded, color: Colors.white, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      isEdit ? 'Update Edge Device Config' : 'Register Edge Device',
+                      isEdit ? 'fleet_gps_update_btn'.tr : 'fleet_gps_register_btn'.tr,
                       style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                   ],

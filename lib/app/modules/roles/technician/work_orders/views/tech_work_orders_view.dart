@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_orders_controller.dart';
 import 'work_order_resolution_sheet.dart';
 
@@ -552,7 +553,7 @@ class _WorkOrderCard extends StatelessWidget {
 
             // Issue Title
             Text(
-              order.issueCategory,
+              TechnicianL10n.displayWorkOrderCategory(order.issueCategory),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 14,

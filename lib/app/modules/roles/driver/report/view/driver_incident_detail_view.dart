@@ -9,6 +9,7 @@ import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/driver_incidents_list_controller.dart';
 
 class DriverIncidentDetailView extends StatefulWidget {
@@ -495,7 +496,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         border: Border.all(color: sevColor.withValues(alpha: 0.45)),
                       ),
                       child: Text(
-                        '● ${sev.toUpperCase()} ${'severity_label'.tr.toUpperCase()}',
+                        '● ${DriverL10n.localizeSeverity(sev).toUpperCase()} ${'severity_label'.tr.toUpperCase()}',
                         style: TextStyle(
                           color: sevColor,
                           fontSize: 10,
@@ -1122,7 +1123,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         item.policeNotified
                             ? (item.policeStationName != null && item.policeStationName!.isNotEmpty
                                 ? '${'yes_label'.tr} (${item.policeStationName})'
-                                : '${'yes_label'.tr} (FIR Lodged)')
+                                : '${'yes_label'.tr} (${'drv_inc_fir_lodged'.tr})')
                             : 'no_police_dispatch'.tr,
                         style: TextStyle(
                           color: item.policeNotified ? kBlue : Colors.white70,
@@ -1681,7 +1682,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    log.description ?? 'action_logged'.tr,
+                                    DriverL10n.localizeLabel(log.description, fallbackKey: 'action_logged'),
                                     style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -1697,7 +1698,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                               children: [
                                 Text('${'by_actor'.tr} ', style: const TextStyle(color: Colors.white38, fontSize: 10)),
                                 Text(
-                                  log.actorName ?? 'System Operator',
+                                  log.actorName ?? 'drv_inc_system_operator'.tr,
                                   style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(width: 6),
@@ -1708,7 +1709,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    log.actorRole ?? 'Staff',
+                                    log.actorRole ?? 'drv_inc_staff'.tr,
                                     style: const TextStyle(color: Colors.white54, fontSize: 9, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -1717,7 +1718,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                             if (log.oldStatus != null && log.newStatus != null) ...[
                               const SizedBox(height: 4),
                               Text(
-                                '${'status_changed_to'.tr}: ${log.oldStatus} → ${log.newStatus}',
+                                '${'status_changed_to'.tr}: ${DriverL10n.localizeIncidentStatus(log.oldStatus)} → ${DriverL10n.localizeIncidentStatus(log.newStatus)}',
                                 style: const TextStyle(color: kGreen, fontSize: 10.5, fontWeight: FontWeight.bold),
                               ),
                             ],
@@ -1818,18 +1819,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
     );
   }
 
-  String _formatFullDate(String? raw) {
-    if (raw == null || raw.isEmpty) return 'Recent';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-      final period = dt.hour >= 12 ? 'PM' : 'AM';
-      final minute = dt.minute.toString().padLeft(2, '0');
-      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} · ${hour12.toString().padLeft(2, '0')}:$minute $period';
-    } catch (_) {
-      return raw;
-    }
-  }
+  String _formatFullDate(String? raw) =>
+      DriverL10n.formatSlashDateTimeString(raw);
 
   IconData _getIncidentIcon(String incType) {
     final t = incType.toLowerCase();

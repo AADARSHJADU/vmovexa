@@ -314,9 +314,9 @@ class GpsListView extends GetView<GpsListController> {
   // --- Filter Tabs (Matching Web Admin: All Edge Units, Assigned to Bus, Spare Units) ---
   Widget _buildFilterTabs() {
     final tabs = [
-      {'id': 'All', 'label': 'All Edge Units'},
-      {'id': 'Assigned', 'label': 'Assigned to Bus'},
-      {'id': 'Spare', 'label': 'Spare Units'},
+      {'id': 'All', 'label': 'all_edge_units_tab'.tr},
+      {'id': 'Assigned', 'label': 'assigned_to_bus_tab'.tr},
+      {'id': 'Spare', 'label': 'spare_units_tab'.tr},
     ];
 
     return SizedBox(
@@ -543,7 +543,7 @@ class GpsListView extends GetView<GpsListController> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${g.model} • MAC: ${g.displayMacOrImei}',
+                        '${g.model} • ${'mac_address_short'.tr} ${g.displayMacOrImei}',
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
@@ -605,8 +605,8 @@ class GpsListView extends GetView<GpsListController> {
                               : null,
                           child: Text(
                             isAssigned
-                                ? (busLabel ?? 'Bound Vehicle')
-                                : 'Spare Unit (Ready for Installation)',
+                                ? (busLabel ?? 'bound_vehicle'.tr)
+                                : 'spare_unit_ready_install'.tr,
                             style: TextStyle(
                               color: isAssigned ? Colors.white : Colors.amberAccent,
                               fontSize: 12,
@@ -672,7 +672,7 @@ class GpsListView extends GetView<GpsListController> {
                     const Icon(Icons.sim_card_outlined, size: 12, color: AppColors.textMuted),
                     const SizedBox(width: 4),
                     Text(
-                      g.sim.isNotEmpty ? g.sim : (g.network.isNotEmpty ? g.network : '4G LTE IoT'),
+                      g.sim.isNotEmpty ? g.sim : (g.network.isNotEmpty ? g.network : '4g_lte_iot'.tr),
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 11,
@@ -686,7 +686,7 @@ class GpsListView extends GetView<GpsListController> {
                     const Icon(Icons.sd_storage_outlined, size: 12, color: AppColors.textMuted),
                     const SizedBox(width: 4),
                     Text(
-                      '${g.storageUsedGb}/${g.storageTotalGb} GB',
+                      '${g.storageUsedGb}/${g.storageTotalGb} ${'gb_unit'.tr}',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                     ),
                     const SizedBox(width: 8),
@@ -713,10 +713,10 @@ class GpsListView extends GetView<GpsListController> {
     final isAssigned = g.isAssigned;
     final busLabel = g.vehicle != null && g.vehicle!.busNumber.isNotEmpty
         ? g.vehicle!.busNumber
-        : (g.vehicleId != null ? 'Bus #${g.vehicleId}' : null);
+        : (g.vehicleId != null ? 'bus_numbered'.trParams({'id': '${g.vehicleId}'}) : null);
 
-    final orgName = g.vehicle?.orgName.isNotEmpty == true ? g.vehicle!.orgName : 'Tenant Organization';
-    final fleetName = g.vehicle?.fleetName.isNotEmpty == true ? g.vehicle!.fleetName : (isAssigned ? 'General Fleet' : '—');
+    final orgName = g.vehicle?.orgName.isNotEmpty == true ? g.vehicle!.orgName : 'tenant_organization'.tr;
+    final fleetName = g.vehicle?.fleetName.isNotEmpty == true ? g.vehicle!.fleetName : (isAssigned ? 'general_fleet'.tr : '—');
     final depotName = g.vehicle?.depotName;
 
     return Container(
@@ -775,7 +775,7 @@ class GpsListView extends GetView<GpsListController> {
                           ? () => controller.goToVehicleDetails(g.vehicleId ?? g.vehicle?.id)
                           : null,
                       child: Text(
-                        isAssigned ? (busLabel ?? 'Bound Vehicle') : 'Unassigned to any bus',
+                        isAssigned ? (busLabel ?? 'bound_vehicle'.tr) : 'unassigned_to_any_bus'.tr,
                         style: TextStyle(
                           color: isAssigned ? Colors.white : const Color(0xFF94A3B8),
                           fontSize: 15,
@@ -789,7 +789,7 @@ class GpsListView extends GetView<GpsListController> {
                     Text(
                       g.vehicle?.model.isNotEmpty == true
                           ? g.vehicle!.model
-                          : (isAssigned ? 'Linked Fleet Vehicle' : 'Spare Edge Hardware'),
+                          : (isAssigned ? 'linked_fleet_vehicle'.tr : 'spare_edge_hardware'.tr),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -938,7 +938,7 @@ class GpsListView extends GetView<GpsListController> {
                   children: [
                     Text('sim_4g_cap'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold)),
                     Text(
-                      g.sim.isNotEmpty ? g.sim : (g.network.isNotEmpty ? g.network : '4G IoT'),
+                      g.sim.isNotEmpty ? g.sim : (g.network.isNotEmpty ? g.network : '4g_iot'.tr),
                       style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
                     ),
                   ],
@@ -1176,7 +1176,7 @@ class GpsListView extends GetView<GpsListController> {
                         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '${g.model} • MAC: ${g.displayMacOrImei}',
+                        '${g.model} • ${'mac_address_short'.tr} ${g.displayMacOrImei}',
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace'),
                       ),
                     ],

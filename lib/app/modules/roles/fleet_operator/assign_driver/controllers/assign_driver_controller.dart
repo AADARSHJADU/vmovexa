@@ -33,9 +33,9 @@ class AssignDriverController extends GetxController {
   void onInit() {
     super.onInit();
     final args = Get.arguments;
-    vehicleName = (args is Map) ? (args['vehicleName'] ?? 'MH12AB1234') : 'MH12AB1234';
-    fleetName = (args is Map) ? (args['fleetName'] ?? 'City Bus Fleet') : 'City Bus Fleet';
-    vehicleType = (args is Map) ? (args['vehicleType'] ?? 'Bus') : 'Bus';
+    vehicleName = (args is Map) ? (args['vehicleName'] ?? 'sample_bus_reg_no'.tr) : 'sample_bus_reg_no'.tr;
+    fleetName = (args is Map) ? (args['fleetName'] ?? 'city_bus_fleet_default'.tr) : 'city_bus_fleet_default'.tr;
+    vehicleType = (args is Map) ? (args['vehicleType'] ?? 'bus_type_fallback'.tr) : 'bus_type_fallback'.tr;
     vehicleStatus = (args is Map) ? args['vehicleStatus']?.toString() : null;
     vehicleId = (args is Map) ? args['vehicleId'] : null;
     fromDetails = (args is Map) ? (args['fromDetails'] == true) : false;
@@ -59,10 +59,10 @@ class AssignDriverController extends GetxController {
           final mapped = res.data!.map((d) {
             return DriverModel(
               id: d.id,
-              name: d.name.isNotEmpty ? d.name : 'Driver #${d.id}',
+              name: d.name.isNotEmpty ? d.name : 'driver_numbered'.trParams({'id': d.id}),
               empId: d.empId.isNotEmpty ? d.empId : 'EMP-${d.id}',
-              dlNo: d.licenseNumber.isNotEmpty ? d.licenseNumber : 'N/A',
-              dlExpiry: d.dlExpiry.isNotEmpty ? d.dlExpiry : 'N/A',
+              dlNo: d.licenseNumber.isNotEmpty ? d.licenseNumber : 'na_short'.tr,
+              dlExpiry: d.dlExpiry.isNotEmpty ? d.dlExpiry : 'na_short'.tr,
               status: d.status,
               avatarUrl: d.avatarUrl,
               phone: d.phone,
@@ -192,7 +192,7 @@ class AssignDriverController extends GetxController {
       'fleetName': fleetName,
       'vehicleType': vehicleType,
       'vehicleId': vehicleId,
-      'driverName': 'None Assigned',
+      'driverName': 'none_assigned'.tr,
     });
   }
 
@@ -231,7 +231,7 @@ class AssignDriverController extends GetxController {
         if (res.success) {
           Get.snackbar(
             'success'.tr,
-            'Driver ${driver.name} assigned successfully',
+            'driver_assigned_success_msg'.trParams({'name': driver.name}),
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.9),
             colorText: Colors.white,
@@ -239,7 +239,7 @@ class AssignDriverController extends GetxController {
         } else {
           Get.snackbar(
             'error'.tr,
-            (res.message != null && res.message!.isNotEmpty) ? res.message! : 'Failed to assign driver',
+            (res.message != null && res.message!.isNotEmpty) ? res.message! : 'failed_assign_driver'.tr,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
             colorText: Colors.white,
@@ -248,7 +248,7 @@ class AssignDriverController extends GetxController {
       } catch (e) {
         Get.snackbar(
           'error'.tr,
-          'Failed to assign driver: $e',
+          'failed_assign_driver_err'.trParams({'error': '$e'}),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
           colorText: Colors.white,

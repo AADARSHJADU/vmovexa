@@ -61,16 +61,16 @@ class FleetOpProfileController extends GetxController {
   }
 
   /// Operator full display name
-  String get displayName => user.value?.name ?? 'Fleet Operator';
+  String get displayName => user.value?.name ?? 'fleet_operator'.tr;
 
   /// Operator display role
-  String get displayRole => user.value?.displayRole ?? 'Fleet Operator';
+  String get displayRole => user.value?.displayRole ?? 'fleet_operator'.tr;
 
   /// Organization / Company Name
   String get organizationName =>
       user.value?.organization?.name ??
       user.value?.organizationName ??
-      'VMOVEXA Transport Solutions';
+      'vmovexa_transport_default'.tr;
 
   /// Operator ID code
   String get operatorId =>

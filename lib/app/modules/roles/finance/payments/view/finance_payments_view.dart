@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_l10n.dart';
 import '../controller/finance_payments_controller.dart';
 
 class FinancePaymentsView extends GetView<FinancePaymentsController> {
@@ -711,7 +712,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                       if (purpose.isNotEmpty)
                         Flexible(
                           child: Text(
-                            purpose.capitalizeFirst ?? purpose,
+                            FinanceL10n.displayPaymentPurpose(purpose),
                             style: const TextStyle(
                               color: Colors.white60,
                               fontSize: 11,
@@ -1063,7 +1064,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
 
     final defaultMethodOptions = [
       {'value': '', 'label': 'common_all'.tr},
-      {'value': 'razorpay', 'label': 'Razorpay'},
+      {'value': 'razorpay', 'label': 'method_razorpay'.tr},
       {'value': 'bank_transfer', 'label': 'bank_transfer'.tr},
     ];
 
@@ -1356,22 +1357,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   static String formatMethodLabel(String val) {
-    const map = {
-      'razorpay': 'Razorpay',
-      'upi': 'UPI',
-      'upi_manual': 'UPI (Manual)',
-      'card': 'Card',
-      'netbanking': 'Net banking',
-      'bank_wire': 'Bank wire',
-      'bank_transfer': 'Bank transfer',
-      'neft': 'NEFT',
-      'rtgs': 'RTGS',
-      'imps': 'IMPS',
-      'cheque': 'Cheque',
-      'demand_draft': 'Demand draft',
-      'cash': 'Cash',
-    };
-    return map[val.toLowerCase()] ?? (val.isEmpty ? 'common_all'.tr : val);
+    if (val.isEmpty) return 'common_all'.tr;
+    return FinanceL10n.displayPaymentMethod(val);
   }
 
   static String formatChannelLabel(String val) {
@@ -1635,7 +1622,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   String _formatDate(String isoDate) {
     try {
       final dt = DateTime.parse(isoDate);
-      return DateFormat('dd MMM yyyy').format(dt);
+      return FinanceL10n.formatDate(dt);
     } catch (_) {
       return isoDate;
     }

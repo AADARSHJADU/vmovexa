@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../controllers/fleet_details_controller.dart';
 
 class FleetDetailsView extends GetView<FleetDetailsController> {
@@ -234,7 +235,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${fleet.designation} · ${fleet.department}',
+                      '${FleetL10n.designationLabel(fleet.designation)} · ${FleetL10n.departmentLabel(fleet.department)}',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -759,7 +760,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
   Widget _buildDescriptionCard(FleetDetailModel fleet) {
     final desc = fleet.description.trim().isNotEmpty
         ? fleet.description
-        : 'City bus operations for all designated public corridors and transport routes.';
+        : 'fleet_default_scope_desc'.tr;
 
     return Container(
       width: double.infinity,
@@ -834,11 +835,11 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
           const Divider(color: AppColors.cardBorder, height: 16),
           _buildInfoRow('phone_number_label'.tr, fleet.phone.isNotEmpty ? fleet.phone : '—'),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('classification_label'.tr, fleet.fleetType),
+          _buildInfoRow('classification_label'.tr, FleetL10n.fleetTypeLabel(fleet.fleetType)),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('designation_title_label'.tr, fleet.designation),
+          _buildInfoRow('designation_title_label'.tr, FleetL10n.designationLabel(fleet.designation)),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('department_label'.tr, fleet.department),
+          _buildInfoRow('department_label'.tr, FleetL10n.departmentLabel(fleet.department)),
           const Divider(color: AppColors.cardBorder, height: 16),
           _buildInfoRow('timezone_label'.tr, fleet.timeZone),
           const Divider(color: AppColors.cardBorder, height: 16),
@@ -877,15 +878,15 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
           const SizedBox(height: 14),
           _buildInfoRow('assigned_depot_label'.tr, fleet.depotName),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('fleet_category_label'.tr, fleet.fleetType),
+          _buildInfoRow('fleet_category_label'.tr, FleetL10n.fleetTypeLabel(fleet.fleetType)),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('assigned_buses_label'.tr, '${fleet.assignedBuses} Buses'),
+          _buildInfoRow('assigned_buses_label'.tr, '${fleet.assignedBuses} ${'buses_unit'.tr}'),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('active_drivers_label'.tr, '${fleet.activeDriversCount} Drivers'),
+          _buildInfoRow('active_drivers_label'.tr, '${fleet.activeDriversCount} ${'drivers'.tr}'),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('working_shifts_label'.tr, fleet.workingHours),
+          _buildInfoRow('working_shifts_label'.tr, FleetL10n.formatClockString(fleet.workingHours)),
           const Divider(color: AppColors.cardBorder, height: 16),
-          _buildInfoRow('account_status_label'.tr, fleet.status.replaceAll('_', ' ').toUpperCase()),
+          _buildInfoRow('account_status_label'.tr, FleetL10n.statusLabel(fleet.status).toUpperCase()),
         ],
       ),
     );
@@ -1286,7 +1287,7 @@ class FleetDetailsView extends GetView<FleetDetailsController> {
                 ),
               ),
               Text(
-                'ID: ${fleet.id}',
+                '${'id_prefix_label'.tr}: ${fleet.id}',
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontFamily: 'monospace'),
               ),
             ],

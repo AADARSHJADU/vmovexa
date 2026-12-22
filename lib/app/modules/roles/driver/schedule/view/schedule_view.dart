@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import '../../utils/driver_l10n.dart';
 import '../controller/schedule_controller.dart';
 
 class ScheduleView extends GetView<ScheduleController> {
@@ -329,7 +330,7 @@ class ScheduleView extends GetView<ScheduleController> {
             Expanded(
               child: _buildMetricCol(
                 title: 'corridor_distance'.tr,
-                value: '${controller.todayTotalDistanceKm.toStringAsFixed(1)} km',
+                value: DriverL10n.formatDistanceKm(controller.todayTotalDistanceKm.toStringAsFixed(1)),
                 icon: Icons.route_outlined,
                 color: const Color(0xFF06B6D4),
               ),
@@ -593,7 +594,7 @@ class ScheduleView extends GetView<ScheduleController> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      shift.shiftTypeLabel!,
+                      DriverL10n.localizeShiftType(shift.shiftTypeLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -606,14 +607,14 @@ class ScheduleView extends GetView<ScheduleController> {
                 ),
               ],
               const SizedBox(width: 5),
-              _buildStatusPill(isCompleted, isInTransit, shift.status ?? 'Scheduled'),
+              _buildStatusPill(isCompleted, isInTransit, DriverL10n.localizeLabel(shift.status ?? 'Scheduled')),
             ],
           ),
           const SizedBox(height: 10),
 
           // Corridor Title
           Text(
-            shift.routeName ?? '${shift.startDepot ?? 'Depot'} ➔ ${shift.endDepot ?? 'Terminus'}',
+            shift.routeName ?? '${DriverL10n.localizeLabel(shift.startDepot ?? 'Depot')} ➔ ${DriverL10n.localizeLabel(shift.endDepot ?? 'Terminus')}',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 14,
@@ -625,7 +626,7 @@ class ScheduleView extends GetView<ScheduleController> {
           ),
           const SizedBox(height: 2),
           Text(
-            '${shift.startDepot ?? 'Origin'} → ${shift.endDepot ?? 'Destination'}',
+            '${DriverL10n.localizeLabel(shift.startDepot ?? 'Origin')} → ${DriverL10n.localizeLabel(shift.endDepot ?? 'Destination')}',
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
@@ -656,7 +657,7 @@ class ScheduleView extends GetView<ScheduleController> {
                 Expanded(
                   child: _buildTelemetryCell(
                     label: 'corridor_distance'.tr,
-                    value: shift.distance ?? '—',
+                    value: DriverL10n.localizeDistanceString(shift.distance),
                     sub: 'commercial_corridor'.tr,
                   ),
                 ),
@@ -664,7 +665,7 @@ class ScheduleView extends GetView<ScheduleController> {
                 Expanded(
                   child: _buildTelemetryCell(
                     label: 'headway_frequency'.tr,
-                    value: shift.frequency ?? '15 mins',
+                    value: DriverL10n.localizeLabel(shift.frequency ?? '15 mins'),
                     hasPulse: true,
                   ),
                 ),
@@ -956,7 +957,7 @@ class ScheduleView extends GetView<ScheduleController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          shift.routeName ?? 'Corridor Route',
+                          shift.routeName ?? 'drv_corridor_route'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -967,7 +968,7 @@ class ScheduleView extends GetView<ScheduleController> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${shift.startDepot ?? 'Depot'} ➔ ${shift.endDepot ?? 'Terminus'}',
+                          '${DriverL10n.localizeLabel(shift.startDepot ?? 'Depot')} ➔ ${DriverL10n.localizeLabel(shift.endDepot ?? 'Terminus')}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1001,13 +1002,13 @@ class ScheduleView extends GetView<ScheduleController> {
               const SizedBox(height: 14),
 
               // Info Grid
-              _buildModalRow('date'.tr, shift.date ?? 'today'.tr),
+              _buildModalRow('date'.tr, DriverL10n.localizeLabel(shift.date ?? 'Today')),
               _buildModalRow('timetable_shift'.tr, '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}'),
               _buildModalRow('vehicle_assigned'.tr, shift.busNumber ?? '—'),
               if (shift.slotCode != null) _buildModalRow('slot_code'.tr, shift.slotCode!),
-              if (shift.shiftTypeLabel != null) _buildModalRow('shift_type'.tr, shift.shiftTypeLabel!),
-              if (shift.distance != null) _buildModalRow('corridor_distance'.tr, shift.distance!),
-              _buildModalRow('headway_frequency'.tr, shift.frequency ?? '15 mins'),
+              if (shift.shiftTypeLabel != null) _buildModalRow('shift_type'.tr, DriverL10n.localizeShiftType(shift.shiftTypeLabel)),
+              if (shift.distance != null) _buildModalRow('corridor_distance'.tr, DriverL10n.localizeDistanceString(shift.distance)),
+              _buildModalRow('headway_frequency'.tr, DriverL10n.localizeLabel(shift.frequency ?? '15 mins')),
 
               const SizedBox(height: 20),
               CustomButton(

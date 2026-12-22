@@ -72,12 +72,12 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               constraints: const BoxConstraints(),
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Finance Portal / Tax Invoices / Generate',
+                'fin_inv_gen_breadcrumb'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
               ),
             ),
             const SizedBox(width: 8),
@@ -125,10 +125,10 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   // ---------------- Horizontal Stepper Bar (Mirroring GenerateInvoicePage.jsx) ----------------
   Widget _buildStepperBar() {
     final steps = [
-      {'step': 1, 'title': 'customer_details'.tr, 'desc': 'Party Info'},
-      {'step': 2, 'title': 'line_items'.tr, 'desc': 'Itemization'},
-      {'step': 3, 'title': 'taxes_terms_step'.tr, 'desc': 'GST & Due Date'},
-      {'step': 4, 'title': 'review_issue_step'.tr, 'desc': 'Dispatch'},
+      {'step': 1, 'title': 'customer_details'.tr, 'desc': 'fin_step_party_info'.tr},
+      {'step': 2, 'title': 'line_items'.tr, 'desc': 'fin_step_itemization'.tr},
+      {'step': 3, 'title': 'taxes_terms_step'.tr, 'desc': 'fin_step_gst_due'.tr},
+      {'step': 4, 'title': 'review_issue_step'.tr, 'desc': 'fin_step_dispatch'.tr},
     ];
 
     return Obx(
@@ -234,9 +234,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '1. Customer & Billed Party Info',
-                style: TextStyle(
+              Text(
+                'fin_step_1_title'.tr,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -306,22 +306,22 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '2. Billed Line Items',
-                        style: TextStyle(
+                        'fin_step_2_title'.tr,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Specify campaign services and rates',
-                        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                        'fin_step_2_sub'.tr,
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                       ),
                     ],
                   ),
@@ -377,7 +377,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'ITEM #${idx + 1}',
+                                '${'fin_item_upper'.tr} #${idx + 1}',
                                 style: const TextStyle(
                                   color: Color(0xFF94A3B8),
                                   fontSize: 10,
@@ -472,9 +472,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Taxable Subtotal:',
-                        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w600),
+                      Text(
+                        'fin_taxable_subtotal_colon'.tr,
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       Text(
                         '₹${controller.subtotal.value.toStringAsFixed(0)}',
@@ -531,9 +531,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '3. Tax Governance & Terms of Delivery',
-                style: TextStyle(
+              Text(
+                'fin_step_3_title'.tr,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -541,15 +541,15 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
-                'State tax jurisdiction and settlement conditions',
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              Text(
+                'fin_step_3_sub'.tr,
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
               ),
               const Divider(color: kBorder, height: 24),
               // Place of Supply Dropdown
-              const Text(
-                'Place of Supply *',
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+              Text(
+                '${'place_of_supply'.tr} *',
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Obx(
@@ -583,9 +583,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               ),
               const SizedBox(height: 12),
               // Due Date Picker
-              const Text(
-                'Payment Terms & Due Date *',
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+              Text(
+                'fin_payment_terms_due_star'.tr,
+                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               InkWell(

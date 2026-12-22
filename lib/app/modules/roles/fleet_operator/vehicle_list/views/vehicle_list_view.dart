@@ -69,7 +69,7 @@ class VehicleListController extends GetxController {
     for (final op in operators) {
       if (op.id == id) return op.name;
     }
-    return 'Fleet #$id';
+    return 'fleet_numbered'.trParams({'id': id});
   }
 
   @override
@@ -171,7 +171,7 @@ class VehicleListController extends GetxController {
         extras.add(
           FleetItemModel(
             id: fId,
-            name: (v.fleetName?.isNotEmpty == true) ? v.fleetName! : 'Fleet #$fId',
+            name: (v.fleetName?.isNotEmpty == true) ? v.fleetName! : 'fleet_numbered'.trParams({'id': fId}),
           ),
         );
       }
@@ -1036,13 +1036,13 @@ class VehicleListView extends StatelessWidget {
     final busPhoto = v.photos.isNotEmpty ? ApiConstants.resolveFileUrl(v.photos.first) : '';
     final fleetDisplay = (v.fleetName?.isNotEmpty == true)
         ? v.fleetName!
-        : (v.fleetId != null ? 'Fleet #${v.fleetId}' : 'general_fleet'.tr);
+        : (v.fleetId != null ? 'fleet_numbered'.trParams({'id': '${v.fleetId}'}) : 'general_fleet'.tr);
     final driverDisplay = (v.assignedDriverName?.isNotEmpty == true)
         ? v.assignedDriverName!
-        : (v.assignedDriverId != null ? 'Driver #${v.assignedDriverId}' : 'unassigned'.tr);
+        : (v.assignedDriverId != null ? 'driver_numbered'.trParams({'id': '${v.assignedDriverId}'}) : 'unassigned'.tr);
     final depotDisplay = (v.depotName?.isNotEmpty == true)
         ? v.depotName!
-        : (v.depotId != null ? 'Depot #${v.depotId}' : '—');
+        : (v.depotId != null ? 'depot_numbered'.trParams({'id': '${v.depotId}'}) : '—');
     final typeDisplay = '${v.make} ${v.model}'.trim().isNotEmpty
         ? '${v.make} ${v.model}'.trim()
         : (v.vehicleType.isNotEmpty ? v.vehicleType : 'standard_bus_fallback'.tr);

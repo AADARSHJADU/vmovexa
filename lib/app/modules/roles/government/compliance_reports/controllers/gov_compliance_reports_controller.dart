@@ -247,7 +247,7 @@ class GovComplianceReportsController extends GetxController {
           'avgPerDay': avgPerDay,
           'location': resolvedLoc,
           'rawCategory': rawCat,
-          'category': rawCat.isNotEmpty ? rawCat : 'gov_reports.public_psa'.tr,
+          'category': localizedCategory(rawCat),
           'status': localizedStatusLabel(rawStatus).toUpperCase(),
           'rawStatus': rawStatus,
           'impressions': impressions,
@@ -281,7 +281,7 @@ class GovComplianceReportsController extends GetxController {
         'avgPerDay': avgPerDay,
         'location': loc,
         'rawCategory': (c.category ?? '').trim(),
-        'category': (c.category != null && c.category!.isNotEmpty) ? c.category! : 'gov_reports.public_psa'.tr,
+        'category': localizedCategory(c.category ?? ''),
         'status': localizedStatusLabel(rawStatus).toUpperCase(),
         'rawStatus': rawStatus,
         'impressions': impressions,
@@ -290,6 +290,9 @@ class GovComplianceReportsController extends GetxController {
       };
     }).toList();
   }
+
+  String localizedCategory(String rawCategory) =>
+      GovCampaignModel.localizeCategory(rawCategory, fallbackKey: 'gov_reports.public_psa');
 
   String localizedStatusLabel(String rawStatus) {
     final s = rawStatus.trim().toLowerCase();
@@ -631,7 +634,7 @@ class GovComplianceReportsController extends GetxController {
         _showDownloadCompleteSheet(
           savedPath: res.filePath!,
           fileName: res.fileName ?? 'Government_Compliance_Report.xlsx',
-          format: 'Excel (.xlsx)',
+          format: 'gov_reports.fmt_excel'.tr,
         );
       } else {
         Get.snackbar(
@@ -778,7 +781,7 @@ class GovComplianceReportsController extends GetxController {
       _showDownloadCompleteSheet(
         savedPath: savedPath,
         fileName: fileName,
-        format: 'PDF/HTML',
+        format: 'gov_reports.fmt_pdf_html'.tr,
       );
     } catch (e) {
       Get.snackbar(

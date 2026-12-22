@@ -213,7 +213,7 @@ class TechnicianService extends GetxService {
   Future<ApiResponseModel<dynamic>> rebootEdgeDevice(dynamic id, {String? reason}) async {
     return _http.post(
       ApiConstants.edgeDeviceReboot(id.toString()),
-      body: {'reason': reason ?? 'Technician remote reboot requested'},
+      body: {'reason': reason ?? 'tech_remote_reboot_reason'.tr},
       requiresAuth: true,
     );
   }
@@ -815,8 +815,8 @@ class TechnicianService extends GetxService {
         return TechSupportTicketModel(
           id: id,
           code: '#TKT-$id',
-          subject: 'Hardware Support Ticket',
-          category: 'Hardware',
+          subject: 'tech_hw_support_ticket_fallback'.tr,
+          category: 'General Hardware',
           description: '',
         );
       },

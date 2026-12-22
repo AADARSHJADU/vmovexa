@@ -38,10 +38,10 @@ class EditProfileController extends GetxController {
   final RxBool isLoadingLive = false.obs;
 
   final List<Map<String, String>> timezones = const [
-    {'code': 'Asia/Kolkata', 'name': 'Asia/Kolkata (IST +05:30)'},
-    {'code': 'UTC', 'name': 'UTC (Coordinated Universal Time)'},
-    {'code': 'America/New_York', 'name': 'America/New_York (EST -05:00)'},
-    {'code': 'Europe/London', 'name': 'Europe/London (GMT +00:00)'},
+    {'code': 'Asia/Kolkata', 'name': 'Asia/Kolkata (IST +05:30)', 'labelKey': 'tech_tz_ist_kolkata'},
+    {'code': 'UTC', 'name': 'UTC (Coordinated Universal Time)', 'labelKey': 'tech_tz_utc'},
+    {'code': 'America/New_York', 'name': 'America/New_York (EST -05:00)', 'labelKey': 'tech_tz_est_ny'},
+    {'code': 'Europe/London', 'name': 'Europe/London (GMT +00:00)', 'labelKey': 'tech_tz_gmt_london'},
   ];
 
   @override
@@ -322,7 +322,7 @@ class EditProfileController extends GetxController {
         avatarUrl.value = previousAvatar;
         Get.snackbar(
           'upload_failed'.tr,
-          res.message ?? 'Failed to upload photo.',
+          res.message ?? 'failed_to_upload_photo'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: const Color(0xFFFF4D4D).withValues(alpha: 0.9),
           colorText: Colors.white,
@@ -332,7 +332,7 @@ class EditProfileController extends GetxController {
       avatarUrl.value = previousAvatar;
       Get.snackbar(
         'upload_error'.tr,
-        'An error occurred while uploading: $e',
+        '${'upload_error_prefix'.tr} $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFF4D4D).withValues(alpha: 0.9),
         colorText: Colors.white,

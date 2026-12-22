@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_orders_controller.dart';
 import '../controller/tech_work_order_detail_controller.dart';
 
@@ -250,7 +251,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${widget.order.issueCategory} · ${widget.order.depotName}',
+                            '${TechnicianL10n.displayWorkOrderCategory(widget.order.issueCategory)} · ${widget.order.depotName}',
                             style: const TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,

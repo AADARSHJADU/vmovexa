@@ -30,15 +30,15 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
                 const SizedBox(height: 20),
                 _buildSuccessBadge(),
                 const SizedBox(height: 18),
-                const Text(
-                  'Configuration Saved!',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                Text(
+                  'tech_config_saved_title'.tr,
+                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Your device configuration has been saved successfully.',
+                Text(
+                  'tech_config_saved_sub'.tr,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                  style: const TextStyle(color: Colors.white54, fontSize: 12.5),
                 ),
                 const SizedBox(height: 22),
                 _buildDetailsCard(),
@@ -254,10 +254,10 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
           ],
         ),
         const SizedBox(height: 10),
-        const Text(
-          'The new configuration has been applied\nand the device is up to date.',
+        Text(
+          'tech_config_applied_msg'.tr,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white38, fontSize: 11),
+          style: const TextStyle(color: Colors.white38, fontSize: 11),
         ),
       ],
     );

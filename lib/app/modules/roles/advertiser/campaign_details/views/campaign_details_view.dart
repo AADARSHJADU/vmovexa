@@ -1985,11 +1985,20 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
               const SizedBox(height: 14),
               _buildTwoColInfo('campaign_name_text'.tr, c.displayTitle, 'brand_company_label'.tr, c.brandName ?? 'commercial_brand_fallback'.tr),
               const SizedBox(height: 10),
-              _buildTwoColInfo('campaign_type_label'.tr, c.campaignType ?? c.type ?? 'commercial_dooh_fallback'.tr, 'filter_category'.tr, c.category ?? 'retail_category_fallback'.tr),
+              _buildTwoColInfo(
+                'campaign_type_label'.tr,
+                AdvertiserL10n.campaignType(c.campaignType ?? c.type),
+                'filter_category'.tr,
+                AdvertiserL10n.category(c.category),
+              ),
               const SizedBox(height: 10),
               _buildTwoColInfo(
                 'objective_text'.tr,
-                (c.objective != null && c.objective!.isNotEmpty) ? c.objective! : (c.targetAudience ?? 'brand_awareness_obj'.tr),
+                AdvertiserL10n.objective(
+                  (c.objective != null && c.objective!.isNotEmpty)
+                      ? c.objective
+                      : c.targetAudience,
+                ),
                 'submitted_on_label'.tr,
                 controller.formatDisplayDateTime(c.createdAt),
               ),
@@ -2327,7 +2336,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                   borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: Text(
-                                  target.routeCode?.isNotEmpty == true ? target.routeCode! : 'RTE-${target.routeId ?? idx + 1}',
+                                  target.routeCode?.isNotEmpty == true ? target.routeCode! : '${'adv_route_code_prefix'.tr}-${target.routeId ?? idx + 1}',
                                   style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 9.5, fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -2426,7 +2435,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                                                   border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.35)),
                                                 ),
                                                 child: Text(
-                                                  '${m['code'] ?? ''} · ${m['type'] ?? ''} · ${m['status'] ?? ''}',
+                                                  '${m['code'] ?? ''} · ${AdvertiserL10n.screenTypeLabel(m['type']?.toString())} · ${AdvertiserL10n.activeStatus(m['status']?.toString())}',
                                                   style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
                                                 ),
                                               );
@@ -3951,7 +3960,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
                               border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.45)),
                             ),
                             child: Text(
-                              asset.type.toUpperCase(),
+                              AdvertiserL10n.mediaType(asset.type).toUpperCase(),
                               style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 9.5, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -4236,15 +4245,15 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           width: 72,
           height: 52,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'YT'),
+          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'gov_campaign_details.yt_badge'.tr),
         ),
       );
     }
     if (isVideo) {
-      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'VIDEO');
+      return _mediaFallbackIcon(Icons.play_circle_fill_rounded, 'adv_badge_video'.tr);
     }
     if (isPdf) {
-      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'PDF');
+      return _mediaFallbackIcon(Icons.picture_as_pdf_rounded, 'gov_campaign_pdf'.tr);
     }
     return GestureDetector(
       onTap: () => _openFullImageDialog(resolvedUrl),
@@ -4255,7 +4264,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
           width: 72,
           height: 52,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'IMG'),
+          errorBuilder: (_, _, _) => _mediaFallbackIcon(Icons.broken_image_outlined, 'gov_campaign_details.img_badge'.tr),
         ),
       ),
     );
@@ -4547,7 +4556,7 @@ class CampaignDetailsView extends GetView<CampaignDetailsController> {
     final screenNames = ad.screensNamesLabel;
     final scheduleLabel = ad.scheduleType == 'shift' ? ad.shiftDisplayLabel : 'exact_slot_label'.tr;
     final runningTime = '${ad.startTime} - ${ad.endTime}${ad.endsNextDay ? ' (${'plus_one_day_suffix'.tr})' : ''}';
-    final dates = '${ad.startDate.isNotEmpty ? ad.startDate : '-'} - ${ad.endDate.isNotEmpty ? ad.endDate : '-'}';
+    final dates = '${ad.startDate.isNotEmpty ? controller.formatDisplayDate(ad.startDate) : '-'} - ${ad.endDate.isNotEmpty ? controller.formatDisplayDate(ad.endDate) : '-'}';
     final activeDays = ad.activeDays.isNotEmpty ? ad.activeDays.map(controller.getDayLabel).join(', ') : '-';
     final durationText = 'seconds_count'.trParams({'sec': ad.displayDurationSec.toString()});
     final fallbackText = ad.fallbackBehavior == 'default' ? 'fallback_default_content'.tr : 'fallback_pause_ad'.tr;

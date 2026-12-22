@@ -284,7 +284,7 @@ class AccountSettingsView extends StatelessWidget {
                 children: [
                   _buildEditableFieldRow(
                     label: 'full_name_label'.tr,
-                    value: controller.fullName.value.isEmpty ? 'Not set' : controller.fullName.value,
+                    value: controller.fullName.value.isEmpty ? 'not_set'.tr : controller.fullName.value,
                     icon: "assets/icons/profile.svg",
                     onTap: () => controller.openEditSheet(
                       title: 'full_name_label'.tr,
@@ -295,7 +295,7 @@ class AccountSettingsView extends StatelessWidget {
                   const Divider(color: AppColors.cardBorder, height: 16),
                   _buildEditableFieldRow(
                     label: 'email_address_label'.tr,
-                    value: controller.email.value.isEmpty ? 'Not set' : controller.email.value,
+                    value: controller.email.value.isEmpty ? 'not_set'.tr : controller.email.value,
                     icon: "assets/icons/fleet_operator_icons/emailA.svg",
                     onTap: () => controller.openEditSheet(
                       title: 'email_address_label'.tr,
@@ -307,7 +307,7 @@ class AccountSettingsView extends StatelessWidget {
                   const Divider(color: AppColors.cardBorder, height: 16),
                   _buildEditableFieldRow(
                     label: 'phone_number_label'.tr,
-                    value: controller.phone.value.isEmpty ? 'Not set' : controller.phone.value,
+                    value: controller.phone.value.isEmpty ? 'not_set'.tr : controller.phone.value,
                     icon: "assets/icons/fleet_operator_icons/mobileNumberA.svg",
                     onTap: () => controller.openEditSheet(
                       title: 'phone_number_label'.tr,
@@ -332,7 +332,7 @@ class AccountSettingsView extends StatelessWidget {
   Widget _buildAvatarFallback(String name) {
     final initials = name.trim().isNotEmpty
         ? name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join().toUpperCase()
-        : 'OP';
+        : 'op_initials_fallback'.tr;
     return Center(
       child: Text(
         initials,
@@ -416,7 +416,7 @@ class AccountSettingsView extends StatelessWidget {
           children: [
             _buildOrgEditableRow(
               label: 'organization_information'.tr,
-              value: controller.companyName.value.isEmpty ? 'Not set' : controller.companyName.value,
+              value: controller.companyName.value.isEmpty ? 'not_set'.tr : controller.companyName.value,
               icon: "assets/icons/fleet_operator_icons/fleetsManagedA.svg",
               onTap: () => controller.openEditSheet(
                 title: 'organization_information'.tr,
@@ -427,7 +427,7 @@ class AccountSettingsView extends StatelessWidget {
             const Divider(color: AppColors.cardBorder, height: 16),
             _buildOrgEditableRow(
               label: 'branch_location_label'.tr,
-              value: controller.branch.value.isEmpty ? 'Not set' : controller.branch.value,
+              value: controller.branch.value.isEmpty ? 'not_set'.tr : controller.branch.value,
               icon: "assets/icons/fleet_operator_icons/locationA.svg",
               onTap: () => controller.openEditSheet(
                 title: 'branch_location_label'.tr,
@@ -438,7 +438,7 @@ class AccountSettingsView extends StatelessWidget {
             const Divider(color: AppColors.cardBorder, height: 16),
             _buildOrgEditableRow(
               label: 'address'.tr,
-              value: controller.officeAddress.value.isEmpty ? 'Tap to enter address' : controller.officeAddress.value,
+              value: controller.officeAddress.value.isEmpty ? 'tap_to_enter_address'.tr : controller.officeAddress.value,
               icon: "assets/icons/fleet_operator_icons/officeA.svg",
               onTap: () => controller.openEditSheet(
                 title: 'address'.tr,

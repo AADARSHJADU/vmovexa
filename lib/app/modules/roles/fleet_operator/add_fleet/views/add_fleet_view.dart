@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
 import '../controllers/add_fleet_controller.dart';
 
 class AddFleetView extends GetView<AddFleetController> {
@@ -176,8 +177,8 @@ class AddFleetView extends GetView<AddFleetController> {
                 children: [
                   Text(
                     isAdmin
-                        ? (isEdit ? 'Platform Admin Mode — Live Edit Access' : 'Platform Admin Mode — Auto Approval Active')
-                        : (isEdit ? 'Fleet Manager Mode — Profile Edit' : 'Fleet Manager Mode — Submission Enters Admin Queue'),
+                        ? (isEdit ? 'fleet_admin_mode_edit_title'.tr : 'fleet_admin_mode_create_title'.tr)
+                        : (isEdit ? 'fleet_manager_mode_edit_title'.tr : 'fleet_manager_mode_create_title'.tr),
                     style: TextStyle(
                       color: textColor,
                       fontSize: 12,
@@ -188,11 +189,11 @@ class AddFleetView extends GetView<AddFleetController> {
                   Text(
                     isAdmin
                         ? (isEdit
-                            ? 'Changes immediately update database records across all transit operations.'
-                            : 'Fleets created by Admin are auto-approved and immediately active across all systems.')
+                            ? 'fleet_admin_mode_edit_desc'.tr
+                            : 'fleet_admin_mode_create_desc'.tr)
                         : (isEdit
-                            ? 'Profile updates are saved. Operational quota changes will be synchronized.'
-                            : 'Newly registered fleets enter "Pending Review" until verified by a Platform Administrator.'),
+                            ? 'fleet_manager_mode_edit_desc'.tr
+                            : 'fleet_manager_mode_create_desc'.tr),
                     style: TextStyle(
                       color: textColor.withValues(alpha: 0.85),
                       fontSize: 11,
@@ -269,7 +270,7 @@ class AddFleetView extends GetView<AddFleetController> {
           _buildFieldLabel('division_name_req'.tr, isRequired: true),
           _buildInput(
             controller: controller.nameController,
-            hintText: 'e.g. VMOVEXA Transit Services',
+            hintText: 'fleet_hint_name'.tr,
             prefixIcon: Icons.business_rounded,
             errorKey: 'name',
           ),
@@ -285,7 +286,7 @@ class AddFleetView extends GetView<AddFleetController> {
                     _buildFieldLabel('division_code_req'.tr),
                     _buildInput(
                       controller: controller.codeController,
-                      hintText: 'e.g. FLT-BLR-01',
+                      hintText: 'fleet_hint_code'.tr,
                       prefixIcon: Icons.tag_rounded,
                     ),
                   ],
@@ -427,14 +428,14 @@ class AddFleetView extends GetView<AddFleetController> {
               children: [
                 _buildFieldLabel(
                   controller.isEditMode.value
-                      ? 'Security Access PIN / Password (Optional)'
-                      : 'Initial Access Password',
+                      ? 'fleet_pin_password_optional'.tr
+                      : 'fleet_initial_password_label'.tr,
                 ),
                 _buildInput(
                   controller: controller.passwordController,
                   hintText: controller.isEditMode.value
-                      ? 'Leave blank to keep unchanged'
-                      : 'Enter login password (min. 6 chars)',
+                      ? 'fleet_leave_blank_unchanged'.tr
+                      : 'fleet_enter_password_hint'.tr,
                   prefixIcon: Icons.lock_outline_rounded,
                   obscureText: !controller.isPasswordVisible.value,
                   suffixIcon: IconButton(
@@ -452,8 +453,8 @@ class AddFleetView extends GetView<AddFleetController> {
                 const SizedBox(height: 4),
                 Text(
                   controller.isEditMode.value
-                      ? 'Leave blank if you do not want to reset credentials.'
-                      : 'Temporary access credentials assigned to operator.',
+                      ? 'fleet_leave_blank_reset_note'.tr
+                      : 'fleet_temp_credentials_note'.tr,
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
                 ),
               ],
@@ -476,7 +477,7 @@ class AddFleetView extends GetView<AddFleetController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Home Depot Dropdown (From API)
-          _buildFieldLabel('Assigned Home Depot Base', isRequired: true),
+          _buildFieldLabel('fleet_assigned_home_depot'.tr, isRequired: true),
           Obx(() {
             if (controller.isLoadingDepots.value) {
               return Container(
@@ -576,7 +577,7 @@ class AddFleetView extends GetView<AddFleetController> {
                     _buildFieldLabel('primary_hub_location_label'.tr, isRequired: true),
                     _buildInput(
                       controller: controller.locationController,
-                      hintText: 'e.g. Bangalore Central Hub',
+                      hintText: 'fleet_hint_hub_location'.tr,
                       prefixIcon: Icons.map_rounded,
                       errorKey: 'location',
                     ),
@@ -591,7 +592,7 @@ class AddFleetView extends GetView<AddFleetController> {
                     _buildFieldLabel('time_zone_label'.tr),
                     _buildInput(
                       controller: controller.timeZoneController,
-                      hintText: 'Asia/Kolkata (IST)',
+                      hintText: 'tz_asia_kolkata'.tr,
                       prefixIcon: Icons.access_time_rounded,
                     ),
                   ],
@@ -605,7 +606,7 @@ class AddFleetView extends GetView<AddFleetController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildFieldLabel('Working Shift Hours', isRequired: true),
+              _buildFieldLabel('fleet_working_shift_hours'.tr, isRequired: true),
               Obx(
                 () => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -615,7 +616,7 @@ class AddFleetView extends GetView<AddFleetController> {
                     border: Border.all(color: const Color(0x4D3B82F6)),
                   ),
                   child: Text(
-                    controller.workingHours.value,
+                    FleetL10n.formatClockString(controller.workingHours.value),
                     style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1022,12 +1023,12 @@ class AddFleetView extends GetView<AddFleetController> {
       final isAdmin = controller.isPlatformAdmin.value;
 
       final btnText = isSubmitting
-          ? (isEdit ? 'Saving Changes...' : 'Creating Fleet...')
+          ? (isEdit ? 'saving_changes'.tr : 'fleet_creating_fleet'.tr)
           : isEdit
-              ? 'Save Fleet Changes'
+              ? 'fleet_save_changes_btn'.tr
               : isAdmin
-                  ? 'Create Fleet (Auto-Approve)'
-                  : 'Submit Fleet for Approval';
+                  ? 'fleet_create_auto_approve_btn'.tr
+                  : 'fleet_submit_approval_btn'.tr;
 
       return Column(
         children: [

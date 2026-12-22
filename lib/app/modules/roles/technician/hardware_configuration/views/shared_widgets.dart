@@ -156,6 +156,7 @@ class SettingDropdownRow extends StatelessWidget {
   final List<String> items;
   final ValueChanged<String?> onChanged;
   final double dropdownWidth;
+  final String Function(String)? labelBuilder;
 
   const SettingDropdownRow({
     super.key,
@@ -165,6 +166,7 @@ class SettingDropdownRow extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.dropdownWidth = 150,
+    this.labelBuilder,
   });
 
   @override
@@ -198,7 +200,15 @@ class SettingDropdownRow extends StatelessWidget {
                 icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white38, size: 18),
                 style: const TextStyle(color: Colors.white, fontSize: 12.5),
                 items: items
-                    .map((item) => DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis)))
+                    .map(
+                      (item) => DropdownMenuItem(
+                        value: item,
+                        child: Text(
+                          labelBuilder != null ? labelBuilder!(item) : item,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
                     .toList(),
                 onChanged: onChanged,
               ),

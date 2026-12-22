@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 class DriverProfileView extends GetView<DriverProfileController> {
@@ -227,7 +228,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        controller.fullName.value,
+                        DriverL10n.localizeLabel(controller.fullName.value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -242,14 +243,14 @@ class DriverProfileView extends GetView<DriverProfileController> {
                         runSpacing: 6,
                         children: [
                           _buildBadge(
-                            text: 'ID: ${controller.driverId.value}',
+                            text: 'drv_id_prefix'.trParams({'id': controller.driverId.value}),
                             bgColor: AppTheme.gradientBlue.withValues(alpha: 0.14),
                             borderColor:
                                 AppTheme.gradientBlue.withValues(alpha: 0.3),
                             textColor: const Color(0xFF93C5FD),
                           ),
                           _buildBadge(
-                            text: controller.accountStatus.value,
+                            text: DriverL10n.localizeLabel(controller.accountStatus.value),
                             bgColor:
                                 const Color(0xFF10B981).withValues(alpha: 0.14),
                             borderColor:
@@ -287,7 +288,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        controller.companyName.value,
+                        DriverL10n.localizeLabel(controller.companyName.value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -316,7 +317,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                   child: _buildMiniStat(
                     icon: Icons.directions_bus_outlined,
                     label: 'assigned_bus'.tr,
-                    value: controller.assignedVehicleText.value,
+                    value: DriverL10n.localizeLabel(controller.assignedVehicleText.value),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -324,7 +325,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                   child: _buildMiniStat(
                     icon: Icons.access_time_outlined,
                     label: 'active_shift'.tr,
-                    value: controller.activeShift.value,
+                    value: DriverL10n.localizeShiftType(controller.activeShift.value),
                   ),
                 ),
               ],
@@ -415,7 +416,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
         _DetailRowData(
           icon: Icons.person_outline_rounded,
           label: 'full_name'.tr,
-          value: controller.fullName.value,
+          value: DriverL10n.localizeLabel(controller.fullName.value),
         ),
         _DetailRowData(
           icon: Icons.email_outlined,
@@ -448,7 +449,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
         _DetailRowData(
           icon: Icons.directions_bus_outlined,
           label: 'assigned_bus'.tr,
-          value: controller.assignedVehicleText.value,
+          value: DriverL10n.localizeLabel(controller.assignedVehicleText.value),
         ),
         _DetailRowData(
           icon: Icons.location_on_outlined,
@@ -458,7 +459,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
         _DetailRowData(
           icon: Icons.schedule_outlined,
           label: 'active_shift'.tr,
-          value: controller.activeShift.value,
+          value: DriverL10n.localizeShiftType(controller.activeShift.value),
         ),
         _DetailRowData(
           icon: Icons.badge_outlined,

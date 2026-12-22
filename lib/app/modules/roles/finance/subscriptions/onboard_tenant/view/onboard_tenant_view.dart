@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
+import '../../../utils/finance_l10n.dart';
 import '../controller/onboard_tenant_controller.dart';
 
 class OnboardTenantView extends GetView<OnboardTenantController> {
@@ -339,7 +340,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                               return DropdownMenuItem<String>(
                                 value: st,
                                 child: Text(
-                                  st,
+                                  FinanceL10n.displayStateName(st),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -674,7 +675,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     ),
                   ),
                   child: Text(
-                    'GPS: ${controller.latitude.value!.toStringAsFixed(4)}, ${controller.longitude.value!.toStringAsFixed(4)}',
+                    '${'fin_gps_prefix'.tr}: ${controller.latitude.value!.toStringAsFixed(4)}, ${controller.longitude.value!.toStringAsFixed(4)}',
                     style: const TextStyle(
                       color: Color(0xFF93C5FD),
                       fontSize: 9.5,
@@ -1566,7 +1567,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             ),
             _buildReviewRow(
               'lbl_location'.tr,
-              '${controller.cityCtrl.text.trim()}, ${controller.selectedState.value}',
+              '${controller.cityCtrl.text.trim()}, ${FinanceL10n.displayStateName(controller.selectedState.value)}',
             ),
             if (controller.pincodeCtrl.text.isNotEmpty)
               _buildReviewRow(

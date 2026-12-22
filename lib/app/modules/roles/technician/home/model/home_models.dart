@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Top summary stat card (Offline / Online / Issues)
 class DeviceStat {
@@ -58,11 +59,11 @@ class DashboardTask {
   String get statusLabel {
     switch (status) {
       case TaskStatus.pending:
-        return 'Pending';
+        return 'pending'.tr;
       case TaskStatus.inProgress:
-        return 'In Progress';
+        return 'in_progress'.tr;
       case TaskStatus.completed:
-        return 'Completed';
+        return 'completed'.tr;
     }
   }
 
@@ -130,13 +131,13 @@ class TechnicianReviewItem {
       }
     }
 
-    String cName = 'Verified Client';
+    String cName = 'tech_verified_client'.tr;
     if (json['ratedByUser'] is Map) {
-      cName = json['ratedByUser']['name']?.toString() ?? 'Verified Client';
+      cName = json['ratedByUser']['name']?.toString() ?? 'tech_verified_client'.tr;
     } else if (json['clientName'] != null) {
       cName = json['clientName'].toString();
     } else if (json['user'] is Map) {
-      cName = json['user']['name']?.toString() ?? 'Verified Client';
+      cName = json['user']['name']?.toString() ?? 'tech_verified_client'.tr;
     }
 
     String? orgName;
@@ -235,7 +236,7 @@ class TechnicianStatsModel {
     return TechnicianStatsModel(
       averageRating: avg,
       totalRatingsCount: totCount,
-      certLevel: json['certLevel']?.toString() ?? json['cert_level']?.toString() ?? 'Master Level 3',
+      certLevel: json['certLevel']?.toString() ?? json['cert_level']?.toString() ?? 'tech_cert_master_l3'.tr,
       fiveStarCount: fiveCount,
       fourStarCount: fourCount,
       threeStarCount: threeCount,
@@ -254,7 +255,7 @@ class TechnicianStatsModel {
     return TechnicianStatsModel(
       averageRating: 4.9,
       totalRatingsCount: 18,
-      certLevel: 'Master Level 3',
+      certLevel: 'tech_cert_master_l3'.tr,
       fiveStarCount: 16,
       fourStarCount: 2,
       threeStarCount: 0,
@@ -270,22 +271,22 @@ class TechnicianStatsModel {
           code: 'WO-8821',
           busNumber: 'MH-02-EE-4192',
           rating: 5.0,
-          comment: 'Quick RK3588 mainboard replacement and verified live ad playback. Zero passenger screen downtime.',
-          tags: ['Fast Turnaround', 'Clean Wiring', 'NOC Verified'],
+          comment: 'tech_mock_rev_1_comment'.tr,
+          tags: ['tech_tag_fast_turnaround'.tr, 'tech_tag_clean_wiring'.tr, 'tech_tag_noc_verified'.tr],
           ratedAt: '2026-11-15T14:30:00Z',
-          clientName: 'Sunil Kulkarni',
-          organizationName: 'Mumbai Transit Fleet',
+          clientName: 'tech_mock_rev_1_client'.tr,
+          organizationName: 'tech_mock_org_mumbai'.tr,
         ),
         TechnicianReviewItem(
           id: 'rev-2',
           code: 'WO-8814',
           busNumber: 'MH-04-AB-1029',
           rating: 5.0,
-          comment: 'CAN-bus telemetry packet loss diagnosed and fixed with 120-ohm terminator resistor swap.',
-          tags: ['Accurate Diagnosis', 'Proactive Maintenance'],
+          comment: 'tech_mock_rev_2_comment'.tr,
+          tags: ['tech_tag_accurate_diag'.tr, 'tech_tag_proactive_maint'.tr],
           ratedAt: '2026-11-14T10:15:00Z',
-          clientName: 'Rajesh Verma',
-          organizationName: 'Apex City Buses',
+          clientName: 'tech_mock_rev_2_client'.tr,
+          organizationName: 'tech_mock_org_apex'.tr,
         ),
       ],
     );

@@ -150,6 +150,16 @@ class FleetOpDashboardController extends GetxController {
   }
 
   void openDepotsDialog() {
+    final titles = [
+      'fleet_depot_sample_1_title'.tr,
+      'fleet_depot_sample_2_title'.tr,
+      'fleet_depot_sample_3_title'.tr,
+    ];
+    final subtitles = [
+      'fleet_depot_sample_1_sub'.tr,
+      'fleet_depot_sample_2_sub'.tr,
+      'fleet_depot_sample_3_sub'.tr,
+    ];
     Get.defaultDialog(
       title: 'depots_transit_yards'.tr,
       titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
@@ -159,11 +169,11 @@ class FleetOpDashboardController extends GetxController {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('North Depot - Vijay Nagar', 'Capacity: 50 Buses • 34 Stationed', Icons.warehouse_rounded, Colors.indigoAccent),
+            _buildDialogItem(titles[0], subtitles[0], Icons.warehouse_rounded, Colors.indigoAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('East Ring Road Yard', 'Capacity: 40 Buses • 28 Stationed', Icons.warehouse_rounded, Colors.cyanAccent),
+            _buildDialogItem(titles[1], subtitles[1], Icons.warehouse_rounded, Colors.cyanAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('Bhopal Transit Complex', 'Capacity: 60 Buses • 42 Stationed', Icons.warehouse_rounded, Colors.amberAccent),
+            _buildDialogItem(titles[2], subtitles[2], Icons.warehouse_rounded, Colors.amberAccent),
           ],
         ),
       ),
@@ -185,11 +195,11 @@ class FleetOpDashboardController extends GetxController {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('Route 7A: Rajwada ↔ Vijay Nagar', '12.8 km • 14 Active Buses', Icons.alt_route_rounded, Colors.tealAccent),
+            _buildDialogItem('fleet_route_sample_1_title'.tr, 'fleet_route_sample_1_sub'.tr, Icons.alt_route_rounded, Colors.tealAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('Route 11B: Bypass ↔ Airport', '24.5 km • 8 Active Buses', Icons.alt_route_rounded, Colors.pinkAccent),
+            _buildDialogItem('fleet_route_sample_2_title'.tr, 'fleet_route_sample_2_sub'.tr, Icons.alt_route_rounded, Colors.pinkAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('Route 3C: MR-10 ↔ Bhanwarkuan', '16.2 km • 11 Active Buses', Icons.alt_route_rounded, Colors.amberAccent),
+            _buildDialogItem('fleet_route_sample_3_title'.tr, 'fleet_route_sample_3_sub'.tr, Icons.alt_route_rounded, Colors.amberAccent),
           ],
         ),
       ),
@@ -211,9 +221,9 @@ class FleetOpDashboardController extends GetxController {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('Display Panel Diagnostic #WO-401', 'MP09-CV-9821 • Assigned to Tech Rakesh', Icons.build_circle_outlined, Colors.cyanAccent),
+            _buildDialogItem('fleet_wo_sample_1_title'.tr, 'fleet_wo_sample_1_sub'.tr, Icons.build_circle_outlined, Colors.cyanAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('GPS Unit Recalibration #WO-389', 'MP09-TA-4412 • In Progress (North Depot)', Icons.build_circle_outlined, Colors.amberAccent),
+            _buildDialogItem('fleet_wo_sample_2_title'.tr, 'fleet_wo_sample_2_sub'.tr, Icons.build_circle_outlined, Colors.amberAccent),
           ],
         ),
       ),
@@ -235,9 +245,9 @@ class FleetOpDashboardController extends GetxController {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('Coolant Temp Spike Warning', 'Bus MP09-CV-9821 • Palasia Square (Resolved)', Icons.warning_amber_rounded, Colors.amberAccent),
+            _buildDialogItem('fleet_inc_sample_1_title'.tr, 'fleet_inc_sample_1_sub'.tr, Icons.warning_amber_rounded, Colors.amberAccent),
             const SizedBox(height: 8),
-            _buildDialogItem('Route 7A Traffic Congestion Alert', '15 min delay reported • Driver Ramesh', Icons.timer_outlined, Colors.redAccent),
+            _buildDialogItem('fleet_inc_sample_2_title'.tr, 'fleet_inc_sample_2_sub'.tr, Icons.timer_outlined, Colors.redAccent),
           ],
         ),
       ),

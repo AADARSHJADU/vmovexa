@@ -26,13 +26,13 @@ class LiveTrackingController extends GetxController {
 
   final RxInt speed = 0.obs;
   final RxInt battery = 0.obs;
-  final RxString gpsSignal = 'Searching...'.obs;
+  final RxString gpsSignal = 'searching_ellipsis'.tr.obs;
   final RxString ignition = 'OFF'.obs;
   final RxInt heading = 0.obs;
   final RxInt satellites = 0.obs;
 
   // Driver Details
-  final RxString driverName = 'Unassigned'.obs;
+  final RxString driverName = 'unassigned'.tr.obs;
   final RxString driverPhone = ''.obs;
 
   // Route & Location state
@@ -44,7 +44,7 @@ class LiveTrackingController extends GetxController {
   final RxString destinationLocation = ''.obs;
   final RxDouble distanceRemainingKm = 0.0.obs;
   final RxInt etaMinutes = 0.obs;
-  final RxString lastUpdated = 'Just now'.obs;
+  final RxString lastUpdated = 'just_now'.tr.obs;
 
   // UI state
   final RxBool isLoading = false.obs;
@@ -132,17 +132,17 @@ class LiveTrackingController extends GetxController {
     status.value = v.status.toUpperCase();
     speed.value = (v.speedKmh ?? 0).toInt();
     battery.value = v.batterySocPct ?? 0;
-    driverName.value = v.assignedDriverName ?? 'Unassigned';
+    driverName.value = v.assignedDriverName ?? 'unassigned'.tr;
     driverPhone.value = v.driverPhone ?? '';
-    gpsSignal.value = v.gpsDeviceId != null ? 'Connected' : 'No GPS';
+    gpsSignal.value = v.gpsDeviceId != null ? 'connected_status'.tr : 'no_gps'.tr;
     ignition.value = v.status.toLowerCase() == 'on_route' ? 'ON' : 'OFF';
     heading.value = v.heading ?? 0;
     satellites.value = v.satellites ?? 0;
 
     sourceLocation.value = v.source?.isNotEmpty == true
         ? v.source!
-        : (v.depotName?.isNotEmpty == true ? v.depotName! : 'Depot / Origin Terminal');
-    destinationLocation.value = v.destination?.isNotEmpty == true ? v.destination! : 'End Station / Destination';
+        : (v.depotName?.isNotEmpty == true ? v.depotName! : 'depot_origin_terminal'.tr);
+    destinationLocation.value = v.destination?.isNotEmpty == true ? v.destination! : 'end_station_destination'.tr;
     distanceRemainingKm.value = v.routeDistanceKm ?? 0.0;
     etaMinutes.value = v.routeDurationMin ?? 0;
 
@@ -209,7 +209,7 @@ class LiveTrackingController extends GetxController {
     ignition.value = t.ignitionStatus.toUpperCase();
     if (t.heading != null) heading.value = t.heading!;
     if (t.satellites != null) satellites.value = t.satellites!;
-    gpsSignal.value = (t.satellites ?? 0) > 4 ? 'Strong' : 'Active';
+    gpsSignal.value = (t.satellites ?? 0) > 4 ? 'strong_signal'.tr : 'active_status_label'.tr;
 
     // Format updated time
     final now = DateTime.now();
@@ -232,16 +232,16 @@ class LiveTrackingController extends GetxController {
   }
 
   void _setEmptyState() {
-    vehicleName.value = 'No Active Vehicle';
-    modelName.value = 'No live tracking stream available';
+    vehicleName.value = 'no_active_vehicle'.tr;
+    modelName.value = 'no_live_tracking_stream'.tr;
     status.value = 'OFFLINE';
     speed.value = 0;
     battery.value = 0;
-    gpsSignal.value = 'No Signal';
+    gpsSignal.value = 'no_signal'.tr;
     ignition.value = 'OFF';
-    driverName.value = 'None';
-    sourceLocation.value = 'N/A';
-    destinationLocation.value = 'N/A';
+    driverName.value = 'none'.tr;
+    sourceLocation.value = 'na_short'.tr;
+    destinationLocation.value = 'na_short'.tr;
     distanceRemainingKm.value = 0.0;
     etaMinutes.value = 0;
   }

@@ -1670,7 +1670,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                           ),
                           child: Text(
                             (camp.category != null && camp.category!.trim().isNotEmpty)
-                                ? camp.category!
+                                ? camp.localizedCategory
                                 : 'gov_analytics.cat_psa'.tr,
                             style: const TextStyle(
                               color: Colors.white,
@@ -2526,19 +2526,6 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
     }
   }
 
-  String _getPaymentStatusLabel(String? status) {
-    switch (status) {
-      case 'Treasury Paid':
-        return 'gov_payment_treasury_paid'.tr;
-      case 'Online Paid':
-        return 'gov_payment_online_paid'.tr;
-      case 'Gov Cleared':
-        return 'gov_payment_gov_cleared'.tr;
-      default:
-        return 'gov_payment_pending_sanction'.tr;
-    }
-  }
-
   Widget _buildGovCampaignItemCard(GovCampaignModel c) {
     final statusColor = _getStatusColor(c.mappedStatus);
     final mediaType = c.primaryMediaType;
@@ -3096,7 +3083,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                           ),
                         ),
                         child: Text(
-                          '${'gov_payment_label'.tr} ${_getPaymentStatusLabel(c.paymentStatus)}',
+                          '${'gov_payment_label'.tr} ${c.localizedPaymentStatus}',
                           style: const TextStyle(
                             color: Color(0xFFA5B4FC),
                             fontSize: 9,
@@ -4920,7 +4907,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                         ...categories.map(
                           (cat) => DropdownMenuItem<String>(
                             value: cat,
-                            child: Text(cat),
+                            child: Text(GovCampaignModel.localizeCategory(cat)),
                           ),
                         ),
                       ],
@@ -5553,7 +5540,7 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Text(
-                                      count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}k' : '${count.toInt()}',
+                                      count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}${'unit_k_abbr'.tr}' : '${count.toInt()}',
                                       style: const TextStyle(
                                         color: Colors.white70,
                                         fontSize: 8,
