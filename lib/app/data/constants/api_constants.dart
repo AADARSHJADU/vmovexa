@@ -18,8 +18,8 @@ class ApiConstants {
     return 'http://192.168.1.21:4000/api/v1';
   }
 
-  // static String baseUrl = "https://api.vmovexa.com/api/v1";
-  static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
+  static String baseUrl = "https://api.vmovexa.com/api/v1";
+  // static String baseUrl = "https://hotpink-llama-677284.hostingersite.com/api/v1";
 
   static void setBaseUrl(String url) {
     baseUrl = url;
@@ -154,6 +154,8 @@ class ApiConstants {
   static const String activityLogs = '/users/activity';
   static const String notifications = '/notifications';
   static const String notificationSettings = '/notifications/settings';
+  static const String pushRegister = '/push/register';
+  static const String pushTest = '/push/test';
 
   // Google APIs & Telematics Proxy
   static const String googlePlacesDemo = '/google-apis/demo/places';

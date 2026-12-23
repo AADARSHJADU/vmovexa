@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../constants/api_constants.dart';
@@ -5,6 +6,7 @@ import '../models/api_response_model.dart';
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import 'http_client_service.dart';
+import 'push_notification_service.dart';
 import 'storage_service.dart';
 
 class AuthService extends GetxService {
@@ -14,6 +16,12 @@ class AuthService extends GetxService {
   StorageService get _storage => StorageService.to;
 
   UserModel? get currentUser => _storage.getUser();
+
+  void _syncPushTokenAfterAuth() {
+    if (Get.isRegistered<PushNotificationService>()) {
+      unawaited(PushNotificationService.to.syncTokenIfLoggedIn(force: true));
+    }
+  }
 
   /// 1.1 POST /auth/login-email
   Future<ApiResponseModel<AuthResponseModel>> loginEmail({
@@ -41,6 +49,7 @@ class AuthService extends GetxService {
           refreshToken: authData.refreshToken ?? '',
           user: authData.user,
         );
+        _syncPushTokenAfterAuth();
       } else if (authData.user != null) {
         await _storage.saveUser(authData.user!);
       }
@@ -98,6 +107,7 @@ class AuthService extends GetxService {
           refreshToken: authData.refreshToken ?? '',
           user: authData.user,
         );
+        _syncPushTokenAfterAuth();
       } else if (authData.user != null) {
         await _storage.saveUser(authData.user!);
       }
@@ -312,6 +322,9 @@ class AuthService extends GetxService {
     } catch (_) {
       // Invalidate locally regardless of network response
     } finally {
+      if (Get.isRegistered<PushNotificationService>()) {
+        await PushNotificationService.to.clearTokenOnLogout();
+      }
       await _storage.clearAuth();
     }
     return ApiResponseModel(success: true, message: 'Logged out successfully');
@@ -336,6 +349,7 @@ class AuthService extends GetxService {
           refreshToken: authData.refreshToken ?? '',
           user: authData.user,
         );
+        _syncPushTokenAfterAuth();
       }
     }
 
@@ -379,6 +393,7 @@ class AuthService extends GetxService {
           refreshToken: authData.refreshToken!,
           user: authData.user,
         );
+        _syncPushTokenAfterAuth();
       }
     }
 

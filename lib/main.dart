@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -5,6 +9,7 @@ import 'app/data/services/advertiser_service.dart';
 import 'app/data/services/driver_service.dart';
 import 'app/data/services/finance_service.dart';
 import 'app/data/services/government_service.dart';
+import 'app/data/services/push_notification_service.dart';
 import 'app/data/services/technician_service.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
@@ -22,6 +27,14 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  if (!kIsWeb && Platform.isAndroid) {
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    } catch (e) {
+      debugPrint('[Firebase] Initialization skipped/failed: $e');
+    }
+  }
   await Get.putAsync(() => StorageService().init());
   Get.put(LocalizationService());
   Get.put(HttpClientService());
@@ -32,6 +45,7 @@ void main() async {
   Get.put(AdvertiserService());
   Get.put(DriverService());
   Get.put(GovernmentService());
+  await Get.putAsync(() => PushNotificationService().init());
   runApp(const VMovexaApp());
 }
 

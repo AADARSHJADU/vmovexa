@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1007241948280",
+    "project_id": "vmovexa-5f0cf",
+    "storage_bucket": "vmovexa-5f0cf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1007241948280:android:e99b923c1f22c2af95118d",
+        "android_client_info": {
+          "package_name": "com.vmovexa.vmovexa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1007241948280-bcdjacilldb27dmi5pm9k7lk83tgpf2f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vmovexa.vmovexa",
+            "certificate_hash": "9af9ec4cc96823b7743590d206fefd226cc708fd"
+          }
+        },
+        {
+          "client_id": "1007241948280-dl8kiirgr5uf22cun773q3evo15gr0t2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVI-Tckik1xX0jORJ-LEtxxQStG-SQn-U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1007241948280-dl8kiirgr5uf22cun773q3evo15gr0t2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1007241948280-18a41deqf5j63ne26p5jidasboobnkti.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.vmovexa.vmovexa"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

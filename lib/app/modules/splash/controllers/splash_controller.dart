@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
+import 'package:vmovexa/app/data/services/push_notification_service.dart';
 import 'package:vmovexa/app/modules/auth/login/controllers/login_controller.dart';
 
 class SplashController extends GetxController {
@@ -24,6 +26,10 @@ class SplashController extends GetxController {
           await StorageService.to.saveUser(user);
           LoginController.currentRole = user.displayRole;
           Get.offNamed(user.dashboardRoute);
+          if (Get.isRegistered<PushNotificationService>()) {
+            unawaited(PushNotificationService.to.syncTokenIfLoggedIn());
+            PushNotificationService.to.consumePendingNavigation();
+          }
           return;
         }
       } catch (_) {
@@ -34,6 +40,10 @@ class SplashController extends GetxController {
       if (savedUser != null) {
         LoginController.currentRole = savedUser.displayRole;
         Get.offNamed(savedUser.dashboardRoute);
+        if (Get.isRegistered<PushNotificationService>()) {
+          unawaited(PushNotificationService.to.syncTokenIfLoggedIn());
+          PushNotificationService.to.consumePendingNavigation();
+        }
         return;
       }
     }
