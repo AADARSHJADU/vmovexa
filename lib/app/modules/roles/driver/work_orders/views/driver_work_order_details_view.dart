@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../../../../../data/models/work_order_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import '../controllers/driver_work_order_details_controller.dart';
 
 class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsController> {
@@ -12,13 +12,14 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Content
             Expanded(
@@ -37,7 +38,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                   return Center(
                     child: Text(
                       'work_order_not_found'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: p.textPrimary, fontSize: 14),
                     ),
                   );
                 }
@@ -49,20 +50,20 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Status Progression Stepper
-                      _buildStatusProgressStepper(order),
+                      _buildStatusProgressStepper(order, p),
                       const SizedBox(height: 16),
 
                       // Assigned Technician Card
-                      _buildTechnicianCard(order),
+                      _buildTechnicianCard(order, p),
                       const SizedBox(height: 16),
 
                       // Vehicle & Issue Details
-                      _buildDetailsCard(order),
+                      _buildDetailsCard(order, p),
                       const SizedBox(height: 16),
 
                       // Rate Technician Section (if resolved/completed)
                       if (_isResolved(order.status)) ...[
-                        _buildRateTechnicianCard(),
+                        _buildRateTechnicianCard(p),
                         const SizedBox(height: 16),
                       ],
 
@@ -78,7 +79,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -93,8 +94,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.2,
@@ -103,7 +104,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
             }),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
             onPressed: () => controller.fetchOrderDetails(),
             tooltip: 'refresh'.tr,
           ),
@@ -112,7 +113,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildStatusProgressStepper(WorkOrderModel order) {
+  Widget _buildStatusProgressStepper(WorkOrderModel order, DriverPalette p) {
     final status = order.status.toLowerCase();
     final steps = [
       {'title': 'status_submitted'.tr, 'stage': 1},
@@ -133,17 +134,18 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'repair_lifecycle'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -164,10 +166,10 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                       height: 28,
                       decoration: BoxDecoration(
                         gradient: isDone ? AppTheme.primaryGradient : null,
-                        color: isDone ? null : Colors.white.withValues(alpha: 0.08),
+                        color: isDone ? null : p.subtleOverlay,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isCurrent ? Colors.white : Colors.transparent,
+                          color: isCurrent ? p.borderStrong : Colors.transparent,
                           width: 1.5,
                         ),
                       ),
@@ -175,7 +177,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                         child: Icon(
                           isDone ? Icons.check_rounded : Icons.circle_rounded,
                           size: isDone ? 16 : 8,
-                          color: isDone ? Colors.white : AppColors.textSecondary,
+                          color: isDone ? Colors.white : p.textSecondary,
                         ),
                       ),
                     ),
@@ -188,7 +190,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: isDone ? Colors.white : AppColors.textSecondary,
+                          color: isDone ? p.textPrimary : p.textSecondary,
                           fontSize: 10,
                           fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -206,7 +208,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
                       gradient: isPassed ? AppTheme.primaryGradient : null,
-                      color: isPassed ? null : Colors.white.withValues(alpha: 0.1),
+                      color: isPassed ? null : p.divider,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -219,16 +221,17 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildTechnicianCard(WorkOrderModel order) {
+  Widget _buildTechnicianCard(WorkOrderModel order, DriverPalette p) {
     final tech = order.technician;
     final hasTech = tech != null && tech.name.isNotEmpty && tech.name != 'Awaiting Dispatch';
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,8 +246,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                   'assigned_technician_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -257,9 +260,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                   vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: hasTech
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : Colors.orange.withValues(alpha: 0.15),
+                  color: hasTech ? p.greenPillBg : p.amberPillBg,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -268,9 +269,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
                   style: TextStyle(
-                    color: hasTech
-                        ? const Color(0xFF10B981)
-                        : Colors.orangeAccent,
+                    color: hasTech ? p.greenText : p.amberText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -307,8 +306,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                     children: [
                       Text(
                         tech.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -316,8 +315,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                       const SizedBox(height: 2),
                       Text(
                         tech.certLevel.isNotEmpty ? tech.certLevel : 'central_field_tech'.tr,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 11,
                         ),
                       ),
@@ -358,18 +357,18 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: p.subtleOverlay,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, color: Colors.orangeAccent, size: 18),
+                  Icon(Icons.info_outline_rounded, color: p.amberText, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'technician_not_assigned'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -383,43 +382,44 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildDetailsCard(WorkOrderModel order) {
+  Widget _buildDetailsCard(WorkOrderModel order, DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'defect_information'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 12),
-          _buildInfoRow('category'.tr, _getCategoryLabel(order.issueCategory)),
-          _buildInfoRow('vehicle_bus'.tr, order.busNumber),
-          _buildInfoRow('depot'.tr, order.depotName),
-          _buildInfoRow('urgency'.tr, _getUrgencyLabel(order.urgency).toUpperCase()),
+          _buildInfoRow(p, 'category'.tr, _getCategoryLabel(order.issueCategory)),
+          _buildInfoRow(p, 'vehicle_bus'.tr, order.busNumber),
+          _buildInfoRow(p, 'depot'.tr, order.depotName),
+          _buildInfoRow(p, 'urgency'.tr, _getUrgencyLabel(order.urgency).toUpperCase()),
           if (order.requestedAt != null && order.requestedAt!.isNotEmpty)
-            _buildInfoRow('requested_at'.tr, order.requestedAt!),
+            _buildInfoRow(p, 'requested_at'.tr, order.requestedAt!),
           if (order.slaDueAt != null && order.slaDueAt!.isNotEmpty)
-            _buildInfoRow('sla_target'.tr, order.slaDueAt!),
+            _buildInfoRow(p, 'sla_target'.tr, order.slaDueAt!),
 
           const SizedBox(height: 10),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 10),
 
           Text(
             'issue_description_label'.tr,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -427,8 +427,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
           const SizedBox(height: 4),
           Text(
             order.description.isNotEmpty ? order.description : 'no_description_provided'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 12,
               height: 1.4,
             ),
@@ -438,8 +438,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
             const SizedBox(height: 10),
             Text(
               'technician_instructions_label'.tr,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -447,8 +447,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
             const SizedBox(height: 4),
             Text(
               order.instructions!,
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -459,7 +459,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(DriverPalette p, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -471,7 +471,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
           ),
           const SizedBox(width: 8),
@@ -482,7 +482,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
               textAlign: TextAlign.end,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -490,16 +490,17 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
     );
   }
 
-  Widget _buildRateTechnicianCard() {
+  Widget _buildRateTechnicianCard(DriverPalette p) {
     return Obx(() {
       final isRated = controller.isRated.value;
 
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+          border: Border.all(color: p.amber.withValues(alpha: 0.4)),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,9 +508,9 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
 
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.star_rounded,
-                  color: Color(0xFFF59E0B),
+                  color: p.amberText,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -518,8 +519,8 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                     'rate_technician_title'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -533,18 +534,18 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
+                    Icon(Icons.check_circle_rounded, color: p.greenText, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'rating_submitted_success'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF10B981),
+                        style: TextStyle(
+                          color: p.greenText,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -565,7 +566,7 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
                     return IconButton(
                       icon: Icon(
                         isSelected ? Icons.star_rounded : Icons.star_outline_rounded,
-                        color: isSelected ? const Color(0xFFF59E0B) : AppColors.textSecondary,
+                        color: isSelected ? p.amberText : p.textSecondary,
                         size: 32,
                       ),
                       onPressed: () => controller.userRating.value = starNumber,
@@ -576,17 +577,17 @@ class DriverWorkOrderDetailsView extends GetView<DriverWorkOrderDetailsControlle
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.border),
                 ),
                 child: TextField(
                   controller: controller.feedbackController,
                   maxLines: 2,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12),
                   decoration: InputDecoration(
                     hintText: 'rating_feedback_hint'.tr,
-                    hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                    hintStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(10),
                   ),

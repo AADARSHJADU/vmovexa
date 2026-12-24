@@ -5,6 +5,7 @@ import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class RouteDetailsController extends GetxController {
   final Rxn<RouteItemModel> route = Rxn<RouteItemModel>();
@@ -145,10 +146,11 @@ class RouteDetailsController extends GetxController {
 
   void openRejectDialog() {
     final reasonController = TextEditingController();
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'reject_transit_route'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -156,26 +158,33 @@ class RouteDetailsController extends GetxController {
           children: [
             Text(
               'reject_route_feedback_prompt'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'enter_reason_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                fillColor: p.inputBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.inputBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.inputBorder),
+                ),
               ),
             ),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF43F5E)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.rose),
         onPressed: () async {
           final r = reasonController.text.trim();
           if (r.isEmpty) {
@@ -206,22 +215,23 @@ class RouteDetailsController extends GetxController {
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),
-        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
       ),
     );
   }
 
   void confirmDelete() {
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'delete_route'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
           'confirm_delete_route_msg'.tr,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
           textAlign: TextAlign.center,
         ),
       ),
@@ -265,15 +275,17 @@ class RouteDetailsController extends GetxController {
     String? selectedVehId;
     String selectedShift = 'Full Day';
     final notesCtrl = TextEditingController();
+    final p = FleetOpPalette.current;
 
     Get.bottomSheet(
       StatefulBuilder(
         builder: (context, setModalState) {
           return Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1E293B),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            decoration: BoxDecoration(
+              color: p.sheetBg,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              border: Border(top: BorderSide(color: p.border)),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -297,11 +309,11 @@ class RouteDetailsController extends GetxController {
                           children: [
                             Text(
                               'allocate_vehicle_to_route'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                             Text(
                               '${'bind_bus_to_corridor'.tr} "${route.value?.name ?? ''}"',
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              style: TextStyle(color: p.textSecondary, fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -309,7 +321,7 @@ class RouteDetailsController extends GetxController {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                        icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                         onPressed: () => Get.back(),
                       ),
                     ],
@@ -317,22 +329,23 @@ class RouteDetailsController extends GetxController {
                   const SizedBox(height: 16),
 
                   // Select Vehicle Dropdown
-                  Text('select_bus_vehicle'.tr, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text('select_bus_vehicle'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedVehId,
-                        hint: Text('choose_bus_from_fleet'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                        hint: Text('choose_bus_from_fleet'.tr, style: TextStyle(color: p.textMuted, fontSize: 12)),
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        dropdownColor: p.dialogBg,
+                        icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         items: availableVehicles.map((v) {
                           final modelLabel = v.model.isNotEmpty ? v.model : 'bus_label'.tr;
                           return DropdownMenuItem<String>(
@@ -355,21 +368,22 @@ class RouteDetailsController extends GetxController {
                   const SizedBox(height: 14),
 
                   // Select Shift Dropdown
-                  Text('operational_shift'.tr, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text('operational_shift'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedShift,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        dropdownColor: p.dialogBg,
+                        icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         items: [
                           DropdownMenuItem(value: 'Full Day', child: Text('shift_full_day'.tr)),
                           DropdownMenuItem(value: 'Morning', child: Text('shift_morning'.tr)),
@@ -389,20 +403,20 @@ class RouteDetailsController extends GetxController {
                   const SizedBox(height: 14),
 
                   // Shift Notes
-                  Text('deployment_notes_optional'.tr, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text('deployment_notes_optional'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'deployment_notes_hint'.tr,
-                      hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                       filled: true,
-                      fillColor: const Color(0xFF0F172A),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF6366F1))),
+                      fillColor: p.inputBg,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.inputBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.inputBorder)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.indigo)),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -527,10 +541,11 @@ class RouteDetailsController extends GetxController {
 
   void rejectAssignment(RouteAssignmentModel assign) {
     final reasonController = TextEditingController();
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'reject_assignment_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -538,26 +553,33 @@ class RouteDetailsController extends GetxController {
           children: [
             Text(
               'enter_rejection_reason_label'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'enter_reason_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                fillColor: p.inputBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.inputBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: p.inputBorder),
+                ),
               ),
             ),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF43F5E)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.rose),
         onPressed: () async {
           final reason = reasonController.text.trim().isNotEmpty
               ? reasonController.text.trim()
@@ -596,22 +618,23 @@ class RouteDetailsController extends GetxController {
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),
-        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
       ),
     );
   }
 
   Future<void> removeAssignment(RouteAssignmentModel assign) async {
+    final p = FleetOpPalette.current;
     final confirmed = await Get.defaultDialog<bool>(
       title: 'remove_assignment'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
           '${'confirm_remove_vehicle_assignment'.tr} (${assign.vehicleRegNo})',
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
           textAlign: TextAlign.center,
         ),
       ),
@@ -622,7 +645,7 @@ class RouteDetailsController extends GetxController {
       ),
       cancel: TextButton(
         onPressed: () => Get.back(result: false),
-        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
       ),
     );
 

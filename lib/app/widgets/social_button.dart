@@ -16,14 +16,15 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: 100,
       height: 52,
       decoration: BoxDecoration(
-        color: AppColors.socialBtnBg,
+        color: colors.socialBtnBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.socialBtnBorder,
+          color: colors.socialBtnBorder,
           width: 1.2,
         ),
       ),
@@ -39,14 +40,14 @@ class SocialButton extends StatelessWidget {
                     width: 22,
                     height: 22,
                     errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.g_mobiledata, color: Colors.white, size: 28),
+                        Icon(Icons.g_mobiledata, color: colors.iconPrimary, size: 28),
                   )
                 : Image.asset(
                     assetPath,
                     width: 22,
                     height: 22,
                     errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.apps, color: Colors.white, size: 24),
+                        Icon(Icons.apps, color: colors.iconPrimary, size: 24),
                   ),
           ),
         ),

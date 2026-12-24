@@ -6,8 +6,8 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class VehicleListController extends GetxController {
   final searchController = TextEditingController();
@@ -308,10 +308,11 @@ class VehicleListController extends GetxController {
   }
 
   Future<void> openRejectModal(VehicleItemModel v) async {
+    final p = FleetOpPalette.current;
     final reasonCtrl = TextEditingController();
     await Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
           children: [
@@ -319,11 +320,11 @@ class VehicleListController extends GetxController {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFF43F5E).withValues(alpha: 0.16),
+                color: p.redPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.35)),
+                border: Border.all(color: p.rose.withValues(alpha: 0.35)),
               ),
-              child: const Icon(Icons.close_rounded, color: Color(0xFFF43F5E), size: 20),
+              child: Icon(Icons.close_rounded, color: p.rose, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -332,11 +333,11 @@ class VehicleListController extends GetxController {
                 children: [
                   Text(
                     'reject_vehicle_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     '${'rejecting_label'.tr} ${v.registrationNumber}',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -352,37 +353,37 @@ class VehicleListController extends GetxController {
             children: [
               Text(
                 'reject_reason_label'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: reasonCtrl,
                 maxLines: 4,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 decoration: InputDecoration(
                   hintText: 'reject_vehicle_placeholder'.tr,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFF43F5E)),
+                    borderSide: BorderSide(color: p.rose),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'reject_log_notice'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                style: TextStyle(color: p.textMuted, fontSize: 10.5),
               ),
             ],
           ),
@@ -390,11 +391,11 @@ class VehicleListController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE11D48),
+              backgroundColor: p.rose,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
@@ -461,35 +462,36 @@ class VehicleListController extends GetxController {
   }
 
   Future<void> confirmDeleteVehicle(VehicleItemModel v) async {
+    final p = FleetOpPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
+            Icon(Icons.warning_amber_rounded, color: p.red, size: 24),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'delete_vehicle'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
         content: Text(
           '${'confirm_delete_vehicle'.tr} ${v.registrationNumber}?\n${'action_cannot_undone'.tr}',
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
+              backgroundColor: p.red,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             child: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -543,34 +545,36 @@ class VehicleListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final controller = Get.put(VehicleListController());
 
     if (!controller.canView) {
       return Container(
-        color: AppColors.background,
+        color: p.bg,
         padding: const EdgeInsets.all(24),
         child: Center(
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.shield_outlined, color: Color(0xFFF43F5E), size: 42),
+                Icon(Icons.shield_outlined, color: p.rose, size: 42),
                 const SizedBox(height: 12),
                 Text(
                   'access_restricted_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'vehicles_permission_revoked_msg'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12.5),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -581,7 +585,7 @@ class VehicleListView extends StatelessWidget {
     }
 
     return Container(
-      color: AppColors.background,
+      color: p.bg,
       child: Column(
         children: [
           // 1. Top Header Bar
@@ -612,8 +616,8 @@ class VehicleListView extends StatelessWidget {
                     children: [
                       Text(
                         'vehicles_displays'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
@@ -622,7 +626,7 @@ class VehicleListView extends StatelessWidget {
                       ),
                       Text(
                         'vehicles_subtitle'.tr,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -637,12 +641,12 @@ class VehicleListView extends StatelessWidget {
                     onPressed: controller.isLoading.value ? null : controller.refreshAll,
                     tooltip: 'refresh_vehicles'.tr,
                     icon: controller.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: p.iconSecondary),
                           )
-                        : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 22),
+                        : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 22),
                   ),
                 ),
 
@@ -704,18 +708,18 @@ class VehicleListView extends StatelessWidget {
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.inputBorder, width: 1.2),
+                      border: Border.all(color: p.inputBorder, width: 1.2),
                     ),
                     child: TextField(
                       controller: controller.searchController,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                       decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 18),
+                        prefixIcon: Icon(Icons.search_rounded, color: p.textSecondary, size: 18),
                         prefixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                         hintText: 'search_bus_number_model_hint'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 11),
@@ -738,10 +742,10 @@ class VehicleListView extends StatelessWidget {
                       height: 44,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        color: AppColors.inputBg,
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: safeValue.isNotEmpty ? AppTheme.gradientBlue : AppColors.inputBorder,
+                          color: safeValue.isNotEmpty ? AppTheme.gradientBlue : p.inputBorder,
                           width: 1.2,
                         ),
                       ),
@@ -749,9 +753,9 @@ class VehicleListView extends StatelessWidget {
                         child: DropdownButton<String>(
                           value: safeValue,
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF1E293B),
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary, size: 18),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                          dropdownColor: p.cardBg,
+                          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textSecondary, size: 18),
+                          style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                           items: [
                             DropdownMenuItem<String>(
                               value: '',
@@ -791,9 +795,9 @@ class VehicleListView extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppTheme.gradientBlue.withValues(alpha: 0.14),
+                color: p.bluePillBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.35)),
+                border: Border.all(color: p.blue.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
@@ -806,11 +810,11 @@ class VehicleListView extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: '${'filtered_by_fleet'.tr} ',
-                            style: const TextStyle(color: Color(0xFF93C5FD), fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.blueSoftText, fontWeight: FontWeight.bold),
                           ),
                           TextSpan(
                             text: controller.activeFleetName,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -874,16 +878,14 @@ class VehicleListView extends StatelessWidget {
                           gradient: isSelected ? AppTheme.primaryGradient : null,
                           color: isSelected
                               ? null
-                              : (isPendingTab
-                                  ? const Color(0xFFF59E0B).withValues(alpha: 0.14)
-                                  : AppColors.cardBg),
+                              : (isPendingTab ? p.amberPillBg : p.cardBg),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected
                                 ? Colors.transparent
                                 : (isPendingTab
-                                    ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
-                                    : AppColors.cardBorder),
+                                    ? p.amber.withValues(alpha: 0.4)
+                                    : p.cardBorder),
                           ),
                           boxShadow: isSelected
                               ? [
@@ -900,7 +902,7 @@ class VehicleListView extends StatelessWidget {
                           style: TextStyle(
                             color: isSelected
                                 ? Colors.white
-                                : (isPendingTab ? const Color(0xFFFCD34D) : AppColors.textMuted),
+                                : (isPendingTab ? p.amberText : p.textMuted),
                             fontSize: 12,
                             fontWeight: isSelected || isPendingTab ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -927,7 +929,7 @@ class VehicleListView extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         'loading'.tr,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
@@ -938,7 +940,7 @@ class VehicleListView extends StatelessWidget {
                 return RefreshIndicator(
                   onRefresh: controller.refreshAll,
                   color: AppTheme.gradientBlue,
-                  backgroundColor: AppColors.cardBg,
+                  backgroundColor: p.cardBg,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
@@ -949,11 +951,11 @@ class VehicleListView extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.directions_bus_filled_outlined, size: 48, color: Colors.white.withValues(alpha: 0.2)),
+                              Icon(Icons.directions_bus_filled_outlined, size: 48, color: p.textSubtle),
                               const SizedBox(height: 12),
                               Text(
                                 'no_vehicles_match'.tr,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 13.5, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.textMuted, fontSize: 13.5, fontWeight: FontWeight.w600),
                                 textAlign: TextAlign.center,
                               ),
                               if (controller.canCreate) ...[
@@ -991,14 +993,14 @@ class VehicleListView extends StatelessWidget {
               return RefreshIndicator(
                 onRefresh: controller.refreshAll,
                 color: AppTheme.gradientBlue,
-                backgroundColor: AppColors.cardBg,
+                backgroundColor: p.cardBg,
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                   itemCount: controller.filteredVehicles.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final vehicle = controller.filteredVehicles[index];
-                    return _buildVehicleCard(context, controller, vehicle);
+                    return _buildVehicleCard(context, p, controller, vehicle);
                   },
                 ),
               );
@@ -1009,7 +1011,7 @@ class VehicleListView extends StatelessWidget {
     );
   }
 
-  Widget _buildVehicleCard(BuildContext context, VehicleListController controller, VehicleItemModel v) {
+  Widget _buildVehicleCard(BuildContext context, FleetOpPalette p, VehicleListController controller, VehicleItemModel v) {
     final sLower = v.status.toLowerCase();
     final isPending = sLower == 'pending_approval' || sLower == 'pending';
     final isRejected = sLower == 'rejected';
@@ -1017,19 +1019,19 @@ class VehicleListView extends StatelessWidget {
     Color statusColor;
     String statusLabel;
     if (isPending) {
-      statusColor = const Color(0xFFF59E0B);
+      statusColor = p.amber;
       statusLabel = 'pending_approval'.tr;
     } else if (isRejected) {
-      statusColor = const Color(0xFFF43F5E);
+      statusColor = p.rose;
       statusLabel = 'rejected'.tr;
     } else if (sLower == 'on_route' || sLower == 'moving' || sLower == 'active') {
-      statusColor = const Color(0xFF10B981);
+      statusColor = p.green;
       statusLabel = sLower == 'moving' ? 'tab_moving'.tr : 'on_route_status'.tr;
     } else if (sLower == 'in_depot' || sLower == 'idle') {
-      statusColor = const Color(0xFF38BDF8);
+      statusColor = p.cyanText;
       statusLabel = sLower == 'idle' ? 'tab_idle'.tr : 'in_depot_status'.tr;
     } else {
-      statusColor = const Color(0xFF94A3B8);
+      statusColor = p.textMuted;
       statusLabel = sLower == 'maintenance' ? 'maintenance_status'.tr : 'tab_offline'.tr;
     }
 
@@ -1052,9 +1054,10 @@ class VehicleListView extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -1072,9 +1075,9 @@ class VehicleListView extends StatelessWidget {
                       busPhoto,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
-                        color: const Color(0xFF0F172A),
-                        child: const Center(
-                          child: Icon(Icons.directions_bus_rounded, color: AppColors.textMuted, size: 36),
+                        color: p.fieldBg,
+                        child: Center(
+                          child: Icon(Icons.directions_bus_rounded, color: p.textMuted, size: 36),
                         ),
                       ),
                     ),
@@ -1125,8 +1128,8 @@ class VehicleListView extends StatelessWidget {
                       PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 36),
-                        icon: const Icon(Icons.more_vert, color: Colors.white60, size: 20),
-                        color: const Color(0xFF1E293B),
+                        icon: Icon(Icons.more_vert, color: p.iconSecondary, size: 20),
+                        color: p.cardBg,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         onSelected: (val) {
                           if (val == 'view') {
@@ -1146,9 +1149,9 @@ class VehicleListView extends StatelessWidget {
                             value: 'view',
                             child: Row(
                               children: [
-                                const Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF60A5FA)),
+                                Icon(Icons.visibility_outlined, size: 16, color: p.blueText),
                                 const SizedBox(width: 8),
-                                Text('view_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                                Text('view_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -1157,9 +1160,9 @@ class VehicleListView extends StatelessWidget {
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.edit_outlined, size: 16, color: Colors.amberAccent),
+                                  Icon(Icons.edit_outlined, size: 16, color: p.amberText),
                                   const SizedBox(width: 8),
-                                  Text('edit_vehicle'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                                  Text('edit_vehicle'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1169,9 +1172,9 @@ class VehicleListView extends StatelessWidget {
                               value: 'approve',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.check_circle_outline_rounded, size: 16, color: Color(0xFF10B981)),
+                                  Icon(Icons.check_circle_outline_rounded, size: 16, color: p.green),
                                   const SizedBox(width: 8),
-                                  Text('approve_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold)),
+                                  Text('approve_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -1179,9 +1182,9 @@ class VehicleListView extends StatelessWidget {
                               value: 'reject',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.cancel_outlined, size: 16, color: Color(0xFFF43F5E)),
+                                  Icon(Icons.cancel_outlined, size: 16, color: p.rose),
                                   const SizedBox(width: 8),
-                                  Text('reject_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFF43F5E), fontSize: 12, fontWeight: FontWeight.bold)),
+                                  Text('reject_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.rose, fontSize: 12, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -1192,9 +1195,9 @@ class VehicleListView extends StatelessWidget {
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent),
+                                  Icon(Icons.delete_outline_rounded, size: 16, color: p.red),
                                   const SizedBox(width: 8),
-                                  Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                                  Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.red, fontSize: 12, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -1211,7 +1214,7 @@ class VehicleListView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           typeDisplay,
-                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w600),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1250,19 +1253,19 @@ class VehicleListView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: Column(
                       children: [
-                        _buildSpecRow('${'fleet_label'.tr}:', fleetDisplay),
+                        _buildSpecRow(p, '${'fleet_label'.tr}:', fleetDisplay),
                         const SizedBox(height: 5),
-                        _buildSpecRow('${'driver_label'.tr}:', driverDisplay),
+                        _buildSpecRow(p, '${'driver_label'.tr}:', driverDisplay),
                         const SizedBox(height: 5),
-                        _buildSpecRow('${'vin_label'.tr}:', v.vin.isNotEmpty ? v.vin : '—', isMono: true),
+                        _buildSpecRow(p, '${'vin_label'.tr}:', v.vin.isNotEmpty ? v.vin : '—', isMono: true),
                         const SizedBox(height: 5),
-                        _buildSpecRow('${'displays'.tr}:', '${v.displaysCount}'),
+                        _buildSpecRow(p, '${'displays'.tr}:', '${v.displaysCount}'),
                       ],
                     ),
                   ),
@@ -1273,16 +1276,16 @@ class VehicleListView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                        border: Border.all(color: p.amber.withValues(alpha: 0.35)),
                       ),
                       child: Row(
                         children: [
                           Expanded(
                             child: Text(
                               'pending_approval'.tr,
-                              style: const TextStyle(color: Color(0xFFFCD34D), fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.amberText, fontSize: 11, fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1315,7 +1318,7 @@ class VehicleListView extends StatelessWidget {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE11D48),
+                                      color: p.rose,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1338,31 +1341,31 @@ class VehicleListView extends StatelessWidget {
                         Expanded(
                           child: Row(
                             children: [
-                              const Icon(Icons.location_city_rounded, size: 14, color: AppColors.textSecondary),
+                              Icon(Icons.location_city_rounded, size: 14, color: p.textSecondary),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
                                   depotDisplay,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               if (v.speedKmh != null) ...[
                                 const SizedBox(width: 8),
-                                const Icon(Icons.speed_rounded, size: 13, color: Colors.cyanAccent),
+                                Icon(Icons.speed_rounded, size: 13, color: p.cyanText),
                                 const SizedBox(width: 3),
                                 Text(
                                   '${v.speedKmh!.toStringAsFixed(1)} ${'km_per_hour'.tr}',
-                                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 10.5, fontWeight: FontWeight.bold),
                                 ),
                               ],
                               if (v.batterySocPct != null) ...[
                                 const SizedBox(width: 6),
-                                const Icon(Icons.battery_charging_full_rounded, size: 13, color: Color(0xFF10B981)),
+                                Icon(Icons.battery_charging_full_rounded, size: 13, color: p.green),
                                 Text(
                                   '${v.batterySocPct}%',
-                                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.greenText, fontSize: 10.5, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ],
@@ -1395,20 +1398,20 @@ class VehicleListView extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecRow(String label, String value, {bool isMono = false}) {
+  Widget _buildSpecRow(FleetOpPalette p, String label, String value, {bool isMono = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color: p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               fontFamily: isMono ? 'monospace' : null,

@@ -1,23 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/controller/report_incident_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../model/incident_type_model.dart';
 
 class IncidentDetailsView extends GetView<ReportIncidentController> {
   const IncidentDetailsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6A5CFF);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -25,9 +20,9 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   const SizedBox(height: 16),
-                  _buildStepper(),
+                  _buildStepper(p),
                 ],
               ),
             ),
@@ -37,23 +32,24 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   _buildSectionHeader(
+                    p: p,
                     title: 'driver_incident.step_1_title'.tr,
                     subtitle: 'driver_incident.step_1_sub'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildIncidentTypeGrid(),
+                  _buildIncidentTypeGrid(p),
                   const SizedBox(height: 20),
-                  _buildSectionLabel('defect_description'.tr, required: true),
+                  _buildSectionLabel(p, 'defect_description'.tr, required: true),
                   const SizedBox(height: 10),
-                  _buildDescriptionField(),
+                  _buildDescriptionField(p),
                   const SizedBox(height: 20),
-                  _buildContextSelectorsRow(),
+                  _buildContextSelectorsRow(p),
                   const SizedBox(height: 16),
-                  _buildDateTimeCard(),
+                  _buildDateTimeCard(p),
                 ],
               ),
             ),
-            _buildFooterButtons(),
+            _buildFooterButtons(p),
           ],
         ),
       ),
@@ -61,7 +57,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -70,11 +66,11 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -86,14 +82,14 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                 'report_incident'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
               Text(
                 'driver_incident.hero_desc'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -101,13 +97,13 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            border: Border.all(color: p.red.withValues(alpha: 0.3)),
           ),
           child: Text(
             '${'driver_incident.step_indicator'.tr} 1 ${'driver_incident.of_4'.tr}',
-            style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -115,14 +111,15 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- 4-Step Stepper Bar ----------------
-  Widget _buildStepper() {
+  Widget _buildStepper(DriverPalette p) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: List.generate(controller.stepLabels.length, (index) {
@@ -144,9 +141,9 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: (isActive || isCompleted) ? AppTheme.primaryGradient : null,
-                            color: (isActive || isCompleted) ? null : kFieldBg,
+                            color: (isActive || isCompleted) ? null : p.fieldBg,
                             border: Border.all(
-                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : Colors.white24),
+                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : p.borderStrong),
                               width: isActive ? 2 : 1,
                             ),
                             boxShadow: isActive
@@ -163,7 +160,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                               : Text(
                                   '$stepNumber',
                                   style: TextStyle(
-                                    color: isActive ? Colors.white : Colors.white38,
+                                    color: isActive ? Colors.white : p.textSubtle,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -176,7 +173,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isActive ? Colors.white : (isCompleted ? Colors.white70 : Colors.white38),
+                            color: isActive ? p.textPrimary : (isCompleted ? p.textSecondary : p.textSubtle),
                             fontSize: 9.5,
                             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
                           ),
@@ -190,7 +187,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                       child: SizedBox(
                         width: 10,
                         child: Divider(
-                          color: isCompleted ? AppTheme.gradientBlue : Colors.white12,
+                          color: isCompleted ? AppTheme.gradientBlue : p.borderStrong,
                           thickness: 1.5,
                         ),
                       ),
@@ -204,50 +201,50 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _buildSectionHeader({required String title, required String subtitle}) {
+  Widget _buildSectionHeader({required DriverPalette p, required String title, required String subtitle}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+          style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
       ],
     );
   }
 
 
-  Widget _buildSectionLabel(String text, {required bool required}) {
+  Widget _buildSectionLabel(DriverPalette p, String text, {required bool required}) {
     return RichText(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       text: TextSpan(
         text: text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: p.textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
         children: required
-            ? const [
+            ? [
           TextSpan(
             text: ' *',
-            style: TextStyle(color: Color(0xFFFF4D4D)),
+            style: TextStyle(color: p.redText),
           ),
         ]
-            : [],
+            : const [],
       ),
     );
   }
 
 
   // ---------------- Incident type grid (8 Categories) ----------------
-  Widget _buildIncidentTypeGrid() {
+  Widget _buildIncidentTypeGrid(DriverPalette p) {
     return Obx(() {
       final selectedType = controller.selectedIncidentType.value;
       final error = controller.incidentTypeError.value;
@@ -280,7 +277,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
             const SizedBox(height: 6),
             Text(
               error,
-              style: const TextStyle(color: Color(0xFFFF4D4D), fontSize: 10.5),
+              style: TextStyle(color: p.redText, fontSize: 10.5),
             ),
           ],
         ],
@@ -289,15 +286,16 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Description Field ----------------
-  Widget _buildDescriptionField() {
+  Widget _buildDescriptionField(DriverPalette p) {
     return Obx(
       () => Container(
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: controller.descriptionError.value != null ? const Color(0xFFFF4D4D) : Colors.white.withValues(alpha: 0.08),
+            color: controller.descriptionError.value != null ? p.red : p.border,
           ),
+          boxShadow: p.cardShadows,
         ),
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -306,10 +304,10 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               controller: controller.descriptionCtrl,
               maxLines: 4,
               maxLength: ReportIncidentController.descriptionMaxLen,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
                 hintText: 'brief_desc_hint'.tr,
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 12),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
                 border: InputBorder.none,
                 counterText: '',
                 contentPadding: EdgeInsets.zero,
@@ -320,7 +318,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               children: [
                 Text(
                   '${controller.descriptionLen.value}/${ReportIncidentController.descriptionMaxLen}',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
+                  style: TextStyle(color: p.textSubtle, fontSize: 10),
                 ),
               ],
             ),
@@ -332,7 +330,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
 
   // ---------------- Weather & Road Type Row ----------------
 
-  Widget _buildContextSelectorsRow() {
+  Widget _buildContextSelectorsRow(DriverPalette p) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -346,6 +344,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: _buildSectionLabel(
+                    p,
                     'driver_incident.weather_conditions'.tr,
                     required: false,
                   ),
@@ -357,24 +356,24 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: p.border,
                     ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.weatherConditions.value,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1B1B27),
-                      icon: const Icon(
+                      dropdownColor: p.fieldBg,
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: Colors.white54,
+                        color: p.textMuted,
                         size: 20,
                       ),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -413,6 +412,7 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: _buildSectionLabel(
+                    p,
                     'driver_incident.road_type'.tr,
                     required: false,
                   ),
@@ -424,24 +424,24 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: p.border,
                     ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.roadType.value,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1B1B27),
-                      icon: const Icon(
+                      dropdownColor: p.fieldBg,
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: Colors.white54,
+                        color: p.textMuted,
                         size: 20,
                       ),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -505,13 +505,14 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Date & Time Card ----------------
-  Widget _buildDateTimeCard() {
+  Widget _buildDateTimeCard(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -519,10 +520,10 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+              color: p.bluePillBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.schedule_rounded, color: Color(0xFF60A5FA), size: 18),
+            child: Icon(Icons.schedule_rounded, color: p.blueSoftText, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -531,13 +532,13 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               children: [
                 Text(
                   'date_time_num'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Obx(
                   () => Text(
                     controller.incidentDateTimeCombined,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -547,14 +548,14 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: p.subtleOverlay,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               'live_lock'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -564,15 +565,15 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
 
   // ---------------- Footer (Cancel + Next) ----------------
 
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
-        color: kBg,
+        color: p.bg,
         border: Border(
           top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: p.divider,
           ),
         ),
       ),
@@ -584,19 +585,19 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: p.border,
                   ),
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.close,
-                      color: Colors.white70,
+                      color: p.textSecondary,
                       size: 16,
                     ),
                     const SizedBox(width: 6),
@@ -605,8 +606,8 @@ class IncidentDetailsView extends GetView<ReportIncidentController> {
                         'cancel'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -671,10 +672,9 @@ class _IncidentTypeCard extends StatelessWidget {
 
   const _IncidentTypeCard({required this.type, required this.isSelected, required this.onTap});
 
-  static const Color kFieldBg = IncidentDetailsView.kFieldBg;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -682,10 +682,12 @@ class _IncidentTypeCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF1E1E2F) : kFieldBg,
+              color: isSelected
+                  ? (p.isDark ? const Color(0xFF1E1E2F) : p.bluePillBg)
+                  : p.fieldBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? AppTheme.gradientBlue : Colors.white.withValues(alpha: 0.08),
+                color: isSelected ? AppTheme.gradientBlue : p.border,
                 width: isSelected ? 1.5 : 1,
               ),
               boxShadow: isSelected
@@ -704,10 +706,10 @@ class _IncidentTypeCard extends StatelessWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : Colors.white.withValues(alpha: 0.05),
+                    color: isSelected ? null : p.subtleOverlay,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(type.icon, color: isSelected ? Colors.white : Colors.white54, size: 20),
+                  child: Icon(type.icon, color: isSelected ? Colors.white : p.textMuted, size: 20),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -716,7 +718,7 @@ class _IncidentTypeCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.white70,
+                    color: isSelected ? p.textPrimary : p.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -727,7 +729,7 @@ class _IncidentTypeCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white30, fontSize: 8),
+                  style: TextStyle(color: p.textSubtle, fontSize: 8),
                 ),
               ],
             ),

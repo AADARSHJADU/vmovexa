@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../utils/slot_eligibility.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
@@ -437,27 +438,28 @@ class VehicleSlotsController extends GetxController {
 
   /// Confirm and Delete Slot (DELETE /api/v1/vehicle-slots/:id)
   void confirmDeleteSlot(VehicleSlotModel slot) {
+    final p = FleetOpPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF334155)),
+          side: BorderSide(color: p.border),
         ),
         title: Text(
           'delete_slot'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'delete_slot_confirm_msg'.trParams({
             'name': slot.slotName.isNotEmpty ? slot.slotName : slot.slotCode,
           }),
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {

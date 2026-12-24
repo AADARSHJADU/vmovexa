@@ -762,6 +762,7 @@ import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../../../../routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import 'package:vmovexa/app/translations/services/localization_service.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
@@ -1279,12 +1280,14 @@ class AdvertiserDashboardController extends GetxController {
 
   /// Channel picker dialog for sharing payment link
   void openSharePaymentLinkDialog(CampaignModel c) {
+    final p = AdvertiserPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.dialogBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1294,14 +1297,15 @@ class AdvertiserDashboardController extends GetxController {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text('send_payment_link'.tr,
+                  child: Text(
+                    'send_payment_link'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close, color: p.iconSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -1309,15 +1313,16 @@ class AdvertiserDashboardController extends GetxController {
             const SizedBox(height: 6),
             Text(
               '${'campaign_prefix'.tr}: ${c.displayTitle} (${c.displayCode})',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 16),
             Text(
               'select_dispatch_channel'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             _buildShareOptionTile(
+              p,
               icon: Icons.all_inclusive_rounded,
               title: 'all_channels_rec'.tr,
               subtitle: 'dispatches_sms_email_wa'.tr,
@@ -1328,6 +1333,7 @@ class AdvertiserDashboardController extends GetxController {
               },
             ),
             _buildShareOptionTile(
+              p,
               icon: Icons.sms_outlined,
               title: 'sms_message'.tr,
               subtitle: '${'send_sms_checkout_link'.tr} (${c.clientPhone ?? '-'})',
@@ -1338,6 +1344,7 @@ class AdvertiserDashboardController extends GetxController {
               },
             ),
             _buildShareOptionTile(
+              p,
               icon: Icons.email_outlined,
               title: 'email_invoice'.tr,
               subtitle: '${'send_email_invoice_checkout'.tr} (${c.clientEmail ?? '-'})',
@@ -1348,6 +1355,7 @@ class AdvertiserDashboardController extends GetxController {
               },
             ),
             _buildShareOptionTile(
+              p,
               icon: Icons.chat_bubble_outline_rounded,
               title: 'whatsapp_message'.tr,
               subtitle: 'sends_interactive_wa'.tr,
@@ -1365,7 +1373,8 @@ class AdvertiserDashboardController extends GetxController {
     );
   }
 
-  Widget _buildShareOptionTile({
+  Widget _buildShareOptionTile(
+    AdvertiserPalette p, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -1378,9 +1387,9 @@ class AdvertiserDashboardController extends GetxController {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: p.fieldBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF334155)),
+          border: Border.all(color: p.border),
         ),
         child: Row(
           children: [
@@ -1398,13 +1407,13 @@ class AdvertiserDashboardController extends GetxController {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Text(title, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+                  Text(subtitle, style: TextStyle(color: p.textSecondary, fontSize: 10)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 18),
+            Icon(Icons.chevron_right_rounded, color: p.textSecondary, size: 18),
           ],
         ),
       ),
@@ -1622,17 +1631,18 @@ class AdvertiserDashboardController extends GetxController {
   }
 
   Future<void> confirmEndCampaign(CampaignModel c) async {
+    final p = AdvertiserPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        title: Text('end_campaign'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: p.dialogBg,
+        title: Text('end_campaign'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text('${c.displayTitle}: ${'end_campaign_confirm_desc'.tr}',
-            style: const TextStyle(color: Color(0xFF94A3B8))),
+            style: TextStyle(color: p.textSecondary)),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
-            child: Text('end_broadcast'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+            child: Text('end_broadcast'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1655,17 +1665,18 @@ class AdvertiserDashboardController extends GetxController {
   }
 
   Future<void> confirmDeleteCampaign(CampaignModel c) async {
+    final p = AdvertiserPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        title: Text('delete_campaign'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: p.dialogBg,
+        title: Text('delete_campaign'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text('delete_campaign_confirm_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8))),
+            style: TextStyle(color: p.textSecondary)),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
             onPressed: () => Get.back(result: true),
-            child: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+            child: Text('delete'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

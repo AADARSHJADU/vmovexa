@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/translations/models/language_model.dart';
 import '../../../../../theme/app_theme.dart';
 import '../controller/edit_profile_controller.dart';
@@ -10,57 +10,55 @@ import '../controller/edit_profile_controller.dart';
 class EditProfileView extends GetView<EditProfileController> {
   const EditProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 8),
-            _buildHeader(),
+            _buildHeader(p),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  _buildAvatarCard(),
+                  _buildAvatarCard(p),
                   const SizedBox(height: 20),
 
                   // 1. Personal Information
                   _buildSectionHeader(
+                    p,
                     svgPath: 'assets/icons/profile.svg',
                     title: 'personal_information_sec'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildPersonalFields(),
+                  _buildPersonalFields(p),
                   const SizedBox(height: 24),
 
                   // 2. Depot & Station Assignment
                   _buildSectionHeader(
+                    p,
                     svgPath: 'assets/icons/fleet_operator_icons/fleetsManagedA.svg',
                     title: 'depot_station_assignment_sec'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildDepotAssignmentFields(),
+                  _buildDepotAssignmentFields(p),
                   const SizedBox(height: 24),
 
                   // 3. Regional Preferences
                   _buildSectionHeader(
+                    p,
                     svgPath: 'assets/icons/fleet_operator_icons/appPreferenceA.svg',
                     title: 'regional_preferences_sec'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildRegionalPreferencesFields(),
+                  _buildRegionalPreferencesFields(p),
                   const SizedBox(height: 32),
 
-                  _buildActionButtons(),
+                  _buildActionButtons(p),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -73,7 +71,7 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Header ----------------
 
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -82,9 +80,9 @@ class EditProfileView extends GetView<EditProfileController> {
             onTap: controller.onBackPressed,
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: p.iconPrimary,
                 size: 24,
               ),
             ),
@@ -100,8 +98,8 @@ class EditProfileView extends GetView<EditProfileController> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
@@ -112,8 +110,8 @@ class EditProfileView extends GetView<EditProfileController> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -127,7 +125,8 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Section Header ----------------
 
-  Widget _buildSectionHeader({
+  Widget _buildSectionHeader(
+    TechPalette p, {
     IconData? icon,
     String? svgPath,
     required String title,
@@ -139,11 +138,14 @@ class EditProfileView extends GetView<EditProfileController> {
             svgPath,
             width: 16,
             height: 16,
+            colorFilter: svgPath.endsWith('profile.svg')
+                ? ColorFilter.mode(p.purple, BlendMode.srcIn)
+                : null,
           )
         else if (icon != null)
           Icon(
             icon,
-            color: kPurple,
+            color: p.purple,
             size: 16,
           ),
         const SizedBox(width: 8),
@@ -152,8 +154,8 @@ class EditProfileView extends GetView<EditProfileController> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: kPurple,
+            style: TextStyle(
+              color: p.purple,
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.4,
@@ -166,13 +168,14 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Avatar Card ----------------
 
-  Widget _buildAvatarCard() {
+  Widget _buildAvatarCard(TechPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Center(
         child: Column(
@@ -192,20 +195,20 @@ class EditProfileView extends GetView<EditProfileController> {
                       height: 86,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: kPurple.withValues(alpha: 0.12),
+                        color: p.purplePillBg,
                         border: Border.all(
-                          color: kPurple.withValues(alpha: 0.4),
+                          color: p.purple.withValues(alpha: 0.4),
                           width: 2,
                         ),
                       ),
                       child: ClipOval(
                         child: controller.isUploadingPhoto.value || controller.isRemovingPhoto.value
-                            ? const Center(
+                            ? Center(
                                 child: SizedBox(
                                   width: 28,
                                   height: 28,
                                   child: CircularProgressIndicator(
-                                    color: kPurple,
+                                    color: p.purple,
                                     strokeWidth: 2.5,
                                   ),
                                 ),
@@ -221,6 +224,7 @@ class EditProfileView extends GetView<EditProfileController> {
                                         'assets/icons/profile.svg',
                                         width: 40,
                                         height: 40,
+                                        colorFilter: ColorFilter.mode(p.purple, BlendMode.srcIn),
                                       ),
                                     ),
                                   )
@@ -229,6 +233,7 @@ class EditProfileView extends GetView<EditProfileController> {
                                       'assets/icons/profile.svg',
                                       width: 40,
                                       height: 40,
+                                      colorFilter: ColorFilter.mode(p.purple, BlendMode.srcIn),
                                     ),
                                   ),
                       ),
@@ -238,14 +243,14 @@ class EditProfileView extends GetView<EditProfileController> {
                       right: 0,
                       child: Container(
                         padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          color: kCardBg,
+                        decoration: BoxDecoration(
+                          color: p.cardBg,
                           shape: BoxShape.circle,
                         ),
                         child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: kPurple,
+                          decoration: BoxDecoration(
+                            color: p.purple,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -272,16 +277,16 @@ class EditProfileView extends GetView<EditProfileController> {
                   OutlinedButton.icon(
                     onPressed: busy ? null : controller.changePhoto,
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: kPurple.withValues(alpha: 0.45)),
-                      backgroundColor: kPurple.withValues(alpha: 0.1),
+                      side: BorderSide(color: p.purple.withValues(alpha: 0.45)),
+                      backgroundColor: p.purplePillBg,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    icon: const Icon(Icons.camera_alt_outlined, color: kPurple, size: 15),
+                    icon: Icon(Icons.camera_alt_outlined, color: p.purple, size: 15),
                     label: Text(
                       controller.isUploadingPhoto.value ? 'uploading_photo'.tr : 'change_photo'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -291,16 +296,16 @@ class EditProfileView extends GetView<EditProfileController> {
                     OutlinedButton.icon(
                       onPressed: busy ? null : controller.removePhoto,
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
-                        backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
+                        side: BorderSide(color: p.red.withValues(alpha: 0.4)),
+                        backgroundColor: p.redPillBg,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 15),
+                      icon: Icon(Icons.delete_outline_rounded, color: p.redText, size: 15),
                       label: Text(
                         controller.isRemovingPhoto.value ? 'removing_photo'.tr : 'remove_photo'.tr,
-                        style: const TextStyle(
-                          color: Colors.redAccent,
+                        style: TextStyle(
+                          color: p.redText,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -317,17 +322,19 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Section 1: Personal Information ----------------
 
-  Widget _buildPersonalFields() {
+  Widget _buildPersonalFields(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildEditableTextField(
+            p,
             label: 'full_name'.tr,
             controller: controller.nameController,
             hint: 'enter_full_name'.tr,
@@ -335,6 +342,7 @@ class EditProfileView extends GetView<EditProfileController> {
           ),
           const SizedBox(height: 16),
           _buildEditableTextField(
+            p,
             label: 'email_address'.tr,
             controller: controller.emailController,
             hint: 'enter_email'.tr,
@@ -343,6 +351,7 @@ class EditProfileView extends GetView<EditProfileController> {
           ),
           const SizedBox(height: 16),
           _buildEditableTextField(
+            p,
             label: 'phone_number'.tr,
             controller: controller.phoneController,
             hint: 'enter_phone_number'.tr,
@@ -351,6 +360,7 @@ class EditProfileView extends GetView<EditProfileController> {
           ),
           const SizedBox(height: 16),
           _buildEditableTextField(
+            p,
             label: 'technician_badge_id'.tr,
             controller: controller.badgeIdController,
             hint: 'TECH-001',
@@ -364,17 +374,19 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Section 2: Depot & Station Assignment ----------------
 
-  Widget _buildDepotAssignmentFields() {
+  Widget _buildDepotAssignmentFields(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildEditableTextField(
+            p,
             label: 'assigned_depot_station'.tr,
             controller: controller.companyNameController,
             hint: 'assigned_depot_station'.tr,
@@ -382,6 +394,7 @@ class EditProfileView extends GetView<EditProfileController> {
           ),
           const SizedBox(height: 16),
           _buildEditableTextField(
+            p,
             label: 'division_department'.tr,
             controller: controller.branchController,
             hint: 'division_department'.tr,
@@ -389,6 +402,7 @@ class EditProfileView extends GetView<EditProfileController> {
           ),
           const SizedBox(height: 16),
           _buildEditableTextField(
+            p,
             label: 'workshop_bay_address'.tr,
             controller: controller.addressController,
             hint: 'enter_address'.tr,
@@ -402,13 +416,14 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Section 3: Regional Preferences ----------------
 
-  Widget _buildRegionalPreferencesFields() {
+  Widget _buildRegionalPreferencesFields(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,14 +438,14 @@ class EditProfileView extends GetView<EditProfileController> {
             return DropdownButtonFormField<String>(
               key: ValueKey('lang_$currentLang'),
               isExpanded: true,
-              dropdownColor: kCardBg,
+              dropdownColor: p.cardBg,
               initialValue: currentLang,
               items: LanguageModel.supportedLanguages.map((lang) {
                 return DropdownMenuItem<String>(
                   value: lang.languageCode,
                   child: Text(
                     '${lang.nativeName} (${lang.languageCode})',
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -441,12 +456,14 @@ class EditProfileView extends GetView<EditProfileController> {
                   controller.selectedLanguage.value = val;
                 }
               },
-              style: const TextStyle(color: Colors.white, fontSize: 13.5),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70),
+              style: TextStyle(color: p.textPrimary, fontSize: 13.5),
+              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary),
               decoration: _getInputDecoration(
+                p,
                 labelText: 'language'.tr,
                 hintText: 'select_language'.tr,
                 prefixIcon: _buildFieldPrefixIcon(
+                  p,
                   svgPath: 'assets/icons/fleet_operator_icons/languageA.svg',
                 ),
               ),
@@ -463,14 +480,14 @@ class EditProfileView extends GetView<EditProfileController> {
             return DropdownButtonFormField<String>(
               key: ValueKey('tz_$currentTz'),
               isExpanded: true,
-              dropdownColor: kCardBg,
+              dropdownColor: p.cardBg,
               initialValue: currentTz,
               items: controller.timezones.map((tz) {
                 return DropdownMenuItem<String>(
                   value: tz['code'],
                   child: Text(
                     (tz['labelKey'] ?? tz['name']!).tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -481,12 +498,13 @@ class EditProfileView extends GetView<EditProfileController> {
                   controller.selectedTimezone.value = val;
                 }
               },
-              style: const TextStyle(color: Colors.white, fontSize: 13.5),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70),
+              style: TextStyle(color: p.textPrimary, fontSize: 13.5),
+              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary),
               decoration: _getInputDecoration(
+                p,
                 labelText: 'time_zone_label'.tr,
                 hintText: 'time_zone_label'.tr,
-                prefixIcon: _buildFieldPrefixIcon(icon: Icons.schedule_rounded),
+                prefixIcon: _buildFieldPrefixIcon(p, icon: Icons.schedule_rounded),
               ),
             );
           }),
@@ -497,7 +515,7 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Action Buttons (Cancel & Save) ----------------
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(TechPalette p) {
     return Obx(() {
       final isSaving = controller.isSaving.value;
       return Row(
@@ -508,15 +526,15 @@ class EditProfileView extends GetView<EditProfileController> {
               onPressed: isSaving ? null : controller.onBackPressed,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 52),
-                side: const BorderSide(color: Color(0xFF2D2D3D)),
+                side: BorderSide(color: p.borderStrong),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(
                 'cancel'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: p.textBody,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -535,7 +553,7 @@ class EditProfileView extends GetView<EditProfileController> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: kPurple.withValues(alpha: 0.2),
+                      color: p.purple.withValues(alpha: 0.2),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -588,7 +606,8 @@ class EditProfileView extends GetView<EditProfileController> {
 
   // ---------------- Shared Field Builders ----------------
 
-  Widget _buildFieldPrefixIcon({
+  Widget _buildFieldPrefixIcon(
+    TechPalette p, {
     IconData? icon,
     String? svgPath,
   }) {
@@ -603,17 +622,21 @@ class EditProfileView extends GetView<EditProfileController> {
                 height: 18,
                 fit: BoxFit.contain,
                 alignment: Alignment.center,
+                colorFilter: svgPath.endsWith('profile.svg')
+                    ? ColorFilter.mode(p.purple, BlendMode.srcIn)
+                    : null,
               )
             : Icon(
                 icon ?? Icons.info_outline,
-                color: kPurple,
+                color: p.purple,
                 size: 18,
               ),
       ),
     );
   }
 
-  Widget _buildEditableTextField({
+  Widget _buildEditableTextField(
+    TechPalette p, {
     required String label,
     required TextEditingController controller,
     required String hint,
@@ -629,14 +652,16 @@ class EditProfileView extends GetView<EditProfileController> {
       keyboardType: keyboardType,
       maxLines: maxLines,
       style: TextStyle(
-        color: enabled ? Colors.white : Colors.white54,
+        color: enabled ? p.textPrimary : p.textFaint,
         fontSize: 13.5,
       ),
       decoration: _getInputDecoration(
+        p,
         labelText: label,
         hintText: hint,
         enabled: enabled,
         prefixIcon: _buildFieldPrefixIcon(
+          p,
           icon: icon,
           svgPath: svgPath,
         ),
@@ -644,7 +669,8 @@ class EditProfileView extends GetView<EditProfileController> {
     );
   }
 
-  InputDecoration _getInputDecoration({
+  InputDecoration _getInputDecoration(
+    TechPalette p, {
     required String labelText,
     required String hintText,
     required Widget prefixIcon,
@@ -653,13 +679,13 @@ class EditProfileView extends GetView<EditProfileController> {
   }) {
     return InputDecoration(
       labelText: labelText,
-      labelStyle: const TextStyle(
-        color: AppColors.textSecondary,
+      labelStyle: TextStyle(
+        color: p.textSecondary,
         fontSize: 12,
       ),
       hintText: hintText,
-      hintStyle: const TextStyle(
-        color: Colors.white24,
+      hintStyle: TextStyle(
+        color: p.textMuted,
         fontSize: 12.5,
       ),
       prefixIcon: prefixIcon,
@@ -677,29 +703,29 @@ class EditProfileView extends GetView<EditProfileController> {
         maxHeight: 48,
       ),
       filled: true,
-      fillColor: enabled ? kFieldBg : kFieldBg.withValues(alpha: 0.45),
+      fillColor: enabled ? p.fieldBg : p.fieldBg.withValues(alpha: 0.55),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 14,
         vertical: 12,
       ),
       disabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: kBorder,
+        borderSide: BorderSide(
+          color: p.border,
           width: 1.0,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: kBorder,
+        borderSide: BorderSide(
+          color: p.border,
           width: 1.2,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: kPurple,
+        borderSide: BorderSide(
+          color: p.purple,
           width: 1.5,
         ),
       ),

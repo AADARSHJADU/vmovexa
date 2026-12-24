@@ -9,6 +9,7 @@ import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/profile/controllers/profile_controller.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/dashboard/controllers/dashboard_controller.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
 import 'package:vmovexa/app/modules/roles/government/goverment_profile/controller/goverment_profile_controller.dart';
@@ -105,6 +106,7 @@ class AccountSettingsController extends GetxController {
     required ValueChanged<String> onSaved,
     TextInputType keyboardType = TextInputType.text,
   }) {
+    final p = FleetOpPalette.current;
     final textController = TextEditingController(text: currentVal);
 
     Get.bottomSheet(
@@ -115,9 +117,10 @@ class AccountSettingsController extends GetxController {
           top: 20,
           bottom: MediaQuery.of(Get.context!).viewInsets.bottom + 20,
         ),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -128,14 +131,14 @@ class AccountSettingsController extends GetxController {
               children: [
                 Text(
                   'edit_field_title'.trParams({'field': title}),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -145,24 +148,24 @@ class AccountSettingsController extends GetxController {
               controller: textController,
               keyboardType: keyboardType,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: p.textPrimary, fontSize: 14),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
+                fillColor: p.inputBg,
                 hintText: 'enter_field_hint'.trParams({'field': title}),
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 13),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
+                  borderSide: BorderSide(color: p.indigo, width: 1.5),
                 ),
               ),
             ),
@@ -173,11 +176,11 @@ class AccountSettingsController extends GetxController {
                   child: OutlinedButton(
                     onPressed: () => Get.back(),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF334155)),
+                      side: BorderSide(color: p.borderStrong),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -191,7 +194,7 @@ class AccountSettingsController extends GetxController {
                       Get.back();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
+                      backgroundColor: p.indigo,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -209,12 +212,14 @@ class AccountSettingsController extends GetxController {
 
   /// Change profile avatar with Camera / Gallery selection sheet
   void changePhoto() {
+    final p = FleetOpPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -225,10 +230,10 @@ class AccountSettingsController extends GetxController {
               children: [
                 Text(
                   'upload_profile_photo_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -236,21 +241,21 @@ class AccountSettingsController extends GetxController {
             const SizedBox(height: 4),
             Text(
               'select_photo_source_avatar_desc'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x263B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF3B82F6), size: 22),
+                child: Icon(Icons.camera_alt_rounded, color: p.blue, size: 22),
               ),
-              title: Text('take_photo_camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('capture_photo_desc'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('take_photo_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('capture_photo_desc'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();
@@ -262,14 +267,14 @@ class AccountSettingsController extends GetxController {
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x2610B981),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 22),
+                child: Icon(Icons.photo_library_rounded, color: p.green, size: 22),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('pick_gallery_desc'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('pick_gallery_desc'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();
@@ -424,11 +429,12 @@ class AccountSettingsController extends GetxController {
   }
 
   void _openManualUrlDialog() {
+    final p = FleetOpPalette.current;
     final textController = TextEditingController(text: avatarUrl.value);
 
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -438,30 +444,30 @@ class AccountSettingsController extends GetxController {
             children: [
               Text(
                 'enter_avatar_url_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
                 'enter_avatar_url_desc'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 14),
               TextField(
                 controller: textController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   hintText: 'https://example.com/avatar.jpg',
-                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: p.indigo),
                   ),
                 ),
               ),
@@ -472,10 +478,10 @@ class AccountSettingsController extends GetxController {
                     child: OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF334155)),
+                        side: BorderSide(color: p.borderStrong),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
+                      child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -489,7 +495,7 @@ class AccountSettingsController extends GetxController {
                         Get.back();
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6366F1),
+                        backgroundColor: p.indigo,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       child: Text('apply'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),

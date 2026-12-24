@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../utils/driver_l10n.dart';
 import '../controller/driver_help_support_controller.dart';
@@ -8,25 +9,21 @@ import '../model/help_support_models.dart';
 class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
   const DriverHelpSupportView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x1AFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     final ScrollController scrollController = ScrollController();
     final GlobalKey guidesKey = GlobalKey();
     final GlobalKey faqsKey = GlobalKey();
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(context),
+              child: _buildHeader(context, p),
             ),
             Expanded(
               child: Obx(() {
@@ -40,18 +37,19 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
                 return RefreshIndicator(
                   color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView(
                     controller: scrollController,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     children: [
                       // 2. Red Transit Emergency SOS Hero Banner
-                      _buildEmergencySosBanner(content.contact),
+                      _buildEmergencySosBanner(content.contact, p),
                       const SizedBox(height: 16),
 
                 // 3. Quick Help 3-Tiles Grid
                 _buildQuickActionTiles(
+                  p: p,
                   onFaqsTap: () {
                     Scrollable.ensureVisible(
                       faqsKey.currentContext!,
@@ -73,16 +71,16 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
                 // 4. Standard Operating Procedures & Guides (4 Cards)
                 Container(key: guidesKey),
-                _buildSopGuidesSection(content.guides),
+                _buildSopGuidesSection(content.guides, p),
                 const SizedBox(height: 20),
 
                 // 5. Frequently Asked Questions (FAQs) Accordion with Live Search
                 Container(key: faqsKey),
-                _buildFaqsSection(),
+                _buildFaqsSection(p),
                 const SizedBox(height: 20),
 
                 // 6. Recent Support Tickets Preview
-                _buildRecentTicketsSection(),
+                _buildRecentTicketsSection(p),
                 const SizedBox(height: 32),
               ],
             ),
@@ -96,7 +94,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 }
 
   // ---------------- 1. Header ----------------
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -107,11 +105,12 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+                child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
               ),
             ),
             const SizedBox(width: 12),
@@ -123,8 +122,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     'driver_help_title'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: -0.3,
@@ -134,7 +133,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     'driver_help_subtitle'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -157,7 +156,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.gradientBlue.withOpacity(0.3),
+                        color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -196,21 +195,22 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Center(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.history_outlined, color: Colors.white70, size: 16),
+                        Icon(Icons.history_outlined, color: p.textSecondary, size: 16),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             'ticket_history'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -231,16 +231,16 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
   }
 
   // ---------------- 2. Emergency SOS Hero Banner ----------------
-  Widget _buildEmergencySosBanner(DriverContactInfo contact) {
+  Widget _buildEmergencySosBanner(DriverContactInfo contact, DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A1015),
+        color: p.isDark ? const Color(0xFF2A1015) : p.redPillBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE53935).withOpacity(0.4)),
+        border: Border.all(color: const Color(0xFFE53935).withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFE53935).withOpacity(0.12),
+            color: const Color(0xFFE53935).withValues(alpha: 0.12),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -260,7 +260,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFE53935).withOpacity(0.4),
+                      color: const Color(0xFFE53935).withValues(alpha: 0.4),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -278,13 +278,13 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE53935).withOpacity(0.25),
+                        color: const Color(0xFFE53935).withValues(alpha: p.isDark ? 0.25 : 0.15),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         DriverL10n.localizeHelpFallback(contact.badge).toUpperCase(),
-                        style: const TextStyle(
-                          color: Color(0xFFFF8A80),
+                        style: TextStyle(
+                          color: p.isDark ? const Color(0xFFFF8A80) : p.redText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -294,8 +294,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     const SizedBox(height: 4),
                     Text(
                       contact.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 14.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -303,7 +303,10 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     const SizedBox(height: 2),
                     Text(
                       DriverL10n.localizeHelpFallback(contact.description),
-                      style: const TextStyle(color: Color(0xFFFFCDD2), fontSize: 11),
+                      style: TextStyle(
+                        color: p.isDark ? const Color(0xFFFFCDD2) : p.redText,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -347,6 +350,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
   // ---------------- 3. Quick Action 3-Tiles ----------------
   Widget _buildQuickActionTiles({
+    required DriverPalette p,
     required VoidCallback onFaqsTap,
     required VoidCallback onGuidesTap,
     required VoidCallback onVideosTap,
@@ -357,7 +361,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
         'label': 'faqs'.tr,
         'sub': 'faqs_sub'.tr,
         'icon': Icons.help_outline_rounded,
-        'color': AppTheme.gradientBlue,
+        'color': p.blueText,
         'onTap': onFaqsTap,
       },
       {
@@ -371,7 +375,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
         'label': 'video_tutorials'.tr,
         'sub': '$videoCount ${'videos'.tr}',
         'icon': Icons.play_circle_outline_rounded,
-        'color': const Color(0xFF2ECC71),
+        'color': p.greenText,
         'onTap': onVideosTap,
       },
     ];
@@ -391,9 +395,10 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Column(
                 children: [
@@ -401,7 +406,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.15),
+                      color: color.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Center(
@@ -411,8 +416,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   const SizedBox(height: 8),
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -421,7 +426,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   const SizedBox(height: 2),
                   Text(
                     sub,
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: TextStyle(color: p.textSubtle, fontSize: 10),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -437,7 +442,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
   // ---------------- 4. SOP Guides Section ----------------
 
-  Widget _buildSopGuidesSection(List<DriverGuideItem> guides) {
+  Widget _buildSopGuidesSection(List<DriverGuideItem> guides, DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -449,8 +454,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 'sop_and_guides'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -465,8 +470,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
           'sop_and_guides_sub'.tr,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white38,
+          style: TextStyle(
+            color: p.textSubtle,
             fontSize: 11,
           ),
         ),
@@ -492,9 +497,10 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,7 +511,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: guide.iconColor.withOpacity(0.15),
+                            color: guide.iconColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
@@ -524,13 +530,13 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                           ),
                           decoration: BoxDecoration(
                             color: hasPdf
-                                ? const Color(0xFF2ECC71).withOpacity(0.15)
-                                : Colors.white.withOpacity(0.08),
+                                ? p.greenPillBg
+                                : p.subtleOverlay,
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: hasPdf
-                                  ? const Color(0xFF2ECC71).withOpacity(0.3)
-                                  : Colors.white.withOpacity(0.12),
+                                  ? p.green.withValues(alpha: 0.3)
+                                  : p.border,
                             ),
                           ),
                           child: Text(
@@ -538,8 +544,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                             maxLines: 1,
                             style: TextStyle(
                               color: hasPdf
-                                  ? const Color(0xFF2ECC71)
-                                  : Colors.white54,
+                                  ? p.greenText
+                                  : p.textMuted,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -555,8 +561,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       DriverL10n.localizeHelpFallback(guide.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -569,8 +575,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       DriverL10n.localizeHelpFallback(guide.desc),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textSubtle,
                         fontSize: 10,
                       ),
                     ),
@@ -581,9 +587,9 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                     Row(
                       children: [
                         if (hasPdf) ...[
-                          const Icon(
+                          Icon(
                             Icons.download_rounded,
-                            color: Color(0xFF60A5FA),
+                            color: p.blueSoftText,
                             size: 12,
                           ),
 
@@ -595,8 +601,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               softWrap: false,
-                              style: const TextStyle(
-                                color: Color(0xFF60A5FA),
+                              style: TextStyle(
+                                color: p.blueSoftText,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -605,9 +611,9 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
                           const SizedBox(width: 2),
 
-                          const Icon(
+                          Icon(
                             Icons.open_in_new_rounded,
-                            color: Color(0xFF60A5FA),
+                            color: p.blueSoftText,
                             size: 11,
                           ),
                         ] else ...[
@@ -616,16 +622,16 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                               'no_pdf_attached'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white38,
+                              style: TextStyle(
+                                color: p.textSubtle,
                                 fontSize: 9.5,
                               ),
                             ),
                           ),
 
-                          const Icon(
+                          Icon(
                             Icons.chevron_right,
-                            color: Colors.white24,
+                            color: p.iconMuted,
                             size: 14,
                           ),
                         ],
@@ -642,13 +648,14 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
   }
 
   // ---------------- 5. FAQs Accordion Section ----------------
-  Widget _buildFaqsSection() {
+  Widget _buildFaqsSection(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -670,15 +677,15 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   children: [
                     Text(
                       'driver_faqs_title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       'driver_faqs_sub'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                      style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -691,20 +698,20 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
             child: TextField(
               onChanged: controller.onSearchChanged,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 hintText: 'search_help_topics'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 18),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
+                prefixIcon: Icon(Icons.search, color: p.textSubtle, size: 18),
                 prefixIconConstraints: const BoxConstraints(minWidth: 26, minHeight: 18),
               ),
             ),
@@ -722,7 +729,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Text(
                     'no_faqs_match'.tr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                    style: TextStyle(color: p.textSubtle, fontSize: 12),
                   ),
                 ),
               );
@@ -738,10 +745,10 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                   duration: const Duration(milliseconds: 250),
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
-                    color: isOpen ? kFieldBg : const Color(0xFF13131C),
+                    color: isOpen ? p.fieldBg : (p.isDark ? const Color(0xFF13131C) : p.fieldBg.withValues(alpha: 0.6)),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isOpen ? AppTheme.gradientBlue.withOpacity(0.5) : kBorder,
+                      color: isOpen ? AppTheme.gradientBlue.withValues(alpha: 0.5) : p.border,
                     ),
                   ),
                   child: InkWell(
@@ -758,7 +765,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                                 child: Text(
                                   DriverL10n.localizeHelpFallback(faq.question),
                                   style: TextStyle(
-                                    color: isOpen ? Colors.white : Colors.white70,
+                                    color: isOpen ? p.textPrimary : p.textSecondary,
                                     fontSize: 12.5,
                                     fontWeight: isOpen ? FontWeight.bold : FontWeight.w500,
                                   ),
@@ -766,19 +773,19 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                               ),
                               Icon(
                                 isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                color: isOpen ? AppTheme.gradientBlue : Colors.white38,
+                                color: isOpen ? AppTheme.gradientBlue : p.textSubtle,
                                 size: 18,
                               ),
                             ],
                           ),
                           if (isOpen) ...[
                             const SizedBox(height: 8),
-                            const Divider(color: Colors.white12, height: 1),
+                            Divider(color: p.divider, height: 1),
                             const SizedBox(height: 8),
                             Text(
                               DriverL10n.localizeHelpFallback(faq.answer),
-                              style: const TextStyle(
-                                color: Colors.white60,
+                              style: TextStyle(
+                                color: p.textSecondary,
                                 fontSize: 11.5,
                                 height: 1.4,
                               ),
@@ -799,7 +806,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
 
   // ---------------- 6. Recent Support Tickets Preview ----------------
 
-  Widget _buildRecentTicketsSection() {
+  Widget _buildRecentTicketsSection(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -811,8 +818,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 'my_support_tickets'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -825,8 +832,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 'view_all'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.gradientBlue,
+                style: TextStyle(
+                  color: p.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -855,25 +862,26 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.confirmation_number_outlined,
-                      color: Colors.white24,
+                      color: p.iconMuted,
                       size: 36,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'no_support_tickets_yet'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -896,9 +904,10 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -907,7 +916,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: ticket.statusColor.withOpacity(0.15),
+                          color: ticket.statusColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
@@ -933,8 +942,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                                     ticket.code,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppTheme.gradientBlue,
+                                    style: TextStyle(
+                                      color: p.blueText,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -950,7 +959,7 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: ticket.statusColor.withOpacity(0.15),
+                                      color: ticket.statusColor.withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -977,15 +986,15 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.08),
+                                color: p.subtleOverlay,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 _getCategoryLabel(ticket.category),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 9.5,
                                 ),
                               ),
@@ -998,8 +1007,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                               ticket.subject,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1011,8 +1020,8 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                                 ticket.createdAt!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white38,
+                                style: TextStyle(
+                                  color: p.textSubtle,
                                   fontSize: 10,
                                 ),
                               ),
@@ -1024,9 +1033,9 @@ class DriverHelpSupportView extends GetView<DriverHelpSupportController> {
                       const SizedBox(width: 8),
 
                       // Arrow
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
-                        color: Colors.white38,
+                        color: p.textSubtle,
                         size: 18,
                       ),
                     ],

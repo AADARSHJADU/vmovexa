@@ -15,6 +15,7 @@ class StorageService extends GetxService {
   static const String _keyRole = 'vmovexa_current_role';
   static const String _keyLanguageCode = 'vmovexa_language_code';
   static const String _keyCountryCode = 'vmovexa_country_code';
+  static const String _keyThemeMode = 'vmovexa_theme_mode';
 
   Future<StorageService> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -95,6 +96,15 @@ class StorageService extends GetxService {
 
   String getCountryCode() {
     return _prefs.getString(_keyCountryCode) ?? 'US';
+  }
+
+  // Theme mode persistence ('light', 'dark', 'system')
+  Future<void> saveThemeMode(String mode) async {
+    await _prefs.setString(_keyThemeMode, mode);
+  }
+
+  String getThemeMode() {
+    return _prefs.getString(_keyThemeMode) ?? 'dark';
   }
 
   static const String _keyCampaignDraft = 'vmovexa_draft_campaign';

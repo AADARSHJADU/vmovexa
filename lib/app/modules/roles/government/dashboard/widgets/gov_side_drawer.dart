@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../controllers/government_dashboard_controller.dart';
@@ -13,6 +13,7 @@ class GovSideDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     final controller = Get.find<GovernmentDashboardController>();
     final authService = AuthService.to;
     final user = authService.currentUser;
@@ -25,15 +26,15 @@ class GovSideDrawer extends StatelessWidget {
         : '';
 
     return Drawer(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           children: [
             // 1. Top Drawer Header with Brand Logo & Close Button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1)),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: p.cardBorder, width: 1)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -51,7 +52,7 @@ class GovSideDrawer extends StatelessWidget {
                               'app_name'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                              style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                             ),
                           ),
                         ),
@@ -59,21 +60,21 @@ class GovSideDrawer extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                            color: p.violetPillBg,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+                            border: Border.all(color: p.violet.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             'gov_badge'.tr,
                             maxLines: 1,
-                            style: const TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.violetText, fontSize: 9, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.keyboard_double_arrow_left_rounded, color: Colors.white70, size: 24),
+                    icon: Icon(Icons.keyboard_double_arrow_left_rounded, color: p.iconSecondary, size: 24),
                     tooltip: 'collapse_menu'.tr,
                     onPressed: () => Get.back(),
                   ),
@@ -91,9 +92,10 @@ class GovSideDrawer extends StatelessWidget {
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.cardBorder, width: 1),
+                  border: Border.all(color: p.cardBorder, width: 1),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   children: [
@@ -105,7 +107,7 @@ class GovSideDrawer extends StatelessWidget {
                         gradient: const LinearGradient(
                           colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
                         ),
-                        border: Border.all(color: Colors.white24, width: 1.5),
+                        border: Border.all(color: p.borderStrong, width: 1.5),
                       ),
                       child: ClipOval(
                         child: avatarUrl.isNotEmpty
@@ -127,8 +129,8 @@ class GovSideDrawer extends StatelessWidget {
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF10B981),
+                                decoration: BoxDecoration(
+                                  color: p.green,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -138,8 +140,8 @@ class GovSideDrawer extends StatelessWidget {
                                   'official_state_agency'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xFF10B981),
+                                  style: TextStyle(
+                                    color: p.greenText,
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
@@ -151,8 +153,8 @@ class GovSideDrawer extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             officerName,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -161,8 +163,8 @@ class GovSideDrawer extends StatelessWidget {
                           ),
                           Text(
                             agencyName,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 10,
                             ),
                             maxLines: 1,
@@ -171,7 +173,7 @@ class GovSideDrawer extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 12),
+                    Icon(Icons.arrow_forward_ios_rounded, color: p.iconMuted, size: 12),
                   ],
                 ),
               ),
@@ -186,8 +188,9 @@ class GovSideDrawer extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   children: [
                     // --- OVERVIEW ---
-                    _buildSectionHeader('overview'.tr.toUpperCase()),
+                    _buildSectionHeader(p, 'overview'.tr.toUpperCase()),
                     _buildNavItem(
+                      p,
                       icon: Icons.dashboard_rounded,
                       title: 'dashboard'.tr,
                       isActive: currentIndex == 0,
@@ -200,8 +203,9 @@ class GovSideDrawer extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // --- PUBLIC SERVICES ---
-                    _buildSectionHeader('public_services'.tr),
+                    _buildSectionHeader(p, 'public_services'.tr),
                     _buildNavItem(
+                      p,
                       icon: Icons.campaign_rounded,
                       title: 'campaigns_hub'.tr,
                       isActive: currentIndex == 1,
@@ -211,6 +215,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.contact_mail_outlined,
                       title: 'leads.title'.tr,
                       onTap: () {
@@ -219,6 +224,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.add_circle_outline_rounded,
                       title: 'launch_new_campaign'.tr,
                       onTap: () {
@@ -227,10 +233,11 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.warning_amber_rounded,
                       title: 'emergency_broadcast'.tr,
                       badge: 'alert'.tr.toUpperCase(),
-                      badgeColor: const Color(0xFFEF4444),
+                      badgeColor: p.red,
                       isActive: currentIndex == 2,
                       onTap: () {
                         Get.back();
@@ -238,10 +245,11 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.radar_rounded,
                       title: 'sovereign_fleet_tracking'.tr,
                       badge: 'live'.tr.toUpperCase(),
-                      badgeColor: const Color(0xFF10B981),
+                      badgeColor: p.green,
                       onTap: () {
                         Get.back();
                         Get.toNamed(Routes.GOV_LIVE_TRACKING);
@@ -251,8 +259,9 @@ class GovSideDrawer extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // --- ANALYTICS & REPORTS ---
-                    _buildSectionHeader('analytics_and_reports'.tr),
+                    _buildSectionHeader(p, 'analytics_and_reports'.tr),
                     _buildNavItem(
+                      p,
                       icon: Icons.analytics_outlined,
                       title: 'transit_analytics'.tr,
                       isActive: currentIndex == 3,
@@ -262,6 +271,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.insert_chart_outlined_rounded,
                       title: 'gov_reports.compliance_reports'.tr,
                       onTap: () {
@@ -273,8 +283,9 @@ class GovSideDrawer extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // --- BILLING & ALERTS ---
-                    _buildSectionHeader('billing_and_alerts'.tr),
+                    _buildSectionHeader(p, 'billing_and_alerts'.tr),
                     _buildNavItem(
+                      p,
                       icon: Icons.receipt_long_outlined,
                       title: 'billing_and_invoices'.tr,
                       onTap: () {
@@ -283,6 +294,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.notifications_none_rounded,
                       title: 'alerts_and_messages'.tr,
                       onTap: () {
@@ -294,8 +306,9 @@ class GovSideDrawer extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // --- ACCOUNT & LEGAL ---
-                    _buildSectionHeader('account_and_legal'.tr),
+                    _buildSectionHeader(p, 'account_and_legal'.tr),
                     _buildNavItem(
+                      p,
                       icon: Icons.person_outline_rounded,
                       title: 'profile'.tr,
                       isActive: currentIndex == 4,
@@ -305,6 +318,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.settings_outlined,
                       title: 'account_settings'.tr,
                       onTap: () {
@@ -313,6 +327,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.help_outline_rounded,
                       title: 'help_and_docs'.tr,
                       onTap: () {
@@ -321,6 +336,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.language_rounded,
                       title: 'change_language'.tr,
                       onTap: () {
@@ -329,6 +345,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.privacy_tip_outlined,
                       title: 'privacy_policy'.tr,
                       onTap: () {
@@ -337,6 +354,7 @@ class GovSideDrawer extends StatelessWidget {
                       },
                     ),
                     _buildNavItem(
+                      p,
                       icon: Icons.description_outlined,
                       title: 'terms_conditions'.tr,
                       onTap: () {
@@ -352,8 +370,8 @@ class GovSideDrawer extends StatelessWidget {
             // 4. Logout Portal Footer
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1)),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: p.cardBorder, width: 1)),
               ),
               child: InkWell(
                 onTap: () {
@@ -364,22 +382,22 @@ class GovSideDrawer extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                    color: p.redPillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                    border: Border.all(color: p.red.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
+                      Icon(Icons.logout_rounded, color: p.redText, size: 18),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           'logout'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFEF4444),
+                          style: TextStyle(
+                            color: p.redText,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -396,13 +414,13 @@ class GovSideDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(GovPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 10, top: 8, bottom: 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF64748B),
+        style: TextStyle(
+          color: p.textMuted,
           fontSize: 9.5,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.1,
@@ -411,7 +429,8 @@ class GovSideDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem({
+  Widget _buildNavItem(
+    GovPalette p, {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
@@ -437,7 +456,7 @@ class GovSideDrawer extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
         leading: Icon(
           icon,
-          color: isActive ? Colors.white : const Color(0xFF94A3B8),
+          color: isActive ? Colors.white : p.textSecondary,
           size: 19,
         ),
         title: Text(
@@ -445,7 +464,7 @@ class GovSideDrawer extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isActive ? Colors.white : const Color(0xFFCBD5E1),
+            color: isActive ? Colors.white : p.textBody,
             fontSize: 12,
             fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
           ),
@@ -454,14 +473,14 @@ class GovSideDrawer extends StatelessWidget {
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (badgeColor ?? const Color(0xFF3B82F6)).withValues(alpha: 0.2),
+                  color: (badgeColor ?? p.blue).withValues(alpha: p.isDark ? 0.2 : 0.12),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: badgeColor ?? const Color(0xFF3B82F6), width: 0.8),
+                  border: Border.all(color: badgeColor ?? p.blue, width: 0.8),
                 ),
                 child: Text(
                   badge,
                   style: TextStyle(
-                    color: badgeColor ?? const Color(0xFF3B82F6),
+                    color: badgeColor ?? p.blueText,
                     fontSize: 8.5,
                     fontWeight: FontWeight.bold,
                   ),

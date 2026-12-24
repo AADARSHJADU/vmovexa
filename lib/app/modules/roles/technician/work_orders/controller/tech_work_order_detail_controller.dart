@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import 'tech_work_orders_controller.dart';
 
@@ -107,8 +108,9 @@ class TechWorkOrderDetailController extends GetxController {
   /// Format SLA status and countdown matching Web formatSlaCountdown
   Map<String, dynamic> get slaInfo {
     final ord = order.value;
+    final p = TechPalette.current;
     if (ord == null) {
-      return {'type': 'none', 'text': '—', 'color': Colors.white38, 'bg': Colors.transparent, 'icon': null};
+      return {'type': 'none', 'text': '—', 'color': p.textMuted, 'bg': Colors.transparent, 'icon': null};
     }
 
     final st = ord.status.toLowerCase();
@@ -116,19 +118,19 @@ class TechWorkOrderDetailController extends GetxController {
       return {
         'type': 'resolved',
         'text': 'sla_resolved'.tr,
-        'color': const Color(0xFF10B981),
-        'bg': const Color(0xFF10B981).withValues(alpha: 0.15),
+        'color': p.greenText,
+        'bg': p.greenPillBg,
         'icon': Icons.check_circle_rounded,
       };
     }
 
     if (ord.slaDueAt == null || ord.slaDueAt!.isEmpty) {
-      return {'type': 'none', 'text': '—', 'color': Colors.white38, 'bg': Colors.transparent, 'icon': null};
+      return {'type': 'none', 'text': '—', 'color': p.textMuted, 'bg': Colors.transparent, 'icon': null};
     }
 
     final due = DateTime.tryParse(ord.slaDueAt!);
     if (due == null) {
-      return {'type': 'none', 'text': '—', 'color': Colors.white38, 'bg': Colors.transparent, 'icon': null};
+      return {'type': 'none', 'text': '—', 'color': p.textMuted, 'bg': Colors.transparent, 'icon': null};
     }
 
     final now = DateTime.now();
@@ -141,8 +143,8 @@ class TechWorkOrderDetailController extends GetxController {
       return {
         'type': 'overdue',
         'text': '${'sla_overdue_by'.tr} $timeStr',
-        'color': const Color(0xFFEF4444),
-        'bg': const Color(0xFFEF4444).withValues(alpha: 0.16),
+        'color': p.redText,
+        'bg': p.redPillBg,
         'icon': Icons.warning_amber_rounded,
       };
     } else {
@@ -154,8 +156,8 @@ class TechWorkOrderDetailController extends GetxController {
       return {
         'type': 'pending',
         'text': '$timeStr ${'sla_left'.tr}',
-        'color': isUrgent ? const Color(0xFFF59E0B) : const Color(0xFF38BDF8),
-        'bg': (isUrgent ? const Color(0xFFF59E0B) : const Color(0xFF38BDF8)).withValues(alpha: 0.15),
+        'color': isUrgent ? p.amberText : p.cyanText,
+        'bg': isUrgent ? p.amberPillBg : p.cyanPillBg,
         'icon': Icons.access_time_rounded,
       };
     }

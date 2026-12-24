@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import '../../../../../data/models/government_models.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../controllers/gov_live_tracking_controller.dart';
 
@@ -12,33 +12,34 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isInitialLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+            return Center(
+              child: CircularProgressIndicator(color: p.blue),
             );
           }
 
           return RefreshIndicator(
             onRefresh: () => controller.fetchTracking(),
-            color: const Color(0xFF3B82F6),
-            backgroundColor: AppColors.cardBg,
+            color: p.blue,
+            backgroundColor: p.cardBg,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeaderBanner(),
+                  _buildHeaderBanner(p),
                   const SizedBox(height: 16),
-                  _buildTopControlsCard(),
+                  _buildTopControlsCard(p),
                   const SizedBox(height: 16),
-                  _buildInteractiveMapCard(),
+                  _buildInteractiveMapCard(p),
                   const SizedBox(height: 16),
-                  _buildFleetListSection(),
+                  _buildFleetListSection(p),
                 ],
               ),
             ),
@@ -51,12 +52,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   // ==========================================
   // 1. HEADER BANNER
   // ==========================================
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(GovPalette p) {
     return Container(
       padding: const EdgeInsets.only(bottom: 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: AppColors.cardBorder, width: 1.2),
+          bottom: BorderSide(color: p.cardBorder, width: 1.2),
         ),
       ),
       child: Column(
@@ -71,11 +72,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
+                    boxShadow: p.cardShadows,
                   ),
-                  child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                  child: Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 20),
                 ),
               ),
               const SizedBox(width: 12),
@@ -85,8 +87,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   children: [
                     Text(
                       'gov_tracking.breadcrumb'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
@@ -97,8 +99,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     const SizedBox(height: 2),
                     Text(
                       'gov_tracking.title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                       ),
@@ -117,9 +119,9 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                      color: p.greenPillBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
+                      border: Border.all(color: p.green.withValues(alpha: 0.45)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -127,8 +129,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF10B981),
+                          decoration: BoxDecoration(
+                            color: p.green,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -138,8 +140,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             '${controller.statWithGps} ${'gov_tracking.on_live_gps_badge'.tr}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF34D399),
+                            style: TextStyle(
+                              color: p.greenText,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -158,16 +160,17 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
+                    boxShadow: p.cardShadows,
                   ),
                   child: controller.trackingLoading.value
-                      ? const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
+                      ? Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.blueText),
                         )
-                      : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 19),
+                      : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 19),
                 ),
               ),
             ],
@@ -180,22 +183,22 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             children: [
               Text(
                 '${controller.statTotal} ${'gov_tracking.buses_label'.tr}',
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
-              const Text('·', style: TextStyle(color: AppColors.textMuted)),
+              Text('·', style: TextStyle(color: p.textMuted)),
               Text(
                 '${controller.statBroadcasting} ${'gov_tracking.status_broadcasting'.tr}',
-                style: const TextStyle(color: Color(0xFF34D399), fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.greenText, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
-              const Text('·', style: TextStyle(color: AppColors.textMuted)),
+              Text('·', style: TextStyle(color: p.textMuted)),
               Text(
                 '${controller.statStandby} ${'gov_tracking.status_standby'.tr}',
-                style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.amberText, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
-              const Text('·', style: TextStyle(color: AppColors.textMuted)),
+              Text('·', style: TextStyle(color: p.textMuted)),
               Text(
                 '${controller.statWithGps} ${'gov_tracking.on_live_gps_badge'.tr}',
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.blueText, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -207,7 +210,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   // ==========================================
   // 2. TOP CONTROLS CARD (Vehicle + Route + Pills + Current Location/ETA)
   // ==========================================
-  Widget _buildTopControlsCard() {
+  Widget _buildTopControlsCard(GovPalette p) {
     final options = controller.vehicleOptions;
     final filteredOpts = controller.filteredVehicleOptions;
     final activeId = controller.activeVehicleId.value;
@@ -223,9 +226,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,14 +241,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 17),
+                    Icon(Icons.directions_bus_rounded, color: p.blueText, size: 17),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         'gov_tracking.vehicle_number'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -260,12 +264,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       'gov_tracking.show_all_buses'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                         decoration: TextDecoration.underline,
-                        decorationColor: Color(0xFF60A5FA),
+                        decorationColor: p.blueText,
                       ),
                     ),
                   ),
@@ -279,22 +283,22 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           Container(
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.vehicleSearchController,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 hintText: 'gov_tracking.search_vehicle_number'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 11),
                 suffixIcon: controller.vehicleSearchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 17),
+                        icon: Icon(Icons.close_rounded, color: p.textMuted, size: 17),
                         onPressed: controller.clearVehicleSearch,
                       )
                     : null,
@@ -308,17 +312,17 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: dropdownVehicleValue,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF161B26),
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
+                dropdownColor: p.elevatedBg,
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
+                icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textSecondary),
                 items: [
                   DropdownMenuItem<String>(
                     value: '',
@@ -349,7 +353,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             const SizedBox(height: 6),
             Text(
               'gov_tracking.no_vehicle_found'.tr,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+              style: TextStyle(color: p.textSecondary, fontSize: 11.5),
             ),
           ],
 
@@ -358,14 +362,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           // Select Transit Route Label + Dropdown
           Row(
             children: [
-              const Icon(Icons.alt_route_rounded, color: AppColors.textSecondary, size: 17),
+              Icon(Icons.alt_route_rounded, color: p.textSecondary, size: 17),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'gov_tracking.select_route'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -375,17 +379,17 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: validRoute,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF161B26),
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
+                dropdownColor: p.elevatedBg,
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
+                icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textSecondary),
                 items: [
                   DropdownMenuItem<String>(
                     value: 'all',
@@ -418,6 +422,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               child: Row(
                 children: [
                   _buildVehiclePill(
+                    p: p,
                     label: '${'gov_tracking.tab_all'.tr} (${options.length})',
                     selected: activeId == null || activeId.isEmpty,
                     showDot: false,
@@ -430,6 +435,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: _buildVehiclePill(
+                        p: p,
                         label: v.id,
                         selected: isSel,
                         showDot: true,
@@ -445,7 +451,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           ],
 
           const SizedBox(height: 14),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.cardBorder, height: 1),
           const SizedBox(height: 14),
 
           // Row 2: Current Location Input + Set Location + Auto Fetch + Pick on Map
@@ -455,12 +461,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, color: Color(0xFF818CF8), size: 17),
+                    Icon(Icons.location_on_outlined, color: p.indigoText, size: 17),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'gov_tracking.current_location_eta'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -475,8 +481,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     padding: const EdgeInsets.only(left: 8),
                     child: Text(
                       'gov_tracking.clear'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFFF87171),
+                      style: TextStyle(
+                        color: p.redText,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -490,19 +496,19 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           Container(
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.locationInputController,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               onChanged: controller.onLocationInputChanged,
               onSubmitted: (_) => controller.handleManualLocationSubmit(),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 hintText: 'gov_tracking.location_placeholder'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               ),
@@ -514,9 +520,9 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             Container(
               margin: const EdgeInsets.only(top: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF161B26),
+                color: p.elevatedBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.borderStrong),
               ),
               constraints: const BoxConstraints(maxHeight: 210),
               child: controller.searchingPlaces.value && controller.placeSuggestions.isEmpty
@@ -524,15 +530,15 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          const SizedBox(
+                          SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: p.blueText),
                           ),
                           const SizedBox(width: 10),
                           Text(
                             'gov_tracking.loading'.tr,
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            style: TextStyle(color: p.textSecondary, fontSize: 12),
                           ),
                         ],
                       ),
@@ -541,7 +547,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       itemCount: controller.placeSuggestions.length,
-                      separatorBuilder: (_, _) => const Divider(color: Color(0xFF283044), height: 1),
+                      separatorBuilder: (_, _) => Divider(color: p.divider, height: 1),
                       itemBuilder: (ctx, idx) {
                         final place = controller.placeSuggestions[idx];
                         return InkWell(
@@ -553,8 +559,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                               children: [
                                 Text(
                                   place.name.isNotEmpty ? place.name : place.formattedAddress,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -565,7 +571,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                   const SizedBox(height: 2),
                                   Text(
                                     place.formattedAddress,
-                                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -661,10 +667,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     height: 40,
                     decoration: BoxDecoration(
                       gradient: controller.isPickingOnMap.value ? AppTheme.primaryGradient : null,
-                      color: controller.isPickingOnMap.value ? null : const Color(0xFF1E293B),
+                      color: controller.isPickingOnMap.value ? null : p.elevatedBg,
                       borderRadius: BorderRadius.circular(11),
                       border: Border.all(
-                        color: controller.isPickingOnMap.value ? Colors.transparent : const Color(0xFF334155),
+                        color: controller.isPickingOnMap.value ? Colors.transparent : p.borderStrong,
                       ),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -673,7 +679,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       children: [
                         Icon(
                           Icons.push_pin_rounded,
-                          color: controller.isPickingOnMap.value ? Colors.white : const Color(0xFF818CF8),
+                          color: controller.isPickingOnMap.value ? Colors.white : p.indigoText,
                           size: 15,
                         ),
                         const SizedBox(width: 5),
@@ -682,7 +688,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             controller.isPickingOnMap.value
                                 ? 'gov_tracking.tap_map_cancel'.tr
                                 : 'gov_tracking.pick_on_map'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: controller.isPickingOnMap.value ? Colors.white : p.textPrimary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -699,14 +709,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             const SizedBox(height: 8),
             Text(
               'gov_tracking.tap_map_hint'.tr,
-              style: const TextStyle(color: Color(0xFF818CF8), fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.indigoText, fontSize: 11.5, fontWeight: FontWeight.w600),
             ),
           ],
 
           // Live ETA & Distance Measurement Strip
           if (controller.userLocation.value != null) ...[
             const SizedBox(height: 12),
-            _buildEtaMeasurementStrip(),
+            _buildEtaMeasurementStrip(p),
           ],
         ],
       ),
@@ -714,6 +724,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   }
 
   Widget _buildVehiclePill({
+    required GovPalette p,
     required String label,
     required bool selected,
     required bool showDot,
@@ -728,10 +739,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : AppColors.inputBg,
+          color: selected ? null : p.inputBg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? Colors.transparent : AppColors.cardBorder,
+            color: selected ? Colors.transparent : p.cardBorder,
           ),
         ),
         child: Row(
@@ -742,7 +753,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: hasGps ? const Color(0xFF34D399) : const Color(0xFF64748B),
+                  color: hasGps ? p.greenText : p.textMuted,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -751,7 +762,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : const Color(0xFFE2E8F0),
+                color: selected ? Colors.white : p.textSecondary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
                 fontFamily: monospace ? 'monospace' : null,
@@ -763,7 +774,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildEtaMeasurementStrip() {
+  Widget _buildEtaMeasurementStrip(GovPalette p) {
     final uLoc = controller.userLocation.value!;
     final bus = controller.activeVehicle;
     final eta = controller.etaInfo.value;
@@ -772,19 +783,19 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1B4B).withValues(alpha: 0.45),
+        color: p.indigoPillBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF4F46E5).withValues(alpha: 0.45)),
+        border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
       ),
       child: bus == null
           ? Row(
               children: [
-                const Icon(Icons.directions_bus_rounded, color: Color(0xFF818CF8), size: 18),
+                Icon(Icons.directions_bus_rounded, color: p.indigoText, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${'gov_tracking.select_bus_for_eta'.tr}: ${uLoc.label}. ${'gov_tracking.choose_vehicle_above'.tr}',
-                    style: const TextStyle(color: Color(0xFFE0E7FF), fontSize: 11.5, height: 1.35),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11.5, height: 1.35),
                   ),
                 ),
               ],
@@ -792,12 +803,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           : (bus.lat == null || bus.lng == null)
               ? Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 18),
+                    Icon(Icons.warning_amber_rounded, color: p.amberText, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         '${bus.id} ${'gov_tracking.no_gps_for_eta'.tr}',
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5, height: 1.35),
+                        style: TextStyle(color: p.amberText, fontSize: 11.5, height: 1.35),
                       ),
                     ),
                   ],
@@ -810,7 +821,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                         Expanded(
                           child: Row(
                             children: [
-                              const Icon(Icons.access_time_rounded, color: Color(0xFF818CF8), size: 17),
+                              Icon(Icons.access_time_rounded, color: p.indigoText, size: 17),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Column(
@@ -818,8 +829,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                   children: [
                                     Text(
                                       'gov_tracking.estimated_time'.tr.toUpperCase(),
-                                      style: const TextStyle(
-                                        color: Color(0xFFA5B4FC),
+                                      style: TextStyle(
+                                        color: p.indigoText,
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -828,8 +839,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                       controller.etaLoading.value
                                           ? 'gov_tracking.calculating'.tr
                                           : (eta?.formattedDuration ?? '—'),
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 15,
                                         fontWeight: FontWeight.w900,
                                       ),
@@ -840,7 +851,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             ],
                           ),
                         ),
-                        Container(width: 1, height: 28, color: const Color(0xFF4F46E5).withValues(alpha: 0.4)),
+                        Container(width: 1, height: 28, color: p.indigo.withValues(alpha: 0.4)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -848,16 +859,16 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             children: [
                               Text(
                                 'gov_tracking.distance'.tr.toUpperCase(),
-                                style: const TextStyle(
-                                  color: Color(0xFFA5B4FC),
+                                style: TextStyle(
+                                  color: p.indigoText,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               Text(
                                 eta != null ? '${eta.distanceKm} ${'km_short'.tr}' : '—',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'monospace',
@@ -871,7 +882,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     const SizedBox(height: 8),
                     Text(
                       '${bus.id} (${bus.displaySpeed}) → ${uLoc.label}',
-                      style: const TextStyle(color: Color(0xFFC7D2FE), fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -884,9 +895,9 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.cardBg,
+                                color: p.cardBg,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFF4F46E5).withValues(alpha: 0.5)),
+                                border: Border.all(color: p.indigo.withValues(alpha: 0.45)),
                               ),
                               child: Text(
                                 eta.mode == 'google_routes'
@@ -894,8 +905,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                     : '${'gov_tracking.estimated_eta'.tr} (${eta.assumedSpeedKmh} ${'kmh_unit'.tr})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFA5B4FC),
+                                style: TextStyle(
+                                  color: p.indigoText,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -912,16 +923,16 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: AppColors.cardBg,
+                                color: p.cardBg,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFF334155)),
+                                border: Border.all(color: p.borderStrong),
                               ),
                               child: Text(
                                 'gov_tracking.recalculate'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -939,7 +950,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   // ==========================================
   // 3. INTERACTIVE MAP HERO CARD
   // ==========================================
-  Widget _buildInteractiveMapCard() {
+  Widget _buildInteractiveMapCard(GovPalette p) {
     final activeId = controller.activeVehicleId.value;
     final pins = controller.visibleMapPins;
     final activeBus = controller.activeVehicle;
@@ -957,9 +968,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -970,8 +982,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               Container(
                 width: 9,
                 height: 9,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF3B82F6),
+                decoration: BoxDecoration(
+                  color: p.blue,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -981,7 +993,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   activeId != null && activeId.isNotEmpty
                       ? '${'gov_tracking.showing_single_bus'.tr}: $activeId'
                       : '${'gov_tracking.showing_all_buses'.tr} (${pins.length})',
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -992,14 +1004,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.center_focus_strong_rounded, color: Color(0xFF60A5FA), size: 15),
+                      Icon(Icons.center_focus_strong_rounded, color: p.blueText, size: 15),
                       const SizedBox(width: 5),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 115),
@@ -1007,7 +1019,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                           'gov_tracking.center_map'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -1024,9 +1036,9 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: layers.map((l) {
@@ -1042,7 +1054,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       child: Text(
                         l['label']!,
                         style: TextStyle(
-                          color: isSel ? Colors.white : AppColors.textSecondary,
+                          color: isSel ? Colors.white : p.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1062,10 +1074,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: controller.isPickingOnMap.value ? const Color(0xFF818CF8) : AppColors.cardBorder,
+                color: controller.isPickingOnMap.value ? p.indigoText : p.cardBorder,
                 width: controller.isPickingOnMap.value ? 1.8 : 1.0,
               ),
-              color: const Color(0xFF090D16),
+              color: p.darkSurface,
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
@@ -1125,9 +1137,9 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.94),
+                          color: p.cardBg.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.55)),
+                          border: Border.all(color: p.amber.withValues(alpha: 0.55)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1135,14 +1147,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(color: Color(0xFFFBBF24), shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: p.amberText, shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
                                 '${activeBus.id}: ${'gov_tracking.waiting_gps_signal'.tr}',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1162,7 +1174,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           // Selected Vehicle Summary Bar Below Map
           if (activeBus != null) ...[
             const SizedBox(height: 12),
-            _buildSelectedVehicleSummaryBar(activeBus),
+            _buildSelectedVehicleSummaryBar(p, activeBus),
           ],
         ],
       ),
@@ -1272,14 +1284,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildSelectedVehicleSummaryBar(LiveTrackingVehicle v) {
+  Widget _buildSelectedVehicleSummaryBar(GovPalette p, LiveTrackingVehicle v) {
     final sig = controller.formatSignal(v.signal);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1291,8 +1303,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   v.id,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w900,
                     fontFamily: 'monospace',
@@ -1300,14 +1312,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(flex: 0, child: _buildStatusBadge(v.screenStatus)),
+              Flexible(flex: 0, child: _buildStatusBadge(p, v.screenStatus)),
               const Spacer(),
               InkWell(
                 onTap: () => controller.selectVehicle(null),
                 borderRadius: BorderRadius.circular(8),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 17),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(Icons.close_rounded, color: p.textSecondary, size: 17),
                 ),
               ),
             ],
@@ -1315,7 +1327,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           const SizedBox(height: 4),
           Text(
             v.displayRoute,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 11.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1330,11 +1342,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   children: [
                     TextSpan(
                       text: '${'gov_tracking.driver'.tr}: ',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: p.textSecondary),
                     ),
                     TextSpan(
                       text: v.displayDriver,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -1345,12 +1357,12 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   children: [
                     TextSpan(
                       text: '${'gov_tracking.speed'.tr}: ',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: p.textSecondary),
                     ),
                     TextSpan(
                       text: v.displaySpeed,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
                       ),
@@ -1365,7 +1377,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               if (v.campaign != null && v.campaign!.trim().isNotEmpty && v.campaign != '—')
                 Text(
                   v.campaign!,
-                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.blueText, fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
             ],
           ),
@@ -1377,7 +1389,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   // ==========================================
   // 4. FLEET LIST SECTION (Search + Status Tabs + Card/Table + Pagination)
   // ==========================================
-  Widget _buildFleetListSection() {
+  Widget _buildFleetListSection(GovPalette p) {
     final vehicles = controller.vehicles;
     final activeId = controller.activeVehicleId.value;
     final selStatus = controller.selectedStatus.value;
@@ -1391,9 +1403,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1402,22 +1415,22 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               Container(
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: AppColors.inputBorder),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: TextField(
                   controller: controller.listSearchController,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                    prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                     hintText: 'gov_tracking.search_ph'.tr,
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 11),
                     suffixIcon: controller.searchQuery.value.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 17),
+                            icon: Icon(Icons.close_rounded, color: p.textMuted, size: 17),
                             onPressed: controller.clearListSearch,
                           )
                         : null,
@@ -1444,16 +1457,16 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
                                   gradient: isSel ? AppTheme.primaryGradient : null,
-                                  color: isSel ? null : AppColors.inputBg,
+                                  color: isSel ? null : p.inputBg,
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: isSel ? Colors.transparent : AppColors.cardBorder,
+                                    color: isSel ? Colors.transparent : p.cardBorder,
                                   ),
                                 ),
                                 child: Text(
                                   controller.localizedStatus(status),
                                   style: TextStyle(
-                                    color: isSel ? Colors.white : AppColors.textSecondary,
+                                    color: isSel ? Colors.white : p.textSecondary,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1470,20 +1483,22 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   Container(
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildViewModeBtn(
+                          p: p,
                           icon: Icons.grid_view_rounded,
                           selected: isCard,
                           onTap: () => controller.viewMode.value = 'card',
                         ),
                         const SizedBox(width: 3),
                         _buildViewModeBtn(
+                          p: p,
                           icon: Icons.table_rows_rounded,
                           selected: !isCard,
                           onTap: () => controller.viewMode.value = 'table',
@@ -1500,27 +1515,28 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
 
         // Vehicle List (Card or Table)
         if (vehicles.isEmpty && !controller.trackingLoading.value)
-          _buildEmptyStateCard()
+          _buildEmptyStateCard(p)
         else if (isCard)
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: vehicles.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, idx) => _buildVehicleCard(vehicles[idx], isSelected: activeId == vehicles[idx].id),
+            itemBuilder: (_, idx) => _buildVehicleCard(p, vehicles[idx], isSelected: activeId == vehicles[idx].id),
           )
         else
-          _buildVehiclesTable(vehicles, activeId),
+          _buildVehiclesTable(p, vehicles, activeId),
 
         const SizedBox(height: 14),
 
         // Pagination Footer
-        _buildPaginationCard(pag, vehicles.length),
+        _buildPaginationCard(p, pag, vehicles.length),
       ],
     );
   }
 
   Widget _buildViewModeBtn({
+    required GovPalette p,
     required IconData icon,
     required bool selected,
     required VoidCallback onTap,
@@ -1537,13 +1553,13 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
         child: Icon(
           icon,
           size: 16,
-          color: selected ? Colors.white : AppColors.textSecondary,
+          color: selected ? Colors.white : p.textSecondary,
         ),
       ),
     );
   }
 
-  Widget _buildVehicleCard(LiveTrackingVehicle v, {required bool isSelected}) {
+  Widget _buildVehicleCard(GovPalette p, LiveTrackingVehicle v, {required bool isSelected}) {
     final sig = controller.formatSignal(v.signal);
     return InkWell(
       onTap: () => controller.selectVehicle(v.id),
@@ -1551,12 +1567,13 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+            color: isSelected ? p.blue : p.cardBorder,
             width: isSelected ? 1.8 : 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -1566,11 +1583,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                    border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                   ),
-                  child: const Icon(Icons.directions_bus_rounded, color: Color(0xFF60A5FA), size: 19),
+                  child: Icon(Icons.directions_bus_rounded, color: p.blueText, size: 19),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1579,8 +1596,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     children: [
                       Text(
                         v.id,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -1591,7 +1608,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       const SizedBox(height: 2),
                       Text(
                         v.displayRoute,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1599,11 +1616,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _buildStatusBadge(v.screenStatus),
+                _buildStatusBadge(p, v.screenStatus),
               ],
             ),
             const SizedBox(height: 10),
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(color: p.cardBorder, height: 1),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1617,11 +1634,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                       children: [
                         TextSpan(
                           text: '${'gov_tracking.driver'.tr}: ',
-                          style: const TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(color: p.textSecondary),
                         ),
                         TextSpan(
                           text: v.displayDriver,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -1637,8 +1654,8 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                         v.displaySpeed,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -1662,29 +1679,30 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildVehiclesTable(List<LiveTrackingVehicle> vehicles, String? activeId) {
+  Widget _buildVehiclesTable(GovPalette p, List<LiveTrackingVehicle> vehicles, String? activeId) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowColor: WidgetStateProperty.all(AppColors.inputBg),
+          headingRowColor: WidgetStateProperty.all(p.inputBg),
           dataRowMinHeight: 48,
           dataRowMaxHeight: 56,
           columnSpacing: 18,
           showCheckboxColumn: false,
           columns: [
-            DataColumn(label: _tableHeader('gov_tracking.col_vehicle_id'.tr)),
-            DataColumn(label: _tableHeader('gov_tracking.col_route'.tr)),
-            DataColumn(label: _tableHeader('gov_tracking.col_driver'.tr)),
-            DataColumn(label: _tableHeader('gov_tracking.col_speed'.tr)),
-            DataColumn(label: _tableHeader('gov_tracking.col_gps_signal'.tr)),
-            DataColumn(label: _tableHeader('gov_tracking.col_status'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_vehicle_id'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_route'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_driver'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_speed'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_gps_signal'.tr)),
+            DataColumn(label: _tableHeader(p, 'gov_tracking.col_status'.tr)),
           ],
           rows: vehicles.map((v) {
             final sig = controller.formatSignal(v.signal);
@@ -1692,15 +1710,15 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             return DataRow(
               selected: isSel,
               color: WidgetStateProperty.resolveWith<Color?>(
-                (states) => isSel ? const Color(0xFF3B82F6).withValues(alpha: 0.14) : null,
+                (states) => isSel ? p.bluePillBg : null,
               ),
               onSelectChanged: (_) => controller.selectVehicle(v.id),
               cells: [
                 DataCell(
                   Text(
                     v.id,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'monospace',
                       fontSize: 12,
@@ -1712,7 +1730,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     width: 150,
                     child: Text(
                       v.displayRoute,
-                      style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12),
+                      style: TextStyle(color: p.textSecondary, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1721,13 +1739,13 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                 DataCell(
                   Text(
                     v.displayDriver,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    style: TextStyle(color: p.textSecondary, fontSize: 12),
                   ),
                 ),
                 DataCell(
                   Text(
                     v.displaySpeed,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontFamily: 'monospace', fontSize: 12),
                   ),
                 ),
                 DataCell(
@@ -1736,7 +1754,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
                     style: TextStyle(color: sig.color, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
-                DataCell(_buildStatusBadge(v.screenStatus)),
+                DataCell(_buildStatusBadge(p, v.screenStatus)),
               ],
             );
           }).toList(),
@@ -1745,11 +1763,11 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _tableHeader(String text) {
+  Widget _tableHeader(GovPalette p, String text) {
     return Text(
       text.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.textSecondary,
+      style: TextStyle(
+        color: p.textSecondary,
         fontSize: 10.5,
         fontWeight: FontWeight.bold,
         letterSpacing: 0.4,
@@ -1757,23 +1775,23 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(GovPalette p, String status) {
     final normalized = status.trim().toLowerCase();
     Color bg;
     Color border;
     Color fg;
     if (normalized == 'broadcasting') {
-      bg = const Color(0xFF10B981).withValues(alpha: 0.14);
-      border = const Color(0xFF10B981).withValues(alpha: 0.4);
-      fg = const Color(0xFF34D399);
+      bg = p.greenPillBg;
+      border = p.green.withValues(alpha: 0.4);
+      fg = p.greenText;
     } else if (normalized == 'standby') {
-      bg = const Color(0xFFF59E0B).withValues(alpha: 0.14);
-      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
-      fg = const Color(0xFFFBBF24);
+      bg = p.amberPillBg;
+      border = p.amber.withValues(alpha: 0.4);
+      fg = p.amberText;
     } else {
-      bg = const Color(0xFF64748B).withValues(alpha: 0.18);
-      border = const Color(0xFF64748B).withValues(alpha: 0.4);
-      fg = const Color(0xFFCBD5E1);
+      bg = p.subtleOverlay;
+      border = p.borderStrong;
+      fg = p.textSecondary;
     }
 
     return Container(
@@ -1801,14 +1819,15 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildEmptyStateCard() {
+  Widget _buildEmptyStateCard(GovPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -1816,21 +1835,21 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
+              color: p.bluePillBg,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.search_off_rounded, color: Color(0xFF60A5FA), size: 22),
+            child: Icon(Icons.search_off_rounded, color: p.blueText, size: 22),
           ),
           const SizedBox(height: 10),
           Text(
             'gov_tracking.no_vehicles'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
             'gov_tracking.no_vehicles_desc'.tr,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: p.textSecondary, fontSize: 12),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1838,7 +1857,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     );
   }
 
-  Widget _buildPaginationCard(LiveTrackingPagination pag, int visibleCount) {
+  Widget _buildPaginationCard(GovPalette p, LiveTrackingPagination pag, int visibleCount) {
     final cur = pag.currentPage;
     final totalPages = pag.totalPages;
     final totalItems = pag.totalItems > 0 ? pag.totalItems : visibleCount;
@@ -1846,9 +1865,10 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1856,7 +1876,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
           Flexible(
             child: Text(
               '${'gov_tracking.page_label'.tr} $cur / $totalPages ($totalItems ${'gov_tracking.buses_label'.tr})',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1869,18 +1889,18 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: DropdownButton<int>(
                   value: [6, 12, 24, 48].contains(controller.itemsPerPage.value)
                       ? controller.itemsPerPage.value
                       : 6,
-                  dropdownColor: const Color(0xFF161B26),
+                  dropdownColor: p.elevatedBg,
                   underline: const SizedBox.shrink(),
                   isDense: true,
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                   items: [6, 12, 24, 48]
                       .map((n) => DropdownMenuItem<int>(value: n, child: Text('$n')))
                       .toList(),
@@ -1891,12 +1911,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
               ),
               const SizedBox(width: 8),
               _buildPageNavBtn(
+                p: p,
                 icon: Icons.chevron_left_rounded,
                 enabled: cur > 1,
                 onTap: () => controller.changePage(cur - 1),
               ),
               const SizedBox(width: 6),
               _buildPageNavBtn(
+                p: p,
                 icon: Icons.chevron_right_rounded,
                 enabled: cur < totalPages,
                 onTap: () => controller.changePage(cur + 1),
@@ -1909,6 +1931,7 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
   }
 
   Widget _buildPageNavBtn({
+    required GovPalette p,
     required IconData icon,
     required bool enabled,
     required VoidCallback onTap,
@@ -1921,14 +1944,14 @@ class GovLiveTrackingView extends GetView<GovLiveTrackingController> {
         height: 32,
         decoration: BoxDecoration(
           gradient: enabled ? AppTheme.primaryGradient : null,
-          color: enabled ? null : AppColors.inputBg,
+          color: enabled ? null : p.inputBg,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: enabled ? Colors.transparent : AppColors.cardBorder),
+          border: Border.all(color: enabled ? Colors.transparent : p.cardBorder),
         ),
         child: Icon(
           icon,
           size: 18,
-          color: enabled ? Colors.white : AppColors.textMuted,
+          color: enabled ? Colors.white : p.textMuted,
         ),
       ),
     );

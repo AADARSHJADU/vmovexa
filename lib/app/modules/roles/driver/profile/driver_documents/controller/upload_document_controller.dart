@@ -10,6 +10,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/driver/driver_dashboard/controller/driver_dashboard_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import '../view/document_submitted_view.dart';
 import '../view/preview_document_view.dart';
@@ -85,7 +86,8 @@ class UploadDocumentController extends GetxController {
         await _processPickedFile(photo.path);
       }
     } catch (e) {
-      Get.snackbar('common.error'.tr, '${'camera_error'.tr}: $e', backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+      final p = DriverPalette.current;
+      Get.snackbar('common.error'.tr, '${'camera_error'.tr}: $e', backgroundColor: p.cardBg, colorText: p.redText);
     }
   }
 
@@ -96,7 +98,8 @@ class UploadDocumentController extends GetxController {
         await _processPickedFile(image.path);
       }
     } catch (e) {
-      Get.snackbar('common.error'.tr, '${'gallery_error'.tr}: $e', backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+      final p = DriverPalette.current;
+      Get.snackbar('common.error'.tr, '${'gallery_error'.tr}: $e', backgroundColor: p.cardBg, colorText: p.redText);
     }
   }
 
@@ -112,7 +115,8 @@ class UploadDocumentController extends GetxController {
       if (path == null || path.isEmpty) return;
       await _processPickedFile(path);
     } catch (e) {
-      Get.snackbar('common.error'.tr, '${'upload_failed'.tr}: $e', backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+      final p = DriverPalette.current;
+      Get.snackbar('common.error'.tr, '${'upload_failed'.tr}: $e', backgroundColor: p.cardBg, colorText: p.redText);
     }
   }
 
@@ -122,11 +126,12 @@ class UploadDocumentController extends GetxController {
 
     final bytes = await file.length();
     if (bytes > 10 * 1024 * 1024) {
+      final p = DriverPalette.current;
       Get.snackbar(
         'validation_error'.tr,
         'driver_doc_max_size_err'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: p.cardBg,
+        colorText: p.redText,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -150,12 +155,13 @@ class UploadDocumentController extends GetxController {
 
   // ---------------- Step 2: Preview & Replace ----------------
   void onRetakeReplace() {
+    final p = DriverPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -163,18 +169,18 @@ class UploadDocumentController extends GetxController {
           children: [
             Text(
               'replace_document'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
               'select_new_image_replace'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.camera_alt_outlined, color: AppTheme.gradientPink),
-              title: Text('take_photo'.tr, style: const TextStyle(color: Colors.white)),
+              title: Text('take_photo'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () {
                 Get.back();
                 onPickFromCamera();
@@ -182,8 +188,8 @@ class UploadDocumentController extends GetxController {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF38BDF8)),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.photo_library_outlined, color: p.cyanText),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () {
                 Get.back();
                 onPickFromGallery();
@@ -191,8 +197,8 @@ class UploadDocumentController extends GetxController {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF10B981)),
-              title: Text('choose_file_pdf_doc'.tr, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.picture_as_pdf_outlined, color: p.greenText),
+              title: Text('choose_file_pdf_doc'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () {
                 Get.back();
                 onPickDocumentFile();
@@ -215,7 +221,8 @@ class UploadDocumentController extends GetxController {
 
   Future<void> onSubmitDocument() async {
     if (filePath.value.isEmpty && remoteUrl.value.isEmpty) {
-      Get.snackbar('missing_file'.tr, 'select_doc_first'.tr, backgroundColor: const Color(0xFF15151F), colorText: Colors.white);
+      final p = DriverPalette.current;
+      Get.snackbar('missing_file'.tr, 'select_doc_first'.tr, backgroundColor: p.cardBg, colorText: p.textPrimary);
       return;
     }
 
@@ -302,11 +309,12 @@ class UploadDocumentController extends GetxController {
 
       Get.off(() => const DocumentSubmittedView());
     } catch (e) {
+      final p = DriverPalette.current;
       Get.snackbar(
         'submission_failed'.tr,
         'error_uploading_document'.trParams({'error': e.toString()}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: p.cardBg,
+        colorText: p.redText,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -317,13 +325,14 @@ class UploadDocumentController extends GetxController {
   void onBackPressed() => Get.back();
 
   void onInfoTap() {
+    final p = DriverPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
-        title: Text('doc_guidelines'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: p.dialogBg,
+        title: Text('doc_guidelines'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
           'doc_guidelines_content'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: Text('got_it'.tr, style: const TextStyle(color: AppTheme.gradientBlue))),
@@ -368,23 +377,25 @@ class UploadDocumentController extends GetxController {
       return;
     }
 
+    final p = DriverPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('remove_document'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text('remove_document'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
           'confirm_remove_document'.trParams({'title': documentTitle}),
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Get.back(), child: Text('cancel'.tr, style: TextStyle(color: p.textMuted))),
           TextButton(
             onPressed: () async {
               Get.back(); // close dialog
               final res = await _driverService.deleteDocument(id);
+              final cur = DriverPalette.current;
               if (res.success) {
-                Get.snackbar('deleted'.tr, 'doc_deleted_success'.tr, backgroundColor: const Color(0xFF15151F), colorText: Colors.white);
+                Get.snackbar('deleted'.tr, 'doc_deleted_success'.tr, backgroundColor: cur.cardBg, colorText: cur.textPrimary);
                 if (Get.isRegistered<DriverDocumentsController>()) {
                   await DriverDocumentsController.to.fetchDocuments();
                 }
@@ -393,10 +404,10 @@ class UploadDocumentController extends GetxController {
                 }
                 Get.back(); // exit preview
               } else {
-                Get.snackbar('common.error'.tr, res.message ?? 'failed_to_delete_document'.tr, backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+                Get.snackbar('common.error'.tr, res.message ?? 'failed_to_delete_document'.tr, backgroundColor: cur.cardBg, colorText: cur.redText);
               }
             },
-            child: Text('delete'.tr, style: const TextStyle(color: Colors.redAccent)),
+            child: Text('delete'.tr, style: TextStyle(color: p.redText)),
           ),
         ],
       ),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_orders_controller.dart';
 import 'work_order_resolution_sheet.dart';
@@ -13,32 +13,34 @@ class TechWorkOrdersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final controller = Get.isRegistered<TechWorkOrdersController>()
         ? Get.find<TechWorkOrdersController>()
         : Get.put(TechWorkOrdersController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.navBg,
+        foregroundColor: p.textPrimary,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'assigned_work_orders'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             Obx(() => Text(
                   '${controller.totalCount} ${'total'.tr}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 )),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'refresh'.tr,
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary),
             onPressed: () => controller.fetchWorkOrders(),
           ),
           // Diagnostics Button (Replaces old Dispatch button)
@@ -87,7 +89,7 @@ class TechWorkOrdersView extends StatelessWidget {
                   Expanded(
                     child: Obx(() {
                       return TextField(
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         onChanged: controller.onSearchChanged,
                         controller: TextEditingController.fromValue(
                           TextEditingValue(
@@ -97,21 +99,25 @@ class TechWorkOrdersView extends StatelessWidget {
                         ),
                         decoration: InputDecoration(
                           hintText: 'search_work_orders_hint'.tr,
-                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+                          prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
                           suffixIcon: controller.searchQuery.value.isNotEmpty
                               ? IconButton(
-                                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                                  icon: Icon(Icons.close_rounded, color: p.textMuted, size: 18),
                                   onPressed: () => controller.onSearchChanged(''),
                                 )
                               : null,
                           filled: true,
-                          fillColor: const Color(0xFF1E293B),
+                          fillColor: p.fieldBg,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 10),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide.none,
+                            borderSide: p.isDark ? BorderSide.none : BorderSide(color: p.inputBorder),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: p.isDark ? BorderSide.none : BorderSide(color: p.inputBorder),
                           ),
                         ),
                       );
@@ -128,10 +134,10 @@ class TechWorkOrdersView extends StatelessWidget {
                       onSelected: (val) {
                         controller.setPriorityFilter(val == 'all' ? '' : val);
                       },
-                      color: const Color(0xFF1E293B),
+                      color: p.cardBg,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Color(0xFF334155)),
+                        side: BorderSide(color: p.borderStrong),
                       ),
                       itemBuilder: (context) => [
                         PopupMenuItem(
@@ -139,7 +145,7 @@ class TechWorkOrdersView extends StatelessWidget {
                           child: Text(
                             'all_priorities'.tr,
                             style: TextStyle(
-                              color: selectedP.isEmpty ? AppTheme.gradientPink : Colors.white,
+                              color: selectedP.isEmpty ? p.pink : p.textPrimary,
                               fontSize: 12,
                               fontWeight: selectedP.isEmpty ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -150,7 +156,7 @@ class TechWorkOrdersView extends StatelessWidget {
                           child: Text(
                             'critical'.tr,
                             style: TextStyle(
-                              color: selectedP == 'critical' ? const Color(0xFFEF4444) : Colors.white,
+                              color: selectedP == 'critical' ? p.redText : p.textPrimary,
                               fontSize: 12,
                               fontWeight: selectedP == 'critical' ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -161,7 +167,7 @@ class TechWorkOrdersView extends StatelessWidget {
                           child: Text(
                             'high'.tr,
                             style: TextStyle(
-                              color: selectedP == 'high' ? const Color(0xFFF59E0B) : Colors.white,
+                              color: selectedP == 'high' ? p.amberText : p.textPrimary,
                               fontSize: 12,
                               fontWeight: selectedP == 'high' ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -172,7 +178,7 @@ class TechWorkOrdersView extends StatelessWidget {
                           child: Text(
                             'normal'.tr,
                             style: TextStyle(
-                              color: selectedP == 'normal' ? const Color(0xFF38BDF8) : Colors.white,
+                              color: selectedP == 'normal' ? p.cyanText : p.textPrimary,
                               fontSize: 12,
                               fontWeight: selectedP == 'normal' ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -183,7 +189,7 @@ class TechWorkOrdersView extends StatelessWidget {
                           child: Text(
                             'low'.tr,
                             style: TextStyle(
-                              color: selectedP == 'low' ? Colors.white70 : Colors.white,
+                              color: selectedP == 'low' ? p.textSecondary : p.textPrimary,
                               fontSize: 12,
                               fontWeight: selectedP == 'low' ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -193,10 +199,10 @@ class TechWorkOrdersView extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
-                          color: hasFilter ? AppTheme.gradientPink.withValues(alpha: 0.18) : const Color(0xFF1E293B),
+                          color: hasFilter ? AppTheme.gradientPink.withValues(alpha: 0.18) : p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: hasFilter ? AppTheme.gradientPink : const Color(0xFF334155),
+                            color: hasFilter ? AppTheme.gradientPink : p.borderStrong,
                           ),
                         ),
                         child: Row(
@@ -205,14 +211,14 @@ class TechWorkOrdersView extends StatelessWidget {
                             Icon(
                               Icons.filter_list_rounded,
                               size: 18,
-                              color: hasFilter ? AppTheme.gradientPink : AppColors.textMuted,
+                              color: hasFilter ? p.pink : p.textMuted,
                             ),
                             if (hasFilter) ...[
                               const SizedBox(width: 4),
                               Text(
                                 selectedP.tr.toUpperCase(),
-                                style: const TextStyle(
-                                  color: AppTheme.gradientPink,
+                                style: TextStyle(
+                                  color: p.pink,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -234,7 +240,7 @@ class TechWorkOrdersView extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 6),
                       child: IconButton(
                         tooltip: 'reset_filters'.tr,
-                        icon: const Icon(Icons.restart_alt_rounded, color: Colors.white70, size: 20),
+                        icon: Icon(Icons.restart_alt_rounded, color: p.iconSecondary, size: 20),
                         onPressed: controller.resetFilters,
                       ),
                     );
@@ -251,6 +257,7 @@ class TechWorkOrdersView extends StatelessWidget {
                 child: Row(
                   children: [
                     _buildFilterTab(
+                      p: p,
                       label: 'all_tickets'.tr,
                       count: controller.totalCount,
                       isSelected: controller.selectedStatusFilter.value == 'all',
@@ -258,36 +265,40 @@ class TechWorkOrdersView extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     _buildFilterTab(
+                      p: p,
                       label: 'dispatched'.tr,
                       count: controller.dispatchedCount,
                       isSelected: controller.selectedStatusFilter.value == 'dispatched',
-                      color: const Color(0xFF38BDF8),
+                      color: p.cyan,
                       onTap: () => controller.setStatusFilter('dispatched'),
                     ),
                     const SizedBox(width: 8),
                     _buildFilterTab(
+                      p: p,
                       label: 'on_site'.tr,
                       count: controller.onSiteCount,
                       isSelected: controller.selectedStatusFilter.value == 'on_site',
-                      color: const Color(0xFFF59E0B),
+                      color: p.amber,
                       onTap: () => controller.setStatusFilter('on_site'),
                     ),
                     const SizedBox(width: 8),
                     _buildFilterTab(
+                      p: p,
                       label: 'resolved'.tr,
                       count: controller.resolvedCount,
                       isSelected: controller.selectedStatusFilter.value == 'resolved',
-                      color: const Color(0xFF10B981),
+                      color: p.green,
                       onTap: () => controller.setStatusFilter('resolved'),
                     ),
                     const SizedBox(width: 8),
                     // SLA Overdue Tab (Alert tab)
                     _buildFilterTab(
+                      p: p,
                       label: 'sla_overdue'.tr,
                       count: controller.overdueCount,
                       isSelected: controller.selectedStatusFilter.value == 'overdue',
                       isAlert: true,
-                      color: const Color(0xFFEF4444),
+                      color: p.red,
                       onTap: () => controller.setStatusFilter('overdue'),
                     ),
                   ],
@@ -301,8 +312,8 @@ class TechWorkOrdersView extends StatelessWidget {
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.indigo),
                   );
                 }
 
@@ -314,16 +325,16 @@ class TechWorkOrdersView extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.assignment_turned_in_outlined, color: AppColors.textMuted, size: 48),
+                          Icon(Icons.assignment_turned_in_outlined, color: p.textMuted, size: 48),
                           const SizedBox(height: 12),
                           Text(
                             'no_field_work_orders'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'all_hardware_tickets_cleared'.tr,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                            style: TextStyle(color: p.textMuted, fontSize: 12),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -333,8 +344,8 @@ class TechWorkOrdersView extends StatelessWidget {
                 }
 
                 return RefreshIndicator(
-                  color: const Color(0xFF6366F1),
-                  backgroundColor: const Color(0xFF1E293B),
+                  color: p.indigo,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.fetchWorkOrders,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -372,6 +383,7 @@ class TechWorkOrdersView extends StatelessWidget {
   }
 
   Widget _buildFilterTab({
+    required TechPalette p,
     required String label,
     required int count,
     required bool isSelected,
@@ -383,9 +395,9 @@ class TechWorkOrdersView extends StatelessWidget {
     if (isSelected) {
       tabBorderColor = Colors.transparent;
     } else if (isAlert && count > 0) {
-      tabBorderColor = const Color(0xFFEF4444).withValues(alpha: 0.5);
+      tabBorderColor = p.red.withValues(alpha: 0.5);
     } else {
-      tabBorderColor = const Color(0xFF334155);
+      tabBorderColor = p.borderStrong;
     }
 
     return InkWell(
@@ -402,14 +414,14 @@ class TechWorkOrdersView extends StatelessWidget {
           color: isSelected
               ? null
               : (isAlert && count > 0
-                  ? const Color(0xFFEF4444).withValues(alpha: 0.12)
-                  : const Color(0xFF1E293B)),
+                  ? p.redPillBg
+                  : p.fieldBg),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: tabBorderColor),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: (isAlert ? const Color(0xFFEF4444) : AppTheme.gradientPink).withValues(alpha: 0.3),
+                    color: (isAlert ? p.red : AppTheme.gradientPink).withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -423,7 +435,7 @@ class TechWorkOrdersView extends StatelessWidget {
               style: TextStyle(
                 color: isSelected
                     ? Colors.white
-                    : (isAlert && count > 0 ? const Color(0xFFF87171) : AppColors.textMuted),
+                    : (isAlert && count > 0 ? p.redText : p.textMuted),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
@@ -435,8 +447,8 @@ class TechWorkOrdersView extends StatelessWidget {
                 color: isSelected
                     ? Colors.white.withValues(alpha: 0.25)
                     : (isAlert && count > 0
-                        ? const Color(0xFFEF4444).withValues(alpha: 0.25)
-                        : const Color(0xFF334155)),
+                        ? p.red.withValues(alpha: 0.22)
+                        : p.elevatedBg),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -444,7 +456,7 @@ class TechWorkOrdersView extends StatelessWidget {
                 style: TextStyle(
                   color: isSelected
                       ? Colors.white
-                      : (isAlert && count > 0 ? const Color(0xFFFCA5A5) : Colors.white),
+                      : (isAlert && count > 0 ? p.redText : p.textPrimary),
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),
@@ -474,6 +486,7 @@ class _WorkOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final status = order.status.toLowerCase();
     final canMarkOnSite = status == 'dispatched' || status == 'submitted' || status == 'approved';
     final canResolve = status == 'on_site' || status == 'in_progress';
@@ -484,14 +497,15 @@ class _WorkOrderCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF111827),
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: slaInfo['type'] == 'overdue'
-                ? const Color(0xFFEF4444).withValues(alpha: 0.4)
-                : const Color(0xFF1F2937),
+                ? p.red.withValues(alpha: 0.4)
+                : p.cardBorder,
             width: 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,8 +516,8 @@ class _WorkOrderCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     order.code,
-                    style: const TextStyle(
-                      color: Color(0xFF818CF8),
+                    style: TextStyle(
+                      color: p.indigoText,
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
@@ -512,9 +526,9 @@ class _WorkOrderCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _buildUrgencyPill(order.urgency),
+                _buildUrgencyPill(p, order.urgency),
                 const Spacer(),
-                _buildStatusPill(order.status),
+                _buildStatusPill(p, order.status),
               ],
             ),
             const SizedBox(height: 8),
@@ -540,7 +554,7 @@ class _WorkOrderCard extends StatelessWidget {
                     Text(
                       slaInfo['text'].toString(),
                       style: TextStyle(
-                        color: slaInfo['color'] as Color? ?? Colors.white,
+                        color: slaInfo['color'] as Color? ?? p.textPrimary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -554,8 +568,8 @@ class _WorkOrderCard extends StatelessWidget {
             // Issue Title
             Text(
               TechnicianL10n.displayWorkOrderCategory(order.issueCategory),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -567,7 +581,7 @@ class _WorkOrderCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 order.description,
-                style: const TextStyle(color: Colors.white60, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -578,32 +592,32 @@ class _WorkOrderCard extends StatelessWidget {
             // Bus & Depot info row
             Row(
               children: [
-                const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 15),
+                Icon(Icons.directions_bus_rounded, color: p.cyanText, size: 15),
                 const SizedBox(width: 5),
                 Text(
                   order.busNumber,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(width: 8),
-                const Text('•', style: TextStyle(color: Colors.white24)),
+                Text('•', style: TextStyle(color: p.textFaint)),
                 const SizedBox(width: 8),
-                const Icon(Icons.location_on_outlined, color: Color(0xFFF59E0B), size: 14),
+                Icon(Icons.location_on_outlined, color: p.amberText, size: 14),
                 const SizedBox(width: 3),
                 Expanded(
                   child: Text(
                     order.depotName,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white24, size: 12),
+                Icon(Icons.arrow_forward_ios_rounded, color: p.textFaint, size: 12),
               ],
             ),
 
             // Action Buttons Footer
             const SizedBox(height: 10),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.end,
@@ -616,21 +630,21 @@ class _WorkOrderCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.borderStrong),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.visibility_outlined, size: 13, color: Colors.white70),
+                        Icon(Icons.visibility_outlined, size: 13, color: p.textBody),
                         const SizedBox(width: 4),
                         Text(
                           'view_details'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: p.textBody,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -646,21 +660,21 @@ class _WorkOrderCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                        border: Border.all(color: p.amber.withValues(alpha: 0.4)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.pin_drop_rounded, size: 13, color: Color(0xFFF59E0B)),
+                          Icon(Icons.pin_drop_rounded, size: 13, color: p.amberText),
                           const SizedBox(width: 4),
                           Text(
                             'mark_on_site'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFF59E0B),
+                            style: TextStyle(
+                              color: p.amberText,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -713,29 +727,29 @@ class _WorkOrderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildUrgencyPill(String urgency) {
+  Widget _buildUrgencyPill(TechPalette p, String urgency) {
     Color bg;
     Color text;
     String label = urgency.toUpperCase();
     switch (urgency.toLowerCase()) {
       case 'critical':
-        bg = const Color(0xFFEF4444).withValues(alpha: 0.18);
-        text = const Color(0xFFF87171);
+        bg = p.redPillBg;
+        text = p.redText;
         label = 'critical'.tr.toUpperCase();
         break;
       case 'high':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        text = p.amberText;
         label = 'high'.tr.toUpperCase();
         break;
       case 'low':
         bg = const Color(0xFF64748B).withValues(alpha: 0.18);
-        text = const Color(0xFF94A3B8);
+        text = p.textSecondary;
         label = 'low'.tr.toUpperCase();
         break;
       default:
-        bg = const Color(0xFF38BDF8).withValues(alpha: 0.15);
-        text = const Color(0xFF38BDF8);
+        bg = p.cyanPillBg;
+        text = p.cyanText;
         label = 'normal'.tr.toUpperCase();
     }
     return Container(
@@ -748,26 +762,26 @@ class _WorkOrderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(TechPalette p, String status) {
     Color bg;
     Color dot;
     String label = status;
     switch (status.toLowerCase()) {
       case 'resolved':
       case 'completed':
-        bg = const Color(0xFF10B981).withValues(alpha: 0.18);
-        dot = const Color(0xFF10B981);
+        bg = p.greenPillBg;
+        dot = p.greenText;
         label = 'resolved'.tr;
         break;
       case 'on_site':
       case 'in_progress':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
-        dot = const Color(0xFFF59E0B);
+        bg = p.amberPillBg;
+        dot = p.amberText;
         label = 'on_site'.tr;
         break;
       default:
-        bg = const Color(0xFF6366F1).withValues(alpha: 0.18);
-        dot = const Color(0xFF818CF8);
+        bg = p.indigoPillBg;
+        dot = p.indigoText;
         label = 'dispatched'.tr;
     }
     return Container(

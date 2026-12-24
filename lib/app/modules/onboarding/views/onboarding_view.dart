@@ -4,6 +4,7 @@ import '../controllers/onboarding_controller.dart';
 import '../../../widgets/custom_button.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../widgets/theme_toggle_button.dart';
 import 'widgets/step2_map_widget.dart';
 import 'widgets/step3_analytics_widget.dart';
 
@@ -12,27 +13,32 @@ class OnboardingView extends GetView<OnboardingController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar with Skip Button (Image 2, 3, 4)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: controller.skipToAuth,
-                  child: const Text(
-                    'Skip',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+            // Top Bar with Theme Toggle & Skip Button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const ThemeToggleButton(),
+                  TextButton(
+                    onPressed: controller.skipToAuth,
+                    child: Text(
+                      'Skip',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             // Header Logo
@@ -80,13 +86,13 @@ class OnboardingView extends GetView<OnboardingController> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: controller.currentPage.value == index
-                                ? const Color(0xFF6366F1)
-                                : AppColors.indicatorInactive,
+                                ? colors.indicatorActive
+                                : colors.indicatorInactive,
                             boxShadow: controller.currentPage.value == index
                                 ? [
                                     BoxShadow(
-                                      color: const Color(0xFF6366F1)
-                                          .withOpacity(0.6),
+                                      color: colors.indicatorActive
+                                          .withValues(alpha: 0.45),
                                       blurRadius: 8,
                                     ),
                                   ]
@@ -140,6 +146,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
   // Onboarding Step 1 (Image 2)
   Widget _buildStep1(BuildContext context) {
+    final colors = context.appColors;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       child: ConstrainedBox(
@@ -167,7 +174,7 @@ class OnboardingView extends GetView<OnboardingController> {
                 'assets/app_logo/newBus3.png',
                 // fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.directions_bus, size: 140, color: Colors.white38),
+                Icon(Icons.directions_bus, size: 140, color: colors.textMuted),
               ),
             ),
             // SizedBox(
@@ -182,24 +189,24 @@ class OnboardingView extends GetView<OnboardingController> {
             //   ),
             // ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Smart Mobility\nSimplified',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: colors.textPrimary,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 height: 1.25,
               ),
             ),
             const SizedBox(height: 12),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Text(
                 'Manage your fleets, vehicles and drivers in one intelligent platform.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -214,6 +221,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
   // Onboarding Step 2 (Image 3)
   Widget _buildStep2(BuildContext context) {
+    final colors = context.appColors;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       child: ConstrainedBox(
@@ -226,27 +234,27 @@ class OnboardingView extends GetView<OnboardingController> {
           children:  [
             // Step2MapWidget(),
             Image.asset('assets/app_logo/onBoardingSecond.png'),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             Text(
               'Interactive Media Everywhere',
               // 'Real-Time Tracking\nAlways',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: colors.textPrimary,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 height: 1.25,
               ),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Text(
                 'Deliver engaging content across vehicle displays and reach people on the move.',
                 // 'Track your vehicles live, optimize routes, and stay updated every second.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -260,6 +268,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
 // Onboarding Step 3 (Image 4)
   Widget _buildStep3(BuildContext context) {
+    final colors = context.appColors;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       child: ConstrainedBox(
@@ -272,33 +281,33 @@ class OnboardingView extends GetView<OnboardingController> {
           children:  [
             Image.asset('assets/app_logo/onBoardingThird.png'),
             // Step3AnalyticsWidget(),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               'Safety First\nFor Smarter Cities',
               // 'Data-Driven\nDecisions',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: colors.textPrimary,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 height: 1.25,
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text(
                 'Broadcast emergency alerts and important information to keep communities safe and connected',
                 // 'Get powerful insights and reports to improve efficiency and drive growth.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   fontSize: 14,
                   // height: 1.8,
                 ),
               ),
             ),
-            SizedBox(height: 80),
+            const SizedBox(height: 80),
           ],
         ),
       ),

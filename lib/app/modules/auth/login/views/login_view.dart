@@ -5,6 +5,7 @@ import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/custom_button.dart';
 import '../../../../widgets/social_button.dart';
 import '../../../../widgets/language_selector_sheet.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../translations/services/localization_service.dart';
 import '../../../../theme/app_colors.dart';
 
@@ -13,49 +14,53 @@ class LoginView extends GetView<LoginController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Top Bar with Language Selector
-              Align(
-                alignment: Alignment.centerRight,
-                child: InkWell(
-                  onTap: () => LanguageSelectorSheet.show(context),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1B1B2A),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF28283E)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.language_rounded, size: 16, color: Color(0xFF60A5FA)),
-                        const SizedBox(width: 6),
-                        Obx(() {
-                          final currentLang = Get.find<LocalizationService>().currentLanguage.value;
-                          return Text(
-                            currentLang.nativeName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          );
-                        }),
-                        const SizedBox(width: 4),
-                        const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Colors.white54),
-                      ],
+              // Top Bar with Theme Toggle & Language Selector
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const ThemeToggleButton(),
+                  InkWell(
+                    onTap: () => LanguageSelectorSheet.show(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: colors.pillBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: colors.pillBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.language_rounded, size: 16, color: colors.accentBlue),
+                          const SizedBox(width: 6),
+                          Obx(() {
+                            final currentLang = Get.find<LocalizationService>().currentLanguage.value;
+                            return Text(
+                              currentLang.nativeName,
+                              style: TextStyle(
+                                color: colors.textPrimary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          }),
+                          const SizedBox(width: 4),
+                          Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: colors.iconSecondary),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
 
               const SizedBox(height: 10),
@@ -68,8 +73,8 @@ class LoginView extends GetView<LoginController> {
               Text(
                 'welcome_back'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
@@ -78,8 +83,8 @@ class LoginView extends GetView<LoginController> {
               Text(
                 'sign_in_sub'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: colors.textSecondary,
                   fontSize: 14,
                 ),
               ),
@@ -111,8 +116,8 @@ class LoginView extends GetView<LoginController> {
                   onPressed: controller.goToForgotPassword,
                   child: Text(
                     'forgot_password'.tr,
-                    style: const TextStyle(
-                      color: AppColors.textLink,
+                    style: TextStyle(
+                      color: colors.textLink,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/advertiser_notification_settings_controller.dart';
 
@@ -9,8 +9,9 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -25,17 +26,19 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('notification_settings'.tr,
+                        Text(
+                          'notification_settings'.tr,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: p.textPrimary,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 2),
-                        Text('manage_delivery_channels_sub'.tr,
+                        const SizedBox(height: 2),
+                        Text(
+                          'manage_delivery_channels_sub'.tr,
                           style: TextStyle(
-                            color: Color(0xFF94A3B8),
+                            color: p.textSecondary,
                             fontSize: 11,
                           ),
                         ),
@@ -44,18 +47,18 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('done_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold)),
+                    child: Text('done_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary, fontSize: 13, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
             ),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
 
             // Settings Body
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF2563EB)));
+                  return Center(child: CircularProgressIndicator(color: p.blue));
                 }
 
                 return SingleChildScrollView(
@@ -68,9 +71,10 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                       Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBg,
+                          color: p.cardBg,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                          border: Border.all(color: p.cardBorder, width: 1.2),
+                          boxShadow: p.cardShadows,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,17 +85,19 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('delivery_channels'.tr,
+                                    Text(
+                                      'delivery_channels'.tr,
                                       style: TextStyle(
-                                        color: Colors.white,
+                                        color: p.textPrimary,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: 0.5,
                                       ),
                                     ),
-                                    SizedBox(height: 2),
-                                    Text('instant_toggle_sub'.tr,
-                                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'instant_toggle_sub'.tr,
+                                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -101,13 +107,14 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                                color: p.bluePillBg,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                                border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                               ),
-                              child: Text('master_plus_5_channels'.tr,
+                              child: Text(
+                                'master_plus_5_channels'.tr,
                                 style: TextStyle(
-                                  color: Color(0xFF60A5FA),
+                                  color: p.blueText,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'monospace',
@@ -115,76 +122,82 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const Divider(color: Color(0xFF334155), height: 1),
+                            Divider(color: p.borderStrong, height: 1),
                             const SizedBox(height: 12),
 
                             // 1. Master Channel: All Notifications
                             _buildChannelTile(
+                              p,
                               title: 'all_notifications'.tr,
                               description: 'all_notifications_desc'.tr,
                               icon: Icons.notifications_active_rounded,
-                              iconColor: const Color(0xFF3B82F6),
+                              iconColor: p.blue,
                               stateVar: controller.masterPush,
                               fieldKey: 'master_push',
                               isMaster: true,
                             ),
 
-                            const Divider(color: Color(0xFF1E293B), height: 20),
+                            Divider(color: p.divider, height: 20),
 
                             // 2. Web Notifications (channel_in_app)
                             _buildChannelTile(
+                              p,
                               title: 'web_notifications_title'.tr,
                               description: 'web_notifications_desc'.tr,
                               icon: Icons.language_rounded,
-                              iconColor: const Color(0xFF06B6D4),
+                              iconColor: p.cyan,
                               stateVar: controller.channelInApp,
                               fieldKey: 'channel_in_app',
                             ),
 
-                            const Divider(color: Color(0xFF1E293B), height: 20),
+                            Divider(color: p.divider, height: 20),
 
                             // 3. Push Notifications (channel_push)
                             _buildChannelTile(
+                              p,
                               title: 'push_notifications'.tr,
                               description: 'push_notifications_desc'.tr,
                               icon: Icons.smartphone_rounded,
-                              iconColor: const Color(0xFF8B5CF6),
+                              iconColor: p.violet,
                               stateVar: controller.channelPush,
                               fieldKey: 'channel_push',
                             ),
 
-                            const Divider(color: Color(0xFF1E293B), height: 20),
+                            Divider(color: p.divider, height: 20),
 
                             // 4. SMS Notifications (channel_sms)
                             _buildChannelTile(
+                              p,
                               title: 'sms_notifications'.tr,
                               description: 'sms_notifications_desc'.tr,
                               icon: Icons.chat_bubble_outline_rounded,
-                              iconColor: const Color(0xFFF59E0B),
+                              iconColor: p.amber,
                               stateVar: controller.channelSms,
                               fieldKey: 'channel_sms',
                             ),
 
-                            const Divider(color: Color(0xFF1E293B), height: 20),
+                            Divider(color: p.divider, height: 20),
 
                             // 5. Mail Notifications (channel_email)
                             _buildChannelTile(
+                              p,
                               title: 'mail_notifications_title'.tr,
                               description: 'mail_notifications_desc'.tr,
                               icon: Icons.email_outlined,
-                              iconColor: const Color(0xFFEF4444),
+                              iconColor: p.red,
                               stateVar: controller.channelEmail,
                               fieldKey: 'channel_email',
                             ),
 
-                            const Divider(color: Color(0xFF1E293B), height: 20),
+                            Divider(color: p.divider, height: 20),
 
                             // 6. WhatsApp Notifications (channel_whatsapp)
                             _buildChannelTile(
+                              p,
                               title: 'whatsapp_notifications'.tr,
                               description: 'whatsapp_notifications_desc'.tr,
                               icon: Icons.phone_android_rounded,
-                              iconColor: const Color(0xFF10B981),
+                              iconColor: p.green,
                               stateVar: controller.channelWhatsapp,
                               fieldKey: 'channel_whatsapp',
                             ),
@@ -197,18 +210,19 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: p.borderStrong),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.info_outline_rounded, color: Color(0xFF64748B), size: 18),
+                            Icon(Icons.info_outline_rounded, color: p.textMuted, size: 18),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text('toggle_pref_note'.tr,
-                                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.4),
+                              child: Text(
+                                'toggle_pref_note'.tr,
+                                style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.4),
                               ),
                             ),
                           ],
@@ -225,7 +239,8 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
     );
   }
 
-  Widget _buildChannelTile({
+  Widget _buildChannelTile(
+    AdvertiserPalette p, {
     required String title,
     required String description,
     required IconData icon,
@@ -254,7 +269,7 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
               Text(
                 title,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: p.textPrimary,
                   fontSize: isMaster ? 13.5 : 12.5,
                   fontWeight: isMaster ? FontWeight.bold : FontWeight.w600,
                 ),
@@ -262,7 +277,7 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
               const SizedBox(height: 2),
               Text(
                 description,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                style: TextStyle(color: p.textSecondary, fontSize: 10.5),
               ),
             ],
           ),
@@ -272,8 +287,8 @@ class AdvertiserNotificationSettingsView extends GetView<AdvertiserNotificationS
               value: stateVar.value,
               activeThumbColor: const Color(0xFF2563EB),
               activeTrackColor: const Color(0xFF2563EB).withValues(alpha: 0.5),
-              inactiveThumbColor: const Color(0xFF64748B),
-              inactiveTrackColor: const Color(0xFF334155),
+              inactiveThumbColor: p.textMuted,
+              inactiveTrackColor: p.borderStrong,
               onChanged: (_) => controller.toggleChannel(fieldKey, stateVar),
             )),
       ],

@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/dashboard_controller.dart';
 
 class FleetOpDrawer extends StatelessWidget {
@@ -13,12 +14,13 @@ class FleetOpDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final controller = Get.isRegistered<FleetOpDashboardController>()
         ? Get.find<FleetOpDashboardController>()
         : Get.put(FleetOpDashboardController(), permanent: true);
 
     return Drawer(
-      backgroundColor: const Color(0xFF0A0C14),
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           children: [
@@ -38,8 +40,8 @@ class FleetOpDrawer extends StatelessWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: p.cardBorder, width: 1.2)),
                   ),
                   child: Row(
                     children: [
@@ -49,8 +51,8 @@ class FleetOpDrawer extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: avatarUrl.isEmpty ? AppColors.primaryGradient : null,
-                          border: Border.all(color: const Color(0xFF6366F1), width: 1.8),
-                          color: const Color(0xFF0F172A),
+                          border: Border.all(color: p.indigo, width: 1.8),
+                          color: p.darkSurface,
                         ),
                         child: ClipOval(
                           child: avatarUrl.isNotEmpty
@@ -71,8 +73,8 @@ class FleetOpDrawer extends StatelessWidget {
                           children: [
                             Text(
                               userName,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -82,8 +84,8 @@ class FleetOpDrawer extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               userEmail,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                               maxLines: 1,
@@ -93,14 +95,14 @@ class FleetOpDrawer extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                                color: p.indigoPillBg,
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                                border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                               ),
                               child: Text(
                                 FleetL10n.roleLabel(userRole),
-                                style: const TextStyle(
-                                  color: Color(0xFF818CF8),
+                                style: TextStyle(
+                                  color: p.indigoText,
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.5,
@@ -124,11 +126,12 @@ class FleetOpDrawer extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                 children: [
                   // --- SECTION 1: OVERVIEW ---
-                  _buildSectionHeader('overview_dashboard'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'overview_dashboard'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.dashboard_rounded,
                     title: 'overview_dashboard'.tr,
-                    color: const Color(0xFF6366F1),
+                    color: p.indigo,
                     onTap: () {
                       Get.back();
                       controller.setNavIndex(0);
@@ -137,92 +140,102 @@ class FleetOpDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // --- SECTION 2: FLEET & TELEMATICS ---
-                  _buildSectionHeader('fleet_telematics'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'fleet_telematics'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.alt_route_rounded,
                     title: 'transit_routes'.tr,
-                    color: Colors.tealAccent,
+                    color: p.teal,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.ROUTES_LIST);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.directions_car_rounded,
                     title: 'vehicles'.tr,
-                    color: Colors.lightBlueAccent,
+                    color: p.lightBlue,
                     onTap: () {
                       Get.back();
                       controller.setNavIndex(1);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.badge_outlined,
                     title: 'drivers'.tr,
-                    color: const Color(0xFF10B981),
+                    color: p.green,
                     onTap: () {
                       Get.back();
                       controller.setNavIndex(2);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.calendar_month_rounded,
                     title: 'vehicle_slots_timetable'.tr,
-                    color: Colors.cyanAccent,
+                    color: p.cyanText,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.FLEET_VEHICLE_SLOTS);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.memory_rounded,
                     title: 'edge_devices'.tr,
-                    color: Colors.orangeAccent,
+                    color: p.amber,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.GPS_LIST);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.my_location_rounded,
                     title: 'live_telematics'.tr,
-                    color: const Color(0xFFF43F5E),
+                    color: p.rose,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.LIVE_TRACKING);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.schedule_rounded,
                     title: 'trips_dispatch'.tr,
-                    color: Colors.purpleAccent,
+                    color: p.purple,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.FLEET_TRIPS);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.build_circle_outlined,
                     title: 'technician_requests'.tr,
-                    color: Colors.cyanAccent,
+                    color: p.cyanText,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.TECHNICIAN_REQUESTS);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.warning_amber_rounded,
                     title: 'report_incident'.tr,
-                    color: Colors.redAccent,
+                    color: p.red,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.FLEET_REPORT_INCIDENT);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.assignment_outlined,
                     title: 'incidents_log'.tr,
-                    color: Colors.amberAccent,
+                    color: p.amberText,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.FLEET_INCIDENTS);
@@ -231,12 +244,13 @@ class FleetOpDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // --- SECTION 3: ANALYTICS & ALERTS ---
-                  _buildSectionHeader('analytics_alerts'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'analytics_alerts'.tr.toUpperCase()),
                   // _buildSectionHeader('analytics_alerts'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.bar_chart_rounded,
                     title: 'analytics_reports'.tr,
-                    color: const Color(0xFF10B981),
+                    color: p.green,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.VEHICLE_ANALYTICS);
@@ -252,9 +266,10 @@ class FleetOpDrawer extends StatelessWidget {
                     },
                   ),*/
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.notifications_active_outlined,
                     title: 'alerts_events'.tr,
-                    color: const Color(0xFFA855F7),
+                    color: p.purple,
                     badgeText: '5',
                     onTap: () {
                       Get.back();
@@ -264,56 +279,62 @@ class FleetOpDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // --- SECTION 4: ACCOUNT & SUPPORT ---
-                  _buildSectionHeader('settings'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'settings'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.person_outline_rounded,
                     title: 'profile'.tr,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                     onTap: () {
                       Get.back();
                       controller.setNavIndex(3);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.language_rounded,
                     title: 'change_language'.tr,
-                    color: const Color(0xFF60A5FA),
+                    color: p.blueText,
                     onTap: () {
                       Get.back();
                       LanguageSelectorSheet.show(context);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.help_outline_rounded,
                     title: 'help_support'.tr,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.HELP_SUPPORT);
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.shield_outlined,
                     title: 'privacy_policy'.tr,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.PRIVACY_POLICY, arguments: {'role': 'ROLE-FLEET-OPERATOR'});
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.article_outlined,
                     title: 'terms_conditions'.tr,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                     onTap: () {
                       Get.back();
                       Get.toNamed(Routes.TERMS_CONDITIONS, arguments: {'role': 'ROLE-FLEET-OPERATOR'});
                     },
                   ),
                   _buildDrawerItem(
+                    p: p,
                     icon: Icons.logout_rounded,
                     title: 'logout'.tr,
-                    color: Colors.redAccent,
+                    color: p.red,
                     onTap: () {
                       Get.back();
                       controller.confirmLogout();
@@ -329,13 +350,13 @@ class FleetOpDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(FleetOpPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 12, top: 8, bottom: 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF6B7280),
+        style: TextStyle(
+          color: p.sectionHeader,
           fontSize: 10,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.1,
@@ -345,6 +366,7 @@ class FleetOpDrawer extends StatelessWidget {
   }
 
   Widget _buildDrawerItem({
+    required FleetOpPalette p,
     required IconData icon,
     required String title,
     required Color color,
@@ -375,8 +397,8 @@ class FleetOpDrawer extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),

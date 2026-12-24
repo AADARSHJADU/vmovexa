@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
@@ -11,12 +11,13 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     final c = Get.isRegistered<GovSupportHistoryController>()
         ? Get.find<GovSupportHistoryController>()
         : Get.put(GovSupportHistoryController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -30,11 +31,11 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: c.loadTickets,
-                color: const Color(0xFF3B82F6),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.blue,
+                backgroundColor: p.cardBg,
                 child: Obx(() {
                   if (c.isLoading.value) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF3B82F6)));
+                    return Center(child: CircularProgressIndicator(color: p.blue));
                   }
 
                   final list = c.paginatedTickets;
@@ -51,22 +52,23 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
+                                  color: p.cardBg,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: const Color(0xFF334155)),
+                                  border: Border.all(color: p.borderStrong),
+                                  boxShadow: p.cardShadows,
                                 ),
-                                child: const Icon(Icons.inbox_rounded, color: Color(0xFF64748B), size: 28),
+                                child: Icon(Icons.inbox_rounded, color: p.iconMuted, size: 28),
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'gov_help.no_tickets_found'.tr,
-                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 'gov_help.no_tickets_desc'.tr,
-                                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                style: TextStyle(color: p.textMuted, fontSize: 11),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -110,11 +112,12 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   }
 
   Widget _buildTopAppBar(BuildContext context, GovSupportHistoryController c) {
+    final p = context.gov;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 1)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.border, width: 1)),
       ),
       child: Row(
         children: [
@@ -126,8 +129,8 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
               children: [
                 Text(
                   'gov_help.history_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -135,8 +138,8 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                 const SizedBox(height: 2),
                 Text(
                   'gov_help.history_desc'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10.5,
                   ),
                   maxLines: 1,
@@ -146,7 +149,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
             onPressed: c.loadTickets,
             tooltip: 'refresh_content'.tr,
           ),
@@ -178,6 +181,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   }
 
   Widget _buildFilterHeader(BuildContext context, GovSupportHistoryController c) {
+    final p = context.gov;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Column(
@@ -185,24 +189,25 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
           // Search Input
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(color: p.cardBorder, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
             child: TextField(
               controller: c.searchController,
               onChanged: (val) => c.setSearch(val),
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+                prefixIcon: Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
                 hintText: 'gov_help.search_tickets_ph'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 11.5),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 suffixIcon: Obx(
                   () => c.searchQuery.value.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                          icon: Icon(Icons.clear_rounded, color: p.iconMuted, size: 16),
                           onPressed: c.clearSearch,
                         )
                       : const SizedBox.shrink(),
@@ -234,17 +239,17 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : const Color(0xFF1E293B),
+                          color: isSelected ? null : p.elevatedBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                            color: isSelected ? Colors.transparent : p.borderStrong,
                           ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           tab['label']!,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                            color: isSelected ? Colors.white : p.textMuted,
                             fontSize: 11,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -264,6 +269,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   }
 
   Widget _buildTicketCard(BuildContext context, GovSupportHistoryController c, Map<String, dynamic> ticket) {
+    final p = context.gov;
     final code = ticket['code'] ?? ticket['id'] ?? 'ticket'.tr.toUpperCase();
     final subject = ticket['subject'] ?? 'untitled_support_ticket'.tr;
     final category = ticket['category'] != null ? c.getCategoryLabel(ticket['category'].toString()) : 'category_general'.tr;
@@ -272,50 +278,51 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
     final createdAt = ticket['createdAt']?.toString() ?? ticket['created_at']?.toString() ?? '';
 
     // Status colors
-    Color statusBg = const Color(0xFF1E293B);
-    Color statusColor = const Color(0xFF94A3B8);
-    Color statusBorder = const Color(0xFF334155);
+    Color statusBg = p.elevatedBg;
+    Color statusColor = p.textMuted;
+    Color statusBorder = p.borderStrong;
     String statusText = 'wo_status_unknown'.tr.toUpperCase();
 
     if (status == 'open') {
-      statusBg = const Color(0x1F3B82F6);
-      statusColor = const Color(0xFF60A5FA);
-      statusBorder = const Color(0x4D3B82F6);
+      statusBg = p.bluePillBg;
+      statusColor = p.blueText;
+      statusBorder = p.blue.withValues(alpha: 0.3);
       statusText = 'tab_open'.tr.toUpperCase();
     } else if (status == 'in_progress') {
-      statusBg = const Color(0x1F3B82F6);
-      statusColor = const Color(0xFF60A5FA);
-      statusBorder = const Color(0x4D3B82F6);
+      statusBg = p.bluePillBg;
+      statusColor = p.blueText;
+      statusBorder = p.blue.withValues(alpha: 0.3);
       statusText = 'status_in_progress'.tr.toUpperCase();
     } else if (status == 'pending') {
-      statusBg = const Color(0x1FF59E0B);
-      statusColor = const Color(0xFFFBBF24);
-      statusBorder = const Color(0x4DF59E0B);
+      statusBg = p.amberPillBg;
+      statusColor = p.amberText;
+      statusBorder = p.amber.withValues(alpha: 0.3);
       statusText = 'pending'.tr.toUpperCase();
     } else if (status == 'resolved') {
-      statusBg = const Color(0x1F10B981);
-      statusColor = const Color(0xFF34D399);
-      statusBorder = const Color(0x4D10B981);
+      statusBg = p.greenPillBg;
+      statusColor = p.greenText;
+      statusBorder = p.green.withValues(alpha: 0.3);
       statusText = 'tab_resolved'.tr.toUpperCase();
     } else if (status == 'closed') {
-      statusBg = const Color(0x1F6B7280);
-      statusColor = const Color(0xFF9CA3AF);
-      statusBorder = const Color(0x4D6B7280);
+      statusBg = p.subtleOverlay;
+      statusColor = p.textMuted;
+      statusBorder = p.borderStrong;
       statusText = 'tab_closed'.tr.toUpperCase();
     }
 
     // Priority colors
-    Color priorityColor = const Color(0xFFF59E0B);
-    if (priority == 'urgent') priorityColor = const Color(0xFFEF4444);
+    Color priorityColor = p.amberText;
+    if (priority == 'urgent') priorityColor = p.redText;
     if (priority == 'high') priorityColor = const Color(0xFFF97316);
-    if (priority == 'low') priorityColor = const Color(0xFF10B981);
+    if (priority == 'low') priorityColor = p.greenText;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,8 +336,8 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                   '#$code',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.3,
@@ -393,8 +400,8 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
           // Subject
           Text(
             subject,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -410,14 +417,14 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.folder_outlined, color: Color(0xFF94A3B8), size: 13),
+                    Icon(Icons.folder_outlined, color: p.iconMuted, size: 13),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         category,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       ),
                     ),
                   ],
@@ -431,7 +438,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                     createdAt.length > 10 ? createdAt.substring(0, 10) : createdAt,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
+                    style: TextStyle(color: p.textSubtle, fontSize: 10),
                   ),
                 ),
               ],
@@ -443,6 +450,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
   }
 
   Widget _buildPaginationControls(BuildContext context, GovSupportHistoryController c) {
+    final p = context.gov;
     return Obx(() {
       final total = c.totalPages;
       final current = c.effectivePage;
@@ -451,9 +459,10 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder, width: 1.1),
+          border: Border.all(color: p.cardBorder, width: 1.1),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -463,7 +472,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                 '${c.paginationStartIndex}-${c.paginationEndIndex} ${'gov_reports.of'.tr} $totalItems',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ),
             const SizedBox(width: 8),
@@ -471,7 +480,7 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_left_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.chevron_left_rounded, color: p.iconSecondary, size: 20),
                   onPressed: current > 1 ? c.prevPage : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -481,11 +490,11 @@ class GovSupportHistoryView extends GetView<GovSupportHistoryController> {
                   '$current / $total',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 12),
                 IconButton(
-                  icon: const Icon(Icons.chevron_right_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.chevron_right_rounded, color: p.iconSecondary, size: 20),
                   onPressed: current < total ? c.nextPage : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

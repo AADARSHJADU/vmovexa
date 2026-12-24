@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/fleet_list/controllers/fleet_list_controller.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class FleetDetailsController extends GetxController {
@@ -254,11 +255,12 @@ class FleetDetailsController extends GetxController {
   }
 
   void showRejectDialog(BuildContext context) {
+    final p = FleetOpPalette.current;
     final reasonController = TextEditingController(text: 'requirements_not_fulfilled'.tr);
 
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF161926),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -268,36 +270,40 @@ class FleetDetailsController extends GetxController {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 22),
+                  Icon(Icons.warning_amber_rounded, color: p.red, size: 22),
                   const SizedBox(width: 8),
                   Text(
                     'reject_fleet_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
                 'enter_rejection_reason'.tr,
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: p.textSecondary, fontSize: 13),
               ),
               const SizedBox(height: 14),
               TextField(
                 controller: reasonController,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'enter_reason_hint'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF0D0F19),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF2E334D)),
+                    borderSide: BorderSide(color: p.inputBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFEF4444)),
+                    borderSide: BorderSide(color: p.red),
                   ),
                 ),
               ),
@@ -307,7 +313,7 @@ class FleetDetailsController extends GetxController {
                 children: [
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -318,7 +324,7 @@ class FleetDetailsController extends GetxController {
                       rejectFleet(reason);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEF4444),
+                      backgroundColor: p.red,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     child: Text('confirm_reject'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),

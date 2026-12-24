@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/controller/report_incident_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/model/incident_type_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-import 'incident_details_view.dart' show IncidentDetailsView;
 
 class ReviewIncidentView extends GetView<ReportIncidentController> {
   const ReviewIncidentView({super.key});
 
-  static const Color kBg = IncidentDetailsView.kBg;
-  static const Color kCardBg = IncidentDetailsView.kCardBg;
-  static const Color kFieldBg = IncidentDetailsView.kFieldBg;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -23,9 +20,9 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   const SizedBox(height: 16),
-                  _buildStepper(),
+                  _buildStepper(p),
                 ],
               ),
             ),
@@ -35,17 +32,18 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   _buildSectionHeader(
+                    p: p,
                     title: 'driver_incident.step_4_title'.tr,
                     subtitle: 'driver_incident.step_4_sub'.tr,
                   ),
                   const SizedBox(height: 14),
-                  _buildReviewCard(),
+                  _buildReviewCard(p),
                   const SizedBox(height: 16),
-                  _buildDisclaimerNotice(),
+                  _buildDisclaimerNotice(p),
                 ],
               ),
             ),
-            _buildFooterButtons(),
+            _buildFooterButtons(p),
           ],
         ),
       ),
@@ -53,7 +51,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -62,11 +60,11 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -78,14 +76,14 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                 'report_incident'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
               Text(
                 'driver_incident.hero_desc'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -93,13 +91,13 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            border: Border.all(color: p.red.withValues(alpha: 0.3)),
           ),
           child: Text(
             '${'driver_incident.step_indicator'.tr} 4 ${'driver_incident.of_4'.tr}',
-            style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -107,14 +105,15 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- 4-Step Stepper Bar ----------------
-  Widget _buildStepper() {
+  Widget _buildStepper(DriverPalette p) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: List.generate(controller.stepLabels.length, (index) {
@@ -136,9 +135,9 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: (isActive || isCompleted) ? AppTheme.primaryGradient : null,
-                            color: (isActive || isCompleted) ? null : kFieldBg,
+                            color: (isActive || isCompleted) ? null : p.fieldBg,
                             border: Border.all(
-                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : Colors.white24),
+                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : p.borderStrong),
                               width: isActive ? 2 : 1,
                             ),
                             boxShadow: isActive
@@ -155,7 +154,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                               : Text(
                                   '$stepNumber',
                                   style: TextStyle(
-                                    color: isActive ? Colors.white : Colors.white38,
+                                    color: isActive ? Colors.white : p.textSubtle,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -168,7 +167,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isActive ? Colors.white : (isCompleted ? Colors.white70 : Colors.white38),
+                            color: isActive ? p.textPrimary : (isCompleted ? p.textSecondary : p.textSubtle),
                             fontSize: 9.5,
                             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
                           ),
@@ -182,7 +181,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                       child: SizedBox(
                         width: 10,
                         child: Divider(
-                          color: isCompleted ? AppTheme.gradientBlue : Colors.white12,
+                          color: isCompleted ? AppTheme.gradientBlue : p.borderStrong,
                           thickness: 1.5,
                         ),
                       ),
@@ -196,25 +195,25 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _buildSectionHeader({required String title, required String subtitle}) {
+  Widget _buildSectionHeader({required DriverPalette p, required String title, required String subtitle}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+          style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
       ],
     );
   }
 
   // ---------------- Review Card (Summary of All 4 Steps) ----------------
-  Widget _buildReviewCard() {
+  Widget _buildReviewCard(DriverPalette p) {
     return Obx(() {
       final incType = controller.selectedIncidentType.value;
       final fullLoc = controller.addressCtrl.text.trim().isNotEmpty
@@ -231,16 +230,16 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
       Color sevColor;
       switch (sev) {
         case IncidentSeverity.critical:
-          sevColor = const Color(0xFFEF4444);
+          sevColor = p.redText;
           break;
         case IncidentSeverity.high:
-          sevColor = const Color(0xFFF97316);
+          sevColor = p.isDark ? const Color(0xFFF97316) : const Color(0xFFEA580C);
           break;
         case IncidentSeverity.medium:
-          sevColor = const Color(0xFFF59E0B);
+          sevColor = p.amberText;
           break;
         case IncidentSeverity.low:
-          sevColor = const Color(0xFF10B981);
+          sevColor = p.greenText;
           break;
       }
 
@@ -257,54 +256,59 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
             // Incident Category
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_category'.tr,
               valueWidget: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(incType.icon, color: const Color(0xFFC084FC), size: 16),
+                  Icon(incType.icon, color: p.purpleText, size: 16),
                   const SizedBox(width: 6),
-                  Text(incType.label, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+                  Text(incType.label, style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Description
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_desc'.tr,
               valueWidget: Text(
                 controller.descriptionCtrl.text.trim().isEmpty ? '—' : controller.descriptionCtrl.text.trim(),
                 textAlign: TextAlign.right,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Location & GPS
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_loc_gps'.tr,
               valueWidget: Text(
                 '$fullLoc $coordsStr$landmarkStr',
                 textAlign: TextAlign.right,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Disruption Severity
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_severity'.tr,
               valueWidget: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -315,59 +319,64 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                 ],
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Weather & Road Type
             _buildReviewRow(
+              p: p,
               label: 'review_environment'.tr,
               valueWidget: Text(
                 '${_getWeatherLabel(controller.weatherConditions.value)} · ${_getRoadTypeLabel(controller.roadType.value)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Attached Media
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_media'.tr,
               valueWidget: Text(
                 '${controller.photoPaths.length} ${'photos_count'.tr} · ${controller.videoPaths.length} ${'videos_count'.tr}',
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Medical Casualties
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_casualties'.tr,
               valueWidget: Text(
                 casualtiesStr,
                 textAlign: TextAlign.right,
                 maxLines: 2,
-                style: const TextStyle(color: Color(0xFFF87171), fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.redText, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Assistance Requested
             _buildReviewRow(
+              p: p,
               label: 'driver_incident.review_assistance'.tr,
               valueWidget: Text(
                 assistanceStr,
                 textAlign: TextAlign.right,
                 maxLines: 2,
-                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
-            _divider(),
+            _divider(p),
 
             // Affected Parties
             _buildReviewRow(
+              p: p,
               label: 'review_affected_parties'.tr,
               valueWidget: Text(
                 controller.affectedPartiesText,
                 textAlign: TextAlign.right,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -408,7 +417,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
     }
   }
 
-  Widget _buildReviewRow({required String label, required Widget valueWidget}) {
+  Widget _buildReviewRow({required DriverPalette p, required String label, required Widget valueWidget}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -419,7 +428,7 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
             flex: 2,
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.textSubtle, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
           const SizedBox(width: 14),
@@ -435,28 +444,28 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _divider() {
-    return Divider(color: Colors.white.withValues(alpha: 0.05), height: 16);
+  Widget _divider(DriverPalette p) {
+    return Divider(color: p.divider, height: 16);
   }
 
   // ---------------- Emergency NOC Broadcast Disclaimer ----------------
-  Widget _buildDisclaimerNotice() {
+  Widget _buildDisclaimerNotice(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF2563EB).withValues(alpha: 0.1),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.25)),
+        border: Border.all(color: p.blue.withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, color: Color(0xFF60A5FA), size: 16),
+          Icon(Icons.info_outline_rounded, color: p.blueSoftText, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'incident_submit_broadcast_warning'.tr,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 10.5, height: 1.3),
+              style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.3),
             ),
           ),
         ],
@@ -465,13 +474,13 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Footer Buttons ----------------
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
-        color: kBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        color: p.bg,
+        border: Border(top: BorderSide(color: p.divider)),
       ),
       child: Row(
         children: [
@@ -481,9 +490,9 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(color: p.border),
                 ),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -493,8 +502,8 @@ class ReviewIncidentView extends GetView<ReportIncidentController> {
                     'driver_incident.back_btn'.tr,
                     maxLines: 1,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

@@ -10,6 +10,7 @@ import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
 class GovernmentProfileController extends GetxController {
@@ -187,12 +188,13 @@ class GovernmentProfileController extends GetxController {
 
   /// Change officer profile avatar with Camera / Gallery selection sheet
   void changePhoto() {
+    final p = GovPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -206,12 +208,12 @@ class GovernmentProfileController extends GetxController {
                     'update_officer_avatar'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -219,21 +221,21 @@ class GovernmentProfileController extends GetxController {
             const SizedBox(height: 4),
             Text(
               'select_photo_source_desc'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x263B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF3B82F6), size: 22),
+                child: Icon(Icons.camera_alt_rounded, color: p.blue, size: 22),
               ),
-              title: Text('take_photo_camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('capture_photo_instantly'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('take_photo_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('capture_photo_instantly'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.iconMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();
@@ -245,14 +247,14 @@ class GovernmentProfileController extends GetxController {
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x2610B981),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 22),
+                child: Icon(Icons.photo_library_rounded, color: p.green, size: 22),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('pick_image_from_gallery'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('pick_image_from_gallery'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.iconMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();

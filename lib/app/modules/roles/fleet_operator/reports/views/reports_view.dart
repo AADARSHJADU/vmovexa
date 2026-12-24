@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get_utils/src/extensions/internacionalization.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../utils/fleet_l10n_helper.dart';
 
@@ -10,12 +10,13 @@ class ReportsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Container(
-      color: AppColors.background,
+      color: p.bg,
       child: Column(
         children: [
           // Top Header Bar
-          _buildHeaderBar(),
+          _buildHeaderBar(p),
 
           // Scrollable Reports Dashboard
           Expanded(
@@ -26,15 +27,15 @@ class ReportsView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Metric Stats counters
-                  _buildMetricStatsGrid(),
+                  _buildMetricStatsGrid(p),
                   const SizedBox(height: 18),
 
                   // Performance Trend line chart
-                  _buildPerformanceTrendCard(),
+                  _buildPerformanceTrendCard(p),
                   const SizedBox(height: 18),
 
                   // QR Reports Overview section
-                  _buildQrReportsOverviewCard(),
+                  _buildQrReportsOverviewCard(p),
                   const SizedBox(height: 18),
 
                   // Charts Row: QR Scans Trend & QR Scans by Location
@@ -42,22 +43,22 @@ class ReportsView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildQrScansTrendCard(),
+                        child: _buildQrScansTrendCard(p),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildQrLocationDonutCard(),
+                        child: _buildQrLocationDonutCard(p),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
 
                   // Top QR Performing Campaigns list
-                  _buildTopPerformingCampaignsCard(),
+                  _buildTopPerformingCampaignsCard(p),
                   const SizedBox(height: 18),
 
                   // Bottom Export Report Banner
-                  _buildExportReportBanner(),
+                  _buildExportReportBanner(p),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -71,7 +72,7 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // HEADER BAR
   // ==========================================
-  Widget _buildHeaderBar() {
+  Widget _buildHeaderBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
@@ -85,8 +86,8 @@ class ReportsView extends StatelessWidget {
               children: [
                 Text(
                   'reports'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -94,8 +95,8 @@ class ReportsView extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   'reports_sub'.tr,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                   ),
                   maxLines: 1,
@@ -113,35 +114,36 @@ class ReportsView extends StatelessWidget {
               vertical: 6,
             ),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.cardBorder,
+                color: p.cardBorder,
                 width: 1.2,
               ),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_rounded,
-                  color: Colors.white,
+                  color: p.iconPrimary,
                   size: 11,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'sample_date_range_reports'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white,
+                  color: p.iconPrimary,
                   size: 12,
                 ),
               ],
@@ -155,7 +157,7 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // METRICS STATS GRID
   // ==========================================
-  Widget _buildMetricStatsGrid() {
+  Widget _buildMetricStatsGrid(FleetOpPalette p) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -164,32 +166,33 @@ class ReportsView extends StatelessWidget {
       crossAxisSpacing: 8,
       childAspectRatio: 0.85,
       children: [
-        _buildMetricCell('impressions'.tr, '24,560', '↑ 15.2%', const Color(0xFF3B82F6)),
-        _buildMetricCell('reach'.tr, '18,430', '↑ 11.6%', const Color(0xFF10B981)),
-        _buildMetricCell('clicks'.tr, '3,248', '↑ 9.3%', const Color(0xFF8B5CF6)),
-        _buildMetricCell('engagement'.tr, '6.24%', '↑ 4.7%', const Color(0xFFF59E0B)),
+        _buildMetricCell(p, 'impressions'.tr, '24,560', '↑ 15.2%', p.blueText),
+        _buildMetricCell(p, 'reach'.tr, '18,430', '↑ 11.6%', p.greenText),
+        _buildMetricCell(p, 'clicks'.tr, '3,248', '↑ 9.3%', p.purpleText),
+        _buildMetricCell(p, 'engagement'.tr, '6.24%', '↑ 4.7%', p.amberText),
       ],
     );
   }
 
-  Widget _buildMetricCell(String label, String val, String inc, Color color) {
+  Widget _buildMetricCell(FleetOpPalette p, String label, String val, String inc, Color color) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+          Text(label, style: TextStyle(color: p.textMuted, fontSize: 8.5)),
           const SizedBox(height: 4),
-          Text(val, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+          Text(val, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text(inc, style: TextStyle(color: color, fontSize: 8.5, fontWeight: FontWeight.bold)),
-          Text('vs_last_7_days'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 7)),
+          Text('vs_last_7_days'.tr, style: TextStyle(color: p.textMuted, fontSize: 7)),
         ],
       ),
     );
@@ -198,13 +201,14 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // PERFORMANCE TREND CARD
   // ==========================================
-  Widget _buildPerformanceTrendCard() {
+  Widget _buildPerformanceTrendCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,14 +216,14 @@ class ReportsView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('performance_trend'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              Text('performance_trend'.tr, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
               Row(
                 children: [
-                  _buildChartLegendItem('impressions'.tr, const Color(0xFF3B82F6)),
+                  _buildChartLegendItem(p, 'impressions'.tr, p.blueText),
                   const SizedBox(width: 8),
-                  _buildChartLegendItem('reach'.tr, const Color(0xFF10B981)),
+                  _buildChartLegendItem(p, 'reach'.tr, p.greenText),
                   const SizedBox(width: 8),
-                  _buildMiniDropdown('filter_daily'.tr),
+                  _buildMiniDropdown(p, 'filter_daily'.tr),
                 ],
               ),
             ],
@@ -231,7 +235,10 @@ class ReportsView extends StatelessWidget {
             height: 140,
             width: double.infinity,
             child: CustomPaint(
-              painter: ReportsPerformanceTrendPainter(),
+              painter: ReportsPerformanceTrendPainter(
+                gridColor: p.divider,
+                labelColor: p.textMuted,
+              ),
             ),
           ),
         ],
@@ -239,29 +246,29 @@ class ReportsView extends StatelessWidget {
     );
   }
 
-  Widget _buildChartLegendItem(String name, Color color) {
+  Widget _buildChartLegendItem(FleetOpPalette p, String name, Color color) {
     return Row(
       children: [
         Container(width: 5, height: 5, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(name, style: const TextStyle(color: AppColors.textMuted, fontSize: 8)),
+        Text(name, style: TextStyle(color: p.textMuted, fontSize: 8)),
       ],
     );
   }
 
-  Widget _buildMiniDropdown(String label) {
+  Widget _buildMiniDropdown(FleetOpPalette p, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
       ),
       child: Row(
         children: [
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 8.5)),
+          Text(label, style: TextStyle(color: p.textPrimary, fontSize: 8.5)),
           const SizedBox(width: 2),
-          const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 10),
+          Icon(Icons.keyboard_arrow_down_rounded, color: p.iconPrimary, size: 10),
         ],
       ),
     );
@@ -270,22 +277,26 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // QR REPORTS OVERVIEW
   // ==========================================
-  Widget _buildQrReportsOverviewCard() {
+  Widget _buildQrReportsOverviewCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              SvgPicture.asset('assets/icons/fleet_operator_icons/qr-code-scan.svg'),
+              SvgPicture.asset(
+                'assets/icons/fleet_operator_icons/qr-code-scan.svg',
+                colorFilter: ColorFilter.mode(p.iconPrimary, BlendMode.srcIn),
+              ),
               const SizedBox(width: 8),
-              Text('qr_reports_overview'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              Text('qr_reports_overview'.tr, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 14),
@@ -293,31 +304,31 @@ class ReportsView extends StatelessWidget {
           // QR Metrics sub grid
           Row(
             children: [
-              Expanded(child: _buildQrOverviewCell('total_qr_scans'.tr, '8,642', '↑ 18.4%', const Color(0xFF10B981))),
+              Expanded(child: _buildQrOverviewCell(p, 'total_qr_scans'.tr, '8,642', '↑ 18.4%', p.greenText)),
               const SizedBox(width: 8),
-              Expanded(child: _buildQrOverviewCell('unique_qr_scans'.tr, '6,231', '↑ 15.2%', const Color(0xFF3B82F6))),
+              Expanded(child: _buildQrOverviewCell(p, 'unique_qr_scans'.tr, '6,231', '↑ 15.2%', p.blueText)),
               const SizedBox(width: 8),
-              Expanded(child: _buildQrOverviewCell('qr_scan_rate'.tr, '2.35%', '↑ 10.1%', const Color(0xFF8B5CF6))),
+              Expanded(child: _buildQrOverviewCell(p, 'qr_scan_rate'.tr, '2.35%', '↑ 10.1%', p.purpleText)),
               const SizedBox(width: 8),
-              Expanded(child: _buildQrOverviewCell('avg_scans_day'.tr, '1,234', '↑ 8.7%', const Color(0xFFF59E0B))),
+              Expanded(child: _buildQrOverviewCell(p, 'avg_scans_day'.tr, '1,234', '↑ 8.7%', p.amberText)),
               const SizedBox(width: 8),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black12,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
+                    border: Border.all(color: p.cardBorder, width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('top_location'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 7.5)),
+                      Text('top_location'.tr, style: TextStyle(color: p.textMuted, fontSize: 7.5)),
                       const SizedBox(height: 4),
-                      Text('bhopal_city'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('bhopal_city'.tr, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 2),
-                      Text('scans_count_value'.trParams({'count': '1,842'}), style: const TextStyle(color: AppColors.textSecondary, fontSize: 7.5)),
+                      Text('scans_count_value'.trParams({'count': '1,842'}), style: TextStyle(color: p.textSecondary, fontSize: 7.5)),
                     ],
                   ),
                 ),
@@ -329,20 +340,20 @@ class ReportsView extends StatelessWidget {
     );
   }
 
-  Widget _buildQrOverviewCell(String label, String value, String inc, Color color) {
+  Widget _buildQrOverviewCell(FleetOpPalette p, String label, String value, String inc, Color color) {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: Colors.black12,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 7.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(label, style: TextStyle(color: p.textMuted, fontSize: 7.5), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+          Text(value, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
           Text(inc, style: TextStyle(color: color, fontSize: 7.5, fontWeight: FontWeight.bold)),
         ],
@@ -353,14 +364,15 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // QR SCANS TREND (Image 3 Left side-by-side)
   // ==========================================
-  Widget _buildQrScansTrendCard() {
+  Widget _buildQrScansTrendCard(FleetOpPalette p) {
     return Container(
       height: 190,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,22 +380,22 @@ class ReportsView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('qr_scans_trend'.tr, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold)),
-              _buildMiniDropdown('filter_daily'.tr),
+              Text('qr_scans_trend'.tr, style: TextStyle(color: p.textPrimary, fontSize: 9.5, fontWeight: FontWeight.bold)),
+              _buildMiniDropdown(p, 'filter_daily'.tr),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              _buildChartLegendItem('total_scans_col'.tr, const Color(0xFF3B82F6)),
+              _buildChartLegendItem(p, 'total_scans_col'.tr, p.blueText),
               const SizedBox(width: 6),
-              _buildChartLegendItem('unique_col'.tr, const Color(0xFF10B981)),
+              _buildChartLegendItem(p, 'unique_col'.tr, p.greenText),
             ],
           ),
           const SizedBox(height: 12),
           Expanded(
             child: CustomPaint(
-              painter: ReportsQrScansTrendPainter(),
+              painter: ReportsQrScansTrendPainter(gridColor: p.divider),
             ),
           ),
         ],
@@ -394,26 +406,27 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // QR SCANS BY LOCATION (Image 3 Right side-by-side)
   // ==========================================
-  Widget _buildQrLocationDonutCard() {
+  Widget _buildQrLocationDonutCard(FleetOpPalette p) {
     return Container(
       height: 190,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('qr_scans_by_location'.tr, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold)),
+          Text('qr_scans_by_location'.tr, style: TextStyle(color: p.textPrimary, fontSize: 9.5, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Expanded(
             child: Row(
               children: [
                 Expanded(
                   child: CustomPaint(
-                    painter: ReportsQrLocationDonutPainter(),
+                    painter: ReportsQrLocationDonutPainter(centerTextColor: p.textPrimary),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -421,15 +434,15 @@ class ReportsView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDonutLegendItem('city_bhopal'.tr, '21.3%', const Color(0xFF3B82F6)),
+                    _buildDonutLegendItem(p, 'city_bhopal'.tr, '21.3%', p.blueText),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('city_indore'.tr, '17.8%', const Color(0xFF10B981)),
+                    _buildDonutLegendItem(p, 'city_indore'.tr, '17.8%', p.greenText),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('city_jabalpur'.tr, '15.3%', const Color(0xFF8B5CF6)),
+                    _buildDonutLegendItem(p, 'city_jabalpur'.tr, '15.3%', p.purpleText),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('city_gwalior'.tr, '12.9%', const Color(0xFFF59E0B)),
+                    _buildDonutLegendItem(p, 'city_gwalior'.tr, '12.9%', p.amberText),
                     const SizedBox(height: 4),
-                    _buildDonutLegendItem('city_ujjain'.tr, '9.5%', const Color(0xFFEF4444)),
+                    _buildDonutLegendItem(p, 'city_ujjain'.tr, '9.5%', p.redText),
                   ],
                 ),
               ],
@@ -440,14 +453,14 @@ class ReportsView extends StatelessWidget {
     );
   }
 
-  Widget _buildDonutLegendItem(String name, String percentage, Color color) {
+  Widget _buildDonutLegendItem(FleetOpPalette p, String name, String percentage, Color color) {
     return Row(
       children: [
         Container(width: 5, height: 5, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(name, style: const TextStyle(color: AppColors.textMuted, fontSize: 7)),
+        Text(name, style: TextStyle(color: p.textMuted, fontSize: 7)),
         const SizedBox(width: 4),
-        Text(percentage, style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
+        Text(percentage, style: TextStyle(color: p.textPrimary, fontSize: 7, fontWeight: FontWeight.bold)),
       ],
     );
   }
@@ -455,7 +468,7 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // TOP QR PERFORMING CAMPAIGNS LIST
   // ==========================================
-  Widget _buildTopPerformingCampaignsCard() {
+  Widget _buildTopPerformingCampaignsCard(FleetOpPalette p) {
     final List<Map<String, dynamic>> items = [
       {
         'rank': 1,
@@ -498,14 +511,15 @@ class ReportsView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('top_qr_campaigns'.tr, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+          Text('top_qr_campaigns'.tr, style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold)),
           const SizedBox(height: 14),
 
           // Table Header
@@ -514,23 +528,23 @@ class ReportsView extends StatelessWidget {
               const SizedBox(width: 24),
               Expanded(
                 flex: 3,
-                child: Text('campaign_col'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+                child: Text('campaign_col'.tr, style: TextStyle(color: p.textMuted, fontSize: 8.5)),
               ),
               Expanded(
-                child: Text('total_scans_col'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
+                child: Text('total_scans_col'.tr, style: TextStyle(color: p.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
               ),
               Expanded(
-                child: Text('unique_col'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
+                child: Text('unique_col'.tr, style: TextStyle(color: p.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
               ),
               Expanded(
-                child: Text('scan_rate_col'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
+                child: Text('scan_rate_col'.tr, style: TextStyle(color: p.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
               ),
               Expanded(
-                child: Text('avg_day_col'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
+                child: Text('avg_day_col'.tr, style: TextStyle(color: p.textMuted, fontSize: 8.5), textAlign: TextAlign.right),
               ),
             ],
           ),
-          const Divider(color: AppColors.cardBorder, height: 16),
+          Divider(color: p.divider, height: 16),
 
           // Items rows
           Column(
@@ -541,7 +555,7 @@ class ReportsView extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 24,
-                      child: Text('${i['rank']}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text('${i['rank']}', style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
                     ),
                     Expanded(
                       flex: 3,
@@ -562,7 +576,7 @@ class ReportsView extends StatelessWidget {
                           Expanded(
                             child: Text(
                               i['title'] as String,
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 10, fontWeight: FontWeight.bold),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -570,16 +584,16 @@ class ReportsView extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(i['scans'] as String, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold), textAlign: TextAlign.right),
+                      child: Text(i['scans'] as String, style: TextStyle(color: p.textPrimary, fontSize: 10, fontWeight: FontWeight.bold), textAlign: TextAlign.right),
                     ),
                     Expanded(
-                      child: Text(i['unique'] as String, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5), textAlign: TextAlign.right),
+                      child: Text(i['unique'] as String, style: TextStyle(color: p.textSecondary, fontSize: 9.5), textAlign: TextAlign.right),
                     ),
                     Expanded(
-                      child: Text(i['rate'] as String, style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold), textAlign: TextAlign.right),
+                      child: Text(i['rate'] as String, style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.bold), textAlign: TextAlign.right),
                     ),
                     Expanded(
-                      child: Text(i['avg'] as String, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5), textAlign: TextAlign.right),
+                      child: Text(i['avg'] as String, style: TextStyle(color: p.textSecondary, fontSize: 9.5), textAlign: TextAlign.right),
                     ),
                   ],
                 ),
@@ -594,14 +608,14 @@ class ReportsView extends StatelessWidget {
   // ==========================================
   // EXPORT REPORT BANNER
   // ==========================================
-  Widget _buildExportReportBanner() {
+  Widget _buildExportReportBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.06),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+          color: p.blue.withValues(alpha: 0.25),
           width: 1,
         ),
       ),
@@ -619,8 +633,8 @@ class ReportsView extends StatelessWidget {
                     children: [
                       Text(
                         'export_report_title'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -630,8 +644,8 @@ class ReportsView extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'download_report_pdf_excel'.tr,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 9,
                         ),
                         maxLines: 1,
@@ -687,6 +701,14 @@ class ReportsView extends StatelessWidget {
 // REPORTS CUSTOM GRAPH PAINTERS
 // ==========================================
 class ReportsPerformanceTrendPainter extends CustomPainter {
+  final Color gridColor;
+  final Color labelColor;
+
+  const ReportsPerformanceTrendPainter({
+    required this.gridColor,
+    required this.labelColor,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final double chartHeight = size.height - 24;
@@ -703,7 +725,7 @@ class ReportsPerformanceTrendPainter extends CustomPainter {
 
     // Grid lines
     final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.04)
+      ..color = gridColor.withValues(alpha: 0.45)
       ..strokeWidth = 1;
 
     for (int i = 0; i <= 5; i++) {
@@ -746,7 +768,7 @@ class ReportsPerformanceTrendPainter extends CustomPainter {
         final textPainter = TextPainter(
           text: TextSpan(
             text: dates[i],
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 8),
+            style: TextStyle(color: labelColor, fontSize: 8),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -756,10 +778,15 @@ class ReportsPerformanceTrendPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant ReportsPerformanceTrendPainter oldDelegate) =>
+      oldDelegate.gridColor != gridColor || oldDelegate.labelColor != labelColor;
 }
 
 class ReportsQrScansTrendPainter extends CustomPainter {
+  final Color gridColor;
+
+  const ReportsQrScansTrendPainter({required this.gridColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     const double leftPadding = 10;
@@ -794,7 +821,7 @@ class ReportsQrScansTrendPainter extends CustomPainter {
 
     // Grid
     final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.04)
+      ..color = gridColor.withValues(alpha: 0.45)
       ..strokeWidth = 1;
 
     for (int i = 0; i <= 4; i++) {
@@ -865,9 +892,9 @@ class ReportsQrScansTrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(
-      covariant CustomPainter oldDelegate,
+      covariant ReportsQrScansTrendPainter oldDelegate,
       ) {
-    return false;
+    return oldDelegate.gridColor != gridColor;
   }
 }
 /*class ReportsQrScansTrendPainter extends CustomPainter {
@@ -939,6 +966,10 @@ class ReportsQrScansTrendPainter extends CustomPainter {
 }*/
 
 class ReportsQrLocationDonutPainter extends CustomPainter {
+  final Color centerTextColor;
+
+  const ReportsQrLocationDonutPainter({required this.centerTextColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -971,7 +1002,7 @@ class ReportsQrLocationDonutPainter extends CustomPainter {
     final countPainter = TextPainter(
       text: TextSpan(
         text: '8,642\n${'total'.tr}',
-        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold, height: 1.2),
+        style: TextStyle(color: centerTextColor, fontSize: 9, fontWeight: FontWeight.bold, height: 1.2),
       ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
@@ -980,5 +1011,6 @@ class ReportsQrLocationDonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant ReportsQrLocationDonutPainter oldDelegate) =>
+      oldDelegate.centerTextColor != centerTextColor;
 }

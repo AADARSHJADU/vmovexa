@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../../theme/app_theme.dart';
+import '../../../utils/tech_palette.dart';
 import '../../../utils/technician_l10n.dart';
 import '../controller/register_device_controller.dart';
 
 class RegisterDeviceView extends GetView<RegisterDeviceController> {
   const RegisterDeviceView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6A5CFF);
-  static const Color kBlue = Color(0xFF3F7BF5);
-  static const Color kBorder = Color(0x1FFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
 
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
 
             // Form Content
             Expanded(
@@ -37,43 +31,46 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 children: [
                   // Section 1: Device Information
                   _buildSectionHeader(
+                    p: p,
                     number: '1',
                     title: 'device_info_section'.tr,
                     desc: 'device_info_desc'.tr,
-                    color: kBlue,
+                    color: p.blueText,
                   ),
                   const SizedBox(height: 12),
-                  _buildDeviceInfoCard(),
+                  _buildDeviceInfoCard(p),
 
                   const SizedBox(height: 24),
 
                   // Section 2: Cascading Vehicle & Location Assignment (Admin Parity)
                   _buildSectionHeader(
+                    p: p,
                     number: '2',
                     title: 'vehicle_assignment_section'.tr,
                     desc: 'vehicle_assignment_desc'.tr,
-                    color: kPurple,
+                    color: p.purpleText,
                   ),
                   const SizedBox(height: 12),
-                  _buildVehicleAssignmentCard(),
+                  _buildVehicleAssignmentCard(p),
 
                   const SizedBox(height: 24),
 
                   // Section 3: Device Status
                   _buildSectionHeader(
+                    p: p,
                     number: '3',
                     title: 'device_status_section'.tr,
                     desc: 'device_status_desc'.tr,
-                    color: const Color(0xFF10B981),
+                    color: p.greenText,
                   ),
                   const SizedBox(height: 12),
-                  _buildDeviceStatusCard(),
+                  _buildDeviceStatusCard(p),
                 ],
               ),
             ),
 
             // Bottom Buttons Bar
-            _buildBottomActionBar(context),
+            _buildBottomActionBar(context, p),
           ],
         ),
       ),
@@ -81,7 +78,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Row(
       children: [
         InkWell(
@@ -90,11 +87,11 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.borderStrong),
             ),
-            child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 18),
+            child: Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -122,8 +119,8 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
@@ -135,8 +132,8 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                 ),
@@ -153,18 +150,18 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: kPurple.withValues(alpha: 0.15),
+                color: p.purplePillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kPurple.withValues(alpha: 0.3)),
+                border: Border.all(color: p.purple.withValues(alpha: 0.3)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.qr_code_scanner_rounded, color: kPurple, size: 16),
+                  Icon(Icons.qr_code_scanner_rounded, color: p.purpleText, size: 16),
                   const SizedBox(width: 5),
                   Text(
                     'scan_qr'.tr,
-                    style: const TextStyle(color: kPurple, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.purpleText, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -177,6 +174,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
 
   // ---------------- Section Header ----------------
   Widget _buildSectionHeader({
+    required TechPalette p,
     required String number,
     required String title,
     required String desc,
@@ -206,12 +204,12 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             children: [
               Text(
                 title,
-                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -221,13 +219,14 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Section 1: Device Info Card ----------------
-  Widget _buildDeviceInfoCard() {
+  Widget _buildDeviceInfoCard(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,12 +236,12 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             children: [
               Text(
                 'box_id_label'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 4),
               Obx(() => controller.isEditMode.value
                   ? const SizedBox.shrink()
-                  : const Text('*', style: TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.bold))),
+                  : Text('*', style: TextStyle(color: p.redText, fontSize: 13, fontWeight: FontWeight.bold))),
             ],
           ),
           const SizedBox(height: 6),
@@ -254,23 +253,23 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
               controller: controller.boxIdCtrl,
               readOnly: isEdit,
               style: TextStyle(
-                color: isEdit ? Colors.white70 : Colors.white,
+                color: isEdit ? p.textSecondary : p.textPrimary,
                 fontSize: 12.5,
                 fontFamily: 'monospace',
                 fontWeight: FontWeight.bold,
               ),
               decoration: InputDecoration(
                 hintText: 'box_id_ph'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
                 filled: true,
-                fillColor: isEdit ? const Color(0xFF13151F) : kFieldBg,
+                fillColor: isEdit ? p.elevatedBg.withValues(alpha: 0.5) : p.fieldBg,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 errorText: error,
-                errorStyle: const TextStyle(color: Color(0xFFEF4444), fontSize: 11),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: error != null ? const Color(0xFFEF4444) : const Color(0xFF334155))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: isEdit ? const Color(0xFF334155) : const Color(0xFF3B82F6), width: 1.5)),
-                prefixIcon: Icon(isEdit ? Icons.lock_outline_rounded : Icons.qr_code_2_rounded, color: isEdit ? Colors.white38 : Colors.white54, size: 18),
+                errorStyle: TextStyle(color: p.redText, fontSize: 11),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: error != null ? p.red : p.borderStrong)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: isEdit ? p.borderStrong : p.blue, width: 1.5)),
+                prefixIcon: Icon(isEdit ? Icons.lock_outline_rounded : Icons.qr_code_2_rounded, color: isEdit ? p.textSubtle : p.textMuted, size: 18),
               ),
             );
           }),
@@ -278,7 +277,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           Obx(() {
             return Text(
               controller.isEditMode.value ? 'box_id_locked_desc'.tr : 'box_id_desc'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
             );
           }),
 
@@ -287,28 +286,28 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           // MAC Address (Optional)
           Text(
             'mac_address_label'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: controller.macCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontFamily: 'monospace'),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontFamily: 'monospace'),
             decoration: InputDecoration(
               hintText: 'mac_address_ph'.tr,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
               filled: true,
-              fillColor: kFieldBg,
+              fillColor: p.fieldBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
-              prefixIcon: const Icon(Icons.settings_ethernet_rounded, color: Colors.white54, size: 18),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.blue, width: 1.5)),
+              prefixIcon: Icon(Icons.settings_ethernet_rounded, color: p.textMuted, size: 18),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'mac_address_desc'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+            style: TextStyle(color: p.textSubtle, fontSize: 10.5),
           ),
 
           const SizedBox(height: 16),
@@ -316,28 +315,28 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           // Agent / Firmware Version
           Text(
             'agent_version_label'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: controller.agentVersionCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5),
             decoration: InputDecoration(
               hintText: 'agent_version_ph'.tr,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
               filled: true,
-              fillColor: kFieldBg,
+              fillColor: p.fieldBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
-              prefixIcon: const Icon(Icons.memory_rounded, color: Colors.white54, size: 18),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.blue, width: 1.5)),
+              prefixIcon: Icon(Icons.memory_rounded, color: p.textMuted, size: 18),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'agent_version_desc'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+            style: TextStyle(color: p.textSubtle, fontSize: 10.5),
           ),
         ],
       ),
@@ -345,13 +344,14 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Section 2: Cascading Vehicle & Assignment Card ----------------
-  Widget _buildVehicleAssignmentCard() {
+  Widget _buildVehicleAssignmentCard(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,15 +360,15 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+              color: p.fieldBg.withValues(alpha: p.isDark ? 0.7 : 1.0),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.borderStrong),
             ),
             child: Row(
               children: [
                 Text(
                   'flow_label'.tr,
-                  style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -376,17 +376,17 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        Text('flow_step1_org'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 5),
-                          child: Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Colors.white38),
+                        Text('flow_step1_org'.tr, style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: Icon(Icons.arrow_forward_ios_rounded, size: 10, color: p.textSubtle),
                         ),
-                        Text('flow_step2_fleet'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 5),
-                          child: Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Colors.white38),
+                        Text('flow_step2_fleet'.tr, style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: Icon(Icons.arrow_forward_ios_rounded, size: 10, color: p.textSubtle),
                         ),
-                        Text('flow_step3_bus'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text('flow_step3_bus'.tr, style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
@@ -402,16 +402,16 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             children: [
               Text(
                 'select_org_label'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 4),
-              const Text('*', style: TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.bold)),
+              Text('*', style: TextStyle(color: p.redText, fontSize: 13, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 6),
           Obx(() {
             if (controller.isLoadingLookups.value) {
-              return _buildLoadingDropdown('tech_loading_orgs'.tr);
+              return _buildLoadingDropdown(p, 'tech_loading_orgs'.tr);
             }
 
             final currentOrgId = controller.selectedOrganizationId.value?.toString();
@@ -421,7 +421,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 value: org.id,
                 child: Text(
                   '${org.name}$codeStr',
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                   overflow: TextOverflow.ellipsis,
                 ),
               );
@@ -430,23 +430,23 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: controller.orgError.value != null ? const Color(0xFFEF4444) : const Color(0xFF334155),
+                  color: controller.orgError.value != null ? p.red : p.borderStrong,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: currentOrgId,
                   isExpanded: true,
-                  dropdownColor: const Color(0xFF1E293B),
-                  hint: Text('select_org_ph'.tr, style: const TextStyle(color: Colors.white38, fontSize: 12)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54),
+                  dropdownColor: p.cardBg,
+                  hint: Text('select_org_ph'.tr, style: TextStyle(color: p.textSubtle, fontSize: 12)),
+                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted),
                   items: [
                     DropdownMenuItem<String>(
                       value: '',
-                      child: Text('select_org_ph'.tr, style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
+                      child: Text('select_org_ph'.tr, style: TextStyle(color: p.textMuted, fontSize: 12.5)),
                     ),
                     ...items,
                   ],
@@ -456,7 +456,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             );
           }),
           const SizedBox(height: 4),
-          Text('select_org_desc'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+          Text('select_org_desc'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
 
           const SizedBox(height: 16),
 
@@ -472,14 +472,14 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                     'select_fleet_label'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (hasOrg) ...[
                   const SizedBox(width: 8),
                   Text(
                     '($availableCount ${'available_count_fmt'.tr})',
-                    style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 10.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ],
@@ -504,7 +504,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 value: fl.id,
                 child: Text(
                   '${fl.name}$typeStr',
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                   overflow: TextOverflow.ellipsis,
                 ),
               );
@@ -513,23 +513,23 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: isEnabled ? kFieldBg : const Color(0xFF13151F),
+                color: isEnabled ? p.fieldBg : p.elevatedBg.withValues(alpha: 0.45),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: isEnabled ? const Color(0xFF334155) : const Color(0xFF1E293B)),
+                border: Border.all(color: isEnabled ? p.borderStrong : p.cardBorder),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: currentFleetId,
                   isExpanded: true,
-                  disabledHint: Text(placeholder, style: const TextStyle(color: Colors.white30, fontSize: 12)),
-                  dropdownColor: const Color(0xFF1E293B),
-                  hint: Text(placeholder, style: TextStyle(color: isEnabled ? Colors.white38 : Colors.white24, fontSize: 12)),
-                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: isEnabled ? Colors.white54 : Colors.white24),
+                  disabledHint: Text(placeholder, style: TextStyle(color: p.textSubtle, fontSize: 12)),
+                  dropdownColor: p.cardBg,
+                  hint: Text(placeholder, style: TextStyle(color: isEnabled ? p.textSubtle : p.textFaint, fontSize: 12)),
+                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: isEnabled ? p.textMuted : p.textFaint),
                   items: isEnabled
                       ? [
                           DropdownMenuItem<String>(
                             value: '',
-                            child: Text('select_fleet_ph'.tr, style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
+                            child: Text('select_fleet_ph'.tr, style: TextStyle(color: p.textMuted, fontSize: 12.5)),
                           ),
                           ...items,
                         ]
@@ -540,7 +540,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             );
           }),
           const SizedBox(height: 4),
-          Text('select_fleet_desc'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+          Text('select_fleet_desc'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
 
           const SizedBox(height: 16),
 
@@ -557,14 +557,14 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                     'select_bus_label'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (hasOrg && hasFleet) ...[
                   const SizedBox(width: 8),
                   Text(
                     '($availableCount ${'buses_count_fmt'.tr})',
-                    style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 10.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ],
@@ -595,7 +595,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 value: v.id,
                 child: Text(
                   '$label$sub',
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                   overflow: TextOverflow.ellipsis,
                 ),
               );
@@ -604,23 +604,23 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: isEnabled ? kFieldBg : const Color(0xFF13151F),
+                color: isEnabled ? p.fieldBg : p.elevatedBg.withValues(alpha: 0.45),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: isEnabled ? const Color(0xFF334155) : const Color(0xFF1E293B)),
+                border: Border.all(color: isEnabled ? p.borderStrong : p.cardBorder),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: currentVehicleId,
                   isExpanded: true,
-                  disabledHint: Text(placeholder, style: const TextStyle(color: Colors.white30, fontSize: 12)),
-                  dropdownColor: const Color(0xFF1E293B),
-                  hint: Text(placeholder, style: TextStyle(color: isEnabled ? Colors.white38 : Colors.white24, fontSize: 12)),
-                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: isEnabled ? Colors.white54 : Colors.white24),
+                  disabledHint: Text(placeholder, style: TextStyle(color: p.textSubtle, fontSize: 12)),
+                  dropdownColor: p.cardBg,
+                  hint: Text(placeholder, style: TextStyle(color: isEnabled ? p.textSubtle : p.textFaint, fontSize: 12)),
+                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: isEnabled ? p.textMuted : p.textFaint),
                   items: isEnabled
                       ? [
                           DropdownMenuItem<String>(
                             value: '',
-                            child: Text('select_bus_ph'.tr, style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
+                            child: Text('select_bus_ph'.tr, style: TextStyle(color: p.textMuted, fontSize: 12.5)),
                           ),
                           ...items,
                         ]
@@ -631,7 +631,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             );
           }),
           const SizedBox(height: 4),
-          Text('select_bus_desc'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+          Text('select_bus_desc'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
 
           const SizedBox(height: 16),
 
@@ -644,22 +644,22 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                   'depot_garage'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                  border: Border.all(color: p.green.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   'auto_assigned_from_fleet'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -671,19 +671,19 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF11141D),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warehouse_rounded, color: Color(0xFF3B82F6), size: 16),
+                  Icon(Icons.warehouse_rounded, color: p.blueText, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       depotName ?? 'select_fleet_depot_ph'.tr,
                       style: TextStyle(
-                        color: depotName != null ? Colors.white : Colors.white38,
+                        color: depotName != null ? p.textPrimary : p.textSubtle,
                         fontSize: 12,
                         fontWeight: depotName != null ? FontWeight.bold : FontWeight.normal,
                       ),
@@ -695,29 +695,29 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             );
           }),
           const SizedBox(height: 4),
-          Text('depot_inherited_desc'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+          Text('depot_inherited_desc'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
 
           const SizedBox(height: 16),
 
           // Internet / SIM Network Provider
           Text(
             'sim_network_provider'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: controller.simNetworkCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5),
             decoration: InputDecoration(
               hintText: 'sim_network_ph'.tr,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
               filled: true,
-              fillColor: kFieldBg,
+              fillColor: p.fieldBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF334155))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
-              prefixIcon: const Icon(Icons.sim_card_rounded, color: Colors.white54, size: 18),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.borderStrong)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.blue, width: 1.5)),
+              prefixIcon: Icon(Icons.sim_card_rounded, color: p.textMuted, size: 18),
             ),
           ),
         ],
@@ -725,49 +725,50 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
     );
   }
 
-  Widget _buildLoadingDropdown(String msg) {
+  Widget _buildLoadingDropdown(TechPalette p, String msg) {
     return Container(
       height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.borderStrong),
       ),
       child: Row(
         children: [
-          const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54)),
+          SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: p.textMuted)),
           const SizedBox(width: 10),
-          Text(msg, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(msg, style: TextStyle(color: p.textMuted, fontSize: 12)),
         ],
       ),
     );
   }
 
   // ---------------- Section 3: Device Status Card ----------------
-  Widget _buildDeviceStatusCard() {
+  Widget _buildDeviceStatusCard(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(() {
         return SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           title: Text(
             'enable_device_title'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               'enable_device_desc'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
           value: controller.isActive.value,
-          activeThumbColor: const Color(0xFF10B981),
+          activeThumbColor: p.green,
           onChanged: (val) => controller.isActive.value = val,
         );
       }),
@@ -775,12 +776,12 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Bottom Action Bar ----------------
-  Widget _buildBottomActionBar(BuildContext context) {
+  Widget _buildBottomActionBar(BuildContext context, TechPalette p) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(top: BorderSide(color: Color(0xFF1E293B))),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.cardBorder)),
       ),
       child: Row(
         children: [
@@ -788,7 +789,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
             child: OutlinedButton(
               onPressed: controller.onBackPressed,
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF334155)),
+                side: BorderSide(color: p.borderStrong),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -796,7 +797,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                 'cancel'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textBody, fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -815,7 +816,7 @@ class RegisterDeviceView extends GetView<RegisterDeviceController> {
                   height: 48,
                   decoration: BoxDecoration(
                     gradient: isSaving ? null : AppTheme.primaryGradient,
-                    color: isSaving ? const Color(0xFF334155) : null,
+                    color: isSaving ? p.elevatedBg : null,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(

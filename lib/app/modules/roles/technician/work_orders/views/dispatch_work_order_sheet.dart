@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../controller/tech_work_orders_controller.dart';
 
 class DispatchWorkOrderSheet extends StatefulWidget {
@@ -81,6 +82,7 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -88,11 +90,11 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       margin: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
-          top: BorderSide(color: Color(0xFF334155), width: 1.2),
+          top: BorderSide(color: p.borderStrong, width: 1.2),
         ),
       ),
       child: SafeArea(
@@ -105,7 +107,7 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF475569),
+                color: p.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -118,12 +120,12 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: p.indigo.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.send_rounded,
-                      color: Color(0xFF818CF8),
+                      color: p.indigoText,
                       size: 20,
                     ),
                   ),
@@ -134,8 +136,8 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
                       children: [
                         Text(
                           'dispatch_work_order_title'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -144,14 +146,14 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.close, color: p.textBody, size: 20),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
 
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
 
             // Form
             Expanded(
@@ -239,10 +241,10 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
             // Submit Action Button
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1E293B),
+              decoration: BoxDecoration(
+                color: p.cardBg,
                 border: Border(
-                  top: BorderSide(color: Color(0xFF334155), width: 1),
+                  top: BorderSide(color: p.borderStrong, width: 1),
                 ),
               ),
               child: Obx(() {
@@ -311,13 +313,14 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
     int maxLines = 1,
     String? Function(String?)? validator,
   }) {
+    final p = context.tech;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -328,25 +331,25 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
           keyboardType: keyboardType,
           maxLines: maxLines,
           validator: validator,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: p.textPrimary, fontSize: 13),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
             filled: true,
-            fillColor: const Color(0xFF1E293B),
+            fillColor: p.fieldBg,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF334155)),
+              borderSide: BorderSide(color: p.borderStrong),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF334155)),
+              borderSide: BorderSide(color: p.borderStrong),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
+              borderSide: BorderSide(color: p.indigo, width: 1.5),
             ),
           ),
         ),
@@ -355,6 +358,7 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
   }
 
   Widget _buildCategoryDropdown() {
+    final p = context.tech;
     final currentVal = _issueCategoryCtrl.text;
     final match = _categories.firstWhereOrNull((c) => c['value'] == currentVal) ?? _categories.first;
 
@@ -363,8 +367,8 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
       children: [
         Text(
           'issue_category_label'.tr,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -373,22 +377,22 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: p.borderStrong),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: match['value'],
-              dropdownColor: const Color(0xFF1E293B),
+              dropdownColor: p.cardBg,
               isExpanded: true,
-              icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF94A3B8)),
+              icon: Icon(Icons.arrow_drop_down, color: p.textSecondary),
               items: _categories.map((cat) {
                 return DropdownMenuItem<String>(
                   value: cat['value'],
                   child: Text(
                     cat['key']!.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13),
                   ),
                 );
               }).toList(),
@@ -405,13 +409,14 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
   }
 
   Widget _buildUrgencySelector() {
+    final p = context.tech;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'priority_urgency_label'.tr,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -423,16 +428,16 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
             Color color;
             switch (urg) {
               case 'critical':
-                color = const Color(0xFFEF4444);
+                color = p.red;
                 break;
               case 'high':
                 color = const Color(0xFFF97316);
                 break;
               case 'normal':
-                color = const Color(0xFF3B82F6);
+                color = p.blue;
                 break;
               default:
-                color = const Color(0xFF10B981);
+                color = p.green;
             }
 
             return Expanded(
@@ -442,10 +447,10 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: isSelected ? color.withValues(alpha: 0.25) : const Color(0xFF1E293B),
+                    color: isSelected ? color.withValues(alpha: p.isDark ? 0.25 : 0.14) : p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isSelected ? color : const Color(0xFF334155),
+                      color: isSelected ? color : p.borderStrong,
                       width: isSelected ? 1.5 : 1,
                     ),
                   ),
@@ -453,7 +458,7 @@ class _DispatchWorkOrderSheetState extends State<DispatchWorkOrderSheet> {
                     child: Text(
                       urg.tr.toUpperCase(),
                       style: TextStyle(
-                        color: isSelected ? color : const Color(0xFF94A3B8),
+                        color: isSelected ? color : p.textSecondary,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,

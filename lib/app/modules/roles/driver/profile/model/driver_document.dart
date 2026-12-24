@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 
 enum DocumentStatus { verified, underReview, uploaded, missing, rejected }
 
 extension DocumentStatusX on DocumentStatus {
   Color get color {
+    final p = DriverPalette.current;
     switch (this) {
       case DocumentStatus.verified:
-        return const Color(0xFF2ECC71);
+        return p.green;
       case DocumentStatus.underReview:
-        return const Color(0xFFFFA726);
+        return p.amber;
       case DocumentStatus.uploaded:
-        return Colors.white54;
+        return p.textMuted;
       case DocumentStatus.missing:
       case DocumentStatus.rejected:
-        return const Color(0xFFFF4D4D);
+        return p.red;
     }
   }
 }

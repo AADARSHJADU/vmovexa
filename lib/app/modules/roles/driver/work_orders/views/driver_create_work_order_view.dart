@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import '../controllers/driver_create_work_order_controller.dart';
 
@@ -12,13 +12,14 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Form Body
             Expanded(
@@ -29,23 +30,23 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Assigned Bus Cockpit Card
-                    _buildAssignedBusCard(),
+                    _buildAssignedBusCard(p),
                     const SizedBox(height: 20),
 
                     // Issue Category Selection
-                    _buildIssueCategorySection(),
+                    _buildIssueCategorySection(p),
                     const SizedBox(height: 20),
 
                     // Urgency Level Selection
-                    _buildUrgencySection(),
+                    _buildUrgencySection(p),
                     const SizedBox(height: 20),
 
                     // Issue Description Field
-                    _buildDescriptionField(),
+                    _buildDescriptionField(p),
                     const SizedBox(height: 16),
 
                     // Instructions Field (Optional)
-                    _buildInstructionsField(),
+                    _buildInstructionsField(p),
                     const SizedBox(height: 28),
 
                     // Submit Button
@@ -68,7 +69,7 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -81,8 +82,8 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.2,
@@ -95,15 +96,16 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     );
   }
 
-  Widget _buildAssignedBusCard() {
+  Widget _buildAssignedBusCard(DriverPalette p) {
     return Obx(() {
       if (controller.isLoadingProfile.value) {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: const Center(
             child: SizedBox(
@@ -126,12 +128,13 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: hasBus ? const Color(0xFF6366F1).withValues(alpha: 0.4) : Colors.orangeAccent.withValues(alpha: 0.4),
+            color: hasBus ? p.indigo.withValues(alpha: 0.4) : p.amber.withValues(alpha: 0.4),
             width: 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -139,12 +142,12 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 gradient: hasBus ? AppTheme.primaryGradient : null,
-                color: hasBus ? null : Colors.orange.withValues(alpha: 0.15),
+                color: hasBus ? null : p.amberPillBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 hasBus ? Icons.directions_bus_rounded : Icons.warning_amber_rounded,
-                color: Colors.white,
+                color: hasBus ? Colors.white : p.amberText,
                 size: 22,
               ),
             ),
@@ -155,8 +158,8 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                 children: [
                   Text(
                     hasBus ? bus : 'no_vehicle_assigned_warning'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -164,8 +167,8 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                   const SizedBox(height: 2),
                   Text(
                     hasBus ? '$fleet • $depot' : 'contact_fleet_manager'.tr,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11,
                     ),
                   ),
@@ -176,13 +179,13 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   'active'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF10B981),
+                  style: TextStyle(
+                    color: p.greenText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -194,14 +197,14 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     });
   }
 
-  Widget _buildIssueCategorySection() {
+  Widget _buildIssueCategorySection(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'select_issue_category'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -221,16 +224,16 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : AppColors.cardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                      color: isSelected ? Colors.transparent : p.border,
                     ),
                   ),
                   child: Text(
                     _getCategoryLabel(cat),
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     ),
@@ -244,14 +247,14 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     );
   }
 
-  Widget _buildUrgencySection() {
+  Widget _buildUrgencySection(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'urgency_level'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -271,12 +274,13 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       gradient: isSelected ? AppTheme.primaryGradient : null,
-                      color: isSelected ? null : AppColors.cardBg,
+                      color: isSelected ? null : p.cardBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                        color: isSelected ? Colors.transparent : p.border,
                         width: isSelected ? 1.5 : 1.0,
                       ),
+                      boxShadow: isSelected ? null : p.cardShadows,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -284,7 +288,7 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                         Text(
                           _getUrgencyLabel(opt['value']!, opt['label']!),
                           style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.textPrimary,
+                            color: isSelected ? Colors.white : p.textPrimary,
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                           ),
@@ -292,13 +296,13 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.white.withValues(alpha: 0.2) : Colors.black26,
+                            color: isSelected ? Colors.white.withValues(alpha: 0.2) : p.subtleOverlay,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             DriverL10n.localizeLabel(opt['badge']!),
                             style: TextStyle(
-                              color: isSelected ? Colors.white : AppColors.textSecondary,
+                              color: isSelected ? Colors.white : p.textSecondary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -316,14 +320,14 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     );
   }
 
-  Widget _buildDescriptionField() {
+  Widget _buildDescriptionField(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'issue_description_label'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -331,17 +335,18 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             controller: controller.descriptionController,
             maxLines: 4,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'issue_description_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSecondary, fontSize: 12),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
             ),
@@ -351,14 +356,14 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
     );
   }
 
-  Widget _buildInstructionsField() {
+  Widget _buildInstructionsField(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'technician_instructions_label'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -366,17 +371,18 @@ class DriverCreateWorkOrderView extends GetView<DriverCreateWorkOrderController>
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             controller: controller.instructionsController,
             maxLines: 2,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'technician_instructions_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSecondary, fontSize: 12),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
             ),

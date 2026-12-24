@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/trip_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class DailyMetricPoint {
   final String label;
@@ -484,14 +485,16 @@ class VehicleAnalyticsController extends GetxController {
       final type = selectedReportType.value;
       final fileName = 'vmovexa_${type}_report_${DateTime.now().millisecondsSinceEpoch}.csv';
 
+      final p = FleetOpPalette.current;
+
       // Show bottom sheet with formatted preview, direct copy action, and export confirmation
       Get.bottomSheet(
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: Color(0xFF10121A),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: Color(0xFF2563EB), width: 1.5)),
+          decoration: BoxDecoration(
+            color: p.sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: p.blue, width: 1.5)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -502,16 +505,16 @@ class VehicleAnalyticsController extends GetxController {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.file_download_done_rounded, color: Color(0xFF10B981), size: 22),
+                      Icon(Icons.file_download_done_rounded, color: p.green, size: 22),
                       const SizedBox(width: 8),
                       Text(
                         'report_ready_for_export'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 20),
+                    icon: Icon(Icons.close_rounded, color: p.iconMuted, size: 20),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -519,7 +522,7 @@ class VehicleAnalyticsController extends GetxController {
               const SizedBox(height: 6),
               Text(
                 'file_name_label'.trParams({'name': fileName}),
-                style: const TextStyle(color: Color(0xFF6366F1), fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.indigoText, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               // CSV Preview Box
@@ -528,14 +531,14 @@ class VehicleAnalyticsController extends GetxController {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF060709),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF1C1F2E)),
+                  border: Border.all(color: p.border),
                 ),
                 child: SingleChildScrollView(
                   child: Text(
                     csvText,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                   ),
                 ),
               ),
@@ -546,12 +549,12 @@ class VehicleAnalyticsController extends GetxController {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF6366F1)),
+                        side: BorderSide(color: p.indigo),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      icon: const Icon(Icons.copy_rounded, color: Color(0xFF6366F1), size: 16),
-                      label: Text('copy_to_clipboard'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF6366F1), fontSize: 12, fontWeight: FontWeight.bold)),
+                      icon: Icon(Icons.copy_rounded, color: p.indigo, size: 16),
+                      label: Text('copy_to_clipboard'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.indigoText, fontSize: 12, fontWeight: FontWeight.bold)),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: csvText));
                         Get.back();

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/activity_log_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import '../../utils/fleet_l10n_helper.dart';
+import '../../utils/fleet_op_palette.dart';
 import '../controllers/activity_logs_controller.dart';
 
 class ActivityLogsView extends GetView<ActivityLogsController> {
@@ -11,19 +11,20 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar with Title, Subtitle, Refresh & Export CSV
-            _buildTopAppBar(context),
+            _buildTopAppBar(context, p),
 
             // Scrollable Body
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFF06B6D4),
-                backgroundColor: AppColors.cardBg,
+                color: p.cyan,
+                backgroundColor: p.cardBg,
                 onRefresh: () => controller.loadLogs(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -32,39 +33,39 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 1. 4 KPI Stats Cards Strip
-                      _buildKpiStatsStrip(),
+                      _buildKpiStatsStrip(p),
 
                       const SizedBox(height: 16),
 
                       // 2. Toolbar: Search Bar + View Mode Toggle
-                      _buildSearchAndModeToolbar(),
+                      _buildSearchAndModeToolbar(p),
 
                       const SizedBox(height: 12),
 
                       // 3. Dropdown Filter Bar + Reset
-                      _buildFiltersBar(),
+                      _buildFiltersBar(p),
 
                       const SizedBox(height: 16),
 
                       // 4. Data Section: Table Mode or Card List Mode
                       Obx(() {
                         if (controller.isLoading.value) {
-                          return _buildLoadingState();
+                          return _buildLoadingState(p);
                         }
                         if (controller.paginatedLogs.isEmpty) {
-                          return _buildEmptyState();
+                          return _buildEmptyState(p);
                         }
                         if (controller.viewMode.value == 'table') {
-                          return _buildTableView();
+                          return _buildTableView(p);
                         } else {
-                          return _buildCardListView();
+                          return _buildCardListView(p);
                         }
                       }),
 
                       const SizedBox(height: 16),
 
                       // 5. Global Pagination Strip ("Showing X - Y of Z entries")
-                      _buildPaginationStrip(),
+                      _buildPaginationStrip(p),
 
                       const SizedBox(height: 24),
                     ],
@@ -79,18 +80,18 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
       bottomSheet: Obx(() {
         final log = controller.selectedLog.value;
         if (log == null) return const SizedBox.shrink();
-        return _buildLogDetailsBottomSheet(log);
+        return _buildLogDetailsBottomSheet(p, log);
       }),
     );
   }
 
   // --- Top App Bar ---
-  Widget _buildTopAppBar(BuildContext context) {
+  Widget _buildTopAppBar(BuildContext context, FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
+        color: p.cardBg,
+        border: Border(bottom: BorderSide(color: p.cardBorder)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,8 +108,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       'audit_trail'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF06B6D4),
+                      style: TextStyle(
+                        color: p.cyanText,
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.1,
@@ -119,8 +120,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       'activity_logs'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.3,
@@ -134,12 +135,12 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
               // Refresh Button
               Obx(() => IconButton(
                     icon: controller.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF06B6D4)),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: p.cyan),
                           )
-                        : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                        : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: controller.isLoading.value ? null : () => controller.loadLogs(),
                     tooltip: 'refresh'.tr,
                     constraints: const BoxConstraints(),
@@ -151,15 +152,15 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
               // Export CSV Button (Matching Admin Panel)
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF06B6D4),
-                  foregroundColor: Colors.black,
+                  backgroundColor: p.cyan,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   elevation: 0,
                 ),
-                icon: const Icon(Icons.download_rounded, size: 14, color: Colors.black),
+                icon: const Icon(Icons.download_rounded, size: 14, color: Colors.white),
                 label: Text(
                   'export_csv'.tr,
                   maxLines: 1,
@@ -176,7 +177,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
               'audit_trail_sub'.tr,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white54, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
         ],
@@ -185,7 +186,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 1. 4 KPI Stats Cards Strip ---
-  Widget _buildKpiStatsStrip() {
+  Widget _buildKpiStatsStrip(FleetOpPalette p) {
     return Obx(() {
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -197,9 +198,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 child: _buildKpiCard(
                   title: 'total_logs'.tr,
                   count: controller.totalItems.toString(),
-                  color: Colors.white,
-                  bgColor: Colors.white.withValues(alpha: 0.05),
-                  borderColor: AppColors.cardBorder,
+                  color: p.textPrimary,
+                  bgColor: p.cardBg,
+                  borderColor: p.cardBorder,
                   isNarrow: isNarrow,
                 ),
               ),
@@ -210,9 +211,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 child: _buildKpiCard(
                   title: 'info_logs_kpi'.tr,
                   count: controller.infoCount.toString(),
-                  color: const Color(0xFF38BDF8),
-                  bgColor: const Color(0xFF0284C7).withValues(alpha: 0.12),
-                  borderColor: const Color(0xFF0284C7).withValues(alpha: 0.3),
+                  color: p.cyanText,
+                  bgColor: p.cyan.withValues(alpha: 0.12),
+                  borderColor: p.cyan.withValues(alpha: 0.3),
                   isNarrow: isNarrow,
                 ),
               ),
@@ -223,9 +224,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 child: _buildKpiCard(
                   title: 'warnings_kpi'.tr,
                   count: controller.warningCount.toString(),
-                  color: const Color(0xFFFBBF24),
-                  bgColor: const Color(0xFFD97706).withValues(alpha: 0.12),
-                  borderColor: const Color(0xFFD97706).withValues(alpha: 0.3),
+                  color: p.amberText,
+                  bgColor: p.amberPillBg,
+                  borderColor: p.amber.withValues(alpha: 0.3),
                   isNarrow: isNarrow,
                 ),
               ),
@@ -236,9 +237,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 child: _buildKpiCard(
                   title: 'critical_kpi'.tr,
                   count: controller.criticalCount.toString(),
-                  color: const Color(0xFFF87171),
-                  bgColor: const Color(0xFFDC2626).withValues(alpha: 0.12),
-                  borderColor: const Color(0xFFDC2626).withValues(alpha: 0.3),
+                  color: p.redText,
+                  bgColor: p.redPillBg,
+                  borderColor: p.red.withValues(alpha: 0.3),
                   isNarrow: isNarrow,
                 ),
               ),
@@ -297,13 +298,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 2. Toolbar: Search Bar + View Mode Toggle ---
-  Widget _buildSearchAndModeToolbar() {
+  Widget _buildSearchAndModeToolbar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -312,22 +314,22 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
             child: Container(
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Row(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                   ),
                   Expanded(
                     child: TextField(
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12),
                       decoration: InputDecoration(
                         hintText: 'search_logs_hint'.tr,
-                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
@@ -338,7 +340,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   Obx(() {
                     if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
                     return IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 16),
+                      icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                       onPressed: controller.clearSearch,
                     );
                   }),
@@ -356,9 +358,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
               height: 40,
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Row(
                 children: [
@@ -368,13 +370,13 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: isTable ? const Color(0xFF06B6D4) : Colors.transparent,
+                        color: isTable ? p.cyan : Colors.transparent,
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Icon(
                         Icons.table_chart_rounded,
                         size: 16,
-                        color: isTable ? Colors.black : Colors.white60,
+                        color: isTable ? Colors.white : p.iconSecondary,
                       ),
                     ),
                   ),
@@ -384,13 +386,13 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: !isTable ? const Color(0xFF06B6D4) : Colors.transparent,
+                        color: !isTable ? p.cyan : Colors.transparent,
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Icon(
                         Icons.view_agenda_rounded,
                         size: 16,
-                        color: !isTable ? Colors.black : Colors.white60,
+                        color: !isTable ? Colors.white : p.iconSecondary,
                       ),
                     ),
                   ),
@@ -404,13 +406,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 3. Dropdown Filters Bar ---
-  Widget _buildFiltersBar() {
+  Widget _buildFiltersBar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,8 +426,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   'filter_controls'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
@@ -436,14 +439,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 onTap: controller.resetFilters,
                 child: Row(
                   children: [
-                    const Icon(Icons.restart_alt_rounded, color: Color(0xFF06B6D4), size: 14),
+                    Icon(Icons.restart_alt_rounded, color: p.cyanText, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       'reset_filters_btn'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF06B6D4),
+                      style: TextStyle(
+                        color: p.cyanText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -462,6 +465,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
               children: [
                 // Category Filter
                 Obx(() => _buildFilterDropdown<String>(
+                      p: p,
                       label: 'filter_category'.tr,
                       value: controller.categoryFilter.value,
                       items: controller.categoryOptions.isEmpty
@@ -481,6 +485,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
                 // Severity Filter
                 Obx(() => _buildFilterDropdown<String>(
+                      p: p,
                       label: 'filter_severity'.tr,
                       value: controller.severityFilter.value,
                       items: controller.severityOptions,
@@ -501,6 +506,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
                 // Action / Event Filter
                 Obx(() => _buildFilterDropdown<String>(
+                      p: p,
                       label: 'filter_action'.tr,
                       value: controller.eventFilter.value,
                       items: controller.eventOptions.isEmpty
@@ -520,6 +526,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
                 // Date Range Filter
                 Obx(() => _buildFilterDropdown<String>(
+                      p: p,
                       label: 'filter_date'.tr,
                       value: controller.dateRangeFilter.value,
                       items: controller.dateOptions,
@@ -540,6 +547,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
                 // Sort Order Filter
                 Obx(() => _buildFilterDropdown<String>(
+                      p: p,
                       label: 'filter_sort'.tr,
                       value: '${controller.sortBy.value}:${controller.sortOrder.value}',
                       items: const [
@@ -574,6 +582,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   Widget _buildFilterDropdown<T>({
+    required FleetOpPalette p,
     required String label,
     required T value,
     required List<T> items,
@@ -583,24 +592,24 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             '$label: ',
-            style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
           ),
           DropdownButton<T>(
             value: items.contains(value) ? value : items.first,
             underline: const SizedBox.shrink(),
             isDense: true,
-            dropdownColor: const Color(0xFF161922),
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-            icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF06B6D4), size: 18),
+            dropdownColor: p.cardBg,
+            style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
+            icon: Icon(Icons.arrow_drop_down, color: p.cyanText, size: 18),
             items: items.map((item) {
               final text = itemLabels?[item] ?? item.toString();
               return DropdownMenuItem<T>(
@@ -620,14 +629,15 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 4. Table Mode View ---
-  Widget _buildTableView() {
+  Widget _buildTableView(FleetOpPalette p) {
     final logs = controller.paginatedLogs;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -637,42 +647,42 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
           dataRowMaxHeight: 56,
           horizontalMargin: 14,
           columnSpacing: 18,
-          headingRowColor: WidgetStateProperty.all(Colors.white.withValues(alpha: 0.03)),
+          headingRowColor: WidgetStateProperty.all(p.subtleOverlay),
           columns: [
             DataColumn(
               label: Text(
                 'col_id_level'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
             DataColumn(
               label: Text(
                 'col_category'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
             DataColumn(
               label: Text(
                 'col_action'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
             DataColumn(
               label: Text(
                 'col_user_actor'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
             DataColumn(
               label: Text(
                 'col_time'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
             DataColumn(
               label: Text(
                 'col_details'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w900),
+                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
               ),
             ),
           ],
@@ -686,15 +696,15 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     children: [
                       Text(
                         '#${log.id}',
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
+                        style: TextStyle(
+                          color: p.cyanText,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
                         ),
                       ),
                       const SizedBox(width: 6),
-                      _buildSeverityBadge(log.severity),
+                      _buildSeverityBadge(p, log.severity),
                     ],
                   ),
                 ),
@@ -704,13 +714,13 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: p.subtleOverlay,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: p.border),
                     ),
                     child: Text(
                       log.category,
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -723,7 +733,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       log.action,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -736,12 +746,12 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     children: [
                       Text(
                         log.actorName,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       if (log.actorRole.isNotEmpty)
                         Text(
                           log.actorRole,
-                          style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                          style: TextStyle(color: p.textMuted, fontSize: 9.5),
                         ),
                     ],
                   ),
@@ -751,8 +761,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 DataCell(
                   Text(
                     log.formattedTime,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10.5,
                       fontFamily: 'monospace',
                     ),
@@ -767,12 +777,12 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFF06B6D4)),
+                    icon: Icon(Icons.arrow_forward_rounded, size: 12, color: p.cyanText),
                     label: Text(
                       'inspect_action'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.cyanText, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () => controller.openLogDetails(log),
                   ),
@@ -786,7 +796,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 4. Card / List Mode View ---
-  Widget _buildCardListView() {
+  Widget _buildCardListView(FleetOpPalette p) {
     final logs = controller.paginatedLogs;
 
     return ListView.separated(
@@ -803,9 +813,10 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -816,14 +827,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0284C7).withValues(alpha: 0.15),
+                        color: p.cyan.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3)),
+                        border: Border.all(color: p.cyan.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         '#${log.id}',
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
+                        style: TextStyle(
+                          color: p.cyanText,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -831,20 +842,20 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    _buildSeverityBadge(log.severity),
+                    _buildSeverityBadge(p, log.severity),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: p.subtleOverlay,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           log.category,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -853,8 +864,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       log.formattedTime,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 10,
                         fontFamily: 'monospace',
                       ),
@@ -868,8 +879,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   log.action,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -880,7 +891,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     log.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                   ),
                 ],
                 const SizedBox(height: 10),
@@ -888,8 +899,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                 // Bottom Footer: Actor & Inspect Link
                 Container(
                   padding: const EdgeInsets.only(top: 8),
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: Colors.white10)),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: p.divider)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -897,7 +908,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                       Expanded(
                         child: Row(
                           children: [
-                            const Icon(Icons.person_outline_rounded, size: 14, color: Colors.white38),
+                            Icon(Icons.person_outline_rounded, size: 14, color: p.textMuted),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -906,7 +917,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                                     : log.actorName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                               ),
                             ),
                           ],
@@ -919,10 +930,10 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                             'inspect_payload'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 11, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.cyanText, fontSize: 11, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 2),
-                          const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFF06B6D4)),
+                          Icon(Icons.arrow_forward_rounded, size: 12, color: p.cyanText),
                         ],
                       ),
                     ],
@@ -937,26 +948,26 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- Severity Badge Helper ---
-  Widget _buildSeverityBadge(String severity) {
+  Widget _buildSeverityBadge(FleetOpPalette p, String severity) {
     Color bg;
     Color border;
     Color text;
 
     switch (severity.toUpperCase()) {
       case 'CRITICAL':
-        bg = const Color(0xFFDC2626).withValues(alpha: 0.15);
-        border = const Color(0xFFDC2626).withValues(alpha: 0.4);
-        text = const Color(0xFFF87171);
+        bg = p.redPillBg;
+        border = p.red.withValues(alpha: 0.4);
+        text = p.redText;
         break;
       case 'WARNING':
-        bg = const Color(0xFFD97706).withValues(alpha: 0.15);
-        border = const Color(0xFFD97706).withValues(alpha: 0.4);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber.withValues(alpha: 0.4);
+        text = p.amberText;
         break;
       default:
-        bg = const Color(0xFF0284C7).withValues(alpha: 0.15);
-        border = const Color(0xFF0284C7).withValues(alpha: 0.4);
-        text = const Color(0xFF38BDF8);
+        bg = p.cyan.withValues(alpha: 0.15);
+        border = p.cyan.withValues(alpha: 0.4);
+        text = p.cyanText;
         break;
     }
 
@@ -975,7 +986,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- 5. Global Pagination Strip ("next page ke count show ho rhe hai") ---
-  Widget _buildPaginationStrip() {
+  Widget _buildPaginationStrip(FleetOpPalette p) {
     return Obx(() {
       final curPage = controller.currentPage.value;
       final tPages = controller.totalPages;
@@ -983,9 +994,10 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -999,8 +1011,8 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     controller.paginationRangeText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1014,15 +1026,15 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   children: [
                     Text(
                       'per_page_label'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                     ),
                     DropdownButton<int>(
                       value: controller.pageSize.value,
                       underline: const SizedBox.shrink(),
                       isDense: true,
-                      dropdownColor: const Color(0xFF161922),
-                      style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 11, fontWeight: FontWeight.bold),
-                      icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF06B6D4), size: 16),
+                      dropdownColor: p.cardBg,
+                      style: TextStyle(color: p.cyanText, fontSize: 11, fontWeight: FontWeight.bold),
+                      icon: Icon(Icons.arrow_drop_down, color: p.cyanText, size: 16),
                       items: controller.pageSizeOptions.map((sz) {
                         return DropdownMenuItem<int>(
                           value: sz,
@@ -1048,7 +1060,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   // Previous Button
                   IconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                    color: controller.canPrev ? const Color(0xFF06B6D4) : Colors.white24,
+                    color: controller.canPrev ? p.cyanText : p.textSubtle,
                     onPressed: controller.canPrev ? controller.prevPage : null,
                     tooltip: 'previous_page'.tr,
                   ),
@@ -1057,35 +1069,35 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
 
                   // Page Pills: Up to 5 visible page numbers
                   ...List.generate(tPages, (index) {
-                    final p = index + 1;
+                    final pageNum = index + 1;
                     // Only show reasonable window around currentPage
-                    if (tPages > 5 && (p < curPage - 2 || p > curPage + 2)) {
-                      if (p == 1 || p == tPages) {
+                    if (tPages > 5 && (pageNum < curPage - 2 || pageNum > curPage + 2)) {
+                      if (pageNum == 1 || pageNum == tPages) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: Text('.', style: TextStyle(color: Colors.white38)),
+                          child: Text('.', style: TextStyle(color: p.textMuted)),
                         );
                       }
                       return const SizedBox.shrink();
                     }
 
-                    final isSelected = p == curPage;
+                    final isSelected = pageNum == curPage;
                     return GestureDetector(
-                      onTap: () => controller.goToPage(p),
+                      onTap: () => controller.goToPage(pageNum),
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF06B6D4) : Colors.white.withValues(alpha: 0.05),
+                          color: isSelected ? p.cyan : p.subtleOverlay,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF06B6D4) : Colors.white12,
+                            color: isSelected ? p.cyan : p.border,
                           ),
                         ),
                         child: Text(
-                          '$p',
+                          '$pageNum',
                           style: TextStyle(
-                            color: isSelected ? Colors.black : Colors.white,
+                            color: isSelected ? Colors.white : p.textPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1099,7 +1111,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                   // Next Button
                   IconButton(
                     icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                    color: controller.canNext ? const Color(0xFF06B6D4) : Colors.white24,
+                    color: controller.canNext ? p.cyanText : p.textSubtle,
                     onPressed: controller.canNext ? controller.nextPage : null,
                     tooltip: 'next_page'.tr,
                   ),
@@ -1113,16 +1125,16 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- Inspect Log Details BottomSheet / Modal ---
-  Widget _buildLogDetailsBottomSheet(ActivityLogModel log) {
+  Widget _buildLogDetailsBottomSheet(FleetOpPalette p, ActivityLogModel log) {
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(Get.context!).size.height * 0.82,
       ),
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Color(0xFF10121A),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(top: BorderSide(color: Color(0xFF06B6D4), width: 1.5)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: p.cyan, width: 1.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1138,14 +1150,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0284C7).withValues(alpha: 0.15),
+                        color: p.cyan.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3)),
+                        border: Border.all(color: p.cyan.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         '#${log.id}',
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
+                        style: TextStyle(
+                          color: p.cyanText,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -1158,14 +1170,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                         'log_details_payload'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 20),
+                icon: Icon(Icons.close_rounded, color: p.textMuted, size: 20),
                 onPressed: () => controller.selectedLog.value = null,
               ),
             ],
@@ -1183,9 +1195,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: p.subtleOverlay,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1198,29 +1210,29 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                                 'action_and_event'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _buildSeverityBadge(log.severity),
+                            _buildSeverityBadge(p, log.severity),
                           ],
                         ),
                         const SizedBox(height: 6),
                         Text(
                           log.action,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                         if (log.description.isNotEmpty && log.description != log.action) ...[
                           const SizedBox(height: 4),
                           Text(
                             log.description,
-                            style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                            style: TextStyle(color: p.textSecondary, fontSize: 11),
                           ),
                         ],
                         const SizedBox(height: 6),
                         Text(
                           'recorded_at_time'.trParams({'time': log.formattedTime}),
-                          style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 10.5, fontFamily: 'monospace'),
+                          style: TextStyle(color: p.cyanText, fontSize: 10.5, fontFamily: 'monospace'),
                         ),
                       ],
                     ),
@@ -1235,37 +1247,37 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: p.subtleOverlay,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: p.cardBorder),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'user_actor_caps'.tr,
-                                style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 log.actorName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                               if (log.actorEmail.isNotEmpty)
                                 Text(
                                   log.actorEmail,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
+                                  style: TextStyle(color: p.textMuted, fontSize: 10),
                                 ),
                               if (log.actorRole.isNotEmpty)
                                 Text(
                                   'role_prefix_val'.trParams({'role': log.actorRole}),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: p.cyanText, fontSize: 10, fontWeight: FontWeight.w600),
                                 ),
                             ],
                           ),
@@ -1278,35 +1290,35 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: p.subtleOverlay,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: p.cardBorder),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'category_and_ip'.tr,
-                                style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 log.category,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 'ip_prefix_val'.trParams({'ip': log.ipAddress}),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white60, fontSize: 10, fontFamily: 'monospace'),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10, fontFamily: 'monospace'),
                               ),
                               Text(
                                 'event_prefix_val'.trParams({'event': log.event}),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 10, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.cyanText, fontSize: 10, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -1325,7 +1337,7 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                           'raw_payload_data'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w900),
+                          style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w900),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1335,12 +1347,12 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        icon: const Icon(Icons.copy_rounded, size: 12, color: Color(0xFF06B6D4)),
+                        icon: Icon(Icons.copy_rounded, size: 12, color: p.cyanText),
                         label: Text(
                           'copy_data_btn'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.cyanText, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                         onPressed: () => controller.copyLogPayload(log),
                       ),
@@ -1353,14 +1365,14 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: SelectableText(
                       log.rawJsonString,
-                      style: const TextStyle(
-                        color: Color(0xFF67E8F9),
+                      style: TextStyle(
+                        color: p.cyanText,
                         fontSize: 10.5,
                         fontFamily: 'monospace',
                         height: 1.4,
@@ -1378,8 +1390,9 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.1),
-                foregroundColor: Colors.white,
+                backgroundColor: p.btnMutedBg,
+                foregroundColor: p.textPrimary,
+                elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
@@ -1393,34 +1406,34 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
   }
 
   // --- Empty & Loading States ---
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(FleetOpPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         children: [
-          const Icon(Icons.list_alt_rounded, size: 48, color: Colors.white24),
+          Icon(Icons.list_alt_rounded, size: 48, color: p.textSubtle),
           const SizedBox(height: 12),
           Text(
             'no_activity_logs_title'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             'no_activity_logs_sub'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF06B6D4),
-              foregroundColor: Colors.black,
+              backgroundColor: p.cyan,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: controller.resetFilters,
@@ -1431,11 +1444,11 @@ class ActivityLogsView extends GetView<ActivityLogsController> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(FleetOpPalette p) {
     return Container(
       height: 200,
       alignment: Alignment.center,
-      child: const CircularProgressIndicator(color: Color(0xFF06B6D4)),
+      child: CircularProgressIndicator(color: p.cyan),
     );
   }
 }

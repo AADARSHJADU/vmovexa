@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../../../../widgets/theme_toggle_button.dart';
+import '../../utils/fleet_op_palette.dart';
 import '../controllers/dashboard_controller.dart';
 import '../widgets/fleet_op_drawer.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../vehicle_list/views/vehicle_list_view.dart';
 import '../../driver_staff/views/driver_staff_view.dart';
@@ -20,8 +21,9 @@ class FleetOpDashboardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       drawer: const FleetOpDrawer(),
       body: SafeArea(
         child: Obx(() {
@@ -33,7 +35,7 @@ class FleetOpDashboardView extends StatelessWidget {
             case 3:
               return const ProfileView();
             default:
-              return _buildDashboardHome(context);
+              return _buildDashboardHome(context, p);
           }
         }),
       ),
@@ -41,16 +43,16 @@ class FleetOpDashboardView extends StatelessWidget {
       // 4 Bottom Navigation Bar Tabs (Dashboard, Vehicles, Drivers, Profile)
       bottomNavigationBar: Obx(
         () => Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
           ),
           child: BottomNavigationBar(
             currentIndex: controller.selectedNavIndex.value,
             onTap: controller.onNavItemTapped,
-            backgroundColor: AppColors.cardBg,
+            backgroundColor: p.cardBg,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: const Color(0xFF6366F1),
-            unselectedItemColor: AppColors.textMuted,
+            selectedItemColor: p.indigo,
+            unselectedItemColor: p.textMuted,
             selectedFontSize: 10,
             unselectedFontSize: 10,
             selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -78,7 +80,7 @@ class FleetOpDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildDashboardHome(BuildContext context) {
+  Widget _buildDashboardHome(BuildContext context, FleetOpPalette p) {
     return Column(
       children: [
         // Top App Bar
@@ -89,14 +91,17 @@ class FleetOpDashboardView extends StatelessWidget {
             children: [
               Builder(
                 builder: (ctx) => IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
+                  icon: Icon(Icons.menu_rounded, color: p.iconPrimary, size: 28),
                   onPressed: () => Scaffold.of(ctx).openDrawer(),
                   tooltip: 'open_menu'.tr,
                 ),
               ),
               Image.asset('assets/app_logo/newLogo.png', width: 140, height: 36),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  const ThemeToggleButton(compact: true),
+                  const SizedBox(width: 10),
                   // Notifications with dynamic badge
                   Obx(() {
                     final count = controller.unreadNotificationCount.value;
@@ -128,7 +133,7 @@ class FleetOpDashboardView extends StatelessWidget {
                                   color: const Color(0xFFEF4444),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: const Color(0xFF0F172A),
+                                    color: p.bg,
                                     width: 1.5,
                                   ),
                                   boxShadow: [
@@ -189,8 +194,8 @@ class FleetOpDashboardView extends StatelessWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: controller.refreshDashboard,
-            color: const Color(0xFF6366F1),
-            backgroundColor: AppColors.cardBg,
+            color: p.indigo,
+            backgroundColor: p.cardBg,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -198,23 +203,23 @@ class FleetOpDashboardView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 1. Console Welcome Banner
-                  _buildWelcomeBanner(),
+                  _buildWelcomeBanner(p),
                   const SizedBox(height: 16),
 
                   // 2. 4 Metric KPI Cards
-                  _buildKpiCardsGrid(),
+                  _buildKpiCardsGrid(p),
                   const SizedBox(height: 20),
 
                   // 3. Quick Actions Grid
-                  _buildQuickActions(),
+                  _buildQuickActions(p),
                   const SizedBox(height: 22),
 
                   // 4. Assigned Fleet Vehicles Preview
-                  _buildAssignedVehiclesSection(),
+                  _buildAssignedVehiclesSection(p),
                   const SizedBox(height: 22),
 
                   // 5. Live Telematics & Alerts Strip
-                  _buildAlertsBanner(),
+                  _buildAlertsBanner(p),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -225,13 +230,14 @@ class FleetOpDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcomeBanner() {
+  Widget _buildWelcomeBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,16 +250,16 @@ class FleetOpDashboardView extends StatelessWidget {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF10B981),
+                    decoration: BoxDecoration(
+                      color: p.green,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'good_morning'.tr,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
@@ -264,12 +270,12 @@ class FleetOpDashboardView extends StatelessWidget {
               Obx(
                 () => IconButton(
                   icon: controller.isRefreshing.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.indigo),
                         )
-                      : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                      : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                   onPressed: controller.refreshDashboard,
                   tooltip: 'refresh_metrics'.tr,
                   padding: EdgeInsets.zero,
@@ -281,8 +287,8 @@ class FleetOpDashboardView extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'fleet_ops_console'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.3,
@@ -291,7 +297,7 @@ class FleetOpDashboardView extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'fleet_ops_sub'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
 
@@ -302,18 +308,18 @@ class FleetOpDashboardView extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => Get.toNamed(Routes.LIVE_TRACKING),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white10,
+                    backgroundColor: p.btnMutedBg,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
-                      side: const BorderSide(color: Colors.white24),
+                      side: BorderSide(color: p.borderStrong),
                     ),
                   ),
-                  icon: const Icon(Icons.explore_outlined, color: Color(0xFFF43F5E), size: 16),
+                  icon: Icon(Icons.explore_outlined, color: p.rose, size: 16),
                   label: Text(
                     'live_tracking'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -380,7 +386,7 @@ class FleetOpDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildKpiCardsGrid() {
+  Widget _buildKpiCardsGrid(FleetOpPalette p) {
     return Obx(() {
       final totalVeh = controller.totalVehiclesCount;
       final onRoute = controller.onRouteCount;
@@ -397,40 +403,44 @@ class FleetOpDashboardView extends StatelessWidget {
         childAspectRatio: 1.32,
         children: [
           _buildKpiCard(
+            p: p,
             title: 'fleet_vehicles'.tr,
             value: '$totalVeh',
             subtitle: '$inDepot ${'in_depot_count'.tr} • $onRoute ${'on_route_count'.tr}',
-            subtitleColor: Colors.lightBlueAccent,
+            subtitleColor: p.lightBlue,
             icon: Icons.directions_car_rounded,
-            iconColor: Colors.lightBlueAccent,
+            iconColor: p.lightBlue,
             onTap: controller.goToVehicles,
           ),
           _buildKpiCard(
+            p: p,
             title: 'assigned_drivers_kpi'.tr,
             value: '$assignedDrivers',
             subtitle: '$assignedDrivers of $totalVeh ${'Vehicles Assigned'.tr}',
-            subtitleColor: const Color(0xFF10B981),
+            subtitleColor: p.green,
             icon: Icons.badge_outlined,
-            iconColor: const Color(0xFF10B981),
+            iconColor: p.green,
             onTap: controller.goToDrivers,
           ),
           _buildKpiCard(
+            p: p,
             title: 'Assigned Edge Devices'.tr,
             // title: 'gps_units'.tr,/
             value: '$assignedGps',
             subtitle: '$assignedGps of $totalVeh ${'Buses Connected'.tr}',
-            subtitleColor: Colors.amberAccent,
+            subtitleColor: p.amberText,
             icon: Icons.memory_rounded,
-            iconColor: Colors.amberAccent,
+            iconColor: p.amberText,
             onTap: controller.goToGpsDevices,
           ),
           _buildKpiCard(
+            p: p,
             title: 'live_telematics'.tr,
             value: '$onRoute',
             subtitle: '$onRoute ${'Moving on Route'.tr}',
-            subtitleColor: const Color(0xFFF43F5E),
+            subtitleColor: p.rose,
             icon: Icons.my_location_rounded,
-            iconColor: const Color(0xFFF43F5E),
+            iconColor: p.rose,
             onTap: controller.goToLiveTracking,
           ),
         ],
@@ -440,6 +450,7 @@ class FleetOpDashboardView extends StatelessWidget {
 
 
   Widget _buildKpiCard({
+    required FleetOpPalette p,
     required String title,
     required String value,
     required String subtitle,
@@ -454,12 +465,13 @@ class FleetOpDashboardView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: AppColors.cardBorder,
+            color: p.cardBorder,
             width: 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,8 +483,8 @@ class FleetOpDashboardView extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
@@ -508,8 +520,8 @@ class FleetOpDashboardView extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -555,16 +567,16 @@ class FleetOpDashboardView extends StatelessWidget {
 
 
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(FleetOpPalette p) {
     final actions = [
-      {'title': 'routes'.tr, 'icon': Icons.alt_route_rounded, 'color': Colors.indigoAccent, 'onTap': () => Get.toNamed(Routes.ROUTES_LIST)},
-      {'title': 'vehicles'.tr, 'icon': Icons.directions_car_rounded, 'color': Colors.lightBlueAccent, 'onTap': controller.goToVehicles},
-      {'title': 'drivers'.tr, 'icon': Icons.badge_outlined, 'color': const Color(0xFF10B981), 'onTap': controller.goToDrivers},
-      {'title': 'trips'.tr, 'icon': Icons.schedule_rounded, 'color': Colors.purpleAccent, 'onTap': controller.goToTrips},
-      {'title': 'tracking'.tr, 'icon': Icons.my_location_rounded, 'color': Colors.pinkAccent, 'onTap': controller.goToLiveTracking},
-      {'title': 'emergency'.tr, 'icon': Icons.warning_amber_rounded, 'color': Colors.redAccent, 'onTap': () => Get.toNamed(Routes.FLEET_INCIDENTS)},
-      {'title': 'gps'.tr, 'icon': Icons.memory_rounded, 'color': Colors.amberAccent, 'onTap': controller.goToGpsDevices},
-      {'title': 'reports'.tr, 'icon': Icons.bar_chart_rounded, 'color': Colors.tealAccent, 'onTap': controller.goToReports},
+      {'title': 'routes'.tr, 'icon': Icons.alt_route_rounded, 'color': p.indigo, 'onTap': () => Get.toNamed(Routes.ROUTES_LIST)},
+      {'title': 'vehicles'.tr, 'icon': Icons.directions_car_rounded, 'color': p.lightBlue, 'onTap': controller.goToVehicles},
+      {'title': 'drivers'.tr, 'icon': Icons.badge_outlined, 'color': p.green, 'onTap': controller.goToDrivers},
+      {'title': 'trips'.tr, 'icon': Icons.schedule_rounded, 'color': p.purple, 'onTap': controller.goToTrips},
+      {'title': 'tracking'.tr, 'icon': Icons.my_location_rounded, 'color': p.rose, 'onTap': controller.goToLiveTracking},
+      {'title': 'emergency'.tr, 'icon': Icons.warning_amber_rounded, 'color': p.red, 'onTap': () => Get.toNamed(Routes.FLEET_INCIDENTS)},
+      {'title': 'gps'.tr, 'icon': Icons.memory_rounded, 'color': p.amberText, 'onTap': controller.goToGpsDevices},
+      {'title': 'reports'.tr, 'icon': Icons.bar_chart_rounded, 'color': p.teal, 'onTap': controller.goToReports},
     ];
 
     return Column(
@@ -572,8 +584,8 @@ class FleetOpDashboardView extends StatelessWidget {
       children: [
         Text(
           'quick_actions'.tr,
-          style: const TextStyle(
-            color: AppColors.textMuted,
+          style: TextStyle(
+            color: p.textMuted,
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.9,
@@ -599,12 +611,13 @@ class FleetOpDashboardView extends StatelessWidget {
                       horizontal: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBg,
+                      color: p.cardBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppColors.cardBorder,
+                        color: p.cardBorder,
                         width: 1.2,
                       ),
+                      boxShadow: p.cardShadows,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -628,8 +641,8 @@ class FleetOpDashboardView extends StatelessWidget {
                           width: double.infinity,
                           child: Text(
                             act['title'] as String,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -651,7 +664,7 @@ class FleetOpDashboardView extends StatelessWidget {
   }
 
 
-  Widget _buildAssignedVehiclesSection() {
+  Widget _buildAssignedVehiclesSection(FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -662,8 +675,8 @@ class FleetOpDashboardView extends StatelessWidget {
             Expanded(
               child: Text(
                 'assigned_fleet_vehicles'.tr,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.9,
@@ -687,8 +700,8 @@ class FleetOpDashboardView extends StatelessWidget {
                 '${'view_all'.tr} →',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF6366F1),
+                style: TextStyle(
+                  color: p.indigo,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -702,36 +715,36 @@ class FleetOpDashboardView extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Center(
-                child: Text('no_vehicles_registered'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                child: Text('no_vehicles_registered'.tr, style: TextStyle(color: p.textMuted, fontSize: 12)),
               ),
             );
           }
 
           return Column(
-            children: controller.assignedVehicles.map((vehicle) => _buildVehicleCard(vehicle)).toList(),
+            children: controller.assignedVehicles.map((vehicle) => _buildVehicleCard(p, vehicle)).toList(),
           );
         }),
       ],
     );
   }
 
-  Widget _buildVehicleCard(VehicleItemModel vehicle) {
+  Widget _buildVehicleCard(FleetOpPalette p, VehicleItemModel vehicle) {
     final statusStr = vehicle.status.toLowerCase();
-    Color statusColor = const Color(0xFF94A3B8);
+    Color statusColor = p.textMuted;
     String statusLabel = vehicle.status;
     if (statusStr == 'on_route' || statusStr == 'active') {
-      statusColor = const Color(0xFF10B981);
+      statusColor = p.green;
       statusLabel = 'on_route_status'.tr;
     } else if (statusStr == 'in_depot' || statusStr == 'idle') {
-      statusColor = Colors.lightBlueAccent;
+      statusColor = p.lightBlue;
       statusLabel = 'in_depot_status'.tr;
     } else if (statusStr == 'maintenance') {
-      statusColor = Colors.amberAccent;
+      statusColor = p.amberText;
       statusLabel = 'maintenance_status'.tr;
     }
 
@@ -747,9 +760,10 @@ class FleetOpDashboardView extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -764,10 +778,10 @@ class FleetOpDashboardView extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: Colors.lightBlueAccent.withValues(alpha: 0.12),
+                          color: p.lightBlue.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.directions_car_rounded, size: 18, color: Colors.lightBlueAccent),
+                        child: Icon(Icons.directions_car_rounded, size: 18, color: p.lightBlue),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -776,8 +790,8 @@ class FleetOpDashboardView extends StatelessWidget {
                           children: [
                             Text(
                               vehicle.registrationNumber,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.3,
@@ -787,7 +801,7 @@ class FleetOpDashboardView extends StatelessWidget {
                             ),
                             Text(
                               [vehicle.make, vehicle.model].where((s) => s.isNotEmpty).join(' • '),
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                              style: TextStyle(color: p.textMuted, fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -823,7 +837,7 @@ class FleetOpDashboardView extends StatelessWidget {
                 vertical: 8,
               ),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: p.subtleOverlay,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -833,17 +847,17 @@ class FleetOpDashboardView extends StatelessWidget {
                     flex: 4,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.badge_outlined,
                           size: 13,
-                          color: Color(0xFF10B981),
+                          color: p.green,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             driverName,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: p.textBody,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -866,8 +880,8 @@ class FleetOpDashboardView extends StatelessWidget {
                           Icons.memory_rounded,
                           size: 13,
                           color: hasGps
-                              ? Colors.amberAccent
-                              : AppColors.textMuted,
+                              ? p.amberText
+                              : p.textMuted,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -875,8 +889,8 @@ class FleetOpDashboardView extends StatelessWidget {
                             hasGps ? 'gps_linked'.tr : 'no_gps'.tr,
                             style: TextStyle(
                               color: hasGps
-                                  ? Colors.amberAccent
-                                  : AppColors.textMuted,
+                                  ? p.amberText
+                                  : p.textMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -895,17 +909,17 @@ class FleetOpDashboardView extends StatelessWidget {
                     flex: 3,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.speed_rounded,
                           size: 13,
-                          color: Colors.cyanAccent,
+                          color: p.cyanText,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             '${(vehicle.speedKmh ?? 0).toStringAsFixed(0)} ${'km_per_hour'.tr}',
-                            style: const TextStyle(
-                              color: Colors.cyanAccent,
+                            style: TextStyle(
+                              color: p.cyanText,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -925,20 +939,13 @@ class FleetOpDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildAlertsBanner() {
+  Widget _buildAlertsBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF1E1B4B).withValues(alpha: 0.8),
-            const Color(0xFF0F172A).withValues(alpha: 0.8),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: p.alertsBannerGradient,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
+        border: Border.all(color: p.indigo.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -946,10 +953,10 @@ class FleetOpDashboardView extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+              color: p.indigo.withValues(alpha: 0.16),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.security_update_good_rounded, color: Color(0xFF818CF8), size: 22),
+            child: Icon(Icons.security_update_good_rounded, color: p.indigoText, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -958,14 +965,14 @@ class FleetOpDashboardView extends StatelessWidget {
               children: [
                 Text(
                   'iot_gateway_online'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Obx(() => Text(
                   '${controller.assignedGpsCount} ${'gps_trackers_streaming'.tr}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 )),

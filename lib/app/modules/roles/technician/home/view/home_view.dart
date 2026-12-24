@@ -2,41 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/widgets/theme_toggle_button.dart';
 import '../controller/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
 
-  static const Color kBg = Color(0xFF0A0C14);
-  static const Color kCardBg = Color(0xFF111827);
-  static const Color kCardBorder = Color(0xFF1F2937);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bgAlt,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: _buildTopBar(context),
+              child: _buildTopBar(context, p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value &&
                     controller.todaysWorkOrders.isEmpty &&
                     controller.totalDevicesCount.value == 0) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.blue),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: const Color(0xFF1E293B),
+                  color: p.blue,
+                  backgroundColor: p.elevatedBg,
                   onRefresh: controller.onRefresh,
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -44,25 +42,25 @@ class HomeView extends GetView<HomeController> {
                       const SizedBox(height: 6),
 
                       // 1. Technician Profile Banner with TOP Rating Pill
-                      _buildProfileBanner(),
+                      _buildProfileBanner(p),
                       const SizedBox(height: 18),
 
                       // 2. 5 Clean KPI Metrics Cards (Rating, Offline, Online, Faults, Total)
-                      _buildKpiMetricsGrid(),
+                      _buildKpiMetricsGrid(p),
                       const SizedBox(height: 22),
 
                       // 3. Today's Assigned Tasks (Urgent Work Orders)
-                      _buildTodaysWorkOrdersSection(context),
+                      _buildTodaysWorkOrdersSection(context, p),
                       const SizedBox(height: 22),
 
                       // 4. Technician Rating & Client Reviews Section (Matching Admin Panel)
-                      _buildRatingAndReviewsSection(),
+                      _buildRatingAndReviewsSection(p),
                       const SizedBox(height: 22),
 
                       // 5. Quick Actions Grid (6 Field Consoles)
-                      _buildQuickActionsHeader(),
+                      _buildQuickActionsHeader(p),
                       const SizedBox(height: 10),
-                      _buildQuickActionsGrid(),
+                      _buildQuickActionsGrid(p),
                       const SizedBox(height: 30),
                     ],
                   ),
@@ -75,83 +73,92 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  // ---------------- Top App Bar (Hamburger, Logo, Notification) ----------------
-  Widget _buildTopBar(BuildContext context) {
+  // ---------------- Top App Bar (Hamburger, Logo, Theme Toggle, Notification) ----------------
+  Widget _buildTopBar(BuildContext context, TechPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
           onPressed: controller.openDrawer,
-          icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
+          icon: Icon(Icons.menu_rounded, color: p.iconPrimary, size: 24),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
+        ),
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset('assets/app_logo/newLogo.png', width: 120, height: 36),
+            ],
+          ),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/app_logo/newLogo.png', width: 140, height: 38),
-          ],
-        ),
-        Obx(() {
-          final count = controller.unreadNotificationCount.value;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                onPressed: controller.goToNotifications,
-                icon: const Icon(Icons.notifications_none_rounded, color: Colors.white70, size: 24),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              if (count > 0)
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: IgnorePointer(
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 18,
-                        minHeight: 18,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: const Color(0xFF0F172A),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
+            const ThemeToggleButton(compact: true),
+            const SizedBox(width: 8),
+            Obx(() {
+              final count = controller.unreadNotificationCount.value;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  IconButton(
+                    onPressed: controller.goToNotifications,
+                    icon: Icon(Icons.notifications_none_rounded, color: p.iconSecondary, size: 24),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                  if (count > 0)
+                    Positioned(
+                      top: -2,
+                      right: -2,
+                      child: IgnorePointer(
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 18,
+                            minHeight: 18,
                           ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          count > 99 ? '99+' : (count > 9 ? '9+' : '$count'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            height: 1.0,
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: p.bgAlt,
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              count > 99 ? '99+' : (count > 9 ? '9+' : '$count'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                height: 1.0,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-            ],
-          );
-        }),
+                ],
+              );
+            }),
+          ],
+        ),
       ],
     );
   }
 
   // ---------------- 1. Technician Profile Banner with TOP Rating Pill ----------------
-  Widget _buildProfileBanner() {
+  Widget _buildProfileBanner(TechPalette p) {
     return Obx(() {
       final name = controller.technicianName.value;
       final role = controller.technicianRole.value;
@@ -166,15 +173,16 @@ class HomeView extends GetView<HomeController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kCardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1E1B4B).withValues(alpha: 0.4),
-              kCardBg,
+              p.indigo.withValues(alpha: p.isDark ? 0.16 : 0.06),
+              p.cardAltBg,
             ],
           ),
         ),
@@ -192,8 +200,8 @@ class HomeView extends GetView<HomeController> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: AppTheme.primaryGradient,
-                    border: Border.all(color: AppTheme.gradientBlue, width: 1.8),
-                    color: const Color(0xFF0F172A),
+                    border: Border.all(color: p.blue, width: 1.8),
+                    color: p.fieldBg,
                   ),
                   child: ClipOval(
                     child: avatar.isNotEmpty
@@ -219,8 +227,8 @@ class HomeView extends GetView<HomeController> {
                           Expanded(
                             child: Text(
                               name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -232,9 +240,9 @@ class HomeView extends GetView<HomeController> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: p.greenPillBg,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                              border: Border.all(color: p.green.withValues(alpha: 0.4)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -243,15 +251,15 @@ class HomeView extends GetView<HomeController> {
                                   width: 5,
                                   height: 5,
                                   decoration: BoxDecoration(
-                                    color: synced ? const Color(0xFF10B981) : Colors.amber,
+                                    color: synced ? p.green : Colors.amber,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   synced ? 'online_status'.tr : 'offline_status'.tr,
-                                  style: const TextStyle(
-                                    color: Color(0xFF34D399),
+                                  style: TextStyle(
+                                    color: p.greenText,
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -267,8 +275,8 @@ class HomeView extends GetView<HomeController> {
                           Expanded(
                             child: Text(
                               role,
-                              style: const TextStyle(
-                                color: Color(0xFF818CF8),
+                              style: TextStyle(
+                                color: p.indigoText,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -281,14 +289,14 @@ class HomeView extends GetView<HomeController> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
-                                color: AppTheme.gradientBlue.withValues(alpha: 0.18),
+                                color: p.bluePillBg,
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.35)),
+                                border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                               ),
                               child: Text(
                                 certLevel,
-                                style: const TextStyle(
-                                  color: AppTheme.gradientBlue,
+                                style: TextStyle(
+                                  color: p.blueText,
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -300,19 +308,19 @@ class HomeView extends GetView<HomeController> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.location_city_rounded, color: AppColors.textMuted, size: 12),
+                          Icon(Icons.location_city_rounded, color: p.textMuted, size: 12),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               depot,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                              style: TextStyle(color: p.textMuted, fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Text(
                             'ID: $badge',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                            style: TextStyle(color: p.textMuted, fontSize: 10),
                           ),
                         ],
                       ),
@@ -327,41 +335,41 @@ class HomeView extends GetView<HomeController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFF261D12),
+                color: p.ratingBannerBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                border: Border.all(color: p.amber.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 18),
+                  Icon(Icons.star_rounded, color: p.amber, size: 18),
                   const SizedBox(width: 6),
                   Text(
                     avgRating,
-                    style: const TextStyle(
-                      color: Color(0xFFF59E0B),
+                    style: TextStyle(
+                      color: p.amberText,
                       fontSize: 13,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const Text(
+                  Text(
                     ' / 5.0',
                     style: TextStyle(
-                      color: Colors.white38,
+                      color: p.textSubtle,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     '•',
-                    style: TextStyle(color: Color(0xFFF59E0B), fontSize: 12),
+                    style: TextStyle(color: p.amberText, fontSize: 12),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '$totalRatings ${totalRatings == 1 ? 'client_rating'.tr : 'client_ratings'.tr}',
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -372,13 +380,13 @@ class HomeView extends GetView<HomeController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.amber.withValues(alpha: 0.15),
+                      color: p.amber.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       'verified_badge'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFFF59E0B),
+                      style: TextStyle(
+                        color: p.amberText,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -404,7 +412,7 @@ class HomeView extends GetView<HomeController> {
   }
 
   // ---------------- 2. 5 Clean KPI Metrics Cards ----------------
-  Widget _buildKpiMetricsGrid() {
+  Widget _buildKpiMetricsGrid(TechPalette p) {
     return Obx(() {
       final avgRating = controller.formattedRating;
       final totalRatings = controller.totalRatingsCount;
@@ -419,9 +427,10 @@ class HomeView extends GetView<HomeController> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardAltBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35), width: 1.2),
+              border: Border.all(color: p.amber.withValues(alpha: 0.35), width: 1.2),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -432,8 +441,8 @@ class HomeView extends GetView<HomeController> {
                     children: [
                       Text(
                         'technician_rating_caps'.tr,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
@@ -448,16 +457,16 @@ class HomeView extends GetView<HomeController> {
                         children: [
                           Text(
                             avgRating,
-                            style: const TextStyle(
-                              color: Color(0xFFF59E0B),
+                            style: TextStyle(
+                              color: p.amberText,
                               fontSize: 26,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Text(
+                          Text(
                             '/ 5.0',
-                            style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textSubtle, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -466,7 +475,7 @@ class HomeView extends GetView<HomeController> {
                         totalRatings > 0
                             ? '$totalRatings ${'verified_client_ratings'.tr}'
                             : 'no_reviews_yet'.tr,
-                        style: const TextStyle(color: Colors.white54, fontSize: 10),
+                        style: TextStyle(color: p.textFaint, fontSize: 10),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -477,10 +486,10 @@ class HomeView extends GetView<HomeController> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    color: p.amberPillBg,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 28),
+                  child: Icon(Icons.star_rounded, color: p.amber, size: 28),
                 ),
               ],
             ),
@@ -497,35 +506,43 @@ class HomeView extends GetView<HomeController> {
             childAspectRatio: 1.45,
             children: [
               _buildKpiCard(
+                p,
                 title: 'offline_devices'.tr,
                 count: '$offline',
                 subtitle: offline > 0
                     ? '$offline ${'require_inspection'.tr}'
                     : 'all_operational'.tr,
-                color: const Color(0xFFEF4444),
+                color: p.red,
+                textColor: p.redText,
                 icon: Icons.error_rounded,
               ),
               _buildKpiCard(
+                p,
                 title: 'online_devices'.tr,
                 count: '$online',
                 subtitle: 'transmitting_live'.tr,
-                color: const Color(0xFF10B981),
+                color: p.green,
+                textColor: p.greenText,
                 icon: Icons.check_circle_rounded,
               ),
               _buildKpiCard(
+                p,
                 title: 'broken_with_issues'.tr,
                 count: '$issues',
                 subtitle: issues > 0
                     ? '$issues ${'units_with_faults'.tr}'
                     : 'zero_hardware_faults'.tr,
-                color: const Color(0xFFF59E0B),
+                color: p.amber,
+                textColor: p.amberText,
                 icon: Icons.build_circle_rounded,
               ),
               _buildKpiCard(
+                p,
                 title: 'devices_label'.tr,
                 count: '$total',
                 subtitle: 'installed_network'.tr,
-                color: const Color(0xFF6366F1),
+                color: p.indigo,
+                textColor: p.indigoText,
                 icon: Icons.developer_board_rounded,
               ),
             ],
@@ -535,19 +552,22 @@ class HomeView extends GetView<HomeController> {
     });
   }
 
-  Widget _buildKpiCard({
+  Widget _buildKpiCard(
+    TechPalette p, {
     required String title,
     required String count,
     required String subtitle,
     required Color color,
+    required Color textColor,
     required IconData icon,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.3), width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,8 +579,8 @@ class HomeView extends GetView<HomeController> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -578,7 +598,7 @@ class HomeView extends GetView<HomeController> {
             child: Text(
               count,
               style: TextStyle(
-                color: color,
+                color: textColor,
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
               ),
@@ -588,7 +608,7 @@ class HomeView extends GetView<HomeController> {
           Text(
             subtitle,
             style: TextStyle(
-              color: color.withValues(alpha: 0.8),
+              color: textColor.withValues(alpha: 0.85),
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
             ),
@@ -601,7 +621,7 @@ class HomeView extends GetView<HomeController> {
   }
 
   // ---------------- 3. Today's Assigned Tasks Section ----------------
-  Widget _buildTodaysWorkOrdersSection(BuildContext context) {
+  Widget _buildTodaysWorkOrdersSection(BuildContext context, TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -612,21 +632,21 @@ class HomeView extends GetView<HomeController> {
               child: Row(
                 children: [
                   Expanded(
-                    child: _buildSectionHeader('todays_assigned_tasks_caps'.tr),
+                    child: _buildSectionHeader(p, 'todays_assigned_tasks_caps'.tr),
                   ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Obx(() => Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppTheme.gradientBlue.withValues(alpha: 0.15),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.35)),
+                            border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                           ),
                           child: Text(
                             '${controller.todaysWorkOrders.length} ${'active_tasks'.tr}',
-                            style: const TextStyle(
-                              color: AppTheme.gradientBlue,
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -646,15 +666,15 @@ class HomeView extends GetView<HomeController> {
                 children: [
                   Text(
                     'view_all'.tr,
-                    style: const TextStyle(
-                      color: AppTheme.gradientBlue,
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppTheme.gradientBlue, size: 16),
+                  Icon(Icons.chevron_right_rounded, color: p.blueText, size: 16),
                 ],
               ),
             ),
@@ -663,15 +683,15 @@ class HomeView extends GetView<HomeController> {
         const SizedBox(height: 3),
         Text(
           'tasks_desc'.tr,
-          style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+          style: TextStyle(color: p.textSubtle, fontSize: 10.5),
         ),
         const SizedBox(height: 10),
-        _buildTodaysWorkOrdersList(context),
+        _buildTodaysWorkOrdersList(context, p),
       ],
     );
   }
 
-  Widget _buildTodaysWorkOrdersList(BuildContext context) {
+  Widget _buildTodaysWorkOrdersList(BuildContext context, TechPalette p) {
     return Obx(() {
       final orders = controller.todaysWorkOrders;
 
@@ -679,23 +699,24 @@ class HomeView extends GetView<HomeController> {
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardAltBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kCardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Center(
             child: Column(
               children: [
-                const Icon(Icons.assignment_turned_in_outlined, color: AppColors.textMuted, size: 36),
+                Icon(Icons.assignment_turned_in_outlined, color: p.textMuted, size: 36),
                 const SizedBox(height: 8),
                 Text(
                   'no_assigned_tasks_today'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'dispatch_queue_clear'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
               ],
             ),
@@ -720,7 +741,7 @@ class HomeView extends GetView<HomeController> {
   }
 
   // ---------------- 4. Technician Rating & Client Reviews Section (Matching Admin Panel) ----------------
-  Widget _buildRatingAndReviewsSection() {
+  Widget _buildRatingAndReviewsSection(TechPalette p) {
     return Obx(() {
       final avgRating = controller.formattedRating;
       final totalRatings = controller.totalRatingsCount;
@@ -731,9 +752,10 @@ class HomeView extends GetView<HomeController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kCardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,17 +766,17 @@ class HomeView extends GetView<HomeController> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    color: p.amberPillBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 18),
+                  child: Icon(Icons.star_rounded, color: p.amber, size: 18),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'client_ratings_and_reviews'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -767,7 +789,7 @@ class HomeView extends GetView<HomeController> {
             const SizedBox(height: 4),
             Text(
               'client_ratings_reviews_sub'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
             ),
             const SizedBox(height: 14),
 
@@ -775,9 +797,9 @@ class HomeView extends GetView<HomeController> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: p.divider),
               ),
               child: Column(
                 children: [
@@ -787,16 +809,16 @@ class HomeView extends GetView<HomeController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: kCardBg,
+                          color: p.cardAltBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: kCardBorder),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Column(
                           children: [
                             Text(
                               avgRating,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 28,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -808,8 +830,8 @@ class HomeView extends GetView<HomeController> {
                                 (i) => Icon(
                                   Icons.star_rounded,
                                   color: i < (double.tryParse(avgRating) ?? 5).round()
-                                      ? const Color(0xFFF59E0B)
-                                      : Colors.white24,
+                                      ? p.amber
+                                      : p.subtleBorder,
                                   size: 13,
                                 ),
                               ),
@@ -817,7 +839,7 @@ class HomeView extends GetView<HomeController> {
                             const SizedBox(height: 2),
                             Text(
                               'out_of_5'.tr,
-                              style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                              style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                             ),
                           ],
                         ),
@@ -831,8 +853,8 @@ class HomeView extends GetView<HomeController> {
                           children: [
                             Text(
                               'overall_satisfaction'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -840,7 +862,7 @@ class HomeView extends GetView<HomeController> {
                             const SizedBox(height: 3),
                             Text(
                               '${'based_on'.tr} $totalRatings ${'verified_client_ratings'.tr} ${'from_completed_work_orders'.tr}',
-                              style: const TextStyle(color: Colors.white60, fontSize: 11),
+                              style: TextStyle(color: p.textBody, fontSize: 11),
                             ),
                             if (certLevel.isNotEmpty) ...[
                               const SizedBox(height: 6),
@@ -848,13 +870,13 @@ class HomeView extends GetView<HomeController> {
                                 children: [
                                   Text(
                                     '${'clearance_level'.tr}: ',
-                                    style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                                    style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                                   ),
                                   Expanded(
                                     child: Text(
                                       certLevel,
-                                      style: const TextStyle(
-                                        color: AppTheme.gradientBlue,
+                                      style: TextStyle(
+                                        color: p.blueText,
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -869,7 +891,7 @@ class HomeView extends GetView<HomeController> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Divider(color: Color(0xFF1E293B), height: 1),
+                  Divider(color: p.divider, height: 1),
                   const SizedBox(height: 10),
 
                   // 5★ to 1★ Progress Bars
@@ -885,14 +907,14 @@ class HomeView extends GetView<HomeController> {
                               children: [
                                 Text(
                                   '${item.stars}',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: p.textBody,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(width: 2),
-                                const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 12),
+                                Icon(Icons.star_rounded, color: p.amber, size: 12),
                               ],
                             ),
                           ),
@@ -902,8 +924,8 @@ class HomeView extends GetView<HomeController> {
                               child: LinearProgressIndicator(
                                 value: percent,
                                 minHeight: 6,
-                                backgroundColor: const Color(0xFF1E293B),
-                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                                backgroundColor: p.divider,
+                                valueColor: AlwaysStoppedAnimation<Color>(p.amber),
                               ),
                             ),
                           ),
@@ -913,7 +935,7 @@ class HomeView extends GetView<HomeController> {
                             child: Text(
                               '${item.count}',
                               textAlign: TextAlign.end,
-                              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                             ),
                           ),
                         ],
@@ -932,8 +954,8 @@ class HomeView extends GetView<HomeController> {
                 Expanded(
                   child: Text(
                     'recent_client_feedback'.tr,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -944,7 +966,7 @@ class HomeView extends GetView<HomeController> {
                 const SizedBox(width: 8),
                 Text(
                   '${reviews.length} ${'shown'.tr}',
-                  style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                  style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -957,23 +979,23 @@ class HomeView extends GetView<HomeController> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF1E293B)),
+                  border: Border.all(color: p.divider),
                 ),
                 child: Center(
                   child: Column(
                     children: [
-                      const Icon(Icons.rate_review_outlined, color: Colors.white24, size: 32),
+                      Icon(Icons.rate_review_outlined, color: p.textSubtle, size: 32),
                       const SizedBox(height: 6),
                       Text(
                         'no_client_reviews'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textBody, fontSize: 12.5, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'no_client_reviews_desc'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -991,9 +1013,9 @@ class HomeView extends GetView<HomeController> {
                   return Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF1E293B)),
+                      border: Border.all(color: p.divider),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1025,7 +1047,7 @@ class HomeView extends GetView<HomeController> {
                                       Expanded(
                                         child: Text(
                                           rev.clientName,
-                                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -1035,7 +1057,7 @@ class HomeView extends GetView<HomeController> {
                                         Flexible(
                                           child: Text(
                                             '(${rev.organizationName})',
-                                            style: const TextStyle(color: Colors.white38, fontSize: 10),
+                                            style: TextStyle(color: p.textSubtle, fontSize: 10),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -1046,7 +1068,7 @@ class HomeView extends GetView<HomeController> {
                                   const SizedBox(height: 1),
                                   Text(
                                     '${rev.code}${rev.busNumber != null ? ' • ${rev.busNumber}' : ''}',
-                                    style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                                    style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                                   ),
                                 ],
                               ),
@@ -1054,17 +1076,17 @@ class HomeView extends GetView<HomeController> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                color: p.amberPillBg,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 13),
+                                  Icon(Icons.star_rounded, color: p.amber, size: 13),
                                   const SizedBox(width: 2),
                                   Text(
                                     rev.rating.toStringAsFixed(1),
-                                    style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
@@ -1075,7 +1097,7 @@ class HomeView extends GetView<HomeController> {
                           const SizedBox(height: 8),
                           Text(
                             '"${rev.comment}"',
-                            style: const TextStyle(color: Colors.white70, fontSize: 11, fontStyle: FontStyle.italic),
+                            style: TextStyle(color: p.textBody, fontSize: 11, fontStyle: FontStyle.italic),
                           ),
                         ],
                         if (rev.tags.isNotEmpty) ...[
@@ -1087,18 +1109,18 @@ class HomeView extends GetView<HomeController> {
                               return Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                  color: p.greenPillBg,
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                                  border: Border.all(color: p.green.withValues(alpha: 0.3)),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.check, color: Color(0xFF10B981), size: 10),
+                                    Icon(Icons.check, color: p.green, size: 10),
                                     const SizedBox(width: 3),
                                     Text(
                                       t,
-                                      style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: p.greenText, fontSize: 9, fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -1118,15 +1140,15 @@ class HomeView extends GetView<HomeController> {
   }
 
   // ---------------- 5. Quick Action Grid (6 Field Consoles) ----------------
-  Widget _buildQuickActionsHeader() {
+  Widget _buildQuickActionsHeader(TechPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Text(
             'quick_actions_caps'.tr,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 10.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.1,
@@ -1139,21 +1161,24 @@ class HomeView extends GetView<HomeController> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.primaryGradient.colors.first.withValues(alpha: 0.2),
-                AppTheme.primaryGradient.colors.last.withValues(alpha: 0.2),
-              ],
-            ),
+            color: p.isDark ? null : p.indigoPillBg,
+            gradient: p.isDark
+                ? LinearGradient(
+                    colors: [
+                      AppTheme.primaryGradient.colors.first.withValues(alpha: 0.2),
+                      AppTheme.primaryGradient.colors.last.withValues(alpha: 0.2),
+                    ],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: AppTheme.primaryGradient.colors.first.withValues(alpha: 0.4),
+              color: p.indigo.withValues(alpha: 0.4),
             ),
           ),
           child: Text(
             'field_console'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.isDark ? Colors.white : p.indigoText,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -1165,7 +1190,7 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildQuickActionsGrid() {
+  Widget _buildQuickActionsGrid(TechPalette p) {
     return Obx(() {
       final assignedTasks = controller.todaysWorkOrders.length;
       final totalDevices = controller.totalDevicesCount.value;
@@ -1179,51 +1204,57 @@ class HomeView extends GetView<HomeController> {
         childAspectRatio: 1.28,
         children: [
           _buildQuickActionTile(
+            p,
             title: 'field_work_orders'.tr,
             subtitle: 'assigned_depot_tasks'.tr,
             badge: '$assignedTasks ${'assigned'.tr}',
             icon: 'assets/icons/fleet_operator_icons/fleetsManagedA2.svg',
-            iconColor: const Color(0xFF38BDF8),
+            iconColor: p.cyan,
             onTap: controller.onViewAllTasks,
           ),
           _buildQuickActionTile(
+            p,
             title: 'display_devices'.tr,
             subtitle: 'active_edge_units'.tr,
             badge: '$totalDevices ${'total'.tr}',
             icon: 'assets/icons/tv.svg',
-            iconColor: const Color(0xFF818CF8),
+            iconColor: p.indigoText,
             onTap: controller.goToEdgeDevicesTab,
           ),
           _buildQuickActionTile(
+            p,
             title: 'hardware_config'.tr,
             subtitle: 'screen_network_setup'.tr,
             badge: 'configure_btn'.tr,
             icon: 'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
-            iconColor: const Color(0xFFF59E0B),
+            iconColor: p.amber,
             onTap: controller.goToHardwareConfigTab,
           ),
           _buildQuickActionTile(
+            p,
             title: 'gps_installation'.tr,
             subtitle: 'telematics_wiring'.tr,
             badge: 'install_badge'.tr,
             icon: 'assets/icons/location.svg',
-            iconColor: const Color(0xFF10B981),
+            iconColor: p.green,
             onTap: controller.goToGpsInstallation,
           ),
           _buildQuickActionTile(
+            p,
             title: 'device_diagnostics'.tr,
             subtitle: 'run_subsystem_tests'.tr,
             badge: 'run_test_btn'.tr,
             icon: 'assets/icons/doctor.svg',
-            iconColor: const Color(0xFFEC4899),
+            iconColor: p.pink,
             onTap: controller.goToDiagnostics,
           ),
           _buildQuickActionTile(
+            p,
             title: 'hardware_status'.tr,
             subtitle: 'telemetry_noc_health'.tr,
             badge: 'live_status_badge'.tr,
             icon: 'assets/icons/hotspot.svg',
-            iconColor: const Color(0xFFA855F7),
+            iconColor: p.purple,
             onTap: controller.goToHardwareStatus,
           ),
         ],
@@ -1231,7 +1262,8 @@ class HomeView extends GetView<HomeController> {
     });
   }
 
-  Widget _buildQuickActionTile({
+  Widget _buildQuickActionTile(
+    TechPalette p, {
     required String title,
     required String subtitle,
     required String badge,
@@ -1245,9 +1277,10 @@ class HomeView extends GetView<HomeController> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kCardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1275,13 +1308,13 @@ class HomeView extends GetView<HomeController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: p.btnMutedBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0x1AFFFFFF)),
+                      border: Border.all(color: p.subtleBorder),
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textBody, fontSize: 9, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1294,14 +1327,14 @@ class HomeView extends GetView<HomeController> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1313,14 +1346,14 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(TechPalette p, String title) {
     return Text(
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       softWrap: false,
-      style: const TextStyle(
-        color: AppColors.textMuted,
+      style: TextStyle(
+        color: p.textMuted,
         fontSize: 10,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.1,
@@ -1337,15 +1370,17 @@ class _WorkOrderSummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: HomeView.kCardBg,
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: HomeView.kCardBorder, width: 1.1),
+          border: Border.all(color: p.cardBorder, width: 1.1),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -1367,26 +1402,26 @@ class _WorkOrderSummaryTile extends StatelessWidget {
                       Expanded(
                         child: Text(
                           order.code,
-                          style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      _buildUrgencyPill(order.urgency),
+                      _buildUrgencyPill(p, order.urgency),
                     ],
                   ),
                   const SizedBox(height: 3),
                   Text(
                     order.issueCategory,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${order.busNumber} • ${order.depotName}',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                    style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1394,36 +1429,36 @@ class _WorkOrderSummaryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _buildStatusBadge(order.status),
+            _buildStatusBadge(p, order.status),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildUrgencyPill(String urgency) {
+  Widget _buildUrgencyPill(TechPalette p, String urgency) {
     Color color;
     String label = urgency.toUpperCase();
     switch (urgency.toLowerCase()) {
       case 'critical':
-        color = const Color(0xFFEF4444);
+        color = p.redText;
         label = 'critical'.tr.toUpperCase();
         break;
       case 'high':
-        color = const Color(0xFFF59E0B);
+        color = p.amberText;
         label = 'high'.tr.toUpperCase();
         break;
       case 'medium':
-        color = const Color(0xFF38BDF8);
+        color = p.cyanText;
         label = 'medium'.tr.toUpperCase();
         break;
       default:
-        color = const Color(0xFF38BDF8);
+        color = p.cyanText;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
+        color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
@@ -1435,28 +1470,28 @@ class _WorkOrderSummaryTile extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(TechPalette p, String status) {
     Color color;
     String label = status;
     switch (status.toLowerCase()) {
       case 'resolved':
       case 'completed':
-        color = const Color(0xFF10B981);
+        color = p.greenText;
         label = 'resolved'.tr;
         break;
       case 'on_site':
       case 'in_progress':
-        color = const Color(0xFFF59E0B);
+        color = p.amberText;
         label = 'in_progress'.tr;
         break;
       default:
-        color = const Color(0xFF6366F1);
+        color = p.indigoText;
         label = 'dispatched'.tr;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),

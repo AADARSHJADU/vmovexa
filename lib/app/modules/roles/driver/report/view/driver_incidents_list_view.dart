@@ -3,23 +3,16 @@ import 'package:get/get.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 import '../controller/driver_incidents_list_controller.dart';
 
 class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   const DriverIncidentsListView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-  static const Color kRed = Color(0xFFFF4D4D);
-  static const Color kOrange = Color(0xFFFF9500);
-  static const Color kGreen = Color(0xFF2ECC71);
-  static const Color kBlue = Color(0xFF3F7BF5);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     final ctrl = Get.isRegistered<DriverIncidentsListController>()
         ? Get.find<DriverIncidentsListController>()
         : Get.put(DriverIncidentsListController());
@@ -32,7 +25,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
     });
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
 
       body: SafeArea(
         child: Column(
@@ -44,13 +37,13 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(ctrl),
+                  _buildHeader(ctrl, p),
                   const SizedBox(height: 12),
-                  _buildSearchBar(ctrl),
+                  _buildSearchBar(ctrl, p),
                   const SizedBox(height: 10),
-                  _buildCategoryPills(ctrl),
+                  _buildCategoryPills(ctrl, p),
                   const SizedBox(height: 8),
-                  _buildFilterRow(ctrl),
+                  _buildFilterRow(ctrl, p),
                 ],
               ),
             ),
@@ -73,7 +66,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                 if (list.isEmpty) {
                   return RefreshIndicator(
                     color: AppColors.accentPurple,
-                    backgroundColor: kCardBg,
+                    backgroundColor: p.cardBg,
                     onRefresh: ctrl.onRefresh,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -81,7 +74,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.12,
                         ),
-                        _buildEmptyState(ctrl, context),
+                        _buildEmptyState(ctrl, context, p),
                       ],
                     ),
                   );
@@ -89,7 +82,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
 
                 return RefreshIndicator(
                   color: AppColors.accentPurple,
-                  backgroundColor: kCardBg,
+                  backgroundColor: p.cardBg,
                   onRefresh: ctrl.onRefresh,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 85),
@@ -101,6 +94,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
 
                       return _buildIncidentCard(
                         context,
+                        p,
                         item,
                             () => ctrl.onIncidentTap(item),
                       );
@@ -151,7 +145,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader(DriverIncidentsListController ctrl) {
+  Widget _buildHeader(DriverIncidentsListController ctrl, DriverPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -161,15 +155,15 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_rounded, color: kRed, size: 22),
+                  Icon(Icons.warning_rounded, color: p.redText, size: 22),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       'driver_incidents_title'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.3,
@@ -187,8 +181,8 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                       ),
                       child: Text(
                         '${ctrl.allIncidents.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -200,7 +194,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               const SizedBox(height: 3),
               Text(
                 'driver_incidents_subtitle'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -215,11 +209,12 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
           child: Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
+            child: Icon(Icons.refresh_rounded, color: p.textSecondary, size: 18),
           ),
         ),
       ],
@@ -227,25 +222,26 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   }
 
   // ---------------- Search Bar ----------------
-  Widget _buildSearchBar(DriverIncidentsListController ctrl) {
+  Widget _buildSearchBar(DriverIncidentsListController ctrl, DriverPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: TextField(
         controller: ctrl.searchController,
         onChanged: ctrl.updateSearch,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: 'search_incidents_ph'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 18),
+          hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
+          prefixIcon: Icon(Icons.search, color: p.textSubtle, size: 18),
           suffixIcon: Obx(
             () => ctrl.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white38, size: 16),
+                    icon: Icon(Icons.close, color: p.textSubtle, size: 16),
                     onPressed: ctrl.clearSearch,
                   )
                 : const SizedBox.shrink(),
@@ -258,7 +254,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   }
 
   // ---------------- Quick Category Filter Pills ----------------
-  Widget _buildCategoryPills(DriverIncidentsListController ctrl) {
+  Widget _buildCategoryPills(DriverIncidentsListController ctrl, DriverPalette p) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
@@ -277,10 +273,10 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : kBorder,
+                      color: isSelected ? Colors.transparent : p.border,
                       width: 1,
                     ),
                     boxShadow: isSelected
@@ -296,7 +292,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white60,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     ),
@@ -311,7 +307,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   }
 
   // ---------------- Severity & Status Filters Row ----------------
-  Widget _buildFilterRow(DriverIncidentsListController ctrl) {
+  Widget _buildFilterRow(DriverIncidentsListController ctrl, DriverPalette p) {
     return Obx(() {
       return Row(
         children: [
@@ -321,28 +317,28 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: ctrl.selectedSeverity.value != 'ALL'
                       ? AppColors.accentPurple
-                      : kBorder,
+                      : p.border,
                   width: ctrl.selectedSeverity.value != 'ALL' ? 1.2 : 1,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: ctrl.selectedSeverity.value,
-                  dropdownColor: kFieldBg,
+                  dropdownColor: p.fieldBg,
                   isDense: true,
                   isExpanded: true, // Important: available width use karega
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_down,
-                    color: Colors.white54,
+                    color: p.textMuted,
                     size: 18,
                   ),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -387,28 +383,28 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: ctrl.selectedStatus.value != 'ALL'
                       ? AppColors.accentPurple
-                      : kBorder,
+                      : p.border,
                   width: ctrl.selectedStatus.value != 'ALL' ? 1.2 : 1,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: ctrl.selectedStatus.value,
-                  dropdownColor: kFieldBg,
+                  dropdownColor: p.fieldBg,
                   isDense: true,
                   isExpanded: true,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_down,
-                    color: Colors.white54,
+                    color: p.textMuted,
                     size: 18,
                   ),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -433,58 +429,30 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               ),
             ),
           ),
-
-          /*// Reset Filters Button
-          if (ctrl.isFilterActive) ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: ctrl.resetFilters,
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: kRed.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kRed.withValues(alpha: 0.3)),
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  children: [
-                    const Icon(Icons.close, color: kRed, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      'reset_all_filters'.tr,
-                      style: const TextStyle(color: kRed, fontSize: 10.5, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],*/
         ],
       );
     });
   }
 
   // ---------------- Incident Card ----------------
-  Widget _buildIncidentCard(BuildContext context, DriverIncidentItem item, VoidCallback onTap) {
+  Widget _buildIncidentCard(BuildContext context, DriverPalette p, DriverIncidentItem item, VoidCallback onTap) {
     final sev = (item.severity ?? 'low').toLowerCase();
-    Color sevColor = kGreen;
-    if (sev == 'critical') sevColor = kRed;
-    if (sev == 'high') sevColor = kOrange;
-    if (sev == 'medium') sevColor = Colors.amber;
+    Color sevColor = p.greenText;
+    if (sev == 'critical') sevColor = p.redText;
+    if (sev == 'high') sevColor = p.isDark ? const Color(0xFFFF9500) : const Color(0xFFEA580C);
+    if (sev == 'medium') sevColor = p.amberText;
 
     final st = (item.status ?? 'open').toLowerCase();
-    Color stColor = kBlue;
+    Color stColor = p.blueText;
     String stLabel = 'stat_review'.tr;
     if (st == 'in_progress' || st == 'investigating') {
-      stColor = Colors.amber;
+      stColor = p.amberText;
       stLabel = 'stat_in_progress'.tr;
     } else if (st == 'resolved') {
-      stColor = kGreen;
+      stColor = p.greenText;
       stLabel = 'stat_resolved'.tr;
     } else if (st == 'closed') {
-      stColor = Colors.grey;
+      stColor = p.textSubtle;
       stLabel = 'stat_closed'.tr;
     }
 
@@ -497,16 +465,17 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
       child: Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kBorder),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows ??
+              [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -522,14 +491,14 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
-                          color: kFieldBg,
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: p.border),
                         ),
                         child: Text(
                           ticket,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -543,8 +512,8 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                           children: [
                             Text(
                               _getCategoryLabel(incType),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -554,7 +523,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                             const SizedBox(height: 2),
                             Text(
                               '${'incident_reported_at'.tr} ${_formatDate(item.reportedAt)}',
-                              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                             ),
                           ],
                         ),
@@ -610,7 +579,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             if (item.description != null && item.description!.isNotEmpty) ...[
               Text(
                 item.description!,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
+                style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.35),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -620,14 +589,14 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             // Location with Pin
             Row(
               children: [
-                const Icon(Icons.location_on_outlined, color: Colors.white38, size: 14),
+                Icon(Icons.location_on_outlined, color: p.textSubtle, size: 14),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     item.landmark != null && item.landmark!.isNotEmpty
                         ? '$locationText (${item.landmark})'
                         : locationText,
-                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -641,9 +610,9 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                  border: Border.all(color: p.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,14 +624,14 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.local_hospital_outlined, color: Color(0xFFFF5252), size: 14),
+                              Icon(Icons.local_hospital_outlined, color: p.redText, size: 14),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
                                   'medical_assistance_label'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -672,12 +641,12 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: kRed.withValues(alpha: 0.2),
+                              color: p.redPillBg,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               'casualties_alert'.tr,
-                              style: const TextStyle(color: kRed, fontSize: 9.5, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: p.redText, fontSize: 9.5, fontWeight: FontWeight.w800),
                             ),
                           ),
                       ],
@@ -687,20 +656,20 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                       children: [
                         Text(
                           '${'fatalities_label'.tr} ',
-                          style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                          style: TextStyle(color: p.textMuted, fontSize: 10.5),
                         ),
                         Text(
                           '${item.deadCasualty}',
-                          style: const TextStyle(color: kRed, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.redText, fontSize: 10.5, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           '${'injured_label'.tr} ',
-                          style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                          style: TextStyle(color: p.textMuted, fontSize: 10.5),
                         ),
                         Text(
                           '${item.injuredCount}',
-                          style: const TextStyle(color: kOrange, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -710,12 +679,12 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                         children: [
                           Text(
                             '${'hospital_label'.tr} ',
-                            style: const TextStyle(color: Colors.white38, fontSize: 10),
+                            style: TextStyle(color: p.textSubtle, fontSize: 10),
                           ),
                           Expanded(
                             child: Text(
                               item.hospitalName!,
-                              style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -729,7 +698,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             ],
 
             const SizedBox(height: 10),
-            const Divider(color: Colors.white10, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 8),
 
             // Card Footer: Media counters & "View Details" button with AppTheme.primaryGradient
@@ -742,11 +711,11 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.camera_alt_outlined, color: Colors.white38, size: 13),
+                      Icon(Icons.camera_alt_outlined, color: p.textSubtle, size: 13),
                       const SizedBox(width: 3),
                       Text(
                         '${item.photos.length} ${'photos_count'.tr}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -758,7 +727,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                       const SizedBox(width: 3),
                       Text(
                         '${item.videos.length} ${'videos_count'.tr}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -766,11 +735,11 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.check_circle_outline, color: kGreen, size: 13),
+                      Icon(Icons.check_circle_outline, color: p.greenText, size: 13),
                       const SizedBox(width: 3),
                       Text(
                         'gps_recorded'.tr,
-                        style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -819,7 +788,7 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
   }
 
   // ---------------- Empty State ----------------
-  Widget _buildEmptyState(DriverIncidentsListController ctrl, BuildContext context) {
+  Widget _buildEmptyState(DriverIncidentsListController ctrl, BuildContext context, DriverPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -829,21 +798,21 @@ class DriverIncidentsListView extends GetView<DriverIncidentsListController> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: kRed.withValues(alpha: 0.1),
+                color: p.redPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.warning_amber_rounded, color: kRed, size: 36),
+              child: Icon(Icons.warning_amber_rounded, color: p.redText, size: 36),
             ),
             const SizedBox(height: 16),
             Text(
               'no_incidents_found'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
               'no_incidents_match_criteria'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),

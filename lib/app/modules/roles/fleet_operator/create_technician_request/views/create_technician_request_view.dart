@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/create_technician_request_controller.dart';
@@ -10,13 +10,14 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Form Body
             Expanded(
@@ -33,11 +34,11 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Card with exact Title requested by User
-                      _buildHeaderCard(),
+                      _buildHeaderCard(p),
                       const SizedBox(height: 16),
 
                       // Form Container
-                      _buildFormCard(),
+                      _buildFormCard(p),
                       const SizedBox(height: 30),
                     ],
                   ),
@@ -50,7 +51,7 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -63,8 +64,8 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
                   controller.isEditMode.value
                       ? 'edit_work_order'.tr
                       : 'submit_request'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -80,13 +81,14 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildHeaderCard() {
+  Widget _buildHeaderCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,8 +97,8 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
                 controller.isEditMode.value
                     ? 'edit_tech_work_order'.tr
                     : 'submit_central_tech_req'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.3,
@@ -107,8 +109,8 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
                 controller.isEditMode.value
                     ? 'edit_tech_work_order_desc'.tr
                     : 'submit_central_tech_desc'.tr,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 11,
                   height: 1.3,
                 ),
@@ -118,13 +120,14 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildFormCard() {
+  Widget _buildFormCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,8 +135,8 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
           // Section Sub-header
           Text(
             'vehicle_hardware_scope'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
@@ -142,45 +145,45 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
           const SizedBox(height: 2),
           Text(
             'vehicle_hardware_scope_desc'.tr,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 10.5),
           ),
           const SizedBox(height: 16),
 
           // Field 1: Target Bus Number *
-          _buildFieldLabel('target_bus_number_req'.tr),
-          Obx(() => _buildBusDropdown()),
+          _buildFieldLabel(p, 'target_bus_number_req'.tr),
+          Obx(() => _buildBusDropdown(p)),
           const SizedBox(height: 14),
 
           // Field 2: Depot Location *
-          _buildFieldLabel('depot_location_req'.tr),
-          Obx(() => _buildDepotDropdown()),
+          _buildFieldLabel(p, 'depot_location_req'.tr),
+          Obx(() => _buildDepotDropdown(p)),
           const SizedBox(height: 14),
 
           // Field 3: Issue Classification *
-          _buildFieldLabel('issue_classification_req'.tr),
-          Obx(() => _buildIssueDropdown()),
+          _buildFieldLabel(p, 'issue_classification_req'.tr),
+          Obx(() => _buildIssueDropdown(p)),
           const SizedBox(height: 14),
 
           // Field 4: Urgency Level *
-          _buildFieldLabel('urgency_level_req'.tr),
-          Obx(() => _buildUrgencyDropdown()),
+          _buildFieldLabel(p, 'urgency_level_req'.tr),
+          Obx(() => _buildUrgencyDropdown(p)),
           const SizedBox(height: 14),
 
           // Field 5: Detailed Symptoms & Depot Gate Notes *
-          _buildFieldLabel('symptoms_gate_notes_req'.tr),
+          _buildFieldLabel(p, 'symptoms_gate_notes_req'.tr),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.descriptionController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+              style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'symptoms_gate_hint'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(12),
               ),
@@ -189,20 +192,20 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
           const SizedBox(height: 14),
 
           // Field 6: Special Dispatch / Technician Instructions
-          _buildFieldLabel('special_dispatch_instructions'.tr),
+          _buildFieldLabel(p, 'special_dispatch_instructions'.tr),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.instructionsController,
               maxLines: 2,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+              style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'special_dispatch_hint'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(12),
               ),
@@ -218,12 +221,12 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
                 child: OutlinedButton(
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.cardBorder),
-                    backgroundColor: const Color(0xFF141824),
+                    side: BorderSide(color: p.cardBorder),
+                    backgroundColor: p.fieldBg,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                  child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary, fontSize: 11)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -312,13 +315,13 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildFieldLabel(String label) {
+  Widget _buildFieldLabel(FleetOpPalette p, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: p.textPrimary,
           fontSize: 11,
           fontWeight: FontWeight.bold,
         ),
@@ -326,13 +329,13 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildBusDropdown() {
+  Widget _buildBusDropdown(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -340,15 +343,15 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
               ? controller.selectedBusNumber.value
               : null,
           isExpanded: true,
-          dropdownColor: const Color(0xFF141824),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
-          hint: Text('select_a_bus'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          dropdownColor: p.dialogBg,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted),
+          hint: Text('select_a_bus'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
           items: controller.vehiclesList.map((v) {
             return DropdownMenuItem<String>(
               value: v.registrationNumber,
               child: Text(
                 '${v.registrationNumber} (${v.model.isNotEmpty ? v.model : 'transit_bus_fallback'.tr})',
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace'),
+                style: TextStyle(color: p.textPrimary, fontSize: 11, fontFamily: 'monospace'),
               ),
             );
           }).toList(),
@@ -360,13 +363,13 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildDepotDropdown() {
+  Widget _buildDepotDropdown(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -374,15 +377,15 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
               ? controller.selectedDepotName.value
               : null,
           isExpanded: true,
-          dropdownColor: const Color(0xFF141824),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
-          hint: Text('select_a_depot'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          dropdownColor: p.dialogBg,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted),
+          hint: Text('select_a_depot'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
           items: controller.depotsList.map((d) {
             return DropdownMenuItem<String>(
               value: d.name,
               child: Text(
                 d.name,
-                style: const TextStyle(color: Colors.white, fontSize: 11),
+                style: TextStyle(color: p.textPrimary, fontSize: 11),
               ),
             );
           }).toList(),
@@ -394,26 +397,26 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildIssueDropdown() {
+  Widget _buildIssueDropdown(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: controller.selectedIssueCategory.value,
           isExpanded: true,
-          dropdownColor: const Color(0xFF141824),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+          dropdownColor: p.dialogBg,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted),
           items: controller.issueCategories.map((cat) {
             return DropdownMenuItem<String>(
               value: cat,
               child: Text(
                 _getIssueLabel(cat),
-                style: const TextStyle(color: Colors.white, fontSize: 11),
+                style: TextStyle(color: p.textPrimary, fontSize: 11),
                 overflow: TextOverflow.ellipsis,
               ),
             );
@@ -426,26 +429,26 @@ class CreateTechnicianRequestView extends GetView<CreateTechnicianRequestControl
     );
   }
 
-  Widget _buildUrgencyDropdown() {
+  Widget _buildUrgencyDropdown(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: controller.selectedUrgency.value,
           isExpanded: true,
-          dropdownColor: const Color(0xFF141824),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+          dropdownColor: p.dialogBg,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted),
           items: controller.urgencyOptions.map((opt) {
             return DropdownMenuItem<String>(
               value: opt['value'],
               child: Text(
                 _getUrgencyLabel(opt['value'] ?? ''),
-                style: const TextStyle(color: Colors.white, fontSize: 11),
+                style: TextStyle(color: p.textPrimary, fontSize: 11),
                 overflow: TextOverflow.ellipsis,
               ),
             );

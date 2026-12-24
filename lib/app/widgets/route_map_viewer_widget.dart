@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/utils/polyline_decoder.dart';
+import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 class RouteMapViewerWidget extends StatefulWidget {
@@ -186,17 +187,18 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
   @override
   Widget build(BuildContext context) {
     final hasPoints = _hasAnyCoordinates;
+    final colors = context.appColors;
 
     return Container(
       width: double.infinity,
       height: widget.height,
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: colors.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: colors.cardBorder),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: colors.shadowColor,
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -212,24 +214,24 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
             )
           else
             Positioned.fill(
-              child: _buildPlaceholder(),
+              child: _buildPlaceholder(colors),
             ),
 
           // 2. Computing Overlay Loader
           if (widget.isComputing)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withValues(alpha: 0.65),
+                color: Colors.black.withValues(alpha: 0.45),
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: colors.dialogBg,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
+                          color: colors.shadowColor,
                           blurRadius: 12,
                         ),
                       ],
@@ -248,8 +250,8 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                         const SizedBox(width: 12),
                         Text(
                           'calculating_driving_route'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: colors.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -269,16 +271,16 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
               child: Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.88),
+                  color: colors.overlayBg.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: colors.cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildTypeButton('map_type_roadmap'.tr, 'roadmap'),
-                    _buildTypeButton('map_type_satellite'.tr, 'satellite'),
-                    _buildTypeButton('map_type_osm'.tr, 'osm'),
+                    _buildTypeButton(colors, 'map_type_roadmap'.tr, 'roadmap'),
+                    _buildTypeButton(colors, 'map_type_satellite'.tr, 'satellite'),
+                    _buildTypeButton(colors, 'map_type_osm'.tr, 'osm'),
                   ],
                 ),
               ),
@@ -292,9 +294,9 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.88),
+                  color: colors.overlayBg.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: colors.cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -310,8 +312,8 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     const SizedBox(width: 6),
                     Text(
                       '${_collectAllKeyPoints().length} ${'route_points_label'.tr}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'monospace',
@@ -330,7 +332,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.92),
+                  color: colors.overlayBg.withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
                 ),
@@ -341,18 +343,18 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     const SizedBox(width: 6),
                     Text(
                       '${widget.distanceKm!.toStringAsFixed(1)} ${'km_short'.tr}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     if (widget.durationMinutes != null && widget.durationMinutes! > 0) ...[
-                      const Text(' • ', style: TextStyle(color: Color(0xFF64748B))),
+                      Text(' • ', style: TextStyle(color: colors.textMuted)),
                       Text(
                         '~${widget.durationMinutes} ${'mins_short'.tr}',
-                        style: const TextStyle(
-                          color: Color(0xFF34D399),
+                        style: TextStyle(
+                          color: colors.accentGreen,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -378,11 +380,11 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
                     child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.88),
+                        color: colors.overlayBg.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: colors.cardBorder),
                       ),
-                      child: const Icon(Icons.crop_free_rounded, color: Colors.white70, size: 16),
+                      child: Icon(Icons.crop_free_rounded, color: colors.iconSecondary, size: 16),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -567,7 +569,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
     );
   }
 
-  Widget _buildTypeButton(String label, String type) {
+  Widget _buildTypeButton(AppColorScheme colors, String label, String type) {
     final isSelected = _mapType == type;
     return InkWell(
       onTap: () {
@@ -586,7 +588,7 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+            color: isSelected ? Colors.white : colors.textSecondary,
             fontSize: 10,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -595,20 +597,20 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
     );
   }
 
-  Widget _buildPlaceholder() {
+  Widget _buildPlaceholder(AppColorScheme colors) {
     return Container(
-      color: const Color(0xFF0F172A),
+      color: colors.cardAltBg,
       padding: const EdgeInsets.all(20),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.alt_route_rounded, color: Color(0xFF475569), size: 40),
+            Icon(Icons.alt_route_rounded, color: colors.textMuted, size: 40),
             const SizedBox(height: 10),
             Text(
               'interactive_corridor_map_preview'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -617,8 +619,8 @@ class _RouteMapViewerWidgetState extends State<RouteMapViewerWidget> {
             const SizedBox(height: 6),
             Text(
               'map_preview_empty_desc'.tr,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
+              style: TextStyle(
+                color: colors.textMuted,
                 fontSize: 11,
               ),
               textAlign: TextAlign.center,

@@ -646,6 +646,7 @@ import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 
 class NormalizedCampaignMedia {
   final String id;
@@ -1168,14 +1169,15 @@ class CampaignDetailsController extends GetxController {
   }
 
   Future<void> confirmEndCampaign() async {
+    final p = AdvertiserPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         title: Text('end_campaign_broadcast_title'.tr,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
             '${campaign.value.displayTitle}: ${'end_campaign_confirm_desc'.tr}',
-            style: const TextStyle(color: Color(0xFF94A3B8))),
+            style: TextStyle(color: p.textMuted)),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
@@ -1183,7 +1185,7 @@ class CampaignDetailsController extends GetxController {
             child: Text('end_broadcast'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+                style: TextStyle(color: p.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1196,14 +1198,15 @@ class CampaignDetailsController extends GetxController {
 
   /// DELETE /api/v1/campaigns/:id
   Future<void> confirmDeleteCampaign() async {
+    final p = AdvertiserPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         title: Text('delete_campaign'.tr,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
             'delete_campaign_confirm_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8))),
+            style: TextStyle(color: p.textMuted)),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
           TextButton(
@@ -1211,7 +1214,7 @@ class CampaignDetailsController extends GetxController {
             child: Text('delete'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+                style: TextStyle(color: p.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1283,12 +1286,13 @@ class CampaignDetailsController extends GetxController {
 
   /// Shows the share checkout link modal
   void showSharePaymentModal() {
+    final p = AdvertiserPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -1302,10 +1306,10 @@ class CampaignDetailsController extends GetxController {
                     child: Text('share_checkout_link'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.close, color: p.iconSecondary, size: 20),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -1314,7 +1318,7 @@ class CampaignDetailsController extends GetxController {
 
               // SMS Option
               Text('send_sms_checkout_link'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -1322,19 +1326,19 @@ class CampaignDetailsController extends GetxController {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: TextField(
                         controller: smsPhoneController,
                         keyboardType: TextInputType.phone,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         decoration: InputDecoration(
                           hintText: 'enter_client_mobile_hint'.tr,
-                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                           border: InputBorder.none,
-                          prefixIcon: const Icon(Icons.phone_iphone_rounded, size: 16, color: Color(0xFF60A5FA)),
+                          prefixIcon: Icon(Icons.phone_iphone_rounded, size: 16, color: p.blueText),
                         ),
                       ),
                     ),
@@ -1355,7 +1359,7 @@ class CampaignDetailsController extends GetxController {
 
               // Email Option
               Text('send_email_invoice_checkout'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -1363,19 +1367,19 @@ class CampaignDetailsController extends GetxController {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: TextField(
                         controller: emailInvoiceController,
                         keyboardType: TextInputType.emailAddress,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         decoration: InputDecoration(
                           hintText: 'enter_client_email_hint'.tr,
-                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                           border: InputBorder.none,
-                          prefixIcon: const Icon(Icons.mail_outline_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                          prefixIcon: Icon(Icons.mail_outline_rounded, size: 16, color: p.violet),
                         ),
                       ),
                     ),
@@ -1400,16 +1404,16 @@ class CampaignDetailsController extends GetxController {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => copyToClipboard(checkoutPaymentUrl, 'checkout_link_copied_msg'.tr),
-                      icon: const Icon(Icons.copy_rounded, size: 15, color: Color(0xFF60A5FA)),
+                      icon: Icon(Icons.copy_rounded, size: 15, color: p.blueText),
                       label: Text(
                         'copy_link_btn'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF334155)),
-                        backgroundColor: const Color(0xFF0F172A),
+                        side: BorderSide(color: p.cardBorder),
+                        backgroundColor: p.fieldBg,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),

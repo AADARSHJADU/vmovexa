@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
 import '../../../../../data/models/work_order_model.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/technician_request_details_controller.dart';
 
@@ -13,18 +13,19 @@ class TechnicianRequestDetailsView
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) Get.back(result: controller.hasMutated);
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: p.bg,
         body: SafeArea(
           child: Column(
             children: [
               // Top App Bar
-              _buildTopAppBar(),
+              _buildTopAppBar(p),
 
               // Body
               Expanded(
@@ -42,8 +43,8 @@ class TechnicianRequestDetailsView
                                 const SizedBox(height: 12),
                                 Text(
                                   'loading_work_order_details'.tr,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
+                                  style: TextStyle(
+                                    color: p.textSecondary,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -54,12 +55,12 @@ class TechnicianRequestDetailsView
 
                         final order = controller.order.value;
                         if (order == null) {
-                          return _buildNotFound();
+                          return _buildNotFound(p);
                         }
 
                         return RefreshIndicator(
                           color: const Color(0xFF6366F1),
-                          backgroundColor: AppColors.cardBg,
+                          backgroundColor: p.cardBg,
                           onRefresh: controller.fetchOrderDetails,
                           child: SingleChildScrollView(
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -71,47 +72,47 @@ class TechnicianRequestDetailsView
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // 1. Header Card + Actions (Edit / Rate / Verified Rating)
-                                _buildHeaderCard(context, order),
+                                _buildHeaderCard(context, p, order),
                                 const SizedBox(height: 16),
 
                                 // 2. 4-Stat Overview Grid (Admin Panel Exact Match)
-                                _buildOverviewGrid(order),
+                                _buildOverviewGrid(p, order),
                                 const SizedBox(height: 16),
 
                                 // 3. Initial Request Description
-                                _buildDescriptionCard(order),
+                                _buildDescriptionCard(p, order),
                                 const SizedBox(height: 14),
 
                                 // 4. Central Dispatch Instructions
-                                _buildInstructionsCard(order),
+                                _buildInstructionsCard(p, order),
                                 const SizedBox(height: 14),
 
                                 // 5. Resolution Findings (when present)
                                 if (order.resolutionNotes != null &&
                                     order.resolutionNotes!.trim().isNotEmpty) ...[
-                                  _buildResolutionFindingsCard(order),
+                                  _buildResolutionFindingsCard(p, order),
                                   const SizedBox(height: 14),
                                 ],
 
                                 // 6. Assigned Technician Card
-                                _buildTechnicianCard(order.technician),
+                                _buildTechnicianCard(p, order.technician),
                                 const SizedBox(height: 14),
 
                                 // 7. Client Service Rating (when rated)
                                 if (order.rating != null && order.rating! > 0) ...[
-                                  _buildRatingCard(order),
+                                  _buildRatingCard(p, order),
                                   const SizedBox(height: 14),
                                 ],
 
                                 // 8. Complete Activity Logs & Audit Trail Timeline
-                                _buildActivityAuditTrailCard(order),
+                                _buildActivityAuditTrailCard(p, order),
                                 const SizedBox(height: 30),
                               ],
                             ),
                           ),
                         );
                       })
-                    : _buildAccessDenied(),
+                    : _buildAccessDenied(p),
               ),
             ],
           ),
@@ -120,7 +121,7 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -133,8 +134,8 @@ class TechnicianRequestDetailsView
           Expanded(
             child: Text(
               'work_order_details_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -145,7 +146,7 @@ class TechnicianRequestDetailsView
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.textPrimary, size: 22),
             onPressed: () => controller.fetchOrderDetails(),
             tooltip: 'refresh_order'.tr,
           ),
@@ -154,16 +155,17 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildAccessDenied() {
+  Widget _buildAccessDenied(FleetOpPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -172,8 +174,8 @@ class TechnicianRequestDetailsView
               const SizedBox(height: 12),
               Text(
                 'access_denied_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -182,7 +184,7 @@ class TechnicianRequestDetailsView
               Text(
                 'no_permission_tech_requests'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 16),
               CustomButton(
@@ -197,19 +199,19 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildNotFound() {
+  Widget _buildNotFound(FleetOpPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 46),
+            Icon(Icons.info_outline_rounded, color: p.textMuted, size: 46),
             const SizedBox(height: 12),
             Text(
               'work_order_not_found'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -227,15 +229,16 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context, WorkOrderModel order) {
+  Widget _buildHeaderCard(BuildContext context, FleetOpPalette p, WorkOrderModel order) {
     final sla = order.computeSlaStatus();
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,23 +250,23 @@ class TechnicianRequestDetailsView
             children: [
               Text(
                 order.code,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                   fontFamily: 'monospace',
                 ),
               ),
-              _buildUrgencyBadge(order.urgency),
-              _buildStatusCapsule(order.status),
-              if (sla != null) _buildSlaPill(sla),
+              _buildUrgencyBadge(p, order.urgency),
+              _buildStatusCapsule(p, order.status),
+              if (sla != null) _buildSlaPill(p, sla),
             ],
           ),
           const SizedBox(height: 10),
           Text(
             '${'issue_category_prefix'.tr} ${order.issueCategory} • ${'created_prefix'.tr} ${controller.formatExactDateTime(order.requestedAt)}',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11.5,
               height: 1.35,
             ),
@@ -314,16 +317,16 @@ class TechnicianRequestDetailsView
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                    color: p.green.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 16),
+                    Icon(Icons.check_circle_rounded, color: p.greenText, size: 16),
                     const SizedBox(width: 6),
                     Text(
                       'verified_rating_final'.trParams({
@@ -331,8 +334,8 @@ class TechnicianRequestDetailsView
                           order.rating! % 1 == 0 ? 0 : 1,
                         ),
                       }),
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: p.greenText,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -348,7 +351,7 @@ class TechnicianRequestDetailsView
   }
 
   /// 4-Stat Overview Grid (Exact match to AdminTechRequestDetailsPage.jsx L356-398)
-  Widget _buildOverviewGrid(WorkOrderModel order) {
+  Widget _buildOverviewGrid(FleetOpPalette p, WorkOrderModel order) {
     final techName = order.technician?.name.trim() ?? '';
     final hasTech = techName.isNotEmpty;
     final sla = order.computeSlaStatus();
@@ -363,12 +366,13 @@ class TechnicianRequestDetailsView
       children: [
         // 1. Target Depot
         _buildOverviewItem(
+          p,
           title: 'target_depot_label'.tr.toUpperCase(),
-          titleColor: AppColors.textMuted,
+          titleColor: p.textMuted,
           valueWidget: Text(
             order.depotName.isNotEmpty ? order.depotName : '—',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
             ),
@@ -379,12 +383,13 @@ class TechnicianRequestDetailsView
 
         // 2. Target Vehicle
         _buildOverviewItem(
+          p,
           title: 'target_vehicle_label'.tr.toUpperCase(),
-          titleColor: const Color(0xFF60A5FA),
+          titleColor: p.blueText,
           valueWidget: Text(
             order.busNumber.isNotEmpty ? order.busNumber : '—',
-            style: const TextStyle(
-              color: Color(0xFF60A5FA),
+            style: TextStyle(
+              color: p.blueText,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
               fontFamily: 'monospace',
@@ -396,12 +401,13 @@ class TechnicianRequestDetailsView
 
         // 3. Assigned Technician
         _buildOverviewItem(
+          p,
           title: 'assigned_technician_title'.tr.toUpperCase(),
-          titleColor: const Color(0xFFC084FC),
+          titleColor: p.purpleText,
           valueWidget: Text(
             hasTech ? techName : 'wo_status_submitted'.tr,
             style: TextStyle(
-              color: hasTech ? Colors.white : const Color(0xFFFBBF24),
+              color: hasTech ? p.textPrimary : p.amberText,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
             ),
@@ -412,14 +418,15 @@ class TechnicianRequestDetailsView
 
         // 4. Resolution SLA
         _buildOverviewItem(
+          p,
           title: 'resolution_sla_label'.tr.toUpperCase(),
-          titleColor: const Color(0xFFFBBF24),
+          titleColor: p.amberText,
           valueWidget: sla != null
-              ? _buildSlaPill(sla)
+              ? _buildSlaPill(p, sla)
               : Text(
                   'wo_status_submitted'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -429,7 +436,8 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildOverviewItem({
+  Widget _buildOverviewItem(
+    FleetOpPalette p, {
     required String title,
     required Color titleColor,
     required Widget valueWidget,
@@ -437,9 +445,10 @@ class TechnicianRequestDetailsView
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,10 +472,11 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildDescriptionCard(WorkOrderModel order) {
+  Widget _buildDescriptionCard(FleetOpPalette p, WorkOrderModel order) {
     return _buildSectionCard(
+      p,
       icon: Icons.description_outlined,
-      iconColor: const Color(0xFF60A5FA),
+      iconColor: p.blueText,
       title: 'initial_request_desc'.tr,
       child: _ExpandableText(
         value: order.description.isNotEmpty
@@ -476,12 +486,13 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildInstructionsCard(WorkOrderModel order) {
+  Widget _buildInstructionsCard(FleetOpPalette p, WorkOrderModel order) {
     return _buildSectionCard(
+      p,
       icon: Icons.build_outlined,
-      iconColor: const Color(0xFF60A5FA),
+      iconColor: p.blueText,
       title: 'central_dispatch_instructions'.tr,
-      titleColor: const Color(0xFF60A5FA),
+      titleColor: p.blueText,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -495,8 +506,8 @@ class TechnicianRequestDetailsView
             const SizedBox(height: 10),
             Text(
               '${'dispatched_by_label'.tr} ${order.assignedByName}${order.assignedByEmail != null && order.assignedByEmail!.isNotEmpty ? ' (${order.assignedByEmail})' : ''}',
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 10.5,
                 fontFamily: 'monospace',
               ),
@@ -507,15 +518,15 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildResolutionFindingsCard(WorkOrderModel order) {
+  Widget _buildResolutionFindingsCard(FleetOpPalette p, WorkOrderModel order) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF064E3B).withValues(alpha: 0.16),
+        color: p.greenPillBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF10B981).withValues(alpha: 0.45),
+          color: p.green.withValues(alpha: 0.45),
           width: 1.2,
         ),
       ),
@@ -524,13 +535,13 @@ class TechnicianRequestDetailsView
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF34D399), size: 17),
+              Icon(Icons.check_circle_outline_rounded, color: p.greenText, size: 17),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   'resolution_findings_title'.tr.toUpperCase(),
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: p.greenText,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -540,8 +551,8 @@ class TechnicianRequestDetailsView
               if (order.resolvedAt != null && order.resolvedAt!.trim().isNotEmpty)
                 Text(
                   '(${controller.formatExactDateTime(order.resolvedAt)})',
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontFamily: 'monospace',
                   ),
@@ -549,7 +560,7 @@ class TechnicianRequestDetailsView
             ],
           ),
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFF065F46), height: 1),
+          Divider(color: p.green.withValues(alpha: 0.3), height: 1),
           const SizedBox(height: 10),
           _ExpandableText(value: order.resolutionNotes!),
           if (order.resolvedByName != null &&
@@ -557,8 +568,8 @@ class TechnicianRequestDetailsView
             const SizedBox(height: 8),
             Text(
               '${'verified_closed_by'.tr} ${order.resolvedByName}',
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 10.5,
                 fontFamily: 'monospace',
               ),
@@ -569,7 +580,7 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildTechnicianCard(WorkOrderTechnician? tech) {
+  Widget _buildTechnicianCard(FleetOpPalette p, WorkOrderTechnician? tech) {
     final name = tech?.name.trim() ?? '';
     final hasTech = name.isNotEmpty;
     final initial = hasTech ? name[0].toUpperCase() : 'T';
@@ -577,17 +588,18 @@ class TechnicianRequestDetailsView
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'assigned_technician_title'.tr.toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
@@ -601,14 +613,14 @@ class TechnicianRequestDetailsView
                 height: 42,
                 decoration: BoxDecoration(
                   gradient: hasTech ? AppTheme.primaryGradient : null,
-                  color: hasTech ? null : const Color(0xFF1E212D),
+                  color: hasTech ? null : p.fieldBg,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     initial,
                     style: TextStyle(
-                      color: hasTech ? Colors.white : AppColors.textMuted,
+                      color: hasTech ? Colors.white : p.textMuted,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -623,7 +635,7 @@ class TechnicianRequestDetailsView
                     Text(
                       hasTech ? name : 'wo_status_submitted'.tr,
                       style: TextStyle(
-                        color: hasTech ? Colors.white : const Color(0xFFFBBF24),
+                        color: hasTech ? p.textPrimary : p.amberText,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -633,8 +645,8 @@ class TechnicianRequestDetailsView
                       const SizedBox(height: 2),
                       Text(
                         tech.phone.isNotEmpty ? tech.phone : tech.email,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 11.5,
                           fontFamily: 'monospace',
                         ),
@@ -644,8 +656,8 @@ class TechnicianRequestDetailsView
                       const SizedBox(height: 2),
                       Text(
                         tech.certLevel,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 10,
                           fontFamily: 'monospace',
                         ),
@@ -671,7 +683,7 @@ class TechnicianRequestDetailsView
   }
 
   /// Client Service Rating Card (matches AdminTechRequestDetailsPage.jsx L459-529)
-  Widget _buildRatingCard(WorkOrderModel order) {
+  Widget _buildRatingCard(FleetOpPalette p, WorkOrderModel order) {
     final r = order.rating!;
     final rLabel = r == 5
         ? 'exceptional_5_service'.tr
@@ -686,9 +698,9 @@ class TechnicianRequestDetailsView
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+        color: p.amberPillBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+        border: Border.all(color: p.amber.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -699,10 +711,10 @@ class TechnicianRequestDetailsView
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                  color: p.amber.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 20),
+                child: Icon(Icons.star_rounded, color: p.amberText, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -713,8 +725,8 @@ class TechnicianRequestDetailsView
                       children: [
                         Text(
                           'client_rating_title'.tr.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -723,13 +735,13 @@ class TechnicianRequestDetailsView
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                            color: p.amber.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '${r.toStringAsFixed(0)}.0 / 5.0',
-                            style: const TextStyle(
-                              color: Color(0xFFFBBF24),
+                            style: TextStyle(
+                              color: p.amberText,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -740,7 +752,7 @@ class TechnicianRequestDetailsView
                     const SizedBox(height: 2),
                     Text(
                       '${'verified_rating_for_tech'.tr} $techName',
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                     ),
                   ],
                 ),
@@ -755,17 +767,15 @@ class TechnicianRequestDetailsView
                 (i) => Icon(
                   Icons.star_rounded,
                   size: 20,
-                  color: (i + 1) <= r
-                      ? const Color(0xFFFBBF24)
-                      : const Color(0xFF334155),
+                  color: (i + 1) <= r ? p.amberText : p.borderStrong,
                 ),
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   rLabel,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -783,21 +793,21 @@ class TechnicianRequestDetailsView
                     (tag) => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                        color: p.amber.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                          color: p.amber.withValues(alpha: 0.35),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.check_rounded, size: 12, color: Color(0xFFFBBF24)),
+                          Icon(Icons.check_rounded, size: 12, color: p.amberText),
                           const SizedBox(width: 4),
                           Text(
                             tag,
-                            style: const TextStyle(
-                              color: Color(0xFFFDE68A),
+                            style: TextStyle(
+                              color: p.amberText,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -816,8 +826,9 @@ class TechnicianRequestDetailsView
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: p.cardBorder),
               ),
               child: _ExpandableText(value: '"${order.ratingComment}"'),
             ),
@@ -826,8 +837,8 @@ class TechnicianRequestDetailsView
             const SizedBox(height: 8),
             Text(
               '${'rated_by_label'.tr} ${order.ratedByName ?? '—'} • ${controller.formatExactDateTime(order.ratedAt)}',
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 10.5,
                 fontFamily: 'monospace',
               ),
@@ -839,15 +850,16 @@ class TechnicianRequestDetailsView
   }
 
   /// Complete Activity Logs & Audit Trail (matches AdminTechRequestDetailsPage.jsx L531-670)
-  Widget _buildActivityAuditTrailCard(WorkOrderModel order) {
+  Widget _buildActivityAuditTrailCard(FleetOpPalette p, WorkOrderModel order) {
     final activities = order.timeline;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -870,8 +882,8 @@ class TechnicianRequestDetailsView
                   children: [
                     Text(
                       'activity_audit_trail'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -879,7 +891,7 @@ class TechnicianRequestDetailsView
                     ),
                     Text(
                       'activity_audit_trail_sub'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -904,7 +916,7 @@ class TechnicianRequestDetailsView
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.cardBorder, height: 1),
           const SizedBox(height: 14),
 
           if (activities.isEmpty)
@@ -912,14 +924,14 @@ class TechnicianRequestDetailsView
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Text(
                 'no_activity_logs_recorded'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
               ),
             )
           else
@@ -927,6 +939,7 @@ class TechnicianRequestDetailsView
               children: [
                 for (int i = 0; i < activities.length; i++)
                   _buildActivityLogCard(
+                    p,
                     log: activities[i],
                     isLast: i == activities.length - 1,
                   ),
@@ -937,7 +950,8 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildActivityLogCard({
+  Widget _buildActivityLogCard(
+    FleetOpPalette p, {
     required WorkOrderTimelineEntry log,
     required bool isLast,
   }) {
@@ -974,7 +988,7 @@ class TechnicianRequestDetailsView
                   decoration: BoxDecoration(
                     color: eventColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.cardBg, width: 2),
+                    border: Border.all(color: p.cardBg, width: 2),
                   ),
                 ),
                 if (!isLast)
@@ -995,9 +1009,9 @@ class TechnicianRequestDetailsView
               margin: EdgeInsets.only(bottom: isLast ? 0 : 14),
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1036,8 +1050,8 @@ class TechnicianRequestDetailsView
                               children: [
                                 Text(
                                   actorName,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1045,14 +1059,14 @@ class TechnicianRequestDetailsView
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1E293B),
+                                    color: p.cardBg,
                                     borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: const Color(0xFF334155)),
+                                    border: Border.all(color: p.cardBorder),
                                   ),
                                   child: Text(
                                     actorRoleLabel,
-                                    style: const TextStyle(
-                                      color: Color(0xFFCBD5E1),
+                                    style: TextStyle(
+                                      color: p.textBody,
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1068,8 +1082,8 @@ class TechnicianRequestDetailsView
                                   if (log.actorEmail.isNotEmpty)
                                     Text(
                                       log.actorEmail,
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
+                                      style: TextStyle(
+                                        color: p.textMuted,
                                         fontSize: 10,
                                         fontFamily: 'monospace',
                                       ),
@@ -1077,8 +1091,8 @@ class TechnicianRequestDetailsView
                                   if (log.actorId.isNotEmpty)
                                     Text(
                                       '${'id_prefix'.tr}${log.actorId}',
-                                      style: const TextStyle(
-                                        color: Color(0xFF94A3B8),
+                                      style: TextStyle(
+                                        color: p.textMuted,
                                         fontSize: 10,
                                         fontFamily: 'monospace',
                                       ),
@@ -1099,18 +1113,18 @@ class TechnicianRequestDetailsView
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E3A8A).withValues(alpha: 0.35),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.access_time_rounded, size: 11, color: Color(0xFF60A5FA)),
+                            Icon(Icons.access_time_rounded, size: 11, color: p.blueText),
                             const SizedBox(width: 4),
                             Text(
                               relTime,
-                              style: const TextStyle(
-                                color: Color(0xFF93C5FD),
+                              style: TextStyle(
+                                color: p.blueText,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1122,8 +1136,8 @@ class TechnicianRequestDetailsView
                       Expanded(
                         child: Text(
                           exactTime,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 10,
                             fontFamily: 'monospace',
                           ),
@@ -1161,16 +1175,16 @@ class TechnicianRequestDetailsView
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.16),
+                            color: p.redPillBg,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: const Color(0xFFEF4444).withValues(alpha: 0.45),
+                              color: p.red.withValues(alpha: 0.45),
                             ),
                           ),
                           child: Text(
                             log.severity.toUpperCase(),
-                            style: const TextStyle(
-                              color: Color(0xFFF87171),
+                            style: TextStyle(
+                              color: p.redText,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1194,17 +1208,17 @@ class TechnicianRequestDetailsView
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF161B28),
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'audit_snapshot_label'.tr.toUpperCase(),
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
@@ -1219,14 +1233,14 @@ class TechnicianRequestDetailsView
                                   (item) => Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0F172A),
+                                      color: p.fieldBg,
                                       borderRadius: BorderRadius.circular(7),
-                                      border: Border.all(color: const Color(0xFF334155)),
+                                      border: Border.all(color: p.cardBorder),
                                     ),
                                     child: Text(
                                       '${item['label']}: ${item['value']}',
-                                      style: const TextStyle(
-                                        color: Color(0xFFE2E8F0),
+                                      style: TextStyle(
+                                        color: p.textBody,
                                         fontSize: 10,
                                         fontFamily: 'monospace',
                                       ),
@@ -1264,20 +1278,22 @@ class TechnicianRequestDetailsView
     }
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    FleetOpPalette p, {
     required IconData icon,
     required Color iconColor,
     required String title,
-    Color titleColor = Colors.white,
+    Color? titleColor,
     required Widget child,
   }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1290,7 +1306,7 @@ class TechnicianRequestDetailsView
                 child: Text(
                   title.toUpperCase(),
                   style: TextStyle(
-                    color: titleColor,
+                    color: titleColor ?? p.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -1300,7 +1316,7 @@ class TechnicianRequestDetailsView
             ],
           ),
           const SizedBox(height: 10),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.cardBorder, height: 1),
           const SizedBox(height: 10),
           child,
         ],
@@ -1308,25 +1324,25 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildSlaPill(WorkOrderSlaResult sla) {
+  Widget _buildSlaPill(FleetOpPalette p, WorkOrderSlaResult sla) {
     Color color;
     Color bg;
     switch (sla.kind) {
       case 'resolved':
-        color = const Color(0xFF34D399);
-        bg = const Color(0xFF064E3B).withValues(alpha: 0.35);
+        color = p.greenText;
+        bg = p.greenPillBg;
         break;
       case 'overdue':
-        color = const Color(0xFFF87171);
-        bg = const Color(0xFF881337).withValues(alpha: 0.4);
+        color = p.redText;
+        bg = p.redPillBg;
         break;
       case 'urgent':
-        color = const Color(0xFFFBBF24);
-        bg = const Color(0xFF78350F).withValues(alpha: 0.4);
+        color = p.amberText;
+        bg = p.amberPillBg;
         break;
       default:
-        color = const Color(0xFF60A5FA);
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.35);
+        color = p.blueText;
+        bg = p.bluePillBg;
     }
 
     return Container(
@@ -1348,31 +1364,31 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildUrgencyBadge(String urgency) {
+  Widget _buildUrgencyBadge(FleetOpPalette p, String urgency) {
     final key = urgency.toLowerCase().trim();
     Color color;
     Color bg;
 
     switch (key) {
       case 'critical':
-        color = const Color(0xFFF43F5E);
-        bg = const Color(0xFF881337).withValues(alpha: 0.35);
+        color = p.redText;
+        bg = p.redPillBg;
         break;
       case 'high':
-        color = const Color(0xFFF59E0B);
-        bg = const Color(0xFF78350F).withValues(alpha: 0.35);
+        color = p.amberText;
+        bg = p.amberPillBg;
         break;
       case 'normal':
-        color = const Color(0xFF60A5FA);
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.35);
+        color = p.blueText;
+        bg = p.bluePillBg;
         break;
       case 'low':
-        color = const Color(0xFF94A3B8);
-        bg = const Color(0xFF334155).withValues(alpha: 0.35);
+        color = p.textSecondary;
+        bg = p.subtleOverlay;
         break;
       default:
-        color = const Color(0xFF94A3B8);
-        bg = const Color(0xFF1E293B);
+        color = p.textSecondary;
+        bg = p.subtleOverlay;
     }
 
     return Container(
@@ -1393,7 +1409,7 @@ class TechnicianRequestDetailsView
     );
   }
 
-  Widget _buildStatusCapsule(String status) {
+  Widget _buildStatusCapsule(FleetOpPalette p, String status) {
     final key = status.toLowerCase().trim();
     Color bg;
     Color border;
@@ -1402,46 +1418,46 @@ class TechnicianRequestDetailsView
 
     switch (key) {
       case 'submitted':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.25);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         showPulse = true;
         break;
       case 'approved':
-        bg = const Color(0xFF581C87).withValues(alpha: 0.3);
-        border = const Color(0xFF9333EA);
-        text = const Color(0xFFC084FC);
+        bg = p.purplePillBg;
+        border = p.purple;
+        text = p.purpleText;
         break;
       case 'dispatched':
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.3);
-        border = const Color(0xFF2563EB);
-        text = const Color(0xFF60A5FA);
+        bg = p.bluePillBg;
+        border = p.blue;
+        text = p.blueText;
         break;
       case 'on_site':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.3);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         showPulse = true;
         break;
       case 'resolved':
-        bg = const Color(0xFF064E3B).withValues(alpha: 0.35);
-        border = const Color(0xFF059669);
-        text = const Color(0xFF34D399);
+        bg = p.greenPillBg;
+        border = p.green;
+        text = p.greenText;
         break;
       case 'closed':
-        bg = const Color(0xFF334155).withValues(alpha: 0.4);
-        border = const Color(0xFF64748B);
-        text = const Color(0xFFCBD5E1);
+        bg = p.subtleOverlay;
+        border = p.borderStrong;
+        text = p.textBody;
         break;
       case 'rejected':
-        bg = const Color(0xFF881337).withValues(alpha: 0.35);
-        border = const Color(0xFFE11D48);
-        text = const Color(0xFFFB7185);
+        bg = p.redPillBg;
+        border = p.red;
+        text = p.redText;
         break;
       default:
-        bg = const Color(0xFF1E293B);
-        border = const Color(0xFF475569);
-        text = const Color(0xFF94A3B8);
+        bg = p.subtleOverlay;
+        border = p.borderStrong;
+        text = p.textSecondary;
     }
 
     return Container(
@@ -1476,6 +1492,7 @@ class TechnicianRequestDetailsView
   }
 
   void _showRateDialog(BuildContext context) {
+    final p = context.flt;
     final selectedRating = 5.obs;
     final selectedTags = <String>[].obs;
     final commentCtrl = TextEditingController();
@@ -1483,10 +1500,10 @@ class TechnicianRequestDetailsView
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF0F172A),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: Color(0xFF334155))),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -1498,14 +1515,14 @@ class TechnicianRequestDetailsView
                 children: [
                   Text(
                     'rate_technician_btn'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                    icon: Icon(Icons.close_rounded, color: p.textMuted),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -1521,7 +1538,7 @@ class TechnicianRequestDetailsView
                           size: 34,
                           color: star <= selectedRating.value
                               ? const Color(0xFFFBBF24)
-                              : const Color(0xFF334155),
+                              : p.borderStrong,
                         ),
                         onPressed: () => selectedRating.value = star,
                       );
@@ -1549,18 +1566,16 @@ class TechnicianRequestDetailsView
                           ),
                           decoration: BoxDecoration(
                             gradient: active ? AppTheme.primaryGradient : null,
-                            color: active ? null : const Color(0xFF1E293B),
+                            color: active ? null : p.fieldBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: active
-                                  ? Colors.transparent
-                                  : const Color(0xFF334155),
+                              color: active ? Colors.transparent : p.cardBorder,
                             ),
                           ),
                           child: Text(
                             _ratingTagLabel(tag),
                             style: TextStyle(
-                              color: active ? Colors.white : const Color(0xFFCBD5E1),
+                              color: active ? Colors.white : p.textBody,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1573,15 +1588,15 @@ class TechnicianRequestDetailsView
               TextField(
                 controller: commentCtrl,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'rating_comment_hint'.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                   filled: true,
-                  fillColor: const Color(0xFF1E293B),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                 ),
               ),
@@ -1647,6 +1662,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final canToggle = widget.value.length > 220;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1657,8 +1673,8 @@ class _ExpandableTextState extends State<_ExpandableText> {
           overflow: canToggle && !_expanded
               ? TextOverflow.ellipsis
               : TextOverflow.visible,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 12,
             height: 1.4,
           ),
@@ -1669,8 +1685,8 @@ class _ExpandableTextState extends State<_ExpandableText> {
             onTap: () => setState(() => _expanded = !_expanded),
             child: Text(
               _expanded ? 'show_less'.tr : 'show_more'.tr,
-              style: const TextStyle(
-                color: Color(0xFF60A5FA),
+              style: TextStyle(
+                color: p.blueText,
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
               ),

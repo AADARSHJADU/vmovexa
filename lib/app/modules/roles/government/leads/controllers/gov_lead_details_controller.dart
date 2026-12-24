@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class GovLeadDetailsController extends GetxController {
@@ -120,12 +121,7 @@ class GovLeadDetailsController extends GetxController {
       firstDate: DateTime(2024),
       lastDate: DateTime(2032),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF3B82F6),
-            surface: Color(0xFF0F172A),
-          ),
-        ),
+        data: ctx.gov.pickerTheme(ctx),
         child: child!,
       ),
     );
@@ -135,12 +131,7 @@ class GovLeadDetailsController extends GetxController {
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF3B82F6),
-            surface: Color(0xFF0F172A),
-          ),
-        ),
+        data: ctx.gov.pickerTheme(ctx),
         child: child!,
       ),
     );

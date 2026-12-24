@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/driver_colors.dart';
 import '../model/driver_notification_model.dart';
 
 class NotificationsDriverController extends GetxController {
@@ -137,22 +138,23 @@ class NotificationsDriverController extends GetxController {
   }
 
   void confirmClearAll() {
+    final p = DriverPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'clear_all'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: Text(
           'clear_all_notifications_confirm'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -174,13 +176,14 @@ class NotificationsDriverController extends GetxController {
   }
 
   void onOpenFilterSheet() {
+    final p = DriverPalette.current;
     // Show quick filter sheet
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -190,11 +193,11 @@ class NotificationsDriverController extends GetxController {
               child: Container(
                 width: 36,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: p.dragHandle, borderRadius: BorderRadius.circular(2)),
               ),
             ),
             const SizedBox(height: 16),
-            Text('filter'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('filter'.tr, style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 14),
             ...['All', 'Unread', 'Critical', 'Warning', 'Info'].map((tab) => ListTile(
                   dense: true,
@@ -208,7 +211,7 @@ class NotificationsDriverController extends GetxController {
                                 : tab == 'Warning'
                                     ? 'warning'.tr
                                     : 'info'.tr,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: p.textPrimary),
                   ),
                   trailing: activeTab.value == tab ? const Icon(Icons.check, color: Color(0xFF1C68FD)) : null,
                   onTap: () {
@@ -418,12 +421,13 @@ class NotificationsDriverController extends GetxController {
   }
 
   void _showNotificationDetailSheet(DriverNotification notification) {
+    final p = DriverPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -434,7 +438,7 @@ class NotificationsDriverController extends GetxController {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: p.dragHandle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -457,15 +461,15 @@ class NotificationsDriverController extends GetxController {
                     children: [
                       Text(
                         notification.title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         notification.timeAgo,
-                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                        style: TextStyle(color: p.textSubtle, fontSize: 11),
                       ),
                     ],
                   ),
@@ -475,7 +479,7 @@ class NotificationsDriverController extends GetxController {
             const SizedBox(height: 14),
             Text(
               notification.message,
-              style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 20),
             GestureDetector(
@@ -484,14 +488,14 @@ class NotificationsDriverController extends GetxController {
                 width: double.infinity,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B1B27),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Center(
                   child: Text(
                     'close'.tr,
-                    style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

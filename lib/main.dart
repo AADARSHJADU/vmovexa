@@ -13,6 +13,7 @@ import 'app/data/services/push_notification_service.dart';
 import 'app/data/services/technician_service.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
+import 'app/theme/theme_controller.dart';
 
 import 'app/data/services/storage_service.dart';
 import 'app/data/services/http_client_service.dart';
@@ -36,6 +37,7 @@ void main() async {
     }
   }
   await Get.putAsync(() => StorageService().init());
+  Get.put(ThemeController());
   Get.put(LocalizationService());
   Get.put(HttpClientService());
   Get.put(AuthService());
@@ -54,15 +56,20 @@ class VMovexaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'VMOVEXA',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      translations: AppTranslations(),
-      locale: LocalizationService.currentLocale,
-      fallbackLocale: LocalizationService.fallbackLocale,
-      initialRoute: AppPages.INITIAL,
-      getPages: AppPages.routes,
+    final themeController = Get.find<ThemeController>();
+    return Obx(
+      () => GetMaterialApp(
+        title: 'VMOVEXA',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themeController.themeMode.value,
+        translations: AppTranslations(),
+        locale: LocalizationService.currentLocale,
+        fallbackLocale: LocalizationService.fallbackLocale,
+        initialRoute: AppPages.INITIAL,
+        getPages: AppPages.routes,
+      ),
     );
   }
 }

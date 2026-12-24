@@ -9,6 +9,7 @@ import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 
 class DriverDocumentsController extends GetxController {
@@ -270,14 +271,15 @@ class DriverDocumentsController extends GetxController {
   void onBackPressed() => Get.back();
 
   void onInfoTap() {
+    final p = DriverPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('doc_guidelines'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text('doc_guidelines'.tr, style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
         content: Text(
           'driver_docs_guidelines_content'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
@@ -290,28 +292,30 @@ class DriverDocumentsController extends GetxController {
   }
 
   Future<void> deleteDocument(String id) async {
+    final p = DriverPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
-        title: Text('delete_document'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text('delete_doc_confirm'.tr, style: const TextStyle(color: Colors.white70)),
+        backgroundColor: p.dialogBg,
+        title: Text('delete_document'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
+        content: Text('delete_doc_confirm'.tr, style: TextStyle(color: p.textSecondary)),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Get.back(), child: Text('cancel'.tr, style: TextStyle(color: p.textMuted))),
           TextButton(
             onPressed: () async {
               Get.back();
               final res = await _driverService.deleteDocument(id);
+              final cur = DriverPalette.current;
               if (res.success) {
-                Get.snackbar('deleted'.tr, 'doc_deleted_success'.tr, backgroundColor: const Color(0xFF15151F), colorText: Colors.white);
+                Get.snackbar('deleted'.tr, 'doc_deleted_success'.tr, backgroundColor: cur.cardBg, colorText: cur.textPrimary);
                 await fetchDocuments();
                 if (Get.isRegistered<DriverProfileController>()) {
                   Get.find<DriverProfileController>().fetchProfile();
                 }
               } else {
-                Get.snackbar('common.error'.tr, res.message ?? 'failed_to_delete_document'.tr, backgroundColor: const Color(0xFF15151F), colorText: Colors.redAccent);
+                Get.snackbar('common.error'.tr, res.message ?? 'failed_to_delete_document'.tr, backgroundColor: cur.cardBg, colorText: cur.redText);
               }
             },
-            child: Text('delete'.tr, style: const TextStyle(color: Colors.redAccent)),
+            child: Text('delete'.tr, style: TextStyle(color: p.redText)),
           ),
         ],
       ),
@@ -324,11 +328,12 @@ class DriverDocumentsController extends GetxController {
 
     if (doc.status == DocumentReqStatus.notUploaded) {
       if (isLocked) {
+        final p = DriverPalette.current;
         Get.snackbar(
           'verified'.tr,
           'doc_verified_locked'.tr,
-          backgroundColor: const Color(0xFF15151F),
-          colorText: const Color(0xFF10B981),
+          backgroundColor: p.cardBg,
+          colorText: p.greenText,
           snackPosition: SnackPosition.BOTTOM,
         );
         return;

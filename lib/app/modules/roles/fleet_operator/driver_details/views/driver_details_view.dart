@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../data/models/fleet_models.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
@@ -32,8 +32,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (!controller.canView) {
@@ -43,24 +44,25 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                 child: Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.lock_outline_rounded, color: Color(0xFFF43F5E), size: 42),
+                      Icon(Icons.lock_outline_rounded, color: p.rose, size: 42),
                       const SizedBox(height: 12),
                       Text(
                         'access_restricted_title'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'drivers_permission_revoked_msg'.tr,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12.5),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
@@ -89,7 +91,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                     const SizedBox(height: 12),
                     Text(
                       'loading_driver_details'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      style: TextStyle(color: p.textSecondary, fontSize: 12),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -103,9 +105,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.person_off_outlined, color: Colors.white24, size: 64),
+                  Icon(Icons.person_off_outlined, color: p.textMuted, size: 64),
                   const SizedBox(height: 16),
-                  Text('driver_not_found_roster'.tr, style: const TextStyle(color: Colors.white70, fontSize: 15)),
+                  Text('driver_not_found_roster'.tr, style: TextStyle(color: p.textBody, fontSize: 15)),
                   const SizedBox(height: 20),
                   CustomButton(
                     text: 'back_to_roster'.tr,
@@ -121,14 +123,14 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
           return Column(
             children: [
               // Top Bar
-              _buildTopBar(context, d),
+              _buildTopBar(context, p, d),
 
               // Scrollable Content
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () => controller.loadDriverDetails(controller.driverId),
                   color: AppTheme.gradientBlue,
-                  backgroundColor: AppColors.cardBg,
+                  backgroundColor: p.cardBg,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -136,51 +138,51 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 1. Header Profile Banner + KYC / Approval Badges + Admin Actions
-                        _buildProfileCard(d),
+                        _buildProfileCard(p, d),
                         const SizedBox(height: 14),
 
                         // 2. Rejection Notice Banner (with Reason & Reviewer)
                         if (d.isRejected) ...[
-                          _buildRejectionBanner(d),
+                          _buildRejectionBanner(p, d),
                           const SizedBox(height: 14),
                         ],
 
                         // 3. Pending Review Banner
                         if (controller.canApprove && d.isPendingApproval) ...[
-                          _buildPendingApprovalBanner(),
+                          _buildPendingApprovalBanner(p),
                           const SizedBox(height: 14),
                         ],
 
                         // 4. Top 4 Metric Cards (Depot Base, Assigned Bus, Active Shift, DL Validity)
-                        _buildTopFourMetricsGrid(d),
+                        _buildTopFourMetricsGrid(p, d),
                         const SizedBox(height: 16),
 
                         // 5. Personal Identification & Demographics (8 fields)
-                        _buildPersonalIdentificationCard(d),
+                        _buildPersonalIdentificationCard(p, d),
                         const SizedBox(height: 14),
 
                         // 6. Residential Address & Google Places Location
-                        _buildAddressLocationCard(d),
+                        _buildAddressLocationCard(p, d),
                         const SizedBox(height: 14),
 
                         // 7. Emergency Contact Person
-                        _buildEmergencyContactCard(d),
+                        _buildEmergencyContactCard(p, d),
                         const SizedBox(height: 14),
 
                         // 8. Commercial Driving License & Regulatory Compliance
-                        _buildLicenseComplianceCard(d),
+                        _buildLicenseComplianceCard(p, d),
                         const SizedBox(height: 14),
 
                         // 9. Operations & Notes (Joining Date, Completed Trips, Roster Status, Notes)
-                        _buildOperationsNotesCard(d),
+                        _buildOperationsNotesCard(p, d),
                         const SizedBox(height: 14),
 
                         // 10. Driver Compliance & Legal Verification Attachments
-                        _buildDocumentsCard(d),
+                        _buildDocumentsCard(p, d),
                         const SizedBox(height: 14),
 
                         // 11. Audit Trail & Record Information
-                        _buildAuditTrailCard(d),
+                        _buildAuditTrailCard(p, d),
 
                         const SizedBox(height: 80),
                       ],
@@ -195,17 +197,17 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
       bottomNavigationBar: Obx(() {
         final d = controller.driver.value;
         if (!controller.canView || d == null) return const SizedBox.shrink();
-        return _buildBottomActions(d);
+        return _buildBottomActions(p, d);
       }),
     );
   }
 
-  Widget _buildTopBar(BuildContext context, DriverItemModel d) {
+  Widget _buildTopBar(BuildContext context, FleetOpPalette p, DriverItemModel d) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.divider, width: 1.2)),
       ),
       child: Row(
         children: [
@@ -221,13 +223,13 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                     children: [
                       Text(
                         d.name,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         '${'badge_id_prefix'.tr}${d.displayBadgeId}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textMuted, fontSize: 11, fontFamily: 'monospace'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -242,13 +244,13 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             children: [
               if (controller.canUpdate)
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 22),
+                  icon: Icon(Icons.edit_outlined, color: p.iconPrimary, size: 22),
                   tooltip: 'edit_driver'.tr,
                   onPressed: controller.goToEditDriver,
                 ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 24),
-                color: const Color(0xFF1E293B),
+                icon: Icon(Icons.more_vert_rounded, color: p.iconPrimary, size: 24),
+                color: p.dialogBg,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 onSelected: (val) {
                   if (val == 'edit') {
@@ -273,9 +275,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'edit',
                       child: Row(
                         children: [
-                          const Icon(Icons.edit_note_rounded, color: Color(0xFF38BDF8), size: 18),
+                          Icon(Icons.edit_note_rounded, color: p.lightBlue, size: 18),
                           const SizedBox(width: 10),
-                          Text('edit_driver_profile'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                          Text('edit_driver_profile'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -284,9 +286,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'active',
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 18),
+                          Icon(Icons.check_circle_outline_rounded, color: p.greenText, size: 18),
                           const SizedBox(width: 10),
-                          Text('set_available_btn'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 13)),
+                          Text('set_available_btn'.tr, style: TextStyle(color: p.greenText, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -295,9 +297,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'off_duty',
                       child: Row(
                         children: [
-                          const Icon(Icons.pause_circle_outline_rounded, color: Color(0xFF94A3B8), size: 18),
+                          Icon(Icons.pause_circle_outline_rounded, color: p.textMuted, size: 18),
                           const SizedBox(width: 10),
-                          Text('set_off_duty_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                          Text('set_off_duty_btn'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -306,9 +308,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'verify',
                       child: Row(
                         children: [
-                          const Icon(Icons.verified_outlined, color: Color(0xFF14B8A6), size: 18),
+                          Icon(Icons.verified_outlined, color: p.teal, size: 18),
                           const SizedBox(width: 10),
-                          Text('verify_driver_docs_btn'.tr, style: const TextStyle(color: Color(0xFF14B8A6), fontSize: 13)),
+                          Text('verify_driver_docs_btn'.tr, style: TextStyle(color: p.teal, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -317,9 +319,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'approve',
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 18),
+                          Icon(Icons.check_circle_outline_rounded, color: p.greenText, size: 18),
                           const SizedBox(width: 10),
-                          Text('approve_driver_btn'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 13)),
+                          Text('approve_driver_btn'.tr, style: TextStyle(color: p.greenText, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -328,9 +330,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'reject',
                       child: Row(
                         children: [
-                          const Icon(Icons.cancel_outlined, color: Color(0xFFF43F5E), size: 18),
+                          Icon(Icons.cancel_outlined, color: p.redText, size: 18),
                           const SizedBox(width: 10),
-                          Text('reject_driver_btn'.tr, style: const TextStyle(color: Color(0xFFF43F5E), fontSize: 13)),
+                          Text('reject_driver_btn'.tr, style: TextStyle(color: p.redText, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -340,9 +342,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                       value: 'delete',
                       child: Row(
                         children: [
-                          const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                          Icon(Icons.delete_outline_rounded, color: p.redText, size: 18),
                           const SizedBox(width: 10),
-                          Text('delete_driver'.tr, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13)),
+                          Text('delete_driver'.tr, style: TextStyle(color: p.redText, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -356,7 +358,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildProfileCard(DriverItemModel d) {
+  Widget _buildProfileCard(FleetOpPalette p, DriverItemModel d) {
     final avatarUrl = ApiConstants.resolveFileUrl(d.avatarUrl);
     final showVerifyBtn = controller.canApprove && !d.isVerified && !d.isRejected;
     final showApproveBtn =
@@ -366,9 +368,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,15 +389,15 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   gradient: AppTheme.primaryGradient,
                 ),
                 child: Container(
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF0F172A)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.fieldBg),
                   clipBehavior: Clip.antiAlias,
                   child: avatarUrl.isNotEmpty
                       ? Image.network(
                           avatarUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _buildAvatarFallback(d),
+                          errorBuilder: (_, _, _) => _buildAvatarFallback(p, d),
                         )
-                      : _buildAvatarFallback(d),
+                      : _buildAvatarFallback(p, d),
                 ),
               ),
               const SizedBox(width: 14),
@@ -406,7 +409,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   children: [
                     Text(
                       d.name,
-                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.bold),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -419,32 +422,32 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                           _buildStatusTag(
                             Icons.cancel_rounded,
                             'rejected'.tr,
-                            const Color(0xFFF43F5E),
+                            p.redText,
                           )
                         else if (d.isVerified)
                           _buildStatusTag(
                             Icons.check_circle_rounded,
                             'docs_verified_caps'.tr,
-                            const Color(0xFF10B981),
+                            p.greenText,
                           )
                         else
                           _buildStatusTag(
                             Icons.schedule_rounded,
                             'docs_pending_verification'.tr,
-                            const Color(0xFFF59E0B),
+                            p.amberText,
                           ),
                         if (d.isPendingApproval)
                           _buildStatusTag(
                             Icons.hourglass_top_rounded,
                             'awaiting_approval_label'.tr,
-                            const Color(0xFFF59E0B),
+                            p.amberText,
                           ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${'badge_short_label'.tr} ${d.displayBadgeId} · ${'phone_short_label'.tr} ${d.phone.isNotEmpty ? d.phone : '—'}',
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontFamily: 'monospace'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -456,7 +459,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
 
           // Admin Verification / Approve / Reject Buttons (exact AdminDriverDetailsPage.jsx workflow)
           if (showVerifyBtn || showApproveBtn || showRejectBtn) ...[
-            const Divider(color: AppColors.cardBorder, height: 22),
+            Divider(color: p.divider, height: 22),
             Obx(() {
               final busy = controller.isActionLoading.value;
               return Wrap(
@@ -541,8 +544,8 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                     OutlinedButton.icon(
                       onPressed: busy ? null : controller.openRejectDialog,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFF43F5E),
-                        side: const BorderSide(color: Color(0xFFF43F5E)),
+                        foregroundColor: p.redText,
+                        side: BorderSide(color: p.red),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -583,16 +586,16 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildAvatarFallback(DriverItemModel d) {
+  Widget _buildAvatarFallback(FleetOpPalette p, DriverItemModel d) {
     return Center(
       child: Text(
         d.name.isNotEmpty ? d.name[0].toUpperCase() : 'D',
-        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+        style: TextStyle(color: p.textPrimary, fontSize: 22, fontWeight: FontWeight.bold),
       ),
     );
   }
 
-  Widget _buildRejectionBanner(DriverItemModel d) {
+  Widget _buildRejectionBanner(FleetOpPalette p, DriverItemModel d) {
     final reason = (d.rejectionReason?.trim().isNotEmpty == true)
         ? d.rejectionReason!.trim()
         : 'no_specific_rejection_reason'.tr;
@@ -600,9 +603,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF43F5E).withValues(alpha: 0.12),
+        color: p.redPillBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.35)),
+        border: Border.all(color: p.red.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,10 +616,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF43F5E).withValues(alpha: 0.2),
+                  color: p.red.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.close_rounded, color: Color(0xFFF43F5E), size: 16),
+                child: Icon(Icons.close_rounded, color: p.redText, size: 16),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -627,17 +630,17 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   children: [
                     Text(
                       'driver_registration_rejected'.tr,
-                      style: const TextStyle(color: Color(0xFFFDA4AF), fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.redText, fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF43F5E).withValues(alpha: 0.18),
+                        color: p.red.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
                         'requires_reverification'.tr,
-                        style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 10, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.redText, fontSize: 10, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -649,34 +652,34 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             const SizedBox(height: 6),
             Text(
               '${'reviewed_by_label'.tr} ${d.verifierName}',
-              style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
           const SizedBox(height: 6),
           Text(
             'driver_rejected_desc'.tr,
-            style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11.5),
+            style: TextStyle(color: p.textBody, fontSize: 11.5),
           ),
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.3)),
+              border: Border.all(color: p.red.withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'rejection_reason_heading'.tr,
-                  style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.redText, fontSize: 10, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   reason,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontFamily: 'monospace'),
                 ),
               ],
             ),
@@ -686,18 +689,18 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildPendingApprovalBanner() {
+  Widget _buildPendingApprovalBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+        color: p.amberPillBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+        border: Border.all(color: p.amber.withValues(alpha: 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.schedule_rounded, color: Color(0xFFF59E0B), size: 20),
+          Icon(Icons.schedule_rounded, color: p.amberText, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -705,12 +708,12 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               children: [
                 Text(
                   'awaiting_approval_label'.tr,
-                  style: const TextStyle(color: Color(0xFFFCD34D), fontSize: 12.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.amberText, fontSize: 12.5, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'driver_awaiting_approval_desc'.tr,
-                  style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 11),
+                  style: TextStyle(color: p.textBody, fontSize: 11),
                 ),
               ],
             ),
@@ -722,7 +725,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
 
   /// Exact Admin Panel Top 4 Metric Cards:
   /// 1. Assigned Depot Base | 2. Assigned Bus | 3. Active Shift | 4. DL Validity Status
-  Widget _buildTopFourMetricsGrid(DriverItemModel d) {
+  Widget _buildTopFourMetricsGrid(FleetOpPalette p, DriverItemModel d) {
     final busValue = (d.assignedVehicleReg != null && d.assignedVehicleReg!.trim().isNotEmpty)
         ? d.assignedVehicleReg!
         : (d.assignedBusId != null && d.assignedBusId!.trim().isNotEmpty
@@ -740,20 +743,22 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             children: [
               Expanded(
                 child: _buildMetricCard(
+                  p,
                   title: 'assigned_depot_base'.tr,
                   value: d.displayDepot,
                   subtitle: 'home_operating_terminal'.tr,
-                  valueColor: Colors.white,
+                  valueColor: p.textPrimary,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricCard(
+                  p,
                   title: 'assigned_bus_kpi'.tr,
                   value: busValue,
                   subtitle: 'current_designated_vehicle'.tr,
-                  titleColor: const Color(0xFF60A5FA),
-                  valueColor: const Color(0xFF93C5FD),
+                  titleColor: p.blueText,
+                  valueColor: p.blueSoftText,
                 ),
               ),
             ],
@@ -766,21 +771,23 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             children: [
               Expanded(
                 child: _buildMetricCard(
+                  p,
                   title: 'active_shift_kpi'.tr,
                   value: shiftValue,
                   subtitle: 'scheduled_duty_timing'.tr,
-                  titleColor: const Color(0xFF34D399),
-                  valueColor: const Color(0xFF6EE7B7),
+                  titleColor: p.greenText,
+                  valueColor: p.greenText,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricCard(
+                  p,
                   title: 'dl_validity_status_kpi'.tr,
                   value: dlStatusValue,
                   subtitle: '${'expiry_prefix'.tr} $dlExpiryValue',
-                  titleColor: const Color(0xFFFBBF24),
-                  valueColor: const Color(0xFFFCD34D),
+                  titleColor: p.amberText,
+                  valueColor: p.amberText,
                 ),
               ),
             ],
@@ -790,7 +797,8 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildMetricCard({
+  Widget _buildMetricCard(
+    FleetOpPalette p, {
     required String title,
     required String value,
     required String subtitle,
@@ -800,9 +808,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,7 +819,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
           Text(
             title.toUpperCase(),
             style: TextStyle(
-              color: titleColor ?? AppColors.textMuted,
+              color: titleColor ?? p.textMuted,
               fontSize: 9.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.4,
@@ -828,7 +837,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 10.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -838,13 +847,14 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Personal Identification & Demographics (Admin Panel L458-503)
-  Widget _buildPersonalIdentificationCard(DriverItemModel d) {
+  Widget _buildPersonalIdentificationCard(FleetOpPalette p, DriverItemModel d) {
     return _buildSectionCard(
+      p,
       icon: Icons.person_outline_rounded,
       title: 'personal_identification_demographics'.tr,
       child: Column(
         children: [
-          _buildTwoColGrid([
+          _buildTwoColGrid(p, [
             _InfoCell('staff_employee_id'.tr, d.empId.isNotEmpty ? d.empId : '—', isMono: true),
             _InfoCell('depot_badge_id'.tr, d.displayBadgeId, isMono: true),
             _InfoCell('contact_phone_label'.tr, d.phone.isNotEmpty ? d.phone : '—'),
@@ -854,7 +864,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             _InfoCell(
               'blood_group_label'.tr,
               d.bloodGroup.isNotEmpty ? d.bloodGroup : '—',
-              valueColor: d.bloodGroup.isNotEmpty ? const Color(0xFFF87171) : Colors.white,
+              valueColor: d.bloodGroup.isNotEmpty ? p.redText : p.textPrimary,
             ),
             _InfoCell('experience_service_label'.tr, d.experienceYears.isNotEmpty ? d.experienceYears : '—'),
           ]),
@@ -864,11 +874,12 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Residential Address & Google Places Location (Admin Panel L505-563)
-  Widget _buildAddressLocationCard(DriverItemModel d) {
+  Widget _buildAddressLocationCard(FleetOpPalette p, DriverItemModel d) {
     final pinCountry = '${d.pincode.isNotEmpty ? '${d.pincode}, ' : ''}${d.country.isNotEmpty ? d.country : 'india_country'.tr}';
     final hasGeo = d.latitude != null || d.longitude != null || d.placeId.isNotEmpty;
 
     return _buildSectionCard(
+      p,
       icon: Icons.location_on_outlined,
       title: 'residential_google_places_title'.tr,
       child: Column(
@@ -876,24 +887,24 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
         children: [
           Text(
             'full_residential_address'.tr.toUpperCase(),
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 5),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Text(
               d.address.isNotEmpty ? d.address : '—',
-              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(height: 12),
-          _buildTwoColGrid([
+          _buildTwoColGrid(p, [
             _InfoCell('city_district_label'.tr, d.city.isNotEmpty ? d.city : '—'),
             _InfoCell('state_label'.tr, d.state.isNotEmpty ? d.state : '—'),
             _InfoCell('pincode_country_label'.tr, pinCountry),
@@ -904,22 +915,22 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                color: p.greenPillBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                border: Border.all(color: p.green.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'google_geolocation_label'.tr,
-                    style: const TextStyle(color: Color(0xFF34D399), fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.greenText, fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                   if (d.placeId.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Text(
                       '${'place_id_label'.tr} ${d.placeId}',
-                      style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.greenText, fontSize: 11, fontFamily: 'monospace'),
                     ),
                   ],
                   if (d.latitude != null && d.longitude != null) ...[
@@ -929,7 +940,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                         Expanded(
                           child: Text(
                             '${'lat_label'.tr}: ${d.latitude}, ${'lng_label'.tr}: ${d.longitude}',
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.w600),
+                            style: TextStyle(color: p.textPrimary, fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.w600),
                           ),
                         ),
                         InkWell(
@@ -960,30 +971,32 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Emergency Contact Person (Admin Panel L565-594)
-  Widget _buildEmergencyContactCard(DriverItemModel d) {
+  Widget _buildEmergencyContactCard(FleetOpPalette p, DriverItemModel d) {
     return _buildSectionCard(
+      p,
       icon: Icons.warning_amber_rounded,
       title: 'emergency_contact_person_title'.tr,
-      child: _buildTwoColGrid([
+      child: _buildTwoColGrid(p, [
         _InfoCell('contact_person_label'.tr, d.emergencyContactName.isNotEmpty ? d.emergencyContactName : '—'),
         _InfoCell('relationship_label'.tr, d.emergencyContactRelation.isNotEmpty ? d.emergencyContactRelation : '—'),
         _InfoCell(
           'emergency_phone_label'.tr,
           d.emergencyContact.isNotEmpty ? d.emergencyContact : '—',
-          valueColor: d.emergencyContact.isNotEmpty ? const Color(0xFFF87171) : Colors.white,
+          valueColor: d.emergencyContact.isNotEmpty ? p.redText : p.textPrimary,
         ),
       ]),
     );
   }
 
   /// Section: Commercial Driving License & Regulatory Compliance (Admin Panel L596-667)
-  Widget _buildLicenseComplianceCard(DriverItemModel d) {
+  Widget _buildLicenseComplianceCard(FleetOpPalette p, DriverItemModel d) {
     return _buildSectionCard(
+      p,
       icon: Icons.description_outlined,
       title: 'commercial_dl_kyc_title'.tr,
       child: Column(
         children: [
-          _buildTwoColGrid([
+          _buildTwoColGrid(p, [
             _InfoCell('dl_number_label'.tr, d.licenseNumber.isNotEmpty ? d.licenseNumber : '—', isMono: true),
             _InfoCell('license_type_label'.tr, d.licenseType.isNotEmpty ? FleetL10n.licenseTypeLabel(d.licenseType) : '—'),
             _InfoCell('issue_date_label'.tr, d.issueDate.isNotEmpty ? d.issueDate : '—'),
@@ -1000,15 +1013,15 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   children: [
                     Text(
                       'aadhaar_kyc_label'.tr.toUpperCase(),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     if (d.isRejected)
-                      _buildStatusTag(Icons.close_rounded, 'rejected'.tr, const Color(0xFFF43F5E))
+                      _buildStatusTag(Icons.close_rounded, 'rejected'.tr, p.redText)
                     else if (d.isVerified)
-                      _buildStatusTag(Icons.check_rounded, 'aadhaar_verified_label'.tr, const Color(0xFF10B981))
+                      _buildStatusTag(Icons.check_rounded, 'aadhaar_verified_label'.tr, p.greenText)
                     else
-                      _buildStatusTag(Icons.schedule_rounded, 'unverified_label'.tr, const Color(0xFFF59E0B)),
+                      _buildStatusTag(Icons.schedule_rounded, 'unverified_label'.tr, p.amberText),
                   ],
                 ),
               ),
@@ -1019,15 +1032,15 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   children: [
                     Text(
                       'docs_verified_label'.tr.toUpperCase(),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     if (d.isRejected)
-                      _buildStatusTag(Icons.close_rounded, 'rejected'.tr, const Color(0xFFF43F5E))
+                      _buildStatusTag(Icons.close_rounded, 'rejected'.tr, p.redText)
                     else if (d.documentsVerified)
-                      _buildStatusTag(Icons.check_rounded, 'verified_label'.tr, const Color(0xFF10B981))
+                      _buildStatusTag(Icons.check_rounded, 'verified_label'.tr, p.greenText)
                     else
-                      _buildStatusTag(Icons.schedule_rounded, 'pending_review'.tr, const Color(0xFFF59E0B)),
+                      _buildStatusTag(Icons.schedule_rounded, 'pending_review'.tr, p.amberText),
                   ],
                 ),
               ),
@@ -1039,14 +1052,15 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Operations & Notes (Admin Panel L669-700)
-  Widget _buildOperationsNotesCard(DriverItemModel d) {
+  Widget _buildOperationsNotesCard(FleetOpPalette p, DriverItemModel d) {
     return _buildSectionCard(
+      p,
       icon: Icons.edit_note_rounded,
       title: 'operations_notes_title'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTwoColGrid([
+          _buildTwoColGrid(p, [
             _InfoCell('date_of_joining_label'.tr, _formatDateOnly(d.joiningDate)),
             _InfoCell('total_completed_trips'.tr, '${d.totalTrips} ${'trips_unit'.tr}'),
             _InfoCell('roster_status_label'.tr, (d.status.isNotEmpty ? d.status : 'available').toUpperCase()),
@@ -1057,21 +1071,21 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'operational_notes_heading'.tr.toUpperCase(),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     d.notes,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                    style: TextStyle(color: p.textBody, fontSize: 12, height: 1.4),
                   ),
                 ],
               ),
@@ -1083,10 +1097,11 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Driver Compliance & Legal Verification Attachments (Admin Panel L701-712)
-  Widget _buildDocumentsCard(DriverItemModel d) {
+  Widget _buildDocumentsCard(FleetOpPalette p, DriverItemModel d) {
     final docs = d.documents;
 
     return _buildSectionCard(
+      p,
       icon: Icons.folder_shared_outlined,
       title: '${'driver_compliance_attachments'.tr} (${docs.length})',
       child: docs.isEmpty
@@ -1094,19 +1109,19 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 16),
+                  Icon(Icons.info_outline_rounded, color: p.textMuted, size: 16),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       'no_docs_uploaded'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      style: TextStyle(color: p.textMuted, fontSize: 12),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -1117,8 +1132,8 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               children: docs.map((doc) {
                 final bool isDocVerified = !d.isRejected && (doc.verified || d.isVerified);
                 final Color badgeColor = d.isRejected
-                    ? const Color(0xFFF43F5E)
-                    : (isDocVerified ? const Color(0xFF10B981) : const Color(0xFFF59E0B));
+                    ? p.redText
+                    : (isDocVerified ? p.greenText : p.amberText);
                 final String badgeText = d.isRejected
                     ? 'rejected'.tr
                     : (isDocVerified ? 'verified_label'.tr : 'pending_review'.tr);
@@ -1133,9 +1148,9 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1158,14 +1173,14 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                               children: [
                                 Text(
                                   doc.name,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   metaParts.join(' · '),
-                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -1198,7 +1213,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                           child: Material(
                             color: Colors.transparent,
                             child: InkWell(
-                              onTap: () => _showDocDialog(doc),
+                              onTap: () => _showDocDialog(p, doc),
                               borderRadius: BorderRadius.circular(8),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 7),
@@ -1226,11 +1241,11 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  void _showDocDialog(FleetDocumentModel doc) {
+  void _showDocDialog(FleetOpPalette p, FleetDocumentModel doc) {
     final fullUrl = ApiConstants.resolveFileUrl(doc.url);
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -1243,13 +1258,13 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                   Expanded(
                     child: Text(
                       doc.name,
-                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.close, color: p.iconMuted, size: 20),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -1266,11 +1281,11 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        const Icon(Icons.insert_drive_file_outlined, color: Colors.white38, size: 48),
+                        Icon(Icons.insert_drive_file_outlined, color: p.textMuted, size: 48),
                         const SizedBox(height: 8),
                         Text(
                           'document_preview_unavailable'.tr,
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: TextStyle(color: p.textSecondary, fontSize: 12),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -1284,8 +1299,8 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
                 child: OutlinedButton.icon(
                   onPressed: () => controller.openDocumentUrl(doc.url),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF60A5FA),
-                    side: const BorderSide(color: Color(0xFF3B82F6)),
+                    foregroundColor: p.blueText,
+                    side: BorderSide(color: p.blue),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   icon: const Icon(Icons.open_in_new_rounded, size: 15),
@@ -1300,7 +1315,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
   }
 
   /// Section: Audit Trail & Record Information (Admin Panel L714-747)
-  Widget _buildAuditTrailCard(DriverItemModel d) {
+  Widget _buildAuditTrailCard(FleetOpPalette p, DriverItemModel d) {
     final createdByText = d.creatorName.isNotEmpty
         ? d.creatorName
         : (d.createdById.isNotEmpty ? 'user_numbered'.trParams({'id': d.createdById}) : 'system_admin_label'.tr);
@@ -1309,9 +1324,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
         : (d.updatedById.isNotEmpty ? 'user_numbered'.trParams({'id': d.updatedById}) : '—');
 
     return _buildSectionCard(
+      p,
       icon: Icons.history_edu_rounded,
       title: 'audit_trail_title'.tr,
-      child: _buildTwoColGrid([
+      child: _buildTwoColGrid(p, [
         _InfoCell('created_by_label'.tr, createdByText),
         _InfoCell('created_at_label'.tr, _formatDateTime(d.createdAt)),
         _InfoCell('last_updated_by'.tr, updatedByText),
@@ -1320,7 +1336,8 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    FleetOpPalette p, {
     required IconData icon,
     required String title,
     required Widget child,
@@ -1329,9 +1346,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1351,21 +1369,21 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const Divider(color: AppColors.cardBorder, height: 22),
+          Divider(color: p.divider, height: 22),
           child,
         ],
       ),
     );
   }
 
-  Widget _buildTwoColGrid(List<_InfoCell> cells) {
+  Widget _buildTwoColGrid(FleetOpPalette p, List<_InfoCell> cells) {
     final rows = <Widget>[];
     for (int i = 0; i < cells.length; i += 2) {
       final left = cells[i];
@@ -1375,10 +1393,10 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _buildInfoBox(left)),
+              Expanded(child: _buildInfoBox(p, left)),
               const SizedBox(width: 10),
               Expanded(
-                child: right != null ? _buildInfoBox(right) : const SizedBox.shrink(),
+                child: right != null ? _buildInfoBox(p, right) : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -1391,13 +1409,13 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     return Column(children: rows);
   }
 
-  Widget _buildInfoBox(_InfoCell cell) {
+  Widget _buildInfoBox(FleetOpPalette p, _InfoCell cell) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1405,7 +1423,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
         children: [
           Text(
             cell.label.toUpperCase(),
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1413,7 +1431,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
           Text(
             cell.value,
             style: TextStyle(
-              color: cell.valueColor ?? Colors.white,
+              color: cell.valueColor ?? p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
               fontFamily: cell.isMono ? 'monospace' : null,
@@ -1426,12 +1444,12 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
     );
   }
 
-  Widget _buildBottomActions(DriverItemModel d) {
+  Widget _buildBottomActions(FleetOpPalette p, DriverItemModel d) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: AppColors.cardBg,
-        border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.divider, width: 1.2)),
       ),
       child: Row(
         children: [
@@ -1440,16 +1458,16 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
               child: OutlinedButton.icon(
                 onPressed: controller.goToEditDriver,
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF38BDF8)),
+                  side: BorderSide(color: p.lightBlue),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF38BDF8)),
+                icon: Icon(Icons.edit_outlined, size: 16, color: p.lightBlue),
                 label: Text(
                   'edit_driver'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold, fontSize: 13),
+                  style: TextStyle(color: p.lightBlue, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
             ),
@@ -1459,7 +1477,7 @@ class DriverDetailsView extends GetView<DriverDetailsController> {
             child: Container(
               decoration: BoxDecoration(
                 gradient: d.isAvailable ? null : AppTheme.primaryGradient,
-                color: d.isAvailable ? const Color(0xFF475569) : null,
+                color: d.isAvailable ? p.btnMutedBg : null,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Material(

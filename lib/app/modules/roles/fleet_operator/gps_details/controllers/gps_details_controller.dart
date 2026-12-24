@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../../data/models/gps_device_model.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class GpsDetailsController extends GetxController {
   final Rxn<GpsDeviceModel> device = Rxn<GpsDeviceModel>();
@@ -71,23 +72,24 @@ class GpsDetailsController extends GetxController {
             : 'vehicle_word'.tr);
     final boxLabel = d?.displayCode ?? '${'edge_unit_prefix'.tr}$deviceId';
 
+    final p = FleetOpPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF161922),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF334155)),
+          side: BorderSide(color: p.border),
         ),
         title: Text(
           'unlink_edge_device'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'unlink_edge_confirm_msg'.trParams({
             'box': boxLabel,
             'bus': busLabel,
           }),
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
@@ -96,7 +98,7 @@ class GpsDetailsController extends GetxController {
               'cancel'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: p.textSecondary),
             ),
           ),
           ElevatedButton(
@@ -164,20 +166,21 @@ class GpsDetailsController extends GetxController {
     }
 
     final boxLabel = d?.displayCode ?? deviceId;
+    final p = FleetOpPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF161922),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF334155)),
+          side: BorderSide(color: p.border),
         ),
         title: Text(
           'delete'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'delete_edge_confirm_msg'.trParams({'box': boxLabel}),
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
@@ -186,7 +189,7 @@ class GpsDetailsController extends GetxController {
               'cancel'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: p.textSecondary),
             ),
           ),
           ElevatedButton(

@@ -8,6 +8,7 @@ import '../../../../../data/models/advertiser_billing_model.dart';
 import '../../../../../data/models/campaign_model.dart';
 import '../../../../../data/services/advertiser_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/advertiser_palette.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
 
 class AdvertiserBillingController extends GetxController {
@@ -535,12 +536,14 @@ class AdvertiserBillingController extends GetxController {
   }
 
   void _showDownloadSuccessSheet(BillingInvoiceItem inv, String filePath) {
+    final p = AdvertiserPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -551,7 +554,7 @@ class AdvertiserBillingController extends GetxController {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 24),
@@ -562,11 +565,11 @@ class AdvertiserBillingController extends GetxController {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('tax_invoice_saved'.tr,
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         inv.id,
-                        style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.violetText, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -577,18 +580,18 @@ class AdvertiserBillingController extends GetxController {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.folder_open_rounded, color: Colors.white70, size: 20),
+                  Icon(Icons.folder_open_rounded, color: p.iconSecondary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       filePath,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textBody, fontSize: 11, fontFamily: 'monospace'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -612,8 +615,8 @@ class AdvertiserBillingController extends GetxController {
                   child: OutlinedButton(
                     onPressed: () => Get.back(),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: const BorderSide(color: Color(0xFF334155)),
+                      foregroundColor: p.textBody,
+                      side: BorderSide(color: p.cardBorder),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),

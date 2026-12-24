@@ -4,6 +4,7 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/models/gps_device_model.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class AssignGpsController extends GetxController {
   final searchController = TextEditingController();
@@ -185,22 +186,26 @@ class AssignGpsController extends GetxController {
             ? 'bus_num_hash'.trParams({'id': '${d!.vehicleId}'})
             : 'current_vehicle_fallback'.tr);
 
+    final p = FleetOpPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF161922),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('unassign_gps_tracker_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: p.dialogBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.border),
+        ),
+        title: Text('unassign_gps_tracker_title'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
           'unassign_gps_confirm_msg'.trParams({
             'device': d?.displayCode ?? '',
             'bus': busLabel,
           }),
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.amber.shade700),

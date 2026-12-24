@@ -2,27 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/theme/theme_controller.dart';
 
 class DriverProfileView extends GetView<DriverProfileController> {
   const DriverProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(
@@ -35,31 +33,31 @@ class DriverProfileView extends GetView<DriverProfileController> {
                       )
                     : RefreshIndicator(
                         color: AppTheme.gradientBlue,
-                        backgroundColor: kCardBg,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           children: [
                             const SizedBox(height: 8),
-                            _buildHeroIdentityCard(),
+                            _buildHeroIdentityCard(p),
                             const SizedBox(height: 20),
-                            _buildSectionTitle('personal_contact_details'.tr),
+                            _buildSectionTitle(p, 'personal_contact_details'.tr),
                             const SizedBox(height: 10),
-                            _buildPersonalContactCard(),
+                            _buildPersonalContactCard(p),
                             const SizedBox(height: 20),
-                            _buildSectionTitle('duty_licensing_details'.tr),
+                            _buildSectionTitle(p, 'duty_licensing_details'.tr),
                             const SizedBox(height: 10),
-                            _buildDutyLicensingCard(),
+                            _buildDutyLicensingCard(p),
                             const SizedBox(height: 20),
-                            _buildSectionTitle('account_settings_security'.tr),
+                            _buildSectionTitle(p, 'account_settings_security'.tr),
                             const SizedBox(height: 10),
-                            _buildAccountCard(),
+                            _buildAccountCard(p),
                             const SizedBox(height: 20),
-                            _buildSectionTitle('support_caps'.tr),
+                            _buildSectionTitle(p, 'support_caps'.tr),
                             const SizedBox(height: 10),
-                            _buildSupportCard(),
+                            _buildSupportCard(p),
                             const SizedBox(height: 20),
-                            _buildLogoutButton(),
+                            _buildLogoutButton(p),
                             const SizedBox(height: 16),
                           ],
                         ),
@@ -73,7 +71,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         Expanded(
@@ -81,8 +79,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
             'profile'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
@@ -131,14 +129,15 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   // ---------------- Hero Identity Card (mirrors DriverProfilePage.jsx) ----------------
-  Widget _buildHeroIdentityCard() {
+  Widget _buildHeroIdentityCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(
         () => Column(
@@ -210,7 +209,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                           decoration: BoxDecoration(
                             gradient: AppTheme.primaryGradient,
                             shape: BoxShape.circle,
-                            border: Border.all(color: kCardBg, width: 2),
+                            border: Border.all(color: p.cardBg, width: 2),
                           ),
                           child: const Icon(
                             Icons.camera_alt_outlined,
@@ -231,8 +230,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
                         DriverL10n.localizeLabel(controller.fullName.value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -244,18 +243,17 @@ class DriverProfileView extends GetView<DriverProfileController> {
                         children: [
                           _buildBadge(
                             text: 'drv_id_prefix'.trParams({'id': controller.driverId.value}),
-                            bgColor: AppTheme.gradientBlue.withValues(alpha: 0.14),
+                            bgColor: p.bluePillBg,
                             borderColor:
                                 AppTheme.gradientBlue.withValues(alpha: 0.3),
-                            textColor: const Color(0xFF93C5FD),
+                            textColor: p.blueSoftText,
                           ),
                           _buildBadge(
                             text: DriverL10n.localizeLabel(controller.accountStatus.value),
-                            bgColor:
-                                const Color(0xFF10B981).withValues(alpha: 0.14),
+                            bgColor: p.greenPillBg,
                             borderColor:
-                                const Color(0xFF10B981).withValues(alpha: 0.3),
-                            textColor: const Color(0xFF34D399),
+                                p.green.withValues(alpha: 0.3),
+                            textColor: p.greenText,
                           ),
                         ],
                       ),
@@ -271,7 +269,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -291,8 +289,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
                         DriverL10n.localizeLabel(controller.companyName.value),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -307,6 +305,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
               children: [
                 Expanded(
                   child: _buildMiniStat(
+                    p: p,
                     icon: Icons.location_on_outlined,
                     label: 'primary_depot'.tr,
                     value: controller.depotName.value,
@@ -315,6 +314,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMiniStat(
+                    p: p,
                     icon: Icons.directions_bus_outlined,
                     label: 'assigned_bus'.tr,
                     value: DriverL10n.localizeLabel(controller.assignedVehicleText.value),
@@ -323,6 +323,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMiniStat(
+                    p: p,
                     icon: Icons.access_time_outlined,
                     label: 'active_shift'.tr,
                     value: DriverL10n.localizeShiftType(controller.activeShift.value),
@@ -362,6 +363,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   Widget _buildMiniStat({
+    required DriverPalette p,
     required IconData icon,
     required String label,
     required String value,
@@ -369,7 +371,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -377,15 +379,15 @@ class DriverProfileView extends GetView<DriverProfileController> {
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.white54, size: 12),
+              Icon(icon, color: p.textMuted, size: 12),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -398,8 +400,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
@@ -410,9 +412,9 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   // ---------------- Personal & Contact Details (5 rows, matches DriverProfilePage.jsx) ----------------
-  Widget _buildPersonalContactCard() {
+  Widget _buildPersonalContactCard(DriverPalette p) {
     return Obx(
-      () => _buildDetailsCard([
+      () => _buildDetailsCard(p, [
         _DetailRowData(
           icon: Icons.person_outline_rounded,
           label: 'full_name'.tr,
@@ -443,9 +445,9 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   // ---------------- Duty & Licensing Details (5 rows, matches DriverProfilePage.jsx) ----------------
-  Widget _buildDutyLicensingCard() {
+  Widget _buildDutyLicensingCard(DriverPalette p) {
     return Obx(
-      () => _buildDetailsCard([
+      () => _buildDetailsCard(p, [
         _DetailRowData(
           icon: Icons.directions_bus_outlined,
           label: 'assigned_bus'.tr,
@@ -475,25 +477,26 @@ class DriverProfileView extends GetView<DriverProfileController> {
     );
   }
 
-  Widget _buildDetailsCard(List<_DetailRowData> rows) {
+  Widget _buildDetailsCard(DriverPalette p, List<_DetailRowData> rows) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           for (int i = 0; i < rows.length; i++) ...[
-            _buildDetailRow(rows[i]),
-            if (i < rows.length - 1) _buildDivider(),
+            _buildDetailRow(p, rows[i]),
+            if (i < rows.length - 1) _buildDivider(p),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildDetailRow(_DetailRowData row) {
+  Widget _buildDetailRow(DriverPalette p, _DetailRowData row) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -502,7 +505,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(9),
             ),
             child: ShaderMask(
@@ -518,8 +521,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
               children: [
                 Text(
                   row.label,
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -529,8 +532,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
                   row.value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -544,58 +547,139 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   // ---------------- Account Settings & Security Card (mirrors DriverProfilePage.jsx) ----------------
-  Widget _buildAccountCard() {
+  Widget _buildAccountCard(DriverPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildActionRow(
+            p: p,
             icon: Icons.manage_accounts_outlined,
             title: 'profile_settings'.tr,
             subtitle: 'edit_photo_contact_info'.tr,
             onTap: controller.onOpenSettings,
           ),
-          _buildDivider(),
+          _buildDivider(p),
           _buildActionRow(
+            p: p,
             icon: Icons.lock_outline_rounded,
             title: 'security_password'.tr,
             subtitle: 'change_login_credentials'.tr,
             onTap: controller.onSecurityTap,
           ),
-          _buildDivider(),
+          _buildDivider(p),
           _buildActionRow(
+            p: p,
             icon: Icons.notifications_none_rounded,
             title: 'alert_preferences'.tr,
             subtitle: 'shift_notification_alerts'.tr,
             onTap: controller.onNotificationPreferencesTap,
           ),
+          _buildDivider(p),
+          _buildThemeSwitchRow(p),
         ],
       ),
     );
   }
 
+  Widget _buildThemeSwitchRow(DriverPalette p) {
+    return Obx(() {
+      final isDark = ThemeController.to.isDark;
+      return InkWell(
+        onTap: ThemeController.to.toggleTheme,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: p.fieldBg,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: ShaderMask(
+                  shaderCallback: (bounds) =>
+                      AppTheme.primaryGradient.createShader(bounds),
+                  child: Icon(
+                    isDark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isDark ? 'Dark Mode' : 'Light Mode',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isDark
+                          ? 'Switch to light appearance'
+                          : 'Switch to dark appearance',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: isDark,
+                activeTrackColor: AppTheme.gradientBlue,
+                activeThumbColor: Colors.white,
+                onChanged: (_) => ThemeController.to.toggleTheme(),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
   // ---------------- Support card ----------------
-  Widget _buildSupportCard() {
+  Widget _buildSupportCard(DriverPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildActionRow(
+            p: p,
             icon: Icons.help_outline_rounded,
             title: 'help_support'.tr,
             subtitle: 'faqs_contact_dispatch'.tr,
             onTap: controller.onHelpSupportTap,
           ),
-          _buildDivider(),
+          _buildDivider(p),
           _buildActionRow(
+            p: p,
             icon: Icons.info_outline_rounded,
             title: 'about_vmovexa'.tr,
             subtitle: 'version_1_0_0'.tr,
@@ -607,6 +691,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
   }
 
   Widget _buildActionRow({
+    required DriverPalette p,
     required IconData icon,
     required String title,
     String? subtitle,
@@ -623,7 +708,7 @@ class DriverProfileView extends GetView<DriverProfileController> {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(9),
               ),
               child: ShaderMask(
@@ -641,8 +726,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -653,8 +738,8 @@ class DriverProfileView extends GetView<DriverProfileController> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                       ),
                     ),
@@ -663,9 +748,9 @@ class DriverProfileView extends GetView<DriverProfileController> {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: Colors.white38,
+              color: p.textSubtle,
               size: 18,
             ),
           ],
@@ -674,40 +759,40 @@ class DriverProfileView extends GetView<DriverProfileController> {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(DriverPalette p) {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 14),
-      color: kBorder,
+      color: p.border,
     );
   }
 
   // ---------------- Logout Button ----------------
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(DriverPalette p) {
     return GestureDetector(
       onTap: controller.confirmLogout,
       child: Container(
         height: 48,
         decoration: BoxDecoration(
-          color: const Color(0xFF2B171D),
+          color: p.isDark ? const Color(0xFF2B171D) : p.redPillBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.3),
+            color: p.red.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.logout_rounded,
-              color: Color(0xFFFF6B6B),
+              color: p.isDark ? const Color(0xFFFF6B6B) : p.redText,
               size: 18,
             ),
             const SizedBox(width: 8),
             Text(
               'logout_driver_portal'.tr,
-              style: const TextStyle(
-                color: Color(0xFFFF6B6B),
+              style: TextStyle(
+                color: p.isDark ? const Color(0xFFFF6B6B) : p.redText,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -718,11 +803,11 @@ class DriverProfileView extends GetView<DriverProfileController> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(DriverPalette p, String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: Colors.white54,
+      style: TextStyle(
+        color: p.textMuted,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.0,

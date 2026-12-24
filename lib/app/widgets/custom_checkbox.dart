@@ -17,6 +17,7 @@ class CustomCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return GestureDetector(
       onTap: () => onChanged(!value),
       behavior: HitTestBehavior.opaque,
@@ -26,18 +27,18 @@ class CustomCheckbox extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(
-              color: value ? Colors.white : AppColors.inputBg,
+              color: value ? colors.checkboxActiveBg : colors.inputBg,
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
-                color: value ? Colors.white : AppColors.inputBorder,
+                color: value ? colors.checkboxActiveBg : colors.inputBorder,
                 width: 1.5,
               ),
             ),
             child: value
-                ? const Icon(
+                ? Icon(
                     Icons.check,
                     size: 14,
-                    color: Colors.black,
+                    color: colors.checkboxActiveCheck,
                   )
                 : null,
           ),
@@ -45,16 +46,16 @@ class CustomCheckbox extends StatelessWidget {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: colors.textSecondary,
                   fontSize: 13,
                 ),
                 children: [
                   TextSpan(text: text),
                   TextSpan(
                     text: boldText,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: colors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

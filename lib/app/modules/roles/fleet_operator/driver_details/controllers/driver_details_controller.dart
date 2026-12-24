@@ -6,7 +6,7 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class DriverDetailsController extends GetxController {
   final Rxn<DriverItemModel> driver = Rxn<DriverItemModel>();
@@ -233,28 +233,32 @@ class DriverDetailsController extends GetxController {
     final d = driver.value;
     if (d == null || driverId.isEmpty) return;
     final reasonCtrl = TextEditingController(text: 'driver_kyc_incomplete_default'.tr);
+    final p = FleetOpPalette.current;
 
     await Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: p.dialogBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: p.border),
+        ),
         title: Row(
           children: [
             Container(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFF43F5E).withValues(alpha: 0.16),
+                color: p.rose.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.35)),
+                border: Border.all(color: p.rose.withValues(alpha: 0.35)),
               ),
-              child: const Icon(Icons.close_rounded, color: Color(0xFFF43F5E), size: 20),
+              child: Icon(Icons.close_rounded, color: p.rose, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'reject_driver_btn'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -266,30 +270,30 @@ class DriverDetailsController extends GetxController {
             children: [
               Text(
                 '${'rejection_reason_for_label'.tr} ${d.name}:',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: reasonCtrl,
                 maxLines: 3,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 decoration: InputDecoration(
                   hintText: 'enter_reason_hint'.tr,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFF43F5E)),
+                    borderSide: BorderSide(color: p.rose),
                   ),
                 ),
               ),
@@ -299,7 +303,7 @@ class DriverDetailsController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -371,22 +375,26 @@ class DriverDetailsController extends GetxController {
   void confirmDeleteDriver() {
     final d = driver.value;
     final name = d?.name ?? 'this_driver_fallback'.tr;
+    final p = FleetOpPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: p.dialogBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.border),
+        ),
         title: Text(
           'delete_driver_profile'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: Text(
           '${'confirm_terminate_driver_prefix'.tr} $name ${'confirm_terminate_driver_suffix'.tr}',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () async {

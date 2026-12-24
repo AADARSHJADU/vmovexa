@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/driver_ticket_conversation_controller.dart';
 import '../model/help_support_models.dart';
@@ -9,15 +10,11 @@ import '../model/help_support_models.dart';
 class DriverTicketConversationView extends GetView<DriverTicketConversationController> {
   const DriverTicketConversationView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x1AFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           final ticket = controller.ticket.value;
@@ -26,8 +23,8 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
           return Column(
             children: [
               // Header
-              _buildHeader(ticket),
-              const Divider(color: Colors.white12, height: 1),
+              _buildHeader(ticket, p),
+              Divider(color: p.divider, height: 1),
 
               // Conversation Messages Thread
               Expanded(
@@ -37,7 +34,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                       )
                     : RefreshIndicator(
                         color: AppTheme.gradientBlue,
-                        backgroundColor: kCardBg,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.fetchTicketDetails,
                         child: ListView(
                           controller: controller.scrollController,
@@ -45,20 +42,20 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                           children: [
                             if (ticket != null) ...[
                               // Original ticket description card
-                              _buildTicketSummaryCard(ticket),
+                              _buildTicketSummaryCard(ticket, p),
                               const SizedBox(height: 16),
                             ],
 
                             // Messages list
                             if (ticket != null && ticket.messages.isNotEmpty) ...[
-                              ...ticket.messages.map((msg) => _buildMessageBubble(msg)),
+                              ...ticket.messages.map((msg) => _buildMessageBubble(msg, p)),
                             ] else if (!controller.isLoading.value) ...[
                               Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 24),
                                   child: Text(
                                     'no_messages_yet'.tr,
-                                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                                    style: TextStyle(color: p.textSubtle, fontSize: 12),
                                   ),
                                 ),
                               ),
@@ -69,28 +66,28 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               ),
 
               // Pending Attachments Bar
-              if (controller.pendingFiles.isNotEmpty) _buildPendingAttachmentsBar(),
+              if (controller.pendingFiles.isNotEmpty) _buildPendingAttachmentsBar(p),
 
               // Closed notice or Reply Composer
               if (isClosed)
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  color: const Color(0xFF1E222D),
+                  color: p.elevatedBg,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.lock_outline, color: Colors.white54, size: 16),
+                      Icon(Icons.lock_outline, color: p.textMuted, size: 16),
                       const SizedBox(width: 8),
                       Text(
                         'ticket_closed_notice'.tr,
-                        style: const TextStyle(color: Colors.white60, fontSize: 12),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
                 )
               else
-                _buildComposer(),
+                _buildComposer(p),
             ],
           );
         }),
@@ -99,10 +96,10 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader(DriverSupportTicketModel? ticket) {
+  Widget _buildHeader(DriverSupportTicketModel? ticket, DriverPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: kCardBg,
+      color: p.cardBg,
       child: Row(
         children: [
           GestureDetector(
@@ -110,11 +107,11 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
             ),
           ),
           const SizedBox(width: 12),
@@ -129,8 +126,8 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                         ticket?.code ?? '#TKT',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppTheme.gradientBlue,
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -141,12 +138,12 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
+                          color: p.subtleOverlay,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           _getCategoryLabel(ticket.category),
-                          style: const TextStyle(color: Colors.white70, fontSize: 10),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10),
                         ),
                       ),
                     ],
@@ -155,7 +152,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                 const SizedBox(height: 2),
                 Text(
                   ticket?.subject ?? 'support_ticket'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -166,9 +163,9 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
               decoration: BoxDecoration(
-                color: ticket.statusColor.withOpacity(0.15),
+                color: ticket.statusColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: ticket.statusColor.withOpacity(0.3)),
+                border: Border.all(color: ticket.statusColor.withValues(alpha: 0.3)),
               ),
               child: Text(
                 _getStatusLabel(ticket.status),
@@ -185,13 +182,14 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Ticket Summary Card ----------------
-  Widget _buildTicketSummaryCard(DriverSupportTicketModel ticket) {
+  Widget _buildTicketSummaryCard(DriverSupportTicketModel ticket, DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +200,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: ticket.priorityColor.withOpacity(0.15),
+                  color: ticket.priorityColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -217,15 +215,15 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               if (ticket.createdAt != null)
                 Text(
                   ticket.createdAt!,
-                  style: const TextStyle(color: Colors.white38, fontSize: 10),
+                  style: TextStyle(color: p.textSubtle, fontSize: 10),
                 ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             ticket.subject,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -234,12 +232,12 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
             const SizedBox(height: 6),
             Text(
               ticket.description,
-              style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.4),
             ),
           ],
           if (ticket.attachments.isNotEmpty) ...[
             const SizedBox(height: 10),
-            _buildAttachmentsPreview(ticket.attachments),
+            _buildAttachmentsPreview(ticket.attachments, p),
           ],
         ],
       ),
@@ -247,7 +245,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Message Bubble ----------------
-  Widget _buildMessageBubble(TicketMessageModel msg) {
+  Widget _buildMessageBubble(TicketMessageModel msg, DriverPalette p) {
     final isDriver = !msg.isStaff;
 
     return Padding(
@@ -261,11 +259,11 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: const Color(0xFF2C3E50),
+                color: p.bluePillBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
-                child: Icon(Icons.headset_mic_outlined, color: Colors.blueAccent, size: 16),
+              child: Center(
+                child: Icon(Icons.headset_mic_outlined, color: p.blueText, size: 16),
               ),
             ),
             const SizedBox(width: 8),
@@ -275,21 +273,22 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 gradient: isDriver ? AppTheme.primaryGradient : null,
-                color: isDriver ? null : kCardBg,
+                color: isDriver ? null : p.cardBg,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(14),
                   topRight: const Radius.circular(14),
                   bottomLeft: Radius.circular(isDriver ? 14 : 2),
                   bottomRight: Radius.circular(isDriver ? 2 : 14),
                 ),
-                border: isDriver ? null : Border.all(color: kBorder),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: isDriver ? null : Border.all(color: p.border),
+                boxShadow: p.cardShadows ??
+                    [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
               ),
               child: Column(
                 crossAxisAlignment: isDriver ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -297,14 +296,14 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                   // Sender name row
                   if (!isDriver)
                     Padding(
-                      padding:  EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            msg.senderName??'',
-                            style: const TextStyle(
-                              color: Colors.blueAccent,
+                            msg.senderName ?? '',
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -313,12 +312,12 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent.withOpacity(0.15),
+                              color: p.bluePillBg,
                               borderRadius: BorderRadius.circular(3),
                             ),
                             child: Text(
                               'noc_tech_support'.tr,
-                              style: const TextStyle(color: Colors.blueAccent, fontSize: 8, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.blueText, fontSize: 8, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -328,8 +327,8 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                   // Message body
                   Text(
                     msg.body,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isDriver ? Colors.white : p.textPrimary,
                       fontSize: 12.5,
                       height: 1.35,
                     ),
@@ -338,7 +337,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                   // Message attachments
                   if (msg.attachments.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    _buildAttachmentsPreview(msg.attachments),
+                    _buildAttachmentsPreview(msg.attachments, p),
                   ],
 
                   // Time
@@ -347,7 +346,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                     Text(
                       msg.formattedTime,
                       style: TextStyle(
-                        color: isDriver ? Colors.white60 : Colors.white38,
+                        color: isDriver ? Colors.white70 : p.textSubtle,
                         fontSize: 9.5,
                       ),
                     ),
@@ -363,7 +362,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Attachments Preview ----------------
-  Widget _buildAttachmentsPreview(List<SupportAttachmentModel> attachments) {
+  Widget _buildAttachmentsPreview(List<SupportAttachmentModel> attachments, DriverPalette p) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -376,24 +375,24 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
           child: Container(
             width: 80,
             height: 80,
-            color: kFieldBg,
+            color: p.fieldBg,
             child: isImg && fullUrl.isNotEmpty
                 ? Image.network(
                     fullUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Center(
-                      child: Icon(Icons.broken_image, color: Colors.white38, size: 24),
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Icon(Icons.broken_image, color: p.textSubtle, size: 24),
                     ),
                   )
                 : Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.insert_drive_file_outlined, color: Colors.white70, size: 24),
+                        Icon(Icons.insert_drive_file_outlined, color: p.textSecondary, size: 24),
                         const SizedBox(height: 4),
                         Text(
                           att.fileName ?? 'file_label'.tr,
-                          style: const TextStyle(color: Colors.white70, fontSize: 8),
+                          style: TextStyle(color: p.textSecondary, fontSize: 8),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -407,11 +406,11 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Pending Attachments Bar ----------------
-  Widget _buildPendingAttachmentsBar() {
+  Widget _buildPendingAttachmentsBar(DriverPalette p) {
     return Container(
       height: 70,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: kCardBg,
+      color: p.cardBg,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: controller.pendingFiles.length,
@@ -452,19 +451,19 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
   }
 
   // ---------------- Reply Composer ----------------
-  Widget _buildComposer() {
+  Widget _buildComposer(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(top: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.border)),
       ),
       child: Row(
         children: [
           // Attachment action
           PopupMenuButton<ImageSource>(
-            icon: const Icon(Icons.attach_file, color: Colors.white60, size: 22),
-            color: kCardBg,
+            icon: Icon(Icons.attach_file, color: p.textSecondary, size: 22),
+            color: p.cardBg,
             onSelected: controller.pickAttachment,
             itemBuilder: (context) => [
               PopupMenuItem(
@@ -473,7 +472,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                   children: [
                     const Icon(Icons.camera_alt_outlined, color: AppTheme.gradientBlue, size: 18),
                     const SizedBox(width: 8),
-                    Text('camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    Text('camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                   ],
                 ),
               ),
@@ -483,7 +482,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                   children: [
                     const Icon(Icons.image_outlined, color: AppTheme.gradientPink, size: 18),
                     const SizedBox(width: 8),
-                    Text('gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    Text('gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                   ],
                 ),
               ),
@@ -495,18 +494,18 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
               child: TextField(
                 controller: controller.messageController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 maxLines: 3,
                 minLines: 1,
                 decoration: InputDecoration(
                   hintText: 'type_message_hint'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
+                  hintStyle: TextStyle(color: p.textSubtle, fontSize: 12.5),
                   border: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -527,7 +526,7 @@ class DriverTicketConversationView extends GetView<DriverTicketConversationContr
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.gradientBlue.withOpacity(0.4),
+                    color: AppTheme.gradientBlue.withValues(alpha: 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

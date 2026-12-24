@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/translations/models/language_model.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
@@ -10,50 +10,48 @@ import '../controller/driver_edit_profile_controller.dart';
 class DriverEditProfileView extends GetView<DriverEditProfileController> {
   const DriverEditProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 8),
-            _buildHeader(),
+            _buildHeader(p),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  _buildAvatarCard(),
+                  _buildAvatarCard(p),
                   const SizedBox(height: 20),
 
                   // 1. Personal Information
                   _buildSectionHeader(
+                    p: p,
                     icon: Icons.person_outline_rounded,
                     title: 'personal_information'.tr,
                     subtitle: 'driver_personal_desc'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildPersonalSection(),
+                  _buildPersonalSection(p),
                   const SizedBox(height: 24),
 
                   // 2. Depot & Vehicle Assignment (Fleet Managed) + Language & Timezone
                   _buildSectionHeader(
+                    p: p,
                     icon: Icons.directions_bus_outlined,
                     title: 'driver_depot_assignment_title'.tr,
                     subtitle: 'driver_depot_assignment_desc'.tr,
                     badge: 'driver_fleet_managed'.tr,
                   ),
                   const SizedBox(height: 12),
-                  _buildDepotAndPreferencesSection(),
+                  _buildDepotAndPreferencesSection(p),
                   const SizedBox(height: 30),
 
-                  _buildActionButtons(),
+                  _buildActionButtons(p),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -64,16 +62,16 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           GestureDetector(
             onTap: controller.onBackPressed,
-            child: const Padding(
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.arrow_back, color: Colors.white, size: 22),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 22),
             ),
           ),
           const SizedBox(width: 6),
@@ -85,8 +83,8 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                   'driver_account_settings_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                   ),
@@ -96,7 +94,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                   'driver_account_settings_sub'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                 ),
               ],
             ),
@@ -107,6 +105,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
   }
 
   Widget _buildSectionHeader({
+    required DriverPalette p,
     required IconData icon,
     required String title,
     String? subtitle,
@@ -128,8 +127,8 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -140,14 +139,14 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                        border: Border.all(color: p.amber.withValues(alpha: 0.35)),
                       ),
                       child: Text(
                         badge,
-                        style: const TextStyle(
-                          color: Color(0xFFFBBF24),
+                        style: TextStyle(
+                          color: p.amberText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -160,7 +159,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
               ],
             ],
@@ -170,13 +169,14 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
     );
   }
 
-  Widget _buildAvatarCard() {
+  Widget _buildAvatarCard(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -224,7 +224,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                       decoration: BoxDecoration(
                         gradient: AppTheme.primaryGradient,
                         shape: BoxShape.circle,
-                        border: Border.all(color: kCardBg, width: 2),
+                        border: Border.all(color: p.cardBg, width: 2),
                       ),
                       child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 13),
                     ),
@@ -253,22 +253,22 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                   icon: const Icon(Icons.camera_alt_outlined, color: AppTheme.gradientBlue, size: 15),
                   label: Text(
                     controller.isUploadingPhoto.value ? 'uploading_photo'.tr : 'change_photo'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (hasPhoto)
                   OutlinedButton.icon(
                     onPressed: busy ? null : controller.removePhoto,
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
-                      backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
+                      side: BorderSide(color: p.red.withValues(alpha: 0.4)),
+                      backgroundColor: p.redPillBg,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 15),
+                    icon: Icon(Icons.delete_outline_rounded, color: p.redText, size: 15),
                     label: Text(
                       controller.isRemovingPhoto.value ? 'removing_photo'.tr : 'remove_photo'.tr,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: p.redText, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
               ],
@@ -279,17 +279,19 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
     );
   }
 
-  Widget _buildPersonalSection() {
+  Widget _buildPersonalSection(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildTextField(
+            p: p,
             label: 'full_name_req'.tr,
             controller: controller.nameController,
             hint: 'enter_full_name'.tr,
@@ -297,6 +299,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_id_label'.tr,
             controller: controller.driverIdController,
             hint: 'DRV-001',
@@ -305,6 +308,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_corporate_email'.tr,
             controller: controller.emailController,
             hint: 'enter_email'.tr,
@@ -313,6 +317,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_primary_mobile'.tr,
             controller: controller.phoneController,
             hint: 'enter_phone_number'.tr,
@@ -321,6 +326,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_emergency_sos'.tr,
             controller: controller.emergencyPhoneController,
             hint: 'driver_emergency_sos_hint'.tr,
@@ -329,6 +335,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_hmv_license'.tr,
             controller: controller.licenseNumberController,
             hint: '—',
@@ -340,17 +347,19 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
     );
   }
 
-  Widget _buildDepotAndPreferencesSection() {
+  Widget _buildDepotAndPreferencesSection(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildTextField(
+            p: p,
             label: 'driver_home_depot'.tr,
             controller: controller.depotController,
             hint: '—',
@@ -359,6 +368,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p: p,
             label: 'driver_current_bus'.tr,
             controller: controller.assignedBusController,
             hint: 'unassigned'.tr,
@@ -376,14 +386,14 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
             return DropdownButtonFormField<String>(
               key: ValueKey('drv_lang_$currentLang'),
               isExpanded: true,
-              dropdownColor: kCardBg,
+              dropdownColor: p.cardBg,
               initialValue: currentLang,
               items: LanguageModel.supportedLanguages.map((lang) {
                 return DropdownMenuItem<String>(
                   value: lang.languageCode,
                   child: Text(
                     '${lang.nativeName} (${lang.languageCode})',
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -394,9 +404,10 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                   controller.selectedLanguage.value = val;
                 }
               },
-              style: const TextStyle(color: Colors.white, fontSize: 13.5),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70),
+              style: TextStyle(color: p.textPrimary, fontSize: 13.5),
+              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textSecondary),
               decoration: _inputDecoration(
+                p: p,
                 labelText: 'driver_app_language'.tr,
                 hintText: 'select_language'.tr,
                 icon: Icons.language_rounded,
@@ -414,14 +425,14 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
             return DropdownButtonFormField<String>(
               key: ValueKey('drv_tz_$currentTz'),
               isExpanded: true,
-              dropdownColor: kCardBg,
+              dropdownColor: p.cardBg,
               initialValue: currentTz,
               items: controller.timezones.map((tz) {
                 return DropdownMenuItem<String>(
                   value: tz['code'],
                   child: Text(
                     DriverL10n.localizeTimezone(tz['code']!, fallback: tz['name']),
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -432,9 +443,10 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
                   controller.selectedTimezone.value = val;
                 }
               },
-              style: const TextStyle(color: Colors.white, fontSize: 13.5),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70),
+              style: TextStyle(color: p.textPrimary, fontSize: 13.5),
+              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textSecondary),
               decoration: _inputDecoration(
+                p: p,
                 labelText: 'time_zone_label'.tr,
                 hintText: 'time_zone_label'.tr,
                 icon: Icons.schedule_rounded,
@@ -446,7 +458,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(DriverPalette p) {
     return Obx(() {
       final isSaving = controller.isSaving.value;
       return Row(
@@ -457,14 +469,14 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
               onPressed: isSaving ? null : controller.onBackPressed,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 50),
-                side: const BorderSide(color: Color(0xFF2D2D3D)),
+                side: BorderSide(color: p.borderStrong),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(
                 'cancel'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -510,6 +522,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
   }
 
   Widget _buildTextField({
+    required DriverPalette p,
     required String label,
     required TextEditingController controller,
     required String hint,
@@ -521,8 +534,9 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
       controller: controller,
       enabled: enabled,
       keyboardType: keyboardType,
-      style: TextStyle(color: enabled ? Colors.white : Colors.white54, fontSize: 13.5),
+      style: TextStyle(color: enabled ? p.textPrimary : p.textMuted, fontSize: 13.5),
       decoration: _inputDecoration(
+        p: p,
         labelText: label,
         hintText: hint,
         icon: icon,
@@ -532,6 +546,7 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
   }
 
   InputDecoration _inputDecoration({
+    required DriverPalette p,
     required String labelText,
     required String hintText,
     required IconData icon,
@@ -539,20 +554,20 @@ class DriverEditProfileView extends GetView<DriverEditProfileController> {
   }) {
     return InputDecoration(
       labelText: labelText,
-      labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+      labelStyle: TextStyle(color: p.textSecondary, fontSize: 12),
       hintText: hintText,
-      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12.5),
-      prefixIcon: Icon(icon, color: enabled ? AppTheme.gradientBlue : Colors.white38, size: 18),
+      hintStyle: TextStyle(color: p.textSubtle, fontSize: 12.5),
+      prefixIcon: Icon(icon, color: enabled ? AppTheme.gradientBlue : p.iconMuted, size: 18),
       filled: true,
-      fillColor: enabled ? kFieldBg : kFieldBg.withValues(alpha: 0.45),
+      fillColor: enabled ? p.fieldBg : p.fieldBg.withValues(alpha: p.isDark ? 0.45 : 0.6),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       disabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kBorder, width: 1.0),
+        borderSide: BorderSide(color: p.border, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kBorder, width: 1.2),
+        borderSide: BorderSide(color: p.border, width: 1.2),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

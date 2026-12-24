@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/activity_log_model.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../utils/fleet_l10n_helper.dart';
 
 class ActivityLogsController extends GetxController {
@@ -326,14 +327,16 @@ class ActivityLogsController extends GetxController {
     final csvContent = rows.join('\n');
     final fileName = 'activity_logs_${DateTime.now().toIso8601String().substring(0, 10)}.csv';
 
+    final p = FleetOpPalette.current;
+
     // Show Export Modal BottomSheet
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF10121A),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: Color(0xFF06B6D4), width: 1.5)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cyan, width: 1.5)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -344,16 +347,16 @@ class ActivityLogsController extends GetxController {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.file_download_done_rounded, color: Color(0xFF06B6D4), size: 22),
+                    Icon(Icons.file_download_done_rounded, color: p.cyan, size: 22),
                     const SizedBox(width: 8),
                     Text(
                       'export_activity_csv_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.textMuted, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -361,7 +364,7 @@ class ActivityLogsController extends GetxController {
             const SizedBox(height: 6),
             Text(
               'file_records_sub'.trParams({'file': fileName, 'count': filteredLogs.length.toString()}),
-              style: const TextStyle(color: Color(0xFF06B6D4), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.cyanText, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Container(
@@ -369,14 +372,14 @@ class ActivityLogsController extends GetxController {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white12),
+                border: Border.all(color: p.border),
               ),
               child: SingleChildScrollView(
                 child: Text(
                   csvContent,
-                  style: const TextStyle(color: Color(0xFF67E8F9), fontSize: 10, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.cyanText, fontSize: 10, fontFamily: 'monospace'),
                 ),
               ),
             ),
@@ -386,8 +389,8 @@ class ActivityLogsController extends GetxController {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white24),
+                      foregroundColor: p.textPrimary,
+                      side: BorderSide(color: p.borderStrong),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -400,8 +403,8 @@ class ActivityLogsController extends GetxController {
                         'csv_copied_title'.tr,
                         'csv_copied_msg'.tr,
                         snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: const Color(0xFF06B6D4),
-                        colorText: Colors.black,
+                        backgroundColor: p.cyan,
+                        colorText: Colors.white,
                       );
                     },
                   ),
@@ -410,8 +413,8 @@ class ActivityLogsController extends GetxController {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF06B6D4),
-                      foregroundColor: Colors.black,
+                      backgroundColor: p.cyan,
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -424,8 +427,8 @@ class ActivityLogsController extends GetxController {
                         'export_complete_title'.tr,
                         'file_downloaded_msg'.trParams({'file': fileName, 'count': filteredLogs.length.toString()}),
                         snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: const Color(0xFF06B6D4),
-                        colorText: Colors.black,
+                        backgroundColor: p.cyan,
+                        colorText: Colors.white,
                       );
                     },
                   ),

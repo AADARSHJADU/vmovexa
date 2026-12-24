@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/models/advertiser_billing_model.dart';
 import '../../utils/advertiser_l10n_helper.dart';
+import '../../utils/advertiser_palette.dart';
 import '../controllers/advertiser_billing_controller.dart';
 
 class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
@@ -12,8 +12,9 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -27,8 +28,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   Expanded(
                     child: Text(
                       'billing_and_revenue'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -41,7 +42,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF8B5CF6)),
                               )
-                            : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                            : Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                         onPressed: controller.refreshing.value ? null : () => controller.handleRefresh(),
                         tooltip: 'refresh_list'.tr,
                       )),
@@ -61,7 +62,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 return RefreshIndicator(
                   onRefresh: controller.handleRefresh,
                   color: const Color(0xFF8B5CF6),
-                  backgroundColor: AppColors.cardBg,
+                  backgroundColor: p.cardBg,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -96,12 +97,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   // HEADER BANNER
   // ==========================================================
   Widget _buildHeaderBanner() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,8 +114,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               Expanded(
                 child: Text(
                   'campaign_billing_invoices'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -123,7 +126,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   ),
@@ -131,8 +134,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     'approved_campaigns_only'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF93C5FD),
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -144,8 +147,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           const SizedBox(height: 6),
           Text(
             'campaign_billing_desc'.tr,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 11,
               height: 1.4,
             ),
@@ -159,6 +162,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   // TOP 3 KPI SUMMARY CARDS
   // ==========================================================
   Widget _buildSummaryCards() {
+    final p = Get.context!.adv;
     return Column(
       children: [
         Row(
@@ -187,7 +191,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 iconColor: const Color(0xFFF59E0B),
                 bgColor: const Color(0xFFF59E0B).withValues(alpha: 0.1),
                 borderColor: const Color(0xFFF59E0B).withValues(alpha: 0.3),
-                valueColor: const Color(0xFFFBBF24),
+                valueColor: p.amberText,
               ),
             ),
           ],
@@ -203,7 +207,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           iconColor: const Color(0xFF10B981),
           bgColor: const Color(0xFF10B981).withValues(alpha: 0.1),
           borderColor: const Color(0xFF10B981).withValues(alpha: 0.3),
-          valueColor: const Color(0xFF34D399),
+          valueColor: p.greenText,
           isFullWidth: true,
         ),
       ],
@@ -221,12 +225,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
     Color? valueColor,
     bool isFullWidth = false,
   }) {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,8 +243,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.4,
@@ -265,7 +271,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: valueColor ?? Colors.white,
+              color: valueColor ?? p.textPrimary,
               fontSize: isFullWidth ? 22 : 19,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.5,
@@ -276,8 +282,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 10.5,
               fontWeight: FontWeight.w500,
             ),
@@ -291,12 +297,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   // INVOICES & TAX RECEIPTS SECTION (3 Tabs, Search, List, Pagination)
   // ==========================================================
   Widget _buildInvoicesSection() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,8 +315,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               Expanded(
                 child: Text(
                   'invoices_tax_receipts'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -319,7 +327,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   ),
@@ -327,8 +335,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     'official_gst_receipts'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF93C5FD),
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -340,7 +348,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           const SizedBox(height: 4),
           Text(
             'invoices_tax_desc'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
 
@@ -352,14 +360,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           Container(
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
@@ -367,10 +375,10 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                       controller.invoiceSearch.value = val;
                       controller.invoicePage.value = 1;
                     },
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'search_invoices_ph'.tr,
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                       border: InputBorder.none,
                       isDense: true,
                     ),
@@ -382,7 +390,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                           controller.invoiceSearch.value = '';
                           controller.invoicePage.value = 1;
                         },
-                        child: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                        child: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                       )
                     : const SizedBox.shrink()),
               ],
@@ -399,20 +407,20 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5), strokeAlign: BorderSide.strokeAlignInside),
+                  border: Border.all(color: p.cardBorder, strokeAlign: BorderSide.strokeAlignInside),
                 ),
                 child: Column(
                   children: [
-                    Icon(Icons.description_outlined, color: Colors.white.withValues(alpha: 0.3), size: 36),
+                    Icon(Icons.description_outlined, color: p.textMuted, size: 36),
                     const SizedBox(height: 10),
                     Text(
                       'no_matching_invoices_found'.tr,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'no_invoices_desc'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -436,11 +444,13 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
 
   // The 3 Tabs: All, Pending, Paid (Matches BillingPaymentsPage.jsx)
   Widget _buildInvoiceTabs() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Obx(() {
         final current = controller.selectedInvoiceTab.value;
@@ -475,6 +485,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
     Color? activeColor,
     required VoidCallback onTap,
   }) {
+    final p = Get.context!.adv;
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -500,7 +511,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isActive ? Colors.white : AppColors.textMuted,
+              color: isActive ? Colors.white : p.textMuted,
               fontSize: 10.5,
               fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
             ),
@@ -512,13 +523,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
 
   // Invoice Card Item
   Widget _buildInvoiceItemCard(BillingInvoiceItem inv) {
+    final p = Get.context!.adv;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,8 +544,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   inv.id,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
@@ -546,8 +558,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: inv.isPaid
-                        ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                        : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        ? p.greenPillBg
+                        : p.amberPillBg,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: inv.isPaid
@@ -561,7 +573,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                       Icon(
                         inv.isPaid ? Icons.check_circle_rounded : Icons.pending_rounded,
                         size: 11,
-                        color: inv.isPaid ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                        color: inv.isPaid ? p.greenText : p.amberText,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
@@ -570,7 +582,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: inv.isPaid ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                            color: inv.isPaid ? p.greenText : p.amberText,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -590,8 +602,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               Expanded(
                 child: Text(
                   inv.campaign,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -605,15 +617,15 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.elevatedBg,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     inv.campaignCode,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF94A3B8),
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 9.5,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w600,
@@ -630,9 +642,9 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             inv.clientBrand,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
-          const Divider(color: Color(0xFF334155), height: 18),
+          Divider(color: p.divider, height: 18),
 
           // Meta Row: Issue Date, Due Date, Total Amount
           Row(
@@ -642,12 +654,12 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('issue_date_label'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                    Text('issue_date_label'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                     const SizedBox(height: 2),
-                    Text(inv.date, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w500)),
+                    Text(inv.date, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w500)),
                     if (inv.dueDate != null) ...[
                       const SizedBox(height: 2),
-                      Text('${'due_prefix'.tr} ${inv.dueDate}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5)),
+                      Text('${'due_prefix'.tr} ${inv.dueDate}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.amberText, fontSize: 9.5)),
                     ],
                   ],
                 ),
@@ -657,14 +669,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('total_amount'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                    Text('total_amount'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                     const SizedBox(height: 2),
                     Text(
                       inv.formattedAmount,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         letterSpacing: -0.3,
@@ -685,8 +697,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: OutlinedButton(
                   onPressed: () => controller.openCampaignDetails(inv),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    foregroundColor: p.textPrimary,
+                    side: BorderSide(color: p.cardBorder),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -709,8 +721,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: OutlinedButton(
                   onPressed: () => _showTaxInvoiceSheet(inv),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    foregroundColor: p.textPrimary,
+                    side: BorderSide(color: p.cardBorder),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -766,6 +778,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
 
   // Invoice Pagination
   Widget _buildInvoicePagination() {
+    final p = Get.context!.adv;
     return Obx(() {
       final current = controller.invoicePage.value;
       final total = controller.totalInvoicePages;
@@ -779,14 +792,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               '${'showing_prefix'.tr} $count ${'invoices_count_suffix'.tr}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                icon: Icon(Icons.chevron_left_rounded, color: p.iconPrimary),
                 onPressed: current > 1 ? () => controller.prevInvoicePage() : null,
                 iconSize: 20,
                 padding: EdgeInsets.zero,
@@ -794,10 +807,10 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               ),
               Text(
                 '${'page_prefix'.tr} $current ${'of_divider'.tr} $total',
-                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600),
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                icon: Icon(Icons.chevron_right_rounded, color: p.iconPrimary),
                 onPressed: current < total ? () => controller.nextInvoicePage() : null,
                 iconSize: 20,
                 padding: EdgeInsets.zero,
@@ -814,12 +827,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   // TRANSACTION HISTORY SECTION (Search, Table/Card, Pagination)
   // ==========================================================
   Widget _buildTransactionsSection() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,8 +842,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           // Title + Subtitle
           Text(
             'transaction_history_title'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -836,7 +851,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
           const SizedBox(height: 4),
           Text(
             'transaction_history_desc'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
 
@@ -847,14 +862,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Container(
                   height: 38,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
-                      const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 16),
+                      Icon(Icons.search_rounded, color: p.textMuted, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
@@ -862,10 +877,10 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                             controller.txSearch.value = val;
                             controller.txPage.value = 1;
                           },
-                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11),
                           decoration: InputDecoration(
                             hintText: 'search_tx_ph'.tr,
-                            hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                             border: InputBorder.none,
                             isDense: true,
                           ),
@@ -884,9 +899,9 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   height: 38,
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     children: [
@@ -898,7 +913,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                             color: isCard ? const Color(0xFF8B5CF6) : Colors.transparent,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Icon(Icons.grid_view_rounded, size: 16, color: isCard ? Colors.white : AppColors.textMuted),
+                          child: Icon(Icons.grid_view_rounded, size: 16, color: isCard ? Colors.white : p.textMuted),
                         ),
                       ),
                       GestureDetector(
@@ -909,7 +924,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                             color: !isCard ? const Color(0xFF8B5CF6) : Colors.transparent,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Icon(Icons.view_headline_rounded, size: 16, color: !isCard ? Colors.white : AppColors.textMuted),
+                          child: Icon(Icons.view_headline_rounded, size: 16, color: !isCard ? Colors.white : p.textMuted),
                         ),
                       ),
                     ],
@@ -929,15 +944,15 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   children: [
-                    Icon(Icons.credit_card_off_rounded, color: Colors.white.withValues(alpha: 0.3), size: 32),
+                    Icon(Icons.credit_card_off_rounded, color: p.textMuted, size: 32),
                     const SizedBox(height: 8),
-                    Text('no_tx_found'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text('no_tx_found'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
-                    Text('no_tx_desc'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10), textAlign: TextAlign.center),
+                    Text('no_tx_desc'.tr, style: TextStyle(color: p.textMuted, fontSize: 10), textAlign: TextAlign.center),
                   ],
                 ),
               );
@@ -958,17 +973,18 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   }
 
   Widget _buildTransactionItem(AdvertiserTransactionModel tx) {
+    final p = Get.context!.adv;
     final isCredit = tx.isCredit;
     final amountPrefix = isCredit ? '+' : '-';
-    final amountColor = isCredit ? const Color(0xFF34D399) : Colors.white;
+    final amountColor = isCredit ? p.greenText : p.textPrimary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -981,8 +997,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   tx.code ?? 'TXN-${tx.id ?? '—'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
@@ -994,7 +1010,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                   ),
@@ -1002,7 +1018,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     AdvertiserL10n.scheduleStatus(tx.status ?? 'completed'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.greenText, fontSize: 9, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -1013,7 +1029,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             tx.description ?? 'settlement_wire_desc'.tr,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Row(
@@ -1024,7 +1040,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                   '${tx.createdAt?.split('T').first ?? '—'} · ${tx.gatewayRef ?? tx.invoiceCode ?? 'gateway_fallback'.tr}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1046,6 +1062,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   }
 
   Widget _buildTxPagination() {
+    final p = Get.context!.adv;
     return Obx(() {
       final current = controller.txPage.value;
       final total = controller.totalTxPages;
@@ -1059,14 +1076,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               '${'showing_prefix'.tr} $count ${'transactions_count_suffix'.tr}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                icon: Icon(Icons.chevron_left_rounded, color: p.iconPrimary),
                 onPressed: current > 1 ? () => controller.prevTxPage() : null,
                 iconSize: 20,
                 padding: EdgeInsets.zero,
@@ -1074,10 +1091,10 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
               ),
               Text(
                 '${'page_prefix'.tr} $current ${'of_divider'.tr} $total',
-                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600),
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                icon: Icon(Icons.chevron_right_rounded, color: p.iconPrimary),
                 onPressed: current < total ? () => controller.nextTxPage() : null,
                 iconSize: 20,
                 padding: EdgeInsets.zero,
@@ -1094,12 +1111,14 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   // TAX INVOICE OFFICIAL BREAKDOWN BOTTOM SHEET
   // ==========================================================
   void _showTaxInvoiceSheet(BillingInvoiceItem inv) {
+    final p = Get.context!.adv;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -1116,7 +1135,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                            color: p.violetPillBg,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(Icons.receipt_rounded, color: Color(0xFF8B5CF6), size: 22),
@@ -1130,13 +1149,13 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                                 'official_gst_tax_invoice'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 inv.id,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontFamily: 'monospace'),
+                                style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                               ),
                             ],
                           ),
@@ -1145,35 +1164,35 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                     onPressed: () => Get.back(),
                   ),
                 ],
               ),
-              const Divider(color: Color(0xFF334155), height: 24),
+              Divider(color: p.divider, height: 24),
 
               // Billed To / Campaign
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('billed_to_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    Text('billed_to_label'.tr, style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
-                    Text(inv.clientBrand, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                    Text(inv.clientBrand, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Text('${'campaign_prefix'.tr} ', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        Text('${'campaign_prefix'.tr} ', style: TextStyle(color: p.textMuted, fontSize: 11)),
                         Expanded(
                           child: Text(
                             '${inv.campaign} (${inv.campaignCode})',
-                            style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1181,22 +1200,22 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('${'date_of_issue_prefix'.tr} ${inv.date}', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                    Text('${'date_of_issue_prefix'.tr} ${inv.date}', style: TextStyle(color: p.textMuted, fontSize: 11)),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
 
               // Item Breakdown
-              Text('charges_breakdown_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+              Text('charges_breakdown_label'.tr, style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
 
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   children: [
@@ -1206,9 +1225,9 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     const SizedBox(height: 8),
                     _buildBreakdownRow('sgst_rate_label'.tr, '₹${(inv.gstAmount / 2).toStringAsFixed(0)}'),
                     const SizedBox(height: 8),
-                    _buildBreakdownRow('total_gst_label'.tr, inv.formattedGstAmount, color: const Color(0xFFFBBF24)),
-                    const Divider(color: Color(0xFF334155), height: 20),
-                    _buildBreakdownRow('total_payable_amount'.tr, inv.formattedAmount, isBold: true, color: Colors.white, fontSize: 15),
+                    _buildBreakdownRow('total_gst_label'.tr, inv.formattedGstAmount, color: p.amberText),
+                    Divider(color: p.divider, height: 20),
+                    _buildBreakdownRow('total_payable_amount'.tr, inv.formattedAmount, isBold: true, color: p.textPrimary, fontSize: 15),
                   ],
                 ),
               ),
@@ -1221,8 +1240,8 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
                     child: OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                        side: const BorderSide(color: Color(0xFF334155)),
+                        foregroundColor: p.textBody,
+                        side: BorderSide(color: p.cardBorder),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -1264,6 +1283,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
   }
 
   Widget _buildBreakdownRow(String label, String value, {bool isBold = false, Color? color, double fontSize = 12}) {
+    final p = Get.context!.adv;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -1272,7 +1292,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: AppColors.textMuted, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+            style: TextStyle(color: p.textMuted, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
           ),
         ),
         const SizedBox(width: 8),
@@ -1282,7 +1302,7 @@ class AdvertiserBillingView extends GetView<AdvertiserBillingController> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
-            style: TextStyle(color: color ?? Colors.white, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+            style: TextStyle(color: color ?? p.textPrimary, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
           ),
         ),
       ],

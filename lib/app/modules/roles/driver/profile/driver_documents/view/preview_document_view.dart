@@ -4,10 +4,9 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-
-import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
 import '../controller/upload_document_controller.dart';
 
 class PreviewDocumentView extends GetView<UploadDocumentController> {
@@ -15,8 +14,9 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -24,7 +24,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   Obx(() {
                     final isExisting = controller.remoteUrl.value.isNotEmpty && controller.filePath.value.isEmpty;
                     if (isExisting) {
@@ -52,44 +52,44 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                       children: [
                         Text(
                           isExisting ? 'doc_details_verification'.tr : 'preview_document'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           isExisting
                               ? 'review_doc_clearance_sub'.tr
                               : 'verify_doc_before_submit_sub'.tr,
-                          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                          style: TextStyle(color: p.textMuted, fontSize: 11.5),
                         ),
                       ],
                     );
                   }),
                   const SizedBox(height: 14),
-                  _buildPreviewCard(context),
+                  _buildPreviewCard(context, p),
                   const SizedBox(height: 18),
-                  Text('file_information'.tr, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  Text('file_information'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
-                  _buildFileInfoCard(),
+                  _buildFileInfoCard(p),
                   const SizedBox(height: 16),
-                  _buildTipsCard(),
+                  _buildTipsCard(p),
                 ],
               ),
             ),
-            _buildFooterButtons(),
+            _buildFooterButtons(p),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
           onTap: controller.onBackPressed,
-          child: const Padding(
-            padding: EdgeInsets.all(4.0),
-            child: Icon(Icons.arrow_back, color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary),
           ),
         ),
         const SizedBox(width: 8),
@@ -100,7 +100,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
               isExisting ? 'document_details'.tr : 'upload_document'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700),
+              style: TextStyle(color: p.textPrimary, fontSize: 17.5, fontWeight: FontWeight.w700),
             );
           }),
         ),
@@ -126,13 +126,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- Document preview card ----------------
-  Widget _buildPreviewCard(BuildContext context) {
+  Widget _buildPreviewCard(BuildContext context, DriverPalette p) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -150,28 +151,32 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(controller.documentTitle, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  child: Text(controller.documentTitle, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700)),
                 ),
                 Obx(
                   () {
                     final isExisting = controller.remoteUrl.value.isNotEmpty && controller.filePath.value.isEmpty;
                     final stat = controller.documentStatus.value;
-                    Color badgeColor = kGreen;
+                    Color badgeColor = p.greenText;
+                    Color badgeBg = p.greenPillBg;
                     String badgeText = controller.previewQualityLabel.value;
                     IconData badgeIcon = Icons.check;
 
                     if (isExisting) {
                       final s = stat.toLowerCase();
                       if (controller.isReadOnly || s.contains('verified')) {
-                        badgeColor = const Color(0xFF10B981);
+                        badgeColor = p.greenText;
+                        badgeBg = p.greenPillBg;
                         badgeText = 'verified'.tr.toUpperCase();
                         badgeIcon = Icons.verified;
                       } else if (s.contains('rejected')) {
-                        badgeColor = const Color(0xFFEF4444);
+                        badgeColor = p.redText;
+                        badgeBg = p.redPillBg;
                         badgeText = 'rejected'.tr.toUpperCase();
                         badgeIcon = Icons.cancel;
                       } else {
-                        badgeColor = const Color(0xFFF59E0B);
+                        badgeColor = p.amberText;
+                        badgeBg = p.amberPillBg;
                         badgeText = 'under_review'.tr.toUpperCase();
                         badgeIcon = Icons.access_time;
                       }
@@ -179,7 +184,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
 
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(color: badgeColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
+                      decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(20)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -213,7 +218,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
               final isNonImageDoc = isPdf || isDocFile;
 
               Widget buildNonImageCard() {
-                final badgeColor = isPdf ? const Color(0xFFEF4444) : const Color(0xFF38BDF8);
+                final badgeColor = isPdf ? p.redText : p.cyanText;
                 final icon = isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined;
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -231,7 +236,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Text(
                         controller.fileName.value.isNotEmpty ? controller.fileName.value : 'attached_file'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -240,7 +245,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                     const SizedBox(height: 3),
                     Text(
                       isLocal ? 'ready_to_submit'.tr : 'pdf_stored_securely'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                      style: TextStyle(color: p.textSubtle, fontSize: 10),
                     ),
                   ],
                 );
@@ -250,9 +255,9 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                 height: 200,
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: p.border),
                 ),
                 alignment: Alignment.center,
                 child: isLocal
@@ -285,17 +290,17 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                                     return Column(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        const Icon(Icons.insert_drive_file_outlined, color: Colors.white38, size: 38),
+                                        Icon(Icons.insert_drive_file_outlined, color: p.textSubtle, size: 38),
                                         const SizedBox(height: 6),
                                         Text(
                                           controller.fileName.value.isNotEmpty ? controller.fileName.value : 'attached_file'.tr,
-                                          style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           'file_stored_on_server'.tr,
-                                          style: const TextStyle(
-                                            color: Colors.white38,
+                                          style: TextStyle(
+                                            color: p.textSubtle,
                                             fontSize: 10,
                                           ),
                                         ),
@@ -307,9 +312,9 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                         : Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.image_outlined, color: Colors.white24, size: 38),
+                              Icon(Icons.image_outlined, color: p.iconMuted, size: 38),
                               const SizedBox(height: 6),
-                              Text('no_doc_image_selected'.tr, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                              Text('no_doc_image_selected'.tr, style: TextStyle(color: p.textSubtle, fontSize: 11)),
                             ],
                           ),
               );
@@ -323,15 +328,15 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.fullscreen, color: Colors.white70, size: 16),
+                    Icon(Icons.fullscreen, color: p.textSecondary, size: 16),
                     const SizedBox(width: 6),
-                    Text('view_fullscreen'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('view_fullscreen'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -368,11 +373,12 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
       } else {
+        final p = DriverPalette.current;
         Get.snackbar(
           controller.fileName.value.isNotEmpty ? controller.fileName.value : 'document_details'.tr,
           'ready_to_submit'.tr,
-          backgroundColor: const Color(0xFF15151F),
-          colorText: Colors.white,
+          backgroundColor: p.cardBg,
+          colorText: p.textPrimary,
           snackPosition: SnackPosition.BOTTOM,
         );
       }
@@ -413,30 +419,31 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- File info card ----------------
-  Widget _buildFileInfoCard() {
+  Widget _buildFileInfoCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: kCardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: kBorder)),
+      decoration: BoxDecoration(color: p.cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border), boxShadow: p.cardShadows),
       child: Obx(
         () {
           final isUploadedOnServer = controller.remoteUrl.value.isNotEmpty;
           return Column(
             children: [
-              _infoRow(Icons.description_outlined, 'file_name'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : '—'),
-              _divider(),
-              _infoRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : '—'),
-              _divider(),
-              _infoRow(Icons.insert_drive_file_outlined, 'file_type'.tr, controller.fileType.value.isNotEmpty ? controller.fileType.value : 'IMAGE'),
-              _divider(),
+              _infoRow(p, Icons.description_outlined, 'file_name'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : '—'),
+              _divider(p),
+              _infoRow(p, Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : '—'),
+              _divider(p),
+              _infoRow(p, Icons.insert_drive_file_outlined, 'file_type'.tr, controller.fileType.value.isNotEmpty ? controller.fileType.value : 'IMAGE'),
+              _divider(p),
               _infoRow(
+                p,
                 Icons.verified_outlined,
                 'document_status'.tr,
                 isUploadedOnServer ? _formatDocStatus(controller.documentStatus.value) : 'ready_to_submit'.tr,
                 highlightStatus: true,
               ),
-              _divider(),
-              _infoRow(Icons.access_time, 'uploaded_on'.tr, controller.uploadedOnText, isLast: true),
+              _divider(p),
+              _infoRow(p, Icons.access_time, 'uploaded_on'.tr, controller.uploadedOnText, isLast: true),
             ],
           );
         },
@@ -444,17 +451,17 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
     );
   }
 
-  Widget _infoRow(IconData icon, String label, String value, {bool isLast = false, bool highlightStatus = false}) {
-    Color valColor = Colors.white;
+  Widget _infoRow(DriverPalette p, IconData icon, String label, String value, {bool isLast = false, bool highlightStatus = false}) {
+    Color valColor = p.textPrimary;
     if (highlightStatus) {
       final rawStatus = controller.documentStatus.value.toLowerCase();
       final v = value.toLowerCase();
       if (rawStatus.contains('verified') || v.contains('verified') || v == 'verified'.tr.toLowerCase()) {
-        valColor = const Color(0xFF10B981);
+        valColor = p.greenText;
       } else if (rawStatus.contains('rejected') || v.contains('rejected') || v == 'rejected'.tr.toLowerCase()) {
-        valColor = const Color(0xFFEF4444);
+        valColor = p.redText;
       } else {
-        valColor = const Color(0xFFF59E0B);
+        valColor = p.amberText;
       }
     }
 
@@ -472,7 +479,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
           ),
           const SizedBox(width: 12),
@@ -490,14 +497,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
     );
   }
 
-  Widget _divider() => Divider(color: Colors.white.withValues(alpha: 0.06), height: 1);
+  Widget _divider(DriverPalette p) => Divider(color: p.divider, height: 1);
 
-  Widget _buildTipsCard() {
+  Widget _buildTipsCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.25)),
       ),
@@ -513,13 +520,13 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('tips'.tr, style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text('tips'.tr, style: TextStyle(color: p.blueText, fontSize: 12.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                Text('• ${'tip_details_visible'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_details_visible'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 3),
-                Text('• ${'tip_original_valid'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_original_valid'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 3),
-                Text('• ${'tip_avoid_glare'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_avoid_glare'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
               ],
             ),
           ),
@@ -529,7 +536,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- Footer (Retake/Replace / Submit / Delete) ----------------
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Obx(() {
       final isExistingOnServer = controller.remoteUrl.value.isNotEmpty && controller.filePath.value.isEmpty;
       final isLocked = controller.isReadOnly;
@@ -538,23 +545,23 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-          decoration: BoxDecoration(color: kBg, border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06)))),
+          decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.divider))),
           child: GestureDetector(
             onTap: controller.onBackPressed,
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                border: Border.all(color: p.border),
               ),
               alignment: Alignment.center,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.lock_outline, color: Color(0xFF10B981), size: 16),
+                  Icon(Icons.lock_outline, color: p.greenText, size: 16),
                   const SizedBox(width: 6),
-                  Text('doc_verified_locked'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text('doc_verified_locked'.tr, style: TextStyle(color: p.greenText, fontSize: 13, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -566,7 +573,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-          decoration: BoxDecoration(color: kBg, border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06)))),
+          decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.divider))),
           child: Row(
             children: [
               Expanded(
@@ -575,7 +582,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                   child: Container(
                     height: 50,
                     decoration: BoxDecoration(
-                      color: kFieldBg,
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.5)),
                     ),
@@ -583,14 +590,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.edit_outlined, color: AppTheme.gradientBlue, size: 15),
+                        Icon(Icons.edit_outlined, color: p.blueText, size: 15),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             'replace_document'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: p.blueText, fontSize: 12.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -606,22 +613,22 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                     child: Container(
                       height: 50,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                        color: p.redPillBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                        border: Border.all(color: p.red.withValues(alpha: 0.4)),
                       ),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 15),
+                          Icon(Icons.delete_outline_rounded, color: p.redText, size: 15),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               'remove_action'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: p.redText, fontSize: 13, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -639,7 +646,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-        decoration: BoxDecoration(color: kBg, border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06)))),
+        decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.divider))),
         child: Row(
           children: [
             Expanded(
@@ -648,7 +655,7 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                 child: Container(
                   height: 50,
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.5)),
                   ),
@@ -656,14 +663,14 @@ class PreviewDocumentView extends GetView<UploadDocumentController> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.edit_outlined, color: AppTheme.gradientBlue, size: 15),
+                      Icon(Icons.edit_outlined, color: p.blueText, size: 15),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           'retake_replace'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: p.blueText, fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],

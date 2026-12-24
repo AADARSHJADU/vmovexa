@@ -1,33 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import '../../../utils/tech_palette.dart';
 import '../../../utils/technician_l10n.dart';
 import '../controller/edge_device_detail_controller.dart';
 
 class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   const EdgeDeviceDetailView({super.key});
 
-  static const Color kBg = Color(0xFF0A0C14);
-  static const Color kCardBg = Color(0xFF11141D);
-  static const Color kBorder = Color(0xFF1E293B);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bgAlt,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.navBg,
+        foregroundColor: p.textPrimary,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Obx(() {
           final dev = controller.device.value;
           return Text(
             dev != null ? (dev.boxId.isNotEmpty ? dev.boxId : dev.displayId) : 'device_details_title'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
           );
         }),
         actions: [
@@ -35,12 +33,12 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
             () => IconButton(
               tooltip: 'refresh'.tr,
               icon: controller.isRefreshing.value
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: p.iconSecondary),
                     )
-                  : const Icon(Icons.refresh_rounded, color: Colors.white70),
+                  : Icon(Icons.refresh_rounded, color: p.iconSecondary),
               onPressed: controller.onRefresh,
             ),
           ),
@@ -49,8 +47,8 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.device.value == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+            return Center(
+              child: CircularProgressIndicator(color: p.indigo),
             );
           }
 
@@ -62,19 +60,19 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 46),
+                    Icon(Icons.error_outline_rounded, color: p.redText, size: 46),
                     const SizedBox(height: 12),
                     Text(
                       controller.errorMessage.value ?? 'device_not_found'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.redText, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 14),
                     ElevatedButton.icon(
                       onPressed: () => Get.back(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E293B),
-                        foregroundColor: Colors.white,
+                        backgroundColor: p.fieldBg,
+                        foregroundColor: p.textPrimary,
                       ),
                       icon: const Icon(Icons.arrow_back_rounded, size: 16),
                       label: Text('back_to_devices'.tr),
@@ -86,25 +84,25 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
           }
 
           return RefreshIndicator(
-            color: const Color(0xFF6366F1),
-            backgroundColor: kCardBg,
+            color: p.indigo,
+            backgroundColor: p.cardBg,
             onRefresh: controller.onRefresh,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
-                _buildHeaderCard(context, dev),
+                _buildHeaderCard(context, p, dev),
                 const SizedBox(height: 16),
-                _buildTelemetrySection(dev),
+                _buildTelemetrySection(p, dev),
                 const SizedBox(height: 16),
-                _buildDeviceLogsSection(),
+                _buildDeviceLogsSection(p),
                 const SizedBox(height: 16),
-                _buildAttachedDisplaysCard(dev),
+                _buildAttachedDisplaysCard(p, dev),
                 const SizedBox(height: 16),
-                _buildHardwareParamsCard(dev),
+                _buildHardwareParamsCard(p, dev),
                 const SizedBox(height: 16),
-                _buildVehicleBindingCard(dev),
+                _buildVehicleBindingCard(p, dev),
                 const SizedBox(height: 16),
-                _buildAuditHistoryCard(dev),
+                _buildAuditHistoryCard(p, dev),
               ],
             ),
           );
@@ -114,20 +112,21 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 1. Header Card + Action Buttons (matching EdgeDeviceDetailsPage.jsx)
-  Widget _buildHeaderCard(BuildContext context, EdgeDeviceModel dev) {
+  Widget _buildHeaderCard(BuildContext context, TechPalette p, EdgeDeviceModel dev) {
     final isOnline = dev.isOnline;
     final isWarn = dev.status.toLowerCase().contains('warn');
     final isActive = dev.isActive;
     final statusColor = isOnline
-        ? const Color(0xFF10B981)
-        : (isWarn ? const Color(0xFFF59E0B) : const Color(0xFFEF4444));
+        ? p.greenText
+        : (isWarn ? p.amberText : p.redText);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,11 +137,11 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                 ),
-                child: const Icon(Icons.memory_rounded, color: Color(0xFF60A5FA), size: 22),
+                child: Icon(Icons.memory_rounded, color: p.blueText, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -151,8 +150,8 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                   children: [
                     Text(
                       dev.boxId.isNotEmpty ? dev.boxId : dev.displayId,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                         fontFamily: 'monospace',
@@ -161,7 +160,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                     const SizedBox(height: 3),
                     Text(
                       '${'tech_mac_prefix'.tr}: ${dev.mac.isNotEmpty ? dev.mac : '—'}${dev.agentVersion.isNotEmpty ? ' · ${dev.agentVersion}' : ''}${dev.organizationName.isNotEmpty ? ' · ${dev.organizationName}' : ''}',
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -195,16 +194,16 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isActive ? const Color(0xFF3B82F6).withValues(alpha: 0.15) : Colors.white10,
+                  color: isActive ? p.bluePillBg : p.subtleOverlay,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isActive ? const Color(0xFF3B82F6).withValues(alpha: 0.4) : Colors.white24,
+                    color: isActive ? p.blue.withValues(alpha: 0.4) : p.subtleBorder,
                   ),
                 ),
                 child: Text(
                   isActive ? 'active'.tr : 'inactive'.tr,
                   style: TextStyle(
-                    color: isActive ? const Color(0xFF60A5FA) : Colors.white60,
+                    color: isActive ? p.blueText : p.textSecondary,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -255,10 +254,14 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               ElevatedButton.icon(
                 onPressed: () => controller.handleReboot(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
-                  foregroundColor: Colors.white,
+                  backgroundColor: p.fieldBg,
+                  foregroundColor: p.textPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(color: p.borderStrong),
+                  ),
+                  elevation: 0,
                 ),
                 icon: const Icon(Icons.power_settings_new_rounded, size: 15),
                 label: Text('reboot_edge_device'.tr, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
@@ -266,9 +269,9 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               OutlinedButton(
                 onPressed: controller.handleToggleActive,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: isActive ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
+                  foregroundColor: isActive ? p.amberText : p.greenText,
                   side: BorderSide(
-                    color: (isActive ? const Color(0xFFF59E0B) : const Color(0xFF10B981)).withValues(alpha: 0.45),
+                    color: (isActive ? p.amber : p.green).withValues(alpha: 0.45),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -282,11 +285,11 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 onPressed: () => controller.handleDelete(context),
                 tooltip: 'delete_edge_device'.tr,
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.14),
-                  foregroundColor: const Color(0xFFF87171),
+                  backgroundColor: p.redPillBg,
+                  foregroundColor: p.redText,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
-                    side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.35)),
+                    side: BorderSide(color: p.red.withValues(alpha: 0.35)),
                   ),
                 ),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
@@ -299,7 +302,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 2. Live Telemetry & Health (4 KPI Cards matching EdgeDeviceDetailsPage.jsx)
-  Widget _buildTelemetrySection(EdgeDeviceModel dev) {
+  Widget _buildTelemetrySection(TechPalette p, EdgeDeviceModel dev) {
     final tele = dev.telemetry;
     final lastTs = (tele?.lastHeartbeat.isNotEmpty == true)
         ? _formatDateTime(tele!.lastHeartbeat)
@@ -317,12 +320,12 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
             Expanded(
               child: Text(
                 'live_telemetry_title'.tr.toUpperCase(),
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
               ),
             ),
             Text(
               '${'last_telemetry_label'.tr} $lastTs',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontFamily: 'monospace'),
+              style: TextStyle(color: p.textMuted, fontSize: 10, fontFamily: 'monospace'),
             ),
           ],
         ),
@@ -336,37 +339,41 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
           childAspectRatio: 1.45,
           children: [
             _buildTelemetryCard(
+              p: p,
               title: 'soc_temp_label'.tr,
               badge: (tele != null && tele.socTemp != '—') ? 'optimal_label'.tr : 'no_data_badge'.tr,
-              badgeColor: (tele != null && tele.socTemp != '—') ? const Color(0xFF10B981) : Colors.white54,
+              badgeColor: (tele != null && tele.socTemp != '—') ? p.greenText : p.textMuted,
               value: tele?.socTemp ?? '—',
               subtitle: 'thermal_zone_label'.tr,
-              valueColor: Colors.white,
+              valueColor: p.textPrimary,
             ),
             _buildTelemetryCard(
+              p: p,
               title: 'cpu_load_label'.tr,
               badge: 'tech_hw_8core_arm'.tr,
-              badgeColor: const Color(0xFF3B82F6),
+              badgeColor: p.blueText,
               value: tele?.cpuUsage ?? '—',
               subtitle: '4x Cortex-A76 + 4x A55',
-              valueColor: const Color(0xFF60A5FA),
+              valueColor: p.blueText,
               progress: (cpuNum / 100).clamp(0.0, 1.0),
             ),
             _buildTelemetryCard(
+              p: p,
               title: 'ram_storage_label'.tr,
               badge: 'tech_hw_emmc_32gb'.tr,
-              badgeColor: const Color(0xFFA855F7),
+              badgeColor: p.purpleText,
               value: tele?.ramUsage ?? '—',
               subtitle: (tele != null && tele.storageFree != '—') ? '${tele.storageFree} ${'flash_free_label'.tr}' : '—',
-              valueColor: const Color(0xFFC084FC),
+              valueColor: p.purpleText,
             ),
             _buildTelemetryCard(
+              p: p,
               title: 'gps_radio_label'.tr,
               badge: tele?.gpsLocked == true ? 'gps_locked_badge'.tr : 'gps_acquiring_badge'.tr,
-              badgeColor: tele?.gpsLocked == true ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+              badgeColor: tele?.gpsLocked == true ? p.greenText : p.amberText,
               value: tele?.satellitesCount != null ? '${tele!.satellitesCount}' : '—',
               subtitle: '${'signal_colon_label'.tr} ${tele?.signalDbm != null ? '${tele!.signalDbm} ${'tech_dbm_unit'.tr}' : '—'}',
-              valueColor: Colors.white,
+              valueColor: p.textPrimary,
             ),
           ],
         ),
@@ -375,6 +382,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   Widget _buildTelemetryCard({
+    required TechPalette p,
     required String title,
     required String badge,
     required Color badgeColor,
@@ -386,9 +394,10 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder, width: 1.1),
+        border: Border.all(color: p.cardBorder, width: 1.1),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +411,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                   title.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Container(
@@ -428,15 +437,15 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
-                backgroundColor: const Color(0xFF1E293B),
-                valueColor: const AlwaysStoppedAnimation(Color(0xFF3B82F6)),
+                backgroundColor: p.elevatedBg,
+                valueColor: AlwaysStoppedAnimation(p.blue),
               ),
             ),
           Text(
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+            style: TextStyle(color: p.textMuted, fontSize: 10),
           ),
         ],
       ),
@@ -444,20 +453,21 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 3. Device Report Logs Card (GET /edge-devices/:id/report/logs)
-  Widget _buildDeviceLogsSection() {
+  Widget _buildDeviceLogsSection(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.description_outlined, color: Color(0xFF10B981), size: 18),
+              Icon(Icons.description_outlined, color: p.greenText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -465,11 +475,11 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                   children: [
                     Text(
                       'device_logs_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'device_logs_desc'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -478,8 +488,8 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 () => TextButton(
                   onPressed: controller.isLogsLoading.value ? null : () => controller.fetchDeviceLogs(),
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
-                    foregroundColor: Colors.white,
+                    backgroundColor: p.fieldBg,
+                    foregroundColor: p.textPrimary,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -491,9 +501,9 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
           const SizedBox(height: 10),
           Obx(() {
             if (controller.isLogsLoading.value && controller.deviceLogs.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981))),
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: p.greenText)),
               );
             }
             if (controller.deviceLogs.isEmpty) {
@@ -502,7 +512,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 child: Center(
                   child: Text(
                     'no_device_logs'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    style: TextStyle(color: p.textMuted, fontSize: 12),
                   ),
                 ),
               );
@@ -511,7 +521,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: controller.deviceLogs.length > 25 ? 25 : controller.deviceLogs.length,
-              separatorBuilder: (_, _) => const Divider(color: Color(0xFF1E293B), height: 14),
+              separatorBuilder: (_, _) => Divider(color: p.divider, height: 14),
               itemBuilder: (_, idx) {
                 final log = controller.deviceLogs[idx];
                 final eventTitle = (log['event'] ?? 'event_label'.tr).toString().replaceAll('_', ' ');
@@ -528,29 +538,29 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                         Expanded(
                           child: Text(
                             eventTitle,
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                         ),
                         Text(
                           _formatDateTime((log['occurred_at'] ?? '').toString()),
-                          style: const TextStyle(color: Colors.white38, fontSize: 10, fontFamily: 'monospace'),
+                          style: TextStyle(color: p.textSubtle, fontSize: 10, fontFamily: 'monospace'),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(msg, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                    Text(msg, style: TextStyle(color: p.textBody, fontSize: 11.5)),
                     if (gps != null) ...[
                       const SizedBox(height: 3),
                       Text(
                         '${'gps_label'.tr}: ${gps['lat'] ?? '—'}, ${gps['lng'] ?? '—'}${gps['speed'] != null ? ' · ${gps['speed']} ${'kmh_unit'.tr}' : ''}${gps['satellites'] != null ? ' · ${gps['satellites']} ${'tech_sat_short'.tr}' : ''}',
-                        style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.greenText, fontSize: 10, fontFamily: 'monospace'),
                       ),
                     ],
                     if (tel != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         '${'cpu_label'.tr} ${tel['cpu_usage'] ?? '—'} · ${'ram_label'.tr} ${tel['ram_usage'] ?? '—'} · ${tel['soc_temp'] ?? '—'}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textMuted, fontSize: 10, fontFamily: 'monospace'),
                       ),
                     ],
                   ],
@@ -564,26 +574,27 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 4. Attached HDMI Bus Displays Card
-  Widget _buildAttachedDisplaysCard(EdgeDeviceModel dev) {
+  Widget _buildAttachedDisplaysCard(TechPalette p, EdgeDeviceModel dev) {
     final displays = dev.displays;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.tv_rounded, color: Color(0xFF3B82F6), size: 18),
+              Icon(Icons.tv_rounded, color: p.blueText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '${'hdmi_displays_title'.tr} (${displays.length})',
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -594,18 +605,18 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0A0C14),
+                color: p.bgAlt,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.tv_off_rounded, color: Colors.white24, size: 28),
+                  Icon(Icons.tv_off_rounded, color: p.textFaint, size: 28),
                   const SizedBox(height: 6),
                   Text(
                     'no_hdmi_displays'.tr,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -622,9 +633,9 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 return Container(
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0A0C14),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -634,18 +645,18 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                         children: [
                           Text(
                             disp.name.isNotEmpty ? disp.name : '${'screen_label'.tr} ${idx + 1}',
-                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: (isAct ? const Color(0xFF10B981) : Colors.white24).withValues(alpha: 0.16),
+                              color: isAct ? p.greenPillBg : p.subtleOverlay,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               disp.status,
                               style: TextStyle(
-                                color: isAct ? const Color(0xFF34D399) : Colors.white60,
+                                color: isAct ? p.greenText : p.textSecondary,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -656,7 +667,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                       const SizedBox(height: 4),
                       Text(
                         '${disp.code.isNotEmpty ? disp.code : '—'} · ${disp.type.isNotEmpty ? disp.type.replaceAll('_', ' ') : 'tech_display_word'.tr} · ${disp.resolution.isNotEmpty ? disp.resolution : '—'}${disp.size.isNotEmpty ? ' (${disp.size})' : ''} · ${disp.port.isNotEmpty ? disp.port : 'HDMI ${idx + 1}'}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textMuted, fontSize: 11, fontFamily: 'monospace'),
                       ),
                     ],
                   ),
@@ -669,8 +680,9 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 5. Hardware & System Parameters
-  Widget _buildHardwareParamsCard(EdgeDeviceModel dev) {
+  Widget _buildHardwareParamsCard(TechPalette p, EdgeDeviceModel dev) {
     return _buildKeyValueCard(
+      p: p,
       title: 'hw_sys_params_title'.tr,
       icon: Icons.developer_board_rounded,
       rows: [
@@ -685,7 +697,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 6. Vehicle & Organization Binding
-  Widget _buildVehicleBindingCard(EdgeDeviceModel dev) {
+  Widget _buildVehicleBindingCard(TechPalette p, EdgeDeviceModel dev) {
     final busLabel = dev.vehicleRegistration != '—' && dev.vehicleRegistration.isNotEmpty
         ? 'tech_bus_reg_numbered'.trParams({'id': dev.vehicleRegistration})
         : (dev.vehicleId != null ? '${'vehicle'.tr} #${dev.vehicleId}' : 'unassigned'.tr);
@@ -694,6 +706,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
         : '—';
 
     return _buildKeyValueCard(
+      p: p,
       title: 'veh_org_binding_title'.tr,
       icon: Icons.directions_bus_rounded,
       rows: [
@@ -707,8 +720,9 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   // 7. Audit Metadata Card
-  Widget _buildAuditHistoryCard(EdgeDeviceModel dev) {
+  Widget _buildAuditHistoryCard(TechPalette p, EdgeDeviceModel dev) {
     return _buildKeyValueCard(
+      p: p,
       title: 'audit_history_title'.tr,
       icon: Icons.person_outline_rounded,
       rows: [
@@ -721,6 +735,7 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
   }
 
   Widget _buildKeyValueCard({
+    required TechPalette p,
     required String title,
     required IconData icon,
     required List<(String, String)> rows,
@@ -728,18 +743,19 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF60A5FA), size: 18),
+              Icon(icon, color: p.blueText, size: 18),
               const SizedBox(width: 8),
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold)),
+              Text(title, style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 10),
@@ -748,13 +764,13 @@ class EdgeDeviceDetailView extends GetView<EdgeDeviceDetailController> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(r.$1, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                    Text(r.$1, style: TextStyle(color: p.textMuted, fontSize: 11.5)),
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(
                         r.$2,
                         textAlign: TextAlign.end,
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],

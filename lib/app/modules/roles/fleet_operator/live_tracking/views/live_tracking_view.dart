@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/live_tracking_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../data/models/fleet_models.dart';
 
 class LiveTrackingView extends GetView<LiveTrackingController> {
@@ -12,14 +12,15 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Stack(
           children: [
             // 1. Real Interactive Map View (Google Maps Raster / Satellite / Dark)
             Positioned.fill(
-              child: _buildRealMapView(),
+              child: _buildRealMapView(p),
             ),
 
             // 2. Top Header Bar Overlay
@@ -33,7 +34,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   horizontal: 12,
                   vertical: 10,
                 ),
-                color: AppColors.background.withValues(alpha: 0.92),
+                color: p.bg.withValues(alpha: 0.92),
                 child: Row(
                   children: [
                     // Back Button
@@ -51,8 +52,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
@@ -67,8 +68,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF10B981),
+                                decoration: BoxDecoration(
+                                  color: p.green,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -79,8 +80,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                 'live'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF10B981),
+                                style: TextStyle(
+                                  color: p.greenText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -103,13 +104,13 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                             minHeight: 40,
                           ),
                           padding: EdgeInsets.zero,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.search_rounded,
-                            color: Colors.white,
+                            color: p.iconPrimary,
                             size: 22,
                           ),
                           tooltip: 'search_switch_vehicle_tooltip'.tr,
-                          onPressed: () => _showVehiclePickerSheet(context),
+                          onPressed: () => _showVehiclePickerSheet(context, p),
                         ),
 
                         IconButton(
@@ -120,11 +121,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           padding: EdgeInsets.zero,
                           icon: Icon(
                             Icons.swap_horiz_rounded,
-                            color: Colors.white,
+                            color: p.iconPrimary,
                             size: 22,
                           ),
                           tooltip: 'select_vehicle_tooltip'.tr,
-                          onPressed: () => _showVehiclePickerSheet(context),
+                          onPressed: () => _showVehiclePickerSheet(context, p),
                         ),
                       ],
                     ),
@@ -137,21 +138,21 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             Positioned(
               top: 70,
               left: 16,
-              child: _buildFloatingVehicleCard(context),
+              child: _buildFloatingVehicleCard(context, p),
             ),
 
             // 4. Map Style Selector Toggle Pill (Top-Right)
             Positioned(
               top: 70,
               right: 16,
-              child: _buildMapStyleToggle(),
+              child: _buildMapStyleToggle(p),
             ),
 
             // 5. Right Map Controls (+ / - / Target / Route)
             Positioned(
               top: 130,
               right: 16,
-              child: _buildMapControlsPanel(),
+              child: _buildMapControlsPanel(p),
             ),
 
             // 6. Bottom Drawer Panel (Slide up with dynamic stats & trip details)
@@ -159,7 +160,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
               left: 0,
               right: 0,
               bottom: 0,
-              child: _buildBottomDrawer(context),
+              child: _buildBottomDrawer(context, p),
             ),
 
             // 7. Loading / Switching Indicator
@@ -175,22 +176,23 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A).withValues(alpha: 0.95),
+                      color: p.cardBg.withValues(alpha: 0.96),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
+                      border: Border.all(color: p.lightBlue.withValues(alpha: 0.45)),
+                      boxShadow: p.cardShadows,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(color: Color(0xFF38BDF8), strokeWidth: 2),
+                          child: CircularProgressIndicator(color: p.lightBlue, strokeWidth: 2),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'connecting_realtime_gps'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -206,7 +208,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   // ==================== REAL INTERACTIVE MAP ====================
 
-  Widget _buildRealMapView() {
+  Widget _buildRealMapView(FleetOpPalette p) {
     return Obx(() {
       final style = controller.mapStyle.value;
       String tileUrl;
@@ -353,12 +355,12 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.cardBg,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF38BDF8), width: 2.5),
+                        border: Border.all(color: p.lightBlue, width: 2.5),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF38BDF8).withValues(alpha: 0.5),
+                            color: p.lightBlue.withValues(alpha: 0.5),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -367,9 +369,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       child: Center(
                         child: Transform.rotate(
                           angle: (controller.heading.value * 3.1415926535 / 180),
-                          child: const Icon(
+                          child: Icon(
                             Icons.navigation_rounded,
-                            color: Color(0xFF38BDF8),
+                            color: p.lightBlue,
                             size: 24,
                           ),
                         ),
@@ -387,48 +389,42 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   // ==================== MAP STYLE TOGGLE ====================
 
-  Widget _buildMapStyleToggle() {
+  Widget _buildMapStyleToggle(FleetOpPalette p) {
     return Obx(() {
       final current = controller.mapStyle.value;
       return Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A).withValues(alpha: 0.92),
+          color: p.cardBg.withValues(alpha: 0.94),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildStyleButton('map_style_map'.tr, 'roadmap', current == 'roadmap'),
-            _buildStyleButton('map_style_sat'.tr, 'satellite', current == 'satellite'),
-            _buildStyleButton('map_style_dark'.tr, 'dark', current == 'dark'),
+            _buildStyleButton(p, 'map_style_map'.tr, 'roadmap', current == 'roadmap'),
+            _buildStyleButton(p, 'map_style_sat'.tr, 'satellite', current == 'satellite'),
+            _buildStyleButton(p, 'map_style_dark'.tr, 'dark', current == 'dark'),
           ],
         ),
       );
     });
   }
 
-  Widget _buildStyleButton(String label, String style, bool isSelected) {
+  Widget _buildStyleButton(FleetOpPalette p, String label, String style, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.setMapStyle(style),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
+          color: isSelected ? p.blue : Colors.transparent,
           borderRadius: BorderRadius.circular(7),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+            color: isSelected ? Colors.white : p.textSecondary,
             fontSize: 10,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -439,24 +435,18 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   // ==================== FLOATING VEHICLE CARD ====================
 
-  Widget _buildFloatingVehicleCard(BuildContext context) {
+  Widget _buildFloatingVehicleCard(BuildContext context, FleetOpPalette p) {
     return Obx(() {
       return GestureDetector(
-        onTap: () => _showVehiclePickerSheet(context),
+        onTap: () => _showVehiclePickerSheet(context, p),
         child: Container(
           width: 205,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: 0.95),
+            color: p.cardBg.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: Row(
             children: [
@@ -465,14 +455,14 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(6.0),
                   child: Image.asset(
                     'assets/images/bus1.png',
-                    errorBuilder: (_, _, _) => const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 24),
+                    errorBuilder: (_, _, _) => Icon(Icons.directions_bus_rounded, color: p.lightBlue, size: 24),
                   ),
                 ),
               ),
@@ -490,8 +480,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                             controller.vehicleName.value.isEmpty ? 'loading'.tr : controller.vehicleName.value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -503,8 +493,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           height: 6,
                           decoration: BoxDecoration(
                             color: controller.status.value == 'ON_ROUTE' || controller.status.value == 'ACTIVE'
-                                ? const Color(0xFF10B981)
-                                : Colors.amber,
+                                ? p.green
+                                : p.amber,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -515,8 +505,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                     Text(
                       controller.modelName.value.isEmpty ? 'fleet_vehicle_fallback'.tr : controller.modelName.value,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 10,
                       ),
                       maxLines: 1,
@@ -534,7 +524,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                 'assets/icons/speed_m.svg',
                                 width: 10,
                                 height: 10,
-                                errorBuilder: (_, _, _) => const Icon(Icons.speed, color: Colors.white, size: 10),
+                                errorBuilder: (_, _, _) => Icon(Icons.speed, color: p.iconPrimary, size: 10),
                               ),
                               const SizedBox(width: 3),
                               Flexible(
@@ -542,8 +532,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                   '${controller.speed.value} ${'km_per_hour'.tr}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -557,10 +547,10 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: p.greenPillBg,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Icon(Icons.phone, color: Color(0xFF10B981), size: 12),
+                            child: Icon(Icons.phone, color: p.greenText, size: 12),
                           ),
                         ),
                       ],
@@ -577,7 +567,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   // ==================== MAP CONTROLS PANEL ====================
 
-  Widget _buildMapControlsPanel() {
+  Widget _buildMapControlsPanel(FleetOpPalette p) {
     return Column(
       children: [
         // Recenter to live vehicle
@@ -587,18 +577,12 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.background.withValues(alpha: 0.92),
+              color: p.cardBg.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(color: p.cardBorder, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.my_location_rounded, color: Color(0xFF38BDF8), size: 20),
+            child: Icon(Icons.my_location_rounded, color: p.lightBlue, size: 20),
           ),
         ),
         const SizedBox(height: 10),
@@ -610,18 +594,12 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.background.withValues(alpha: 0.92),
+              color: p.cardBg.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(color: p.cardBorder, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.alt_route_rounded, color: Colors.white, size: 20),
+            child: Icon(Icons.alt_route_rounded, color: p.iconPrimary, size: 20),
           ),
         ),
         const SizedBox(height: 10),
@@ -629,16 +607,10 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
         // Zoom In / Out Panel
         Container(
           decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: 0.92),
+            color: p.cardBg.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             children: [
@@ -648,17 +620,17 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   width: 42,
                   height: 42,
                   alignment: Alignment.center,
-                  child: const Icon(Icons.add, color: Colors.white, size: 20),
+                  child: Icon(Icons.add, color: p.iconPrimary, size: 20),
                 ),
               ),
-              Container(width: 24, height: 1, color: AppColors.cardBorder),
+              Container(width: 24, height: 1, color: p.divider),
               GestureDetector(
                 onTap: controller.zoomOut,
                 child: Container(
                   width: 42,
                   height: 42,
                   alignment: Alignment.center,
-                  child: const Icon(Icons.remove, color: Colors.white, size: 20),
+                  child: Icon(Icons.remove, color: p.iconPrimary, size: 20),
                 ),
               ),
             ],
@@ -671,30 +643,24 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
   // ==================== BOTTOM DRAWER PANEL ====================
 
 
-  Widget _buildBottomDrawer(BuildContext context) {
+  Widget _buildBottomDrawer(BuildContext context, FleetOpPalette p) {
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.52,
       ),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(20),
         ),
-        border: const Border(
+        border: Border(
           top: BorderSide(
-            color: AppColors.cardBorder,
+            color: p.cardBorder,
             width: 1.5,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
+        boxShadow: p.cardShadows,
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: 20,
@@ -711,7 +677,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
+                  color: p.dragHandle,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -725,9 +691,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.alt_route_rounded,
-                        color: Color(0xFF6366F1),
+                        color: p.indigo,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -736,8 +702,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           'current_trip'.tr,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
@@ -751,8 +717,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   child: OutlinedButton.icon(
                     onPressed: controller.fitRouteBounds,
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(
-                        color: AppColors.cardBorder,
+                      side: BorderSide(
+                        color: p.cardBorder,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -762,17 +728,17 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                         vertical: 6,
                       ),
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.map_outlined,
-                      color: Colors.white,
+                      color: p.iconPrimary,
                       size: 13,
                     ),
                     label: Text(
                       'view_route'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11,
                       ),
                     ),
@@ -791,10 +757,10 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.cardBorder,
+                          color: p.cardBorder,
                           width: 1,
                         ),
                       ),
@@ -807,21 +773,21 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF3B82F6),
+                                decoration: BoxDecoration(
+                                  color: p.blue,
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               Container(
                                 width: 1.5,
                                 height: 20,
-                                color: AppColors.cardBorder,
+                                color: p.divider,
                               ),
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Colors.redAccent,
+                                decoration: BoxDecoration(
+                                  color: p.red,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -841,8 +807,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                       : controller.sourceLocation.value,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -856,8 +822,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                       : controller.destinationLocation.value,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -882,8 +848,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           '${controller.distanceRemainingKm.value > 0 ? controller.distanceRemainingKm.value.toStringAsFixed(1) : "0.0"} ${'km_unit'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -893,8 +859,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           'distance_remaining'.tr,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9,
                           ),
                         ),
@@ -905,8 +871,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           '${controller.etaMinutes.value > 0 ? controller.etaMinutes.value : "15"} ${'mins_unit'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF38BDF8),
+                          style: TextStyle(
+                            color: p.lightBlue,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -916,8 +882,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                           'eta_label'.tr,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9,
                           ),
                         ),
@@ -939,17 +905,17 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       'last_gps_ping_label'.trParams({'time': controller.lastUpdated.value}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 10,
                       ),
                     ),
                   ),
 
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.sync_rounded,
-                      color: Color(0xFF10B981),
+                      color: p.greenText,
                       size: 16,
                     ),
                     tooltip: 'refresh_telemetry_tooltip'.tr,
@@ -972,11 +938,12 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                 children: [
                   Expanded(
                     child: _buildRealtimeStatCard(
+                      p,
                       '${controller.speed.value} ${'kmh_unit'.tr}',
                       'current_speed_stat'.tr,
-                      const Icon(
+                      Icon(
                         Icons.speed,
-                        color: Color(0xFF38BDF8),
+                        color: p.lightBlue,
                         size: 18,
                       ),
                     ),
@@ -986,13 +953,14 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                   Expanded(
                     child: _buildRealtimeStatCard(
+                      p,
                       '${controller.battery.value}%',
                       'battery_stat'.tr,
                       Icon(
                         Icons.battery_charging_full_rounded,
                         color: controller.battery.value > 20
-                            ? const Color(0xFF10B981)
-                            : Colors.redAccent,
+                            ? p.greenText
+                            : p.redText,
                         size: 18,
                       ),
                     ),
@@ -1002,11 +970,12 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                   Expanded(
                     child: _buildRealtimeStatCard(
+                      p,
                       controller.gpsSignal.value,
                       'gps_signal_stat'.tr,
-                      const Icon(
+                      Icon(
                         Icons.cell_tower_rounded,
-                        color: Color(0xFF6366F1),
+                        color: p.indigoText,
                         size: 18,
                       ),
                     ),
@@ -1016,6 +985,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                   Expanded(
                     child: _buildRealtimeStatCard(
+                      p,
                       controller.ignition.value == 'ON'
                           ? 'status_on_cap'.tr
                           : (controller.ignition.value == 'OFF' ? 'status_off_cap'.tr : controller.ignition.value),
@@ -1023,8 +993,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                       Icon(
                         Icons.power_settings_new_rounded,
                         color: controller.ignition.value == 'ON'
-                            ? const Color(0xFF10B981)
-                            : Colors.grey,
+                            ? p.greenText
+                            : p.textMuted,
                         size: 18,
                       ),
                     ),
@@ -1038,9 +1008,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             // Quick Actions Title
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.bolt_rounded,
-                  color: Colors.purpleAccent,
+                  color: p.purpleText,
                   size: 16,
                 ),
                 const SizedBox(width: 6),
@@ -1049,8 +1019,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                     'quick_actions_title'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1066,10 +1036,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
               children: [
                 Expanded(
                   child: _buildQuickActionItem(
+                    p,
                     'call_driver_action'.tr,
-                    const Icon(
+                    Icon(
                       Icons.phone_in_talk_rounded,
-                      color: Color(0xFF10B981),
+                      color: p.greenText,
                       size: 18,
                     ),
                     controller.callDriver,
@@ -1080,10 +1051,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                 Expanded(
                   child: _buildQuickActionItem(
+                    p,
                     'navigate_btn'.tr,
-                    const Icon(
+                    Icon(
                       Icons.navigation_rounded,
-                      color: Color(0xFF38BDF8),
+                      color: p.lightBlue,
                       size: 18,
                     ),
                     controller.launchNavigation,
@@ -1094,10 +1066,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                 Expanded(
                   child: _buildQuickActionItem(
+                    p,
                     'trip_history_btn'.tr,
-                    const Icon(
+                    Icon(
                       Icons.history_rounded,
-                      color: Color(0xFF6366F1),
+                      color: p.indigoText,
                       size: 18,
                     ),
                     controller.goToTripHistory,
@@ -1108,10 +1081,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
                 Expanded(
                   child: _buildQuickActionItem(
+                    p,
                     'emergency_alert_action'.tr,
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      color: Colors.redAccent,
+                      color: p.redText,
                       size: 18,
                     ),
                     controller.reportEmergency,
@@ -1130,13 +1104,13 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
   }
 
 
-  Widget _buildRealtimeStatCard(String value, String label, Widget icon) {
+  Widget _buildRealtimeStatCard(FleetOpPalette p, String value, String label, Widget icon) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
       ),
       child: Column(
         children: [
@@ -1144,8 +1118,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -1155,8 +1129,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 8,
             ),
             maxLines: 1,
@@ -1167,15 +1141,15 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
     );
   }
 
-  Widget _buildQuickActionItem(String title, Widget icon, VoidCallback onTap) {
+  Widget _buildQuickActionItem(FleetOpPalette p, String title, Widget icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 65,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: p.fieldBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.cardBorder, width: 1),
+          border: Border.all(color: p.cardBorder, width: 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1184,8 +1158,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             const SizedBox(height: 6),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 8,
                 fontWeight: FontWeight.bold,
               ),
@@ -1201,7 +1175,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
 
   // ==================== VEHICLE SWITCHER MODAL SHEET ====================
 
-  void _showVehiclePickerSheet(BuildContext context) {
+  void _showVehiclePickerSheet(BuildContext context, FleetOpPalette p) {
     final searchCtrl = TextEditingController();
     final RxList<VehicleItemModel> filtered = RxList<VehicleItemModel>(controller.vehiclesList);
 
@@ -1209,10 +1183,10 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
       Container(
         height: MediaQuery.of(context).size.height * 0.65,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: const BoxDecoration(
-          color: Color(0xFF0F172A),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: Color(0xFF334155), width: 1.5)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.5)),
         ),
         child: Column(
           children: [
@@ -1221,7 +1195,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF475569),
+                color: p.dragHandle,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -1233,17 +1207,17 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 20),
+                    Icon(Icons.directions_bus_rounded, color: p.lightBlue, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       'fleet_vehicle_radar'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 Obx(() => Text(
                       'vehicles_count_label'.trParams({'count': '${filtered.length}'}),
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                     )),
               ],
             ),
@@ -1252,7 +1226,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
             // Search Input
             TextField(
               controller: searchCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               onChanged: (q) {
                 if (q.trim().isEmpty) {
                   filtered.assignAll(controller.vehiclesList);
@@ -1270,18 +1244,18 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
               },
               decoration: InputDecoration(
                 hintText: 'search_bus_reg_driver_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 18),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+                prefixIcon: Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
                 filled: true,
-                fillColor: const Color(0xFF1E293B),
+                fillColor: p.inputBg,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
               ),
             ),
@@ -1294,7 +1268,7 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                   return Center(
                     child: Text(
                       'no_matching_vehicles'.tr,
-                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                      style: TextStyle(color: p.textMuted, fontSize: 13),
                     ),
                   );
                 }
@@ -1317,11 +1291,11 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF2563EB).withValues(alpha: 0.15)
-                              : const Color(0xFF1E293B),
+                              ? p.bluePillBg
+                              : p.cardBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFF334155),
+                            color: isSelected ? p.blue : p.cardBorder,
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -1332,13 +1306,13 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               height: 38,
                               decoration: BoxDecoration(
                                 color: isOnline
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                    : const Color(0xFF475569).withValues(alpha: 0.2),
+                                    ? p.greenPillBg
+                                    : p.fieldBg,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(
                                 Icons.directions_bus_rounded,
-                                color: isOnline ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+                                color: isOnline ? p.greenText : p.iconMuted,
                                 size: 20,
                               ),
                             ),
@@ -1355,8 +1329,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                           v.registrationNumber,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: p.textPrimary,
                                             fontSize: 13,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -1370,8 +1344,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: isOnline
-                                              ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                              : Colors.amber.withValues(alpha: 0.15),
+                                              ? p.greenPillBg
+                                              : p.amberPillBg,
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -1379,8 +1353,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                           maxLines: 1,
                                           style: TextStyle(
                                             color: isOnline
-                                                ? const Color(0xFF10B981)
-                                                : Colors.amber,
+                                                ? p.greenText
+                                                : p.amberText,
                                             fontSize: 8.5,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -1391,8 +1365,8 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${v.make} ${v.model} • ${'driver_label'.tr}: ${v.assignedDriverName ?? 'unassigned'.tr}',
-                                    style: const TextStyle(
-                                      color: Color(0xFF94A3B8),
+                                    style: TextStyle(
+                                      color: p.textSecondary,
                                       fontSize: 10,
                                     ),
                                     maxLines: 1,
@@ -1402,9 +1376,9 @@ class LiveTrackingView extends GetView<LiveTrackingController> {
                               ),
                             ),
                             if (isSelected)
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFF38BDF8), size: 20)
+                              Icon(Icons.check_circle_rounded, color: p.lightBlue, size: 20)
                             else
-                              const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 18),
+                              Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 18),
                           ],
                         ),
                       ),

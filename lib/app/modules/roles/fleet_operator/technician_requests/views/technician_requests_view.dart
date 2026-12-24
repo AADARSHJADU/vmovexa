@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
 import '../../../../../data/models/work_order_model.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/technician_requests_controller.dart';
 
@@ -13,20 +13,21 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Body
             Expanded(
               child: controller.canView
                   ? RefreshIndicator(
                       color: const Color(0xFF6366F1),
-                      backgroundColor: AppColors.cardBg,
+                      backgroundColor: p.cardBg,
                       onRefresh: () => controller.fetchWorkOrders(),
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -38,36 +39,36 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Header Banner with "New Request" button
-                            _buildHeaderBanner(),
+                            _buildHeaderBanner(p),
                             const SizedBox(height: 14),
 
                             // 3 Server Summary Metric Cards (Admin Panel parity)
-                            _buildKpiMetricsGrid(),
+                            _buildKpiMetricsGrid(p),
                             const SizedBox(height: 14),
 
                             // Quick Filter Chips (Admin Panel exact 6 chips)
-                            _buildQuickFilterChips(),
+                            _buildQuickFilterChips(p),
                             const SizedBox(height: 12),
 
                             // Search, View Toggle, Status & Urgency Dropdowns
-                            _buildSearchAndFilters(),
+                            _buildSearchAndFilters(p),
                             const SizedBox(height: 14),
 
                             // Error Banner (if API error)
-                            _buildErrorBanner(),
+                            _buildErrorBanner(p),
 
                             // Work Orders List / Table-Compact
-                            _buildWorkOrdersList(),
+                            _buildWorkOrdersList(p),
                             const SizedBox(height: 16),
 
                             // Pagination Footer
-                            _buildPaginationFooter(),
+                            _buildPaginationFooter(p),
                             const SizedBox(height: 28),
                           ],
                         ),
                       ),
                     )
-                  : _buildAccessDenied(),
+                  : _buildAccessDenied(p),
             ),
           ],
         ),
@@ -75,7 +76,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -86,8 +87,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
           Expanded(
             child: Text(
               'technician_requests'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -98,7 +99,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.textPrimary, size: 22),
             onPressed: () => controller.fetchWorkOrders(),
             tooltip: 'refresh'.tr,
           ),
@@ -107,16 +108,17 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildAccessDenied() {
+  Widget _buildAccessDenied(FleetOpPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -125,8 +127,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               const SizedBox(height: 12),
               Text(
                 'access_denied_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -135,7 +137,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               Text(
                 'no_permission_tech_requests'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 16),
               CustomButton(
@@ -150,21 +152,22 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'central_tech_orders_desk'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.3,
@@ -173,8 +176,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
           const SizedBox(height: 4),
           Text(
             'tech_desk_sub'.tr,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11.5,
               height: 1.35,
             ),
@@ -194,7 +197,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// 3 Server Summary Metric Strip (matches TechRequestsPage.jsx L152-177)
-  Widget _buildKpiMetricsGrid() {
+  Widget _buildKpiMetricsGrid(FleetOpPalette p) {
     return Obx(() {
       final total = controller.totalItems.value;
       final currentCount = controller.displayedOrders.length;
@@ -209,26 +212,29 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
         children: [
           Expanded(
             child: _buildKpiCard(
+              p,
               title: 'total_work_orders'.tr,
               value: '$total',
-              valColor: Colors.white,
+              valColor: p.textPrimary,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _buildKpiCard(
+              p,
               title: 'current_page_results'.tr,
               value: '$currentCount',
-              valColor: const Color(0xFF60A5FA),
+              valColor: p.blueText,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: _buildKpiCard(
+              p,
               title: 'active_filter_scope'.tr,
               value: '${'status_short'.tr}: $statusTxt • ${'urgency_short'.tr}: $urgencyTxt',
-              valColor: const Color(0xFFC084FC),
+              valColor: p.purpleText,
               isSmallText: true,
             ),
           ),
@@ -237,7 +243,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     });
   }
 
-  Widget _buildKpiCard({
+  Widget _buildKpiCard(
+    FleetOpPalette p, {
     required String title,
     required String value,
     required Color valColor,
@@ -246,17 +253,18 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title.toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 8.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.3,
@@ -281,7 +289,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// Quick Filter Chips (matches TechRequestsPage.jsx L180-221)
-  Widget _buildQuickFilterChips() {
+  Widget _buildQuickFilterChips(FleetOpPalette p) {
     return Obx(() {
       final st = controller.statusFilter.value;
       final urg = controller.urgencyFilter.value;
@@ -339,16 +347,16 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                 decoration: BoxDecoration(
                   gradient: isActive ? AppTheme.primaryGradient : null,
-                  color: isActive ? null : const Color(0xFF1E293B),
+                  color: isActive ? null : p.cardBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isActive ? Colors.transparent : const Color(0xFF334155),
+                    color: isActive ? Colors.transparent : p.cardBorder,
                   ),
                 ),
                 child: Text(
                   c['label'] as String,
                   style: TextStyle(
-                    color: isActive ? Colors.white : const Color(0xFFCBD5E1),
+                    color: isActive ? Colors.white : p.textBody,
                     fontSize: 11,
                     fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -362,13 +370,14 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// Search, View Toggle, Status Dropdown & Urgency Dropdown
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -379,23 +388,23 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                 child: Container(
                   height: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inputBorder),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: Obx(() {
                     final hasText = controller.searchQuery.value.isNotEmpty;
                     return TextField(
                       controller: controller.searchController,
                       onChanged: controller.onSearchChanged,
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12),
                       decoration: InputDecoration(
                         hintText: 'search_work_orders_hint'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+                        prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                         suffixIcon: hasText
                             ? IconButton(
-                                icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                                icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                                 tooltip: 'clear_search'.tr,
                                 onPressed: controller.clearSearch,
                               )
@@ -467,6 +476,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               children: [
                 Expanded(
                   child: _buildFilterDropdown(
+                    p,
                     value: controller.statusFilter.value,
                     items: [
                       DropdownMenuItem(value: 'all', child: Text('all_statuses'.tr)),
@@ -486,6 +496,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildFilterDropdown(
+                    p,
                     value: controller.urgencyFilter.value,
                     items: [
                       DropdownMenuItem(value: 'all', child: Text('all_urgencies'.tr)),
@@ -514,21 +525,21 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                    color: p.redPillBg,
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(
-                      color: const Color(0xFFEF4444).withValues(alpha: 0.35),
+                      color: p.red.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.close_rounded, color: Color(0xFFF87171), size: 14),
+                      Icon(Icons.close_rounded, color: p.redText, size: 14),
                       const SizedBox(width: 5),
                       Text(
                         'reset_filters'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFFF87171),
+                        style: TextStyle(
+                          color: p.redText,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -544,7 +555,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildFilterDropdown({
+  Widget _buildFilterDropdown(
+    FleetOpPalette p, {
     required String value,
     required List<DropdownMenuItem<String>> items,
     required ValueChanged<String?> onChanged,
@@ -553,17 +565,17 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
       height: 38,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: items.any((i) => i.value == value) ? value : 'all',
           isExpanded: true,
-          dropdownColor: const Color(0xFF0F172A),
-          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted, size: 16),
+          dropdownColor: p.dialogBg,
+          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted, size: 16),
           items: items,
           onChanged: onChanged,
         ),
@@ -571,7 +583,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildErrorBanner() {
+  Widget _buildErrorBanner(FleetOpPalette p) {
     return Obx(() {
       final err = controller.errorMessage.value;
       if (err == null || err.isEmpty || controller.isLoading.value) {
@@ -582,18 +594,18 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.14),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+            border: Border.all(color: p.red.withValues(alpha: 0.4)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Color(0xFFF87171), size: 18),
+              Icon(Icons.warning_amber_rounded, color: p.redText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   err,
-                  style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11.5),
+                  style: TextStyle(color: p.redText, fontSize: 11.5),
                 ),
               ),
               const SizedBox(width: 8),
@@ -622,7 +634,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     });
   }
 
-  Widget _buildWorkOrdersList() {
+  Widget _buildWorkOrdersList(FleetOpPalette p) {
     return Obx(() {
       if (controller.isLoading.value) {
         return Container(
@@ -634,7 +646,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               const SizedBox(height: 12),
               Text(
                 'loading_tech_orders'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
             ],
           ),
@@ -647,19 +659,20 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.build_circle_outlined, size: 44, color: AppColors.textMuted),
+              Icon(Icons.build_circle_outlined, size: 44, color: p.textMuted),
               const SizedBox(height: 10),
               Text(
                 'no_work_orders_found'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -667,7 +680,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               const SizedBox(height: 4),
               Text(
                 'no_work_orders_matching'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                 textAlign: TextAlign.center,
               ),
               if (controller.hasActiveFilters) ...[
@@ -706,15 +719,15 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
         itemBuilder: (context, index) {
           final order = orders[index];
           return isTable
-              ? _buildCompactTableRowCard(order)
-              : _buildWorkOrderCard(order);
+              ? _buildCompactTableRowCard(p, order)
+              : _buildWorkOrderCard(p, order);
         },
       );
     });
   }
 
   /// Table-aligned compact card view
-  Widget _buildCompactTableRowCard(WorkOrderModel order) {
+  Widget _buildCompactTableRowCard(FleetOpPalette p, WorkOrderModel order) {
     final techName = order.technician?.name.trim() ?? '';
     final hasTech = techName.isNotEmpty;
 
@@ -723,28 +736,29 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.1),
+          border: Border.all(color: p.cardBorder, width: 1.1),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                _buildCodeBadge(order.code),
+                _buildCodeBadge(p, order.code),
                 const SizedBox(width: 6),
-                _buildUrgencyBadge(order.urgency),
+                _buildUrgencyBadge(p, order.urgency),
                 const Spacer(),
-                _buildStatusCapsule(order.status),
-                _buildActionMenu(order),
+                _buildStatusCapsule(p, order.status),
+                _buildActionMenu(p, order),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               order.issueCategory,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -754,12 +768,12 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 13),
+                Icon(Icons.directions_bus_rounded, color: p.cyanText, size: 13),
                 const SizedBox(width: 5),
                 Text(
                   order.busNumber,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
@@ -770,7 +784,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                   Flexible(
                     child: Text(
                       '(${order.depotName})',
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -779,14 +793,14 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                 Icon(
                   Icons.engineering_rounded,
                   size: 13,
-                  color: hasTech ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                  color: hasTech ? p.green : p.amber,
                 ),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
                     hasTech ? techName : 'wo_status_submitted'.tr,
                     style: TextStyle(
-                      color: hasTech ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                      color: hasTech ? p.greenText : p.amberText,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -802,7 +816,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// Detailed Grid Card View (matches TechRequestsPage.jsx L461-555)
-  Widget _buildWorkOrderCard(WorkOrderModel order) {
+  Widget _buildWorkOrderCard(FleetOpPalette p, WorkOrderModel order) {
     final techName = order.technician?.name.trim() ?? '';
     final hasTech = techName.isNotEmpty;
     final reqBy = (order.requestedByName ?? '').trim().isNotEmpty
@@ -815,9 +829,10 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
       child: Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,16 +842,16 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildCodeBadge(order.code),
+                _buildCodeBadge(p, order.code),
 
-                _buildStatusCapsule(order.status),
+                _buildStatusCapsule(p, order.status),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               order.issueCategory,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 13.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -848,8 +863,8 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               order.description.isNotEmpty
                   ? order.description
                   : 'no_description_provided'.tr,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11.5,
                 height: 1.35,
               ),
@@ -862,9 +877,9 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B0D14),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: [
@@ -874,13 +889,13 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                       children: [
                         Text(
                           'vehicle_col_label'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                          style: TextStyle(color: p.textMuted, fontSize: 9.5),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${order.busNumber}${order.depotName.isNotEmpty ? ' (${order.depotName})' : ''}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -897,10 +912,10 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                     children: [
                       Text(
                         'urgency_col_label'.tr,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 9.5),
                       ),
                       const SizedBox(height: 2),
-                      _buildUrgencyBadge(order.urgency),
+                      _buildUrgencyBadge(p, order.urgency),
                     ],
                   ),
 
@@ -913,14 +928,14 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               children: [
                 Text(
                   'technician_col_label'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 9.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasTech ? techName : 'wo_status_submitted'.tr,
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    color: hasTech ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                    color: hasTech ? p.greenText : p.amberText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -937,7 +952,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                 Expanded(
                   child: Text(
                     'by_user_date'.trParams({'name': reqBy, 'date': dateStr}),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                    style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -946,16 +961,16 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                      color: p.greenPillBg,
                       borderRadius: BorderRadius.circular(7),
                       border: Border.all(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                        color: p.green.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       '${order.rating}★',
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: p.greenText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -963,7 +978,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                   ),
                   const SizedBox(width: 4),
                 ],
-                _buildActionMenu(order),
+                _buildActionMenu(p, order),
               ],
             ),
           ],
@@ -972,18 +987,18 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildCodeBadge(String code) {
+  Widget _buildCodeBadge(FleetOpPalette p, String code) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E3A8A).withValues(alpha: 0.35),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
+        border: Border.all(color: p.blue.withValues(alpha: 0.4)),
       ),
       child: Text(
         code,
-        style: const TextStyle(
-          color: Color(0xFF60A5FA),
+        style: TextStyle(
+          color: p.blueText,
           fontSize: 10.5,
           fontWeight: FontWeight.bold,
           fontFamily: 'monospace',
@@ -992,13 +1007,13 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildActionMenu(WorkOrderModel order) {
+  Widget _buildActionMenu(FleetOpPalette p, WorkOrderModel order) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, color: AppColors.textMuted, size: 19),
-      color: const Color(0xFF0F172A),
+      icon: Icon(Icons.more_vert_rounded, color: p.textMuted, size: 19),
+      color: p.dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFF334155)),
+        side: BorderSide(color: p.cardBorder),
       ),
       onSelected: (val) {
         if (val == 'view') {
@@ -1012,9 +1027,9 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
           value: 'view',
           child: Row(
             children: [
-              const Icon(Icons.visibility_outlined, color: Color(0xFF38BDF8), size: 17),
+              Icon(Icons.visibility_outlined, color: p.cyanText, size: 17),
               const SizedBox(width: 8),
-              Text('view_details'.tr, style: const TextStyle(color: Colors.white, fontSize: 12)),
+              Text('view_details'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12)),
             ],
           ),
         ),
@@ -1023,9 +1038,9 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
             value: 'edit',
             child: Row(
               children: [
-                const Icon(Icons.edit_outlined, color: Color(0xFF818CF8), size: 17),
+                Icon(Icons.edit_outlined, color: p.indigoText, size: 17),
                 const SizedBox(width: 8),
-                Text('edit_request_tooltip'.tr, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                Text('edit_request_tooltip'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12)),
               ],
             ),
           ),
@@ -1034,31 +1049,31 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// Exact urgency badge (matching workOrderPresentation.js)
-  Widget _buildUrgencyBadge(String urgency) {
+  Widget _buildUrgencyBadge(FleetOpPalette p, String urgency) {
     final key = urgency.toLowerCase().trim();
     Color color;
     Color bg;
 
     switch (key) {
       case 'critical':
-        color = const Color(0xFFF43F5E);
-        bg = const Color(0xFF881337).withValues(alpha: 0.35);
+        color = p.redText;
+        bg = p.redPillBg;
         break;
       case 'high':
-        color = const Color(0xFFF59E0B);
-        bg = const Color(0xFF78350F).withValues(alpha: 0.35);
+        color = p.amberText;
+        bg = p.amberPillBg;
         break;
       case 'normal':
-        color = const Color(0xFF60A5FA);
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.35);
+        color = p.blueText;
+        bg = p.bluePillBg;
         break;
       case 'low':
-        color = const Color(0xFF94A3B8);
-        bg = const Color(0xFF334155).withValues(alpha: 0.35);
+        color = p.textSecondary;
+        bg = p.subtleOverlay;
         break;
       default:
-        color = const Color(0xFF94A3B8);
-        bg = const Color(0xFF1E293B);
+        color = p.textSecondary;
+        bg = p.subtleOverlay;
     }
 
     return Container(
@@ -1080,7 +1095,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
   }
 
   /// Exact status capsule (matching workOrderPresentation.js: NO substring guesses)
-  Widget _buildStatusCapsule(String status) {
+  Widget _buildStatusCapsule(FleetOpPalette p, String status) {
     final key = status.toLowerCase().trim();
     Color bg;
     Color border;
@@ -1089,46 +1104,46 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
 
     switch (key) {
       case 'submitted':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.25);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         showPulse = true;
         break;
       case 'approved':
-        bg = const Color(0xFF581C87).withValues(alpha: 0.3);
-        border = const Color(0xFF9333EA);
-        text = const Color(0xFFC084FC);
+        bg = p.purplePillBg;
+        border = p.purple;
+        text = p.purpleText;
         break;
       case 'dispatched':
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.3);
-        border = const Color(0xFF2563EB);
-        text = const Color(0xFF60A5FA);
+        bg = p.bluePillBg;
+        border = p.blue;
+        text = p.blueText;
         break;
       case 'on_site':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.3);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         showPulse = true;
         break;
       case 'resolved':
-        bg = const Color(0xFF064E3B).withValues(alpha: 0.35);
-        border = const Color(0xFF059669);
-        text = const Color(0xFF34D399);
+        bg = p.greenPillBg;
+        border = p.green;
+        text = p.greenText;
         break;
       case 'closed':
-        bg = const Color(0xFF334155).withValues(alpha: 0.4);
-        border = const Color(0xFF64748B);
-        text = const Color(0xFFCBD5E1);
+        bg = p.subtleOverlay;
+        border = p.borderStrong;
+        text = p.textBody;
         break;
       case 'rejected':
-        bg = const Color(0xFF881337).withValues(alpha: 0.35);
-        border = const Color(0xFFE11D48);
-        text = const Color(0xFFFB7185);
+        bg = p.redPillBg;
+        border = p.red;
+        text = p.redText;
         break;
       default:
-        bg = const Color(0xFF1E293B);
-        border = const Color(0xFF475569);
-        text = const Color(0xFF94A3B8);
+        bg = p.subtleOverlay;
+        border = p.borderStrong;
+        text = p.textSecondary;
     }
 
     return Container(
@@ -1162,7 +1177,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
     );
   }
 
-  Widget _buildPaginationFooter() {
+  Widget _buildPaginationFooter(FleetOpPalette p) {
     return Obx(() {
       if (controller.displayedOrders.isEmpty && controller.totalItems.value == 0) {
         return const SizedBox.shrink();
@@ -1177,7 +1192,7 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
               'total': '${controller.totalPages.value}',
               'count': '${controller.totalItems.value}',
             }),
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+            style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
           Row(
             children: [
@@ -1186,16 +1201,16 @@ class TechnicianRequestsView extends GetView<TechnicianRequestsController> {
                     ? () => controller.goToPage(controller.currentPage.value - 1)
                     : null,
                 icon: const Icon(Icons.chevron_left_rounded),
-                color: Colors.white,
-                disabledColor: AppColors.textMuted,
+                color: p.textPrimary,
+                disabledColor: p.textMuted,
               ),
               IconButton(
                 onPressed: controller.currentPage.value < controller.totalPages.value
                     ? () => controller.goToPage(controller.currentPage.value + 1)
                     : null,
                 icon: const Icon(Icons.chevron_right_rounded),
-                color: Colors.white,
-                disabledColor: AppColors.textMuted,
+                color: p.textPrimary,
+                disabledColor: p.textMuted,
               ),
             ],
           ),

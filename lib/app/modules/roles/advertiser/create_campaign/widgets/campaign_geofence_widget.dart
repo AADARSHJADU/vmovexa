@@ -6,8 +6,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/advertiser_palette.dart';
 
 String _fmtKm(int radiusM) {
   final km = radiusM / 1000.0;
@@ -33,6 +33,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
     if (deliveryMode.toLowerCase() != 'geofence') {
       return const SizedBox.shrink();
     }
+    final p = context.adv;
 
     String nameOf(CampaignGeofenceModel f, int i) {
       if (f.label.trim().isNotEmpty) return f.label.trim();
@@ -47,7 +48,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF2563EB).withValues(alpha: 0.14),
+          color: p.bluePillBg,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
         ),
@@ -59,14 +60,14 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
               firstLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 1),
             Text(
               '$sub · ${'geofence_title'.tr}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFFBFDBFE), fontSize: 9.5),
+              style: TextStyle(color: p.blueSoftText, fontSize: 9.5),
             ),
           ],
         ),
@@ -77,7 +78,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E3A8A).withValues(alpha: 0.18),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
       ),
@@ -101,7 +102,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
                   geofences.length > 1
                       ? '${'geofence_title'.tr} (${geofences.length})'
                       : 'geofence_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -110,7 +111,7 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
           if (geofences.isEmpty)
             Text(
               'geofence_no_locations'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             )
           else
             ...List.generate(geofences.length, (i) {
@@ -119,12 +120,12 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.place_rounded, size: 13, color: Color(0xFF60A5FA)),
+                    Icon(Icons.place_rounded, size: 13, color: p.blueText),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '${nameOf(f, i)} · ${_fmtKm(f.radiusM)} ${'km_unit'.tr}',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -136,15 +137,15 @@ class CampaignGeofenceSummaryWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Text(
                 '${'geofence_ready'.tr}: ${deliverySummary!.readyDevices} · '
                 '${'geofence_inside'.tr}: ${deliverySummary!.insideVehicles} · '
                 '${'geofence_playing'.tr}: ${deliverySummary!.playingDevices}',
-                style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -430,6 +431,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     final fences = widget.values;
     final validFences = fences.where((f) => f.isValid).toList();
     final initialCenter = validFences.isNotEmpty
@@ -447,12 +449,12 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
         // Header
         Text(
           'geofence_title'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
         Text(
           'geofence_simple_help'.tr,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
         const SizedBox(height: 12),
 
@@ -460,17 +462,17 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
         if (!widget.readOnly) ...[
           Text(
             'geofence_search'.tr,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: _searchCtrl,
             onChanged: _onSearchChanged,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'geofence_search_placeholder'.tr,
-              hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+              prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
               suffixIcon: _busySearch
                   ? const Padding(
                       padding: EdgeInsets.all(12),
@@ -482,7 +484,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                     )
                   : (_searchCtrl.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                          icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                           onPressed: () {
                             _searchCtrl.clear();
                             _onSearchChanged('');
@@ -490,10 +492,10 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         )
                       : null),
               filled: true,
-              fillColor: const Color(0xFF0F172A),
+              fillColor: p.fieldBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
             ),
           ),
@@ -502,24 +504,25 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
               margin: const EdgeInsets.only(top: 6),
               constraints: const BoxConstraints(maxHeight: 200),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: _places.length,
-                separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.cardBorder),
+                separatorBuilder: (_, _) => Divider(height: 1, color: p.cardBorder),
                 itemBuilder: (_, i) {
-                  final p = _places[i];
+                  final place = _places[i];
                   return InkWell(
                     onTap: () {
-                      if (p.latitude == null || p.longitude == null) return;
+                      if (place.latitude == null || place.longitude == null) return;
                       _updateActive(
-                        label: p.name.isNotEmpty ? p.name : p.formattedAddress,
-                        address: p.formattedAddress,
-                        latitude: p.latitude!,
-                        longitude: p.longitude!,
+                        label: place.name.isNotEmpty ? place.name : place.formattedAddress,
+                        address: place.formattedAddress,
+                        latitude: place.latitude!,
+                        longitude: place.longitude!,
                         radiusM: _activeFence.radiusM > 0 ? _activeFence.radiusM : 2000,
                       );
                       setState(() {
@@ -533,15 +536,15 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            p.name,
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            place.name,
+                            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (p.formattedAddress.isNotEmpty)
+                          if (place.formattedAddress.isNotEmpty)
                             Text(
-                              p.formattedAddress,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                              place.formattedAddress,
+                              style: TextStyle(color: p.textMuted, fontSize: 10.5),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -560,7 +563,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
           height: 290,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           clipBehavior: Clip.antiAlias,
           child: FlutterMap(
@@ -650,9 +653,10 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -663,7 +667,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                     children: [
                       Text(
                         'geofence_radius_km'.tr,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
                       Focus(
@@ -677,17 +681,17 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                               _updateActive(radiusM: (km * 1000).round());
                             }
                           },
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                           decoration: InputDecoration(
                             hintText: '2',
-                            hintStyle: const TextStyle(color: AppColors.textMuted),
+                            hintStyle: TextStyle(color: p.textMuted),
                             suffixText: 'km_unit'.tr,
-                            suffixStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            suffixStyle: TextStyle(color: p.textMuted, fontSize: 11),
                             filled: true,
-                            fillColor: const Color(0xFF0F172A),
+                            fillColor: p.fieldBg,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                           ),
                         ),
                       ),
@@ -726,9 +730,9 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
           // Manual Coordinates accordion
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -736,10 +740,10 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                 tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                 title: Text(
                   'geofence_enter_coordinates'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
                 ),
-                iconColor: AppColors.textMuted,
-                collapsedIconColor: AppColors.textMuted,
+                iconColor: p.textMuted,
+                collapsedIconColor: p.textMuted,
                 childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 children: [
                   Row(
@@ -748,7 +752,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('geofence_latitude'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                            Text('geofence_latitude'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
                             const SizedBox(height: 4),
                             Focus(
                               onFocusChange: (has) => _latFocus = has,
@@ -765,14 +769,14 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                                     _updateActive(label: 'geofence_selected_location'.tr, address: '', latitude: lat);
                                   }
                                 },
-                                style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                                style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                                 decoration: InputDecoration(
                                   hintText: '22.7196',
                                   filled: true,
-                                  fillColor: AppColors.cardBg,
+                                  fillColor: p.cardBg,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                                 ),
                               ),
                             ),
@@ -784,7 +788,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('geofence_longitude'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                            Text('geofence_longitude'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
                             const SizedBox(height: 4),
                             Focus(
                               onFocusChange: (has) => _lngFocus = has,
@@ -801,14 +805,14 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                                     _updateActive(label: 'geofence_selected_location'.tr, address: '', longitude: lng);
                                   }
                                 },
-                                style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                                style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                                 decoration: InputDecoration(
                                   hintText: '75.8577',
                                   filled: true,
-                                  fillColor: AppColors.cardBg,
+                                  fillColor: p.cardBg,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                                 ),
                               ),
                             ),
@@ -826,13 +830,13 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
           // Locations list
           Text(
             '${'geofence_campaign_locations'.tr} (${fences.length})',
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           if (fences.isEmpty)
             Text(
               'geofence_no_locations'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             )
           else
             ListView.separated(
@@ -856,11 +860,11 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFF2563EB).withValues(alpha: 0.14)
-                          : AppColors.cardBg,
+                          ? p.bluePillBg
+                          : p.cardBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+                        color: isSelected ? p.blue : p.cardBorder,
                       ),
                     ),
                     child: Row(
@@ -868,7 +872,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         Icon(
                           Icons.location_on_rounded,
                           size: 16,
-                          color: isSelected ? const Color(0xFF60A5FA) : AppColors.textMuted,
+                          color: isSelected ? p.blueText : p.textMuted,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -881,14 +885,14 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                                     : '${'geofence_selected_location'.tr} ${index + 1}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                               Text(
                                 fence.isValid
                                     ? '${_fmtKm(fence.radiusM)} ${'km_unit'.tr}'
                                     : 'geofence_complete_location'.tr,
                                 style: TextStyle(
-                                  color: fence.isValid ? AppColors.textMuted : const Color(0xFFF59E0B),
+                                  color: fence.isValid ? p.textMuted : p.amberText,
                                   fontSize: 10.5,
                                 ),
                               ),
@@ -898,7 +902,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         TextButton(
                           onPressed: () => _removeLocation(index),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFFEF4444),
+                            foregroundColor: p.redText,
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             minimumSize: Size.zero,
                           ),
@@ -925,9 +929,10 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -936,12 +941,12 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                   '${'geofence_eligible'.tr}: ${_coverage!.eligibleDevices} · '
                   '${'geofence_supported'.tr}: ${_coverage!.supportedDevices} · '
                   '${'geofence_inside'.tr}: ${_coverage!.insideVehicles}',
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'geofence_preview_note'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                 ),
                 if (pageVehicles.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -950,14 +955,14 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                         ? 'geofence_upgrade'.tr
                         : 'geofence_state_${bus.state}'.tr;
                     final stateColor = !bus.supported
-                        ? const Color(0xFFF59E0B)
+                        ? p.amberText
                         : (bus.state == 'inside'
-                            ? const Color(0xFF10B981)
-                            : AppColors.textMuted);
+                            ? p.greenText
+                            : p.textMuted);
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 7),
-                      decoration: const BoxDecoration(
-                        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 0.7)),
+                      decoration: BoxDecoration(
+                        border: Border(bottom: BorderSide(color: p.divider, width: 0.7)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -967,7 +972,7 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                               bus.busNumber.isNotEmpty ? bus.busNumber : '#${bus.vehicleId}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -993,16 +998,16 @@ class _CampaignGeofenceWidgetState extends State<CampaignGeofenceWidget> {
                           IconButton(
                             onPressed: safePage > 1 ? () => setState(() => _page = safePage - 1) : null,
                             icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                            color: Colors.white,
+                            color: p.iconPrimary,
                           ),
                           Text(
                             '$safePage / $totalPages',
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                            style: TextStyle(color: p.textSecondary, fontSize: 11),
                           ),
                           IconButton(
                             onPressed: safePage < totalPages ? () => setState(() => _page = safePage + 1) : null,
                             icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                            color: Colors.white,
+                            color: p.iconPrimary,
                           ),
                         ],
                       ),

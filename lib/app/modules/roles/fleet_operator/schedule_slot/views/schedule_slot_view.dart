@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import '../controllers/schedule_slot_controller.dart';
@@ -10,13 +10,14 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Column(
@@ -26,13 +27,13 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               controller.isEditMode
                   ? 'edit_vehicle_slot'.tr
                   : 'schedule_vehicle_slot'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
               'schedule_slot_subtitle'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+              style: TextStyle(color: p.textSecondary, fontSize: 10.5),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -46,11 +47,11 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  CircularProgressIndicator(color: p.indigo),
                   const SizedBox(height: 12),
                   Text(
                     'loading_label'.tr,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                    style: TextStyle(color: p.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
@@ -63,23 +64,23 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Transit Corridor & Vehicle Assignment
-                _buildSection1(context),
+                _buildSection1(context, p),
                 const SizedBox(height: 14),
 
                 // 2. Shift Pattern & Operating Hours
-                _buildSection2(context),
+                _buildSection2(context, p),
                 const SizedBox(height: 14),
 
                 // 3. Operating Days & Recurrence
-                _buildSection3(),
+                _buildSection3(p),
                 const SizedBox(height: 14),
 
                 // 4. Operational Status & Dispatch Notes
-                _buildSection4(),
+                _buildSection4(p),
                 const SizedBox(height: 20),
 
                 // Action Footer (Cancel + Gradient Submit)
-                _buildFooterActions(),
+                _buildFooterActions(p),
                 const SizedBox(height: 24),
               ],
             ),
@@ -89,7 +90,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     );
   }
 
-  Widget _buildSection1(BuildContext context) {
+  Widget _buildSection1(BuildContext context, FleetOpPalette p) {
     return Obx(() {
       final selectedVeh = controller.selectedVehicleObj;
       final selectedRoute = controller.selectedRouteObj;
@@ -100,23 +101,24 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
       final routeVehList = controller.routeVehicles;
 
       return _buildCardShell(
-        dotColor: const Color(0xFF3B82F6),
+        p,
+        dotColor: p.blue,
         title: 'section1_corridor_vehicle'.tr,
         subtitle: 'section1_corridor_vehicle_desc'.tr,
         trailingBadge: selectedVeh != null
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.16),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.4),
+                    color: p.blue.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Text(
                   (selectedVeh['bus_number'] ?? '').toString(),
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
@@ -128,9 +130,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Transit Route Corridor (FIRST)
-            _buildFieldLabel('transit_corridor_route_req'.tr),
+            _buildFieldLabel(p, 'transit_corridor_route_req'.tr),
             const SizedBox(height: 6),
             _buildDropdown(
+              p,
               value: controller.routes.any((r) => r['id'] == controller.selectedRouteId.value)
                   ? controller.selectedRouteId.value
                   : null,
@@ -157,20 +160,20 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  color: p.amberPillBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                    color: p.amber.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 17),
+                    Icon(Icons.warning_amber_rounded, color: p.amberText, size: 17),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'eligibility.no_active_routes_sched'.tr,
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5),
+                        style: TextStyle(color: p.amberText, fontSize: 11.5),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -212,8 +215,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                       controller.selectedRouteEligibility!.reason != null)
                     Text(
                       controller.selectedRouteEligibility!.reason!,
-                      style: const TextStyle(
-                        color: Color(0xFFF87171),
+                      style: TextStyle(
+                        color: p.redText,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -222,14 +225,15 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               ),
             ],
             if (controller.fieldErrors['route_id'] != null)
-              _buildErrorText(controller.fieldErrors['route_id']!),
+              _buildErrorText(p, controller.fieldErrors['route_id']!),
 
             const SizedBox(height: 14),
 
             // 2. Vehicle / Bus (SECOND - Filtered by selected route)
-            _buildFieldLabel('vehicle_bus_req'.tr),
+            _buildFieldLabel(p, 'vehicle_bus_req'.tr),
             const SizedBox(height: 6),
             _buildDropdown(
+              p,
               value: routeVehList.any((v) => v['id'] == controller.selectedVehicleId.value)
                   ? controller.selectedVehicleId.value
                   : null,
@@ -257,7 +261,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                           v['label'].toString(),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isEnabled ? Colors.white : const Color(0xFF64748B),
+                            color: isEnabled ? p.textPrimary : p.textMuted,
                           ),
                         ),
                       );
@@ -282,8 +286,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                       controller.selectedVehicleEligibility!.reason != null)
                     Text(
                       controller.selectedVehicleEligibility!.reason!,
-                      style: const TextStyle(
-                        color: Color(0xFFF87171),
+                      style: TextStyle(
+                        color: p.redText,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -296,16 +300,16 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                  color: p.amberPillBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                    color: p.amber.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 16),
+                    Icon(Icons.warning_amber_rounded, color: p.amberText, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -313,7 +317,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                           'count': '${controller.unavailableRouteVehicles.length}',
                           'list': controller.excludedVehiclesSummary,
                         }),
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                        style: TextStyle(color: p.amberText, fontSize: 11),
                       ),
                     ),
                   ],
@@ -321,27 +325,27 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               ),
             ],
             if (controller.fieldErrors['vehicle_id'] != null)
-              _buildErrorText(controller.fieldErrors['vehicle_id']!),
+              _buildErrorText(p, controller.fieldErrors['vehicle_id']!),
 
             if (hasRoute && !loadingRouteVeh && routeVehList.isEmpty) ...[
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  color: p.amberPillBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                    color: p.amber.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 17),
+                    Icon(Icons.warning_amber_rounded, color: p.amberText, size: 17),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'no_buses_on_this_route'.tr,
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5),
+                        style: TextStyle(color: p.amberText, fontSize: 11.5),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -371,9 +375,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
             const SizedBox(height: 14),
 
             // 3. Assigned Driver (THIRD)
-            _buildFieldLabel('assigned_driver_req'.tr),
+            _buildFieldLabel(p, 'assigned_driver_req'.tr),
             const SizedBox(height: 6),
             _buildDropdown(
+              p,
               value: controller.drivers.any((d) => d['id'] == controller.selectedDriverId.value)
                   ? controller.selectedDriverId.value
                   : null,
@@ -395,7 +400,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                           d['label'].toString(),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isEnabled ? Colors.white : const Color(0xFF64748B),
+                            color: isEnabled ? p.textPrimary : p.textMuted,
                           ),
                         ),
                       );
@@ -445,18 +450,18 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.14),
+                    color: p.redPillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                    border: Border.all(color: p.red.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: Color(0xFFF87171), size: 16),
+                      Icon(Icons.error_outline_rounded, color: p.redText, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           controller.selectedDriverEligibility!.reason!,
-                          style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11),
+                          style: TextStyle(color: p.redText, fontSize: 11),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -465,7 +470,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDC2626),
+                            color: p.red,
                             borderRadius: BorderRadius.circular(7),
                           ),
                           child: Text(
@@ -488,18 +493,18 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  color: p.amberPillBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                  border: Border.all(color: p.amber.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: Color(0xFFFBBF24), size: 16),
+                    Icon(Icons.info_outline_rounded, color: p.amberText, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         controller.skippedDriverNotice.value!,
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                        style: TextStyle(color: p.amberText, fontSize: 11),
                       ),
                     ),
                   ],
@@ -507,7 +512,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               ),
             ],
             if (controller.fieldErrors['driver_id'] != null)
-              _buildErrorText(controller.fieldErrors['driver_id']!),
+              _buildErrorText(p, controller.fieldErrors['driver_id']!),
 
             // Route Info Pill
             if (selectedRoute != null) ...[
@@ -515,13 +520,13 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.alt_route_rounded, color: Color(0xFF60A5FA), size: 16),
+                    Icon(Icons.alt_route_rounded, color: p.blueText, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -529,8 +534,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                         children: [
                           Text(
                             selectedRoute['name'].toString(),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -540,7 +545,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                           const SizedBox(height: 2),
                           Text(
                             '${(selectedRoute['start_point'] ?? '').toString().isNotEmpty ? selectedRoute['start_point'] : '—'} → ${(selectedRoute['end_point'] ?? '').toString().isNotEmpty ? selectedRoute['end_point'] : '—'}',
-                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                            style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -551,8 +556,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                       const SizedBox(width: 8),
                       Text(
                         '${selectedRoute['distance_km']} ${'km_route_suffix'.tr}',
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 11,
                           fontFamily: 'monospace',
                           fontWeight: FontWeight.bold,
@@ -569,21 +574,23 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     });
   }
 
-  Widget _buildSection2(BuildContext context) {
+  Widget _buildSection2(BuildContext context, FleetOpPalette p) {
     return Obx(() {
       final conflict = controller.conflictWarning.value;
       final checking = controller.isCheckingConflict.value;
 
       return _buildCardShell(
-        dotColor: const Color(0xFF10B981),
+        p,
+        dotColor: p.green,
         title: 'section2_shift_hours'.tr,
         subtitle: 'section2_shift_hours_desc'.tr,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildFieldLabel('operating_shift_type_req'.tr),
+            _buildFieldLabel(p, 'operating_shift_type_req'.tr),
             const SizedBox(height: 6),
             _buildDropdown(
+              p,
               value: controller.selectedShiftType.value,
               hint: 'operating_shift_type_req'.tr,
               items: ScheduleSlotController.shiftTypes
@@ -605,9 +612,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('start_time_req'.tr),
+                      _buildFieldLabel(p, 'start_time_req'.tr),
                       const SizedBox(height: 6),
                       _buildTimePickerBox(
+                        p,
                         time: controller.startTime.value,
                         hasError: controller.fieldErrors.containsKey('start_time'),
                         onTap: () => controller.pickStartTime(context),
@@ -620,9 +628,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('end_time_req'.tr),
+                      _buildFieldLabel(p, 'end_time_req'.tr),
                       const SizedBox(height: 6),
                       _buildTimePickerBox(
+                        p,
                         time: controller.endTime.value,
                         hasError: controller.fieldErrors.containsKey('end_time'),
                         onTap: () => controller.pickEndTime(context),
@@ -633,7 +642,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               ],
             ),
             if (controller.fieldErrors['end_time'] != null)
-              _buildErrorText(controller.fieldErrors['end_time']!),
+              _buildErrorText(p, controller.fieldErrors['end_time']!),
 
             const SizedBox(height: 12),
 
@@ -643,19 +652,19 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.schedule_rounded, color: Color(0xFF38BDF8), size: 15),
+                      Icon(Icons.schedule_rounded, color: p.lightBlue, size: 15),
                       const SizedBox(width: 6),
                       Text(
                         '${'shift_duration'.tr}: ${controller.shiftDurationStr}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -669,21 +678,21 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                   child: TextField(
                     controller: controller.headwayController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontFamily: 'monospace'),
                     decoration: InputDecoration(
                       labelText: 'headway_mins'.tr,
-                      labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                       filled: true,
-                      fillColor: const Color(0xFF0F172A),
+                      fillColor: p.inputBg,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF334155)),
+                        borderSide: BorderSide(color: p.inputBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF334155)),
+                        borderSide: BorderSide(color: p.inputBorder),
                       ),
                     ),
                   ),
@@ -697,22 +706,22 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                 ),
                 child: Row(
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 15,
                       height: 15,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: p.blueText),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'checking_timetable_collisions'.tr,
-                        style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11.5),
+                        style: TextStyle(color: p.blueSoftText, fontSize: 11.5),
                       ),
                     ),
                   ],
@@ -727,21 +736,21 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF43F5E).withValues(alpha: 0.14),
+                  color: p.redPillBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.45)),
+                  border: Border.all(color: p.red.withValues(alpha: 0.45)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded, color: Color(0xFFFDA4AF), size: 17),
+                        Icon(Icons.error_outline_rounded, color: p.redText, size: 17),
                         const SizedBox(width: 6),
                         Text(
                           'scheduling_conflict_detected'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFFFDA4AF),
+                          style: TextStyle(
+                            color: p.redText,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -752,7 +761,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                       const SizedBox(height: 4),
                       Text(
                         conflict!.message!,
-                        style: const TextStyle(color: Color(0xFFFECDD3), fontSize: 11.5),
+                        style: TextStyle(color: p.textBody, fontSize: 11.5),
                       ),
                     ],
                     if (conflict?.conflictingSlot != null) ...[
@@ -761,7 +770,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(9),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.7),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Builder(
@@ -769,7 +778,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                             final cs = conflict!.conflictingSlot!;
                             return Text(
                               '${'existing_slot_prefix'.tr} ${cs['slot_name'] ?? ''} (${cs['start_time'] ?? ''} - ${cs['end_time'] ?? ''}) • ${cs['operating_days'] ?? ''}',
-                              style: const TextStyle(color: Color(0xFFFECDD3), fontSize: 11),
+                              style: TextStyle(color: p.redText, fontSize: 11),
                             );
                           },
                         ),
@@ -785,11 +794,12 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     });
   }
 
-  Widget _buildSection3() {
+  Widget _buildSection3(FleetOpPalette p) {
     return Obx(() {
       final daysVal = controller.operatingDays.value;
       return _buildCardShell(
-        dotColor: const Color(0xFFF59E0B),
+        p,
+        dotColor: p.amber,
         title: 'section3_operating_days'.tr,
         subtitle: 'section3_operating_days_desc'.tr,
         child: Column(
@@ -801,16 +811,19 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               runSpacing: 8,
               children: [
                 _buildPresetChip(
+                  p,
                   label: 'all_7_days'.tr,
                   selected: daysVal == 'ALL',
                   onTap: () => controller.setDaysPreset('ALL'),
                 ),
                 _buildPresetChip(
+                  p,
                   label: 'mon_fri_preset'.tr,
                   selected: daysVal == 'Mon,Tue,Wed,Thu,Fri',
                   onTap: () => controller.setDaysPreset('WEEKDAYS'),
                 ),
                 _buildPresetChip(
+                  p,
                   label: 'weekends_preset'.tr,
                   selected: daysVal == 'Sat,Sun',
                   onTap: () => controller.setDaysPreset('WEEKENDS'),
@@ -838,10 +851,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: active ? AppTheme.primaryGradient : null,
-                      color: active ? null : const Color(0xFF0F172A),
+                      color: active ? null : p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: active ? Colors.transparent : const Color(0xFF334155),
+                        color: active ? Colors.transparent : p.cardBorder,
                       ),
                     ),
                     child: Column(
@@ -850,7 +863,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
                         Text(
                           day['trKey']!.tr,
                           style: TextStyle(
-                            color: active ? Colors.white : const Color(0xFF94A3B8),
+                            color: active ? Colors.white : p.textSecondary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -876,18 +889,20 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     });
   }
 
-  Widget _buildSection4() {
+  Widget _buildSection4(FleetOpPalette p) {
     return Obx(() {
       return _buildCardShell(
-        dotColor: const Color(0xFFA855F7),
+        p,
+        dotColor: p.purple,
         title: 'section4_status_notes'.tr,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Slot Operational Status
-            _buildFieldLabel('slot_operational_status'.tr),
+            _buildFieldLabel(p, 'slot_operational_status'.tr),
             const SizedBox(height: 6),
             _buildDropdown(
+              p,
               value: controller.selectedStatus.value,
               hint: 'slot_operational_status'.tr,
               items: ScheduleSlotController.statusOptions
@@ -905,18 +920,20 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
             const SizedBox(height: 14),
 
             // Custom Slot Label (Optional / Auto-generated)
-            _buildFieldLabel('${'custom_slot_label'.tr} (${'optional_auto_gen'.tr})'),
+            _buildFieldLabel(p, '${'custom_slot_label'.tr} (${'optional_auto_gen'.tr})'),
             const SizedBox(height: 6),
             _buildTextField(
+              p,
               controller: controller.slotNameController,
               hint: 'slot_label_hint'.tr,
             ),
             const SizedBox(height: 14),
 
             // Dispatch & Crew Notes
-            _buildFieldLabel('dispatch_and_crew_notes'.tr),
+            _buildFieldLabel(p, 'dispatch_and_crew_notes'.tr),
             const SizedBox(height: 6),
             _buildTextField(
+              p,
               controller: controller.notesController,
               hint: 'slot_operational_notes_hint'.tr,
               maxLines: 3,
@@ -927,7 +944,7 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     });
   }
 
-  Widget _buildFooterActions() {
+  Widget _buildFooterActions(FleetOpPalette p) {
     return Obx(() {
       final disabled = controller.isSaving.value ||
           controller.isCheckingConflict.value ||
@@ -942,15 +959,15 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Center(
                   child: Text(
                     'cancel'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1028,7 +1045,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     });
   }
 
-  Widget _buildCardShell({
+  Widget _buildCardShell(
+    FleetOpPalette p, {
     required Color dotColor,
     required String title,
     String? subtitle,
@@ -1039,9 +1057,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1057,8 +1076,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -1072,11 +1091,11 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFF334155), height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 14),
           child,
         ],
@@ -1084,29 +1103,29 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     );
   }
 
-  Widget _buildFieldLabel(String text) {
+  Widget _buildFieldLabel(FleetOpPalette p, String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: Color(0xFFCBD5E1),
+      style: TextStyle(
+        color: p.textBody,
         fontSize: 11.5,
         fontWeight: FontWeight.bold,
       ),
     );
   }
 
-  Widget _buildErrorText(String message) {
+  Widget _buildErrorText(FleetOpPalette p, String message) {
     return Padding(
       padding: const EdgeInsets.only(top: 5),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: Color(0xFFF87171), size: 13),
+          Icon(Icons.error_outline_rounded, color: p.redText, size: 13),
           const SizedBox(width: 5),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Color(0xFFF87171),
+              style: TextStyle(
+                color: p.redText,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -1117,7 +1136,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     );
   }
 
-  Widget _buildDropdown({
+  Widget _buildDropdown(
+    FleetOpPalette p, {
     required String? value,
     required String hint,
     required List<DropdownMenuItem<String>> items,
@@ -1130,27 +1150,27 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: enabled
-            ? const Color(0xFF0F172A)
-            : const Color(0xFF0F172A).withValues(alpha: 0.6),
+            ? p.inputBg
+            : p.fieldBg,
         borderRadius: BorderRadius.circular(11),
         border: Border.all(
-          color: hasError ? const Color(0xFFF87171) : const Color(0xFF334155),
+          color: hasError ? p.red : p.inputBorder,
         ),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          dropdownColor: const Color(0xFF0F172A),
+          dropdownColor: p.dialogBg,
           hint: Text(
             hint,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            style: TextStyle(color: p.textMuted, fontSize: 12),
             overflow: TextOverflow.ellipsis,
           ),
-          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+          style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w500),
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: enabled ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+            color: enabled ? p.iconMuted : p.textMuted,
           ),
           items: enabled ? items : const [],
           onChanged: enabled ? onChanged : null,
@@ -1159,7 +1179,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     );
   }
 
-  Widget _buildTimePickerBox({
+  Widget _buildTimePickerBox(
+    FleetOpPalette p, {
     required String time,
     required VoidCallback onTap,
     bool hasError = false,
@@ -1170,10 +1191,10 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: p.inputBg,
           borderRadius: BorderRadius.circular(11),
           border: Border.all(
-            color: hasError ? const Color(0xFFF87171) : const Color(0xFF334155),
+            color: hasError ? p.red : p.inputBorder,
           ),
         ),
         child: Row(
@@ -1181,21 +1202,22 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
           children: [
             Text(
               time,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 13.5,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
               ),
             ),
-            const Icon(Icons.access_time_rounded, color: Color(0xFF94A3B8), size: 17),
+            Icon(Icons.access_time_rounded, color: p.iconMuted, size: 17),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPresetChip({
+  Widget _buildPresetChip(
+    FleetOpPalette p, {
     required String label,
     required bool selected,
     required VoidCallback onTap,
@@ -1206,16 +1228,16 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : const Color(0xFF0F172A),
+          color: selected ? null : p.fieldBg,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected ? Colors.transparent : const Color(0xFF334155),
+            color: selected ? Colors.transparent : p.cardBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : const Color(0xFF94A3B8),
+            color: selected ? Colors.white : p.textSecondary,
             fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
@@ -1224,7 +1246,8 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(
+    FleetOpPalette p, {
     required TextEditingController controller,
     required String hint,
     int maxLines = 1,
@@ -1232,24 +1255,24 @@ class ScheduleSlotView extends GetView<ScheduleSlotController> {
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+      style: TextStyle(color: p.textPrimary, fontSize: 12.5),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+        hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
         filled: true,
-        fillColor: const Color(0xFF0F172A),
+        fillColor: p.inputBg,
         contentPadding: const EdgeInsets.all(12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: BorderSide(color: p.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: BorderSide(color: p.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: Color(0xFF6366F1)),
+          borderSide: BorderSide(color: p.indigo),
         ),
       ),
     );

@@ -7,7 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import '../../utils/advertiser_palette.dart';
 
 class ClientAddressMapPicker extends StatefulWidget {
   final TextEditingController searchController;
@@ -190,12 +190,14 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,10 +209,10 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.location_on_rounded, color: Color(0xFF3B82F6), size: 18),
+                child: Icon(Icons.location_on_rounded, color: p.blue, size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -219,12 +221,12 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                   children: [
                     Text(
                       widget.title ?? 'customer_business_loc_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       widget.subtitle ?? 'search_landmark_pin_sub'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                      style: TextStyle(color: p.textMuted, fontSize: 10),
                     ),
                   ],
                 ),
@@ -233,13 +235,13 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     widget.cityController.text,
-                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.blueText, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
             ],
@@ -257,11 +259,11 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                   TextField(
                     controller: widget.searchController,
                     onChanged: _onSearchQueryChanged,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: widget.searchHint ?? 'search_client_address_hint'.tr,
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+                      prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                       suffixIcon: _isLoadingSearch
                           ? const Padding(
                         padding: EdgeInsets.all(12),
@@ -273,7 +275,7 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                       )
                           : (widget.searchController.text.isNotEmpty
                           ? IconButton(
-                        icon: const Icon(Icons.clear, color: AppColors.textMuted, size: 16),
+                        icon: Icon(Icons.clear, color: p.textMuted, size: 16),
                         onPressed: () {
                           widget.searchController.clear();
                           setState(() {
@@ -284,15 +286,15 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                       )
                           : null),
                       filled: true,
-                      fillColor: const Color(0xFF0F172A),
+                      fillColor: p.fieldBg,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.cardBorder),
+                        borderSide: BorderSide(color: p.cardBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.cardBorder),
+                        borderSide: BorderSide(color: p.cardBorder),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -308,7 +310,7 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
@@ -371,14 +373,14 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+                                color: p.cardBg.withValues(alpha: 0.92),
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppColors.cardBorder),
+                                border: Border.all(color: p.cardBorder),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.touch_app_rounded, color: Color(0xFF60A5FA), size: 12),
+                                  Icon(Icons.touch_app_rounded, color: p.blueText, size: 12),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
@@ -390,7 +392,7 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                                           : 'tap_map_to_set_location'.tr,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: p.textPrimary, fontSize: 9.5, fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
@@ -412,29 +414,29 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                   right: 0,
                   child: Material(
                     elevation: 8,
-                    color: const Color(0xFF1E293B),
+                    color: p.dialogBg,
                     borderRadius: BorderRadius.circular(10),
                     clipBehavior: Clip.antiAlias,
                     child: Container(
                       constraints: const BoxConstraints(maxHeight: 180),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: ListView.separated(
                         shrinkWrap: true,
                         padding: EdgeInsets.zero,
                         itemCount: _predictions.length,
-                        separatorBuilder: (_, _) => const Divider(color: Color(0xFF334155), height: 1),
+                        separatorBuilder: (_, _) => Divider(color: p.cardBorder, height: 1),
                         itemBuilder: (context, index) {
-                          final p = _predictions[index];
+                          final place = _predictions[index];
                           return ListTile(
                             dense: true,
                             visualDensity: VisualDensity.compact,
-                            leading: const Icon(Icons.place_rounded, color: Color(0xFF3B82F6), size: 16),
-                            title: Text(p.name, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                            subtitle: Text(p.formattedAddress, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            onTap: () => _selectPlace(p),
+                            leading: Icon(Icons.place_rounded, color: p.blue, size: 16),
+                            title: Text(place.name, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
+                            subtitle: Text(place.formattedAddress, style: TextStyle(color: p.textMuted, fontSize: 9.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            onTap: () => _selectPlace(place),
                           );
                         },
                       ),
@@ -632,20 +634,20 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
 
           // Structured Address Fields
           Text('street_address_building'.tr,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: widget.addressController,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'office_shop_landmark_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
               filled: true,
-              fillColor: const Color(0xFF0F172A),
+              fillColor: p.fieldBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
             ),
           ),
@@ -658,19 +660,19 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('city_required'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('city_required'.tr, style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     TextField(
                       controller: widget.cityController,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11),
                       decoration: InputDecoration(
                         hintText: 'city'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 10),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
+                        fillColor: p.fieldBg,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
                       ),
                     ),
@@ -682,19 +684,19 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('state_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('state_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     TextField(
                       controller: widget.stateController,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11),
                       decoration: InputDecoration(
                         hintText: 'state_label'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 10),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
+                        fillColor: p.fieldBg,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
                       ),
                     ),
@@ -706,20 +708,20 @@ class _ClientAddressMapPickerState extends State<ClientAddressMapPicker> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('pincode_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text('pincode_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     TextField(
                       controller: widget.pincodeController,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11),
                       decoration: InputDecoration(
                         hintText: 'pincode_label'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 10),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
+                        fillColor: p.fieldBg,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
                       ),
                     ),

@@ -6,6 +6,7 @@ class Step3AnalyticsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: double.infinity,
       height: 280,
@@ -18,12 +19,12 @@ class Step3AnalyticsWidget extends StatelessWidget {
             height: 250,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F1018),
+              color: colors.cardBg,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cardBorder, width: 1.5),
+              border: Border.all(color: colors.cardBorder, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
+                  color: colors.shadowColor,
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -39,9 +40,9 @@ class Step3AnalyticsWidget extends StatelessWidget {
                         height: 90,
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF141622),
+                          color: colors.cardAltBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF1F2235)),
+                          border: Border.all(color: colors.cardAltBorder),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -61,9 +62,9 @@ class Step3AnalyticsWidget extends StatelessWidget {
                         height: 90,
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF141622),
+                          color: colors.cardAltBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF1F2235)),
+                          border: Border.all(color: colors.cardAltBorder),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -89,9 +90,9 @@ class Step3AnalyticsWidget extends StatelessWidget {
                       height: 90,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141622),
+                        color: colors.cardAltBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF1F2235)),
+                        border: Border.all(color: colors.cardAltBorder),
                       ),
                       child: Center(
                         child: SizedBox(
@@ -100,7 +101,7 @@ class Step3AnalyticsWidget extends StatelessWidget {
                           child: CircularProgressIndicator(
                             value: 0.75,
                             strokeWidth: 10,
-                            backgroundColor: const Color(0xFF1F2438),
+                            backgroundColor: colors.indicatorInactive,
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               Color(0xFF3B82F6),
                             ),
@@ -114,9 +115,9 @@ class Step3AnalyticsWidget extends StatelessWidget {
                         height: 90,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF141622),
+                          color: colors.cardAltBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF1F2235)),
+                          border: Border.all(color: colors.cardAltBorder),
                         ),
                         child: CustomPaint(
                           size: const Size(double.infinity, 66),
@@ -138,12 +139,12 @@ class Step3AnalyticsWidget extends StatelessWidget {
               width: 185,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF131520).withOpacity(0.95),
+                color: colors.surface.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF282B40), width: 1.2),
+                border: Border.all(color: colors.cardBorder, width: 1.2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.5),
+                    color: colors.shadowColor,
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),
@@ -153,27 +154,27 @@ class Step3AnalyticsWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Fleet Performance',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: colors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Row(
-                    children: const [
+                    children: [
                       Icon(
                         Icons.north_east_rounded,
-                        color: AppColors.accentGreen,
+                        color: colors.accentGreen,
                         size: 20,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
                         '+28%',
                         style: TextStyle(
-                          color: AppColors.accentGreen,
+                          color: colors.accentGreen,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -181,10 +182,10 @@ class Step3AnalyticsWidget extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'vs last month',
                     style: TextStyle(
-                      color: AppColors.textMuted,
+                      color: colors.textMuted,
                       fontSize: 11,
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 
 enum IncidentType {
   accident,
@@ -204,15 +205,16 @@ extension IncidentSeverityX on IncidentSeverity {
   }
 
   Color get color {
+    final p = DriverPalette.current;
     switch (this) {
       case IncidentSeverity.low:
-        return const Color(0xFF2ECC71);
+        return p.green;
       case IncidentSeverity.medium:
-        return const Color(0xFFFFA726);
+        return p.amber;
       case IncidentSeverity.high:
-        return const Color(0xFFFF7043);
+        return p.isDark ? const Color(0xFFFF7043) : const Color(0xFFEA580C);
       case IncidentSeverity.critical:
-        return const Color(0xFFFF4D4D);
+        return p.red;
     }
   }
 }

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import '../controllers/vehicle_analytics_controller.dart';
 
@@ -12,19 +12,20 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar with Timeframe & Export Action
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Scrollable Content
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFF2563EB),
-                backgroundColor: AppColors.cardBg,
+                color: p.blue,
+                backgroundColor: p.cardBg,
                 onRefresh: () => controller.fetchReportData(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -33,31 +34,31 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Banner
-                      _buildHeaderBanner(),
+                      _buildHeaderBanner(p),
                       const SizedBox(height: 16),
 
                       // 4 Interactive Report Type Cards
-                      _buildReportTypeSelectorCards(),
+                      _buildReportTypeSelectorCards(p),
                       const SizedBox(height: 16),
 
                       // 4 Summary KPI Stat Strip
-                      _buildSummaryKpiStrip(),
+                      _buildSummaryKpiStrip(p),
                       const SizedBox(height: 20),
 
                       // Visual Analytics Section: Donut Efficiency Gauge
-                      _buildEfficiencyScoreCard(),
+                      _buildEfficiencyScoreCard(p),
                       const SizedBox(height: 16),
 
                       // Weekly Gradient Bar Chart with Metric Switchers
-                      _buildWeeklyBarChartCard(),
+                      _buildWeeklyBarChartCard(p),
                       const SizedBox(height: 24),
 
                       // Dynamic Report Data Cards Header & Filters
-                      _buildReportDataFilterBar(),
+                      _buildReportDataFilterBar(p),
                       const SizedBox(height: 12),
 
                       // Dynamic Report List View
-                      _buildDynamicReportList(),
+                      _buildDynamicReportList(p),
                       const SizedBox(height: 60),
                     ],
                   ),
@@ -73,7 +74,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // TOP APP BAR
   // ==========================================
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Column(
@@ -87,8 +88,8 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               Expanded(
                 child: Text(
                   'reports_and_analytics_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -112,16 +113,17 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBg,
+                      color: p.cardBg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: controller.timeframe.value,
                         isExpanded: true,
-                        dropdownColor: AppColors.cardBg,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        dropdownColor: p.dialogBg,
+                        icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                         items: [
                           DropdownMenuItem(value: 'today', child: Text('timeframe_today'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
                           DropdownMenuItem(value: 'week', child: Text('timeframe_this_week'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -178,32 +180,33 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // HEADER BANNER
   // ==========================================
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(FleetOpPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.3), width: 1.2),
+        border: Border.all(color: p.blue.withValues(alpha: 0.3), width: 1.2),
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF2563EB).withValues(alpha: 0.15),
-            AppColors.cardBg,
+            p.blue.withValues(alpha: p.isDark ? 0.15 : 0.08),
+            p.cardBg,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF2563EB).withValues(alpha: 0.2),
+              color: p.bluePillBg,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.analytics_rounded, color: Color(0xFF38BDF8), size: 26),
+            child: Icon(Icons.analytics_rounded, color: p.cyanText, size: 26),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -212,12 +215,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               children: [
                 Row(
                   children: [
-                    Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle)),
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: p.green, shape: BoxShape.circle)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'live_telematics_engine'.tr,
-                        style: const TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -227,14 +230,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 const SizedBox(height: 3),
                 Text(
                   'reports_and_analytics_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'reports_telematics_sub'.tr,
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 11, height: 1.3),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.3),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -249,7 +252,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // 4 INTERACTIVE REPORT TYPE CARDS
   // ==========================================
-  Widget _buildReportTypeSelectorCards() {
+  Widget _buildReportTypeSelectorCards(FleetOpPalette p) {
     return Obx(() {
       final reports = [
         {
@@ -313,15 +316,15 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF38BDF8) : AppColors.cardBorder,
+                  color: isSelected ? p.cyan : p.cardBorder,
                   width: isSelected ? 1.8 : 1.0,
                 ),
                 boxShadow: isSelected
-                    ? [BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.18), blurRadius: 8, offset: const Offset(0, 2))]
-                    : [],
+                    ? [BoxShadow(color: p.cyan.withValues(alpha: 0.18), blurRadius: 8, offset: const Offset(0, 2))]
+                    : p.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,13 +344,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF38BDF8).withValues(alpha: 0.15) : AppColors.background,
+                          color: isSelected ? p.cyan.withValues(alpha: 0.15) : p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           isSelected ? 'card_action_active'.tr : 'card_action_select'.tr,
                           style: TextStyle(
-                            color: isSelected ? const Color(0xFF38BDF8) : Colors.grey.shade500,
+                            color: isSelected ? p.cyanText : p.textMuted,
                             fontSize: 8.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -362,14 +365,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     children: [
                       Text(
                         r['title'] as String,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         r['desc'] as String,
-                        style: TextStyle(color: Colors.grey.shade400, fontSize: 9.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 9.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -384,13 +387,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                           children: [
                             Text(
                               r['count'] as String,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               r['sub'] as String,
-                              style: const TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.greenText, fontSize: 9, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -398,7 +401,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(Icons.chevron_right_rounded, size: 16, color: isSelected ? const Color(0xFF38BDF8) : Colors.grey),
+                      Icon(Icons.chevron_right_rounded, size: 16, color: isSelected ? p.cyanText : p.iconMuted),
                     ],
                   ),
                 ],
@@ -413,7 +416,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // 4 SUMMARY KPI STRIP
   // ==========================================
-  Widget _buildSummaryKpiStrip() {
+  Widget _buildSummaryKpiStrip(FleetOpPalette p) {
     return Obx(() {
       return GridView.count(
         crossAxisCount: 2,
@@ -424,47 +427,52 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         childAspectRatio: 2.1,
         children: [
           _buildKpiBox(
+            p: p,
             title: 'utilization_kpi'.tr,
             value: '${controller.fleetUtilizationRate}%',
             sub: 'on_route_in_depot_sub'.trParams({
               'onRoute': controller.onRouteCount.toString(),
               'inDepot': controller.inDepotCount.toString(),
             }),
-            color: const Color(0xFF38BDF8),
+            color: p.cyanText,
           ),
           _buildKpiBox(
+            p: p,
             title: 'distance_kpi'.tr,
             value: '${controller.totalDistanceKm.toStringAsFixed(1)} ${'km_unit'.tr}',
             sub: 'transit_routes_sub'.tr,
-            color: const Color(0xFF10B981),
+            color: p.greenText,
           ),
           _buildKpiBox(
+            p: p,
             title: 'dispatches_kpi'.tr,
             value: '${controller.trips.length}',
             sub: 'active_completed_trips_sub'.trParams({
               'active': controller.activeTripsCount.toString(),
               'completed': controller.completedTripsCount.toString(),
             }),
-            color: const Color(0xFFA855F7),
+            color: p.purpleText,
           ),
           _buildKpiBox(
+            p: p,
             title: 'telemetry_kpi'.tr,
             value: '${controller.telemetryUnitsOnline}',
             sub: 'live_mqtt_units_sub'.tr,
-            color: const Color(0xFFF59E0B),
+            color: p.amberText,
           ),
         ],
       );
     });
   }
 
-  Widget _buildKpiBox({required String title, required String value, required String sub, required Color color}) {
+  Widget _buildKpiBox({required FleetOpPalette p, required String title, required String value, required String sub, required Color color}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,7 +480,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.grey, fontSize: 9.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -486,7 +494,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           const SizedBox(height: 1),
           Text(
             sub,
-            style: TextStyle(color: Colors.grey.shade500, fontSize: 8.5),
+            style: TextStyle(color: p.textMuted, fontSize: 8.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -498,11 +506,11 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // CHART 1: CIRCULAR FLEET EFFICIENCY SCORE GAUGE
   // ==========================================
-  Widget _buildEfficiencyScoreCard() {
+  Widget _buildEfficiencyScoreCard(FleetOpPalette p) {
     return Obx(() {
       final score = controller.fleetEfficiencyScore;
       final hasData = score != null;
-      final badgeColor = hasData ? const Color(0xFF10B981) : Colors.grey.shade400;
+      final badgeColor = hasData ? p.greenText : p.textMuted;
       final onTime = controller.onTimeRate;
       final gpsOnline = controller.pingReliability;
       final avgSpd = controller.averageSpeed;
@@ -511,9 +519,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -523,7 +532,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 Expanded(
                   child: Text(
                     'fleet_efficiency_score'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -531,7 +540,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 const SizedBox(width: 8),
                 Text(
                   'composite_telematics'.tr,
-                  style: const TextStyle(color: Colors.grey, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -549,6 +558,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     size: const Size(150, 150),
                     painter: _DonutEfficiencyPainter(
                       scorePercentage: ((score ?? 0) / 100.0).clamp(0.0, 1.0),
+                      trackColor: p.divider,
                     ),
                   ),
                   Column(
@@ -556,7 +566,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     children: [
                       Text(
                         hasData ? '$score%' : '—',
-                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: p.textPrimary, fontSize: 28, fontWeight: FontWeight.w900),
                       ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -575,15 +585,15 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 12),
             // Sub-metrics
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildEfficiencySubItem('on_time_dispatch'.tr, onTime != null ? '$onTime%' : '—', const Color(0xFF38BDF8)),
-                _buildEfficiencySubItem('gps_devices_online_label'.tr, gpsOnline != null ? '$gpsOnline%' : '—', const Color(0xFF10B981)),
-                _buildEfficiencySubItem('avg_speed_tab'.tr, avgSpd != null ? '${avgSpd.toStringAsFixed(1)} km/h' : '—', const Color(0xFFA855F7)),
+                _buildEfficiencySubItem(p, 'on_time_dispatch'.tr, onTime != null ? '$onTime%' : '—', p.cyanText),
+                _buildEfficiencySubItem(p, 'gps_devices_online_label'.tr, gpsOnline != null ? '$gpsOnline%' : '—', p.greenText),
+                _buildEfficiencySubItem(p, 'avg_speed_tab'.tr, avgSpd != null ? '${avgSpd.toStringAsFixed(1)} km/h' : '—', p.purpleText),
               ],
             ),
           ],
@@ -592,7 +602,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     });
   }
 
-  Widget _buildEfficiencySubItem(String label, String val, Color valColor) {
+  Widget _buildEfficiencySubItem(FleetOpPalette p, String label, String val, Color valColor) {
     return Expanded(
       child: Column(
         children: [
@@ -603,7 +613,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: Colors.grey, fontSize: 9.5),
+            style: TextStyle(color: p.textMuted, fontSize: 9.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -616,7 +626,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // CHART 2: WEEKLY GRADIENT BAR CHART (LIVE ENGINE)
   // ==========================================
-  Widget _buildWeeklyBarChartCard() {
+  Widget _buildWeeklyBarChartCard(FleetOpPalette p) {
     return Obx(() {
       final points = controller.chartData;
       final maxVal = controller.maxChartValue;
@@ -629,9 +639,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,14 +656,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     children: [
                       Text(
                         'weekly_performance_trend'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'tap_bar_inspect_telematics'.tr,
-                        style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+                        style: TextStyle(color: p.textMuted, fontSize: 10),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -665,13 +676,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+                color: p.bluePillBg,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.4)),
+                border: Border.all(color: p.blue.withValues(alpha: 0.4)),
               ),
               child: Text(
                 'live_visualizer'.tr,
-                style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 9, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.cyanText, fontSize: 9, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(height: 14),
@@ -681,13 +692,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildMetricTab('distance', 'distance_km_tab'.tr),
+                  _buildMetricTab(p, 'distance', 'distance_km_tab'.tr),
                   const SizedBox(width: 6),
-                  _buildMetricTab('speed', 'avg_speed_tab'.tr),
+                  _buildMetricTab(p, 'speed', 'avg_speed_tab'.tr),
                   const SizedBox(width: 6),
-                  _buildMetricTab('trips', 'trips_count_tab'.tr),
+                  _buildMetricTab(p, 'trips', 'trips_count_tab'.tr),
                   const SizedBox(width: 6),
-                  _buildMetricTab('efficiency', 'efficiency_pct_tab'.tr),
+                  _buildMetricTab(p, 'efficiency', 'efficiency_pct_tab'.tr),
                 ],
               ),
             ),
@@ -697,9 +708,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -707,7 +718,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       'telematics_reading'.trParams({'day': selectedPoint.label}),
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -717,7 +728,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                     selectedPoint.value == null
                         ? 'no_data_label'.tr
                         : '${selectedPoint.value} ${selectedPoint.unit}${selectedPoint.isPeak ? " ${"reading_peak".tr}" : ""}',
-                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.cyanText, fontSize: 11.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -734,7 +745,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: List.generate(points.length, (i) {
                         return Expanded(
-                          child: _buildChartBarColumn(points[i], i, selectedIdx == i, maxVal),
+                          child: _buildChartBarColumn(p, points[i], i, selectedIdx == i, maxVal),
                         );
                       }),
                     )
@@ -745,14 +756,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                         children: List.generate(points.length, (i) {
                           return SizedBox(
                             width: 44,
-                            child: _buildChartBarColumn(points[i], i, selectedIdx == i, maxVal),
+                            child: _buildChartBarColumn(p, points[i], i, selectedIdx == i, maxVal),
                           );
                         }),
                       ),
                     ),
             ),
             const SizedBox(height: 12),
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -778,7 +789,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                               : (controller.tripsLoading.value
                                   ? 'analytics.loading_trips'.tr
                                   : 'analytics.based_on_started_trips'.tr),
-                          style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -794,7 +805,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                           'unit': selectedPoint.unit,
                         })
                       : 'analytics.peak_none'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -804,8 +815,8 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     });
   }
 
-  Widget _buildChartBarColumn(DailyMetricPoint p, int i, bool isSelected, double maxVal) {
-    final val = p.value;
+  Widget _buildChartBarColumn(FleetOpPalette p, DailyMetricPoint pt, int i, bool isSelected, double maxVal) {
+    final val = pt.value;
     final double barHeight = (maxVal > 0 && val != null && val > 0)
         ? (100 * (val / maxVal).clamp(0.02, 1.0))
         : 0.0;
@@ -817,12 +828,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (p.isPeak)
+            if (pt.isPeak)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
                 margin: const EdgeInsets.only(bottom: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB),
+                  color: p.blue,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text('peak_badge_caps'.tr, style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
@@ -837,14 +848,14 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               height: barHeight,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: p.gradientColors,
+                  colors: pt.gradientColors,
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                 ),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                border: isSelected && barHeight > 0 ? Border.all(color: Colors.white, width: 1.5) : null,
+                border: isSelected && barHeight > 0 ? Border.all(color: p.textPrimary, width: 1.5) : null,
                 boxShadow: isSelected && barHeight > 0
-                    ? [BoxShadow(color: p.gradientColors.last.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, -2))]
+                    ? [BoxShadow(color: pt.gradientColors.last.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, -2))]
                     : [],
               ),
               child: (val != null && val > 0)
@@ -862,9 +873,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
             ),
             const SizedBox(height: 6),
             Text(
-              p.label,
+              pt.label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.grey.shade400,
+                color: isSelected ? p.textPrimary : p.textMuted,
                 fontSize: 9.5,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
@@ -877,7 +888,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     );
   }
 
-  Widget _buildMetricTab(String key, String label) {
+  Widget _buildMetricTab(FleetOpPalette p, String key, String label) {
     final isSelected = controller.chartMetric.value == key;
     return GestureDetector(
       onTap: () => controller.chartMetric.value = key,
@@ -885,16 +896,16 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2563EB) : AppColors.background,
+          color: isSelected ? p.blue : p.fieldBg,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? const Color(0xFF2563EB) : AppColors.cardBorder,
+            color: isSelected ? p.blue : p.cardBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.grey.shade400,
+            color: isSelected ? Colors.white : p.textSecondary,
             fontSize: 10.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -906,7 +917,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   // ==========================================
   // DYNAMIC REPORT TABLE / REGISTRY VIEW
   // ==========================================
-  Widget _buildReportDataFilterBar() {
+  Widget _buildReportDataFilterBar(FleetOpPalette p) {
     return Obx(() {
       final repType = controller.selectedReportType.value;
       String title = 'vehicle_telematics_registry'.tr;
@@ -923,7 +934,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -931,7 +942,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               const SizedBox(width: 8),
               Text(
                 _getRecordCountText(),
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
+                style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -947,16 +958,17 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.selectedFleetId.value,
-                      dropdownColor: AppColors.cardBg,
+                      dropdownColor: p.dialogBg,
+                      icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
                       isExpanded: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11),
                       items: [
                         DropdownMenuItem(
                           value: 'all',
@@ -989,16 +1001,17 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   height: 34,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.selectedStatus.value,
-                      dropdownColor: AppColors.cardBg,
+                      dropdownColor: p.dialogBg,
+                      icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
                       isExpanded: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11),
                       items: [
                         DropdownMenuItem(value: 'all', child: Text('all_statuses'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
                         DropdownMenuItem(value: 'on_route', child: Text('on_route_active'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -1034,33 +1047,33 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     }
   }
 
-  Widget _buildDynamicReportList() {
+  Widget _buildDynamicReportList(FleetOpPalette p) {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(child: CircularProgressIndicator(color: Color(0xFF2563EB))),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Center(child: CircularProgressIndicator(color: p.blue)),
         );
       }
 
       switch (controller.selectedReportType.value) {
         case 'driver':
-          return _buildDriverReportList();
+          return _buildDriverReportList(p);
         case 'trip':
-          return _buildTripReportList();
+          return _buildTripReportList(p);
         case 'fuel':
-          return _buildFuelReportList();
+          return _buildFuelReportList(p);
         case 'vehicle':
         default:
-          return _buildVehicleReportList();
+          return _buildVehicleReportList(p);
       }
     });
   }
 
   // 1. VEHICLE REPORT LIST
-  Widget _buildVehicleReportList() {
+  Widget _buildVehicleReportList(FleetOpPalette p) {
     final list = controller.filteredVehicles;
-    if (list.isEmpty) return _buildEmptyState('no_vehicles_match_filters'.tr);
+    if (list.isEmpty) return _buildEmptyState(p, 'no_vehicles_match_filters'.tr);
 
     return ListView.separated(
       shrinkWrap: true,
@@ -1081,9 +1094,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1094,12 +1108,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 18),
+                        Icon(Icons.directions_bus_rounded, color: p.cyanText, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             v.registrationNumber,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1111,17 +1125,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                          : Colors.grey.withValues(alpha: 0.15),
+                      color: isActive ? p.greenPillBg : p.elevatedBg,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       v.status.toUpperCase(),
                       style: TextStyle(
-                        color: isActive
-                            ? const Color(0xFF10B981)
-                            : Colors.grey.shade400,
+                        color: isActive ? p.greenText : p.textSecondary,
                         fontSize: 9.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1134,7 +1144,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               const SizedBox(height: 8),
               Text(
                 '$modelYearText$depotPart',
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1145,12 +1155,12 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.wifi, size: 13, color: isGpsOnline ? const Color(0xFF10B981) : Colors.grey.shade400),
+                        Icon(Icons.wifi, size: 13, color: isGpsOnline ? p.green : p.textMuted),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             isGpsOnline ? 'gps_online'.tr : 'standby'.tr,
-                            style: TextStyle(color: isGpsOnline ? const Color(0xFF10B981) : Colors.grey.shade400, fontSize: 10.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: isGpsOnline ? p.greenText : p.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1161,7 +1171,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   const SizedBox(width: 8),
                   Text(
                     '${'speed'.tr}: ${v.speedKmh != null ? '${v.speedKmh!.toStringAsFixed(0)} km/h' : '—'}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1175,9 +1185,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   }
 
   // 2. DRIVER REPORT LIST
-  Widget _buildDriverReportList() {
+  Widget _buildDriverReportList(FleetOpPalette p) {
     final list = controller.filteredDrivers;
-    if (list.isEmpty) return _buildEmptyState('no_drivers_match_filters'.tr);
+    if (list.isEmpty) return _buildEmptyState(p, 'no_drivers_match_filters'.tr);
 
     return ListView.separated(
       shrinkWrap: true,
@@ -1190,19 +1200,20 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF059669).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.person, color: Color(0xFF10B981), size: 20),
+                child: Icon(Icons.person, color: p.greenText, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1211,21 +1222,21 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   children: [
                     Text(
                       d.name,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${'lic_short'.tr}: ${d.licenseNumber.isNotEmpty ? d.licenseNumber : d.badgeId} • ${'bus_short'.tr}: ${d.assignedVehicleReg ?? 'none'.tr}',
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${'status'.tr}: ${d.status.toUpperCase()}',
-                      style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1235,7 +1246,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               if (d.phone.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 IconButton(
-                  icon: const Icon(Icons.phone, color: Color(0xFF10B981), size: 18),
+                  icon: Icon(Icons.phone, color: p.green, size: 18),
                   onPressed: () async {
                     final uri = Uri.parse('tel:${d.phone}');
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
@@ -1250,9 +1261,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   }
 
   // 3. TRIP REPORT LIST
-  Widget _buildTripReportList() {
+  Widget _buildTripReportList(FleetOpPalette p) {
     final list = controller.filteredTrips;
-    if (list.isEmpty) return _buildEmptyState('no_trips_match_filters'.tr);
+    if (list.isEmpty) return _buildEmptyState(p, 'no_trips_match_filters'.tr);
 
     return ListView.separated(
       shrinkWrap: true,
@@ -1266,9 +1277,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1279,7 +1291,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       t.code.isNotEmpty ? t.code : 'trip_num_hash'.trParams({'id': t.id}),
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1288,17 +1300,13 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: isCompleted
-                          ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                          : const Color(0xFF7C3AED).withValues(alpha: 0.15),
+                      color: isCompleted ? p.greenPillBg : p.purplePillBg,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       t.status.toUpperCase(),
                       style: TextStyle(
-                        color: isCompleted
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFC084FC),
+                        color: isCompleted ? p.greenText : p.purpleText,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1311,7 +1319,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
               const SizedBox(height: 6),
               Text(
                 '${'route'.tr}: ${t.route?.name ?? '—'} • ${'vehicle'.tr}: ${t.vehicle?.busNumber ?? t.vehicleId ?? '—'}',
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1322,7 +1330,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       '${t.origin} ➔ ${t.destination}',
-                      style: TextStyle(color: Colors.grey.shade300, fontSize: 10.5),
+                      style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1330,7 +1338,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   const SizedBox(width: 8),
                   Text(
                     '${t.distanceKm.toStringAsFixed(1)} ${'km_unit'.tr}',
-                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.cyanText, fontSize: 11, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1344,9 +1352,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
   }
 
   // 4. FUEL / EV REPORT LIST
-  Widget _buildFuelReportList() {
+  Widget _buildFuelReportList(FleetOpPalette p) {
     final list = controller.filteredVehicles;
-    if (list.isEmpty) return _buildEmptyState('no_fleet_units_fuel'.tr);
+    if (list.isEmpty) return _buildEmptyState(p, 'no_fleet_units_fuel'.tr);
 
     return ListView.separated(
       shrinkWrap: true,
@@ -1366,9 +1374,10 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1379,7 +1388,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       v.registrationNumber,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1387,7 +1396,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   const SizedBox(width: 8),
                   Text(
                     v.fuelType.isNotEmpty ? v.fuelType.toUpperCase() : '—',
-                    style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 10.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1400,7 +1409,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       'battery_soc_energy_health'.tr,
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1408,7 +1417,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   const SizedBox(width: 8),
                   Text(
                     battery != null ? '$battery%' : '—',
-                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1419,8 +1428,8 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: battery != null ? (battery / 100).clamp(0.0, 1.0) : 0.0,
-                  backgroundColor: AppColors.background,
-                  color: (battery ?? 0) > 20 || battery == null ? const Color(0xFF10B981) : Colors.redAccent,
+                  backgroundColor: p.fieldBg,
+                  color: (battery ?? 0) > 20 || battery == null ? p.green : p.red,
                   minHeight: 6,
                 ),
               ),
@@ -1431,7 +1440,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       'efficiency_value_label'.trParams({'val': effStr}),
-                      style: const TextStyle(color: Colors.grey, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1440,7 +1449,7 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
                   Expanded(
                     child: Text(
                       'telematics_status_label'.trParams({'status': healthStr}),
-                      style: const TextStyle(color: Color(0xFF10B981), fontSize: 10.5, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: p.greenText, fontSize: 10.5, fontWeight: FontWeight.w600),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
@@ -1455,17 +1464,18 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
     );
   }
 
-  Widget _buildEmptyState(String msg) {
+  Widget _buildEmptyState(FleetOpPalette p, String msg) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Center(
-        child: Text(msg, style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+        child: Text(msg, style: TextStyle(color: p.textMuted, fontSize: 12)),
       ),
     );
   }
@@ -1476,8 +1486,9 @@ class VehicleAnalyticsView extends GetView<VehicleAnalyticsController> {
 // ==========================================
 class _DonutEfficiencyPainter extends CustomPainter {
   final double scorePercentage;
+  final Color trackColor;
 
-  _DonutEfficiencyPainter({required this.scorePercentage});
+  _DonutEfficiencyPainter({required this.scorePercentage, required this.trackColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1487,7 +1498,7 @@ class _DonutEfficiencyPainter extends CustomPainter {
 
     // Track Background Circle
     final bgPaint = Paint()
-      ..color = const Color(0xFF1C1F2E)
+      ..color = trackColor
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
     canvas.drawCircle(center, radius, bgPaint);
@@ -1518,6 +1529,7 @@ class _DonutEfficiencyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DonutEfficiencyPainter oldDelegate) {
-    return oldDelegate.scorePercentage != scorePercentage;
+    return oldDelegate.scorePercentage != scorePercentage ||
+        oldDelegate.trackColor != trackColor;
   }
 }

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class RoutesListController extends GetxController {
   final RxList<RouteItemModel> routes = <RouteItemModel>[].obs;
@@ -135,10 +136,11 @@ class RoutesListController extends GetxController {
 
   void openRejectDialog(RouteItemModel route) {
     final reasonController = TextEditingController();
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'reject_transit_route_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -147,29 +149,29 @@ class RoutesListController extends GetxController {
           children: [
             Text(
               '${'specify_rejection_reason_msg'.tr} "${route.name}":',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+              style: TextStyle(color: p.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'route_reject_reason_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
+                fillColor: p.inputBg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                  borderSide: BorderSide(color: p.indigo),
                 ),
               ),
             ),
@@ -178,7 +180,7 @@ class RoutesListController extends GetxController {
       ),
       confirm: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFF43F5E),
+          backgroundColor: p.rose,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () async {
@@ -216,22 +218,23 @@ class RoutesListController extends GetxController {
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),
-        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+        child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary)),
       ),
     );
   }
 
   void confirmDeleteRoute(RouteItemModel route) {
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'delete_transit_route_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: const Color(0xFF1E293B),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 12,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
           'delete_route_confirm_msg'.trParams({'name': route.name, 'code': route.displayCode}),
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
           textAlign: TextAlign.center,
         ),
       ),

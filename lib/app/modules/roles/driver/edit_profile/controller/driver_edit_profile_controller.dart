@@ -9,6 +9,7 @@ import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/controller/driver_profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/translations/models/language_model.dart';
 import 'package:vmovexa/app/translations/services/localization_service.dart';
 
@@ -241,12 +242,13 @@ class DriverEditProfileController extends GetxController {
 
   void changePhoto() {
     if (isUploadingPhoto.value || isRemovingPhoto.value) return;
+    final p = DriverPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -257,10 +259,10 @@ class DriverEditProfileController extends GetxController {
               children: [
                 Text(
                   'upload_profile_photo'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.textSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -268,21 +270,21 @@ class DriverEditProfileController extends GetxController {
             const SizedBox(height: 4),
             Text(
               'select_photo_source'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x26B042FF),
+                  color: p.purple.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFFB042FF), size: 22),
+                child: Icon(Icons.camera_alt_rounded, color: p.purpleText, size: 22),
               ),
-              title: Text('take_photo_camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('capture_photo_instantly'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('take_photo_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('capture_photo_instantly'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.iconMuted, size: 20),
               onTap: () {
                 Get.back();
                 pickAndUploadImage(ImageSource.camera);
@@ -293,14 +295,14 @@ class DriverEditProfileController extends GetxController {
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x2610B981),
+                  color: p.green.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 22),
+                child: Icon(Icons.photo_library_rounded, color: p.greenText, size: 22),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('pick_image_device_photos'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 11)),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('pick_image_device_photos'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.iconMuted, size: 20),
               onTap: () {
                 Get.back();
                 pickAndUploadImage(ImageSource.gallery);

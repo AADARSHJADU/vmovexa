@@ -16,6 +16,7 @@ import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import '../models/advertiser_ad_config.dart';
 
 class CreateCampaignController extends GetxController {
@@ -167,7 +168,14 @@ class CreateCampaignController extends GetxController {
       hour: int.tryParse(parts.isNotEmpty ? parts[0] : '8') ?? 8,
       minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
     );
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
+    );
     if (picked != null) {
       ad.slotStart.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -184,7 +192,14 @@ class CreateCampaignController extends GetxController {
       hour: int.tryParse(parts.isNotEmpty ? parts[0] : '22') ?? 22,
       minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
     );
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
+    );
     if (picked != null) {
       ad.slotEnd.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -203,6 +218,10 @@ class CreateCampaignController extends GetxController {
       initialDate: ad.startDate.value.isBefore(today) ? today : ad.startDate.value,
       firstDate: today,
       lastDate: DateTime(now.year + 2),
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
     );
     if (picked != null) {
       ad.startDate.value = picked;
@@ -223,6 +242,10 @@ class CreateCampaignController extends GetxController {
       initialDate: ad.endDate.value.isBefore(minDate) ? minDate : ad.endDate.value,
       firstDate: minDate,
       lastDate: DateTime(DateTime.now().year + 2),
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
     );
     if (picked != null) {
       ad.endDate.value = picked;
@@ -1298,6 +1321,10 @@ class CreateCampaignController extends GetxController {
     final picked = await showTimePicker(
       context: context,
       initialTime: startTime.value,
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
     );
     if (picked != null) {
       startTime.value = picked;
@@ -1312,6 +1339,10 @@ class CreateCampaignController extends GetxController {
     final picked = await showTimePicker(
       context: context,
       initialTime: endTime.value,
+      builder: (ctx, child) => Theme(
+        data: ctx.adv.pickerTheme(ctx),
+        child: child!,
+      ),
     );
     if (picked != null) {
       endTime.value = picked;

@@ -6,6 +6,7 @@ import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/driver_staff/views/driver_staff_view.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
@@ -542,7 +543,14 @@ class ScheduleSlotController extends GetxController {
 
   Future<void> pickStartTime(BuildContext context) async {
     final initial = _parseTime(startTime.value);
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) => Theme(
+        data: FleetOpPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
+    );
     if (picked != null) {
       startTime.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -554,7 +562,14 @@ class ScheduleSlotController extends GetxController {
 
   Future<void> pickEndTime(BuildContext context) async {
     final initial = _parseTime(endTime.value);
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) => Theme(
+        data: FleetOpPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
+    );
     if (picked != null) {
       endTime.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -731,19 +746,22 @@ class ScheduleSlotController extends GetxController {
 
   void goToDriversRoster() {
     Get.to(
-      () => Scaffold(
-        backgroundColor: const Color(0xFF0A0B14),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF0A0B14),
-          elevation: 0,
-          iconTheme: const IconThemeData(color: Colors.white),
-          title: Text(
-            'drivers_roster'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+      () {
+        final p = FleetOpPalette.current;
+        return Scaffold(
+          backgroundColor: p.bg,
+          appBar: AppBar(
+            backgroundColor: p.bg,
+            elevation: 0,
+            iconTheme: IconThemeData(color: p.iconPrimary),
+            title: Text(
+              'drivers_roster'.tr,
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+            ),
           ),
-        ),
-        body: const SafeArea(child: DriverStaffListView()),
-      ),
+          body: const SafeArea(child: DriverStaffListView()),
+        );
+      },
     )?.then((_) => _fetchDrivers());
   }
 

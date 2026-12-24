@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/vehicle_slot_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controllers/vehicle_slots_controller.dart';
 
@@ -10,24 +10,25 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Text(
           'vehicle_slots_timetable'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary),
             tooltip: 'refresh_slots'.tr,
             onPressed: () => controller.loadSlots(),
           ),
@@ -74,11 +75,12 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: controller.loadSlots,
-          color: const Color(0xFF6366F1),
+          color: p.indigo,
+          backgroundColor: p.cardBg,
           child: Column(
             children: [
               // 4 Stat Strip
-              _buildStatsStrip(),
+              _buildStatsStrip(p),
 
               // Search & View / Timetable Filter Bar
               Padding(
@@ -91,33 +93,33 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                         final hasQuery = controller.searchQuery.value.isNotEmpty;
                         return TextField(
                           controller: controller.searchController,
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13),
                           onChanged: controller.onSearchChanged,
                           decoration: InputDecoration(
                             hintText: 'search_slots_hint'.tr,
-                            hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                            prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                            hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+                            prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                             suffixIcon: hasQuery
                                 ? IconButton(
-                                    icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                                    icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                                     onPressed: controller.clearSearch,
                                   )
                                 : null,
                             filled: true,
-                            fillColor: const Color(0xFF1E293B),
+                            fillColor: p.inputBg,
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(vertical: 10),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                              borderSide: BorderSide(color: p.inputBorder),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                              borderSide: BorderSide(color: p.inputBorder),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                              borderSide: BorderSide(color: p.indigo),
                             ),
                           ),
                         );
@@ -138,9 +140,9 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                           Container(
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.cardBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: p.cardBorder),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -157,7 +159,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                       ),
                                       child: Icon(
                                         Icons.view_agenda_outlined,
-                                        color: isList ? Colors.white : const Color(0xFF94A3B8),
+                                        color: isList ? Colors.white : p.iconMuted,
                                         size: 16,
                                       ),
                                     ),
@@ -175,7 +177,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                       ),
                                       child: Icon(
                                         Icons.grid_view_rounded,
-                                        color: isGrid ? Colors.white : const Color(0xFF94A3B8),
+                                        color: isGrid ? Colors.white : p.iconMuted,
                                         size: 16,
                                       ),
                                     ),
@@ -193,12 +195,12 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
                                 gradient: isTimetable ? AppTheme.primaryGradient : null,
-                                color: isTimetable ? null : const Color(0xFF1E293B),
+                                color: isTimetable ? null : p.cardBg,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isTimetable
                                       ? Colors.transparent
-                                      : const Color(0xFF334155),
+                                      : p.cardBorder,
                                 ),
                               ),
                               child: Row(
@@ -207,13 +209,13 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                   Icon(
                                     Icons.schedule_rounded,
                                     size: 15,
-                                    color: isTimetable ? Colors.white : const Color(0xFF94A3B8),
+                                    color: isTimetable ? Colors.white : p.iconMuted,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     'timetable_view_btn'.tr,
                                     style: TextStyle(
-                                      color: isTimetable ? Colors.white : const Color(0xFFCBD5E1),
+                                      color: isTimetable ? Colors.white : p.textBody,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -230,7 +232,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
               ),
 
               // Filter Tabs
-              _buildFilterTabs(),
+              _buildFilterTabs(p),
 
               const SizedBox(height: 4),
 
@@ -238,18 +240,18 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
               Expanded(
                 child: Obx(() {
                   if (controller.isLoading.value) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                    return Center(
+                      child: CircularProgressIndicator(color: p.indigo),
                     );
                   }
 
                   if (controller.viewMode.value == 'timetable') {
-                    return _buildTimetableMatrixView();
+                    return _buildTimetableMatrixView(p);
                   }
 
                   final list = controller.paginatedSlots;
                   if (list.isEmpty) {
-                    return _buildEmptyState();
+                    return _buildEmptyState(p);
                   }
 
                   final isGrid = controller.viewMode.value == 'grid';
@@ -263,7 +265,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                 itemCount: list.length,
                                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                                 itemBuilder: (context, index) {
-                                  return _buildSlotCard(list[index]);
+                                  return _buildSlotCard(p, list[index]);
                                 },
                               )
                             : ListView.separated(
@@ -271,13 +273,13 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                 itemCount: list.length,
                                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                                 itemBuilder: (context, index) {
-                                  return _buildSlotTableRowCard(list[index]);
+                                  return _buildSlotTableRowCard(p, list[index]);
                                 },
                               ),
                       ),
 
                       // Pagination Controls
-                      _buildPaginationBar(),
+                      _buildPaginationBar(p),
                     ],
                   );
                 }),
@@ -289,33 +291,33 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildStatsStrip() {
+  Widget _buildStatsStrip(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: const Color(0xFF0F172A),
+      color: p.bg,
       child: Obx(() {
         return Row(
           children: [
-            _buildStatItem('total_slots'.tr, '${controller.totalCount.value}', const Color(0xFF94A3B8)),
-            _buildStatDivider(),
-            _buildStatItem('active'.tr, '${controller.activeCount.value}', const Color(0xFF10B981)),
-            _buildStatDivider(),
-            _buildStatItem('shift_morning_peak'.tr, '${controller.morningPeakCount.value}', const Color(0xFFF59E0B)),
-            _buildStatDivider(),
-            _buildStatItem('shift_evening_peak'.tr, '${controller.eveningPeakCount.value}', const Color(0xFF6366F1)),
+            _buildStatItem(p, 'total_slots'.tr, '${controller.totalCount.value}', p.textSecondary),
+            _buildStatDivider(p),
+            _buildStatItem(p, 'active'.tr, '${controller.activeCount.value}', p.greenText),
+            _buildStatDivider(p),
+            _buildStatItem(p, 'shift_morning_peak'.tr, '${controller.morningPeakCount.value}', p.amberText),
+            _buildStatDivider(p),
+            _buildStatItem(p, 'shift_evening_peak'.tr, '${controller.eveningPeakCount.value}', p.indigoText),
           ],
         );
       }),
     );
   }
 
-  Widget _buildStatItem(String label, String value, Color color) {
+  Widget _buildStatItem(FleetOpPalette p, String label, String value, Color color) {
     return Expanded(
       child: Column(
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.w600),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -333,15 +335,15 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildStatDivider() {
+  Widget _buildStatDivider(FleetOpPalette p) {
     return Container(
       width: 1,
       height: 24,
-      color: const Color(0xFF334155),
+      color: p.divider,
     );
   }
 
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(FleetOpPalette p) {
     return Obx(() {
       final active = controller.activeTab.value;
 
@@ -359,16 +361,16 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
-                  color: isSelected ? null : const Color(0xFF1E293B),
+                  color: isSelected ? null : p.cardBg,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                    color: isSelected ? Colors.transparent : p.cardBorder,
                   ),
                 ),
                 child: Text(
                   controller.tabLabel(tab),
                   style: TextStyle(
-                    color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                    color: isSelected ? Colors.white : p.textSecondary,
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -382,7 +384,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
   }
 
   /// Table-aligned Detailed Row Card (View Mode: 'list')
-  Widget _buildSlotTableRowCard(VehicleSlotModel slot) {
+  Widget _buildSlotTableRowCard(FleetOpPalette p, VehicleSlotModel slot) {
     final isPaused = slot.status == 'paused';
     final busLabel = slot.displayVehicleNumber;
     final routeLabel = slot.routeName ?? '${'corridor_route_prefix'.tr}${slot.routeId}';
@@ -395,13 +397,14 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isPaused
-                  ? const Color(0xFFF59E0B).withValues(alpha: 0.35)
-                  : const Color(0xFF334155),
+                  ? p.amber.withValues(alpha: 0.4)
+                  : p.cardBorder,
             ),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,8 +432,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                             Flexible(
                               child: Text(
                                 busLabel,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'monospace',
@@ -443,7 +446,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                               Flexible(
                                 child: Text(
                                   '(${slot.vehicleModel})',
-                                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -453,8 +456,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                         const SizedBox(height: 2),
                         Text(
                           '${slot.slotName} • ${slot.slotCode}',
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 10.5,
                             fontFamily: 'monospace',
                             fontWeight: FontWeight.w600,
@@ -466,8 +469,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  _buildStatusPill(slot.status),
-                  _buildSlotActionMenu(slot),
+                  _buildStatusPill(p, slot.status),
+                  _buildSlotActionMenu(p, slot),
                 ],
               ),
 
@@ -477,21 +480,22 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.alt_route_rounded, color: Color(0xFF38BDF8), size: 15),
+                        Icon(Icons.alt_route_rounded, color: p.lightBlue, size: 15),
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
                             routeLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -503,13 +507,13 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF334155),
+                              color: p.elevatedBg,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               slot.routeCode!,
-                              style: const TextStyle(
-                                color: Color(0xFFCBD5E1),
+                              style: TextStyle(
+                                color: p.textBody,
                                 fontSize: 10,
                                 fontFamily: 'monospace',
                               ),
@@ -526,7 +530,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                           Expanded(
                             child: Text(
                               '${slot.routeStartPoint ?? '—'} → ${slot.routeEndPoint ?? '—'}',
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                              style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -543,21 +547,21 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
               // Row 3: Shift Badge + Timings + Driver + Quick Action Links
               Row(
                 children: [
-                  _buildShiftBadge(slot.shiftType),
+                  _buildShiftBadge(p, slot.shiftType),
                   const SizedBox(width: 8),
-                  const Icon(Icons.schedule_rounded, color: Color(0xFF94A3B8), size: 13),
+                  Icon(Icons.schedule_rounded, color: p.iconMuted, size: 13),
                   const SizedBox(width: 4),
                   Text(
                     '${slot.startTime} - ${slot.endTime}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const Spacer(),
-                  _buildOperatingDaysPill(slot),
+                  _buildOperatingDaysPill(p, slot),
                 ],
               ),
 
@@ -565,17 +569,18 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
 
               Row(
                 children: [
-                  const Icon(Icons.person_outline_rounded, color: Color(0xFF94A3B8), size: 14),
+                  Icon(Icons.person_outline_rounded, color: p.iconMuted, size: 14),
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       slot.driverName ?? 'unassigned_driver'.tr,
-                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5),
+                      style: TextStyle(color: p.textBody, fontSize: 11.5),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   // Explicit View Details & Edit Schedule Quick Actions
                   _buildMiniActionChip(
+                    p,
                     icon: Icons.visibility_outlined,
                     label: 'view_details'.tr,
                     useGradient: false,
@@ -584,6 +589,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                   if (controller.canUpdate) ...[
                     const SizedBox(width: 6),
                     _buildMiniActionChip(
+                      p,
                       icon: Icons.edit_outlined,
                       label: 'edit_label'.tr,
                       useGradient: true,
@@ -600,11 +606,12 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
   }
 
   /// Compact Grid Card (View Mode: 'grid')
-  Widget _buildSlotCard(VehicleSlotModel slot) {
-    return _buildSlotTableRowCard(slot);
+  Widget _buildSlotCard(FleetOpPalette p, VehicleSlotModel slot) {
+    return _buildSlotTableRowCard(p, slot);
   }
 
-  Widget _buildMiniActionChip({
+  Widget _buildMiniActionChip(
+    FleetOpPalette p, {
     required IconData icon,
     required String label,
     required bool useGradient,
@@ -616,21 +623,21 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
           gradient: useGradient ? AppTheme.primaryGradient : null,
-          color: useGradient ? null : const Color(0xFF0F172A),
+          color: useGradient ? null : p.fieldBg,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(
-            color: useGradient ? Colors.transparent : const Color(0xFF334155),
+            color: useGradient ? Colors.transparent : p.cardBorder,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12, color: useGradient ? Colors.white : const Color(0xFF38BDF8)),
+            Icon(icon, size: 12, color: useGradient ? Colors.white : p.lightBlue),
             const SizedBox(width: 4),
             Text(
               label,
               style: TextStyle(
-                color: useGradient ? Colors.white : const Color(0xFFCBD5E1),
+                color: useGradient ? Colors.white : p.textBody,
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -641,25 +648,25 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildOperatingDaysPill(VehicleSlotModel slot) {
+  Widget _buildOperatingDaysPill(FleetOpPalette p, VehicleSlotModel slot) {
     final isAll = slot.operatingDays.trim().toUpperCase() == 'ALL';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
         color: isAll
-            ? const Color(0xFF10B981).withValues(alpha: 0.14)
-            : const Color(0xFF0F172A),
+            ? p.greenPillBg
+            : p.fieldBg,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: isAll
-              ? const Color(0xFF10B981).withValues(alpha: 0.3)
-              : const Color(0xFF334155),
+              ? p.green.withValues(alpha: 0.35)
+              : p.cardBorder,
         ),
       ),
       child: Text(
         isAll ? 'all_7_days'.tr : slot.operatingDays,
         style: TextStyle(
-          color: isAll ? const Color(0xFF34D399) : const Color(0xFF94A3B8),
+          color: isAll ? p.greenText : p.textSecondary,
           fontSize: 9.5,
           fontWeight: FontWeight.bold,
         ),
@@ -669,14 +676,14 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildSlotActionMenu(VehicleSlotModel slot) {
+  Widget _buildSlotActionMenu(FleetOpPalette p, VehicleSlotModel slot) {
     final isPaused = slot.status == 'paused';
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF94A3B8), size: 20),
-      color: const Color(0xFF0F172A),
+      icon: Icon(Icons.more_vert_rounded, color: p.iconMuted, size: 20),
+      color: p.dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFF334155)),
+        side: BorderSide(color: p.cardBorder),
       ),
       onSelected: (value) {
         if (value == 'view') {
@@ -694,9 +701,9 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
           value: 'view',
           child: Row(
             children: [
-              const Icon(Icons.visibility_outlined, color: Color(0xFF38BDF8), size: 17),
+              Icon(Icons.visibility_outlined, color: p.lightBlue, size: 17),
               const SizedBox(width: 8),
-              Text('view_details'.tr, style: const TextStyle(color: Colors.white, fontSize: 12)),
+              Text('view_details'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12)),
             ],
           ),
         ),
@@ -705,9 +712,9 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
             value: 'edit',
             child: Row(
               children: [
-                const Icon(Icons.edit_outlined, color: Color(0xFF818CF8), size: 17),
+                Icon(Icons.edit_outlined, color: p.indigoText, size: 17),
                 const SizedBox(width: 8),
-                Text('edit_schedule'.tr, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                Text('edit_schedule'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12)),
               ],
             ),
           ),
@@ -718,13 +725,13 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
               children: [
                 Icon(
                   isPaused ? Icons.check_circle_outline_rounded : Icons.pause_circle_outline_rounded,
-                  color: isPaused ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                  color: isPaused ? p.greenText : p.amberText,
                   size: 17,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   isPaused ? 'mark_active'.tr : 'pause_slot'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12),
                 ),
               ],
             ),
@@ -734,9 +741,9 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
             value: 'delete',
             child: Row(
               children: [
-                const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 17),
+                Icon(Icons.delete_outline_rounded, color: p.redText, size: 17),
                 const SizedBox(width: 8),
-                Text('delete_slot'.tr, style: const TextStyle(color: Color(0xFFF87171), fontSize: 12)),
+                Text('delete_slot'.tr, style: TextStyle(color: p.redText, fontSize: 12)),
               ],
             ),
           ),
@@ -745,9 +752,9 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
   }
 
   /// 24-Hour Timetable Matrix View (00:00-24:00, matching VehicleSlotsPage.jsx)
-  Widget _buildTimetableMatrixView() {
+  Widget _buildTimetableMatrixView(FleetOpPalette p) {
     final list = controller.filteredSlots;
-    if (list.isEmpty) return _buildEmptyState();
+    if (list.isEmpty) return _buildEmptyState(p);
 
     final hours = List<int>.generate(24, (i) => i);
 
@@ -756,9 +763,10 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF334155)),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -775,8 +783,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                         '${'timetable_view_label'.tr} (00:00–24:00)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -786,8 +794,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                         'hourly_transit_timeline'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 11,
                         ),
                       ),
@@ -814,7 +822,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
             ),
 
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFF334155), height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 12),
 
             SingleChildScrollView(
@@ -830,8 +838,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                           width: 165,
                           child: Text(
                             'vehicle_corridor_col'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                            style: TextStyle(
+                              color: p.textSecondary,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -842,8 +850,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                             child: Center(
                               child: Text(
                                 '${h.toString().padLeft(2, '0')}:00',
-                                style: const TextStyle(
-                                  color: Color(0xFF64748B),
+                                style: TextStyle(
+                                  color: p.textMuted,
                                   fontSize: 9,
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.bold,
@@ -873,8 +881,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                       slot.busNumber ??
                                           slot.vehiclePlate ??
                                           '${'bus_hash_prefix'.tr}${slot.vehicleId}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -882,8 +890,8 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                     ),
                                     Text(
                                       slot.routeName ?? slot.slotName,
-                                      style: const TextStyle(
-                                        color: Color(0xFF64748B),
+                                      style: TextStyle(
+                                        color: p.textMuted,
                                         fontSize: 10,
                                       ),
                                       overflow: TextOverflow.ellipsis,
@@ -909,7 +917,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                                       height: 24,
                                       decoration: BoxDecoration(
                                         gradient: isActive ? AppTheme.primaryGradient : null,
-                                        color: isActive ? null : const Color(0xFF0F172A),
+                                        color: isActive ? null : p.fieldBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: isActive
@@ -939,12 +947,12 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildPaginationBar() {
+  Widget _buildPaginationBar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
-        border: Border(top: BorderSide(color: Color(0xFF1E293B))),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.divider)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -959,17 +967,17 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
                 'total': '$total',
                 'count': '$count',
               }),
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             );
           }),
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left_rounded, color: Colors.white70),
+                icon: Icon(Icons.chevron_left_rounded, color: p.iconSecondary),
                 onPressed: controller.prevPage,
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                icon: Icon(Icons.chevron_right_rounded, color: p.iconSecondary),
                 onPressed: controller.nextPage,
               ),
             ],
@@ -979,16 +987,16 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(FleetOpPalette p) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.event_busy_rounded, color: Color(0xFF475569), size: 54),
+          Icon(Icons.event_busy_rounded, color: p.textMuted, size: 54),
           const SizedBox(height: 12),
           Text(
             'no_slots_scheduled'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Padding(
@@ -996,7 +1004,7 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
             child: Text(
               'no_slots_scheduled_sub'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
           ),
           if (controller.canCreate) ...[
@@ -1041,31 +1049,31 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildShiftBadge(String shift) {
+  Widget _buildShiftBadge(FleetOpPalette p, String shift) {
     Color bg;
     Color text;
     final label = controller.shiftLabel(shift);
 
     switch (shift.toLowerCase()) {
       case 'morning_peak':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        text = p.amberText;
         break;
       case 'regular_day':
-        bg = const Color(0xFF3B82F6).withValues(alpha: 0.15);
-        text = const Color(0xFF60A5FA);
+        bg = p.bluePillBg;
+        text = p.blueText;
         break;
       case 'evening_peak':
-        bg = const Color(0xFF6366F1).withValues(alpha: 0.15);
-        text = const Color(0xFF818CF8);
+        bg = p.indigoPillBg;
+        text = p.indigoText;
         break;
       case 'night_shuttle':
-        bg = const Color(0xFFA855F7).withValues(alpha: 0.15);
-        text = const Color(0xFFC084FC);
+        bg = p.purplePillBg;
+        text = p.purpleText;
         break;
       default:
-        bg = const Color(0xFF64748B).withValues(alpha: 0.15);
-        text = const Color(0xFF94A3B8);
+        bg = p.fieldBg;
+        text = p.textSecondary;
     }
 
     return Container(
@@ -1078,19 +1086,19 @@ class VehicleSlotsView extends GetView<VehicleSlotsController> {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(FleetOpPalette p, String status) {
     final st = status.toLowerCase();
     Color color;
     if (st == 'active') {
-      color = const Color(0xFF10B981);
+      color = p.greenText;
     } else if (st == 'in_transit' || st == 'running') {
-      color = const Color(0xFF3B82F6);
+      color = p.blueText;
     } else if (st == 'paused') {
-      color = const Color(0xFFF59E0B);
+      color = p.amberText;
     } else if (st == 'completed') {
-      color = const Color(0xFFA855F7);
+      color = p.purpleText;
     } else {
-      color = const Color(0xFF94A3B8);
+      color = p.textSecondary;
     }
 
     return Container(

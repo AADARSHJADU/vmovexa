@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/modules/roles/government/dashboard/controllers/government_dashboard_controller.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class GovEmergencyDetailsController extends GetxController {
@@ -59,18 +60,19 @@ class GovEmergencyDetailsController extends GetxController {
     final current = broadcast.value;
     if (current == null || current.id == null) return;
 
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 24),
+            Icon(Icons.warning_amber_rounded, color: p.red, size: 24),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'gov_emergency.confirm_revoke_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -78,13 +80,13 @@ class GovEmergencyDetailsController extends GetxController {
         content: SingleChildScrollView(
           child: Text(
             'gov_emergency.confirm_revoke_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+            style: TextStyle(color: p.textMuted, fontSize: 13, height: 1.4),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
@@ -142,18 +144,19 @@ class GovEmergencyDetailsController extends GetxController {
     final current = broadcast.value;
     if (current == null || current.id == null) return;
 
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 24),
+            Icon(Icons.delete_outline_rounded, color: p.red, size: 24),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'gov_emergency.confirm_delete_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -161,13 +164,13 @@ class GovEmergencyDetailsController extends GetxController {
         content: SingleChildScrollView(
           child: Text(
             'gov_emergency.confirm_delete_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, height: 1.4),
+            style: TextStyle(color: p.textMuted, fontSize: 13, height: 1.4),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),

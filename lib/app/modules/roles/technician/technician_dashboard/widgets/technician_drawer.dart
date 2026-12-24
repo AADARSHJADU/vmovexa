@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/technician/home/controller/home_controller.dart';
 import 'package:vmovexa/app/modules/roles/technician/profile/controller/profile_controller.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/modules/roles/technician/utils/technician_l10n.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../controller/technician_dashboard_controller.dart';
@@ -18,14 +18,15 @@ class TechnicianDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dashboardCtrl = Get.find<TechnicianDashboardController>();
+    final p = context.tech;
 
     return Drawer(
-      backgroundColor: const Color(0xFF0A0C14),
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           children: [
             // Header with Live Profile Avatar & Details
-            _buildDrawerHeader(dashboardCtrl),
+            _buildDrawerHeader(dashboardCtrl, p),
 
             // Navigation List Items (1:1 Match with Admin Panel technicianNavLinks)
             Expanded(
@@ -33,8 +34,9 @@ class TechnicianDrawer extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 children: [
                   // 1. Overview
-                  _buildSectionHeader('overview'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'overview'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p,
                     title: 'overview_dashboard'.tr,
                     icon: 'assets/icons/home.svg',
                     isSelected: dashboardCtrl.selectedNavIndex.value == 0,
@@ -46,8 +48,9 @@ class TechnicianDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // 2. Work Orders & Field Tasks
-                  _buildSectionHeader('work_orders_field_tasks'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'work_orders_field_tasks'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p,
                     title: 'field_work_orders'.tr,
                     icon: 'assets/icons/fleet_operator_icons/fleetsManagedA2.svg',
                     isSelected: dashboardCtrl.selectedNavIndex.value == 1,
@@ -59,8 +62,9 @@ class TechnicianDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // 3. Device Operations
-                  _buildSectionHeader('device_operations'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'device_operations'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p,
                     title: 'edge_setup'.tr,
                     icon: 'assets/icons/tv.svg',
                     onTap: () {
@@ -69,6 +73,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'edge_devices'.tr,
                     icon: 'assets/icons/allDisplay.svg',
                     isSelected: dashboardCtrl.selectedNavIndex.value == 2,
@@ -78,6 +83,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'hardware_configuration'.tr,
                     icon: 'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
                     onTap: () {
@@ -86,6 +92,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'hardware_status'.tr,
                     icon: 'assets/icons/monitor_heart.svg',
                     onTap: () {
@@ -94,6 +101,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'diagnostics_tests'.tr,
                     icon: 'assets/icons/doctor.svg',
                     onTap: () {
@@ -104,8 +112,9 @@ class TechnicianDrawer extends StatelessWidget {
 
                   const SizedBox(height: 12),
                   // 4. Alerts & Account
-                  _buildSectionHeader('alerts_account'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'alerts_account'.tr.toUpperCase()),
                   _buildDrawerItem(
+                    p,
                     title: 'alerts_events'.tr,
                     icon: 'assets/icons/notification.svg',
                     onTap: () {
@@ -114,6 +123,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'technician_profile'.tr,
                     icon: 'assets/icons/profile.svg',
                     isSelected: dashboardCtrl.selectedNavIndex.value == 3,
@@ -123,6 +133,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'account_settings'.tr,
                     icon: 'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
                     onTap: () async {
@@ -134,6 +145,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'help_documentation'.tr,
                     icon: 'assets/icons/fleet_operator_icons/helpSupportA.svg',
                     onTap: () {
@@ -142,6 +154,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'privacy_policy'.tr,
                     icon: 'assets/icons/fleet_operator_icons/privacyPolicyA.svg',
                     onTap: () {
@@ -150,6 +163,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'terms_sla'.tr,
                     icon: 'assets/icons/advertiser_ic/termConditionHeaderA.svg',
                     onTap: () {
@@ -158,6 +172,7 @@ class TechnicianDrawer extends StatelessWidget {
                     },
                   ),
                   _buildDrawerItem(
+                    p,
                     title: 'change_language'.tr,
                     icon: 'assets/icons/fleet_operator_icons/languageA.svg',
                     onTap: () {
@@ -172,16 +187,16 @@ class TechnicianDrawer extends StatelessWidget {
             // Logout Footer
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: p.divider, width: 1.2)),
               ),
               child: ListTile(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                leading: const Icon(Icons.logout_rounded, color: Color(0xFFFF4D4D), size: 20),
+                leading: Icon(Icons.logout_rounded, color: p.red, size: 20),
                 title: Text(
                   'log_out'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFFFF4D4D),
+                  style: TextStyle(
+                    color: p.red,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -198,7 +213,7 @@ class TechnicianDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildDrawerHeader(TechnicianDashboardController controller) {
+  Widget _buildDrawerHeader(TechnicianDashboardController controller, TechPalette p) {
     final homeCtrl = Get.isRegistered<HomeController>() ? Get.find<HomeController>() : null;
 
     Widget buildHeaderContent() {
@@ -216,8 +231,8 @@ class TechnicianDrawer extends StatelessWidget {
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: p.divider, width: 1.2)),
         ),
         child: Row(
           children: [
@@ -226,9 +241,9 @@ class TechnicianDrawer extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: avatarUrl.isEmpty ? AppColors.primaryGradient : null,
-                border: Border.all(color: const Color(0xFF6366F1), width: 1.8),
-                color: const Color(0xFF0F172A),
+                gradient: avatarUrl.isEmpty ? AppTheme.primaryGradient : null,
+                border: Border.all(color: p.indigo, width: 1.8),
+                color: p.fieldBg,
               ),
               child: ClipOval(
                 child: avatarUrl.isNotEmpty
@@ -249,8 +264,8 @@ class TechnicianDrawer extends StatelessWidget {
                 children: [
                   Text(
                     userName,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
@@ -260,8 +275,8 @@ class TechnicianDrawer extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     userEmail,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 11,
                     ),
                     maxLines: 1,
@@ -271,14 +286,14 @@ class TechnicianDrawer extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: p.indigoPillBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                      border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       TechnicianL10n.displayRole(userRole),
-                      style: const TextStyle(
-                        color: Color(0xFF818CF8),
+                      style: TextStyle(
+                        color: p.indigoText,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -287,7 +302,7 @@ class TechnicianDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
+            Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
           ],
         ),
       );
@@ -316,15 +331,15 @@ class TechnicianDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(TechPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 12, top: 10, bottom: 6),
       child: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.textMuted,
+        style: TextStyle(
+          color: p.textMuted,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.1,
@@ -333,7 +348,8 @@ class TechnicianDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildDrawerItem({
+  Widget _buildDrawerItem(
+    TechPalette p, {
     required String title,
     required String icon,
     required VoidCallback onTap,
@@ -364,7 +380,7 @@ class TechnicianDrawer extends StatelessWidget {
           width: 18,
           height: 18,
           colorFilter: ColorFilter.mode(
-            isSelected ? Colors.white : AppColors.textMuted,
+            isSelected ? Colors.white : p.textMuted,
             BlendMode.srcIn,
           ),
         ),
@@ -373,7 +389,7 @@ class TechnicianDrawer extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? Colors.white : p.textPrimary,
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),

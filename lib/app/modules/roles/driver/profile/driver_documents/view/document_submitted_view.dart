@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart' show UploadDocStepper;
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-
-import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
 import '../controller/upload_document_controller.dart';
 
 class DocumentSubmittedView extends GetView<UploadDocumentController> {
@@ -12,6 +11,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -19,7 +19,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
         controller.onGoToDocumentsRoster();
       },
       child: Scaffold(
-        backgroundColor: kBg,
+        backgroundColor: p.bg,
         body: SafeArea(
           child: Column(
             children: [
@@ -27,7 +27,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Column(
                   children: [
-                    _buildHeader(),
+                    _buildHeader(p),
                     const SizedBox(height: 18),
                     UploadDocStepper(currentStep: 4, stepLabels: controller.stepLabels),
                   ],
@@ -37,27 +37,27 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   children: [
-                    _buildSuccessBadge(),
+                    _buildSuccessBadge(p),
                     const SizedBox(height: 16),
                     Text(
                       'doc_uploaded_success'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'doc_received_queued'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: p.textMuted, fontSize: 12),
                     ),
                     const SizedBox(height: 18),
-                    _buildDetailsCard(),
+                    _buildDetailsCard(p),
                     const SizedBox(height: 16),
-                    _buildWhatsNextBanner(),
+                    _buildWhatsNextBanner(p),
                   ],
                 ),
               ),
-              _buildFooterButtons(),
+              _buildFooterButtons(p),
             ],
           ),
         ),
@@ -65,20 +65,20 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: controller.onGoToDocumentsRoster,
-          child: const Padding(
-            padding: EdgeInsets.all(4.0),
-            child: Icon(Icons.arrow_back, color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text('document_status'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
+          child: Text('document_status'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 17.5, fontWeight: FontWeight.w700)),
         ),
         GestureDetector(
           onTap: controller.onInfoTap,
@@ -102,7 +102,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- Success badge (green ring + check + decorative dots) ----------------
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessBadge(DriverPalette p) {
     return SizedBox(
       width: 130,
       height: 130,
@@ -115,10 +115,10 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
             height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: kGreen, width: 2.5),
-              boxShadow: [BoxShadow(color: kGreen.withValues(alpha: 0.25), blurRadius: 24, spreadRadius: 2)],
+              border: Border.all(color: p.green, width: 2.5),
+              boxShadow: [BoxShadow(color: p.green.withValues(alpha: 0.25), blurRadius: 24, spreadRadius: 2)],
             ),
-            child: const Icon(Icons.check, color: kGreen, size: 40),
+            child: Icon(Icons.check, color: p.green, size: 40),
           ),
         ],
       ),
@@ -149,10 +149,10 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- Details card ----------------
-  Widget _buildDetailsCard() {
+  Widget _buildDetailsCard(DriverPalette p) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(color: kCardBg, borderRadius: BorderRadius.circular(16), border: Border.all(color: kBorder)),
+      decoration: BoxDecoration(color: p.cardBg, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border), boxShadow: p.cardShadows),
       child: Column(
         children: [
           Padding(
@@ -171,21 +171,21 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
                 Expanded(
                   child: Text(
                     DriverL10n.localizeDocTitle(controller.documentTypeKey, controller.documentTitle),
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
                 Obx(
                   () => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(color: const Color(0xFFFFA726).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
+                    decoration: BoxDecoration(color: p.amberPillBg, borderRadius: BorderRadius.circular(20)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.access_time, color: Color(0xFFFFA726), size: 11),
+                        Icon(Icons.access_time, color: p.amberText, size: 11),
                         const SizedBox(width: 4),
                         Text(
                           DriverL10n.localizeLabel(controller.reviewStatusLabel.value),
-                          style: const TextStyle(color: Color(0xFFFFA726), fontSize: 10.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -194,22 +194,22 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
               ],
             ),
           ),
-          _divider(),
-          Obx(() => _detailRow(Icons.event_available_outlined, 'submitted_on'.tr, controller.submittedOnText)),
-          _divider(),
-          Obx(() => _detailRow(Icons.description_outlined, 'attached_file'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : 'drv_doc_fallback'.tr)),
-          _divider(),
-          Obx(() => _detailRow(Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : 'drv_doc_attached_size'.tr)),
-          _divider(),
-          Obx(() => _detailRow(Icons.access_time, 'expected_review_time_label'.tr, DriverL10n.localizeLabel(controller.expectedReviewTime.value), isLast: true)),
+          _divider(p),
+          Obx(() => _detailRow(p, Icons.event_available_outlined, 'submitted_on'.tr, controller.submittedOnText)),
+          _divider(p),
+          Obx(() => _detailRow(p, Icons.description_outlined, 'attached_file'.tr, controller.fileName.value.isNotEmpty ? controller.fileName.value : 'drv_doc_fallback'.tr)),
+          _divider(p),
+          Obx(() => _detailRow(p, Icons.sd_storage_outlined, 'file_size'.tr, controller.fileSizeText.value.isNotEmpty ? DriverL10n.localizeLabel(controller.fileSizeText.value) : 'drv_doc_attached_size'.tr)),
+          _divider(p),
+          Obx(() => _detailRow(p, Icons.access_time, 'expected_review_time_label'.tr, DriverL10n.localizeLabel(controller.expectedReviewTime.value), isLast: true)),
         ],
       ),
     );
   }
 
-  Widget _divider() => Divider(color: Colors.white.withValues(alpha: 0.06), height: 1);
+  Widget _divider(DriverPalette p) => Divider(color: p.divider, height: 1);
 
-  Widget _detailRow(IconData icon, String label, String value, {bool isLast = false}) {
+  Widget _detailRow(DriverPalette p, IconData icon, String label, String value, {bool isLast = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -224,7 +224,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
           ),
           const SizedBox(width: 12),
@@ -232,7 +232,7 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -243,29 +243,29 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- What happens next banner ----------------
-  Widget _buildWhatsNextBanner() {
+  Widget _buildWhatsNextBanner(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kBlue.withValues(alpha: 0.08),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBlue.withValues(alpha: 0.3)),
+        border: Border.all(color: p.blue.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, color: kBlue, size: 16),
+          Icon(Icons.info_outline, color: p.blueText, size: 16),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('what_happens_next'.tr, style: const TextStyle(color: kBlue, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text('what_happens_next'.tr, style: TextStyle(color: p.blueText, fontSize: 12.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
                   'compliance_verify_next_full'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
               ],
             ),
@@ -276,11 +276,11 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
   }
 
   // ---------------- Footer buttons ----------------
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-      decoration: BoxDecoration(color: kBg, border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06)))),
+      decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.divider))),
       child: Column(
         children: [
           GestureDetector(
@@ -319,17 +319,17 @@ class DocumentSubmittedView extends GetView<UploadDocumentController> {
               width: double.infinity,
               height: 50,
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                border: Border.all(color: p.border),
               ),
               alignment: Alignment.center,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.home_outlined, color: Colors.white70, size: 17),
+                  Icon(Icons.home_outlined, color: p.textSecondary, size: 17),
                   const SizedBox(width: 8),
-                  Text('go_to_dashboard'.tr, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+                  Text('go_to_dashboard'.tr, style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),

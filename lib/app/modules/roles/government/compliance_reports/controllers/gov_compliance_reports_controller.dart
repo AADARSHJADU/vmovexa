@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/auth_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 class GovComplianceReportsController extends GetxController {
@@ -427,13 +427,14 @@ class GovComplianceReportsController extends GetxController {
   // ==========================================
 
   void showExportOptionsSheet(BuildContext context) {
+    final p = context.gov;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           top: false,
@@ -464,8 +465,8 @@ class GovComplianceReportsController extends GetxController {
                                 'gov_reports.export_options_title'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -475,7 +476,7 @@ class GovComplianceReportsController extends GetxController {
                                 'gov_reports.export_options_sub'.tr,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10),
                               ),
                             ],
                           ),
@@ -484,7 +485,7 @@ class GovComplianceReportsController extends GetxController {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 20),
+                    icon: Icon(Icons.close_rounded, color: p.iconMuted, size: 20),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -493,8 +494,9 @@ class GovComplianceReportsController extends GetxController {
 
               // Option 1: Excel (.xlsx) Export
               _buildExportOptionTile(
+                p,
                 icon: Icons.table_view_rounded,
-                iconColor: const Color(0xFF3B82F6),
+                iconColor: p.blue,
                 title: 'gov_reports.export_excel'.tr,
                 subtitle: 'gov_reports.export_excel_desc'.tr,
                 onTap: () {
@@ -506,8 +508,9 @@ class GovComplianceReportsController extends GetxController {
 
               // Option 2: CSV Export
               _buildExportOptionTile(
+                p,
                 icon: Icons.table_chart_rounded,
-                iconColor: const Color(0xFF10B981),
+                iconColor: p.green,
                 title: 'gov_reports.export_csv'.tr,
                 subtitle: 'gov_reports.export_csv_desc'.tr,
                 onTap: () {
@@ -519,8 +522,9 @@ class GovComplianceReportsController extends GetxController {
 
               // Option 2: PDF Document Export
               _buildExportOptionTile(
+                p,
                 icon: Icons.picture_as_pdf_rounded,
-                iconColor: const Color(0xFFEF4444),
+                iconColor: p.red,
                 title: 'gov_reports.export_pdf'.tr,
                 subtitle: 'gov_reports.export_pdf_desc'.tr,
                 onTap: () {
@@ -537,7 +541,8 @@ class GovComplianceReportsController extends GetxController {
     );
   }
 
-  Widget _buildExportOptionTile({
+  Widget _buildExportOptionTile(
+    GovPalette p, {
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -552,9 +557,9 @@ class GovComplianceReportsController extends GetxController {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.black26,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder, width: 1),
+            border: Border.all(color: p.cardBorder, width: 1),
           ),
           child: Row(
             children: [
@@ -574,8 +579,8 @@ class GovComplianceReportsController extends GetxController {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -583,12 +588,12 @@ class GovComplianceReportsController extends GetxController {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                      style: TextStyle(color: p.textSecondary, fontSize: 10),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
+              Icon(Icons.arrow_forward_ios_rounded, color: p.iconMuted, size: 14),
             ],
           ),
         ),
@@ -824,13 +829,14 @@ class GovComplianceReportsController extends GetxController {
     required String fileName,
     required String format,
   }) {
+    final p = GovPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(22),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           top: false,
@@ -841,17 +847,17 @@ class GovComplianceReportsController extends GetxController {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4), width: 1.5),
+                  border: Border.all(color: p.green.withValues(alpha: 0.4), width: 1.5),
                 ),
-                child: const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 28),
+                child: Icon(Icons.check_rounded, color: p.green, size: 28),
               ),
               const SizedBox(height: 14),
               Text(
                 'gov_reports.download_complete'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -860,7 +866,7 @@ class GovComplianceReportsController extends GetxController {
               Text(
                 'gov_reports.file_saved_downloads'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               const SizedBox(height: 12),
 
@@ -869,21 +875,21 @@ class GovComplianceReportsController extends GetxController {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.black26,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder, width: 1),
+                  border: Border.all(color: p.cardBorder, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       fileName,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       savedPath,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5),
                     ),
                   ],
                 ),
@@ -897,11 +903,11 @@ class GovComplianceReportsController extends GetxController {
                     child: OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: p.cardBorder),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: Text('gov_reports.done'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      child: Text('gov_reports.done'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12)),
                     ),
                   ),
                   const SizedBox(width: 10),

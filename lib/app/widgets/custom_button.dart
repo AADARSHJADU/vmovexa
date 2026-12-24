@@ -26,6 +26,7 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     if (isOutlined) {
       return SizedBox(
         width: width ?? double.infinity,
@@ -47,8 +48,8 @@ class CustomButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   text,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -70,11 +71,11 @@ class CustomButton extends StatelessWidget {
         gradient: isGradient
             ? AppTheme.primaryGradient
             : null,
-        color: isGradient ? null : AppColors.primaryButtonBlue,
+        color: isGradient ? null : colors.primaryButtonBlue,
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF9333EA).withOpacity(0.25),
+            color: const Color(0xFF9333EA).withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),

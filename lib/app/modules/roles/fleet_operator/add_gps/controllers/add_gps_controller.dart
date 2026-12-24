@@ -8,6 +8,7 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/models/gps_device_model.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../data/services/http_client_service.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 // Alias for backwards compatibility if needed
 typedef GpsModel = GpsDeviceModel;
@@ -169,6 +170,10 @@ class AddGpsController extends GetxController {
       initialDate: DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
+      builder: (ctx, child) => Theme(
+        data: FleetOpPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
     );
     if (picked != null) {
       dateController.text = picked.toIso8601String().split('T')[0];

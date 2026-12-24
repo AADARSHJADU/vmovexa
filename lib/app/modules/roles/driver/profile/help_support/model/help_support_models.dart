@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:get/get.dart';
 import '../../../utils/driver_l10n.dart';
 
@@ -78,16 +79,17 @@ class DriverGuideItem {
   }
 
   Color get iconColor {
+    final p = DriverPalette.current;
     switch (icon.toLowerCase()) {
       case 'car':
-        return const Color(0xFF3F7BF5);
+        return p.blueText;
       case 'shield':
-        return const Color(0xFFFF5252);
+        return p.redText;
       case 'clock':
-        return const Color(0xFFFFA726);
+        return p.amberText;
       case 'document':
       default:
-        return const Color(0xFF1C68FD);
+        return p.blue;
     }
   }
 }
@@ -556,31 +558,33 @@ class DriverSupportTicketModel {
   bool get isClosed => status.toLowerCase() == 'closed';
 
   Color get statusColor {
+    final p = DriverPalette.current;
     switch (status.toLowerCase()) {
       case 'resolved':
-        return const Color(0xFF2ECC71);
+        return p.greenText;
       case 'closed':
-        return Colors.grey;
+        return p.textSubtle;
       case 'in_progress':
       case 'in progress':
-        return const Color(0xFF3F7BF5);
+        return p.blueText;
       case 'open':
       default:
-        return const Color(0xFFFF9500);
+        return p.amberText;
     }
   }
 
   Color get priorityColor {
+    final p = DriverPalette.current;
     switch (priority.toLowerCase()) {
       case 'urgent':
-        return const Color(0xFFFF4D4D);
+        return p.redText;
       case 'high':
-        return const Color(0xFFFF9500);
+        return p.amberText;
       case 'medium':
-        return const Color(0xFF3F7BF5);
+        return p.blueText;
       case 'low':
       default:
-        return Colors.grey;
+        return p.textSubtle;
     }
   }
 

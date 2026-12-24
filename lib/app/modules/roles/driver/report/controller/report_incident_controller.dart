@@ -20,6 +20,7 @@ import 'package:vmovexa/app/modules/roles/driver/report/view/additional_informat
 import 'package:vmovexa/app/modules/roles/driver/report/view/review_incident_view.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/driver/home/controller/driver_home_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'driver_incidents_list_controller.dart';
 
@@ -192,30 +193,33 @@ class ReportIncidentController extends GetxController {
 
       // If active GPS not acquired from vehicle route, notify user to search or pin on map
       if (!foundActiveGps && (targetLat == 20.5937 || targetLat == 0.0)) {
+        final p = DriverPalette.current;
         Get.snackbar(
           'gps_error'.tr,
           'could_not_acquire_gps'.trParams({'error': 'drv_inc_no_coords_error'.tr}),
-          backgroundColor: const Color(0xFF15151F),
-          colorText: Colors.orangeAccent,
+          backgroundColor: p.cardBg,
+          colorText: p.amberText,
           snackPosition: SnackPosition.BOTTOM,
         );
         return;
       }
 
       await reverseGeocode(targetLat, targetLng);
+      final p = DriverPalette.current;
       Get.snackbar(
         'gps_locked'.tr,
         'coordinates_resolved'.trParams({'lat': targetLat.toStringAsFixed(4), 'lng': targetLng.toStringAsFixed(4)}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: p.cardBg,
+        colorText: p.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
+      final p = DriverPalette.current;
       Get.snackbar(
         'gps_error'.tr,
         'could_not_acquire_gps'.trParams({'error': e.toString()}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: p.cardBg,
+        colorText: p.redText,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -272,12 +276,13 @@ class ReportIncidentController extends GetxController {
   }
 
   Future<void> onUploadPhoto(BuildContext context) async {
+    final p = DriverPalette.current;
     if (photoPaths.length >= maxPhotos) {
       Get.snackbar(
         'limit_reached'.tr,
         'max_photos_limit_msg'.trParams({'max': maxPhotos.toString()}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: p.cardBg,
+        colorText: p.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -286,18 +291,18 @@ class ReportIncidentController extends GetxController {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('upload_incident_photo'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text('upload_incident_photo'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.camera_alt, color: AppTheme.gradientPink),
-              title: Text('take_photo'.tr, style: const TextStyle(color: Colors.white)),
+              title: Text('take_photo'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () async {
                 Get.back();
                 final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 80);
@@ -307,8 +312,8 @@ class ReportIncidentController extends GetxController {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Color(0xFF3F7BF5)),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.photo_library, color: p.blueText),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () async {
                 Get.back();
                 final file = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
@@ -330,12 +335,13 @@ class ReportIncidentController extends GetxController {
   }
 
   Future<void> onUploadVideo(BuildContext context) async {
+    final p = DriverPalette.current;
     if (videoPaths.length >= maxVideos) {
       Get.snackbar(
         'limit_reached'.tr,
         'max_videos_limit_msg'.trParams({'max': maxVideos.toString()}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: p.cardBg,
+        colorText: p.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -344,18 +350,18 @@ class ReportIncidentController extends GetxController {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('upload_video_recording'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text('upload_video_recording'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.videocam_rounded, color: Color(0xFFE11D48)),
-              title: Text('record_video'.tr, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.videocam_rounded, color: p.redText),
+              title: Text('record_video'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () async {
                 Get.back();
                 final file = await _picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 2));
@@ -365,8 +371,8 @@ class ReportIncidentController extends GetxController {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.video_library_rounded, color: AppTheme.gradientBlue),
-              title: Text('choose_video_from_gallery'.tr, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.video_library_rounded, color: p.blueText),
+              title: Text('choose_video_from_gallery'.tr, style: TextStyle(color: p.textPrimary)),
               onTap: () async {
                 Get.back();
                 final file = await _picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(minutes: 2));
@@ -502,11 +508,12 @@ class ReportIncidentController extends GetxController {
   void onStep1NextPressed() {
     if (descriptionCtrl.text.trim().isEmpty) {
       descriptionError.value = 'please_describe_road_incident'.tr;
+      final p = DriverPalette.current;
       Get.snackbar(
         'missing_information'.tr,
         'please_describe_road_incident'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: p.cardBg,
+        colorText: p.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -527,11 +534,12 @@ class ReportIncidentController extends GetxController {
         : locationCtrl.text.trim();
 
     if (effectiveLoc.isEmpty && !hasLocationPin.value) {
+      final p = DriverPalette.current;
       Get.snackbar(
         'missing_location'.tr,
         'please_specify_location'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: p.cardBg,
+        colorText: p.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -628,11 +636,12 @@ class ReportIncidentController extends GetxController {
       if (!response.success) {
         final errMsg = response.message ?? response.error ?? 'submission_failed'.tr;
         debugPrint('❌ [ReportIncidentController] Server error: $errMsg');
+        final p = DriverPalette.current;
         Get.snackbar(
           'submission_failed'.tr,
           errMsg,
-          backgroundColor: const Color(0xFF15151F),
-          colorText: Colors.redAccent,
+          backgroundColor: p.cardBg,
+          colorText: p.redText,
           snackPosition: SnackPosition.BOTTOM,
           duration: const Duration(seconds: 4),
         );
@@ -702,11 +711,12 @@ class ReportIncidentController extends GetxController {
       currentStep.value = 4;
       Get.off(() => const IncidentSubmittedView());
     } catch (e) {
+      final p = DriverPalette.current;
       Get.snackbar(
         'submission_failed'.tr,
         'could_not_report_incident'.trParams({'error': e.toString()}),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: p.cardBg,
+        colorText: p.redText,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -732,11 +742,12 @@ class ReportIncidentController extends GetxController {
   }
 
   void onShareReport() {
+    final p = DriverPalette.current;
     Get.snackbar(
       'share_report'.tr,
       'ticket_number_copied'.trParams({'ticket': incidentId.value}),
-      backgroundColor: const Color(0xFF15151F),
-      colorText: Colors.white,
+      backgroundColor: p.cardBg,
+      colorText: p.textPrimary,
       snackPosition: SnackPosition.BOTTOM,
     );
   }

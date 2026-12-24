@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import '../controllers/campaign_analytics_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/advertiser_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
@@ -13,8 +13,9 @@ class CampaignAnalyticsView extends GetView<CampaignAnalyticsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -28,8 +29,8 @@ class CampaignAnalyticsView extends GetView<CampaignAnalyticsController> {
                   Expanded(
                     child: Text(
                       'analytics_and_heatmaps'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -45,7 +46,7 @@ class CampaignAnalyticsView extends GetView<CampaignAnalyticsController> {
                                   color: Color(0xFF8B5CF6),
                                 ),
                               )
-                            : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                            : Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                         onPressed: controller.refreshing.value ? null : () => controller.handleRefresh(),
                         tooltip: 'refresh_analytics_tooltip'.tr,
                       )),
@@ -72,6 +73,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Obx(() {
       if (controller.isLoading.value && controller.analyticsData.isEmpty) {
         return const Center(
@@ -82,7 +84,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
       return RefreshIndicator(
         onRefresh: controller.handleRefresh,
         color: const Color(0xFF8B5CF6),
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardBg,
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -142,13 +144,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // TOP ACTION HEADER & EXPORT CSV BUTTON (PRIMARY GRADIENT)
   // ==========================================================
   Widget _buildTopActionHeader() {
+    final p = Get.context!.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'analytics_hero_desc'.tr,
-          style: const TextStyle(
-            color: Colors.white60,
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 11.5,
             height: 1.4,
           ),
@@ -209,26 +212,27 @@ class CampaignAnalyticsContent extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   children: [
                     controller.refreshing.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: p.iconSecondary),
                           )
-                        : const Icon(Icons.sync_rounded, color: Colors.white70, size: 16),
+                        : Icon(Icons.sync_rounded, color: p.iconSecondary, size: 16),
                     const SizedBox(width: 6),
                     Text(
                       'refresh_tooltip'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -247,12 +251,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // CAMPAIGN SELECTOR CARD (DROPDOWN + DETAILS LINK)
   // ==========================================================
   Widget _buildCampaignSelectorCard() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,16 +331,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: const Color(0xFF38BDF8)
                               .withValues(alpha: 0.3),
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.track_changes_rounded,
-                        color: Color(0xFF38BDF8),
+                        color: p.blueText,
                         size: 16,
                       ),
                     ),
@@ -349,8 +355,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             'active_filter_hdr'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white54,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
@@ -361,8 +367,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             'select_campaign'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                             ),
@@ -383,10 +389,10 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.elevatedBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.cardBorder,
+                      color: p.cardBorder,
                     ),
                   ),
                   child: Text(
@@ -394,8 +400,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                     ),
@@ -412,9 +418,9 @@ class CampaignAnalyticsContent extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: [
@@ -423,8 +429,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       controller.isOverview
                           ? 'all_campaigns_overview'.tr
                           : '${controller.currentCampaign?.title ?? controller.title} [${controller.code}]',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -432,7 +438,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 20),
+                  Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted, size: 20),
                 ],
               ),
             ),
@@ -451,9 +457,9 @@ class CampaignAnalyticsContent extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.elevatedBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -463,15 +469,15 @@ class CampaignAnalyticsContent extends StatelessWidget {
                         'view_campaign_details'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF38BDF8),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(Icons.open_in_new_rounded, color: Color(0xFF38BDF8), size: 14),
+                    Icon(Icons.open_in_new_rounded, color: p.blueText, size: 14),
                   ],
                 ),
               ),
@@ -483,14 +489,15 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   void _openCampaignPickerSheet() {
+    final p = Get.context!.adv;
     Get.bottomSheet(
       Container(
         constraints: BoxConstraints(maxHeight: Get.height * 0.75),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           child: Column(
@@ -505,15 +512,15 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       'select_campaign_analytics'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -535,7 +542,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                         Get.back();
                       },
                     ),
-                    const Divider(color: AppColors.cardBorder, height: 16),
+                    Divider(color: p.cardBorder, height: 16),
                     ...controller.campaigns.map((c) {
                       final isSelected = controller.selectedCampaignId.value == c.id ||
                           controller.selectedCampaignId.value == c.code;
@@ -573,16 +580,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final p = Get.context!.adv;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
+          color: isSelected ? p.elevatedBg : p.fieldBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF8B5CF6) : AppColors.cardBorder,
+            color: isSelected ? const Color(0xFF8B5CF6) : p.cardBorder,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -597,7 +605,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isSelected ? const Color(0xFFC084FC) : Colors.white,
+                      color: isSelected ? p.violetText : p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -607,7 +615,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                   ),
                 ],
               ),
@@ -617,16 +625,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.elevatedBg,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Text(
                   code,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF38BDF8),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontFamily: 'monospace',
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
@@ -712,15 +720,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   Widget _buildKpiCard(Map<String, dynamic> item) {
+    final p = Get.context!.adv;
     final colors = item['accent'] as List<Color>;
     final badge = item['badge'] as String?;
     final isPositive = item['isPositiveStatus'] == true;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.1),
+        border: Border.all(color: p.cardBorder, width: 1.1),
+        boxShadow: p.cardShadows,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -752,8 +762,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 item['label'] as String,
-                                style: const TextStyle(
-                                  color: Colors.white54,
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                   height: 1.25,
@@ -773,8 +783,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           child: Text(
                             item['value'] as String,
                             maxLines: 1,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -0.3,
@@ -786,8 +796,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.only(top: 8),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: AppColors.cardBorder)),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: p.cardBorder)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -795,7 +805,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                         Expanded(
                           child: Text(
                             item['sub'] as String,
-                            style: const TextStyle(color: Colors.white54, fontSize: 9.5),
+                            style: TextStyle(color: p.textSecondary, fontSize: 9.5),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -807,8 +817,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: isPositive
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                    : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                    ? p.greenPillBg
+                                    : p.amberPillBg,
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                   color: isPositive
@@ -823,8 +833,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: isPositive
-                                      ? const Color(0xFF34D399)
-                                      : const Color(0xFFFBBF24),
+                                      ? p.greenText
+                                      : p.amberText,
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -849,6 +859,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // THE 2 TABS NAVIGATION (ADMIN PANEL PARITY + AppTheme.primaryGradient)
   // ==========================================================
   Widget _buildTabsNavigation() {
+    final p = Get.context!.adv;
     final tabs = [
       {'id': 'overview', 'label': 'performance_trend_and_charts'.tr, 'icon': Icons.bar_chart_rounded},
       {'id': 'qr', 'label': 'smart_qr_attribution'.tr, 'icon': Icons.qr_code_2_rounded},
@@ -870,9 +881,9 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
-                  color: isSelected ? null : const Color(0xFF1E293B),
+                  color: isSelected ? null : p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: isSelected ? null : Border.all(color: AppColors.cardBorder),
+                  border: isSelected ? null : Border.all(color: p.cardBorder),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
@@ -881,14 +892,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
                             offset: const Offset(0, 2),
                           ),
                         ]
-                      : null,
+                      : p.cardShadows,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       t['icon'] as IconData,
-                      color: isSelected ? Colors.white : Colors.white70,
+                      color: isSelected ? Colors.white : p.textBody,
                       size: 14,
                     ),
                     const SizedBox(width: 5),
@@ -899,7 +910,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                           t['label'] as String,
                           maxLines: 1,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : p.textBody,
                             fontSize: 11,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -920,15 +931,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // TAB 1: PERFORMANCE TREND & CHARTS (OVERVIEW)
   // ==========================================================
   Widget _buildPerformanceOverviewTab() {
+    final p = Get.context!.adv;
     final telemetry = controller.dailyTelemetry;
     final paginated = controller.paginatedTelemetry;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -946,8 +959,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       'telemetry_proof_play_hdr'.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -957,7 +970,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       'daily_verified_impression_sub'.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -992,7 +1005,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Table of logs
-            const Divider(color: AppColors.cardBorder),
+            Divider(color: p.cardBorder),
             const SizedBox(height: 8),
             _buildTelemetryTable(paginated),
 
@@ -1015,6 +1028,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   Widget _buildPeriodPill(String periodKey, String label) {
+    final p = Get.context!.adv;
     final isSelected = controller.period.value == periodKey;
     return GestureDetector(
       onTap: () => controller.setPeriod(periodKey),
@@ -1023,16 +1037,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
           gradient: isSelected ? AppTheme.primaryGradient : null,
-          color: isSelected ? null : const Color(0xFF1E293B),
+          color: isSelected ? null : p.elevatedBg,
           borderRadius: BorderRadius.circular(8),
-          border: isSelected ? null : Border.all(color: AppColors.cardBorder),
+          border: isSelected ? null : Border.all(color: p.cardBorder),
         ),
         child: Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white60,
+            color: isSelected ? Colors.white : p.textSecondary,
             fontSize: 9.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -1042,6 +1056,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   Widget _buildDailyBarVisual(List<Map<String, dynamic>> data) {
+    final p = Get.context!.adv;
     final maxImp = data.map((d) => (d['impressions'] as int?) ?? 0).fold(0, (a, b) => a > b ? a : b);
     final safeMax = maxImp > 0 ? maxImp : 1;
 
@@ -1067,8 +1082,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   children: [
                     Text(
                       controller.formatInt(imp),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1103,8 +1118,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       item['date'] as String? ?? '—',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1118,20 +1133,21 @@ class CampaignAnalyticsContent extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'daily_audited_impressions_sub'.tr,
-          style: const TextStyle(color: Colors.white38, fontSize: 10),
+          style: TextStyle(color: p.textMuted, fontSize: 10),
         ),
       ],
     );
   }
 
   Widget _buildTelemetryTable(List<Map<String, dynamic>> rows) {
+    final p = Get.context!.adv;
     return Column(
       children: [
         // Table Header
         Container(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -1142,7 +1158,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   'date'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Expanded(
@@ -1151,7 +1167,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   'impressions'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Expanded(
@@ -1160,7 +1176,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   'playbacks_col'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Expanded(
@@ -1170,7 +1186,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: const TextStyle(color: Colors.white54, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -1185,10 +1201,10 @@ class CampaignAnalyticsContent extends StatelessWidget {
               vertical: 9,
               horizontal: 8,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Color(0xFF1E293B),
+                  color: p.divider,
                   width: 0.8,
                 ),
               ),
@@ -1203,8 +1219,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1223,8 +1239,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 10.5,
                     ),
                   ),
@@ -1242,8 +1258,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 10.5,
                     ),
                   ),
@@ -1265,8 +1281,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981)
-                            .withValues(alpha: 0.12),
+                        color: p.greenPillBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: const Color(0xFF10B981)
@@ -1288,8 +1303,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF34D399),
+                              style: TextStyle(
+                                color: p.greenText,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1312,15 +1327,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // TAB 2: SMART QR ATTRIBUTION (EXACT ADMIN PANEL PARITY)
   // ==========================================================
   Widget _buildQrAttributionTab() {
+    final p = Get.context!.adv;
     final showNotConfigured = controller.showQrNotConfigured;
     final qrCodeStr = controller.qrCodeValue;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1335,8 +1352,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   children: [
                     Text(
                       'smart_qr_attribution_hdr'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1344,7 +1361,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'realtime_passenger_scan_sub'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -1355,7 +1372,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: p.greenPillBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
                     ),
@@ -1363,8 +1380,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       '${controller.formattedScans} ${'recorded_scans_label'.tr}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: p.greenText,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1422,13 +1439,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
     required String value,
     bool isMonospace = false,
   }) {
+    final p = Get.context!.adv;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1437,8 +1455,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.4,
@@ -1452,7 +1470,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
               value,
               maxLines: 1,
               style: TextStyle(
-                color: Colors.white,
+                color: p.textPrimary,
                 fontFamily: isMonospace ? 'monospace' : null,
                 fontSize: isMonospace ? 12.5 : 22,
                 fontWeight: isMonospace ? FontWeight.bold : FontWeight.w900,
@@ -1468,12 +1486,14 @@ class CampaignAnalyticsContent extends StatelessWidget {
   // CUSTOMER REVIEWS CARD (ADMIN PANEL PARITY)
   // ==========================================================
   Widget _buildCustomerReviewsCard(CampaignReviewsData reviews) {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1484,8 +1504,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
               Expanded(
                 child: Text(
                   'customer_reviews_qr_hdr'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.4,
@@ -1497,15 +1517,15 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.elevatedBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Text(
                     '${reviews.count} ${'reviews_text'.tr}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textBody, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -1515,7 +1535,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
           if (reviews.count == 0)
             Text(
               'no_reviews_yet'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+              style: TextStyle(color: p.textSecondary, fontSize: 11.5),
             )
           else ...[
             Row(
@@ -1540,22 +1560,22 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '${'driver_title'.tr} ${r.driverRating.toStringAsFixed(0)}★ • ${'bus_title'.tr} ${r.busRating.toStringAsFixed(0)}★ • ${'service_title'.tr} ${r.serviceRating.toStringAsFixed(0)}★',
-                      style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.bold),
                     ),
                     if (r.comment != null && r.comment!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         r.comment!,
-                        style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                        style: TextStyle(color: p.textBody, fontSize: 10.5),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -1563,7 +1583,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                       '$timeStr · $busStr · $devStr',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5),
                     ),
                   ],
                 ),
@@ -1576,12 +1596,13 @@ class CampaignAnalyticsContent extends StatelessWidget {
   }
 
   Widget _buildReviewAvgCard(String label, double val) {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         children: [
@@ -1589,7 +1610,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
             label.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white38, fontSize: 8.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 3),
           FittedBox(
@@ -1597,8 +1618,8 @@ class CampaignAnalyticsContent extends StatelessWidget {
             child: Text(
               '★ ${val > 0 ? val.toStringAsFixed(1) : "—"}',
               maxLines: 1,
-              style: const TextStyle(
-                color: Color(0xFFF59E0B),
+              style: TextStyle(
+                color: p.amberText,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -1618,6 +1639,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
     required VoidCallback? onPrev,
     required VoidCallback? onNext,
   }) {
+    final p = Get.context!.adv;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -1626,7 +1648,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
             '${'page'.tr} $currentPage ${'of'.tr} $totalPages',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
         ),
         Row(
@@ -1637,16 +1659,16 @@ class CampaignAnalyticsContent extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: onPrev != null ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
+                  color: onPrev != null ? p.elevatedBg : p.fieldBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Text(
                   'prev_btn'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: onPrev != null ? Colors.white : Colors.white24,
+                    color: onPrev != null ? p.textPrimary : p.textMuted,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1660,9 +1682,9 @@ class CampaignAnalyticsContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   gradient: onNext != null ? AppTheme.primaryGradient : null,
-                  color: onNext != null ? null : const Color(0xFF0F172A),
+                  color: onNext != null ? null : p.fieldBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: onNext != null ? null : Border.all(color: AppColors.cardBorder),
+                  border: onNext != null ? null : Border.all(color: p.cardBorder),
                   boxShadow: onNext != null
                       ? [
                           BoxShadow(
@@ -1678,7 +1700,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: onNext != null ? Colors.white : Colors.white24,
+                    color: onNext != null ? Colors.white : p.textMuted,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1699,6 +1721,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
     required String title,
     required String sub,
   }) {
+    final p = Get.context!.adv;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
@@ -1709,17 +1732,17 @@ class CampaignAnalyticsContent extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.elevatedBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
-            child: Icon(icon, color: Colors.white38, size: 24),
+            child: Icon(icon, color: p.textMuted, size: 24),
           ),
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -1729,7 +1752,7 @@ class CampaignAnalyticsContent extends StatelessWidget {
           Text(
             sub,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5, height: 1.4),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5, height: 1.4),
           ),
         ],
       ),

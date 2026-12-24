@@ -2,30 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/notifications_controller.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class NotificationsView extends GetView<NotificationsController> {
   const NotificationsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final c = Get.isRegistered<NotificationsController>()
         ? Get.find<NotificationsController>()
         : Get.put(NotificationsController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(context, c),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            _buildTopBar(context, p, c),
+            Divider(color: p.divider, height: 1),
             Expanded(
               child: c.isSharedSeverityMode
-                  ? _buildSharedSeverityBody(context, c)
-                  : _buildGovernmentLegacyBody(c),
+                  ? _buildSharedSeverityBody(context, p, c)
+                  : _buildGovernmentLegacyBody(p, c),
             ),
           ],
         ),
@@ -33,7 +34,7 @@ class NotificationsView extends GetView<NotificationsController> {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, NotificationsController c) {
+  Widget _buildTopBar(BuildContext context, FleetOpPalette p, NotificationsController c) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -46,8 +47,8 @@ class NotificationsView extends GetView<NotificationsController> {
                 Flexible(
                   child: Text(
                     'notifications'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
@@ -62,14 +63,14 @@ class NotificationsView extends GetView<NotificationsController> {
                   return Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444).withValues(alpha: 0.16),
+                      color: p.redPillBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.45)),
+                      border: Border.all(color: p.red.withValues(alpha: 0.45)),
                     ),
                     child: Text(
                       '$unread ${'new_badge'.tr}',
-                      style: const TextStyle(
-                        color: Color(0xFFFCA5A5),
+                      style: TextStyle(
+                        color: p.redText,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -83,7 +84,7 @@ class NotificationsView extends GetView<NotificationsController> {
           Obx(() {
             if (c.unreadCount <= 0) return const SizedBox.shrink();
             return IconButton(
-              icon: const Icon(Icons.done_all_rounded, color: Color(0xFF60A5FA), size: 20),
+              icon: Icon(Icons.done_all_rounded, color: p.blueText, size: 20),
               tooltip: 'mark_all_as_read'.tr,
               onPressed: c.markAllAsRead,
               padding: EdgeInsets.zero,
@@ -91,7 +92,7 @@ class NotificationsView extends GetView<NotificationsController> {
             );
           }),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.tune_rounded, color: p.iconPrimary, size: 20),
             tooltip: 'alert_preferences'.tr,
             onPressed: () => Get.toNamed(Routes.NOTIFICATION_SETTINGS),
             padding: EdgeInsets.zero,
@@ -105,10 +106,10 @@ class NotificationsView extends GetView<NotificationsController> {
   // ===========================================================================
   // ADMIN PANEL PARITY BODY FOR FLEET OPERATOR (SharedNotificationsView.jsx)
   // ===========================================================================
-  Widget _buildSharedSeverityBody(BuildContext context, NotificationsController c) {
+  Widget _buildSharedSeverityBody(BuildContext context, FleetOpPalette p, NotificationsController c) {
     return RefreshIndicator(
-      color: const Color(0xFF2563EB),
-      backgroundColor: AppColors.cardBg,
+      color: p.blue,
+      backgroundColor: p.cardBg,
       onRefresh: c.loadNotifications,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -116,21 +117,21 @@ class NotificationsView extends GetView<NotificationsController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildControlBar(c),
+            _buildControlBar(p, c),
             const SizedBox(height: 16),
             Obx(() {
               final items = c.filteredNotifications;
               if (c.isLoading.value && items.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
                   child: Center(
-                    child: CircularProgressIndicator(color: Color(0xFF2563EB)),
+                    child: CircularProgressIndicator(color: p.blue),
                   ),
                 );
               }
 
               if (items.isEmpty) {
-                return _buildEmptyState(c);
+                return _buildEmptyState(p, c);
               }
 
               return Column(
@@ -140,10 +141,10 @@ class NotificationsView extends GetView<NotificationsController> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, idx) => _buildSharedCard(c, items[idx]),
+                    itemBuilder: (_, idx) => _buildSharedCard(p, c, items[idx]),
                   ),
                   const SizedBox(height: 14),
-                  _buildPaginationFooter(context, c, items.length),
+                  _buildPaginationFooter(context, p, c, items.length),
                 ],
               );
             }),
@@ -153,13 +154,14 @@ class NotificationsView extends GetView<NotificationsController> {
     );
   }
 
-  Widget _buildControlBar(NotificationsController c) {
+  Widget _buildControlBar(FleetOpPalette p, NotificationsController c) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -192,10 +194,10 @@ class NotificationsView extends GetView<NotificationsController> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : const Color(0xFF0F172A),
+                          color: isSelected ? null : p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                            color: isSelected ? Colors.transparent : p.inputBorder,
                           ),
                         ),
                         child: Row(
@@ -204,7 +206,7 @@ class NotificationsView extends GetView<NotificationsController> {
                             Text(
                               label,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                                color: isSelected ? Colors.white : p.textSecondary,
                                 fontSize: 11.5,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                               ),
@@ -215,13 +217,13 @@ class NotificationsView extends GetView<NotificationsController> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? Colors.white.withValues(alpha: 0.25)
-                                    : const Color(0xFF1E293B),
+                                    : p.elevatedBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 '$count',
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : const Color(0xFF64748B),
+                                  color: isSelected ? Colors.white : p.textMuted,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -240,23 +242,23 @@ class NotificationsView extends GetView<NotificationsController> {
           Container(
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: Row(
               children: [
                 const SizedBox(width: 10),
-                const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+                Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     controller: c.searchController,
                     onChanged: c.onSearchChanged,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'search_alerts_ph'.tr,
-                      hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -266,7 +268,7 @@ class NotificationsView extends GetView<NotificationsController> {
                 Obx(() {
                   if (c.searchQuery.value.isEmpty) return const SizedBox.shrink();
                   return IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 16),
+                    icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                     onPressed: c.clearSearch,
                   );
                 }),
@@ -278,18 +280,18 @@ class NotificationsView extends GetView<NotificationsController> {
     );
   }
 
-  Widget _buildSharedCard(NotificationsController c, AppNotification n) {
+  Widget _buildSharedCard(FleetOpPalette p, NotificationsController c, AppNotification n) {
     final kind = c.severityKind(n.severity);
     final Color sevColor;
     final String sevLabel;
     if (kind == 'critical') {
-      sevColor = const Color(0xFFEF4444);
+      sevColor = p.red;
       sevLabel = 'critical'.tr;
     } else if (kind == 'warning') {
-      sevColor = const Color(0xFFF59E0B);
+      sevColor = p.amber;
       sevLabel = 'warning'.tr;
     } else {
-      sevColor = const Color(0xFF3B82F6);
+      sevColor = p.blue;
       sevLabel = 'info_tab_label'.tr;
     }
 
@@ -297,14 +299,15 @@ class NotificationsView extends GetView<NotificationsController> {
       final isUnread = n.isUnread.value;
       return Container(
         decoration: BoxDecoration(
-          color: isUnread ? const Color(0xFF1E293B) : AppColors.cardBg,
+          color: isUnread ? (p.isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF)) : p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isUnread
-                ? const Color(0xFF2563EB).withValues(alpha: 0.4)
-                : AppColors.cardBorder,
+                ? p.blue.withValues(alpha: 0.4)
+                : p.cardBorder,
             width: isUnread ? 1.2 : 1.0,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Material(
           color: Colors.transparent,
@@ -321,18 +324,18 @@ class NotificationsView extends GetView<NotificationsController> {
                     height: 38,
                     decoration: BoxDecoration(
                       color: isUnread
-                          ? const Color(0xFF3B82F6).withValues(alpha: 0.16)
-                          : const Color(0xFF0F172A),
+                          ? p.bluePillBg
+                          : p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isUnread
-                            ? const Color(0xFF3B82F6).withValues(alpha: 0.35)
-                            : const Color(0xFF334155),
+                            ? p.blue.withValues(alpha: 0.35)
+                            : p.inputBorder,
                       ),
                     ),
                     child: Icon(
                       Icons.notifications_none_rounded,
-                      color: isUnread ? const Color(0xFF60A5FA) : const Color(0xFF64748B),
+                      color: isUnread ? p.blueText : p.textMuted,
                       size: 18,
                     ),
                   ),
@@ -346,8 +349,8 @@ class NotificationsView extends GetView<NotificationsController> {
                             Expanded(
                               child: Text(
                                 n.title,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -377,8 +380,8 @@ class NotificationsView extends GetView<NotificationsController> {
                               Container(
                                 width: 7,
                                 height: 7,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF3B82F6),
+                                decoration: BoxDecoration(
+                                  color: p.blue,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -388,8 +391,8 @@ class NotificationsView extends GetView<NotificationsController> {
                         const SizedBox(height: 5),
                         Text(
                           n.body,
-                          style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 11.5,
                             height: 1.35,
                           ),
@@ -400,8 +403,8 @@ class NotificationsView extends GetView<NotificationsController> {
                           children: [
                             Text(
                               n.formattedTime,
-                              style: const TextStyle(
-                                color: Color(0xFF64748B),
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 10,
                                 fontFamily: 'monospace',
                               ),
@@ -417,12 +420,12 @@ class NotificationsView extends GetView<NotificationsController> {
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 15),
+                                          Icon(Icons.check_rounded, color: p.green, size: 15),
                                           const SizedBox(width: 3),
                                           Text(
                                             'mark_as_read'.tr,
-                                            style: const TextStyle(
-                                              color: Color(0xFF10B981),
+                                            style: TextStyle(
+                                              color: p.green,
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -433,7 +436,7 @@ class NotificationsView extends GetView<NotificationsController> {
                                   ),
                                 const SizedBox(width: 4),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 17),
+                                  icon: Icon(Icons.delete_outline_rounded, color: p.red, size: 17),
                                   tooltip: 'delete'.tr,
                                   onPressed: () => c.deleteItem(n),
                                   padding: EdgeInsets.zero,
@@ -455,7 +458,7 @@ class NotificationsView extends GetView<NotificationsController> {
     });
   }
 
-  Widget _buildPaginationFooter(BuildContext context, NotificationsController c, int visibleCount) {
+  Widget _buildPaginationFooter(BuildContext context, FleetOpPalette p, NotificationsController c, int visibleCount) {
     return Obx(() {
       final current = c.currentPage.value;
       final total = c.totalPages.value;
@@ -465,9 +468,10 @@ class NotificationsView extends GetView<NotificationsController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -482,28 +486,28 @@ class NotificationsView extends GetView<NotificationsController> {
                     'count': '$visibleCount',
                     'total': '$totalAll',
                   }),
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'per_page_label'.tr,
-                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.inputBorder),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: size,
                           isDense: true,
-                          dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          dropdownColor: p.cardBg,
+                          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                           items: c.pageSizeOptions
                               .map((opt) => DropdownMenuItem<int>(value: opt, child: Text('$opt')))
                               .toList(),
@@ -516,7 +520,7 @@ class NotificationsView extends GetView<NotificationsController> {
                     const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                      color: current > 1 ? Colors.white : const Color(0xFF475569),
+                      color: current > 1 ? p.iconPrimary : p.textSubtle,
                       onPressed: current > 1 ? c.prevPage : null,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -524,12 +528,12 @@ class NotificationsView extends GetView<NotificationsController> {
                     const SizedBox(width: 8),
                     Text(
                       '$current / $total',
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                      color: current < total ? Colors.white : const Color(0xFF475569),
+                      color: current < total ? p.iconPrimary : p.textSubtle,
                       onPressed: current < total ? c.nextPage : null,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -538,11 +542,11 @@ class NotificationsView extends GetView<NotificationsController> {
                 ),
               ],
             ),
-            const Divider(color: Color(0xFF1E293B), height: 16),
+            Divider(color: p.divider, height: 16),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => _confirmClearAll(context, c),
+                onPressed: () => _confirmClearAll(context, p, c),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   minimumSize: Size.zero,
@@ -550,8 +554,8 @@ class NotificationsView extends GetView<NotificationsController> {
                 ),
                 child: Text(
                   'clear_all_notifications_btn'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFFEF4444),
+                  style: TextStyle(
+                    color: p.red,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -564,23 +568,23 @@ class NotificationsView extends GetView<NotificationsController> {
     });
   }
 
-  void _confirmClearAll(BuildContext context, NotificationsController c) {
+  void _confirmClearAll(BuildContext context, FleetOpPalette p, NotificationsController c) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'clear_all_notifications_btn'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'clear_all_notifications_confirm'.tr,
-          style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5),
+          style: TextStyle(color: p.textSecondary, fontSize: 12.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -588,7 +592,7 @@ class NotificationsView extends GetView<NotificationsController> {
               c.clearAllNotifications();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: p.red,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -599,14 +603,14 @@ class NotificationsView extends GetView<NotificationsController> {
     );
   }
 
-  Widget _buildEmptyState(NotificationsController c) {
+  Widget _buildEmptyState(FleetOpPalette p, NotificationsController c) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
       ),
       child: Column(
         children: [
@@ -614,16 +618,16 @@ class NotificationsView extends GetView<NotificationsController> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.inputBorder),
             ),
-            child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF64748B), size: 28),
+            child: Icon(Icons.notifications_none_rounded, color: p.textMuted, size: 28),
           ),
           const SizedBox(height: 14),
           Text(
             'no_notifications_found'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Obx(() {
@@ -633,7 +637,7 @@ class NotificationsView extends GetView<NotificationsController> {
                   ? 'no_alerts_matched_query'.trParams({'query': q})
                   : 'notifications_inbox_clean'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 11.5, height: 1.4),
             );
           }),
         ],
@@ -644,7 +648,7 @@ class NotificationsView extends GetView<NotificationsController> {
   // ===========================================================================
   // GOVERNMENT COMPATIBILITY LAYOUT (preserved for non-Fleet Government callers)
   // ===========================================================================
-  Widget _buildGovernmentLegacyBody(NotificationsController c) {
+  Widget _buildGovernmentLegacyBody(FleetOpPalette p, NotificationsController c) {
     return Column(
       children: [
         Padding(
@@ -656,15 +660,15 @@ class NotificationsView extends GetView<NotificationsController> {
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  _buildLegacyCapsule(c, 'All', 'notif_tab_all'.tr, '${c.notifications.length}'),
+                  _buildLegacyCapsule(p, c, 'All', 'notif_tab_all'.tr, '${c.notifications.length}'),
                   const SizedBox(width: 10),
-                  _buildLegacyCapsule(c, 'Alerts', 'alerts_tab'.tr, '${c.notifications.where((n) => n.type == 'Alerts').length}'),
+                  _buildLegacyCapsule(p, c, 'Alerts', 'alerts_tab'.tr, '${c.notifications.where((n) => n.type == 'Alerts').length}'),
                   const SizedBox(width: 10),
-                  _buildLegacyCapsule(c, 'Updates', 'updates_tab'.tr, '${c.notifications.where((n) => n.type == 'Updates').length}'),
+                  _buildLegacyCapsule(p, c, 'Updates', 'updates_tab'.tr, '${c.notifications.where((n) => n.type == 'Updates').length}'),
                   const SizedBox(width: 10),
-                  _buildLegacyCapsule(c, 'Reports', 'reports_tab_label'.tr, '${c.notifications.where((n) => n.type == 'Reports').length}'),
+                  _buildLegacyCapsule(p, c, 'Reports', 'reports_tab_label'.tr, '${c.notifications.where((n) => n.type == 'Reports').length}'),
                   const SizedBox(width: 10),
-                  _buildLegacyCapsule(c, 'System', 'system_tab'.tr, '${c.notifications.where((n) => n.type == 'System').length}'),
+                  _buildLegacyCapsule(p, c, 'System', 'system_tab'.tr, '${c.notifications.where((n) => n.type == 'System').length}'),
                 ],
               );
             }),
@@ -674,34 +678,34 @@ class NotificationsView extends GetView<NotificationsController> {
         Expanded(
           child: Obx(() {
             if (c.isLoading.value) {
-              return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+              return Center(
+                child: CircularProgressIndicator(color: p.indigo),
               );
             }
 
             final all = c.filteredNotifications;
             if (all.isEmpty) {
               return RefreshIndicator(
-                color: const Color(0xFF6366F1),
-                backgroundColor: AppColors.cardBg,
+                color: p.indigo,
+                backgroundColor: p.cardBg,
                 onRefresh: c.loadNotifications,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     const SizedBox(height: 100),
-                    Icon(Icons.notifications_none_rounded, size: 54, color: Colors.grey.withValues(alpha: 0.4)),
+                    Icon(Icons.notifications_none_rounded, size: 54, color: p.textMuted.withValues(alpha: 0.5)),
                     const SizedBox(height: 14),
                     Center(
                       child: Text(
                         'no_notifications_found'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Center(
                       child: Text(
                         'no_alerts_at_this_time'.tr,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(color: p.textMuted, fontSize: 12),
                       ),
                     ),
                   ],
@@ -720,35 +724,35 @@ class NotificationsView extends GetView<NotificationsController> {
             final earlierList = all.where((n) => n.time.startsWith(earlierLabel)).toList();
 
             return RefreshIndicator(
-              color: const Color(0xFF6366F1),
-              backgroundColor: AppColors.cardBg,
+              color: p.indigo,
+              backgroundColor: p.cardBg,
               onRefresh: c.loadNotifications,
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   if (todayList.isNotEmpty) ...[
-                    _buildGroupHeader(todayLabel, todayList),
+                    _buildGroupHeader(p, todayLabel, todayList),
                     const SizedBox(height: 10),
-                    ...todayList.map((n) => _buildGovernmentCard(n)),
+                    ...todayList.map((n) => _buildGovernmentCard(p, n)),
                     const SizedBox(height: 16),
                   ],
                   if (yesterdayList.isNotEmpty) ...[
-                    _buildGroupHeader(yesterdayLabel, yesterdayList),
+                    _buildGroupHeader(p, yesterdayLabel, yesterdayList),
                     const SizedBox(height: 10),
-                    ...yesterdayList.map((n) => _buildGovernmentCard(n)),
+                    ...yesterdayList.map((n) => _buildGovernmentCard(p, n)),
                     const SizedBox(height: 16),
                   ],
                   if (thisWeekList.isNotEmpty) ...[
-                    _buildGroupHeader(weekLabel, thisWeekList),
+                    _buildGroupHeader(p, weekLabel, thisWeekList),
                     const SizedBox(height: 10),
-                    ...thisWeekList.map((n) => _buildGovernmentCard(n)),
+                    ...thisWeekList.map((n) => _buildGovernmentCard(p, n)),
                     const SizedBox(height: 16),
                   ],
                   if (earlierList.isNotEmpty) ...[
-                    _buildGroupHeader(earlierLabel, earlierList),
+                    _buildGroupHeader(p, earlierLabel, earlierList),
                     const SizedBox(height: 10),
-                    ...earlierList.map((n) => _buildGovernmentCard(n)),
+                    ...earlierList.map((n) => _buildGovernmentCard(p, n)),
                     const SizedBox(height: 20),
                   ],
                 ],
@@ -760,23 +764,23 @@ class NotificationsView extends GetView<NotificationsController> {
     );
   }
 
-  Widget _buildGroupHeader(String title, List<AppNotification> items) {
+  Widget _buildGroupHeader(FleetOpPalette p, String title, List<AppNotification> items) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           title,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
         ),
         Text(
           'unread_count'.trParams({'count': items.where((n) => n.isUnread.value).length.toString()}),
-          style: const TextStyle(color: AppColors.textLink, fontSize: 10.5, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
-  Widget _buildLegacyCapsule(NotificationsController c, String filterId, String label, String count) {
+  Widget _buildLegacyCapsule(FleetOpPalette p, NotificationsController c, String filterId, String label, String count) {
     return Obx(() {
       final isSelected = c.activeFilter.value == filterId;
       return GestureDetector(
@@ -784,10 +788,10 @@ class NotificationsView extends GetView<NotificationsController> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.12) : AppColors.cardBg,
+            color: isSelected ? p.indigoPillBg : p.cardBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
+              color: isSelected ? p.indigo : p.cardBorder,
               width: 1.2,
             ),
           ),
@@ -799,7 +803,7 @@ class NotificationsView extends GetView<NotificationsController> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected ? p.indigoText : p.textSecondary,
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
@@ -808,7 +812,7 @@ class NotificationsView extends GetView<NotificationsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF6366F1) : const Color(0xFF3B82F6),
+                  color: isSelected ? p.indigo : p.blue,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -823,38 +827,39 @@ class NotificationsView extends GetView<NotificationsController> {
     });
   }
 
-  Widget _buildGovernmentCard(AppNotification n) {
+  Widget _buildGovernmentCard(FleetOpPalette p, AppNotification n) {
     IconData cardIcon;
     Color iconColor;
     switch (n.type) {
       case 'Alerts':
         cardIcon = Icons.warning_rounded;
-        iconColor = const Color(0xFFEF4444);
+        iconColor = p.red;
         break;
       case 'Updates':
         cardIcon = Icons.trending_up_rounded;
-        iconColor = const Color(0xFF10B981);
+        iconColor = p.green;
         break;
       case 'Reports':
         cardIcon = Icons.description_outlined;
-        iconColor = const Color(0xFF3B82F6);
+        iconColor = p.blue;
         break;
       case 'System':
         cardIcon = Icons.settings_outlined;
-        iconColor = const Color(0xFF64748B);
+        iconColor = p.textMuted;
         break;
       default:
         cardIcon = Icons.notifications_none_rounded;
-        iconColor = Colors.grey;
+        iconColor = p.textMuted;
     }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -865,7 +870,7 @@ class NotificationsView extends GetView<NotificationsController> {
               height: 6,
               margin: const EdgeInsets.only(top: 14, right: 10),
               decoration: BoxDecoration(
-                color: n.isUnread.value ? const Color(0xFF3B82F6) : Colors.transparent,
+                color: n.isUnread.value ? p.blue : Colors.transparent,
                 shape: BoxShape.circle,
               ),
             ),
@@ -889,27 +894,27 @@ class NotificationsView extends GetView<NotificationsController> {
                     Expanded(
                       child: Text(
                         n.title,
-                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       n.time.contains(',') ? n.time.split(',').last.trim() : n.time,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
                   n.body,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.3),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.3),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 16),
+          Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 16),
         ],
       ),
     );

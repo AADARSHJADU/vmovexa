@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
@@ -41,8 +41,9 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -53,8 +54,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: controller.loadHelpContent,
-                color: const Color(0xFF3B82F6),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.blue,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -100,11 +101,12 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// Top App Bar with back button, page title, subtitle, and refresh button
   Widget _buildTopAppBar(BuildContext context) {
+    final p = context.gov;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 1)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.border, width: 1)),
       ),
       child: Row(
         children: [
@@ -116,8 +118,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               children: [
                 Text(
                   'help_support'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -125,8 +127,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 const SizedBox(height: 2),
                 Text(
                   'gov_help.breadcrumb'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   maxLines: 1,
@@ -136,7 +138,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
             onPressed: controller.loadHelpContent,
             tooltip: 'refresh_content'.tr,
           ),
@@ -147,6 +149,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// Top Action Buttons: Raise Support Ticket (primaryGradient) & View Ticket History (bordered)
   Widget _buildTopActionButtons(BuildContext context) {
+    final p = context.gov;
     return Row(
       children: [
         // Raise Support Ticket Button with primaryGradient
@@ -205,9 +208,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
           child: Container(
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF3B82F6), width: 1.2),
+              border: Border.all(color: p.blue, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
             child: Material(
               color: Colors.transparent,
@@ -219,13 +223,13 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.confirmation_number_outlined, color: Color(0xFF60A5FA), size: 15),
+                      Icon(Icons.confirmation_number_outlined, color: p.blueText, size: 15),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           'gov_help.ticket_history'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.2,
@@ -501,14 +505,16 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// 3 Quick Help Boxes: FAQs, User Guides, Video Tutorials
   Widget _buildQuickHelpBoxes(BuildContext context) {
+    final p = context.gov;
     return Row(
       children: [
         // 1. FAQs Tile
         Expanded(
           child: _buildQuickTile(
+            p: p,
             icon: Icons.help_outline_rounded,
-            iconColor: const Color(0xFF60A5FA),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.blueText,
+            iconBg: p.fieldBg,
             title: 'gov_help.faqs'.tr,
             subtitle: 'gov_help.faqs_sub'.tr,
             onTap: () => _scrollToKey(_faqsKey),
@@ -519,9 +525,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
         // 2. User Guides Tile
         Expanded(
           child: _buildQuickTile(
+            p: p,
             icon: Icons.menu_book_rounded,
-            iconColor: const Color(0xFF34D399),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.greenText,
+            iconBg: p.fieldBg,
             title: 'gov_help.user_guides'.tr,
             subtitle: 'gov_help.user_guides_sub'.tr,
             onTap: () => _scrollToKey(_guidesKey),
@@ -532,9 +539,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
         // 3. Video Tutorials Tile
         Expanded(
           child: _buildQuickTile(
+            p: p,
             icon: Icons.play_circle_outline_rounded,
-            iconColor: const Color(0xFFA78BFA),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.violetText,
+            iconBg: p.fieldBg,
             title: 'gov_help.video_tutorials'.tr,
             subtitle: 'gov_help.video_tutorials_sub'.tr,
             onTap: () => _showVideoTutorialsModal(context),
@@ -545,6 +553,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
   }
 
   Widget _buildQuickTile({
+    required GovPalette p,
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
@@ -555,9 +564,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
     return Container(
       height: 98,
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -582,8 +592,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 const SizedBox(height: 6),
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -594,8 +604,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9,
                   ),
                   maxLines: 1,
@@ -612,6 +622,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// Standard Operating Procedures & Guides Section
   Widget _buildSopAndGuidesSection(BuildContext context) {
+    final p = context.gov;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -623,8 +634,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 'gov_help.sops_and_guides'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -636,14 +647,14 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0x1F3B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0x4D3B82F6)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${controller.guides.length}',
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -681,11 +692,13 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
   }
 
   Widget _buildGuideCard(BuildContext context, GovHelpGuideItem guide) {
+    final p = context.gov;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -705,23 +718,23 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(guide.icon, color: const Color(0xFF60A5FA), size: 18),
+                      child: Icon(guide.icon, color: p.blueText, size: 18),
                     ),
                     if (guide.hasPdf)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0x1F10B981),
+                          color: p.greenPillBg,
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0x4D10B981)),
+                          border: Border.all(color: p.green.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           'gov_help.pdf_badge'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF34D399),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -737,8 +750,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                   children: [
                     Text(
                       guide.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -748,8 +761,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                     const SizedBox(height: 3),
                     Text(
                       guide.desc,
-                      style: const TextStyle(
-                        color: Color(0xFF94A3B8),
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 9.5,
                         height: 1.2,
                       ),
@@ -768,15 +781,15 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                         'gov_help.download_read_sop'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 12),
+                    Icon(Icons.arrow_forward_rounded, color: p.blueText, size: 12),
                   ],
                 ),
               ],
@@ -789,6 +802,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// Frequently Asked Questions (FAQs) Section
   Widget _buildFaqsSection(BuildContext context) {
+    final p = context.gov;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -800,8 +814,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 'gov_help.faqs_title'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -813,14 +827,14 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0x1F3B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0x4D3B82F6)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${controller.filteredFaqs.length}',
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -834,23 +848,24 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
         // Live Search Input
         Container(
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             onChanged: (val) => controller.filterFaqs(val),
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5),
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+              prefixIcon: Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
               hintText: 'gov_help.faqs_search_ph'.tr,
-              hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 11.5),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               suffixIcon: Obx(
                 () => controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                        icon: Icon(Icons.clear_rounded, color: p.iconMuted, size: 16),
                         onPressed: () => controller.filterFaqs(''),
                       )
                     : const SizedBox.shrink(),
@@ -869,7 +884,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
               alignment: Alignment.center,
               child: Text(
                 'no_faqs_found'.tr,
-                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
               ),
             );
           }
@@ -885,12 +900,13 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                 final isExpanded = controller.expandedFaqIndex.value == idx;
                 return Container(
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isExpanded ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+                      color: isExpanded ? p.blue : p.cardBorder,
                       width: isExpanded ? 1.4 : 1.1,
                     ),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Material(
                     color: Colors.transparent,
@@ -908,7 +924,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                   child: Text(
                                     item.q,
                                     style: TextStyle(
-                                      color: isExpanded ? const Color(0xFF93C5FD) : Colors.white,
+                                      color: isExpanded ? p.blueText : p.textPrimary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       height: 1.3,
@@ -918,7 +934,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                 const SizedBox(width: 8),
                                 Icon(
                                   isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                                  color: isExpanded ? const Color(0xFF60A5FA) : const Color(0xFF94A3B8),
+                                  color: isExpanded ? p.blueText : p.textMuted,
                                   size: 18,
                                 ),
                               ],
@@ -927,13 +943,13 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                               const SizedBox(height: 10),
                               Container(
                                 height: 1,
-                                color: const Color(0xFF334155).withValues(alpha: 0.5),
+                                color: p.divider,
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 item.a,
-                                style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 11.5,
                                   height: 1.4,
                                 ),
@@ -955,6 +971,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
 
   /// Video Tutorials Bottom Sheet Modal
   void _showVideoTutorialsModal(BuildContext context) {
+    final p = context.gov;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -962,9 +979,9 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
       builder: (ctx) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.7,
-          decoration: const BoxDecoration(
-            color: Color(0xFF0F172A),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: p.sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           child: Column(
@@ -975,7 +992,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF334155),
+                    color: p.dragHandle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -987,15 +1004,15 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.play_circle_fill_rounded, color: Color(0xFFA78BFA), size: 22),
+                        Icon(Icons.play_circle_fill_rounded, color: p.violetText, size: 22),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             'gov_help.video_tutorials'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1005,7 +1022,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -1022,9 +1039,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBg,
+                          color: p.cardBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                          border: Border.all(color: p.cardBorder, width: 1.2),
+                          boxShadow: p.cardShadows,
                         ),
                         child: Row(
                           children: [
@@ -1032,10 +1050,10 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                               width: 44,
                               height: 44,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFA78BFA).withValues(alpha: 0.15),
+                                color: p.violetPillBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(Icons.play_arrow_rounded, color: Color(0xFFA78BFA), size: 24),
+                              child: Icon(Icons.play_arrow_rounded, color: p.violetText, size: 24),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -1044,8 +1062,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                 children: [
                                   Text(
                                     v.title,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1060,14 +1078,14 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                           v.category,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xFF94A3B8),
+                                          style: TextStyle(
+                                            color: p.textMuted,
                                             fontSize: 10,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      const Text('•', style: TextStyle(color: Color(0xFF64748B))),
+                                      Text('•', style: TextStyle(color: p.textSubtle)),
                                       const SizedBox(width: 8),
                                       Flexible(
                                         flex: 0,
@@ -1075,8 +1093,8 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                                           v.duration,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xFF60A5FA),
+                                          style: TextStyle(
+                                            color: p.blueText,
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -1088,7 +1106,7 @@ class _GovHelpSupportViewState extends State<GovHelpSupportView> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.open_in_new_rounded, color: Color(0xFF60A5FA), size: 18),
+                              icon: Icon(Icons.open_in_new_rounded, color: p.blueText, size: 18),
                               onPressed: () => controller.openVideoTutorial(v),
                             ),
                           ],

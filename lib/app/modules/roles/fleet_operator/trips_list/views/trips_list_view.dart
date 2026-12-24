@@ -1,8 +1,8 @@
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/models/trip_models.dart';
 import '../controllers/trips_list_controller.dart';
@@ -12,19 +12,20 @@ class TripsListView extends GetView<TripsListController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top Navigation & Action Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Scrollable Content
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFF6366F1),
-                backgroundColor: AppColors.cardBg,
+                color: p.indigo,
+                backgroundColor: p.cardBg,
                 onRefresh: () => controller.fetchTrips(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -33,23 +34,23 @@ class TripsListView extends GetView<TripsListController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Card with Live Radar shortcut
-                      _buildHeaderBanner(),
+                      _buildHeaderBanner(p),
                       const SizedBox(height: 16),
 
                       // 4 Top KPI Metric Cards
-                      _buildKpiMetricsGrid(),
+                      _buildKpiMetricsGrid(p),
                       const SizedBox(height: 16),
 
                       // Search and Filter Tabs
-                      _buildSearchAndFilterTabs(),
+                      _buildSearchAndFilterTabs(p),
                       const SizedBox(height: 16),
 
                       // Trips List
-                      _buildTripsList(),
+                      _buildTripsList(p),
                       const SizedBox(height: 20),
 
                       // Pagination Controls
-                      _buildPaginationFooter(),
+                      _buildPaginationFooter(p),
                       const SizedBox(height: 30),
                     ],
                   ),
@@ -62,7 +63,7 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -73,8 +74,8 @@ class TripsListView extends GetView<TripsListController> {
           Expanded(
             child: Text(
               'trips_daily_schedules'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -85,7 +86,7 @@ class TripsListView extends GetView<TripsListController> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
             onPressed: () => controller.fetchTrips(),
             tooltip: 'refresh'.tr,
           ),
@@ -94,13 +95,14 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,8 +116,8 @@ class TripsListView extends GetView<TripsListController> {
                     Flexible(
                       child: Text(
                         'trips_voyages_dispatch'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.3,
@@ -128,14 +130,14 @@ class TripsListView extends GetView<TripsListController> {
                     Obx(() => Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E3A8A).withValues(alpha: 0.35),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
+                            border: Border.all(color: p.blue.withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             '${controller.totalItems.value} ${'recorded'.tr}',
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -149,8 +151,8 @@ class TripsListView extends GetView<TripsListController> {
           const SizedBox(height: 4),
           Text(
             'trips_dispatch_sub'.tr,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11,
               height: 1.3,
             ),
@@ -196,7 +198,7 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildKpiMetricsGrid() {
+  Widget _buildKpiMetricsGrid(FleetOpPalette p) {
     return Obx(() {
       return GridView.count(
         crossAxisCount: 2,
@@ -207,43 +209,48 @@ class TripsListView extends GetView<TripsListController> {
         childAspectRatio: 1.7,
         children: [
           _buildKpiCard(
+            p,
             title: 'total_active_records'.tr,
             value: '${controller.totalRecordedCount} ${'fleet_trips_unit'.tr}',
             subtitle: 'assigned_tracked'.tr,
             icon: Icons.directions_bus_rounded,
-            iconColor: const Color(0xFF3B82F6),
-            valColor: Colors.white,
+            iconColor: p.blueText,
+            valColor: p.textPrimary,
           ),
           _buildKpiCard(
+            p,
             title: 'in_progress'.tr,
             value: '${controller.inProgressCount} ${'fleet_moving_suffix'.tr}',
             subtitle: 'live_gnss_streaming'.tr,
             icon: Icons.speed_rounded,
-            iconColor: const Color(0xFF10B981),
-            valColor: const Color(0xFF10B981),
+            iconColor: p.greenText,
+            valColor: p.greenText,
           ),
           _buildKpiCard(
+            p,
             title: 'completed'.tr,
             value: '${controller.completedCount} ${'fleet_logged_suffix'.tr}',
             subtitle: 'verified_log'.tr,
             icon: Icons.check_circle_outline_rounded,
-            iconColor: const Color(0xFF3B82F6),
-            valColor: const Color(0xFF3B82F6),
+            iconColor: p.blueText,
+            valColor: p.blueText,
           ),
           _buildKpiCard(
+            p,
             title: 'scheduled_tab'.tr,
             value: '${controller.scheduledCount} ${'fleet_upcoming_suffix'.tr}',
             subtitle: 'queued_dispatch'.tr,
             icon: Icons.access_time_rounded,
-            iconColor: const Color(0xFFF59E0B),
-            valColor: const Color(0xFFF59E0B),
+            iconColor: p.amberText,
+            valColor: p.amberText,
           ),
         ],
       );
     });
   }
 
-  Widget _buildKpiCard({
+  Widget _buildKpiCard(
+    FleetOpPalette p, {
     required String title,
     required String value,
     required String subtitle,
@@ -254,9 +261,10 @@ class TripsListView extends GetView<TripsListController> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -278,8 +286,8 @@ class TripsListView extends GetView<TripsListController> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 8.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.4,
@@ -300,8 +308,8 @@ class TripsListView extends GetView<TripsListController> {
                 ),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 9,
                   ),
                   maxLines: 1,
@@ -315,13 +323,14 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildSearchAndFilterTabs() {
+  Widget _buildSearchAndFilterTabs(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -329,20 +338,20 @@ class TripsListView extends GetView<TripsListController> {
           Container(
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.inputBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.searchController,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+              style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'search_trips_hint'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                        icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                         onPressed: () {
                           controller.searchController.clear();
                         },
@@ -360,13 +369,13 @@ class TripsListView extends GetView<TripsListController> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildFilterTab('All', 'all_trips'.tr),
+                _buildFilterTab(p, 'All', 'all_trips'.tr),
                 const SizedBox(width: 8),
-                _buildFilterTab('in_progress', 'in_progress'.tr),
+                _buildFilterTab(p, 'in_progress', 'in_progress'.tr),
                 const SizedBox(width: 8),
-                _buildFilterTab('completed', 'completed'.tr),
+                _buildFilterTab(p, 'completed', 'completed'.tr),
                 const SizedBox(width: 8),
-                _buildFilterTab('scheduled', 'scheduled_tab'.tr),
+                _buildFilterTab(p, 'scheduled', 'scheduled_tab'.tr),
               ],
             ),
           ),
@@ -375,7 +384,7 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildFilterTab(String id, String label) {
+  Widget _buildFilterTab(FleetOpPalette p, String id, String label) {
     return Obx(() {
       final isSelected = controller.activeTab.value == id;
       return GestureDetector(
@@ -385,10 +394,10 @@ class TripsListView extends GetView<TripsListController> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             gradient: isSelected ? AppTheme.primaryGradient : null,
-            color: isSelected ? null : const Color(0xFF1E212D),
+            color: isSelected ? null : p.fieldBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? Colors.transparent : AppColors.cardBorder,
+              color: isSelected ? Colors.transparent : p.cardBorder,
             ),
             boxShadow: isSelected
                 ? [
@@ -403,7 +412,7 @@ class TripsListView extends GetView<TripsListController> {
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? Colors.white : p.textSecondary,
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -413,7 +422,7 @@ class TripsListView extends GetView<TripsListController> {
     });
   }
 
-  Widget _buildTripsList() {
+  Widget _buildTripsList(FleetOpPalette p) {
     return Obx(() {
       if (controller.isLoading.value) {
         return Container(
@@ -421,11 +430,11 @@ class TripsListView extends GetView<TripsListController> {
           alignment: Alignment.center,
           child: Column(
             children: [
-              const CircularProgressIndicator(color: Color(0xFF3B82F6)),
+              CircularProgressIndicator(color: p.blue),
               const SizedBox(height: 12),
               Text(
                 'fetching_dispatch_records'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
             ],
           ),
@@ -437,28 +446,29 @@ class TripsListView extends GetView<TripsListController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.directions_bus_outlined, size: 44, color: AppColors.textMuted),
+              Icon(Icons.directions_bus_outlined, size: 44, color: p.textMuted),
               const SizedBox(height: 10),
               Text(
                 'no_trips_dispatched'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 'no_trips_recorded'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
                 'no_trips_sub'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 14),
@@ -468,10 +478,10 @@ class TripsListView extends GetView<TripsListController> {
                   controller.setActiveTab('All');
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF3B82F6)),
+                  side: BorderSide(color: p.blue),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: Text('clear'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 11)),
+                child: Text('clear'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.blueText, fontSize: 11)),
               ),
             ],
           ),
@@ -485,13 +495,13 @@ class TripsListView extends GetView<TripsListController> {
         separatorBuilder: (context, index) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final trip = controller.trips[index];
-          return _buildTripCard(trip);
+          return _buildTripCard(p, trip);
         },
       );
     });
   }
 
-  Widget _buildTripCard(TripItemModel trip) {
+  Widget _buildTripCard(FleetOpPalette p, TripItemModel trip) {
     final vehicleNumber = trip.vehicle?.busNumber ?? 'unassigned_bus_label'.tr;
     final driverName = trip.driver?.name ?? 'unassigned_driver_label'.tr;
     final progress = trip.progressPercent;
@@ -501,9 +511,10 @@ class TripsListView extends GetView<TripsListController> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,20 +531,20 @@ class TripsListView extends GetView<TripsListController> {
                         children: [
                           Text(
                             trip.code,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'monospace',
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Text('•', style: TextStyle(color: AppColors.textMuted)),
+                          Text('•', style: TextStyle(color: p.textMuted)),
                           const SizedBox(width: 6),
                           Text(
                             vehicleNumber,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'monospace',
@@ -544,15 +555,15 @@ class TripsListView extends GetView<TripsListController> {
                       const SizedBox(height: 2),
                       Text(
                         '${trip.vehicle?.vehicleType ?? 'transit_vehicle_fallback'.tr}${trip.vehicle?.model.isNotEmpty == true ? ' — ${trip.vehicle!.model}' : ''}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 10.5,
                         ),
                       ),
                     ],
                   ),
                 ),
-                _buildStatusPill(trip.status),
+                _buildStatusPill(p, trip.status),
               ],
             ),
             const SizedBox(height: 12),
@@ -561,9 +572,9 @@ class TripsListView extends GetView<TripsListController> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B0D14),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 children: [
@@ -571,7 +582,7 @@ class TripsListView extends GetView<TripsListController> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.gps_fixed_rounded, color: Color(0xFF10B981), size: 14),
+                      Icon(Icons.gps_fixed_rounded, color: p.greenText, size: 14),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -579,8 +590,8 @@ class TripsListView extends GetView<TripsListController> {
                           children: [
                             Text(
                               trip.origin,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -591,8 +602,8 @@ class TripsListView extends GetView<TripsListController> {
                               trip.startedAt != null
                                   ? '${'started_prefix'.tr} ${_formatTime(trip.startedAt!)}'
                                   : '${'started_prefix'.tr} ${'scheduled'.tr}',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 9.5,
                                 fontFamily: 'monospace',
                               ),
@@ -611,7 +622,7 @@ class TripsListView extends GetView<TripsListController> {
                       child: Container(
                         width: 1.5,
                         height: 14,
-                        color: AppColors.cardBorder,
+                        color: p.divider,
                       ),
                     ),
                   ),
@@ -620,7 +631,7 @@ class TripsListView extends GetView<TripsListController> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.location_on_rounded, color: Color(0xFF3B82F6), size: 14),
+                      Icon(Icons.location_on_rounded, color: p.blueText, size: 14),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -628,8 +639,8 @@ class TripsListView extends GetView<TripsListController> {
                           children: [
                             Text(
                               trip.destination,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -640,8 +651,8 @@ class TripsListView extends GetView<TripsListController> {
                               trip.endedAt != null
                                   ? '${'ended_prefix'.tr} ${_formatTime(trip.endedAt!)}'
                                   : '${'eta_prefix'.tr} ${trip.eta}',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 9.5,
                                 fontFamily: 'monospace',
                               ),
@@ -667,7 +678,7 @@ class TripsListView extends GetView<TripsListController> {
                       'covered': trip.coveredKm.toStringAsFixed(1),
                       'total': trip.distanceKm.toStringAsFixed(1),
                     }),
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -675,7 +686,7 @@ class TripsListView extends GetView<TripsListController> {
                 const SizedBox(width: 8),
                 Text(
                   '${'eta_label'.tr}: ${trip.eta}',
-                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 10, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -686,11 +697,11 @@ class TripsListView extends GetView<TripsListController> {
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                 value: (progress / 100.0).clamp(0.0, 1.0),
-                backgroundColor: const Color(0xFF1E212D),
+                backgroundColor: p.elevatedBg,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   trip.status == 'in_progress'
-                      ? const Color(0xFF10B981)
-                      : (trip.status == 'completed' ? const Color(0xFF3B82F6) : const Color(0xFFF59E0B)),
+                      ? p.green
+                      : (trip.status == 'completed' ? p.blue : p.amber),
                 ),
                 minHeight: 6,
               ),
@@ -702,6 +713,7 @@ class TripsListView extends GetView<TripsListController> {
               children: [
                 Expanded(
                   child: _buildMetricPill(
+                    p,
                     'driver'.tr.toUpperCase(),
                     driverName,
                     isHighlight: false,
@@ -710,6 +722,7 @@ class TripsListView extends GetView<TripsListController> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: _buildMetricPill(
+                    p,
                     'avg_speed_cap'.tr,
                     trip.avgSpeed != null ? '${trip.avgSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}' : '—',
                     isHighlight: false,
@@ -718,6 +731,7 @@ class TripsListView extends GetView<TripsListController> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: _buildMetricPill(
+                    p,
                     'live_speed_cap'.tr,
                     trip.currentSpeed != null
                         ? '${trip.currentSpeed!.toStringAsFixed(0)} ${'kmh_unit'.tr}'
@@ -730,7 +744,7 @@ class TripsListView extends GetView<TripsListController> {
             const SizedBox(height: 12),
 
             // Divider & Footer Action
-            Container(height: 1, color: AppColors.cardBorder),
+            Container(height: 1, color: p.divider),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -738,12 +752,12 @@ class TripsListView extends GetView<TripsListController> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.gps_fixed_rounded, size: 12, color: AppColors.textMuted),
+                      Icon(Icons.gps_fixed_rounded, size: 12, color: p.textMuted),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           trip.punctualityStatus,
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -758,14 +772,14 @@ class TripsListView extends GetView<TripsListController> {
                       'view_voyage_specs_btn'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 14),
+                    Icon(Icons.arrow_forward_rounded, color: p.blueText, size: 14),
                   ],
                 ),
               ],
@@ -776,20 +790,20 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildMetricPill(String title, String val, {bool isHighlight = false}) {
+  Widget _buildMetricPill(FleetOpPalette p, String title, String val, {bool isHighlight = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1118),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 8,
               fontWeight: FontWeight.bold,
             ),
@@ -800,7 +814,7 @@ class TripsListView extends GetView<TripsListController> {
           Text(
             val,
             style: TextStyle(
-              color: isHighlight ? const Color(0xFF10B981) : Colors.white,
+              color: isHighlight ? p.greenText : p.textPrimary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -812,7 +826,7 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(FleetOpPalette p, String status) {
     Color bg;
     Color border;
     Color text;
@@ -821,23 +835,23 @@ class TripsListView extends GetView<TripsListController> {
 
     switch (status) {
       case 'in_progress':
-        bg = const Color(0xFF064E3B).withValues(alpha: 0.3);
-        border = const Color(0xFF059669);
-        text = const Color(0xFF34D399);
+        bg = p.greenPillBg;
+        border = p.green;
+        text = p.greenText;
         label = 'in_progress'.tr;
         showPulse = true;
         break;
       case 'completed':
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.3);
-        border = const Color(0xFF2563EB);
-        text = const Color(0xFF60A5FA);
+        bg = p.bluePillBg;
+        border = p.blue;
+        text = p.blueText;
         label = 'completed'.tr;
         break;
       case 'scheduled':
       default:
-        bg = const Color(0xFF78350F).withValues(alpha: 0.3);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         label = 'scheduled'.tr;
         break;
     }
@@ -847,7 +861,7 @@ class TripsListView extends GetView<TripsListController> {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border.withValues(alpha: 0.6)),
+        border: Border.all(color: border.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -876,7 +890,7 @@ class TripsListView extends GetView<TripsListController> {
     );
   }
 
-  Widget _buildPaginationFooter() {
+  Widget _buildPaginationFooter(FleetOpPalette p) {
     return Obx(() {
       if (controller.trips.isEmpty) return const SizedBox.shrink();
 
@@ -888,7 +902,7 @@ class TripsListView extends GetView<TripsListController> {
               'current': '${controller.currentPage.value}',
               'total': '${controller.totalPages.value}',
             }),
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+            style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
           Row(
             children: [
@@ -897,16 +911,16 @@ class TripsListView extends GetView<TripsListController> {
                     ? () => controller.goToPage(controller.currentPage.value - 1)
                     : null,
                 icon: const Icon(Icons.chevron_left_rounded),
-                color: Colors.white,
-                disabledColor: AppColors.textMuted,
+                color: p.iconPrimary,
+                disabledColor: p.textMuted,
               ),
               IconButton(
                 onPressed: controller.currentPage.value < controller.totalPages.value
                     ? () => controller.goToPage(controller.currentPage.value + 1)
                     : null,
                 icon: const Icon(Icons.chevron_right_rounded),
-                color: Colors.white,
-                disabledColor: AppColors.textMuted,
+                color: p.iconPrimary,
+                disabledColor: p.textMuted,
               ),
             ],
           ),

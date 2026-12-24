@@ -5,9 +5,9 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 
 class CampaignAnalyticsController extends GetxController {
   static CampaignAnalyticsController get to => Get.find<CampaignAnalyticsController>();
@@ -641,13 +641,14 @@ class CampaignAnalyticsController extends GetxController {
   }
 
   void _showExportSuccessSheet(String csvContent, String? filePath) {
+    final p = AdvertiserPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           child: Column(
@@ -671,8 +672,8 @@ class CampaignAnalyticsController extends GetxController {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('export_csv_report'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
@@ -682,7 +683,7 @@ class CampaignAnalyticsController extends GetxController {
                           filePath != null
                               ? 'csv_saved_to_msg'.trParams({'path': filePath})
                               : 'csv_generated_msg'.tr,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: TextStyle(color: p.textSecondary, fontSize: 11),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -697,17 +698,17 @@ class CampaignAnalyticsController extends GetxController {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: SingleChildScrollView(
                   child: Text(
                     csvContent,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 10,
-                      color: Color(0xFF38BDF8),
+                      color: p.blueText,
                     ),
                   ),
                 ),
@@ -768,15 +769,15 @@ class CampaignAnalyticsController extends GetxController {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Text('close_button'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textBody,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),

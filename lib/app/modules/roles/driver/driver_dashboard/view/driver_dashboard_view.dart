@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/view/driver_profile_view.dart';
 import 'package:vmovexa/app/modules/roles/driver/schedule/view/schedule_view.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/driver_colors.dart';
 import '../../home/view/driver_home_view.dart';
 import '../../report/view/driver_incidents_list_view.dart';
 import '../../routes/view/my_route_view.dart';
@@ -14,10 +14,11 @@ class DriverDashboardView extends GetView<DriverDashboardController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
       key: controller.scaffoldKey,
       drawer: const DriverDrawer(),
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           switch (controller.selectedNavIndex.value) {
@@ -38,16 +39,16 @@ class DriverDashboardView extends GetView<DriverDashboardController> {
       ),
       bottomNavigationBar: Obx(
         () => Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.border, width: 1.2)),
           ),
           child: BottomNavigationBar(
             currentIndex: controller.selectedNavIndex.value,
             onTap: controller.onNavItemTapped,
-            backgroundColor: AppColors.cardBg,
+            backgroundColor: p.cardBg,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: AppColors.accentPurple,
-            unselectedItemColor: AppColors.textMuted,
+            selectedItemColor: p.purpleText,
+            unselectedItemColor: p.textMuted,
             selectedFontSize: 11,
             unselectedFontSize: 11,
             items: [

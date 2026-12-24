@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../data/models/trip_models.dart';
 import '../../../../../data/models/trip_details_model.dart';
 import '../../../../../data/services/fleet_service.dart';
@@ -466,12 +466,14 @@ class TripDetailsController extends GetxController {
   // ACTION 3: ALERT (DISPATCH & EMERGENCY)
   // ==========================================
   void sendAlert() {
+    final p = FleetOpPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -482,10 +484,10 @@ class TripDetailsController extends GetxController {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.orangeAccent.withValues(alpha: 0.15),
+                    color: p.amberPillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent, size: 24),
+                  child: Icon(Icons.warning_amber_rounded, color: p.amberText, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -494,17 +496,17 @@ class TripDetailsController extends GetxController {
                     children: [
                       Text(
                         'fleet_dispatch_emergency_alert'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         '$vehicleName • $driverName',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: p.textMuted, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -512,14 +514,15 @@ class TripDetailsController extends GetxController {
             const SizedBox(height: 20),
             Text(
               'select_action_caps'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+              style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
             ),
             const SizedBox(height: 12),
 
             // Option 1: In-Cab Telematics Alert
             _buildAlertOptionTile(
+              p: p,
               icon: Icons.notifications_active_rounded,
-              iconColor: const Color(0xFF3B82F6),
+              iconColor: p.blue,
               title: 'send_incab_telematics_alert'.tr,
               subtitle: 'broadcast_alert_display_desc'.tr,
               onTap: () {
@@ -531,8 +534,9 @@ class TripDetailsController extends GetxController {
 
             // Option 2: File Official Emergency Incident
             _buildAlertOptionTile(
+              p: p,
               icon: Icons.emergency_rounded,
-              iconColor: Colors.redAccent,
+              iconColor: p.redText,
               title: 'report_emergency_incident_btn'.tr,
               subtitle: 'open_incident_workflow_desc'.tr,
               onTap: () {
@@ -553,6 +557,7 @@ class TripDetailsController extends GetxController {
   }
 
   Widget _buildAlertOptionTile({
+    required FleetOpPalette p,
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -565,9 +570,9 @@ class TripDetailsController extends GetxController {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.fieldBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.border, width: 1.2),
         ),
         child: Row(
           children: [
@@ -586,17 +591,17 @@ class TripDetailsController extends GetxController {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
+            Icon(Icons.arrow_forward_ios_rounded, color: p.textMuted, size: 14),
           ],
         ),
       ),
@@ -604,19 +609,21 @@ class TripDetailsController extends GetxController {
   }
 
   void _showQuickAlertBottomSheet() {
+    final p = FleetOpPalette.current;
     final alerts = [
-      {'title': 'alert_overspeed_title'.tr, 'desc': 'alert_overspeed_desc'.tr, 'icon': Icons.speed_rounded, 'color': Colors.redAccent},
-      {'title': 'alert_corridor_deviation_title'.tr, 'desc': 'alert_corridor_deviation_desc'.tr, 'icon': Icons.alt_route_rounded, 'color': Colors.orangeAccent},
-      {'title': 'alert_depot_recall_title'.tr, 'desc': 'alert_depot_recall_desc'.tr, 'icon': Icons.warehouse_rounded, 'color': const Color(0xFF8B5CF6)},
-      {'title': 'alert_traffic_advisory_title'.tr, 'desc': 'alert_traffic_advisory_desc'.tr, 'icon': Icons.traffic_rounded, 'color': const Color(0xFF3B82F6)},
+      {'title': 'alert_overspeed_title'.tr, 'desc': 'alert_overspeed_desc'.tr, 'icon': Icons.speed_rounded, 'color': p.redText},
+      {'title': 'alert_corridor_deviation_title'.tr, 'desc': 'alert_corridor_deviation_desc'.tr, 'icon': Icons.alt_route_rounded, 'color': p.amberText},
+      {'title': 'alert_depot_recall_title'.tr, 'desc': 'alert_depot_recall_desc'.tr, 'icon': Icons.warehouse_rounded, 'color': p.purple},
+      {'title': 'alert_traffic_advisory_title'.tr, 'desc': 'alert_traffic_advisory_desc'.tr, 'icon': Icons.traffic_rounded, 'color': p.blue},
     ];
 
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -627,10 +634,10 @@ class TripDetailsController extends GetxController {
               children: [
                 Text(
                   'select_telematics_alert_preset'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -642,12 +649,12 @@ class TripDetailsController extends GetxController {
                 child: ListTile(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    side: BorderSide(color: p.border),
                   ),
-                  tileColor: AppColors.cardBg,
+                  tileColor: p.fieldBg,
                   leading: Icon(a['icon'] as IconData, color: a['color'] as Color),
-                  title: Text(a['title'] as String, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                  subtitle: Text(a['desc'] as String, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                  title: Text(a['title'] as String, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
+                  subtitle: Text(a['desc'] as String, style: TextStyle(color: p.textMuted, fontSize: 11)),
                   onTap: () {
                     Get.back();
                     _broadcastAlertToVehicle(a['title'] as String, a['desc'] as String);
@@ -776,12 +783,14 @@ ${'fleet_pdf_cert_body'.tr}
   }
 
   void _showPdfExportSuccessSheet(String filePath) {
+    final p = FleetOpPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -792,10 +801,10 @@ ${'fleet_pdf_cert_body'.tr}
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 24),
+                  child: Icon(Icons.check_circle_rounded, color: p.greenText, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -804,17 +813,17 @@ ${'fleet_pdf_cert_body'.tr}
                     children: [
                       Text(
                         'trip_sheet_pdf_exported'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         tripId,
-                        style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.purpleText, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -823,24 +832,24 @@ ${'fleet_pdf_cert_body'.tr}
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.description_rounded, color: Colors.white70, size: 20),
+                  Icon(Icons.description_rounded, color: p.iconSecondary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       filePath,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.copy_rounded, color: Color(0xFF8B5CF6), size: 18),
+                    icon: Icon(Icons.copy_rounded, color: p.purple, size: 18),
                     tooltip: 'copy_path'.tr,
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: filePath));
@@ -862,8 +871,8 @@ ${'fleet_pdf_cert_body'.tr}
                   child: OutlinedButton(
                     onPressed: () => Get.back(),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: const BorderSide(color: Color(0xFF334155)),
+                      foregroundColor: p.textSecondary,
+                      side: BorderSide(color: p.borderStrong),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -878,7 +887,7 @@ ${'fleet_pdf_cert_body'.tr}
                       _openDownloadedFile(filePath);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF8B5CF6),
+                      backgroundColor: p.purple,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

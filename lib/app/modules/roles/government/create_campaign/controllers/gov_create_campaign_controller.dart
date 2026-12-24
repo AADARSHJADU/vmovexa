@@ -16,6 +16,7 @@ import 'package:vmovexa/app/data/services/government_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import '../../../advertiser/create_campaign/models/advertiser_ad_config.dart';
 
 class GovCreateCampaignController extends GetxController {
@@ -160,7 +161,12 @@ class GovCreateCampaignController extends GetxController {
       hour: int.tryParse(parts.isNotEmpty ? parts[0] : '8') ?? 8,
       minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
     );
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
+    );
     if (picked != null) {
       ad.slotStart.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -177,7 +183,12 @@ class GovCreateCampaignController extends GetxController {
       hour: int.tryParse(parts.isNotEmpty ? parts[0] : '22') ?? 22,
       minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
     );
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
+    );
     if (picked != null) {
       ad.slotEnd.value =
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
@@ -196,6 +207,8 @@ class GovCreateCampaignController extends GetxController {
       initialDate: ad.startDate.value.isBefore(today) ? today : ad.startDate.value,
       firstDate: today,
       lastDate: DateTime(now.year + 2),
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       ad.startDate.value = picked;
@@ -216,6 +229,8 @@ class GovCreateCampaignController extends GetxController {
       initialDate: ad.endDate.value.isBefore(minDate) ? minDate : ad.endDate.value,
       firstDate: minDate,
       lastDate: DateTime(DateTime.now().year + 2),
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       ad.endDate.value = picked;
@@ -1521,6 +1536,8 @@ class GovCreateCampaignController extends GetxController {
       initialDate: startDate.value,
       firstDate: DateTime.now().subtract(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       setStartDate(picked);
@@ -1533,6 +1550,8 @@ class GovCreateCampaignController extends GetxController {
       initialDate: endDate.value,
       firstDate: startDate.value,
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       setEndDate(picked);
@@ -1543,6 +1562,8 @@ class GovCreateCampaignController extends GetxController {
     final picked = await showTimePicker(
       context: context,
       initialTime: startTime.value,
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       startTime.value = picked;
@@ -1557,6 +1578,8 @@ class GovCreateCampaignController extends GetxController {
     final picked = await showTimePicker(
       context: context,
       initialTime: endTime.value,
+      builder: (ctx, child) =>
+          Theme(data: ctx.gov.pickerTheme(ctx), child: child!),
     );
     if (picked != null) {
       endTime.value = picked;

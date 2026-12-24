@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import '../../utils/advertiser_palette.dart';
 import '../controllers/advertiser_lead_details_controller.dart';
 
 class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController> {
@@ -9,6 +9,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -17,7 +18,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: p.bg,
         body: SafeArea(
           child: Column(
             children: [
@@ -28,12 +29,12 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                   children: [
                     IconButton(
                       onPressed: () => Get.back(result: controller.didMutate.value),
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+                      icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 18),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.cardBg,
+                        backgroundColor: p.cardBg,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: AppColors.cardBorder),
+                          side: BorderSide(color: p.cardBorder),
                         ),
                       ),
                     ),
@@ -41,8 +42,8 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                     Expanded(
                       child: Text(
                         'leads.contact_details'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
@@ -50,7 +51,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                     ),
                     if (!controller.isDemoMode)
                       IconButton(
-                        icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                        icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                         onPressed: controller.loadData,
                       ),
                   ],
@@ -103,29 +104,31 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildHeaderCard() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '${'advertiser'.tr} / ${'leads.title'.tr} / ${'leads.contact_details'.tr}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Text(
             'leads.contact_details'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             'leads.contact_page_subtitle'.tr,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 11.5),
           ),
           const SizedBox(height: 12),
           InkWell(
@@ -134,18 +137,18 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: Colors.black26,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 15),
+                  Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 15),
                   const SizedBox(width: 6),
                   Text(
                     'leads.back_to_leads'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -157,34 +160,36 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildDemoBanner() {
+    final p = Get.context!.adv;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+          color: p.amberPillBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
         ),
         child: Text(
           'leads.sample_notice'.tr,
-          style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11.5, fontWeight: FontWeight.w600),
+          style: TextStyle(color: p.amberText, fontSize: 11.5, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
   Widget _buildAlertBanner(String text, {required bool isError}) {
+    final p = Get.context!.adv;
     final bg = isError ? const Color(0xFFEF4444) : const Color(0xFF10B981);
-    final fg = isError ? const Color(0xFFFCA5A5) : const Color(0xFF6EE7B7);
+    final fg = isError ? p.redText : p.greenText;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: bg.withValues(alpha: 0.14),
+          color: isError ? p.redPillBg : p.greenPillBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: bg.withValues(alpha: 0.4)),
         ),
@@ -194,6 +199,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildSubmittedEnquiryCard(CampaignLeadModel lead) {
+    final p = Get.context!.adv;
     final campaignName = lead.campaignTitle ?? controller.selectedSummary?.campaignTitle ?? '—';
     final adName = lead.advertisementName ?? controller.selectedSummary?.advertisementName ?? '—';
     final canOpenCampaign = !controller.isDemoMode &&
@@ -203,9 +209,10 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,28 +222,28 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
               Expanded(
                 child: Text(
                   'leads.submitted_enquiry'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Obx(() {
                 final contacted = controller.lead.value?.contacted ?? false;
                 final busy = controller.isTogglingContacted.value;
-                final color = contacted ? const Color(0xFF34D399) : const Color(0xFFFBBF24);
+                final color = contacted ? p.greenText : p.amberText;
                 return InkWell(
                   onTap: controller.isDemoMode || busy ? null : controller.toggleContacted,
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
+                      color: contacted ? p.greenPillBg : p.amberPillBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: color.withValues(alpha: 0.4)),
                     ),
                     child: busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: color),
                           )
                         : Text(
                             contacted ? 'leads.contacted'.tr : 'leads.mark_contacted'.tr,
@@ -258,14 +265,14 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('leads.campaign'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                Text('leads.campaign'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 3),
                 InkWell(
                   onTap: canOpenCampaign ? controller.openCampaignDetails : null,
                   child: Text(
                     campaignName,
                     style: TextStyle(
-                      color: canOpenCampaign ? const Color(0xFF60A5FA) : Colors.white,
+                      color: canOpenCampaign ? p.blueText : p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       decoration: canOpenCampaign ? TextDecoration.underline : null,
@@ -277,19 +284,19 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
           ),
           _buildInfoRow('leads.advertisement'.tr, adName),
           _buildInfoRow('leads.received'.tr, controller.formatDate(lead.createdAt, lead.createdAtRaw)),
-          Text('leads.message'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          Text('leads.message'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
           const SizedBox(height: 4),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black26,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Text(
               lead.message ?? '—',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 12.5, height: 1.4),
             ),
           ),
         ],
@@ -298,36 +305,38 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildInfoRow(String label, String value) {
+    final p = Get.context!.adv;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          Text(label, style: TextStyle(color: p.textMuted, fontSize: 11)),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(value, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 
   Widget _buildCopyableRow(String label, String value, {required bool canCopy}) {
+    final p = Get.context!.adv;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          Text(label, style: TextStyle(color: p.textMuted, fontSize: 11)),
           const SizedBox(height: 2),
           Row(
             children: [
               Expanded(
-                child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                child: Text(value, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               if (canCopy)
                 IconButton(
                   onPressed: () => controller.copyText(value, label),
-                  icon: const Icon(Icons.copy_rounded, color: Color(0xFF60A5FA), size: 16),
+                  icon: Icon(Icons.copy_rounded, color: p.blueText, size: 16),
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(4),
                 ),
@@ -339,19 +348,21 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildRecordFollowupCard(BuildContext context) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'leads.record_followup'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
           Row(
@@ -360,7 +371,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('leads.method'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    Text('leads.method'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Obx(() => _buildDropdownBox(
                           value: controller.method.value,
@@ -382,7 +393,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('leads.outcome'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    Text('leads.outcome'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Obx(() => _buildDropdownBox(
                           value: controller.outcome.value,
@@ -402,14 +413,14 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
             ],
           ),
           const SizedBox(height: 12),
-          Text('leads.contact_date'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          Text('leads.contact_date'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Obx(() => _buildDateTimeButton(
                 text: controller.formatDate(controller.contactedAt.value),
                 onTap: () => controller.pickDateTime(context, isNextFollowUp: false),
               )),
           const SizedBox(height: 12),
-          Text('leads.next_followup'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          Text('leads.next_followup'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Obx(() => _buildDateTimeButton(
                 text: controller.nextFollowUpAt.value != null
@@ -419,24 +430,24 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
                 onClear: controller.nextFollowUpAt.value != null ? controller.clearNextFollowUp : null,
               )),
           const SizedBox(height: 12),
-          Text('leads.notes'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          Text('leads.notes'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(
             controller: controller.notesController,
             maxLines: 4,
             maxLength: 2000,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5),
             decoration: InputDecoration(
               filled: true,
-              fillColor: Colors.black26,
-              counterStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+              fillColor: p.fieldBg,
+              counterStyle: TextStyle(color: p.textMuted, fontSize: 10),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.cardBorder),
+                borderSide: BorderSide(color: p.cardBorder),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.cardBorder),
+                borderSide: BorderSide(color: p.cardBorder),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -481,21 +492,22 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
     required ValueChanged<String?> onChanged,
     required List<DropdownMenuItem<String>> items,
   }) {
+    final p = Get.context!.adv;
     return Container(
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          dropdownColor: AppColors.cardBg,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted, size: 18),
-          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+          dropdownColor: p.dialogBg,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted, size: 18),
+          style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
           items: items,
           onChanged: onChanged,
         ),
@@ -508,6 +520,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
     required VoidCallback onTap,
     VoidCallback? onClear,
   }) {
+    final p = Get.context!.adv;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
@@ -515,24 +528,24 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
         height: 42,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.black26,
+          color: p.fieldBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
         ),
         child: Row(
           children: [
-            const Icon(Icons.event_rounded, color: Color(0xFFA78BFA), size: 16),
+            Icon(Icons.event_rounded, color: p.violetText, size: 16),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
             if (onClear != null)
               GestureDetector(
                 onTap: onClear,
-                child: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                child: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
               ),
           ],
         ),
@@ -541,20 +554,22 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildContactHistoryCard() {
+    final p = Get.context!.adv;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'leads.contact_history'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           Obx(() {
@@ -562,7 +577,7 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
             if (entries.isEmpty) {
               return Text(
                 'leads.no_followups'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                style: TextStyle(color: p.textSecondary, fontSize: 12.5),
               );
             }
             return Column(
@@ -575,33 +590,34 @@ class AdvertiserLeadDetailsView extends GetView<AdvertiserLeadDetailsController>
   }
 
   Widget _buildFollowupEntryCard(CampaignLeadFollowupModel entry) {
+    final p = Get.context!.adv;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '${entry.userName ?? '—'} · ${controller.localizedMethod(entry.method)} · ${controller.localizedOutcome(entry.outcome)}',
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             entry.nextFollowUpAt != null
                 ? '${controller.formatDate(entry.contactedAt, entry.contactedAtRaw)} · ${'leads.next_followup'.tr}: ${controller.formatDate(entry.nextFollowUpAt, entry.nextFollowUpAtRaw)}'
                 : controller.formatDate(entry.contactedAt, entry.contactedAtRaw),
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5),
           ),
           const SizedBox(height: 8),
           Text(
             entry.notes,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.35),
+            style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.35),
           ),
         ],
       ),

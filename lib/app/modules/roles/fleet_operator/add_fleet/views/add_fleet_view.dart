@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/add_fleet_controller.dart';
 
 class AddFleetView extends GetView<AddFleetController> {
@@ -14,8 +14,9 @@ class AddFleetView extends GetView<AddFleetController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoadingData.value) {
@@ -23,11 +24,11 @@ class AddFleetView extends GetView<AddFleetController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const CircularProgressIndicator(color: AppColors.primaryButtonBlue),
+                  CircularProgressIndicator(color: p.blue),
                   const SizedBox(height: 16),
                   Text(
                     'loading_fleet_details'.tr,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    style: TextStyle(color: p.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
@@ -37,7 +38,7 @@ class AddFleetView extends GetView<AddFleetController> {
           return Column(
             children: [
               // 1. Top Bar
-              _buildTopBar(),
+              _buildTopBar(p),
 
               // Scrollable Form Body
               Expanded(
@@ -50,38 +51,38 @@ class AddFleetView extends GetView<AddFleetController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Mode Notice Banner
-                        _buildModeNoticeBanner(),
+                        _buildModeNoticeBanner(p),
                         const SizedBox(height: 16),
 
                         // Validation Errors Summary Banner
-                        _buildValidationErrorsBanner(),
+                        _buildValidationErrorsBanner(p),
 
                         // Section 1: Fleet Division & Enterprise Details
-                        _buildSection1FleetDetails(),
+                        _buildSection1FleetDetails(p),
                         const SizedBox(height: 20),
 
                         // Section 2: Operator & Contact Person Credentials
-                        _buildSection2ContactCredentials(),
+                        _buildSection2ContactCredentials(p),
                         const SizedBox(height: 20),
 
                         // Section 3: Base Hub & Operational Schedule
-                        _buildSection3BaseHubSchedule(context),
+                        _buildSection3BaseHubSchedule(context, p),
                         const SizedBox(height: 20),
 
                         // Section 4: Operational Targets & Quotas
-                        _buildSection4Quotas(),
+                        _buildSection4Quotas(p),
                         const SizedBox(height: 20),
 
                         // Section 5: Brand Logo / Media
-                        _buildSection5BrandLogo(context),
+                        _buildSection5BrandLogo(context, p),
                         const SizedBox(height: 20),
 
                         // Section 6: Enterprise Compliance & KYC Papers
-                        _buildSection6KYCPapers(context),
+                        _buildSection6KYCPapers(context, p),
                         const SizedBox(height: 28),
 
                         // Bottom Action Buttons
-                        _buildBottomActions(),
+                        _buildBottomActions(p),
                         const SizedBox(height: 32),
                       ],
                     ),
@@ -96,7 +97,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- 1. Top Bar ----------------
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -108,8 +109,8 @@ class AddFleetView extends GetView<AddFleetController> {
             child: Obx(
               () => Text(
                 controller.isEditMode.value ? 'edit_fleet_operator'.tr : 'add_fleet_operator'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -121,8 +122,8 @@ class AddFleetView extends GetView<AddFleetController> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.info_outline_rounded, color: Colors.white70, size: 22),
-            onPressed: () => _showHelpBottomSheet(),
+            icon: Icon(Icons.info_outline_rounded, color: p.iconSecondary, size: 22),
+            onPressed: () => _showHelpBottomSheet(p),
           ),
         ],
       ),
@@ -130,26 +131,26 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Mode & Approval Banner ----------------
-  Widget _buildModeNoticeBanner() {
+  Widget _buildModeNoticeBanner(FleetOpPalette p) {
     return Obx(() {
       final isAdmin = controller.isPlatformAdmin.value;
       final isEdit = controller.isEditMode.value;
 
       final Color bgColor = isAdmin
-          ? const Color(0x1A10B981)
+          ? p.greenPillBg
           : isEdit
-              ? const Color(0x1A3B82F6)
-              : const Color(0x1AF59E0B);
+              ? p.bluePillBg
+              : p.amberPillBg;
       final Color borderColor = isAdmin
-          ? const Color(0x4D10B981)
+          ? p.green.withValues(alpha: 0.35)
           : isEdit
-              ? const Color(0x4D3B82F6)
-              : const Color(0x4DF59E0B);
+              ? p.blue.withValues(alpha: 0.35)
+              : p.amber.withValues(alpha: 0.35);
       final Color textColor = isAdmin
-          ? const Color(0xFF10B981)
+          ? p.green
           : isEdit
-              ? const Color(0xFF60A5FA)
-              : const Color(0xFFFBBF24);
+              ? p.blueText
+              : p.amberText;
 
       return Container(
         padding: const EdgeInsets.all(14),
@@ -210,7 +211,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Top Validation Errors Banner ----------------
-  Widget _buildValidationErrorsBanner() {
+  Widget _buildValidationErrorsBanner(FleetOpPalette p) {
     return Obx(() {
       if (controller.fieldErrors.isEmpty) return const SizedBox.shrink();
 
@@ -218,21 +219,21 @@ class AddFleetView extends GetView<AddFleetController> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0x26EF4444),
+          color: p.redPillBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x80EF4444), width: 1.2),
+          border: Border.all(color: p.red.withValues(alpha: 0.5), width: 1.2),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Color(0xFFF87171), size: 18),
+                Icon(Icons.warning_amber_rounded, color: p.redText, size: 18),
                 const SizedBox(width: 8),
                 Text(
                   'fix_following_errors_count'.trParams({'count': '${controller.fieldErrors.length}'}),
-                  style: const TextStyle(
-                    color: Color(0xFFF87171),
+                  style: TextStyle(
+                    color: p.redText,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -245,7 +246,7 @@ class AddFleetView extends GetView<AddFleetController> {
                 padding: const EdgeInsets.only(left: 26, top: 2),
                 child: Text(
                   '• $msg',
-                  style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11),
+                  style: TextStyle(color: p.redText, fontSize: 11),
                 ),
               ),
             ),
@@ -256,19 +257,21 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 1: Fleet Division & Enterprise Details ----------------
-  Widget _buildSection1FleetDetails() {
+  Widget _buildSection1FleetDetails(FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.apartment_rounded,
-      iconColor: const Color(0xFF3B82F6),
-      iconBg: const Color(0x263B82F6),
+      iconColor: p.blue,
+      iconBg: p.bluePillBg,
       title: 'fleet_div_details'.tr,
       subtitle: 'fleet_div_details_desc'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Fleet Name *
-          _buildFieldLabel('division_name_req'.tr, isRequired: true),
+          _buildFieldLabel(p, 'division_name_req'.tr, isRequired: true),
           _buildInput(
+            p: p,
             controller: controller.nameController,
             hintText: 'fleet_hint_name'.tr,
             prefixIcon: Icons.business_rounded,
@@ -283,8 +286,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('division_code_req'.tr),
+                    _buildFieldLabel(p, 'division_code_req'.tr),
                     _buildInput(
+                      p: p,
                       controller: controller.codeController,
                       hintText: 'fleet_hint_code'.tr,
                       prefixIcon: Icons.tag_rounded,
@@ -297,9 +301,10 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('facility_classification_req'.tr),
+                    _buildFieldLabel(p, 'facility_classification_req'.tr),
                     Obx(
                       () => _buildDropdown(
+                        p: p,
                         value: controller.selectedFleetType.value,
                         items: controller.fleetTypes,
                         labelBuilder: _fleetTypeLabel,
@@ -317,8 +322,9 @@ class AddFleetView extends GetView<AddFleetController> {
           const SizedBox(height: 14),
 
           // Operational Description
-          _buildFieldLabel('fleet_op_desc_label'.tr),
+          _buildFieldLabel(p, 'fleet_op_desc_label'.tr),
           _buildInput(
+            p: p,
             controller: controller.descController,
             hintText: 'fleet_op_desc_hint'.tr,
             prefixIcon: Icons.notes_rounded,
@@ -330,19 +336,21 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 2: Operator & Contact Person Credentials ----------------
-  Widget _buildSection2ContactCredentials() {
+  Widget _buildSection2ContactCredentials(FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.person_rounded,
-      iconColor: const Color(0xFFA855F7),
-      iconBg: const Color(0x26A855F7),
+      iconColor: p.purple,
+      iconBg: p.purplePillBg,
       title: 'operator_lead_credentials'.tr,
       subtitle: 'operator_lead_desc'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Contact Person Name
-          _buildFieldLabel('contact_person_name_req'.tr),
+          _buildFieldLabel(p, 'contact_person_name_req'.tr),
           _buildInput(
+            p: p,
             controller: controller.contactPersonController,
             hintText: 'contact_person_full_name_hint'.tr,
             prefixIcon: Icons.badge_outlined,
@@ -356,8 +364,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('email_address'.tr, isRequired: true),
+                    _buildFieldLabel(p, 'email_address'.tr, isRequired: true),
                     _buildInput(
+                      p: p,
                       controller: controller.emailController,
                       hintText: 'operator@vmovexa.com',
                       prefixIcon: Icons.alternate_email_rounded,
@@ -372,8 +381,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('mobile_phone_label'.tr, isRequired: true),
+                    _buildFieldLabel(p, 'mobile_phone_label'.tr, isRequired: true),
                     _buildInput(
+                      p: p,
                       controller: controller.phoneController,
                       hintText: '+91 98765 43210',
                       prefixIcon: Icons.phone_outlined,
@@ -394,8 +404,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('designation_clearance_label'.tr),
+                    _buildFieldLabel(p, 'designation_clearance_label'.tr),
                     _buildInput(
+                      p: p,
                       controller: controller.designationController,
                       hintText: 'fleet_operator_lead_hint'.tr,
                       prefixIcon: Icons.work_outline_rounded,
@@ -408,8 +419,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('department_label'.tr),
+                    _buildFieldLabel(p, 'department_label'.tr),
                     _buildInput(
+                      p: p,
                       controller: controller.departmentController,
                       hintText: 'transit_operations_hint'.tr,
                       prefixIcon: Icons.domain_rounded,
@@ -427,11 +439,13 @@ class AddFleetView extends GetView<AddFleetController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildFieldLabel(
+                  p,
                   controller.isEditMode.value
                       ? 'fleet_pin_password_optional'.tr
                       : 'fleet_initial_password_label'.tr,
                 ),
                 _buildInput(
+                  p: p,
                   controller: controller.passwordController,
                   hintText: controller.isEditMode.value
                       ? 'fleet_leave_blank_unchanged'.tr
@@ -443,7 +457,7 @@ class AddFleetView extends GetView<AddFleetController> {
                       controller.isPasswordVisible.value
                           ? Icons.visibility_off_rounded
                           : Icons.visibility_rounded,
-                      color: Colors.white70,
+                      color: p.iconSecondary,
                       size: 20,
                     ),
                     onPressed: controller.togglePasswordVisibility,
@@ -455,7 +469,7 @@ class AddFleetView extends GetView<AddFleetController> {
                   controller.isEditMode.value
                       ? 'fleet_leave_blank_reset_note'.tr
                       : 'fleet_temp_credentials_note'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                 ),
               ],
             ),
@@ -466,39 +480,40 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 3: Base Hub & Operational Schedule ----------------
-  Widget _buildSection3BaseHubSchedule(BuildContext context) {
+  Widget _buildSection3BaseHubSchedule(BuildContext context, FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.location_on_rounded,
-      iconColor: const Color(0xFF10B981),
-      iconBg: const Color(0x2610B981),
+      iconColor: p.green,
+      iconBg: p.greenPillBg,
       title: 'base_hub_schedule'.tr,
       subtitle: 'base_hub_desc'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Home Depot Dropdown (From API)
-          _buildFieldLabel('fleet_assigned_home_depot'.tr, isRequired: true),
+          _buildFieldLabel(p, 'fleet_assigned_home_depot'.tr, isRequired: true),
           Obx(() {
             if (controller.isLoadingDepots.value) {
               return Container(
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.inputBorder),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: Row(
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.blueAccent),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: p.blue),
                     ),
                     const SizedBox(width: 12),
                     Text(
                       'loading_home_depots'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      style: TextStyle(color: p.textMuted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -509,18 +524,18 @@ class AddFleetView extends GetView<AddFleetController> {
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.inputBorder),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: Colors.amber, size: 18),
+                    Icon(Icons.info_outline_rounded, color: p.amber, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'no_depots_found_hub_fallback'.tr,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11),
                       ),
                     ),
                   ],
@@ -533,23 +548,23 @@ class AddFleetView extends GetView<AddFleetController> {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: controller.fieldErrors.containsKey('depotId')
-                      ? const Color(0xFFEF4444)
-                      : AppColors.inputBorder,
+                      ? p.red
+                      : p.inputBorder,
                   width: 1.2,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<dynamic>(
                   value: currentId,
-                  dropdownColor: const Color(0xFF161926),
-                  icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
                   isExpanded: true,
-                  hint: Text('select_depot_base'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                  hint: Text('select_depot_base'.tr, style: TextStyle(color: p.textMuted, fontSize: 13)),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
                   items: controller.depotsList.map((DepotItemModel d) {
                     final label = d.code.isNotEmpty ? '${d.name} (${d.code})' : d.name;
                     return DropdownMenuItem<dynamic>(
@@ -574,8 +589,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('primary_hub_location_label'.tr, isRequired: true),
+                    _buildFieldLabel(p, 'primary_hub_location_label'.tr, isRequired: true),
                     _buildInput(
+                      p: p,
                       controller: controller.locationController,
                       hintText: 'fleet_hint_hub_location'.tr,
                       prefixIcon: Icons.map_rounded,
@@ -589,8 +605,9 @@ class AddFleetView extends GetView<AddFleetController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('time_zone_label'.tr),
+                    _buildFieldLabel(p, 'time_zone_label'.tr),
                     _buildInput(
+                      p: p,
                       controller: controller.timeZoneController,
                       hintText: 'tz_asia_kolkata'.tr,
                       prefixIcon: Icons.access_time_rounded,
@@ -606,18 +623,18 @@ class AddFleetView extends GetView<AddFleetController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildFieldLabel('fleet_working_shift_hours'.tr, isRequired: true),
+              _buildFieldLabel(p, 'fleet_working_shift_hours'.tr, isRequired: true),
               Obx(
                 () => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0x1A3B82F6),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x4D3B82F6)),
+                    border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     FleetL10n.formatClockString(controller.workingHours.value),
-                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -638,10 +655,10 @@ class AddFleetView extends GetView<AddFleetController> {
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF2563EB) : AppColors.cardBg,
+                      color: isSelected ? p.blue : p.cardBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+                        color: isSelected ? p.blue : p.cardBorder,
                         width: 1.2,
                       ),
                     ),
@@ -653,7 +670,7 @@ class AddFleetView extends GetView<AddFleetController> {
                         Text(
                           _shiftPresetLabel(preset.label),
                           style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.textSecondary,
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -676,14 +693,15 @@ class AddFleetView extends GetView<AddFleetController> {
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0x4D3B82F6)),
+                border: Border.all(color: p.blue.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: _buildTimePickerButton(
+                      p: p,
                       context: context,
                       label: 'start_time_req'.tr,
                       time: controller.customStartTime.value,
@@ -693,6 +711,7 @@ class AddFleetView extends GetView<AddFleetController> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildTimePickerButton(
+                      p: p,
                       context: context,
                       label: 'end_time_req'.tr,
                       time: controller.customEndTime.value,
@@ -709,11 +728,12 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 4: Operational Targets & Quotas ----------------
-  Widget _buildSection4Quotas() {
+  Widget _buildSection4Quotas(FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.track_changes_rounded,
-      iconColor: const Color(0xFFF59E0B),
-      iconBg: const Color(0x26F59E0B),
+      iconColor: p.amber,
+      iconBg: p.amberPillBg,
       title: 'operational_targets_quotas'.tr,
       subtitle: 'operational_targets_desc'.tr,
       child: Row(
@@ -722,8 +742,9 @@ class AddFleetView extends GetView<AddFleetController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildFieldLabel('allowed_bus_capacity'.tr, isRequired: true),
+                _buildFieldLabel(p, 'allowed_bus_capacity'.tr, isRequired: true),
                 _buildInput(
+                  p: p,
                   controller: controller.assignedBusesController,
                   hintText: '50',
                   prefixIcon: Icons.directions_bus_filled_rounded,
@@ -738,8 +759,9 @@ class AddFleetView extends GetView<AddFleetController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildFieldLabel('allowed_driver_headcount'.tr, isRequired: true),
+                _buildFieldLabel(p, 'allowed_driver_headcount'.tr, isRequired: true),
                 _buildInput(
+                  p: p,
                   controller: controller.activeDriversController,
                   hintText: '65',
                   prefixIcon: Icons.groups_rounded,
@@ -755,11 +777,12 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 5: Brand Logo / Media ----------------
-  Widget _buildSection5BrandLogo(BuildContext context) {
+  Widget _buildSection5BrandLogo(BuildContext context, FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.photo_camera_rounded,
-      iconColor: const Color(0xFF06B6D4),
-      iconBg: const Color(0x2606B6D4),
+      iconColor: p.cyan,
+      iconBg: p.cyan.withValues(alpha: 0.15),
       title: 'fleet_brand_logo_media'.tr,
       subtitle: 'fleet_brand_logo_desc'.tr,
       child: Obx(
@@ -770,9 +793,9 @@ class AddFleetView extends GetView<AddFleetController> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.cardBorder, width: 1.5),
+                border: Border.all(color: p.cardBorder, width: 1.5),
               ),
               child: controller.avatarUrl.value.isNotEmpty
                   ? ClipRRect(
@@ -780,13 +803,13 @@ class AddFleetView extends GetView<AddFleetController> {
                       child: Image.network(
                         ApiConstants.resolveFileUrl(controller.avatarUrl.value),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const Center(
-                          child: Icon(Icons.broken_image_rounded, color: Colors.white54, size: 28),
+                        errorBuilder: (_, _, _) => Center(
+                          child: Icon(Icons.broken_image_rounded, color: p.textMuted, size: 28),
                         ),
                       ),
                     )
-                  : const Center(
-                      child: Icon(Icons.directions_bus_rounded, color: AppColors.textMuted, size: 36),
+                  : Center(
+                      child: Icon(Icons.directions_bus_rounded, color: p.textMuted, size: 36),
                     ),
             ),
             const SizedBox(width: 16),
@@ -798,30 +821,31 @@ class AddFleetView extends GetView<AddFleetController> {
                 children: [
                   OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    side: const BorderSide(color: AppColors.cardBorder, width: 1.2),
-                    backgroundColor: AppColors.inputBg,
+                    side: BorderSide(color: p.cardBorder, width: 1.2),
+                    backgroundColor: p.inputBg,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ).copyWith(
-                    foregroundColor: const WidgetStatePropertyAll(Colors.white),
+                    foregroundColor: WidgetStatePropertyAll(p.textPrimary),
                   ).let(
                     (style) => ElevatedButton(
                       style: style,
                       onPressed: controller.isUploadingLogo.value
                           ? null
                           : () => _showMediaSourceSheet(
+                                p: p,
                                 context: context,
                                 onSourceSelected: controller.pickAndUploadLogo,
                               ),
                       child: controller.isUploadingLogo.value
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: p.indigo),
                             )
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.cloud_upload_outlined, size: 18, color: Color(0xFF38BDF8)),
+                                Icon(Icons.cloud_upload_outlined, size: 18, color: p.cyanText),
                                 const SizedBox(width: 8),
                                 Text(
                                   'upload_logo_photo_btn'.tr,
@@ -834,7 +858,7 @@ class AddFleetView extends GetView<AddFleetController> {
                   const SizedBox(height: 6),
                   Text(
                     'division_insignia_desc'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -846,11 +870,12 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Section 6: Enterprise Compliance & KYC Papers ----------------
-  Widget _buildSection6KYCPapers(BuildContext context) {
+  Widget _buildSection6KYCPapers(BuildContext context, FleetOpPalette p) {
     return _buildCardContainer(
+      p: p,
       icon: Icons.assignment_outlined,
-      iconColor: const Color(0xFF6366F1),
-      iconBg: const Color(0x266366F1),
+      iconColor: p.indigo,
+      iconBg: p.indigoPillBg,
       title: 'enterprise_compliance_kyc'.tr,
       subtitle: 'enterprise_compliance_desc'.tr,
       child: Column(
@@ -876,16 +901,17 @@ class AddFleetView extends GetView<AddFleetController> {
 
                 return GestureDetector(
                   onTap: () => _showMediaSourceSheet(
+                    p: p,
                     context: context,
                     onSourceSelected: (src) => controller.pickAndUploadDocument(category, src),
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isUploaded ? const Color(0x1A10B981) : AppColors.inputBg,
+                      color: isUploaded ? p.greenPillBg : p.inputBg,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isUploaded ? const Color(0xFF10B981) : AppColors.cardBorder,
+                        color: isUploaded ? p.green : p.cardBorder,
                         width: 1.2,
                       ),
                     ),
@@ -899,19 +925,19 @@ class AddFleetView extends GetView<AddFleetController> {
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: isUploaded ? const Color(0x3310B981) : const Color(0x1A3B82F6),
+                                color: isUploaded ? p.green.withValues(alpha: 0.2) : p.bluePillBg,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(
                                 isUploaded ? Icons.check_circle_rounded : Icons.description_outlined,
-                                color: isUploaded ? const Color(0xFF10B981) : const Color(0xFF60A5FA),
+                                color: isUploaded ? p.green : p.blueText,
                                 size: 16,
                               ),
                             ),
                             Text(
                               isUploaded ? 'uploaded_label'.tr : 'pending'.tr,
                               style: TextStyle(
-                                color: isUploaded ? const Color(0xFF10B981) : AppColors.textMuted,
+                                color: isUploaded ? p.green : p.textMuted,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -922,8 +948,8 @@ class AddFleetView extends GetView<AddFleetController> {
                           _kycCategoryLabel(category),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -931,7 +957,7 @@ class AddFleetView extends GetView<AddFleetController> {
                         Text(
                           isUploaded ? 'tap_to_replace'.tr : 'tap_to_upload'.tr,
                           style: TextStyle(
-                            color: isUploaded ? const Color(0xFF34D399) : const Color(0xFF60A5FA),
+                            color: isUploaded ? p.greenText : p.blueText,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
@@ -956,8 +982,8 @@ class AddFleetView extends GetView<AddFleetController> {
               children: [
                 Text(
                   'uploaded_documents_count'.trParams({'count': '${controller.documentsList.length}'}),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -970,13 +996,13 @@ class AddFleetView extends GetView<AddFleetController> {
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.file_present_rounded, color: Color(0xFF60A5FA), size: 18),
+                        Icon(Icons.file_present_rounded, color: p.blueText, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -984,8 +1010,8 @@ class AddFleetView extends GetView<AddFleetController> {
                             children: [
                               Text(
                                 doc.category,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -994,13 +1020,13 @@ class AddFleetView extends GetView<AddFleetController> {
                                 doc.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                style: TextStyle(color: p.textMuted, fontSize: 10),
                               ),
                             ],
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                          icon: Icon(Icons.delete_outline_rounded, color: p.red, size: 18),
                           onPressed: () => controller.removeDocument(idx),
                         ),
                       ],
@@ -1016,7 +1042,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   // ---------------- Bottom Action Buttons ----------------
-  Widget _buildBottomActions() {
+  Widget _buildBottomActions(FleetOpPalette p) {
     return Obx(() {
       final isSubmitting = controller.isSubmitting.value;
       final isEdit = controller.isEditMode.value;
@@ -1044,14 +1070,14 @@ class AddFleetView extends GetView<AddFleetController> {
             child: OutlinedButton(
               onPressed: () => Get.back(),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.cardBorder, width: 1.2),
+                side: BorderSide(color: p.cardBorder, width: 1.2),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(
                 'cancel'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -1062,6 +1088,7 @@ class AddFleetView extends GetView<AddFleetController> {
 
   // ---------------- UI Helpers ----------------
   Widget _buildCardContainer({
+    required FleetOpPalette p,
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
@@ -1072,9 +1099,10 @@ class AddFleetView extends GetView<AddFleetController> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1098,8 +1126,8 @@ class AddFleetView extends GetView<AddFleetController> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.3,
@@ -1108,7 +1136,7 @@ class AddFleetView extends GetView<AddFleetController> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                     ),
                   ],
                 ),
@@ -1116,7 +1144,7 @@ class AddFleetView extends GetView<AddFleetController> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 16),
           child,
         ],
@@ -1124,7 +1152,7 @@ class AddFleetView extends GetView<AddFleetController> {
     );
   }
 
-  Widget _buildFieldLabel(String label, {bool isRequired = false}) {
+  Widget _buildFieldLabel(FleetOpPalette p, String label, {bool isRequired = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -1132,16 +1160,16 @@ class AddFleetView extends GetView<AddFleetController> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
           if (isRequired)
-            const Text(
+            Text(
               ' *',
-              style: TextStyle(color: Color(0xFFEF4444), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.red, fontSize: 12, fontWeight: FontWeight.bold),
             ),
         ],
       ),
@@ -1149,6 +1177,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   Widget _buildInput({
+    required FleetOpPalette p,
     required TextEditingController controller,
     required String hintText,
     IconData? prefixIcon,
@@ -1168,10 +1197,10 @@ class AddFleetView extends GetView<AddFleetController> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: maxLines > 1 ? 10 : 0),
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: hasError ? const Color(0xFFEF4444) : AppColors.inputBorder,
+                color: hasError ? p.red : p.inputBorder,
                 width: 1.2,
               ),
             ),
@@ -1179,7 +1208,7 @@ class AddFleetView extends GetView<AddFleetController> {
               crossAxisAlignment: maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
               children: [
                 if (prefixIcon != null) ...[
-                  Icon(prefixIcon, color: hasError ? const Color(0xFFEF4444) : AppColors.textMuted, size: 18),
+                  Icon(prefixIcon, color: hasError ? p.red : p.textMuted, size: 18),
                   const SizedBox(width: 10),
                 ],
                 Expanded(
@@ -1188,10 +1217,10 @@ class AddFleetView extends GetView<AddFleetController> {
                     maxLines: maxLines,
                     obscureText: obscureText,
                     keyboardType: keyboardType,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w500),
                     decoration: InputDecoration(
                       hintText: hintText,
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 13),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -1214,7 +1243,7 @@ class AddFleetView extends GetView<AddFleetController> {
               padding: const EdgeInsets.only(top: 4, left: 4),
               child: Text(
                 '⚠️ $errorMsg',
-                style: const TextStyle(color: Color(0xFFEF4444), fontSize: 10, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.red, fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
         ],
@@ -1223,6 +1252,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   Widget _buildDropdown({
+    required FleetOpPalette p,
     required String value,
     required List<String> items,
     required ValueChanged<String?> onChanged,
@@ -1233,24 +1263,24 @@ class AddFleetView extends GetView<AddFleetController> {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder, width: 1.2),
+        border: Border.all(color: p.inputBorder, width: 1.2),
       ),
       child: Row(
         children: [
           if (prefixIcon != null) ...[
-            Icon(prefixIcon, color: AppColors.textMuted, size: 18),
+            Icon(prefixIcon, color: p.textMuted, size: 18),
             const SizedBox(width: 10),
           ],
           Expanded(
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: value,
-                dropdownColor: const Color(0xFF161926),
-                icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
+                dropdownColor: p.cardBg,
+                icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
                 isExpanded: true,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
                 items: items
                     .map(
                       (t) => DropdownMenuItem(
@@ -1322,6 +1352,7 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   Widget _buildTimePickerButton({
+    required FleetOpPalette p,
     required BuildContext context,
     required String label,
     required TimeOfDay time,
@@ -1334,13 +1365,7 @@ class AddFleetView extends GetView<AddFleetController> {
           initialTime: time,
           builder: (ctx, child) {
             return Theme(
-              data: ThemeData.dark().copyWith(
-                colorScheme: const ColorScheme.dark(
-                  primary: Color(0xFF2563EB),
-                  surface: Color(0xFF161926),
-                  onSurface: Colors.white,
-                ),
-              ),
+              data: p.pickerTheme(ctx),
               child: child!,
             );
           },
@@ -1350,22 +1375,22 @@ class AddFleetView extends GetView<AddFleetController> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+            Text(label, style: TextStyle(color: p.textMuted, fontSize: 10)),
             const SizedBox(height: 2),
             Row(
               children: [
-                const Icon(Icons.access_time_rounded, color: Color(0xFF60A5FA), size: 14),
+                Icon(Icons.access_time_rounded, color: p.blueText, size: 14),
                 const SizedBox(width: 6),
                 Text(
                   time.format(context),
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -1376,15 +1401,17 @@ class AddFleetView extends GetView<AddFleetController> {
   }
 
   void _showMediaSourceSheet({
+    required FleetOpPalette p,
     required BuildContext context,
     required ValueChanged<ImageSource> onSourceSelected,
   }) {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF161926),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1392,31 +1419,31 @@ class AddFleetView extends GetView<AddFleetController> {
           children: [
             Text(
               'select_attachment_source'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               'choose_camera_gallery_desc'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: Color(0x263B82F6),
-                child: Icon(Icons.camera_alt_rounded, color: Color(0xFF3B82F6), size: 20),
+              leading: CircleAvatar(
+                backgroundColor: p.bluePillBg,
+                child: Icon(Icons.camera_alt_rounded, color: p.blue, size: 20),
               ),
-              title: Text('capture_with_camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              title: Text('capture_with_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
               onTap: () {
                 Get.back();
                 onSourceSelected(ImageSource.camera);
               },
             ),
             ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: Color(0x2610B981),
-                child: Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 20),
+              leading: CircleAvatar(
+                backgroundColor: p.greenPillBg,
+                child: Icon(Icons.photo_library_rounded, color: p.green, size: 20),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
               onTap: () {
                 Get.back();
                 onSourceSelected(ImageSource.gallery);
@@ -1428,13 +1455,14 @@ class AddFleetView extends GetView<AddFleetController> {
     );
   }
 
-  void _showHelpBottomSheet() {
+  void _showHelpBottomSheet(FleetOpPalette p) {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF161926),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          border: Border(top: BorderSide(color: p.border)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1442,18 +1470,18 @@ class AddFleetView extends GetView<AddFleetController> {
           children: [
             Row(
               children: [
-                const Icon(Icons.help_outline_rounded, color: Color(0xFF60A5FA), size: 20),
+                Icon(Icons.help_outline_rounded, color: p.blueText, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   'fleet_registration_guidelines'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
               'fleet_registration_guidelines_body'.tr,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.4),
             ),
             const SizedBox(height: 16),
             CustomButton(

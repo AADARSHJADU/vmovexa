@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/tech_palette.dart';
 
 class EdgeDeviceDetailController extends GetxController {
   final Rxn<EdgeDeviceModel> device = Rxn<EdgeDeviceModel>();
@@ -198,23 +199,24 @@ class EdgeDeviceDetailController extends GetxController {
   Future<void> handleReboot(BuildContext context) async {
     final dev = device.value;
     if (dev == null) return;
+    final p = context.tech;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'reboot_edge_device'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
           '${'reboot_confirm_msg'.tr} (${dev.boxId})',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: p.textBody, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           InkWell(
             onTap: () => Navigator.pop(ctx, true),
@@ -270,23 +272,24 @@ class EdgeDeviceDetailController extends GetxController {
   Future<void> handleDelete(BuildContext context) async {
     final dev = device.value;
     if (dev == null) return;
+    final p = context.tech;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'delete_edge_device'.tr,
-          style: const TextStyle(color: Color(0xFFEF4444), fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.redText, fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
           '${'delete_device_confirm_msg'.tr} (${dev.boxId})',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: p.textBody, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_back_button.dart';
 import '../controllers/gov_raise_ticket_controller.dart';
@@ -10,12 +10,13 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     final c = Get.isRegistered<GovRaiseTicketController>()
         ? Get.find<GovRaiseTicketController>()
         : Get.put(GovRaiseTicketController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -35,19 +36,19 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0x1F3B82F6),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0x4D3B82F6)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded, color: Color(0xFF60A5FA), size: 18),
+                          Icon(Icons.info_outline_rounded, color: p.blueText, size: 18),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'gov_help.raise_ticket_desc'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFF93C5FD),
+                              style: TextStyle(
+                                color: p.blueSoftText,
                                 fontSize: 11,
                                 height: 1.3,
                               ),
@@ -62,9 +63,10 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBg,
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                        border: Border.all(color: p.cardBorder, width: 1.2),
+                        boxShadow: p.cardShadows,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,8 +79,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                   'gov_help.ticket_subject'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -91,16 +93,16 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           const SizedBox(height: 6),
                           Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.fieldBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: p.borderStrong),
                             ),
                             child: TextField(
                               controller: c.subjectController,
-                              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                               decoration: InputDecoration(
                                 hintText: 'gov_help.ticket_subject_hint'.tr,
-                                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                                 border: InputBorder.none,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -119,8 +121,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                   children: [
                                     Text(
                                       'gov_help.category'.tr,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -129,17 +131,17 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                     Obx(() => Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF1E293B),
+                                            color: p.fieldBg,
                                             borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: const Color(0xFF334155)),
+                                            border: Border.all(color: p.borderStrong),
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
                                               value: c.selectedCategory.value,
                                               isExpanded: true,
-                                              dropdownColor: const Color(0xFF1E293B),
-                                              style: const TextStyle(color: Colors.white, fontSize: 11.5),
-                                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                                              dropdownColor: p.elevatedBg,
+                                              style: TextStyle(color: p.textPrimary, fontSize: 11.5),
+                                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
                                               items: c.categories.map((cat) {
                                                 return DropdownMenuItem<String>(
                                                   value: cat,
@@ -168,8 +170,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                   children: [
                                     Text(
                                       'gov_help.priority'.tr,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -178,17 +180,17 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                     Obx(() => Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF1E293B),
+                                            color: p.fieldBg,
                                             borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: const Color(0xFF334155)),
+                                            border: Border.all(color: p.borderStrong),
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
                                               value: c.selectedPriority.value,
                                               isExpanded: true,
-                                              dropdownColor: const Color(0xFF1E293B),
-                                              style: const TextStyle(color: Colors.white, fontSize: 11.5),
-                                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                                              dropdownColor: p.elevatedBg,
+                                              style: TextStyle(color: p.textPrimary, fontSize: 11.5),
+                                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
                                               items: c.priorities.map((item) {
                                                 final val = item['value']!;
                                                 final key = item['key']!;
@@ -222,8 +224,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                   'gov_help.description'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -236,17 +238,17 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           const SizedBox(height: 6),
                           Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.fieldBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: p.borderStrong),
                             ),
                             child: TextField(
                               controller: c.descriptionController,
                               maxLines: 5,
-                              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                               decoration: InputDecoration(
                                 hintText: 'gov_help.description_hint'.tr,
-                                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                                 border: InputBorder.none,
                                 contentPadding: const EdgeInsets.all(14),
                               ),
@@ -257,8 +259,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           // 4. Attach Evidence Files / Documents Section
                           Text(
                             'gov_help.attachments'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -271,22 +273,22 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                 () => OutlinedButton.icon(
                                   onPressed: c.isUploadingFile.value ? null : c.pickAttachment,
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: Color(0xFF3B82F6)),
-                                    backgroundColor: const Color(0xFF1E293B),
+                                    side: BorderSide(color: p.blue),
+                                    backgroundColor: p.fieldBg,
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   ),
                                   icon: c.isUploadingFile.value
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 14,
                                           height: 14,
-                                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
+                                          child: CircularProgressIndicator(strokeWidth: 2, color: p.blueText),
                                         )
-                                      : const Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF60A5FA), size: 16),
+                                      : Icon(Icons.add_photo_alternate_outlined, color: p.blueText, size: 16),
                                   label: Text(
                                     c.isUploadingFile.value ? 'uploading_photo'.tr : 'gov_help.attach_file'.tr,
-                                    style: const TextStyle(
-                                      color: Color(0xFF60A5FA),
+                                    style: TextStyle(
+                                      color: p.blueText,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -309,20 +311,20 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                 return Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1E293B),
+                                    color: p.fieldBg,
                                     borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                                    border: Border.all(color: p.blue.withValues(alpha: 0.5)),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.attachment_rounded, color: Color(0xFF60A5FA), size: 14),
+                                      Icon(Icons.attachment_rounded, color: p.blueText, size: 14),
                                       const SizedBox(width: 6),
                                       ConstrainedBox(
                                         constraints: const BoxConstraints(maxWidth: 160),
                                         child: Text(
                                           att['fileName']?.toString() ?? 'attachment'.tr,
-                                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                                          style: TextStyle(color: p.textPrimary, fontSize: 11),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -330,7 +332,7 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                                       const SizedBox(width: 6),
                                       GestureDetector(
                                         onTap: () => c.removeAttachment(idx),
-                                        child: const Icon(Icons.close_rounded, color: Colors.white60, size: 14),
+                                        child: Icon(Icons.close_rounded, color: p.iconMuted, size: 14),
                                       ),
                                     ],
                                   ),
@@ -351,15 +353,15 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                           child: OutlinedButton(
                             onPressed: () => Get.back(),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFF475569)),
-                              backgroundColor: const Color(0xFF1E293B),
+                              side: BorderSide(color: p.borderStrong),
+                              backgroundColor: p.elevatedBg,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             child: Text(
                               'cancel'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFFCBD5E1),
+                              style: TextStyle(
+                                color: p.textSecondary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -435,11 +437,12 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
   }
 
   Widget _buildTopAppBar(BuildContext context) {
+    final p = context.gov;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 1)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.border, width: 1)),
       ),
       child: Row(
         children: [
@@ -451,8 +454,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
               children: [
                 Text(
                   'gov_help.raise_ticket_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -460,8 +463,8 @@ class GovRaiseTicketView extends GetView<GovRaiseTicketController> {
                 const SizedBox(height: 2),
                 Text(
                   'gov_help.breadcrumb'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   maxLines: 1,

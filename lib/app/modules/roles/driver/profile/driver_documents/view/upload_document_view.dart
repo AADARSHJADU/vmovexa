@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/view/upload_doc_stepper.dart' show UploadDocStepper;
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
 import '../controller/upload_document_controller.dart';
 
 class UploadDocumentView extends GetView<UploadDocumentController> {
@@ -11,8 +11,9 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -20,7 +21,7 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   const SizedBox(height: 18),
                   Obx(() => UploadDocStepper(currentStep: controller.currentStep.value, stepLabels: controller.stepLabels)),
                 ],
@@ -51,9 +52,9 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(DriverL10n.localizeDocTitle(controller.documentTypeKey, controller.documentTitle), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text(DriverL10n.localizeDocTitle(controller.documentTypeKey, controller.documentTitle), style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
-                            Text('take_photo_sub'.tr, style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
+                            Text('take_photo_sub'.tr, style: TextStyle(color: p.textMuted, fontSize: 11.5)),
                           ],
                         ),
                       ),
@@ -86,7 +87,7 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
                     onTap: controller.onPickDocumentFile,
                   ),
                   const SizedBox(height: 22),
-                  _buildTipsCard(),
+                  _buildTipsCard(p),
                 ],
               ),
             ),
@@ -96,19 +97,19 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
           onTap: controller.onBackPressed,
-          child: const Padding(
-            padding: EdgeInsets.all(4.0),
-            child: Icon(Icons.arrow_back, color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text('upload_document'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w700)),
+          child: Text('upload_document'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 17.5, fontWeight: FontWeight.w700)),
         ),
         GestureDetector(
           onTap: controller.onInfoTap,
@@ -131,12 +132,12 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
     );
   }
 
-  Widget _buildTipsCard() {
+  Widget _buildTipsCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.25)),
       ),
@@ -152,13 +153,13 @@ class UploadDocumentView extends GetView<UploadDocumentController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('tips'.tr, style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text('tips'.tr, style: TextStyle(color: p.blueText, fontSize: 12.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                Text('• ${'tip_details_visible'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_details_visible'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 3),
-                Text('• ${'tip_original_valid'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_original_valid'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 3),
-                Text('• ${'tip_avoid_glare'.tr}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text('• ${'tip_avoid_glare'.tr}', style: TextStyle(color: p.textMuted, fontSize: 11)),
               ],
             ),
           ),
@@ -180,14 +181,16 @@ class _PickOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.25)),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -197,7 +200,7 @@ class _PickOptionCard extends StatelessWidget {
               child: Icon(icon, color: Colors.white, size: 24),
             ),
             const SizedBox(height: 10),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
         ),
       ),

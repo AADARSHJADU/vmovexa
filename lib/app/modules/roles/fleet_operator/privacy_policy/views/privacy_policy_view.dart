@@ -3,13 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controllers/privacy_policy_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
   const PrivacyPolicyView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final c = Get.isRegistered<PrivacyPolicyController>()
         ? Get.find<PrivacyPolicyController>()
         : Get.put(PrivacyPolicyController());
@@ -22,7 +23,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -36,8 +37,8 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                   Expanded(
                     child: Text(
                       'privacy_policy'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -48,7 +49,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: c.loadPrivacyPolicy,
                     tooltip: 'refresh_policy_tooltip'.tr,
                   ),
@@ -59,8 +60,8 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: c.loadPrivacyPolicy,
-                color: const Color(0xFF6366F1),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.indigo,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -68,15 +69,15 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Banner Card
-                      _buildPrivacyBannerCard(c),
+                      _buildPrivacyBannerCard(p, c),
                       const SizedBox(height: 18),
 
                       // Search bar
-                      _buildSearchBar(c),
+                      _buildSearchBar(p, c),
                       const SizedBox(height: 18),
 
                       // Accordion List of dynamic sections
-                      _buildAccordionList(c),
+                      _buildAccordionList(p, c),
                       const SizedBox(height: 24),
 
                       // // Questions Card
@@ -121,14 +122,15 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
     );
   }
 
-  Widget _buildPrivacyBannerCard(PrivacyPolicyController c) {
+  Widget _buildPrivacyBannerCard(FleetOpPalette p, PrivacyPolicyController c) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,19 +146,19 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                       Expanded(
                         child: Text(
                           c.pageTitle.value,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0x263B82F6),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0x4D3B82F6)),
+                          border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           'v${c.version.value}',
-                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.blueText, fontSize: 9.5, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -164,7 +166,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                   const SizedBox(height: 6),
                   Text(
                     c.pageSubtitle.value,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.4),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.4),
                   ),
                 ],
               ),
@@ -175,27 +177,27 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
     );
   }
 
-  Widget _buildSearchBar(PrivacyPolicyController c) {
+  Widget _buildSearchBar(FleetOpPalette p, PrivacyPolicyController c) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: TextField(
         onChanged: (val) => c.searchQuery.value = val,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: p.textPrimary, fontSize: 12),
         decoration: InputDecoration(
-          icon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+          icon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
           hintText: 'search_privacy_clauses_hint'.tr,
-          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           suffixIcon: Obx(
             () => c.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                    icon: Icon(Icons.clear_rounded, color: p.iconMuted, size: 16),
                     onPressed: () => c.searchQuery.value = '',
                   )
                 : const SizedBox.shrink(),
@@ -205,7 +207,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
     );
   }
 
-  Widget _buildAccordionList(PrivacyPolicyController c) {
+  Widget _buildAccordionList(FleetOpPalette p, PrivacyPolicyController c) {
     return Obx(() {
       final sectionList = c.filteredSections;
 
@@ -213,14 +215,14 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Center(
             child: Text(
               'no_policy_sections_match'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
           ),
         );
@@ -228,15 +230,16 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
 
       return Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: sectionList.length,
-          separatorBuilder: (context, index) => const Divider(color: AppColors.cardBorder, height: 1),
+          separatorBuilder: (context, index) => Divider(color: p.divider, height: 1),
           itemBuilder: (context, index) {
             final sec = sectionList[index];
 
@@ -254,12 +257,12 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                           Expanded(
                             child: Text(
                               sec.title,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),
                           Icon(
                             isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textMuted,
+                            color: p.textMuted,
                             size: 20,
                           ),
                         ],
@@ -268,8 +271,8 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                         const SizedBox(height: 10),
                         Text(
                           sec.content,
-                          style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 11,
                             height: 1.5,
                           ),
@@ -286,23 +289,24 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
     });
   }
 
-  Widget _buildQuestionsCard(PrivacyPolicyController c) {
+  Widget _buildQuestionsCard(FleetOpPalette p, PrivacyPolicyController c) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0x1F6366F1),
+              color: p.indigoPillBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.mail_outline_rounded, color: Color(0xFF818CF8), size: 20),
+            child: Icon(Icons.mail_outline_rounded, color: p.indigoText, size: 20),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -311,18 +315,18 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
               children: [
                 Text(
                   'questions_data_privacy'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'reach_out_dpo_desc'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 18),
+            icon: Icon(Icons.arrow_forward_rounded, color: p.blueText, size: 18),
             onPressed: c.openQuestionsMail,
           ),
         ],

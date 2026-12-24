@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 /// Mirror of `fronted/utils/slotEligibility.js` for Fleet Operator scheduling,
 /// driver roster, and driver assignment parity.
@@ -431,18 +432,18 @@ class EligibilityTagPill extends StatelessWidget {
     this.showDot = false,
   });
 
-  Color get _fgColor {
+  Color _fgColor(FleetOpPalette p) {
     switch (tone) {
       case EligibilityTone.emerald:
-        return const Color(0xFF34D399);
+        return p.greenText;
       case EligibilityTone.blue:
-        return const Color(0xFF60A5FA);
+        return p.blueText;
       case EligibilityTone.amber:
-        return const Color(0xFFFBBF24);
+        return p.amberText;
       case EligibilityTone.rose:
-        return const Color(0xFFF87171);
+        return p.redText;
       case EligibilityTone.slate:
-        return const Color(0xFF94A3B8);
+        return p.textSecondary;
     }
   }
 
@@ -466,7 +467,8 @@ class EligibilityTagPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = _fgColor;
+    final p = context.flt;
+    final fg = _fgColor(p);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       decoration: BoxDecoration(

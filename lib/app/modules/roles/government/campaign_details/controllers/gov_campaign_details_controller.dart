@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/data/services/government_service.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 
 class GovCampaignDetailsController extends GetxController {
   final GovernmentService _govService = GovernmentService.to;
@@ -419,23 +420,24 @@ class GovCampaignDetailsController extends GetxController {
     final campId = campaign.value.id;
     if (campId == null || campId.isEmpty) return;
 
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         title: Text(
           'gov_campaign_details.end_ad_confirm_title'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: SingleChildScrollView(
           child: Text(
             'gov_campaign_details.end_ad_confirm_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+            style: TextStyle(color: p.textMuted, fontSize: 13),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textBody)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
@@ -473,23 +475,24 @@ class GovCampaignDetailsController extends GetxController {
     final campId = campaign.value.id;
     if (campId == null || campId.isEmpty) return;
 
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         title: Text(
           'gov_campaign_details.delete_confirm_title'.tr,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: SingleChildScrollView(
           child: Text(
             'gov_campaign_details.delete_confirm_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+            style: TextStyle(color: p.textMuted, fontSize: 13),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+            child: Text('common.cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textBody)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),

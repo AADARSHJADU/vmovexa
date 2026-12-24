@@ -4,15 +4,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controllers/support_history_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class SupportHistoryView extends GetView<SupportHistoryController> {
   const SupportHistoryView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,8 +27,8 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                   Expanded(
                     child: Text(
                       'your_support_history'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -50,19 +51,19 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppColors.inputBg,
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                        border: Border.all(color: p.inputBorder, width: 1.2),
                       ),
                       child: TextField(
                         controller: controller.searchController,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         decoration: InputDecoration(
                           hintText: 'search_support_tickets_hint'.tr,
-                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                          prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
                         ),
                       ),
                     ),
@@ -71,12 +72,12 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                   OutlinedButton.icon(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.cardBorder),
+                      side: BorderSide(color: p.cardBorder),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const Icon(Icons.filter_list_rounded, color: Color(0xFF3B82F6), size: 16),
-                    label: Text('filter'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 12, fontWeight: FontWeight.bold)),
+                    icon: Icon(Icons.filter_list_rounded, color: p.blue, size: 16),
+                    label: Text('filter'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.blue, fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -89,10 +90,10 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
               child: Obx(
                 () => Row(
                   children: [
-                    _buildTabItem('All'),
-                    _buildTabItem('Open'),
-                    _buildTabItem('Resolved'),
-                    _buildTabItem('Closed'),
+                    _buildTabItem(p, 'All'),
+                    _buildTabItem(p, 'Open'),
+                    _buildTabItem(p, 'Resolved'),
+                    _buildTabItem(p, 'Closed'),
                   ],
                 ),
               ),
@@ -105,29 +106,29 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                 () {
                   if (controller.filteredTickets.isEmpty) {
                     return Center(
-                      child: Text('no_support_tickets_found'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                      child: Text('no_support_tickets_found'.tr, style: TextStyle(color: p.textMuted, fontSize: 12)),
                     );
                   }
                   return ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     physics: const BouncingScrollPhysics(),
                     children: [
-                      ...controller.filteredTickets.map((t) => _buildTicketCard(t)),
+                      ...controller.filteredTickets.map((t) => _buildTicketCard(p, t)),
                       const SizedBox(height: 20),
 
                       // Still need help footer card
-                      _buildStillNeedHelpCard(),
+                      _buildStillNeedHelpCard(p),
                       const SizedBox(height: 16),
 
                       // Secure Footer text line
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.lock_outline_rounded, color: AppColors.textMuted, size: 12),
+                          Icon(Icons.lock_outline_rounded, color: p.textMuted, size: 12),
                           const SizedBox(width: 6),
                           Text(
                             'conversations_secure_confidential'.tr,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
+                            style: TextStyle(color: p.textMuted, fontSize: 9),
                           ),
                         ],
                       ),
@@ -143,7 +144,7 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
     );
   }
 
-  Widget _buildTabItem(String label) {
+  Widget _buildTabItem(FleetOpPalette p, String label) {
     bool isSelected = controller.activeFilter.value == label;
     String displayLabel;
     switch (label) {
@@ -184,7 +185,7 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
           child: Text(
             displayLabel,
             style: TextStyle(
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? Colors.white : p.textSecondary,
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             ),
@@ -194,29 +195,29 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
     );
   }
 
-  Widget _buildTicketCard(SupportTicket t) {
+  Widget _buildTicketCard(FleetOpPalette p, SupportTicket t) {
     Color badgeColor;
     Color badgeTextColor;
     String statusDisplay;
     switch (t.status) {
       case 'Open':
-        badgeColor = const Color(0xFF3B82F6).withValues(alpha: 0.12);
-        badgeTextColor = const Color(0xFF3B82F6);
+        badgeColor = p.bluePillBg;
+        badgeTextColor = p.blueText;
         statusDisplay = 'ticket_open'.tr;
         break;
       case 'Resolved':
-        badgeColor = const Color(0xFF10B981).withValues(alpha: 0.12);
-        badgeTextColor = const Color(0xFF10B981);
+        badgeColor = p.greenPillBg;
+        badgeTextColor = p.greenText;
         statusDisplay = 'ticket_resolved'.tr;
         break;
       case 'Closed':
-        badgeColor = AppColors.cardBorder;
-        badgeTextColor = AppColors.textMuted;
+        badgeColor = p.elevatedBg;
+        badgeTextColor = p.textMuted;
         statusDisplay = 'ticket_closed'.tr;
         break;
       default:
-        badgeColor = AppColors.cardBorder;
-        badgeTextColor = AppColors.textMuted;
+        badgeColor = p.elevatedBg;
+        badgeTextColor = p.textMuted;
         statusDisplay = t.status;
     }
 
@@ -224,9 +225,10 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +246,7 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                   children: [
                     Text(
                       t.id,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -262,21 +264,21 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
                 const SizedBox(height: 6),
                 Text(
                   t.title.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   t.subtitle,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, color: AppColors.textMuted, size: 10),
+                    Icon(Icons.calendar_today_outlined, color: p.textMuted, size: 10),
                     const SizedBox(width: 6),
                     Text(
                       t.date,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                      style: TextStyle(color: p.textMuted, fontSize: 10),
                     ),
                   ],
                 ),
@@ -284,19 +286,20 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
             ),
           ),
           const SizedBox(width: 10),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 16),
+          Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 16),
         ],
       ),
     );
   }
 
-  Widget _buildStillNeedHelpCard() {
+  Widget _buildStillNeedHelpCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -308,12 +311,12 @@ class SupportHistoryView extends GetView<SupportHistoryController> {
               children: [
                 Text(
                   'still_need_help'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'cant_find_answer_desc'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
                 ),
               ],
             ),

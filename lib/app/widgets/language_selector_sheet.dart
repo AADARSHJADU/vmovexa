@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../theme/app_colors.dart';
 import '../translations/models/language_model.dart';
 import '../translations/services/localization_service.dart';
 
@@ -19,18 +20,19 @@ class LanguageSelectorSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizationService = Get.find<LocalizationService>();
+    final colors = context.appColors;
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
-      decoration: const BoxDecoration(
-        color: Color(0xFF13131F),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: colors.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
-          top: BorderSide(color: Color(0xFF28283E), width: 1.5),
-          left: BorderSide(color: Color(0xFF28283E), width: 1.5),
-          right: BorderSide(color: Color(0xFF28283E), width: 1.5),
+          top: BorderSide(color: colors.sheetBorder, width: 1.5),
+          left: BorderSide(color: colors.sheetBorder, width: 1.5),
+          right: BorderSide(color: colors.sheetBorder, width: 1.5),
         ),
       ),
       child: Column(
@@ -42,7 +44,7 @@ class LanguageSelectorSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: colors.dragHandle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -59,9 +61,9 @@ class LanguageSelectorSheet extends StatelessWidget {
                     color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.translate_rounded,
-                    color: Color(0xFF60A5FA),
+                    color: colors.accentBlue,
                     size: 20,
                   ),
                 ),
@@ -72,8 +74,8 @@ class LanguageSelectorSheet extends StatelessWidget {
                     children: [
                       Text(
                         'select_language'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -81,8 +83,8 @@ class LanguageSelectorSheet extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'choose_preferred_language'.tr,
-                        style: const TextStyle(
-                          color: Colors.white54,
+                        style: TextStyle(
+                          color: colors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -91,14 +93,14 @@ class LanguageSelectorSheet extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  icon: Icon(Icons.close_rounded, color: colors.iconSecondary),
                   splashRadius: 20,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFF28283E), height: 1),
+          Divider(color: colors.sheetBorder, height: 1),
 
           // Languages list
           Flexible(
@@ -121,7 +123,7 @@ class LanguageSelectorSheet extends StatelessWidget {
                         'select_language'.tr,
                         lang.nativeName,
                         snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
+                        backgroundColor: colors.accentGreen,
                         colorText: Colors.white,
                         margin: const EdgeInsets.all(16),
                         borderRadius: 12,
@@ -134,12 +136,12 @@ class LanguageSelectorSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? const Color(0xFF3B82F6).withValues(alpha: 0.12)
-                            : const Color(0xFF1A1A2A),
+                            : colors.sheetItemBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isSelected
                               ? const Color(0xFF3B82F6)
-                              : const Color(0xFF25253A),
+                              : colors.sheetItemBorder,
                           width: isSelected ? 1.5 : 1,
                         ),
                       ),
@@ -152,7 +154,7 @@ class LanguageSelectorSheet extends StatelessWidget {
                                 Text(
                                   lang.nativeName,
                                   style: TextStyle(
-                                    color: isSelected ? const Color(0xFF60A5FA) : Colors.white,
+                                    color: isSelected ? colors.accentBlue : colors.textPrimary,
                                     fontSize: 15,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                                   ),
@@ -161,7 +163,7 @@ class LanguageSelectorSheet extends StatelessWidget {
                                 Text(
                                   lang.name,
                                   style: TextStyle(
-                                    color: isSelected ? const Color(0xFF93C5FD) : Colors.white54,
+                                    color: isSelected ? colors.textLink : colors.textSecondary,
                                     fontSize: 11.5,
                                   ),
                                 ),
@@ -187,7 +189,7 @@ class LanguageSelectorSheet extends StatelessWidget {
                               height: 18,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white24, width: 1.5),
+                                border: Border.all(color: colors.indicatorInactive, width: 1.5),
                               ),
                             ),
                         ],

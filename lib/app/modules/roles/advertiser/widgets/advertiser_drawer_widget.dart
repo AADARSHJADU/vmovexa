@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
@@ -13,18 +13,15 @@ import '../profile/controllers/advertiser_profile_controller.dart';
 class AdvertiserDrawerWidget extends StatelessWidget {
   const AdvertiserDrawerWidget({super.key});
 
-  static const Color kDarkBg = Color(0xFF0F172A);
-  static const Color kCardBg = Color(0xFF1E293B);
-  static const Color kBorderColor = Color(0xFF334155);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     final profileCtrl = Get.isRegistered<AdvertiserProfileController>()
         ? Get.find<AdvertiserProfileController>()
         : Get.put(AdvertiserProfileController());
 
     return Drawer(
-      backgroundColor: kDarkBg,
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,10 +34,10 @@ class AdvertiserDrawerWidget extends StatelessWidget {
               },
               child: Container(
                 padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: kCardBg,
+                decoration: BoxDecoration(
+                  color: p.cardAltBg,
                   border: Border(
-                    bottom: BorderSide(color: kBorderColor, width: 1),
+                    bottom: BorderSide(color: p.border, width: 1),
                   ),
                 ),
                 child: Obx(() {
@@ -120,8 +117,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                           children: [
                             Text(
                               name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -132,8 +129,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 email,
-                                style: const TextStyle(
-                                  color: AppColors.textMuted,
+                                style: TextStyle(
+                                  color: p.textMuted,
                                   fontSize: 11.5,
                                 ),
                                 maxLines: 1,
@@ -147,16 +144,16 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                                color: p.indigoPillBg,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFF6366F1).withValues(alpha: 0.35),
+                                  color: p.indigo.withValues(alpha: 0.35),
                                 ),
                               ),
                               child: Text(
                                 role,
-                                style: const TextStyle(
-                                  color: Color(0xFF818CF8),
+                                style: TextStyle(
+                                  color: p.indigoText,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.5,
@@ -178,8 +175,9 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 children: [
                   // SECTION 1: OVERVIEW
-                  _buildSectionHeader('overview'.tr),
+                  _buildSectionHeader(p, 'overview'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.dashboard_outlined,
                     label: 'dashboard'.tr,
                     onTap: () {
@@ -191,8 +189,9 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SECTION 2: CAMPAIGNS
-                  _buildSectionHeader('campaigns_title'.tr),
+                  _buildSectionHeader(p, 'campaigns_title'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.campaign_outlined,
                     label: 'campaigns'.tr,
                     onTap: () {
@@ -201,6 +200,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.add_circle_outline_rounded,
                     label: 'create_campaign'.tr,
                     onTap: () {
@@ -209,6 +209,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.account_tree_outlined,
                     label: 'lifecycle_and_flow'.tr,
                     onTap: () {
@@ -217,6 +218,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.bar_chart_outlined,
                     label: 'campaign_analytics'.tr,
                     onTap: () {
@@ -225,6 +227,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.contact_mail_outlined,
                     label: 'leads.title'.tr,
                     onTap: () {
@@ -233,6 +236,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.description_outlined,
                     label: 'campaign_reports_title'.tr,
                     onTap: () {
@@ -244,8 +248,9 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SECTION 3: BILLING & ALERTS
-                  _buildSectionHeader('billing_and_alerts'.tr),
+                  _buildSectionHeader(p, 'billing_and_alerts'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.account_balance_wallet_outlined,
                     label: 'billing'.tr,
                     onTap: () {
@@ -254,6 +259,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.notifications_none_outlined,
                     label: 'notifications_alerts'.tr,
                     onTap: () {
@@ -265,8 +271,9 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SECTION 4: ACCOUNT & LEGAL
-                  _buildSectionHeader('account_and_legal'.tr),
+                  _buildSectionHeader(p, 'account_and_legal'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.person_outline_rounded,
                     label: 'brand_profile'.tr,
                     onTap: () {
@@ -275,6 +282,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.manage_accounts_outlined,
                     label: 'account_settings'.tr,
                     onTap: () {
@@ -283,6 +291,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.help_outline_rounded,
                     label: 'help_documentation'.tr,
                     onTap: () {
@@ -291,6 +300,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.privacy_tip_outlined,
                     label: 'privacy_policy'.tr,
                     onTap: () {
@@ -299,6 +309,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.gavel_outlined,
                     label: 'terms_conditions'.tr,
                     onTap: () {
@@ -307,6 +318,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.lock_outline_rounded,
                     label: 'change_password'.tr,
                     onTap: () {
@@ -315,6 +327,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.language_rounded,
                     label: 'change_language'.tr,
                     onTap: () {
@@ -329,23 +342,23 @@ class AdvertiserDrawerWidget extends StatelessWidget {
             // Logout Action
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: kBorderColor, width: 1),
+                  top: BorderSide(color: p.border, width: 1),
                 ),
               ),
               child: ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
-                tileColor: Colors.red.withValues(alpha: 0.08),
-                leading: const Icon(Icons.logout, color: Colors.redAccent, size: 22),
+                tileColor: p.redPillBg,
+                leading: Icon(Icons.logout, color: p.redText, size: 22),
                 title: Text(
                   'log_out'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.redAccent,
+                  style: TextStyle(
+                    color: p.redText,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -368,7 +381,7 @@ class AdvertiserDrawerWidget extends StatelessWidget {
     }
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(AdvertiserPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: Row(
@@ -387,8 +400,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
               title.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
+              style: TextStyle(
+                color: p.sectionHeader,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
@@ -400,7 +413,8 @@ class AdvertiserDrawerWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuItem({
+  Widget _buildMenuItem(
+    AdvertiserPalette p, {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -409,18 +423,18 @@ class AdvertiserDrawerWidget extends StatelessWidget {
       dense: true,
       horizontalTitleGap: 12,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-      leading: Icon(icon, color: const Color(0xFF94A3B8), size: 20),
+      leading: Icon(icon, color: p.textSecondary, size: 20),
       title: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFFE2E8F0),
+        style: TextStyle(
+          color: p.textBody,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chevron_right,
-        color: Color(0xFF475569),
+        color: p.textSubtle,
         size: 16,
       ),
       onTap: onTap,

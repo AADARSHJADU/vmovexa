@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import '../../utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 import '../controller/schedule_controller.dart';
 
@@ -12,22 +12,23 @@ class ScheduleView extends GetView<ScheduleController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Header with Refresh and Active Corridor CTA
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             const SizedBox(height: 12),
 
             // Main Tab Switcher (Today / Upcoming / All) with AppTheme.primaryGradient
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildTabSwitcher(),
+              child: _buildTabSwitcher(p),
             ),
             const SizedBox(height: 10),
 
@@ -35,7 +36,7 @@ class ScheduleView extends GetView<ScheduleController> {
             Expanded(
               child: RefreshIndicator(
                 color: AppTheme.gradientBlue,
-                backgroundColor: AppColors.cardBg,
+                backgroundColor: p.cardBg,
                 onRefresh: controller.onRefresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -44,15 +45,15 @@ class ScheduleView extends GetView<ScheduleController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Search and Filter Bar
-                      _buildSearchAndFilters(),
+                      _buildSearchAndFilters(p),
                       const SizedBox(height: 14),
 
                       // KPI Metrics Summary Card
-                      _buildKpiSummaryCard(),
+                      _buildKpiSummaryCard(p),
                       const SizedBox(height: 16),
 
                       // Shift Cards List
-                      _buildShiftList(),
+                      _buildShiftList(p),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -66,13 +67,13 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     final canPop = Navigator.canPop(Get.context!);
     return Row(
       children: [
         if (canPop) ...[
           IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+            icon: Icon(Icons.arrow_back, color: p.iconPrimary, size: 22),
             onPressed: controller.onBackPressed,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -87,8 +88,8 @@ class ScheduleView extends GetView<ScheduleController> {
                 'shift_schedule_timetable'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.2,
@@ -97,8 +98,8 @@ class ScheduleView extends GetView<ScheduleController> {
               const SizedBox(height: 2),
               Text(
                 'shift_schedule_sub'.tr,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 11,
                 ),
                 maxLines: 1,
@@ -108,7 +109,7 @@ class ScheduleView extends GetView<ScheduleController> {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+          icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
           onPressed: controller.onRefresh,
           tooltip: 'refresh'.tr,
         ),
@@ -153,7 +154,7 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Tab Switcher with Primary Gradient ----------------
-  Widget _buildTabSwitcher() {
+  Widget _buildTabSwitcher(DriverPalette p) {
     return Obx(() {
       final selected = controller.selectedTabIndex.value;
       final tabs = [
@@ -165,9 +166,9 @@ class ScheduleView extends GetView<ScheduleController> {
       return Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.border),
         ),
         child: Row(
           children: tabs.map((t) {
@@ -189,7 +190,7 @@ class ScheduleView extends GetView<ScheduleController> {
                       Text(
                         t['label'] as String,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textSecondary,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                         ),
@@ -221,28 +222,28 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Search & Filter Section ----------------
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(DriverPalette p) {
     return Column(
       children: [
         // Search Input
         Container(
           height: 44,
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.border),
           ),
           child: TextField(
             controller: controller.searchController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'search_shifts_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 18),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+              prefixIcon: Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
               suffixIcon: Obx(() {
                 if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
                 return IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 16),
+                  icon: Icon(Icons.close_rounded, color: p.iconMuted, size: 16),
                   onPressed: () {
                     controller.searchController.clear();
                     controller.searchQuery.value = '';
@@ -281,16 +282,16 @@ class ScheduleView extends GetView<ScheduleController> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         gradient: isSelected ? AppTheme.primaryGradient : null,
-                        color: isSelected ? null : AppColors.cardBg,
+                        color: isSelected ? null : p.cardBg,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                          color: isSelected ? Colors.transparent : p.border,
                         ),
                       ),
                       child: Text(
                         opt['label']!,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textSecondary,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -307,41 +308,47 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- KPI Summary Card ----------------
-  Widget _buildKpiSummaryCard() {
+  Widget _buildKpiSummaryCard(DriverPalette p) {
     return Obx(() {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.border),
+          boxShadow: [
+            BoxShadow(color: p.cardShadow, blurRadius: 8, offset: const Offset(0, 2)),
+          ],
         ),
         child: Row(
           children: [
             Expanded(
               child: _buildMetricCol(
+                p: p,
                 title: 'shifts'.tr,
                 value: '${controller.currentFilteredShifts.length}',
                 icon: Icons.event_note_rounded,
-                color: const Color(0xFF6366F1),
+                color: p.indigo,
               ),
             ),
-            Container(width: 1, height: 36, color: AppColors.cardBorder),
+            Container(width: 1, height: 36, color: p.divider),
             Expanded(
               child: _buildMetricCol(
+                p: p,
                 title: 'corridor_distance'.tr,
                 value: DriverL10n.formatDistanceKm(controller.todayTotalDistanceKm.toStringAsFixed(1)),
                 icon: Icons.route_outlined,
-                color: const Color(0xFF06B6D4),
+                color: p.cyan,
               ),
             ),
-            Container(width: 1, height: 36, color: AppColors.cardBorder),
+            Container(width: 1, height: 36, color: p.divider),
             Expanded(
               child: _buildMetricCol(
+                p: p,
                 title: 'timetable_shift'.tr,
                 value: controller.todayTotalDuration.value,
                 icon: Icons.access_time_rounded,
-                color: const Color(0xFF10B981),
+                color: p.green,
               ),
             ),
           ],
@@ -351,6 +358,7 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   Widget _buildMetricCol({
+    required DriverPalette p,
     required String title,
     required String value,
     required IconData icon,
@@ -362,8 +370,8 @@ class ScheduleView extends GetView<ScheduleController> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w900,
           ),
@@ -373,8 +381,8 @@ class ScheduleView extends GetView<ScheduleController> {
         const SizedBox(height: 2),
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: p.textMuted,
             fontSize: 9.5,
           ),
           maxLines: 1,
@@ -385,7 +393,7 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Shift List ----------------
-  Widget _buildShiftList() {
+  Widget _buildShiftList(DriverPalette p) {
     return Obx(() {
       if (controller.isLoading.value) {
         return const Padding(
@@ -401,7 +409,7 @@ class ScheduleView extends GetView<ScheduleController> {
 
       final shifts = controller.currentFilteredShifts;
       if (shifts.isEmpty) {
-        return _buildEmptyState();
+        return _buildEmptyState(p);
       }
 
       return ListView.separated(
@@ -411,40 +419,40 @@ class ScheduleView extends GetView<ScheduleController> {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final shift = shifts[index];
-          return _buildShiftCard(shift);
+          return _buildShiftCard(p, shift);
         },
       );
     });
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: p.subtleOverlay,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.calendar_month_outlined,
               size: 44,
-              color: AppColors.textSecondary,
+              color: p.iconMuted,
             ),
           ),
           const SizedBox(height: 14),
           Text(
             'no_scheduled_shifts'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -455,8 +463,8 @@ class ScheduleView extends GetView<ScheduleController> {
                 ? 'no_shifts_matched_filter'.tr
                 : 'no_trips_scheduled_today'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 12,
             ),
           ),
@@ -482,32 +490,30 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Shift Card Matching Web Admin Panel ----------------
-  Widget _buildShiftCard(DriverShiftItem shift) {
+  Widget _buildShiftCard(DriverPalette p, DriverShiftItem shift) {
     final isCompleted = shift.isCompleted || (shift.status ?? '').toLowerCase() == 'completed';
     final isInTransit = shift.isInTransit || (shift.status ?? '').toLowerCase().contains('transit');
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isInTransit
               ? AppTheme.gradientBlue.withValues(alpha: 0.6)
               : isCompleted
-                  ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                  : AppColors.cardBorder,
+                  ? p.green.withValues(alpha: 0.45)
+                  : p.border,
           width: isInTransit ? 1.4 : 1.1,
         ),
-        boxShadow: isInTransit
-            ? [
-                BoxShadow(
-                  color: AppTheme.gradientBlue.withValues(alpha: 0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
+        boxShadow: [
+          BoxShadow(
+            color: isInTransit ? AppTheme.gradientBlue.withValues(alpha: 0.14) : p.cardShadow,
+            blurRadius: isInTransit ? 10 : 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,14 +524,14 @@ class ScheduleView extends GetView<ScheduleController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                  color: p.indigo.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                  border: Border.all(color: p.indigo.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   shift.routeNumber ?? '—',
-                  style: const TextStyle(
-                    color: Color(0xFF818CF8),
+                  style: TextStyle(
+                    color: p.indigoText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -537,25 +543,25 @@ class ScheduleView extends GetView<ScheduleController> {
                 children: [
                   Text(
                     shift.busNumber ?? '—',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  SizedBox(height: 5,),
+                  const SizedBox(height: 5),
                   if (shift.slotCode != null && shift.slotCode!.isNotEmpty) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                        border: Border.all(color: p.amber.withValues(alpha: 0.35)),
                       ),
                       child: Text(
                         shift.slotCode!,
-                        style: const TextStyle(
-                          color: Color(0xFFF59E0B),
+                        style: TextStyle(
+                          color: p.amberText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -577,8 +583,8 @@ class ScheduleView extends GetView<ScheduleController> {
                   shift.date ?? 'today'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -590,15 +596,15 @@ class ScheduleView extends GetView<ScheduleController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: p.amberPillBg,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       DriverL10n.localizeShiftType(shift.shiftTypeLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFFBBF24),
+                      style: TextStyle(
+                        color: p.amberText,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -607,7 +613,7 @@ class ScheduleView extends GetView<ScheduleController> {
                 ),
               ],
               const SizedBox(width: 5),
-              _buildStatusPill(isCompleted, isInTransit, DriverL10n.localizeLabel(shift.status ?? 'Scheduled')),
+              _buildStatusPill(p, isCompleted, isInTransit, DriverL10n.localizeLabel(shift.status ?? 'Scheduled')),
             ],
           ),
           const SizedBox(height: 10),
@@ -615,8 +621,8 @@ class ScheduleView extends GetView<ScheduleController> {
           // Corridor Title
           Text(
             shift.routeName ?? '${DriverL10n.localizeLabel(shift.startDepot ?? 'Depot')} ➔ ${DriverL10n.localizeLabel(shift.endDepot ?? 'Terminus')}',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.2,
@@ -627,8 +633,8 @@ class ScheduleView extends GetView<ScheduleController> {
           const SizedBox(height: 2),
           Text(
             '${DriverL10n.localizeLabel(shift.startDepot ?? 'Origin')} → ${DriverL10n.localizeLabel(shift.endDepot ?? 'Destination')}',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 11,
             ),
             maxLines: 1,
@@ -640,38 +646,42 @@ class ScheduleView extends GetView<ScheduleController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: p.border),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: _buildTelemetryCell(
+                    p: p,
                     label: 'timetable_shift'.tr,
                     value: '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}',
                     sub: shift.duration != null ? '${'duration'.tr}: ${shift.duration}' : null,
                   ),
                 ),
-                Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, height: 28, color: p.divider),
                 Expanded(
                   child: _buildTelemetryCell(
+                    p: p,
                     label: 'corridor_distance'.tr,
                     value: DriverL10n.localizeDistanceString(shift.distance),
                     sub: 'commercial_corridor'.tr,
                   ),
                 ),
-                Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, height: 28, color: p.divider),
                 Expanded(
                   child: _buildTelemetryCell(
+                    p: p,
                     label: 'headway_frequency'.tr,
                     value: DriverL10n.localizeLabel(shift.frequency ?? '15 mins'),
                     hasPulse: true,
                   ),
                 ),
-                Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, height: 28, color: p.divider),
                 Expanded(
                   child: _buildTelemetryCell(
+                    p: p,
                     label: 'vehicle_bus'.tr,
                     value: shift.busNumber ?? '—',
                     sub: 'assigned'.tr,
@@ -688,22 +698,22 @@ class ScheduleView extends GetView<ScheduleController> {
               // View Details Button (Outline)
               Expanded(
                 child: InkWell(
-                  onTap: () => _showShiftDetailsModal(shift),
+                  onTap: () => _showShiftDetailsModal(p, shift),
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.borderStrong),
                     ),
                     child: Center(
                       child: Text(
                         'view_shift_details'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -723,8 +733,9 @@ class ScheduleView extends GetView<ScheduleController> {
                     height: 40,
                     decoration: BoxDecoration(
                       gradient: isCompleted ? null : AppTheme.primaryGradient,
-                      color: isCompleted ? Colors.white.withValues(alpha: 0.08) : null,
+                      color: isCompleted ? p.fieldBg : null,
                       borderRadius: BorderRadius.circular(10),
+                      border: isCompleted ? Border.all(color: p.borderStrong) : null,
                       boxShadow: isCompleted
                           ? null
                           : [
@@ -745,7 +756,7 @@ class ScheduleView extends GetView<ScheduleController> {
                                   ? Icons.speed_rounded
                                   : Icons.play_arrow_rounded,
                           size: 16,
-                          color: Colors.white,
+                          color: isCompleted ? p.textPrimary : Colors.white,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
@@ -757,8 +768,8 @@ class ScheduleView extends GetView<ScheduleController> {
                                     : 'dispatch_this_route'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: isCompleted ? p.textPrimary : Colors.white,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -776,24 +787,24 @@ class ScheduleView extends GetView<ScheduleController> {
     );
   }
 
-  Widget _buildStatusPill(bool isCompleted, bool isInTransit, String status) {
+  Widget _buildStatusPill(DriverPalette p, bool isCompleted, bool isInTransit, String status) {
     if (isCompleted) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withValues(alpha: 0.15),
+          color: p.greenPillBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+          border: Border.all(color: p.green.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 12),
+            Icon(Icons.check_rounded, color: p.green, size: 12),
             const SizedBox(width: 4),
             Text(
               'completed'.tr,
-              style: const TextStyle(
-                color: Color(0xFF10B981),
+              style: TextStyle(
+                color: p.greenText,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
@@ -805,9 +816,9 @@ class ScheduleView extends GetView<ScheduleController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withValues(alpha: 0.15),
+          color: p.greenPillBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+          border: Border.all(color: p.green.withValues(alpha: 0.4)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -815,16 +826,16 @@ class ScheduleView extends GetView<ScheduleController> {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFF10B981),
+              decoration: BoxDecoration(
+                color: p.green,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               'live_in_transit'.tr,
-              style: const TextStyle(
-                color: Color(0xFF10B981),
+              style: TextStyle(
+                color: p.greenText,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
@@ -837,14 +848,14 @@ class ScheduleView extends GetView<ScheduleController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+        color: p.bluePillBg,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+        border: Border.all(color: p.blue.withValues(alpha: 0.35)),
       ),
       child: Text(
         'scheduled_ready'.tr,
-        style: const TextStyle(
-          color: Color(0xFF60A5FA),
+        style: TextStyle(
+          color: p.blueText,
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
@@ -853,6 +864,7 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   Widget _buildTelemetryCell({
+    required DriverPalette p,
     required String label,
     required String value,
     String? sub,
@@ -862,8 +874,8 @@ class ScheduleView extends GetView<ScheduleController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: p.textMuted,
             fontSize: 8.5,
             fontWeight: FontWeight.bold,
           ),
@@ -880,8 +892,8 @@ class ScheduleView extends GetView<ScheduleController> {
               Container(
                 width: 5,
                 height: 5,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF10B981),
+                decoration: BoxDecoration(
+                  color: p.green,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -890,8 +902,8 @@ class ScheduleView extends GetView<ScheduleController> {
             Flexible(
               child: Text(
                 value,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -906,8 +918,8 @@ class ScheduleView extends GetView<ScheduleController> {
           const SizedBox(height: 1),
           Text(
             sub,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 8,
             ),
             maxLines: 1,
@@ -920,14 +932,14 @@ class ScheduleView extends GetView<ScheduleController> {
   }
 
   // ---------------- Shift Details BottomSheet ----------------
-  void _showShiftDetailsModal(DriverShiftItem shift) {
+  void _showShiftDetailsModal(DriverPalette p, DriverShiftItem shift) {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF141522),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.5)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.borderStrong, width: 1.5)),
         ),
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -941,7 +953,7 @@ class ScheduleView extends GetView<ScheduleController> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: p.dragHandle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -960,8 +972,8 @@ class ScheduleView extends GetView<ScheduleController> {
                           shift.routeName ?? 'drv_corridor_route'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
@@ -971,8 +983,8 @@ class ScheduleView extends GetView<ScheduleController> {
                           '${DriverL10n.localizeLabel(shift.startDepot ?? 'Depot')} ➔ ${DriverL10n.localizeLabel(shift.endDepot ?? 'Terminus')}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 12,
                           ),
                         ),
@@ -982,14 +994,14 @@ class ScheduleView extends GetView<ScheduleController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: p.indigo.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                      border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       shift.routeNumber ?? '—',
-                      style: const TextStyle(
-                        color: Color(0xFF818CF8),
+                      style: TextStyle(
+                        color: p.indigoText,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -998,17 +1010,17 @@ class ScheduleView extends GetView<ScheduleController> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(color: AppColors.cardBorder, height: 1),
+              Divider(color: p.divider, height: 1),
               const SizedBox(height: 14),
 
               // Info Grid
-              _buildModalRow('date'.tr, DriverL10n.localizeLabel(shift.date ?? 'Today')),
-              _buildModalRow('timetable_shift'.tr, '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}'),
-              _buildModalRow('vehicle_assigned'.tr, shift.busNumber ?? '—'),
-              if (shift.slotCode != null) _buildModalRow('slot_code'.tr, shift.slotCode!),
-              if (shift.shiftTypeLabel != null) _buildModalRow('shift_type'.tr, DriverL10n.localizeShiftType(shift.shiftTypeLabel)),
-              if (shift.distance != null) _buildModalRow('corridor_distance'.tr, DriverL10n.localizeDistanceString(shift.distance)),
-              _buildModalRow('headway_frequency'.tr, DriverL10n.localizeLabel(shift.frequency ?? '15 mins')),
+              _buildModalRow(p, 'date'.tr, DriverL10n.localizeLabel(shift.date ?? 'Today')),
+              _buildModalRow(p, 'timetable_shift'.tr, '${shift.startTime ?? '—'} – ${shift.endTime ?? '—'}'),
+              _buildModalRow(p, 'vehicle_assigned'.tr, shift.busNumber ?? '—'),
+              if (shift.slotCode != null) _buildModalRow(p, 'slot_code'.tr, shift.slotCode!),
+              if (shift.shiftTypeLabel != null) _buildModalRow(p, 'shift_type'.tr, DriverL10n.localizeShiftType(shift.shiftTypeLabel)),
+              if (shift.distance != null) _buildModalRow(p, 'corridor_distance'.tr, DriverL10n.localizeDistanceString(shift.distance)),
+              _buildModalRow(p, 'headway_frequency'.tr, DriverL10n.localizeLabel(shift.frequency ?? '15 mins')),
 
               const SizedBox(height: 20),
               CustomButton(
@@ -1028,7 +1040,7 @@ class ScheduleView extends GetView<ScheduleController> {
     );
   }
 
-  Widget _buildModalRow(String label, String value) {
+  Widget _buildModalRow(DriverPalette p, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -1039,7 +1051,7 @@ class ScheduleView extends GetView<ScheduleController> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
           ),
           const SizedBox(width: 8),
@@ -1048,7 +1060,7 @@ class ScheduleView extends GetView<ScheduleController> {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
         ],

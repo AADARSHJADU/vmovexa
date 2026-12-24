@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-
-import '../../../../technician/hardware_configuration/views/shared_widgets.dart';
-
-// const Color kBg = Color(0xFF0B0B14);
-// const Color kCardBg = Color(0xFF15151F);
-// const Color kFieldBg = Color(0xFF1B1B27);
-// const Color kPurple = Color(0xFFB042FF);
-// const Color kIndigo = Color(0xFF6A5CFF);
-// const Color kBlue = Color(0xFF3F7BF5);
-// const Color kBorder = Color(0x14FFFFFF);
-// const Color kGreen = Color(0xFF2ECC71);
 
 /// 4-step horizontal stepper: Upload -> Preview -> Submit -> Done.
 class UploadDocStepper extends StatelessWidget {
@@ -21,6 +11,7 @@ class UploadDocStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Row(
       children: List.generate(stepLabels.length, (index) {
         final stepNumber = index + 1;
@@ -41,9 +32,9 @@ class UploadDocStepper extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: (isActive || isCompleted) ? AppTheme.primaryGradient : null,
-                        color: (isActive || isCompleted) ? null : kFieldBg,
+                        color: (isActive || isCompleted) ? null : p.fieldBg,
                         border: Border.all(
-                          color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : Colors.white24),
+                          color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : p.borderStrong),
                           width: isActive ? 2.5 : 1,
                         ),
                         boxShadow: isActive
@@ -61,7 +52,7 @@ class UploadDocStepper extends StatelessWidget {
                               ? Icon(_iconForStep(stepNumber), color: Colors.white, size: 14)
                               : Text(
                                   '$stepNumber',
-                                  style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: p.textSubtle, fontSize: 12, fontWeight: FontWeight.w700),
                                 ),
                     ),
                     const SizedBox(height: 6),
@@ -69,7 +60,7 @@ class UploadDocStepper extends StatelessWidget {
                       stepLabels[index],
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: isActive ? Colors.white : (isCompleted ? Colors.white70 : Colors.white38),
+                        color: isActive ? p.textPrimary : (isCompleted ? p.textSecondary : p.textSubtle),
                         fontSize: 9.5,
                         fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
                       ),
@@ -82,7 +73,7 @@ class UploadDocStepper extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 18),
                   child: SizedBox(
                     width: 20,
-                    child: Divider(color: isCompleted ? AppTheme.gradientBlue : Colors.white24, thickness: 1.5),
+                    child: Divider(color: isCompleted ? AppTheme.gradientBlue : p.borderStrong, thickness: 1.5),
                   ),
                 ),
             ],

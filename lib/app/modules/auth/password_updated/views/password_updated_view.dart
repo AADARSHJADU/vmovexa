@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../widgets/custom_back_button.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../theme/app_colors.dart';
 
 class PasswordUpdatedView extends StatelessWidget {
@@ -12,9 +13,10 @@ class PasswordUpdatedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isFromForgot = Get.arguments is Map && Get.arguments['from_forgot_password'] == true;
+    final colors = context.appColors;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -36,15 +38,15 @@ class PasswordUpdatedView extends StatelessWidget {
                     child: Center(
                       child: Text(
                         'password_updated'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 48), // Spacer to balance back button
+                  const ThemeToggleButton(compact: true),
                 ],
               ),
             ),
@@ -68,8 +70,8 @@ class PasswordUpdatedView extends StatelessWidget {
                     // Success Texts
                     Text(
                       'password_updated'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,8 +80,8 @@ class PasswordUpdatedView extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       'password_updated_sub'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -88,7 +90,7 @@ class PasswordUpdatedView extends StatelessWidget {
                     const SizedBox(height: 36),
 
                     // What's Changed Card
-                    _buildWhatsChangedCard(),
+                    _buildWhatsChangedCard(colors),
                     const SizedBox(height: 48),
 
                     // Redirect Button
@@ -131,13 +133,13 @@ class PasswordUpdatedView extends StatelessWidget {
     );
   }
 
-  Widget _buildWhatsChangedCard() {
+  Widget _buildWhatsChangedCard(AppColorScheme colors) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: colors.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: colors.cardBorder, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +150,7 @@ class PasswordUpdatedView extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 'whats_changed'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: colors.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -162,20 +164,20 @@ class PasswordUpdatedView extends StatelessWidget {
                 children: [
                   SvgPicture.asset("assets/icons/fleet_operator_icons/changePasswordA.svg", width: 25, height: 25),
                   const SizedBox(width: 10),
-                  Text('password_updated'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                  Text('password_updated'.tr, style: TextStyle(color: colors.textSecondary, fontSize: 11)),
                 ],
               ),
-              const Text('15 Jul 2026, 09:45 AM', style: TextStyle(color: AppColors.textMuted, fontSize: 10)),
+              Text('15 Jul 2026, 09:45 AM', style: TextStyle(color: colors.textMuted, fontSize: 10)),
             ],
           ),
-          const Divider(color: AppColors.cardBorder, height: 24),
+          Divider(color: colors.cardBorder, height: 24),
 
           // Row 2: Account stays secure
           Row(
             children: [
               SvgPicture.asset("assets/icons/profile.svg", width: 25, height: 25),
               const SizedBox(width: 10),
-              Text('account_stays_secure'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              Text('account_stays_secure'.tr, style: TextStyle(color: colors.textSecondary, fontSize: 11)),
             ],
           ),
         ],

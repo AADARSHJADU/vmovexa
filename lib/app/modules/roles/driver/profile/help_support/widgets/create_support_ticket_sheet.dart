@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 class CreateSupportTicketSheet extends StatefulWidget {
@@ -176,17 +177,15 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF15151F);
-    const fieldBg = Color(0xFF1B1B27);
-    const borderColor = Color(0x22FFFFFF);
+    final p = context.drv;
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      decoration: const BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
         top: 16,
@@ -207,7 +206,7 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: p.dragHandle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -238,8 +237,8 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                               'raise_support_ticket'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -248,7 +247,7 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                               'ticket_desc_helper'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                              style: TextStyle(color: p.textMuted, fontSize: 11),
                             ),
                           ],
                         ),
@@ -257,7 +256,7 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                   ),
                 ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54, size: 22),
+                    icon: Icon(Icons.close, color: p.textMuted, size: 22),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -265,19 +264,19 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               const SizedBox(height: 20),
 
               // Subject Field
-              Text('ticket_subject'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('ticket_subject'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _subjectController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'ticket_subject_hint'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                  hintStyle: TextStyle(color: p.textSubtle, fontSize: 13),
                   filled: true,
-                  fillColor: fieldBg,
+                  fillColor: p.fieldBg,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: borderColor)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: borderColor)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.borderStrong)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.borderStrong)),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.gradientBlue)),
                 ),
                 validator: (val) {
@@ -288,25 +287,25 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               const SizedBox(height: 16),
 
               // Category Dropdown
-              Text('category'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('category'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: fieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedCategory,
                     isExpanded: true,
-                    dropdownColor: cardBg,
-                    icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
+                    dropdownColor: p.cardBg,
+                    icon: Icon(Icons.keyboard_arrow_down, color: p.textSecondary),
                     items: _categories.map((cat) {
                       return DropdownMenuItem<String>(
                         value: cat,
-                        child: Text(_getCategoryLabel(cat), style: const TextStyle(color: Colors.white, fontSize: 13)),
+                        child: Text(_getCategoryLabel(cat), style: TextStyle(color: p.textPrimary, fontSize: 13)),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -318,14 +317,14 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               const SizedBox(height: 16),
 
               // Priority Selector
-              Text('priority'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('priority'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Row(
-                children: _priorities.map((p) {
-                  final val = p['value'] as String;
-                  final label = p['label'] as String;
+                children: _priorities.map((pr) {
+                  final val = pr['value'] as String;
+                  final label = pr['label'] as String;
                   final isSelected = _selectedPriority == val;
-                  final color = p['color'] as Color;
+                  final color = pr['color'] as Color;
 
                   return Expanded(
                     child: GestureDetector(
@@ -334,10 +333,10 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
-                          color: isSelected ? color.withOpacity(0.2) : fieldBg,
+                          color: isSelected ? color.withValues(alpha: 0.2) : p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? color : borderColor,
+                            color: isSelected ? color : p.borderStrong,
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -345,7 +344,7 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                           child: Text(
                             label.tr,
                             style: TextStyle(
-                              color: isSelected ? color : Colors.white60,
+                              color: isSelected ? color : p.textSecondary,
                               fontSize: 11.5,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -359,20 +358,20 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               const SizedBox(height: 16),
 
               // Description Field
-              Text('description'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('description'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descController,
                 maxLines: 4,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'ticket_desc_hint'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
+                  hintStyle: TextStyle(color: p.textSubtle, fontSize: 12.5),
                   filled: true,
-                  fillColor: fieldBg,
+                  fillColor: p.fieldBg,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: borderColor)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: borderColor)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.borderStrong)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.borderStrong)),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.gradientBlue)),
                 ),
                 validator: (val) {
@@ -386,7 +385,7 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('attachments'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text('attachments'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                   Row(
                     children: [
                       IconButton(
@@ -404,11 +403,11 @@ class _CreateSupportTicketSheetState extends State<CreateSupportTicketSheet> {
                 ],
               ),
               if (_isUploading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: LinearProgressIndicator(
-                    backgroundColor: fieldBg,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.gradientBlue),
+                    backgroundColor: p.fieldBg,
+                    valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.gradientBlue),
                   ),
                 ),
               if (_localFiles.isNotEmpty)

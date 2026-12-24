@@ -1,39 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 
-import '../../hardware_configuration/views/shared_widgets.dart';
 import '../controller/alerts_controller.dart';
 import '../model/alert_item_model.dart';
 
 class AlertsView extends GetView<AlertsController> {
   const AlertsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(
                 () => controller.isLoading.value && controller.allAlerts.isEmpty
-                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    ? Center(child: CircularProgressIndicator(color: p.purple))
                     : RefreshIndicator(
-                        color: kPurple,
-                        backgroundColor: kCardBg,
+                        color: p.purple,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -41,13 +35,13 @@ class AlertsView extends GetView<AlertsController> {
                             const SizedBox(height: 6),
                             _buildStatsGrid(),
                             const SizedBox(height: 16),
-                            _buildSearchBar(),
+                            _buildSearchBar(p),
                             const SizedBox(height: 18),
-                            _buildRecentAlertsHeader(),
+                            _buildRecentAlertsHeader(p),
                             const SizedBox(height: 10),
-                            _buildAlertsList(),
+                            _buildAlertsList(p),
                             const SizedBox(height: 14),
-                            _buildLoadMoreButton(),
+                            _buildLoadMoreButton(p),
                             const SizedBox(height: 12),
                           ],
                         ),
@@ -61,7 +55,7 @@ class AlertsView extends GetView<AlertsController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -69,9 +63,9 @@ class AlertsView extends GetView<AlertsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('alerts'.tr, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+              Text('alerts'.tr, style: TextStyle(color: p.textPrimary, fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 3),
-              Text('view_manage_system_alerts'.tr, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+              Text('view_manage_system_alerts'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12.5)),
             ],
           ),
         ),
@@ -129,31 +123,32 @@ class AlertsView extends GetView<AlertsController> {
   }
 
   // ---------------- Search bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(TechPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: TextField(
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           border: InputBorder.none,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           hintText: 'search_alerts_hint'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 12.5),
+          prefixIcon: Icon(Icons.search, color: p.textMuted, size: 20),
         ),
       ),
     );
   }
 
   // ---------------- "Recent Alerts" + Mark all as read ----------------
-  Widget _buildRecentAlertsHeader() {
+  Widget _buildRecentAlertsHeader(TechPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -162,7 +157,7 @@ class AlertsView extends GetView<AlertsController> {
             'recent_alerts'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 8),
@@ -175,14 +170,14 @@ class AlertsView extends GetView<AlertsController> {
                 'mark_all_as_read'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kPurple, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.purple, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 6),
               SvgPicture.asset(
                 'assets/icons/new_fleet-op-ic/mynaui_mail.svg',
                 width: 15,
                 height: 15,
-                colorFilter: const ColorFilter.mode(kPurple, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(p.purple, BlendMode.srcIn),
               ),
             ],
           ),
@@ -192,13 +187,13 @@ class AlertsView extends GetView<AlertsController> {
   }
 
   // ---------------- Alerts list ----------------
-  Widget _buildAlertsList() {
+  Widget _buildAlertsList(TechPalette p) {
     return Obx(() {
       final alerts = controller.visibleAlerts;
       if (alerts.isEmpty) {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 40),
-          child: Center(child: Text('no_alerts_found'.tr, style: const TextStyle(color: Colors.white38, fontSize: 13))),
+          child: Center(child: Text('no_alerts_found'.tr, style: TextStyle(color: p.textSubtle, fontSize: 13))),
         );
       }
       return Column(
@@ -219,7 +214,7 @@ class AlertsView extends GetView<AlertsController> {
   }
 
   // ---------------- Load More button ----------------
-  Widget _buildLoadMoreButton() {
+  Widget _buildLoadMoreButton(TechPalette p) {
     return Obx(() {
       if (!controller.canLoadMore) return const SizedBox();
       return GestureDetector(
@@ -228,23 +223,24 @@ class AlertsView extends GetView<AlertsController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           alignment: Alignment.center,
           child: controller.isLoadingMore.value
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(color: kPurple, strokeWidth: 2),
+                  child: CircularProgressIndicator(color: p.purple, strokeWidth: 2),
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.refresh, color: kPurple, size: 16),
+                    Icon(Icons.refresh, color: p.purple, size: 16),
                     const SizedBox(width: 6),
-                    Text('load_more'.tr, style: const TextStyle(color: kPurple, fontSize: 13, fontWeight: FontWeight.w600)),
+                    Text('load_more'.tr, style: TextStyle(color: p.purple, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
         ),
@@ -273,13 +269,16 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +296,7 @@ class _StatCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 2),
-            Center(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 10))),
+            Center(child: Text(label, style: TextStyle(color: p.textSecondary, fontSize: 10))),
           ],
         ),
       ),
@@ -317,14 +316,16 @@ class _AlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AlertsView.kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AlertsView.kBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +333,7 @@ class _AlertCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: alert.severity.color.withOpacity(0.15),
+                color: alert.severity.color.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: SvgPicture.asset(
@@ -352,23 +353,23 @@ class _AlertCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           alert.title,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                         ),
                       ),
-                      Text(timeText, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                      Text(timeText, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
                       const SizedBox(width: 6),
                       if (!alert.isRead)
                         Container(
                           width: 6,
                           height: 6,
-                          decoration: const BoxDecoration(color: Color(0xFFB042FF), shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: p.purple, shape: BoxShape.circle),
                         ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, color: Colors.white24, size: 16),
+                      Icon(Icons.chevron_right, color: p.textMuted, size: 16),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(alert.message, style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                  Text(alert.message, style: TextStyle(color: p.textBody, fontSize: 11.5)),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -376,12 +377,12 @@ class _AlertCard extends StatelessWidget {
                         'assets/icons/tv.svg',
                         width: 12,
                         height: 12,
-                        colorFilter: const ColorFilter.mode(AppColors.indicatorActive, BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(p.blueText, BlendMode.srcIn),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '${alert.deviceId} \u2022 ${alert.depotLocation}',
-                        style: const TextStyle(color: AppColors.indicatorActive, fontSize: 10.5),
+                        style: TextStyle(color: p.blueText, fontSize: 10.5),
                       ),
                     ],
                   ),

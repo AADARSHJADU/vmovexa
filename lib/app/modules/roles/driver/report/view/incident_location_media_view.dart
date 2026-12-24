@@ -4,21 +4,17 @@ import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/controller/report_incident_controller.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-import 'incident_details_view.dart' show IncidentDetailsView;
 
 class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   const IncidentLocationMediaView({super.key});
 
-  static const Color kBg = IncidentDetailsView.kBg;
-  static const Color kCardBg = IncidentDetailsView.kCardBg;
-  static const Color kFieldBg = IncidentDetailsView.kFieldBg;
-  static const Color kPurple = IncidentDetailsView.kPurple;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,9 +22,9 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   const SizedBox(height: 16),
-                  _buildStepper(),
+                  _buildStepper(p),
                 ],
               ),
             ),
@@ -37,23 +33,23 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
-                  _buildStepHeader(),
+                  _buildStepHeader(p),
                   const SizedBox(height: 14),
-                  _buildGooglePlacesSearch(),
+                  _buildGooglePlacesSearch(p),
                   const SizedBox(height: 14),
-                  _buildInteractiveMap(),
+                  _buildInteractiveMap(p),
                   const SizedBox(height: 16),
-                  _buildAddressFields(),
+                  _buildAddressFields(p),
                   const SizedBox(height: 16),
-                  _buildLandmarkCard(),
+                  _buildLandmarkCard(p),
                   const SizedBox(height: 20),
-                  _buildPhotosSection(context),
+                  _buildPhotosSection(context, p),
                   const SizedBox(height: 20),
-                  _buildVideosSection(context),
+                  _buildVideosSection(context, p),
                 ],
               ),
             ),
-            _buildFooterButtons(),
+            _buildFooterButtons(p),
           ],
         ),
       ),
@@ -61,7 +57,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -70,11 +66,11 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -86,14 +82,14 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 'report_incident'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
               Text(
                 'driver_incident.hero_desc'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -102,15 +98,15 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            border: Border.all(color: p.red.withValues(alpha: 0.3)),
           ),
           child: Text(
             '${'driver_incident.step_indicator'.tr} 2 ${'driver_incident.of_4'.tr}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -118,14 +114,15 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- 4-Step Stepper Bar ----------------
-  Widget _buildStepper() {
+  Widget _buildStepper(DriverPalette p) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: List.generate(controller.stepLabels.length, (index) {
@@ -147,9 +144,9 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: (isActive || isCompleted) ? AppTheme.primaryGradient : null,
-                            color: (isActive || isCompleted) ? null : kFieldBg,
+                            color: (isActive || isCompleted) ? null : p.fieldBg,
                             border: Border.all(
-                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : Colors.white24),
+                              color: isActive ? Colors.transparent : (isCompleted ? Colors.transparent : p.borderStrong),
                               width: isActive ? 2 : 1,
                             ),
                             boxShadow: isActive
@@ -166,7 +163,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                               : Text(
                                   '$stepNumber',
                                   style: TextStyle(
-                                    color: isActive ? Colors.white : Colors.white38,
+                                    color: isActive ? Colors.white : p.textSubtle,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -179,7 +176,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isActive ? Colors.white : (isCompleted ? Colors.white70 : Colors.white38),
+                            color: isActive ? p.textPrimary : (isCompleted ? p.textSecondary : p.textSubtle),
                             fontSize: 9.5,
                             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
                           ),
@@ -193,7 +190,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                       child: SizedBox(
                         width: 10,
                         child: Divider(
-                          color: isCompleted ? AppTheme.gradientBlue : Colors.white12,
+                          color: isCompleted ? AppTheme.gradientBlue : p.borderStrong,
                           thickness: 1.5,
                         ),
                       ),
@@ -208,18 +205,18 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Step Title + GPS Auto-Detect Button ----------------
-  Widget _buildStepHeader() {
+  Widget _buildStepHeader(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'driver_incident.step_2_title'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+          style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 3),
         Text(
           'driver_incident.step_2_sub'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
         const SizedBox(height: 10),
         Obx(
@@ -228,27 +225,27 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withValues(alpha: 0.15),
+                color: p.bluePillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
+                border: Border.all(color: p.blue.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   controller.isDetectingGps.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF60A5FA)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.blueSoftText),
                         )
-                      : const Icon(Icons.my_location_rounded, color: Color(0xFF60A5FA), size: 15),
+                      : Icon(Icons.my_location_rounded, color: p.blueSoftText, size: 15),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       controller.isDetectingGps.value ? 'driver_incident.detecting_gps'.tr : 'driver_incident.auto_detect_gps'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: p.blueSoftText, fontSize: 11, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
@@ -261,31 +258,32 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Google Places Search Field + Dropdown ----------------
-  Widget _buildGooglePlacesSearch() {
+  Widget _buildGooglePlacesSearch(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'driver_incident.search_places_label'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700),
+          style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             children: [
               TextField(
                 controller: controller.searchPlacesCtrl,
                 onChanged: controller.onSearchPlacesChanged,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'driver_incident.search_places_hint'.tr,
-                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 11),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54, size: 18),
+                  hintStyle: TextStyle(color: p.textSubtle, fontSize: 11),
+                  prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                   suffixIcon: Obx(
                     () => controller.isSearchingPlaces.value
                         ? const Padding(
@@ -298,7 +296,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                           )
                         : (controller.searchPlacesCtrl.text.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear, color: Colors.white54, size: 16),
+                                icon: Icon(Icons.clear, color: p.textMuted, size: 16),
                                 onPressed: () {
                                   controller.searchPlacesCtrl.clear();
                                   controller.placesPredictions.clear();
@@ -318,28 +316,28 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 return Container(
                   constraints: const BoxConstraints(maxHeight: 180),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1B1B27),
-                    border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+                    color: p.fieldBg,
+                    border: Border(top: BorderSide(color: p.border)),
                   ),
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: controller.placesPredictions.length,
-                    separatorBuilder: (context, index) => Divider(color: Colors.white.withValues(alpha: 0.04), height: 1),
+                    separatorBuilder: (context, index) => Divider(color: p.divider, height: 1),
                     itemBuilder: (context, idx) {
                       final place = controller.placesPredictions[idx];
                       return ListTile(
                         dense: true,
                         visualDensity: VisualDensity.compact,
-                        leading: const Icon(Icons.location_on_outlined, color: Color(0xFFEF4444), size: 18),
+                        leading: Icon(Icons.location_on_outlined, color: p.redText, size: 18),
                         title: Text(
                           place.name,
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
                           place.formattedAddress,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white54, fontSize: 10),
+                          style: TextStyle(color: p.textMuted, fontSize: 10),
                         ),
                         onTap: () => controller.onSelectPlace(place),
                       );
@@ -355,14 +353,15 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Interactive Map (FlutterMap with Pin) ----------------
-  Widget _buildInteractiveMap() {
+  Widget _buildInteractiveMap(DriverPalette p) {
     return Container(
       height: 190,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -418,18 +417,18 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+                color: p.cardBg.withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.touch_app_rounded, color: Color(0xFF60A5FA), size: 12),
+                  Icon(Icons.touch_app_rounded, color: p.blueSoftText, size: 12),
                   const SizedBox(width: 4),
                   Text(
                     'tap_map_set_spot'.tr,
-                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -443,15 +442,16 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+                  color: p.cardBg.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: p.border),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(width: 10, height: 10, child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF60A5FA))),
+                    SizedBox(width: 10, height: 10, child: CircularProgressIndicator(strokeWidth: 1.5, color: p.blueSoftText)),
                     const SizedBox(width: 6),
-                    Text('resolving_address'.tr, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+                    Text('resolving_address'.tr, style: TextStyle(color: p.textSecondary, fontSize: 10)),
                   ],
                 ),
               ),
@@ -463,25 +463,25 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Address Fields ----------------
-  Widget _buildAddressFields() {
+  Widget _buildAddressFields(DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionLabel('driver_incident.address_label'.tr, required: true),
+        _buildSectionLabel(p, 'driver_incident.address_label'.tr, required: true),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: p.border),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: TextField(
             controller: controller.addressCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'driver_incident.address_placeholder'.tr,
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 11),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 11),
               border: InputBorder.none,
             ),
           ),
@@ -491,17 +491,17 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
           children: [
             Expanded(
               flex: 3,
-              child: _buildSmallTextField('driver_incident.city'.tr, controller.cityCtrl),
+              child: _buildSmallTextField(p, 'driver_incident.city'.tr, controller.cityCtrl),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 3,
-              child: _buildSmallTextField('driver_incident.state'.tr, controller.stateCtrl),
+              child: _buildSmallTextField(p, 'driver_incident.state'.tr, controller.stateCtrl),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 2,
-              child: _buildSmallTextField('driver_incident.pincode'.tr, controller.pincodeCtrl),
+              child: _buildSmallTextField(p, 'driver_incident.pincode'.tr, controller.pincodeCtrl),
             ),
           ],
         ),
@@ -509,13 +509,13 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _buildSmallTextField(String label, TextEditingController ctrl) {
+  Widget _buildSmallTextField(DriverPalette p, String label, TextEditingController ctrl) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,11 +524,11 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textSubtle, fontSize: 9, fontWeight: FontWeight.bold),
           ),
           TextField(
             controller: ctrl,
-            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
             decoration: const InputDecoration(
               border: InputBorder.none,
               isDense: true,
@@ -541,30 +541,31 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Landmark & Highway Marker Card ----------------
-  Widget _buildLandmarkCard() {
+  Widget _buildLandmarkCard(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'driver_incident.landmark_marker'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: controller.landmarkCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'driver_incident.landmark_ph'.tr,
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 11),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 11),
               filled: true,
-              fillColor: const Color(0xFF1B1B27),
+              fillColor: p.fieldBg,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -575,7 +576,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
           const SizedBox(height: 6),
           Text(
             'driver_incident.landmark_hint'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 10),
+            style: TextStyle(color: p.textSubtle, fontSize: 10),
           ),
         ],
       ),
@@ -583,7 +584,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Photos Section ----------------
-  Widget _buildPhotosSection(BuildContext context) {
+  Widget _buildPhotosSection(BuildContext context, DriverPalette p) {
     return Obx(
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,14 +593,14 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
             '${'driver_incident.photos_attached'.tr} (${controller.photoPaths.length}/${ReportIncidentController.maxPhotos})',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
           Text(
             'driver_incident.multiple_images_allowed'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+            style: TextStyle(color: p.textSubtle, fontSize: 10.5),
           ),
           const SizedBox(height: 10),
           GridView.builder(
@@ -620,7 +621,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                     Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                        border: Border.all(color: p.border),
                         image: DecorationImage(
                           image: FileImage(File(path)),
                           fit: BoxFit.cover,
@@ -666,9 +667,9 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 onTap: () => controller.onUploadPhoto(context),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.15), style: BorderStyle.solid),
+                    border: Border.all(color: p.borderStrong, style: BorderStyle.solid),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -680,7 +681,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                       const SizedBox(height: 4),
                       Text(
                         'driver_incident.add_photos'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -694,32 +695,19 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Videos Section ----------------
-  Widget _buildVideosSection(BuildContext context) {
+  Widget _buildVideosSection(BuildContext context, DriverPalette p) {
     return Obx(
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '${'driver_incident.videos_attached'.tr} (${controller.videoPaths.length}/${ReportIncidentController.maxVideos})',
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
           Text(
             'driver_incident.video_clips_hint'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+            style: TextStyle(color: p.textSubtle, fontSize: 10.5),
           ),
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     Text(
-          //       '${'driver_incident.videos_attached'.tr} (${controller.videoPaths.length}/${ReportIncidentController.maxVideos})',
-          //       style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
-          //     ),
-          //     Text(
-          //       'driver_incident.video_clips_hint'.tr,
-          //       style: const TextStyle(color: Colors.white38, fontSize: 10.5),
-          //     ),
-          //   ],
-          // ),
           const SizedBox(height: 10),
           GridView.builder(
             shrinkWrap: true,
@@ -739,7 +727,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                       decoration: BoxDecoration(
                         color: Colors.black,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                        border: Border.all(color: p.border),
                       ),
                       child: const Center(
                         child: Icon(Icons.play_circle_fill_rounded, color: Color(0xFFE11D48), size: 28),
@@ -784,9 +772,9 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                 onTap: () => controller.onUploadVideo(context),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                    border: Border.all(color: p.borderStrong),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -795,7 +783,7 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                       const SizedBox(height: 4),
                       Text(
                         'driver_incident.add_video'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -808,27 +796,27 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _buildSectionLabel(String text, {required bool required}) {
+  Widget _buildSectionLabel(DriverPalette p, String text, {required bool required}) {
     return RichText(
       text: TextSpan(
         text: text,
-        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
-        children: required ? const [TextSpan(text: ' *', style: TextStyle(color: Color(0xFFFF4D4D)))] : [],
+        style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700),
+        children: required ? [TextSpan(text: ' *', style: TextStyle(color: p.redText))] : const [],
       ),
     );
   }
 
   // ---------------- Footer Buttons ----------------
 
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
-        color: kBg,
+        color: p.bg,
         border: Border(
           top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: p.divider,
           ),
         ),
       ),
@@ -840,10 +828,10 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: p.border,
                   ),
                 ),
                 alignment: Alignment.center,
@@ -854,8 +842,8 @@ class IncidentLocationMediaView extends GetView<ReportIncidentController> {
                     'driver_incident.back_btn'.tr,
                     maxLines: 1,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

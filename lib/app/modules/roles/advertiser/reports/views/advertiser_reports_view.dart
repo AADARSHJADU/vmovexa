@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/advertiser_reports_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/models/advertiser_report_model.dart';
+import '../../utils/advertiser_palette.dart';
 
 class AdvertiserReportsView extends GetView<AdvertiserReportsController> {
   const AdvertiserReportsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,8 +27,8 @@ class AdvertiserReportsView extends GetView<AdvertiserReportsController> {
                   Expanded(
                     child: Text(
                       'campaign_reports_title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -40,7 +41,7 @@ class AdvertiserReportsView extends GetView<AdvertiserReportsController> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF8B5CF6)),
                               )
-                            : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                            : Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                         onPressed: controller.refreshing.value ? null : () => controller.handleRefresh(),
                         tooltip: 'refresh_reports_tooltip'.tr,
                       )),
@@ -67,6 +68,7 @@ class AdvertiserReportsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Obx(() {
       if (controller.isLoading.value && controller.reports.isEmpty) {
         return const Center(
@@ -77,7 +79,7 @@ class AdvertiserReportsContent extends StatelessWidget {
       return RefreshIndicator(
         onRefresh: controller.handleRefresh,
         color: const Color(0xFF8B5CF6),
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardBg,
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -106,13 +108,14 @@ class AdvertiserReportsContent extends StatelessWidget {
   // TOP ACTIONS (EXPORT CSV WITH PRIMARY GRADIENT)
   // ==========================================================
   Widget _buildTopActionHeader() {
+    final p = Get.context!.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'campaign_reports_desc'.tr,
-          style: const TextStyle(
-            color: Colors.white60,
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 11.5,
             height: 1.4,
           ),
@@ -170,12 +173,14 @@ class AdvertiserReportsContent extends StatelessWidget {
   // REPORT CUSTOMIZATION CARD (TARGET CAMPAIGN + CALENDAR PICKERS)
   // ==========================================================
   Widget _buildCustomizationCard(BuildContext context) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,11 +192,11 @@ class AdvertiserReportsContent extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.elevatedBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
                 ),
-                child: const Icon(Icons.tune_rounded, color: Color(0xFFC084FC), size: 16),
+                child: Icon(Icons.tune_rounded, color: p.violetText, size: 16),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -200,8 +205,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                   children: [
                     Text(
                       'report_customization_hdr'.tr,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -209,8 +214,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                     ),
                     Text(
                       'select_audit_parameters_sub'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -219,13 +224,13 @@ class AdvertiserReportsContent extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Text(
                         '${controller.totalCampaignsCount} ${'campaigns_in_portfolio'.tr}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textBody, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -238,8 +243,8 @@ class AdvertiserReportsContent extends StatelessWidget {
           // Target Campaign: Dropdown
           Text(
             'target_campaign_label'.tr,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: p.textBody,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -250,9 +255,9 @@ class AdvertiserReportsContent extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 children: [
@@ -261,8 +266,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                   controller.activeCampaign != null
                       ? '${controller.activeCampaign!.displayTitle} — [${controller.activeCampaign!.displayCode}] (${controller.localizedCampaignStatus(controller.activeCampaign!.status).toUpperCase()})'
                       : 'all_campaigns_dropdown'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -270,7 +275,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                   ),
-                  const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white54, size: 20),
+                  Icon(Icons.keyboard_arrow_down_rounded, color: p.textMuted, size: 20),
                 ],
               ),
             ),
@@ -287,8 +292,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                   children: [
                     Text(
                       'start_date_label'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -299,17 +304,17 @@ class AdvertiserReportsContent extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: controller.startDate.value != null
                                 ? const Color(0xFF8B5CF6)
-                                : AppColors.cardBorder,
+                                : p.cardBorder,
                           ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_today_rounded, color: Color(0xFF38BDF8), size: 14),
+                            Icon(Icons.calendar_today_rounded, color: p.blueText, size: 14),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -318,8 +323,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                                     : 'select_start_date'.tr,
                                 style: TextStyle(
                                   color: controller.formattedStartDate.isNotEmpty
-                                      ? Colors.white
-                                      : Colors.white38,
+                                      ? p.textPrimary
+                                      : p.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -330,7 +335,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                             if (controller.startDate.value != null)
                               GestureDetector(
                                 onTap: () => controller.setStartDate(null),
-                                child: const Icon(Icons.close_rounded, color: Colors.white54, size: 14),
+                                child: Icon(Icons.close_rounded, color: p.textMuted, size: 14),
                               ),
                           ],
                         ),
@@ -347,8 +352,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                   children: [
                     Text(
                       'end_date_label'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -359,17 +364,17 @@ class AdvertiserReportsContent extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: controller.endDate.value != null
                                 ? const Color(0xFF8B5CF6)
-                                : AppColors.cardBorder,
+                                : p.cardBorder,
                           ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_today_rounded, color: Color(0xFF38BDF8), size: 14),
+                            Icon(Icons.calendar_today_rounded, color: p.blueText, size: 14),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -378,8 +383,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                                     : 'select_end_date'.tr,
                                 style: TextStyle(
                                   color: controller.formattedEndDate.isNotEmpty
-                                      ? Colors.white
-                                      : Colors.white38,
+                                      ? p.textPrimary
+                                      : p.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -390,7 +395,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                             if (controller.endDate.value != null)
                               GestureDetector(
                                 onTap: () => controller.setEndDate(null),
-                                child: const Icon(Icons.close_rounded, color: Colors.white54, size: 14),
+                                child: Icon(Icons.close_rounded, color: p.textMuted, size: 14),
                               ),
                           ],
                         ),
@@ -415,13 +420,7 @@ class AdvertiserReportsContent extends StatelessWidget {
       lastDate: DateTime(2035),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF8B5CF6),
-              surface: Color(0xFF1E293B),
-              onSurface: Colors.white,
-            ),
-          ),
+          data: context.adv.pickerTheme(context),
           child: child!,
         );
       },
@@ -444,13 +443,7 @@ class AdvertiserReportsContent extends StatelessWidget {
       lastDate: DateTime(2035),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF8B5CF6),
-              surface: Color(0xFF1E293B),
-              onSurface: Colors.white,
-            ),
-          ),
+          data: context.adv.pickerTheme(context),
           child: child!,
         );
       },
@@ -461,14 +454,15 @@ class AdvertiserReportsContent extends StatelessWidget {
   }
 
   void _openCampaignPickerSheet() {
+    final p = Get.context!.adv;
     Get.bottomSheet(
       Container(
         constraints: BoxConstraints(maxHeight: Get.height * 0.75),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           child: Column(
@@ -483,11 +477,11 @@ class AdvertiserReportsContent extends StatelessWidget {
                       'select_campaign_report_lbl'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                     onPressed: () => Get.back(),
                   ),
                 ],
@@ -507,7 +501,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                         Get.back();
                       },
                     ),
-                    const Divider(color: AppColors.cardBorder, height: 16),
+                    Divider(color: p.cardBorder, height: 16),
                     ...controller.campaigns.map((c) {
                       final isSelected = controller.selectedCampaignId.value == c.id;
                       return _buildPickerItem(
@@ -538,16 +532,17 @@ class AdvertiserReportsContent extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final p = Get.context!.adv;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
+          color: isSelected ? p.elevatedBg : p.fieldBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF8B5CF6) : AppColors.cardBorder,
+            color: isSelected ? const Color(0xFF8B5CF6) : p.cardBorder,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -557,13 +552,13 @@ class AdvertiserReportsContent extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                color: isSelected ? const Color(0xFFC084FC) : Colors.white,
+                color: isSelected ? p.violetText : p.textPrimary,
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            Text(subtitle, style: TextStyle(color: p.textSecondary, fontSize: 10)),
           ],
         ),
       ),
@@ -574,14 +569,16 @@ class AdvertiserReportsContent extends StatelessWidget {
   // GENERATED REPORTS ARCHIVE (2 TABS: ALL, CSV - ADMIN PANEL PARITY)
   // ==========================================================
   Widget _buildReportsArchiveSection() {
+    final p = Get.context!.adv;
     final reports = controller.paginatedReports;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,7 +590,7 @@ class AdvertiserReportsContent extends StatelessWidget {
               Expanded(
                 child: Text(
                   'generated_reports_archive_hdr'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 8),
@@ -601,15 +598,15 @@ class AdvertiserReportsContent extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.elevatedBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Text(
                     '${controller.filteredReports.length} ${'records_count_label'.tr}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textBody, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -618,7 +615,7 @@ class AdvertiserReportsContent extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'generated_campaign_reports_archive_sub'.tr,
-            style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 10.5),
           ),
           const SizedBox(height: 12),
 
@@ -630,21 +627,21 @@ class AdvertiserReportsContent extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Row(
               children: [
-                const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     onChanged: controller.setReportSearch,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'search_report_title_id_hint'.tr,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -674,6 +671,7 @@ class AdvertiserReportsContent extends StatelessWidget {
 
   /// Exactly 2 tabs matching Admin Panel: All & CSV (using AppTheme.primaryGradient)
   Widget _buildFormatFilterTabs() {
+    final p = Get.context!.adv;
     final formats = [
       {'key': 'all', 'label': 'format_all_tab'.tr},
       {'key': 'csv', 'label': 'format_csv_tab'.tr},
@@ -696,9 +694,9 @@ class AdvertiserReportsContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
-                  color: isSelected ? null : const Color(0xFF0F172A),
+                  color: isSelected ? null : p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: isSelected ? null : Border.all(color: AppColors.cardBorder),
+                  border: isSelected ? null : Border.all(color: p.cardBorder),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
@@ -713,7 +711,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                   child: Text(
                     fmt['label'] as String,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white60,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                     ),
@@ -729,23 +727,24 @@ class AdvertiserReportsContent extends StatelessWidget {
 
   /// Archive Card with real backend file download button
   Widget _buildReportItemCard(AdvertiserReportModel rep) {
+    final p = Get.context!.adv;
     final String upperFormat = rep.format.toUpperCase();
     final String displayFormat = upperFormat == 'CSV'
         ? 'format_csv_tab'.tr
         : ((upperFormat == 'PDF' || upperFormat == 'HTML')
             ? 'format_html_badge'.tr
             : rep.format);
-    Color formatBadgeColor = const Color(0xFF8B5CF6);
+    Color formatBadgeColor = p.violetText;
     if (rep.format == 'PDF' || rep.format == 'HTML') {
-      formatBadgeColor = const Color(0xFFF43F5E);
+      formatBadgeColor = p.redText;
     } else if (rep.format == 'CSV') {
-      formatBadgeColor = const Color(0xFF38BDF8);
+      formatBadgeColor = p.blueText;
     }
 
     final statusLower = rep.status.toLowerCase();
     final Color statusColor = (statusLower == 'ready' || statusLower == 'completed')
-        ? const Color(0xFF10B981)
-        : (statusLower == 'failed' ? const Color(0xFFEF4444) : const Color(0xFFF59E0B));
+        ? p.greenText
+        : (statusLower == 'failed' ? p.redText : p.amberText);
 
     final bool isDownloading = controller.downloadingReportId.value == rep.id;
 
@@ -753,9 +752,9 @@ class AdvertiserReportsContent extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -769,8 +768,8 @@ class AdvertiserReportsContent extends StatelessWidget {
                     Flexible(
                       child: Text(
                         rep.title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -833,7 +832,7 @@ class AdvertiserReportsContent extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${'compiled_at_prefix'.tr} ${rep.generatedOn} · #${rep.id}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -885,6 +884,7 @@ class AdvertiserReportsContent extends StatelessWidget {
   }
 
   Widget _buildPaginationControls() {
+    final p = Get.context!.adv;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -893,7 +893,7 @@ class AdvertiserReportsContent extends StatelessWidget {
             '${'page'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
         ),
         Row(
@@ -907,17 +907,17 @@ class AdvertiserReportsContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: controller.currentPage.value > 1
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFF0F172A),
+                      ? p.elevatedBg
+                      : p.fieldBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Text(
                   'prev_btn'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: controller.currentPage.value > 1 ? Colors.white : Colors.white24,
+                    color: controller.currentPage.value > 1 ? p.textPrimary : p.textMuted,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -937,11 +937,11 @@ class AdvertiserReportsContent extends StatelessWidget {
                       : null,
                   color: controller.currentPage.value < controller.totalPages
                       ? null
-                      : const Color(0xFF0F172A),
+                      : p.fieldBg,
                   borderRadius: BorderRadius.circular(8),
                   border: controller.currentPage.value < controller.totalPages
                       ? null
-                      : Border.all(color: AppColors.cardBorder),
+                      : Border.all(color: p.cardBorder),
                   boxShadow: controller.currentPage.value < controller.totalPages
                       ? [
                           BoxShadow(
@@ -959,7 +959,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                   style: TextStyle(
                     color: controller.currentPage.value < controller.totalPages
                         ? Colors.white
-                        : Colors.white24,
+                        : p.textMuted,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -973,16 +973,17 @@ class AdvertiserReportsContent extends StatelessWidget {
   }
 
   Widget _buildEmptyArchivePlaceholder() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24),
       alignment: Alignment.center,
       child: Column(
         children: [
-          const Icon(Icons.description_outlined, color: Colors.white24, size: 36),
+          Icon(Icons.description_outlined, color: p.textMuted, size: 36),
           const SizedBox(height: 8),
           Text(
             'no_reports_found_title'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
@@ -990,7 +991,7 @@ class AdvertiserReportsContent extends StatelessWidget {
                 ? 'no_reports_search_sub'.tr
                 : 'no_reports_csv_generate_sub'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5),
           ),
         ],
       ),

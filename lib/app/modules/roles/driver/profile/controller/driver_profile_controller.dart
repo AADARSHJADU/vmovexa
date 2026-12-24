@@ -12,7 +12,7 @@ import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 
 class DriverProfileController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -297,24 +297,30 @@ class DriverProfileController extends GetxController {
   }
 
   void onViewCompanyDetails() {
+    final p = DriverPalette.current;
     Get.snackbar(
       companyName.value,
       'organization_prefix'.trParams({'name': companyName.value}),
-      backgroundColor: const Color(0xFF15151F),
-      colorText: Colors.white,
+      backgroundColor: p.cardBg,
+      colorText: p.textPrimary,
       snackPosition: SnackPosition.BOTTOM,
     );
   }
 
   void onChangeAvatar() {
+    final p = DriverPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           boxShadow: [
-            BoxShadow(color: Colors.black54, blurRadius: 20, spreadRadius: 4),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: p.isDark ? 0.54 : 0.14),
+              blurRadius: 20,
+              spreadRadius: 4,
+            ),
           ],
         ),
         child: Column(
@@ -323,8 +329,8 @@ class DriverProfileController extends GetxController {
           children: [
             Text(
               'change_profile_photo'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -332,7 +338,7 @@ class DriverProfileController extends GetxController {
             const SizedBox(height: 6),
             Text(
               'choose_photo_camera_gallery'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -351,45 +357,45 @@ class DriverProfileController extends GetxController {
               ),
               title: Text(
                 'take_photo'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               subtitle: Text(
                 'open_camera_capture'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
               onTap: () {
                 Get.back();
                 _pickAndUploadAvatar(ImageSource.camera);
               },
             ),
-            const Divider(color: Color(0x14FFFFFF)),
+            Divider(color: p.border),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+                  color: p.blue.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.photo_library_outlined,
-                  color: Color(0xFF38BDF8),
+                  color: p.blueText,
                   size: 22,
                 ),
               ),
               title: Text(
                 'choose_from_gallery'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               subtitle: Text(
                 'select_photo_device'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
               onTap: () {
                 Get.back();
@@ -504,13 +510,14 @@ class DriverProfileController extends GetxController {
   }
 
   void onAboutTap() {
+    final p = DriverPalette.current;
     Get.defaultDialog(
       title: 'about_vmovexa'.tr,
-      titleStyle: const TextStyle(
-        color: Colors.white,
+      titleStyle: TextStyle(
+        color: p.textPrimary,
         fontWeight: FontWeight.bold,
       ),
-      backgroundColor: AppColors.cardBg,
+      backgroundColor: p.dialogBg,
       content: Column(
         children: [
           Image.asset('assets/app_logo/newLogo.png', width: 140, height: 40),
@@ -518,7 +525,7 @@ class DriverProfileController extends GetxController {
           Text(
             'about_vmovexa_dialog_desc'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(color: p.textMuted, fontSize: 12),
           ),
         ],
       ),

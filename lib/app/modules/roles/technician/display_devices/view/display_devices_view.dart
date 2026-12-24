@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/edge_device_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/display_devices_controller.dart';
 
@@ -11,6 +11,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
 
     // Ensure controller is registered before accessing GetView.controller
     if (!Get.isRegistered<DisplayDevicesController>()) {
@@ -20,45 +21,45 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0C14),
+      backgroundColor: p.bgAlt,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(context),
+              child: _buildHeader(context, p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value &&
                     controller.allDevices.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
-                      color: Color(0xFF6366F1),
+                      color: p.indigo,
                     ),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: const Color(0xFF6366F1),
-                  backgroundColor: const Color(0xFF1E293B),
+                  color: p.indigo,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
                       const SizedBox(height: 6),
-                      _buildStatsGrid(),
+                      _buildStatsGrid(p),
                       const SizedBox(height: 16),
-                      _buildSearchBar(),
+                      _buildSearchBar(p),
                       const SizedBox(height: 12),
-                      _buildFilterTabs(),
+                      _buildFilterTabs(p),
                       const SizedBox(height: 14),
-                      _buildSectionTitle(context),
+                      _buildSectionTitle(context, p),
                       const SizedBox(height: 10),
-                      _buildDeviceList(context),
+                      _buildDeviceList(context, p),
                       const SizedBox(height: 16),
                       if (controller.filteredDevices.isNotEmpty)
-                        _buildPaginationFooter(),
+                        _buildPaginationFooter(p),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -73,7 +74,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
 
 
   // ---------------- Header with Edge Setup & Refresh ----------------
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, TechPalette p) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -90,8 +91,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       'edge_devices'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.2,
@@ -106,10 +107,10 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                        color: p.indigoPillBg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                          color: p.indigo.withValues(alpha: 0.4),
                         ),
                       ),
                       child: Obx(
@@ -117,8 +118,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                           '${controller.allDevices.length} ${'tech_units_caps'.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
                           ),
@@ -133,8 +134,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                 'tech_display_devices_sub'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 11,
                 ),
               ),
@@ -193,9 +194,9 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
         // Refresh Button
         IconButton(
           onPressed: controller.onRefresh,
-          icon: const Icon(
+          icon: Icon(
             Icons.refresh_rounded,
-            color: Colors.white70,
+            color: p.iconSecondary,
             size: 18,
           ),
           constraints: const BoxConstraints(
@@ -204,7 +205,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           ),
           padding: const EdgeInsets.all(8),
           style: IconButton.styleFrom(
-            backgroundColor: const Color(0xFF1E293B),
+            backgroundColor: p.fieldBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -215,7 +216,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   // ---------------- 4 KPI Stat Cards (Matching Admin Panel) ----------------
-  Widget _buildStatsGrid() {
+  Widget _buildStatsGrid(TechPalette p) {
     return Obx(() {
       return GridView.count(
         crossAxisCount: 2,
@@ -226,27 +227,31 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
         childAspectRatio: 2.1,
         children: [
           _buildStatCard(
+            p: p,
             title: 'total_units_caps'.tr,
             count: controller.totalDevices.toString(),
-            color: const Color(0xFF6366F1),
+            color: p.indigoText,
             icon: Icons.memory_rounded,
           ),
           _buildStatCard(
+            p: p,
             title: 'online_units_caps'.tr,
             count: controller.onlineCount.toString(),
-            color: const Color(0xFF10B981),
+            color: p.greenText,
             icon: Icons.check_circle_rounded,
           ),
           _buildStatCard(
+            p: p,
             title: 'active_units_caps'.tr,
             count: controller.activeCount.toString(),
-            color: const Color(0xFF38BDF8),
+            color: p.cyanText,
             icon: Icons.power_rounded,
           ),
           _buildStatCard(
+            p: p,
             title: 'offline_units_caps'.tr,
             count: controller.offlineCount.toString(),
-            color: const Color(0xFFEF4444),
+            color: p.redText,
             icon: Icons.signal_cellular_connected_no_internet_4_bar_rounded,
           ),
         ],
@@ -255,6 +260,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   Widget _buildStatCard({
+    required TechPalette p,
     required String title,
     required String count,
     required Color color,
@@ -263,9 +269,10 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.25)),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -279,8 +286,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -317,50 +324,54 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   // ---------------- Search Bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(TechPalette p) {
     return TextField(
       onChanged: controller.onSearchChanged,
-      style: const TextStyle(color: Colors.white, fontSize: 13),
+      style: TextStyle(color: p.textPrimary, fontSize: 13),
       decoration: InputDecoration(
         hintText: 'search_devices_hint'.tr,
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+        hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+        prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
         filled: true,
-        fillColor: const Color(0xFF1E293B),
+        fillColor: p.fieldBg,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: p.isDark ? BorderSide.none : BorderSide(color: p.inputBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: p.isDark ? BorderSide.none : BorderSide(color: p.inputBorder),
         ),
       ),
     );
   }
 
   // ---------------- Filter Tabs ('All', 'Online', 'Offline', 'Active', 'Inactive') ----------------
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(TechPalette p) {
     return Obx(() {
       final current = controller.activeTab.value;
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildTabChip('All', controller.totalDevices, current == 'All', const Color(0xFF818CF8)),
+            _buildTabChip(p, 'All', controller.totalDevices, current == 'All'),
             const SizedBox(width: 8),
-            _buildTabChip('Online', controller.onlineCount, current == 'Online', const Color(0xFF10B981)),
+            _buildTabChip(p, 'Online', controller.onlineCount, current == 'Online'),
             const SizedBox(width: 8),
-            _buildTabChip('Offline', controller.offlineCount, current == 'Offline', const Color(0xFFEF4444)),
+            _buildTabChip(p, 'Offline', controller.offlineCount, current == 'Offline'),
             const SizedBox(width: 8),
-            _buildTabChip('Active', controller.activeCount, current == 'Active', const Color(0xFF38BDF8)),
+            _buildTabChip(p, 'Active', controller.activeCount, current == 'Active'),
             const SizedBox(width: 8),
-            _buildTabChip('Inactive', controller.inactiveCount, current == 'Inactive', Colors.white54),
+            _buildTabChip(p, 'Inactive', controller.inactiveCount, current == 'Inactive'),
           ],
         ),
       );
     });
   }
 
-  Widget _buildTabChip(String label, int count, bool isSelected, Color color) {
+  Widget _buildTabChip(TechPalette p, String label, int count, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.setActiveTab(label),
       child: AnimatedContainer(
@@ -368,10 +379,10 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           gradient: isSelected ? AppTheme.primaryGradient : null,
-          color: isSelected ? null : const Color(0xFF1E293B),
+          color: isSelected ? null : p.fieldBg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? Colors.transparent : const Color(0xFF334155),
+            color: isSelected ? Colors.transparent : p.borderStrong,
             width: 1.2,
           ),
           boxShadow: isSelected
@@ -390,7 +401,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
             Text(
               TechnicianL10n.displayFilterTab(label),
               style: TextStyle(
-                color: isSelected ? Colors.white : AppColors.textMuted,
+                color: isSelected ? Colors.white : p.textMuted,
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -399,13 +410,13 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white.withValues(alpha: 0.25) : Colors.white12,
+                color: isSelected ? Colors.white.withValues(alpha: 0.25) : p.elevatedBg,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 count.toString(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : p.textPrimary,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                 ),
@@ -418,7 +429,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   // ---------------- Section Title + Add Device Button ----------------
-  Widget _buildSectionTitle(BuildContext context) {
+  Widget _buildSectionTitle(BuildContext context, TechPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -428,8 +439,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               '${'deployed_devices_caps'.tr} (${controller.filteredDevices.length})',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1,
@@ -474,7 +485,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   // ---------------- Device List ----------------
-  Widget _buildDeviceList(BuildContext context) {
+  Widget _buildDeviceList(BuildContext context, TechPalette p) {
     return Obx(() {
       final devices = controller.pagedDevices;
       if (devices.isEmpty) {
@@ -482,22 +493,23 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           padding: const EdgeInsets.symmetric(vertical: 40),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF1E293B)),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             children: [
-              Icon(Icons.devices_other_rounded, color: Colors.white.withValues(alpha: 0.2), size: 44),
+              Icon(Icons.devices_other_rounded, color: p.textFaint, size: 44),
               const SizedBox(height: 12),
               Text(
                 'no_edge_devices_found'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 'try_adjusting_search'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -509,22 +521,23 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: devices.length,
         separatorBuilder: (ctx, idx) => const SizedBox(height: 12),
-        itemBuilder: (ctx, idx) => _buildDeviceCard(ctx, devices[idx]),
+        itemBuilder: (ctx, idx) => _buildDeviceCard(ctx, p, devices[idx]),
       );
     });
   }
 
   // ---------------- Single Edge Device Card (Matching TechDevicesPage.jsx) ----------------
-  Widget _buildDeviceCard(BuildContext context, EdgeDeviceModel device) {
+  Widget _buildDeviceCard(BuildContext context, TechPalette p, EdgeDeviceModel device) {
     final isOnline = device.isOnline;
     final isActive = device.isActive;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E293B), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,16 +550,16 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                    color: p.indigoPillBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                    border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     device.boxId,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF818CF8),
+                    style: TextStyle(
+                      color: p.indigoText,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
@@ -560,14 +573,12 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: isOnline
-                          ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                          : const Color(0xFFEF4444).withValues(alpha: 0.15),
+                      color: isOnline ? p.greenPillBg : p.redPillBg,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isOnline
-                            ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                            : const Color(0xFFEF4444).withValues(alpha: 0.3),
+                            ? p.green.withValues(alpha: 0.3)
+                            : p.red.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
@@ -577,7 +588,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                           width: 5,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: isOnline ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                            color: isOnline ? p.greenText : p.redText,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -585,7 +596,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                         Text(
                           device.status.toUpperCase(),
                           style: TextStyle(
-                            color: isOnline ? const Color(0xFF34D399) : const Color(0xFFF87171),
+                            color: isOnline ? p.greenText : p.redText,
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
                           ),
@@ -600,20 +611,16 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: isActive
-                            ? const Color(0xFF38BDF8).withValues(alpha: 0.15)
-                            : Colors.white10,
+                        color: isActive ? p.cyanPillBg : p.subtleOverlay,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isActive
-                              ? const Color(0xFF38BDF8).withValues(alpha: 0.4)
-                              : Colors.white24,
+                          color: isActive ? p.cyan.withValues(alpha: 0.4) : p.subtleBorder,
                         ),
                       ),
                       child: Text(
                         isActive ? 'active'.tr : 'inactive'.tr,
                         style: TextStyle(
-                          color: isActive ? const Color(0xFF38BDF8) : Colors.white54,
+                          color: isActive ? p.cyanText : p.textMuted,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -630,12 +637,12 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           // Device Name & MAC
           Text(
             device.name.isNotEmpty ? device.name : device.boxId,
-            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
           Text(
             '${'tech_mac_prefix'.tr}: ${device.mac.isNotEmpty ? device.mac : "—"}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontFamily: 'monospace'),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5, fontFamily: 'monospace'),
           ),
 
           const SizedBox(height: 10),
@@ -644,18 +651,18 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
               children: [
-                _buildInfoRow('assigned_bus'.tr, device.vehicleRegistration, Icons.directions_bus_rounded),
+                _buildInfoRow(p, 'assigned_bus'.tr, device.vehicleRegistration, Icons.directions_bus_rounded),
                 const SizedBox(height: 6),
-                _buildInfoRow('sim_network'.tr, device.simNetwork, Icons.signal_cellular_alt_rounded),
+                _buildInfoRow(p, 'sim_network'.tr, device.simNetwork, Icons.signal_cellular_alt_rounded),
                 const SizedBox(height: 6),
-                _buildInfoRow('agent_version'.tr, device.agentVersion, Icons.code_rounded),
+                _buildInfoRow(p, 'agent_version'.tr, device.agentVersion, Icons.code_rounded),
                 const SizedBox(height: 6),
-                _buildInfoRow('depot'.tr, device.depotName, Icons.location_on_outlined),
+                _buildInfoRow(p, 'depot'.tr, device.depotName, Icons.location_on_outlined),
               ],
             ),
           ),
@@ -669,8 +676,8 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                 child: ElevatedButton.icon(
                   onPressed: () => controller.configureHardware(device),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
-                    foregroundColor: const Color(0xFF818CF8),
+                    backgroundColor: p.fieldBg,
+                    foregroundColor: p.indigoText,
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     elevation: 0,
@@ -690,10 +697,10 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               IconButton(
                 onPressed: () => controller.goToDeviceDetails(device),
                 tooltip: 'view_details'.tr,
-                icon: const Icon(Icons.visibility_outlined, color: Color(0xFF60A5FA), size: 18),
+                icon: Icon(Icons.visibility_outlined, color: p.blueText, size: 18),
                 constraints: const BoxConstraints(),
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
+                  backgroundColor: p.fieldBg,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.all(8),
                 ),
@@ -709,18 +716,18 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       : () => controller.exportDeviceReport(device),
                   tooltip: 'export_logs_btn'.tr,
                   icon: isExporting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFF34D399),
+                            color: p.greenText,
                           ),
                         )
-                      : const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 18),
+                      : Icon(Icons.download_rounded, color: p.greenText, size: 18),
                   constraints: const BoxConstraints(),
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
+                    backgroundColor: p.fieldBg,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     padding: const EdgeInsets.all(8),
                   ),
@@ -731,17 +738,17 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               // 3-dot Actions Menu (matching Admin Panel EdgeDevicesPage dropdown)
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: PopupMenuButton<String>(
                   tooltip: 'more_actions_label'.tr,
-                  color: const Color(0xFF0F172A),
+                  color: p.cardBg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    side: BorderSide(color: p.borderStrong),
                   ),
-                  icon: const Icon(Icons.more_vert_rounded, color: Colors.white70, size: 18),
+                  icon: Icon(Icons.more_vert_rounded, color: p.iconSecondary, size: 18),
                   padding: const EdgeInsets.all(6),
                   constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                   onSelected: (action) {
@@ -771,14 +778,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'details',
                       child: Row(
                         children: [
-                          const Icon(Icons.visibility_outlined, color: Color(0xFF60A5FA), size: 17),
+                          Icon(Icons.visibility_outlined, color: p.blueText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'view_details'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -788,14 +795,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'export',
                       child: Row(
                         children: [
-                          const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 17),
+                          Icon(Icons.download_rounded, color: p.greenText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'export_logs_btn'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -805,14 +812,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'edit',
                       child: Row(
                         children: [
-                          const Icon(Icons.edit_outlined, color: Color(0xFF818CF8), size: 17),
+                          Icon(Icons.edit_outlined, color: p.indigoText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'edit_edge_device'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -822,14 +829,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'reboot',
                       child: Row(
                         children: [
-                          const Icon(Icons.restart_alt_rounded, color: Color(0xFF38BDF8), size: 17),
+                          Icon(Icons.restart_alt_rounded, color: p.cyanText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'reboot_edge_device'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -839,14 +846,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'toggle',
                       child: Row(
                         children: [
-                          const Icon(Icons.power_settings_new_rounded, color: Color(0xFFFBBF24), size: 17),
+                          Icon(Icons.power_settings_new_rounded, color: p.amberText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               isActive ? 'deactivate_device'.tr : 'activate_device'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -857,14 +864,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
                       value: 'delete',
                       child: Row(
                         children: [
-                          const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 17),
+                          Icon(Icons.delete_outline_rounded, color: p.redText, size: 17),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'delete_edge_device'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFFF87171), fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.redText, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -880,7 +887,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, IconData icon) {
+  Widget _buildInfoRow(TechPalette p, String label, String value, IconData icon) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -888,14 +895,14 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
           flex: 1,
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textMuted, size: 13),
+              Icon(icon, color: p.textMuted, size: 13),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
               ),
             ],
@@ -909,7 +916,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
             textAlign: TextAlign.end,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -917,7 +924,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
   }
 
   // ---------------- Pagination Footer ----------------
-  Widget _buildPaginationFooter() {
+  Widget _buildPaginationFooter(TechPalette p) {
     return Obx(() {
       final current = controller.currentPage.value;
       final total = controller.totalPages;
@@ -930,7 +937,7 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               '${'showing_count'.tr} ${controller.showingFrom}–${controller.showingTo} ${'of_count'.tr} ${controller.filteredDevices.length}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
           const SizedBox(width: 8),
@@ -939,11 +946,11 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               IconButton(
                 onPressed: current > 1 ? controller.previousPage : null,
                 icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                color: Colors.white,
-                disabledColor: Colors.white24,
+                color: p.textPrimary,
+                disabledColor: p.textFaint,
                 constraints: const BoxConstraints(),
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
+                  backgroundColor: p.fieldBg,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.all(6),
                 ),
@@ -951,17 +958,17 @@ class DisplayDevicesView extends GetView<DisplayDevicesController> {
               const SizedBox(width: 8),
               Text(
                 '$current / $total',
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 8),
               IconButton(
                 onPressed: current < total ? controller.nextPage : null,
                 icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                color: Colors.white,
-                disabledColor: Colors.white24,
+                color: p.textPrimary,
+                disabledColor: p.textFaint,
                 constraints: const BoxConstraints(),
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E293B),
+                  backgroundColor: p.fieldBg,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.all(6),
                 ),

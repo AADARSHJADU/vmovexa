@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -433,8 +434,8 @@ class EmergencyIncidentsController extends GetxController {
         'notice'.tr,
         'could_not_refresh_incidents'.trParams({'err': e.toString()}),
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF1F1F2E),
-        colorText: Colors.white,
+        backgroundColor: FleetOpPalette.current.dialogBg,
+        colorText: FleetOpPalette.current.textPrimary,
       );
     } finally {
       isLoading.value = false;

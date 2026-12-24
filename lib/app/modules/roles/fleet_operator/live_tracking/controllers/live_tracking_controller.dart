@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -307,8 +308,8 @@ class LiveTrackingController extends GetxController {
         'driver_unavailable_title'.tr,
         'no_phone_driver_msg'.trParams({'name': driverName.value}),
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF1E293B),
-        colorText: Colors.white,
+        backgroundColor: FleetOpPalette.current.dialogBg,
+        colorText: FleetOpPalette.current.textPrimary,
       );
       return;
     }

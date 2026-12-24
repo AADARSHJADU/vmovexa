@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../data/constants/api_constants.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/location_autocomplete_field.dart';
@@ -151,6 +151,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
       controller.loadReportResources();
     }
 
+    final p = context.flt;
     return Obx(() {
       final canPopDirectly =
           controller.isSuccessState.value || controller.currentStep.value <= 1;
@@ -169,14 +170,14 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
           }
         },
         child: Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.bg,
           body: SafeArea(
             child: controller.isSuccessState.value
-                ? _buildSuccessView(context)
+                ? _buildSuccessView(context, p)
                 : Column(
                     children: [
-                      _buildTopAppBar(),
-                      _buildStepperNavBar(),
+                      _buildTopAppBar(p),
+                      _buildStepperNavBar(p),
                       Expanded(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(
@@ -187,13 +188,13 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (controller.currentStep.value == 1)
-                                _buildStep1TypeAndResources(),
+                                _buildStep1TypeAndResources(p),
                               if (controller.currentStep.value == 2)
-                                _buildStep2GpsLocation(),
+                                _buildStep2GpsLocation(p),
                               if (controller.currentStep.value == 3)
-                                _buildStep3MedicalAndSeverity(),
+                                _buildStep3MedicalAndSeverity(p),
                               if (controller.currentStep.value == 4)
-                                _buildStep4MediaAndSubmit(context),
+                                _buildStep4MediaAndSubmit(context, p),
                               const SizedBox(height: 36),
                             ],
                           ),
@@ -211,7 +212,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // TOP BAR & STEPPER HEADER
   // ==========================================
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(FleetOpPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -232,8 +233,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               'report_emergency_incident'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -248,14 +249,14 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.list_alt_rounded,
                   size: 16,
-                  color: Color(0xFFF87171),
+                  color: p.redText,
                 ),
               ),
             ),
@@ -280,8 +281,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 'step_num_of_total'.trParams({
                   'step': controller.currentStep.value.toString(),
                 }),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.isDark ? Colors.white : p.indigoText,
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -293,7 +294,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildStepperNavBar() {
+  Widget _buildStepperNavBar(FleetOpPalette p) {
     final steps = [
       {'step': 1, 'title': 'step1_nav_title'.tr, 'desc': 'step1_nav_desc'.tr},
       {'step': 2, 'title': 'step2_nav_title'.tr, 'desc': 'step2_nav_desc'.tr},
@@ -305,9 +306,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(() {
         final activeStep = controller.currentStep.value;
@@ -319,16 +321,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             final isCompleted = activeStep > sNum;
 
             Color bgColor = Colors.transparent;
-            Color borderColor = AppColors.inputBorder;
-            Color textColor = Colors.white60;
+            Color borderColor = p.inputBorder;
+            Color textColor = p.textMuted;
 
             if (isCompleted) {
-              bgColor = const Color(0xFF10B981).withValues(alpha: 0.12);
-              borderColor = const Color(0xFF10B981).withValues(alpha: 0.4);
-              textColor = const Color(0xFF34D399);
+              bgColor = p.greenPillBg;
+              borderColor = p.green.withValues(alpha: 0.4);
+              textColor = p.greenText;
             } else if (isCurrent) {
               borderColor = AppTheme.gradientPink.withValues(alpha: 0.7);
-              textColor = Colors.white;
+              textColor = p.textPrimary;
             }
 
             return Expanded(
@@ -365,8 +367,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           color: isCurrent
                               ? null
                               : isCompleted
-                                  ? const Color(0xFF10B981)
-                                  : Colors.white12,
+                                  ? p.green
+                                  : p.subtleOverlay,
                           gradient: isCurrent ? AppTheme.primaryGradient : null,
                           shape: BoxShape.circle,
                         ),
@@ -380,9 +382,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               : Text(
                                   '$sNum',
                                   style: TextStyle(
-                                    color: isCurrent
-                                        ? Colors.white
-                                        : Colors.white60,
+                                    color: isCurrent ? Colors.white : p.textMuted,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -417,11 +417,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // STEP 1: TYPE & TARGET RESOURCES
   // ==========================================
 
-  Widget _buildStep1TypeAndResources() {
+  Widget _buildStep1TypeAndResources(FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
+          p,
           title: 'step1_header_title'.tr,
           subtitle: 'step1_header_sub'.tr,
         ),
@@ -431,9 +432,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,7 +444,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'involved_vehicle_bus'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -452,7 +454,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 if (controller.isResourcesLoading.value) {
                   return LinearProgressIndicator(
                     color: AppTheme.gradientPink,
-                    backgroundColor: AppColors.inputBg,
+                    backgroundColor: p.inputBg,
                   );
                 }
 
@@ -464,20 +466,20 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inputBorder),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: effectiveVehValue,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: p.dialogBg,
                       hint: Text(
                         'unassigned_general_incident'.tr,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(color: p.textMuted, fontSize: 12),
                       ),
                       isExpanded: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                       items: [
                         DropdownMenuItem<String>(
                           value: '',
@@ -523,7 +525,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'assigned_driver'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -545,7 +547,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           : 'select_vehicle_first'.tr,
                       style: TextStyle(
                         fontSize: 12,
-                        color: hasVehicle ? Colors.white : Colors.grey.shade400,
+                        color: hasVehicle ? p.textPrimary : p.textMuted,
                       ),
                     ),
                   ),
@@ -559,7 +561,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         enabled: false,
                         child: Text(
                           '⭐ ${'assigned_driver_for_bus'.tr} ${selectedVeh.registrationNumber}',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.gradientPink,
@@ -574,9 +576,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           '⭐ ${assigned.name}${assigned.empId.isNotEmpty ? " (${assigned.empId})" : ""} [${'auto_linked_prefix'.tr.replaceAll(':', '').trim()}]',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white,
+                            color: p.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -593,7 +595,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           'no_verified_drivers_for_vehicle'.tr,
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: Colors.amber.shade300,
+                            color: p.amberText,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -613,7 +615,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Colors.grey.shade400,
+                            color: p.textSecondary,
                           ),
                         ),
                       ),
@@ -649,17 +651,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.inputBorder),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: effectiveDrvValue,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: p.dialogBg,
                         isExpanded: true,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12.5,
                         ),
                         items: items,
@@ -726,17 +728,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             Expanded(
                               child: RichText(
                                 text: TextSpan(
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 11.5,
                                     height: 1.4,
                                   ),
                                   children: [
                                     TextSpan(
                                       text: 'auto_linked_prefix'.tr,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: p.textPrimary,
                                       ),
                                     ),
                                     TextSpan(
@@ -760,18 +762,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B)
-                                  .withValues(alpha: 0.2),
+                              color: p.amberPillBg,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: const Color(0xFFF59E0B)
-                                    .withValues(alpha: 0.5),
+                                color: p.amber.withValues(alpha: 0.5),
                               ),
                             ),
                             child: Text(
                               'relief_driver_overridden'.tr,
-                              style: const TextStyle(
-                                color: Color(0xFFFBBF24),
+                              style: TextStyle(
+                                color: p.amberText,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -785,35 +785,35 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     margin: const EdgeInsets.only(top: 12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                      color: p.amberPillBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                        color: p.amber.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.info_outline_rounded,
-                          color: Color(0xFFFBBF24),
+                          color: p.amberText,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: RichText(
                             text: TextSpan(
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 11.5,
                                 height: 1.4,
                               ),
                               children: [
                                 TextSpan(
                                   text: 'no_primary_driver_prefix'.tr,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFDE68A),
+                                    color: p.amberText,
                                   ),
                                 ),
                                 TextSpan(
@@ -839,20 +839,20 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Text(
           'incident_category_req'.tr,
           style: TextStyle(
-            color: Colors.grey.shade300,
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 8),
-        _buildCategoryGrid(),
+        _buildCategoryGrid(p),
         const SizedBox(height: 16),
 
         // Description (Required)
         Text(
           '${'incident_description'.tr} *',
           style: TextStyle(
-            color: Colors.grey.shade300,
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -861,19 +861,19 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         TextField(
           controller: controller.reportDescriptionCtrl,
           maxLines: 3,
-          style: const TextStyle(color: Colors.white, fontSize: 12.5),
+          style: TextStyle(color: p.textPrimary, fontSize: 12.5),
           decoration: InputDecoration(
             hintText: 'describe_incident_blockages_hint'.tr,
-            hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
             filled: true,
-            fillColor: AppColors.inputBg,
+            fillColor: p.inputBg,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.inputBorder),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.inputBorder),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -891,7 +891,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Text(
           'affected_entities_parties'.tr,
           style: TextStyle(
-            color: Colors.grey.shade300,
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -912,12 +912,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   ),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : AppColors.inputBg,
+                    color: isSelected ? null : p.inputBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected
                           ? AppTheme.gradientPink.withValues(alpha: 0.7)
-                          : AppColors.inputBorder,
+                          : p.inputBorder,
                     ),
                   ),
                   child: Row(
@@ -926,7 +926,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       Text(
                         isSelected ? '✓ ' : '+ ',
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey.shade400,
+                          color: isSelected ? Colors.white : p.textMuted,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -934,7 +934,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       Text(
                         _getAffectedPartyLabel(opt),
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey.shade300,
+                          color: isSelected ? Colors.white : p.textBody,
                           fontSize: 11.5,
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.normal,
@@ -953,6 +953,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Align(
           alignment: Alignment.centerRight,
           child: _buildGradientButton(
+            p,
             onPressed: () => controller.goToNextStep(),
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
             child: Text(
@@ -971,7 +972,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildCategoryGrid() {
+  Widget _buildCategoryGrid(FleetOpPalette p) {
     final categories = [
       {
         'id': 'Accident',
@@ -1055,7 +1056,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? null : AppColors.cardBg,
+                color: isSelected ? null : p.cardBg,
                 gradient: isSelected
                     ? LinearGradient(
                         colors: [
@@ -1068,9 +1069,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 border: Border.all(
                   color: isSelected
                       ? AppTheme.gradientPink.withValues(alpha: 0.8)
-                      : AppColors.cardBorder,
+                      : p.cardBorder,
                   width: isSelected ? 1.5 : 1.0,
                 ),
+                boxShadow: isSelected ? null : p.cardShadows,
               ),
               child: Row(
                 children: [
@@ -1078,7 +1080,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: isSelected ? null : AppColors.inputBg,
+                      color: isSelected ? null : p.inputBg,
                       gradient: isSelected ? AppTheme.primaryGradient : null,
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -1097,9 +1099,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           c['label'] as String,
                           style: TextStyle(
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.grey.shade200,
+                            color: isSelected ? p.textPrimary : p.textBody,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1109,7 +1109,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           c['desc'] as String,
                           style: TextStyle(
-                            color: Colors.grey.shade400,
+                            color: p.textSecondary,
                             fontSize: 9.5,
                           ),
                           maxLines: 1,
@@ -1131,11 +1131,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // STEP 2: GPS LOCATION & MAP PIN
   // ==========================================
 
-  Widget _buildStep2GpsLocation() {
+  Widget _buildStep2GpsLocation(FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
+          p,
           title: 'step2_header_title'.tr,
           subtitle: 'step2_header_sub'.tr,
         ),
@@ -1186,9 +1187,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: LocationAutocompleteField(
             label: 'search_scene_location_label'.tr,
@@ -1212,16 +1214,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         const SizedBox(height: 14),
 
         // Interactive GPS Map Box (with Map / Satellite switcher)
-        _buildInteractiveMapBox(),
+        _buildInteractiveMapBox(p),
         const SizedBox(height: 14),
 
         // Structured Address & Coordinates Container (Admin DriverAddressPicker parity)
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1230,7 +1233,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 '${'street_address_label'.tr} *',
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1244,18 +1247,18 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     controller.reportLocationCtrl.text = val;
                   }
                 },
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'street_address_scene_hint'.tr,
                   hintStyle: TextStyle(
-                    color: Colors.grey.shade500,
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   filled: true,
-                  fillColor: AppColors.inputBg,
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -1274,6 +1277,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 children: [
                   Expanded(
                     child: _buildMiniTextField(
+                      p,
                       label: '${'city_label'.tr} *',
                       hint: 'e_g_city'.tr,
                       ctrl: controller.reportCityCtrl,
@@ -1282,6 +1286,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildMiniTextField(
+                      p,
                       label: '${'state_label'.tr} *',
                       hint: 'e_g_state'.tr,
                       ctrl: controller.reportStateCtrl,
@@ -1296,6 +1301,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 children: [
                   Expanded(
                     child: _buildMiniTextField(
+                      p,
                       label: '${'lbl_pincode'.tr} *',
                       hint: 'e_g_pincode'.tr,
                       ctrl: controller.reportPincodeCtrl,
@@ -1307,6 +1313,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildMiniTextField(
+                      p,
                       label: 'country_label'.tr,
                       hint: 'country_india'.tr,
                       ctrl: controller.reportCountryCtrl,
@@ -1318,6 +1325,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
 
               // Prominent Landmark
               _buildMiniTextField(
+                p,
                 label: 'prominent_landmark'.tr,
                 hint: 'prominent_landmark_hint'.tr,
                 ctrl: controller.reportLandmarkCtrl,
@@ -1334,7 +1342,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           'latitude_label'.tr,
                           style: TextStyle(
-                            color: Colors.grey.shade300,
+                            color: p.textBody,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1355,23 +1363,23 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               controller.moveMapTo(lat, lng);
                             }
                           },
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontFamily: 'monospace',
                           ),
                           decoration: InputDecoration(
                             hintText: 'e_g_lat'.tr,
                             hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
+                              color: p.textMuted,
                               fontSize: 11,
                             ),
                             filled: true,
-                            fillColor: AppColors.inputBg,
+                            fillColor: p.inputBg,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: AppColors.inputBorder,
+                              borderSide: BorderSide(
+                                color: p.inputBorder,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -1397,7 +1405,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           'longitude_label'.tr,
                           style: TextStyle(
-                            color: Colors.grey.shade300,
+                            color: p.textBody,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1418,23 +1426,23 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               controller.moveMapTo(lat, lng);
                             }
                           },
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontFamily: 'monospace',
                           ),
                           decoration: InputDecoration(
                             hintText: 'e_g_lng'.tr,
                             hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
+                              color: p.textMuted,
                               fontSize: 11,
                             ),
                             filled: true,
-                            fillColor: AppColors.inputBg,
+                            fillColor: p.inputBg,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: AppColors.inputBorder,
+                              borderSide: BorderSide(
+                                color: p.inputBorder,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -1466,7 +1474,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           'weather_condition_label'.tr,
                           style: TextStyle(
-                            color: Colors.grey.shade300,
+                            color: p.textBody,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1476,18 +1484,18 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                              color: AppColors.inputBg,
+                              color: p.inputBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.inputBorder),
+                              border: Border.all(color: p.inputBorder),
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
                                 value:
                                     controller.reportWeatherConditions.value,
-                                dropdownColor: const Color(0xFF1E293B),
+                                dropdownColor: p.dialogBg,
                                 isExpanded: true,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11.5,
                                 ),
                                 items: controller.weatherOptions.map((w) {
@@ -1520,7 +1528,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         Text(
                           'road_type_label'.tr,
                           style: TextStyle(
-                            color: Colors.grey.shade300,
+                            color: p.textBody,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1530,17 +1538,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                              color: AppColors.inputBg,
+                              color: p.inputBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.inputBorder),
+                              border: Border.all(color: p.inputBorder),
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
                                 value: controller.reportRoadType.value,
-                                dropdownColor: const Color(0xFF1E293B),
+                                dropdownColor: p.dialogBg,
                                 isExpanded: true,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11.5,
                                 ),
                                 items: controller.roadTypeOptions.map((r) {
@@ -1578,7 +1586,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: OutlinedButton(
                 onPressed: () => controller.goToPreviousStep(),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: p.cardBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 12,
@@ -1592,13 +1600,14 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildGradientButton(
+                p,
                 onPressed: () => controller.goToNextStep(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
@@ -1623,7 +1632,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildMiniTextField({
+  Widget _buildMiniTextField(
+    FleetOpPalette p, {
     required String label,
     required String hint,
     required TextEditingController ctrl,
@@ -1637,7 +1647,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.grey.shade300,
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -1648,19 +1658,19 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
           keyboardType: keyboardType,
           maxLength: maxLength,
           style: TextStyle(
-            color: Colors.white,
+            color: p.textPrimary,
             fontSize: 12,
             fontFamily: monospace ? 'monospace' : null,
           ),
           decoration: InputDecoration(
             counterText: '',
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
             filled: true,
-            fillColor: AppColors.inputBg,
+            fillColor: p.inputBg,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.inputBorder),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -1680,7 +1690,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // STEP 2: INTERACTIVE GPS MAP COMPONENT
   // ==========================================
 
-  Widget _buildInteractiveMapBox() {
+  Widget _buildInteractiveMapBox(FleetOpPalette p) {
     return Obx(() {
       final hasCoords = controller.reportLatitude.value != null &&
           controller.reportLongitude.value != null;
@@ -1692,9 +1702,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         height: 250,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -1783,12 +1794,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.88),
+                  color: p.dialogBg.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 6,
                     ),
                   ],
@@ -1813,8 +1824,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               'lng': lng.toStringAsFixed(5),
                             })
                           : 'tap_map_to_set_location'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1831,20 +1842,22 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.9),
+                  color: p.dialogBg.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildMapStyleChip(
+                      p,
                       label: 'map_view_label'.tr,
                       selected: !isSatellite,
                       onTap: () => controller.reportMapStyle.value = 'roadmap',
                     ),
                     const SizedBox(width: 4),
                     _buildMapStyleChip(
+                      p,
                       label: 'satellite_view_label'.tr,
                       selected: isSatellite,
                       onTap: () =>
@@ -1862,18 +1875,21 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: Column(
                 children: [
                   _buildMapControlButton(
+                    p,
                     icon: Icons.my_location_rounded,
                     tooltip: 'recenter_to_pin'.tr,
                     onTap: () => controller.recenterMapToPin(),
                   ),
                   const SizedBox(height: 6),
                   _buildMapControlButton(
+                    p,
                     icon: Icons.add_rounded,
                     tooltip: 'zoom_in'.tr,
                     onTap: () => controller.zoomInMap(),
                   ),
                   const SizedBox(height: 6),
                   _buildMapControlButton(
+                    p,
                     icon: Icons.remove_rounded,
                     tooltip: 'zoom_out'.tr,
                     onTap: () => controller.zoomOutMap(),
@@ -1893,7 +1909,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.9),
+                    color: p.dialogBg.withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: AppTheme.gradientPink.withValues(alpha: 0.6),
@@ -1914,7 +1930,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       Text(
                         'fetching_address'.tr,
                         style: TextStyle(
-                          color: Colors.grey.shade300,
+                          color: p.textBody,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1935,22 +1951,23 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.78),
+                    color: p.dialogBg.withValues(alpha: 0.85),
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.touch_app_outlined,
-                        color: Colors.white70,
+                        color: p.iconSecondary,
                         size: 11,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'tap_map_to_set_pin'.tr,
                         style: TextStyle(
-                          color: Colors.grey.shade300,
+                          color: p.textBody,
                           fontSize: 9.5,
                         ),
                       ),
@@ -1964,7 +1981,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     });
   }
 
-  Widget _buildMapStyleChip({
+  Widget _buildMapStyleChip(
+    FleetOpPalette p, {
     required String label,
     required bool selected,
     required VoidCallback onTap,
@@ -1980,7 +1998,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : Colors.white70,
+            color: selected ? Colors.white : p.textSecondary,
             fontSize: 10.5,
             fontWeight: selected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -1989,7 +2007,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildMapControlButton({
+  Widget _buildMapControlButton(
+    FleetOpPalette p, {
     required IconData icon,
     required String tooltip,
     required VoidCallback onTap,
@@ -2002,17 +2021,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.9),
+            color: p.dialogBg.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 4,
               ),
             ],
           ),
-          child: Icon(icon, size: 16, color: Colors.white),
+          child: Icon(icon, size: 16, color: p.iconPrimary),
         ),
       ),
     );
@@ -2022,11 +2041,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // STEP 3: MEDICAL, CASUALTIES & SEVERITY
   // ==========================================
 
-  Widget _buildStep3MedicalAndSeverity() {
+  Widget _buildStep3MedicalAndSeverity(FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
+          p,
           title: 'step3_header_title'.tr,
           subtitle: 'step3_header_sub'.tr,
         ),
@@ -2036,23 +2056,23 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Text(
           'emergency_severity_level'.tr,
           style: TextStyle(
-            color: Colors.grey.shade300,
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 8),
-        _buildSeverityGrid(),
+        _buildSeverityGrid(p),
         const SizedBox(height: 16),
 
         // Casualties Block (Red Tinted Card)
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.08),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: const Color(0xFFEF4444).withValues(alpha: 0.3),
+              color: p.red.withValues(alpha: 0.3),
             ),
           ),
           child: Column(
@@ -2066,8 +2086,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       children: [
                         Text(
                           'fatalities_dead_casualties'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFFFCA5A5),
+                          style: TextStyle(
+                            color: p.redText,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2077,9 +2097,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           return Row(
                             children: [
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.remove_circle_outline,
-                                  color: Colors.grey,
+                                  color: p.textMuted,
                                   size: 22,
                                 ),
                                 onPressed: () {
@@ -2090,16 +2110,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               ),
                               Text(
                                 controller.reportCasualtyCount.value.toString(),
-                                style: const TextStyle(
-                                  color: Color(0xFFEF4444),
+                                style: TextStyle(
+                                  color: p.redText,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.add_circle_outline,
-                                  color: Color(0xFFEF4444),
+                                  color: p.redText,
                                   size: 22,
                                 ),
                                 onPressed: () =>
@@ -2117,8 +2137,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       children: [
                         Text(
                           'injured_persons_count'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFFFCD34D),
+                          style: TextStyle(
+                            color: p.amberText,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2128,9 +2148,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           return Row(
                             children: [
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.remove_circle_outline,
-                                  color: Colors.grey,
+                                  color: p.textMuted,
                                   size: 22,
                                 ),
                                 onPressed: () {
@@ -2141,16 +2161,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               ),
                               Text(
                                 controller.reportInjuredCount.value.toString(),
-                                style: const TextStyle(
-                                  color: Color(0xFFF59E0B),
+                                style: TextStyle(
+                                  color: p.amberText,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.add_circle_outline,
-                                  color: Color(0xFFF59E0B),
+                                  color: p.amberText,
                                   size: 22,
                                 ),
                                 onPressed: () =>
@@ -2170,7 +2190,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'admitted_hospital_name'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -2178,18 +2198,18 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               const SizedBox(height: 6),
               TextField(
                 controller: controller.reportHospitalCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'hospital'.tr,
                   hintStyle: TextStyle(
-                    color: Colors.grey.shade500,
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   filled: true,
-                  fillColor: AppColors.inputBg,
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -2206,9 +2226,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2216,7 +2237,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'emergency_dispatch_checklist'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -2231,8 +2252,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'ambulance_dispatched_label'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2247,22 +2268,22 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: TextField(
                           controller: controller.reportAmbulanceTimingCtrl,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                           ),
                           decoration: InputDecoration(
                             hintText: 'ambulance_timing_hint'.tr,
                             hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
+                              color: p.textMuted,
                               fontSize: 11,
                             ),
                             filled: true,
-                            fillColor: AppColors.inputBg,
+                            fillColor: p.inputBg,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: AppColors.inputBorder,
+                              borderSide: BorderSide(
+                                color: p.inputBorder,
                               ),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
@@ -2284,8 +2305,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'police_notified_label'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2300,22 +2321,22 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: TextField(
                           controller: controller.reportPoliceStationCtrl,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                           ),
                           decoration: InputDecoration(
                             hintText: 'police_station_hint'.tr,
                             hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
+                              color: p.textMuted,
                               fontSize: 11,
                             ),
                             filled: true,
-                            fillColor: AppColors.inputBg,
+                            fillColor: p.inputBg,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: AppColors.inputBorder,
+                              borderSide: BorderSide(
+                                color: p.inputBorder,
                               ),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
@@ -2335,15 +2356,15 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     'towing_crane_requested_label'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(
                     'towing_crane_sub'.tr,
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10),
                   ),
                   activeThumbColor: const Color(0xFF10B981),
                   value: controller.reportTowingRequested.value,
@@ -2428,7 +2449,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: OutlinedButton(
                 onPressed: () => controller.goToPreviousStep(),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: p.cardBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 12,
@@ -2443,13 +2464,14 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12),
                 ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _buildGradientButton(
+                p,
                 onPressed: () => controller.goToNextStep(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
@@ -2475,7 +2497,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildSeverityGrid() {
+  Widget _buildSeverityGrid(FleetOpPalette p) {
     final severities = [
       {
         'id': 'low',
@@ -2527,13 +2549,13 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color:
-                    isSelected ? color.withValues(alpha: 0.15) : AppColors.cardBg,
+                color: isSelected ? color.withValues(alpha: 0.15) : p.cardBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isSelected ? color : AppColors.cardBorder,
+                  color: isSelected ? color : p.cardBorder,
                   width: isSelected ? 1.6 : 1.0,
                 ),
+                boxShadow: isSelected ? null : p.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2545,8 +2567,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       Text(
                         s['label'] as String,
                         style: TextStyle(
-                          color:
-                              isSelected ? Colors.white : Colors.grey.shade300,
+                          color: isSelected ? p.textPrimary : p.textBody,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -2564,7 +2585,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   const SizedBox(height: 2),
                   Text(
                     s['desc'] as String,
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 9.5),
+                    style: TextStyle(color: p.textSecondary, fontSize: 9.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2581,11 +2602,12 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // STEP 4: MEDIA EVIDENCE, CONTACT & SUBMIT
   // ==========================================
 
-  Widget _buildStep4MediaAndSubmit(BuildContext context) {
+  Widget _buildStep4MediaAndSubmit(BuildContext context, FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
+          p,
           title: 'step4_header_title'.tr,
           subtitle: 'step4_header_sub'.tr,
         ),
@@ -2595,9 +2617,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2625,8 +2648,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           'photo_evidence_count'.trParams({
                             'count': controller.reportPhotos.length.toString(),
                           }),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2636,6 +2659,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   }),
                   Obx(() {
                     return _buildGradientButton(
+                      p,
                       onPressed: controller.isUploadingPhoto.value
                           ? null
                           : () => controller.pickPhoto(),
@@ -2680,10 +2704,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.inputBorder,
+                        color: p.inputBorder,
                         style: BorderStyle.solid,
                       ),
                     ),
@@ -2691,7 +2715,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       child: Text(
                         'no_scene_photos_uploaded'.tr,
                         style: TextStyle(
-                          color: Colors.grey.shade500,
+                          color: p.textMuted,
                           fontSize: 11.5,
                         ),
                       ),
@@ -2720,6 +2744,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         GestureDetector(
                           onTap: () => _showPhotoPreviewDialog(
                             context,
+                            p,
                             photoUrl,
                             idx,
                             controller.reportPhotos.length,
@@ -2729,22 +2754,22 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             child: Container(
                               width: double.infinity,
                               height: double.infinity,
-                              color: Colors.black26,
+                              color: p.fieldBg,
                               child: isNetwork
                                   ? Image.network(
                                       resolved,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) => const Icon(
+                                      errorBuilder: (_, _, _) => Icon(
                                         Icons.broken_image,
-                                        color: Colors.grey,
+                                        color: p.textMuted,
                                       ),
                                     )
                                   : Image.file(
                                       File(photoUrl),
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) => const Icon(
+                                      errorBuilder: (_, _, _) => Icon(
                                         Icons.broken_image,
-                                        color: Colors.grey,
+                                        color: p.textMuted,
                                       ),
                                     ),
                             ),
@@ -2783,9 +2808,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2796,9 +2822,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   Obx(() {
                     return Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.videocam_rounded,
-                          color: Color(0xFFA855F7),
+                          color: p.purpleText,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -2806,8 +2832,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           'video_recordings_count'.trParams({
                             'count': controller.reportVideos.length.toString(),
                           }),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2868,15 +2894,15 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     decoration: BoxDecoration(
-                      color: AppColors.inputBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.inputBorder),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: Center(
                       child: Text(
                         'no_videos_attached'.tr,
                         style: TextStyle(
-                          color: Colors.grey.shade500,
+                          color: p.textMuted,
                           fontSize: 11.5,
                         ),
                       ),
@@ -2901,18 +2927,17 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       children: [
                         GestureDetector(
                           onTap: () => _showVideoPreviewDialog(
-                            context,
+                            p,
                             videoUrl,
                             idx,
                             controller.reportVideos.length,
                           ),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: p.fieldBg,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: const Color(0xFFA855F7)
-                                    .withValues(alpha: 0.4),
+                                color: p.purple.withValues(alpha: 0.4),
                               ),
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -2921,9 +2946,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.play_circle_fill_rounded,
-                                  color: Color(0xFFA855F7),
+                                  color: p.purpleText,
                                   size: 24,
                                 ),
                                 const SizedBox(width: 8),
@@ -2937,8 +2962,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                                         'video_item_title'.trParams({
                                           'num': (idx + 1).toString(),
                                         }),
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: p.textPrimary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -2948,7 +2973,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: Colors.grey.shade400,
+                                          color: p.textSecondary,
                                           fontSize: 9.5,
                                         ),
                                       ),
@@ -2992,9 +3017,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3002,7 +3028,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'immediate_action_taken_scene'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -3010,18 +3036,18 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               const SizedBox(height: 6),
               TextField(
                 controller: controller.reportImmediateActionCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'immediate_action_evacuated_hint'.tr,
                   hintStyle: TextStyle(
-                    color: Colors.grey.shade500,
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   filled: true,
-                  fillColor: AppColors.inputBg,
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -3034,7 +3060,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               Text(
                 'on_scene_contact_phone'.tr,
                 style: TextStyle(
-                  color: Colors.grey.shade300,
+                  color: p.textBody,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -3043,18 +3069,18 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               TextField(
                 controller: controller.reportContactPhoneCtrl,
                 keyboardType: TextInputType.phone,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: p.textPrimary, fontSize: 12),
                 decoration: InputDecoration(
                   hintText: 'contact_phone_hint'.tr,
                   hintStyle: TextStyle(
-                    color: Colors.grey.shade500,
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                   filled: true,
-                  fillColor: AppColors.inputBg,
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -3087,8 +3113,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             children: [
               Text(
                 'dispatch_broadcast_summary'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -3115,8 +3141,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                                 controller.reportIncidentType.value,
                               ),
                             }),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -3129,8 +3155,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                                 controller.reportSeverity.value,
                               ),
                             }),
-                            style: const TextStyle(
-                              color: Color(0xFFF87171),
+                            style: TextStyle(
+                              color: p.redText,
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -3149,8 +3175,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               'injured': controller.reportInjuredCount.value
                                   .toString(),
                             }),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11.5,
                             ),
                           ),
@@ -3160,8 +3186,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             'scene_colon'.trParams({'scene': loc}),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11.5,
                             ),
                           ),
@@ -3184,7 +3210,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               child: OutlinedButton(
                 onPressed: () => controller.goToPreviousStep(),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: p.cardBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 12,
@@ -3198,7 +3224,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12),
                 ),
               ),
             ),
@@ -3272,7 +3298,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // POST-SUBMISSION SUCCESS SCREEN
   // ==========================================
 
-  Widget _buildSuccessView(BuildContext context) {
+  Widget _buildSuccessView(BuildContext context, FleetOpPalette p) {
     final incident = controller.createdIncident.value;
     final dateStr = incident?.createdAt != null
         ? FleetL10n.formatDateTime(DateTime.tryParse(incident!.createdAt!) ?? DateTime.now())
@@ -3288,23 +3314,23 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                color: p.greenPillBg,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                  color: p.green.withValues(alpha: 0.4),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                    color: p.green.withValues(alpha: 0.2),
                     blurRadius: 18,
                     spreadRadius: 2,
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_rounded,
-                color: Color(0xFF10B981),
+                color: p.greenText,
                 size: 40,
               ),
             ),
@@ -3313,8 +3339,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             Text(
               'incident_reported_success'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
               ),
@@ -3324,7 +3350,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               'emergency_report_broadcasted_desc'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.grey.shade400,
+                color: p.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -3336,9 +3362,10 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3351,8 +3378,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         children: [
                           Text(
                             'incident_record_id'.tr,
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -3360,8 +3387,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           const SizedBox(height: 2),
                           Text(
                             '#${incident?.id ?? 'inc_new_placeholder'.tr}',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'monospace',
@@ -3375,18 +3402,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B)
-                              .withValues(alpha: 0.15),
+                          color: p.amberPillBg,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: const Color(0xFFF59E0B)
-                                .withValues(alpha: 0.4),
+                            color: p.amber.withValues(alpha: 0.4),
                           ),
                         ),
                         child: Text(
                           _getStatusLabel(incident?.status),
-                          style: const TextStyle(
-                            color: Color(0xFFFBBF24),
+                          style: TextStyle(
+                            color: p.amberText,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3394,7 +3419,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       ),
                     ],
                   ),
-                  const Divider(color: AppColors.cardBorder, height: 20),
+                  Divider(color: p.cardBorder, height: 20),
                   Row(
                     children: [
                       Expanded(
@@ -3403,8 +3428,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           children: [
                             Text(
                               'category_label'.tr,
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -3413,8 +3438,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               _getCategoryLabel(
                                 incident?.incidentType ?? 'Road Condition',
                               ),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3428,16 +3453,16 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           children: [
                             Text(
                               'severity_level_label'.tr,
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '● ${_getSeverityLabel(incident?.severity ?? "low")}',
-                              style: const TextStyle(
-                                color: Color(0xFFEF4444),
+                              style: TextStyle(
+                                color: p.redText,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3456,8 +3481,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           children: [
                             Text(
                               'location_colon_label'.tr,
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -3468,8 +3493,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                                   'gps_coordinated'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3483,8 +3508,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           children: [
                             Text(
                               'timestamp_label'.tr,
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -3493,8 +3518,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                               dateStr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3513,6 +3538,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
             SizedBox(
               width: double.infinity,
               child: _buildGradientButton(
+                p,
                 onPressed: () {
                   controller.resetReportForm();
                   Get.back();
@@ -3539,7 +3565,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   controller.resetReportForm();
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: p.cardBorder),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -3549,8 +3575,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   'report_another_incident'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -3569,6 +3595,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
 
   void _showPhotoPreviewDialog(
     BuildContext context,
+    FleetOpPalette p,
     String photoUrl,
     int index,
     int total,
@@ -3583,9 +3610,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.dialogBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -3611,8 +3638,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             'curr': (index + 1).toString(),
                             'total': total.toString(),
                           }),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3620,9 +3647,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: Colors.white70,
+                        color: p.iconSecondary,
                         size: 22,
                       ),
                       onPressed: () => Get.back(),
@@ -3632,7 +3659,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFF334155)),
+              Divider(height: 1, color: p.cardBorder),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.65,
@@ -3667,11 +3694,11 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               height: 200,
-                              color: Colors.black26,
-                              child: const Center(
+                              color: p.fieldBg,
+                              child: Center(
                                 child: Icon(
                                   Icons.broken_image_rounded,
-                                  color: Colors.white38,
+                                  color: p.iconMuted,
                                   size: 48,
                                 ),
                               ),
@@ -3683,11 +3710,11 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               height: 200,
-                              color: Colors.black26,
-                              child: const Center(
+                              color: p.fieldBg,
+                              child: Center(
                                 child: Icon(
                                   Icons.broken_image_rounded,
-                                  color: Colors.white38,
+                                  color: p.iconMuted,
                                   size: 48,
                                 ),
                               ),
@@ -3704,7 +3731,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   }
 
   void _showVideoPreviewDialog(
-    BuildContext context,
+    FleetOpPalette p,
     String videoUrl,
     int index,
     int total,
@@ -3717,9 +3744,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.dialogBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: p.cardBorder),
           ),
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -3730,9 +3757,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.videocam_rounded,
-                        color: Color(0xFFA855F7),
+                        color: p.purpleText,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -3741,8 +3768,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                           'curr': (index + 1).toString(),
                           'total': total.toString(),
                         }),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -3750,9 +3777,9 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      color: Colors.white70,
+                      color: p.iconSecondary,
                       size: 20,
                     ),
                     onPressed: () => Get.back(),
@@ -3766,22 +3793,22 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 28),
                 decoration: BoxDecoration(
-                  color: Colors.black38,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.play_circle_fill_rounded,
-                      color: Color(0xFFA855F7),
+                      color: p.purpleText,
                       size: 54,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       '${'video'.tr} #${index + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3793,8 +3820,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
                         videoUrl,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white38,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -3860,7 +3887,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
   // SHARED HELPERS
   // ==========================================
 
-  Widget _buildGradientButton({
+  Widget _buildGradientButton(
+    FleetOpPalette p, {
     required VoidCallback? onPressed,
     required Widget child,
     EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
@@ -3879,7 +3907,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
           padding: padding,
           decoration: BoxDecoration(
             gradient: enabled ? AppTheme.primaryGradient : null,
-            color: enabled ? null : Colors.grey.shade800,
+            color: enabled ? null : p.btnMutedBg,
             borderRadius: BorderRadius.circular(borderRadius),
             boxShadow: enabled
                 ? [
@@ -3897,7 +3925,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
     );
   }
 
-  Widget _buildSectionHeader({
+  Widget _buildSectionHeader(
+    FleetOpPalette p, {
     required String title,
     required String subtitle,
   }) {
@@ -3906,8 +3935,8 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.bold,
           ),
@@ -3915,7 +3944,7 @@ class ReportIncidentView extends GetView<EmergencyIncidentsController> {
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+          style: TextStyle(color: p.textSecondary, fontSize: 11),
         ),
       ],
     );

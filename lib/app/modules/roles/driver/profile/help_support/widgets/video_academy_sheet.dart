@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../utils/driver_l10n.dart';
 import '../model/help_support_models.dart';
@@ -11,17 +12,15 @@ class VideoAcademySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF15151F);
-    const itemBg = Color(0xFF1B1B27);
-    const borderColor = Color(0x22FFFFFF);
+    final p = context.drv;
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: const BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.only(top: 16, left: 20, right: 20, bottom: 24),
       child: Column(
@@ -33,7 +32,7 @@ class VideoAcademySheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: p.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -51,14 +50,14 @@ class VideoAcademySheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppTheme.gradientBlue.withOpacity(0.15),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppTheme.gradientBlue.withOpacity(0.4)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         DriverL10n.localizeHelpFallback(academy.badge),
                         style: TextStyle(
-                          color: AppTheme.gradientBlue,
+                          color: p.blueText,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -70,8 +69,8 @@ class VideoAcademySheet extends StatelessWidget {
                       DriverL10n.localizeHelpFallback(academy.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -81,13 +80,13 @@ class VideoAcademySheet extends StatelessWidget {
                       DriverL10n.localizeHelpFallback(academy.description),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 11.5),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white54, size: 22),
+                icon: Icon(Icons.close, color: p.textMuted, size: 22),
                 onPressed: () => Get.back(),
               ),
             ],
@@ -104,9 +103,9 @@ class VideoAcademySheet extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: itemBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: p.borderStrong),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,12 +134,12 @@ class VideoAcademySheet extends StatelessWidget {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.08),
+                                        color: p.subtleOverlay,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         _getVideoCategoryLabel(video.category).toUpperCase(),
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           color: AppTheme.gradientPink,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
@@ -150,19 +149,19 @@ class VideoAcademySheet extends StatelessWidget {
                                     const SizedBox(width: 6),
                                     Text(
                                       '•  ${DriverL10n.localizeHelpFallback(video.duration)}',
-                                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                                      style: TextStyle(color: p.textSubtle, fontSize: 10),
                                     ),
                                     const Spacer(),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF2ECC71).withOpacity(0.15),
+                                        color: p.greenPillBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         DriverL10n.localizeHelpFallback(video.level),
-                                        style: const TextStyle(
-                                          color: Color(0xFF2ECC71),
+                                        style: TextStyle(
+                                          color: p.greenText,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -173,8 +172,8 @@ class VideoAcademySheet extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   DriverL10n.localizeHelpFallback(video.title),
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -182,7 +181,7 @@ class VideoAcademySheet extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   DriverL10n.localizeHelpFallback(video.desc),
-                                  style: const TextStyle(color: Colors.white60, fontSize: 11),
+                                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                                 ),
                               ],
                             ),
@@ -194,17 +193,17 @@ class VideoAcademySheet extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: cardBg.withOpacity(0.6),
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white.withOpacity(0.05)),
+                            border: Border.all(color: p.border),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'key_walkthrough_steps'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -216,14 +215,14 @@ class VideoAcademySheet extends StatelessWidget {
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         '✓ ',
-                                        style: TextStyle(color: Color(0xFF2ECC71), fontSize: 10, fontWeight: FontWeight.bold),
+                                        style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold),
                                       ),
                                       Expanded(
                                         child: Text(
                                           DriverL10n.localizeHelpFallback(ch),
-                                          style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                                          style: TextStyle(color: p.textMuted, fontSize: 10.5),
                                         ),
                                       ),
                                     ],

@@ -4,20 +4,21 @@ import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
 import '../controllers/account_settings_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class AccountSettingsView extends StatelessWidget {
   const AccountSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     // Self-binding controller fallback
     final controller = Get.isRegistered<AccountSettingsController>()
         ? Get.find<AccountSettingsController>()
         : Get.put(AccountSettingsController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -31,8 +32,8 @@ class AccountSettingsView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'account_settings'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -43,7 +44,7 @@ class AccountSettingsView extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: controller.loadUserData,
                     tooltip: 'refresh'.tr,
                   ),
@@ -60,22 +61,25 @@ class AccountSettingsView extends StatelessWidget {
                   children: [
                     // Personal Information Section
                     _buildSectionHeaderWithAction(
+                      p,
                       "assets/icons/profile.svg",
                       'personal_information'.tr,
                       'change_photo'.tr,
                       controller.changePhoto,
                     ),
                     const SizedBox(height: 12),
-                    _buildPersonalCard(controller),
+                    _buildPersonalCard(p, controller),
                     const SizedBox(height: 24),
 
                     // Organization Information Section
                     _buildSectionHeader(
+                      p,
                       "assets/icons/fleet_operator_icons/fleetsManagedA.svg",
                       'organization_information'.tr,
+                      iconColor: p.indigoText,
                     ),
                     const SizedBox(height: 12),
-                    _buildOrgCard(controller),
+                    _buildOrgCard(p, controller),
                     const SizedBox(height: 24),
 
                     // Preferences Section
@@ -148,7 +152,7 @@ class AccountSettingsView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: controller.cancel,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF1E293B)),
+                        side: BorderSide(color: p.borderStrong),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -156,7 +160,7 @@ class AccountSettingsView extends StatelessWidget {
                       ),
                       icon: SvgPicture.asset(
                         "assets/icons/fleet_operator_icons/cancelA.svg",
-                        colorFilter: const ColorFilter.mode(Color(0xFF3B82F6), BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(p.blue, BlendMode.srcIn),
                         width: 16,
                         height: 16,
                       ),
@@ -164,7 +168,7 @@ class AccountSettingsView extends StatelessWidget {
                         'cancel'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.blue, fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -178,20 +182,31 @@ class AccountSettingsView extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String icon, String title) {
+  Widget _buildSectionHeader(FleetOpPalette p, String icon, String title, {Color? iconColor}) {
     return Row(
       children: [
-        SvgPicture.asset(icon, width: 16, height: 16),
+        SvgPicture.asset(
+          icon,
+          width: 16,
+          height: 16,
+          colorFilter: iconColor != null ? ColorFilter.mode(iconColor, BlendMode.srcIn) : null,
+        ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
-  Widget _buildSectionHeaderWithAction(String icon, String title, String actionLabel, VoidCallback onAction) {
+  Widget _buildSectionHeaderWithAction(
+    FleetOpPalette p,
+    String icon,
+    String title,
+    String actionLabel,
+    VoidCallback onAction,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -201,21 +216,21 @@ class AccountSettingsView extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               title,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ],
         ),
         TextButton.icon(
           onPressed: onAction,
-          icon: const Icon(Icons.camera_alt_outlined, color: Color(0xFF3B82F6), size: 14),
-          label: Text(actionLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 11, fontWeight: FontWeight.bold)),
+          icon: Icon(Icons.camera_alt_outlined, color: p.blue, size: 14),
+          label: Text(actionLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.blue, fontSize: 11, fontWeight: FontWeight.bold)),
           style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
         ),
       ],
     );
   }
 
-  Widget _buildPersonalCard(AccountSettingsController controller) {
+  Widget _buildPersonalCard(FleetOpPalette p, AccountSettingsController controller) {
     return Obx(() {
       final avatar = controller.avatarUrl.value;
       final name = controller.fullName.value;
@@ -223,9 +238,10 @@ class AccountSettingsView extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,25 +256,25 @@ class AccountSettingsView extends StatelessWidget {
                     height: 76,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFF3B82F6), width: 1.5),
-                      color: const Color(0xFF0F172A),
+                      border: Border.all(color: p.blue, width: 1.5),
+                      color: p.darkSurface,
                     ),
                     child: ClipOval(
                       child: controller.isUploadingPhoto.value
-                          ? const Center(
+                          ? Center(
                               child: SizedBox(
                                 width: 24,
                                 height: 24,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                child: CircularProgressIndicator(color: p.indigo, strokeWidth: 2),
                               ),
                             )
                           : (avatar.isNotEmpty
                               ? Image.network(
                                   avatar,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => _buildAvatarFallback(name),
+                                  errorBuilder: (context, error, stackTrace) => _buildAvatarFallback(p, name),
                                 )
-                              : _buildAvatarFallback(name)),
+                              : _buildAvatarFallback(p, name)),
                     ),
                   ),
                   Positioned(
@@ -283,6 +299,7 @@ class AccountSettingsView extends StatelessWidget {
               child: Column(
                 children: [
                   _buildEditableFieldRow(
+                    p: p,
                     label: 'full_name_label'.tr,
                     value: controller.fullName.value.isEmpty ? 'not_set'.tr : controller.fullName.value,
                     icon: "assets/icons/profile.svg",
@@ -292,8 +309,9 @@ class AccountSettingsView extends StatelessWidget {
                       onSaved: (val) => controller.fullName.value = val,
                     ),
                   ),
-                  const Divider(color: AppColors.cardBorder, height: 16),
+                  Divider(color: p.divider, height: 16),
                   _buildEditableFieldRow(
+                    p: p,
                     label: 'email_address_label'.tr,
                     value: controller.email.value.isEmpty ? 'not_set'.tr : controller.email.value,
                     icon: "assets/icons/fleet_operator_icons/emailA.svg",
@@ -304,8 +322,9 @@ class AccountSettingsView extends StatelessWidget {
                       onSaved: (val) => controller.email.value = val,
                     ),
                   ),
-                  const Divider(color: AppColors.cardBorder, height: 16),
+                  Divider(color: p.divider, height: 16),
                   _buildEditableFieldRow(
+                    p: p,
                     label: 'phone_number_label'.tr,
                     value: controller.phone.value.isEmpty ? 'not_set'.tr : controller.phone.value,
                     icon: "assets/icons/fleet_operator_icons/mobileNumberA.svg",
@@ -316,10 +335,10 @@ class AccountSettingsView extends StatelessWidget {
                       onSaved: (val) => controller.phone.value = val,
                     ),
                   ),
-                  const Divider(color: AppColors.cardBorder, height: 16),
-                  _buildReadOnlyFieldRow('operator_id_prefix'.tr.replaceAll(':', '').trim(), controller.employeeId.value, "assets/icons/fleet_operator_icons/employeeIdA.svg"),
-                  const Divider(color: AppColors.cardBorder, height: 16),
-                  _buildReadOnlyFieldRow('classification_label'.tr, controller.role.value, "assets/icons/fleet_operator_icons/securityA.svg"),
+                  Divider(color: p.divider, height: 16),
+                  _buildReadOnlyFieldRow(p, 'operator_id_prefix'.tr.replaceAll(':', '').trim(), controller.employeeId.value, "assets/icons/fleet_operator_icons/employeeIdA.svg"),
+                  Divider(color: p.divider, height: 16),
+                  _buildReadOnlyFieldRow(p, 'classification_label'.tr, controller.role.value, "assets/icons/fleet_operator_icons/securityA.svg"),
                 ],
               ),
             ),
@@ -329,19 +348,20 @@ class AccountSettingsView extends StatelessWidget {
     });
   }
 
-  Widget _buildAvatarFallback(String name) {
+  Widget _buildAvatarFallback(FleetOpPalette p, String name) {
     final initials = name.trim().isNotEmpty
         ? name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join().toUpperCase()
         : 'op_initials_fallback'.tr;
     return Center(
       child: Text(
         initials,
-        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+        style: TextStyle(color: p.textPrimary, fontSize: 22, fontWeight: FontWeight.bold),
       ),
     );
   }
 
   Widget _buildEditableFieldRow({
+    required FleetOpPalette p,
     required String label,
     required String value,
     required String icon,
@@ -360,25 +380,25 @@ class AccountSettingsView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                  Text(label, style: TextStyle(color: p.textMuted, fontSize: 9)),
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.edit_outlined, color: Color(0xFF6366F1), size: 14),
+            Icon(Icons.edit_outlined, color: p.indigo, size: 14),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildReadOnlyFieldRow(String label, String value, String icon) {
+  Widget _buildReadOnlyFieldRow(FleetOpPalette p, String label, String value, String icon) {
     return Row(
       children: [
         SvgPicture.asset(icon, width: 14, height: 14),
@@ -387,45 +407,49 @@ class AccountSettingsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+              Text(label, style: TextStyle(color: p.textMuted, fontSize: 9)),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
         ),
-        const Icon(Icons.lock_outline_rounded, color: AppColors.textMuted, size: 14),
+        Icon(Icons.lock_outline_rounded, color: p.textMuted, size: 14),
       ],
     );
   }
 
-  Widget _buildOrgCard(AccountSettingsController controller) {
+  Widget _buildOrgCard(FleetOpPalette p, AccountSettingsController controller) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
             _buildOrgEditableRow(
+              p: p,
               label: 'organization_information'.tr,
               value: controller.companyName.value.isEmpty ? 'not_set'.tr : controller.companyName.value,
               icon: "assets/icons/fleet_operator_icons/fleetsManagedA.svg",
+              iconColor: p.indigoText,
               onTap: () => controller.openEditSheet(
                 title: 'organization_information'.tr,
                 currentVal: controller.companyName.value,
                 onSaved: (val) => controller.companyName.value = val,
               ),
             ),
-            const Divider(color: AppColors.cardBorder, height: 16),
+            Divider(color: p.divider, height: 16),
             _buildOrgEditableRow(
+              p: p,
               label: 'branch_location_label'.tr,
               value: controller.branch.value.isEmpty ? 'not_set'.tr : controller.branch.value,
               icon: "assets/icons/fleet_operator_icons/locationA.svg",
@@ -435,8 +459,9 @@ class AccountSettingsView extends StatelessWidget {
                 onSaved: (val) => controller.branch.value = val,
               ),
             ),
-            const Divider(color: AppColors.cardBorder, height: 16),
+            Divider(color: p.divider, height: 16),
             _buildOrgEditableRow(
+              p: p,
               label: 'address'.tr,
               value: controller.officeAddress.value.isEmpty ? 'tap_to_enter_address'.tr : controller.officeAddress.value,
               icon: "assets/icons/fleet_operator_icons/officeA.svg",
@@ -453,9 +478,11 @@ class AccountSettingsView extends StatelessWidget {
   }
 
   Widget _buildOrgEditableRow({
+    required FleetOpPalette p,
     required String label,
     required String value,
     required String icon,
+    Color? iconColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -466,23 +493,28 @@ class AccountSettingsView extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SvgPicture.asset(icon, width: 14, height: 14),
+            SvgPicture.asset(
+              icon,
+              width: 14,
+              height: 14,
+              colorFilter: iconColor != null ? ColorFilter.mode(iconColor, BlendMode.srcIn) : null,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                  Text(label, style: TextStyle(color: p.textMuted, fontSize: 9)),
                   const SizedBox(height: 3),
                   Text(
                     value,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold, height: 1.3),
+                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold, height: 1.3),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.edit_outlined, color: Color(0xFF6366F1), size: 14),
+            Icon(Icons.edit_outlined, color: p.indigo, size: 14),
           ],
         ),
       ),
@@ -528,6 +560,7 @@ class AccountSettingsView extends StatelessWidget {
   }*/
 
   Widget _buildPreferenceItem({
+    required FleetOpPalette p,
     required String label,
     required String value,
     required String icon,
@@ -543,24 +576,24 @@ class AccountSettingsView extends StatelessWidget {
             SvgPicture.asset(icon, width: 14, height: 14),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold)),
+              child: Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold)),
             ),
-            Text(value, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+            Text(value, style: TextStyle(color: p.textMuted, fontSize: 11)),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 16),
+            Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 16),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSecurityCard(AccountSettingsController controller) {
+  Widget _buildSecurityCard(FleetOpPalette p, AccountSettingsController controller) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
       ),
       child: Column(
         children: [
@@ -576,18 +609,18 @@ class AccountSettingsView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('change_pw_credentials'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text('change_pw_credentials'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
-                        Text('keep_account_secure_desc'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                        Text('keep_account_secure_desc'.tr, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 18),
+                  Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 18),
                 ],
               ),
             ),
           ),
-          const Divider(color: AppColors.cardBorder, height: 16),
+          Divider(color: p.divider, height: 16),
           Row(
             children: [
               SvgPicture.asset("assets/icons/fleet_operator_icons/securityA.svg", width: 16, height: 16),
@@ -596,19 +629,19 @@ class AccountSettingsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('two_factor_auth'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text('two_factor_auth'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 3),
-                    Text('extra_layer_security'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                    Text('extra_layer_security'.tr, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                   ],
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white10,
+                  color: p.subtleOverlay,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text('status_disabled'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                child: Text('status_disabled'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
               ),
             ],
           ),

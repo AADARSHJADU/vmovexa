@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_orders_controller.dart';
 import '../controller/tech_work_order_detail_controller.dart';
@@ -117,17 +117,18 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final isResolved = widget.order.status.toLowerCase() == 'resolved' ||
         widget.order.status.toLowerCase() == 'completed' ||
         widget.order.status.toLowerCase() == 'closed';
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
-          top: BorderSide(color: Color(0xFF334155), width: 1.5),
+          top: BorderSide(color: p.borderStrong, width: 1.5),
         ),
       ),
       child: Padding(
@@ -148,7 +149,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: p.dragHandle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -167,15 +168,15 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                            color: p.green.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                              color: p.green.withValues(alpha: 0.35),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xFF10B981),
+                            color: p.greenText,
                             size: 22,
                           ),
                         ),
@@ -188,8 +189,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                                 'resolve_work_order_title'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -199,8 +200,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                                 '${widget.order.code} · ${'vehicle'.tr} ${widget.order.busNumber.isNotEmpty ? widget.order.busNumber : 'N/A'}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white60,
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 12,
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.w500,
@@ -214,7 +215,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   ),
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 22),
+                    icon: Icon(Icons.close_rounded, color: p.textSecondary, size: 22),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -227,13 +228,13 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 20),
+                    Icon(Icons.directions_bus_rounded, color: p.cyanText, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -243,8 +244,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                             widget.order.busNumber.isNotEmpty ? widget.order.busNumber : widget.order.code,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                             ),
@@ -252,8 +253,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                           const SizedBox(height: 2),
                           Text(
                             '${TechnicianL10n.displayWorkOrderCategory(widget.order.issueCategory)} · ${widget.order.depotName}',
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 11,
                             ),
                             maxLines: 1,
@@ -263,7 +264,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _buildStatusPill(widget.order.status),
+                    _buildStatusPill(p, widget.order.status),
                   ],
                 ),
               ),
@@ -272,8 +273,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                 const SizedBox(height: 12),
                 Text(
                   'reported_problem'.tr.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
@@ -284,19 +285,19 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF151D2F),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF1E293B)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Text(
                     widget.order.description,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                    style: TextStyle(color: p.textBody, fontSize: 12, height: 1.4),
                   ),
                 ),
               ],
 
               const SizedBox(height: 16),
-              const Divider(color: Color(0xFF334155), height: 1),
+              Divider(color: p.divider, height: 1),
               const SizedBox(height: 16),
 
               if (isResolved) ...[
@@ -305,13 +306,13 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF065F46).withValues(alpha: 0.25),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+                    border: Border.all(color: p.green.withValues(alpha: 0.5)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 24),
+                      Icon(Icons.check_circle_rounded, color: p.greenText, size: 24),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -321,7 +322,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                               'work_order_resolved'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                             if (widget.order.resolvedAt != null) ...[
                               const SizedBox(height: 2),
@@ -329,7 +330,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                                 '${'completed_on'.tr} ${widget.order.resolvedAt}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white70, fontSize: 11),
+                                style: TextStyle(color: p.textBody, fontSize: 11),
                               ),
                             ],
                           ],
@@ -342,8 +343,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   const SizedBox(height: 12),
                   Text(
                     'resolution_notes_and_fix'.tr.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
@@ -354,13 +355,13 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF151D2F),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF1E293B)),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: Text(
                       widget.order.resolutionNotes!,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.4),
                     ),
                   ),
                 ],
@@ -370,7 +371,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   child: OutlinedButton(
                     onPressed: () => Get.back(),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF334155)),
+                      side: BorderSide(color: p.borderStrong),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -378,7 +379,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                       'cancel'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textBody, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -388,17 +389,17 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   children: [
                     Text(
                       'resolution_notes_and_fix'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Text(
+                    Text(
                       '*',
                       style: TextStyle(
-                        color: Color(0xFFEF4444),
+                        color: p.redText,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -411,24 +412,24 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                   controller: _notesCtrl,
                   minLines: 4,
                   maxLines: 6,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.4),
                   decoration: InputDecoration(
                     hintText: 'describe_diagnosis_ph'.tr,
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11, height: 1.4),
+                    hintStyle: TextStyle(color: p.textMuted, fontSize: 11, height: 1.4),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: p.fieldBg,
                     contentPadding: const EdgeInsets.all(14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: BorderSide(color: p.borderStrong),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: BorderSide(color: p.borderStrong),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF10B981), width: 1.5),
+                      borderSide: BorderSide(color: p.green, width: 1.5),
                     ),
                   ),
                 ),
@@ -444,7 +445,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                       child: OutlinedButton(
                         onPressed: _isLoading ? null : () => Get.back(),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF334155)),
+                          side: BorderSide(color: p.borderStrong),
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -452,8 +453,8 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                           'cancel'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: p.textBody,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -472,7 +473,7 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
                           height: 46,
                           decoration: BoxDecoration(
                             gradient: _isLoading ? null : AppTheme.primaryGradient,
-                            color: _isLoading ? const Color(0xFF334155) : null,
+                            color: _isLoading ? p.elevatedBg : null,
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
@@ -548,26 +549,26 @@ class _WorkOrderResolutionSheetState extends State<WorkOrderResolutionSheet> {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(TechPalette p, String status) {
     Color bg;
     Color text;
     String label = status;
     switch (status.toLowerCase()) {
       case 'resolved':
       case 'completed':
-        bg = const Color(0xFF10B981).withValues(alpha: 0.2);
-        text = const Color(0xFF34D399);
+        bg = p.greenPillBg;
+        text = p.greenText;
         label = 'resolved'.tr;
         break;
       case 'on_site':
       case 'in_progress':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.2);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        text = p.amberText;
         label = 'on_site'.tr;
         break;
       default:
-        bg = const Color(0xFF6366F1).withValues(alpha: 0.2);
-        text = const Color(0xFF818CF8);
+        bg = p.indigoPillBg;
+        text = p.indigoText;
         label = 'dispatched'.tr;
     }
     return Container(

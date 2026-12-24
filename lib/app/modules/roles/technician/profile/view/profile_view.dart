@@ -1,82 +1,82 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
-import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
+import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/theme/theme_controller.dart';
 import '../controller/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: _buildHeader(context),
+              child: _buildHeader(context, p),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: kPurple,
-                backgroundColor: kCardBg,
+                color: p.purple,
+                backgroundColor: p.cardBg,
                 onRefresh: () => controller.loadProfileData(showLoader: false),
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   children: [
                     const SizedBox(height: 6),
-                    _buildProfileHeaderCard(),
+                    _buildProfileHeaderCard(p),
               const SizedBox(height: 24),
               
               // Account Section
               _buildSectionHeader(
+                p,
                 svgPath: 'assets/icons/profile.svg',
                 title: 'account'.tr,
               ),
               const SizedBox(height: 10),
-              _buildAccountCard(),
+              _buildAccountCard(p),
               const SizedBox(height: 24),
 
               // Preferences Section
               _buildSectionHeader(
+                p,
                 svgPath: 'assets/icons/fleet_operator_icons/appPreferenceA.svg',
                 title: 'preferences'.tr,
               ),
               const SizedBox(height: 10),
-              _buildPreferencesCard(),
+              _buildPreferencesCard(p),
               const SizedBox(height: 24),
 
               // Security Section
               _buildSectionHeader(
+                p,
                 svgPath: 'assets/icons/fleet_operator_icons/securityA.svg',
                 title: 'security'.tr,
               ),
               const SizedBox(height: 10),
-              _buildSecurityCard(),
+              _buildSecurityCard(p),
               const SizedBox(height: 24),
 
               // Help & Support Section
               _buildSectionHeader(
+                p,
                 icon: Icons.support_agent_outlined,
                 title: 'help_support'.tr,
               ),
               const SizedBox(height: 10),
-              _buildHelpSupportCard(),
+              _buildHelpSupportCard(p),
               const SizedBox(height: 28),
 
               // Log Out Button
-              _buildLogOutButton(),
+              _buildLogOutButton(p),
               const SizedBox(height: 30),
             ],
           ),
@@ -89,16 +89,16 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, TechPalette p) {
     return Row(
       children: [
         GestureDetector(
           onTap: controller.onBackPressed,
           child: Container(
             padding: const EdgeInsets.all(8),
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back,
-              color: Colors.white,
+              color: p.iconPrimary,
               size: 24,
             ),
           ),
@@ -114,8 +114,8 @@ class ProfileView extends GetView<ProfileController> {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                 ),
@@ -126,8 +126,8 @@ class ProfileView extends GetView<ProfileController> {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -140,22 +140,23 @@ class ProfileView extends GetView<ProfileController> {
 
   // ---------------- Profile Header Card ----------------
 
-  Widget _buildProfileHeaderCard() {
+  Widget _buildProfileHeaderCard(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(() {
         final data = controller.profile.value;
 
         if (data == null && controller.isLoading.value) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24.0),
-              child: CircularProgressIndicator(color: kPurple),
+              padding: const EdgeInsets.all(24.0),
+              child: CircularProgressIndicator(color: p.purple),
             ),
           );
         }
@@ -186,20 +187,20 @@ class ProfileView extends GetView<ProfileController> {
                         height: 68,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: kPurple.withValues(alpha: 0.12),
+                          color: p.purplePillBg,
                           border: Border.all(
-                            color: kPurple.withValues(alpha: 0.35),
+                            color: p.purple.withValues(alpha: 0.35),
                             width: 1.5,
                           ),
                         ),
                         child: ClipOval(
                           child: controller.isUploadingPhoto.value
-                              ? const Center(
+                              ? Center(
                             child: SizedBox(
                               width: 24,
                               height: 24,
                               child: CircularProgressIndicator(
-                                color: kPurple,
+                                color: p.purple,
                                 strokeWidth: 2.2,
                               ),
                             ),
@@ -217,6 +218,7 @@ class ProfileView extends GetView<ProfileController> {
                                     'assets/icons/profile.svg',
                                     width: 34,
                                     height: 34,
+                                    colorFilter: ColorFilter.mode(p.purple, BlendMode.srcIn),
                                   ),
                                 ),
                           )
@@ -225,6 +227,7 @@ class ProfileView extends GetView<ProfileController> {
                               'assets/icons/profile.svg',
                               width: 34,
                               height: 34,
+                              colorFilter: ColorFilter.mode(p.purple, BlendMode.srcIn),
                             ),
                           ),
                         ),
@@ -234,14 +237,14 @@ class ProfileView extends GetView<ProfileController> {
                         right: 0,
                         child: Container(
                           padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                            color: kCardBg,
+                          decoration: BoxDecoration(
+                            color: p.cardBg,
                             shape: BoxShape.circle,
                           ),
                           child: Container(
                             padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: kPurple,
+                            decoration: BoxDecoration(
+                              color: p.purple,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -269,8 +272,8 @@ class ProfileView extends GetView<ProfileController> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         softWrap: true,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -283,8 +286,8 @@ class ProfileView extends GetView<ProfileController> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         softWrap: true,
-                        style: const TextStyle(
-                          color: kPurple,
+                        style: TextStyle(
+                          color: p.purple,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -297,8 +300,8 @@ class ProfileView extends GetView<ProfileController> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         softWrap: true,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textBody,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -309,8 +312,8 @@ class ProfileView extends GetView<ProfileController> {
                       Text(
                         '${'tech_id'.tr}: ${data.techId}',
                         softWrap: true,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 10.5,
                           height: 1.4,
                         ),
@@ -372,7 +375,8 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Section Header ----------------
-  Widget _buildSectionHeader({
+  Widget _buildSectionHeader(
+    TechPalette p, {
     IconData? icon,
     String? svgPath,
     required String title,
@@ -380,14 +384,21 @@ class ProfileView extends GetView<ProfileController> {
     return Row(
       children: [
         if (svgPath != null)
-          SvgPicture.asset(svgPath, width: 16, height: 16)
+          SvgPicture.asset(
+            svgPath,
+            width: 16,
+            height: 16,
+            colorFilter: svgPath.endsWith('profile.svg')
+                ? ColorFilter.mode(p.purple, BlendMode.srcIn)
+                : null,
+          )
         else if (icon != null)
-          Icon(icon, color: kPurple, size: 16),
+          Icon(icon, color: p.purple, size: 16),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: kPurple,
+          style: TextStyle(
+            color: p.purple,
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -397,23 +408,26 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Account Options Card ----------------
-  Widget _buildAccountCard() {
+  Widget _buildAccountCard(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildSettingsRow(
+            p,
             svgPath: 'assets/icons/profile.svg',
             title: 'personal_information'.tr,
             subtitle: 'update_personal_details'.tr,
             onTap: controller.editProfile,
           ),
-          _buildDivider(),
+          _buildDivider(p),
           _buildSettingsRow(
+            p,
             svgPath: 'assets/icons/fleet_operator_icons/changePasswordA.svg',
             title: 'change_password'.tr,
             subtitle: 'update_account_password'.tr,
@@ -425,21 +439,25 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Preferences Options Card ----------------
-  Widget _buildPreferencesCard() {
+  Widget _buildPreferencesCard(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildSettingsRow(
+            p,
             svgPath: 'assets/icons/fleet_operator_icons/notificationSettingA.svg',
             title: 'notification_settings'.tr,
             subtitle: 'manage_notification_pref'.tr,
             onTap: controller.goToNotificationSettings,
           ),
+          _buildDivider(p),
+          _buildThemeSwitchRow(p),
           // _buildDivider(),
           // Obx(() => _buildSettingsRow(
           //       svgPath: 'assets/icons/fleet_operator_icons/languageA.svg',
@@ -484,24 +502,89 @@ class ProfileView extends GetView<ProfileController> {
     );
   }
 
+  Widget _buildThemeSwitchRow(TechPalette p) {
+    return Obx(() {
+      final isDark = ThemeController.to.isDark;
+      return InkWell(
+        onTap: ThemeController.to.toggleTheme,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: (isDark ? p.amber : p.indigo).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                  color: isDark ? p.amber : p.indigo,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isDark ? 'Dark Mode' : 'Light Mode',
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isDark
+                          ? 'Switch to light appearance'
+                          : 'Switch to dark appearance',
+                      style: TextStyle(
+                        color: p.textSecondary,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Switch.adaptive(
+                value: isDark,
+                activeTrackColor: p.purple,
+                activeThumbColor: Colors.white,
+                onChanged: (_) => ThemeController.to.toggleTheme(),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
   // ---------------- Security Options Card ----------------
-  Widget _buildSecurityCard() {
+  Widget _buildSecurityCard(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildSettingsRow(
+            p,
             svgPath: 'assets/icons/fleet_operator_icons/privacyPolicyA.svg',
             title: 'privacy_policy'.tr,
             subtitle: 'view_privacy_policy'.tr,
             onTap: controller.goToPrivacyPolicy,
           ),
-          _buildDivider(),
+          _buildDivider(p),
           _buildSettingsRow(
+            p,
             svgPath: 'assets/icons/advertiser_ic/termConditionHeaderA.svg',
             title: 'terms_conditions'.tr,
             subtitle: 'view_terms_conditions'.tr,
@@ -520,16 +603,18 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Help & Support Card ----------------
-  Widget _buildHelpSupportCard() {
+  Widget _buildHelpSupportCard(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder, width: 1.2),
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildSettingsRow(
+            p,
             icon: Icons.support_agent_outlined,
             title: 'help_support'.tr,
             subtitle: 'support_sub'.tr,
@@ -541,19 +626,20 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Log Out Button ----------------
-  Widget _buildLogOutButton() {
+  Widget _buildLogOutButton(TechPalette p) {
     return GestureDetector(
       onTap: controller.confirmLogout,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: Colors.redAccent.withValues(alpha: 0.25),
+            color: p.red.withValues(alpha: 0.3),
             width: 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -562,16 +648,16 @@ class ProfileView extends GetView<ProfileController> {
               'assets/icons/fleet_operator_icons/logoutA.svg',
               width: 18,
               height: 18,
-              colorFilter: const ColorFilter.mode(
-                Colors.redAccent,
+              colorFilter: ColorFilter.mode(
+                p.red,
                 BlendMode.srcIn,
               ),
             ),
             const SizedBox(width: 8),
             Text(
               'log_out'.tr,
-              style: const TextStyle(
-                color: Colors.redAccent,
+              style: TextStyle(
+                color: p.red,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -583,7 +669,8 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // ---------------- Shared Row Builder ----------------
-  Widget _buildSettingsRow({
+  Widget _buildSettingsRow(
+    TechPalette p, {
     IconData? icon,
     String? svgPath,
     Widget? leadingWidget,
@@ -596,7 +683,7 @@ class ProfileView extends GetView<ProfileController> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: kPurple.withValues(alpha: 0.08),
+            color: p.purplePillBg,
             borderRadius: BorderRadius.circular(10),
           ),
           child: svgPath != null
@@ -604,14 +691,17 @@ class ProfileView extends GetView<ProfileController> {
                   svgPath,
                   width: 18,
                   height: 18,
+                  colorFilter: svgPath.endsWith('profile.svg')
+                      ? ColorFilter.mode(p.purple, BlendMode.srcIn)
+                      : null,
                 )
-              : Icon(icon, color: kPurple, size: 18),
+              : Icon(icon, color: p.purple, size: 18),
         );
 
     final Widget tail = trailing ??
-        const Icon(
+        Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.textMuted,
+          color: p.textMuted,
           size: 20,
         );
 
@@ -630,8 +720,8 @@ class ProfileView extends GetView<ProfileController> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -639,8 +729,8 @@ class ProfileView extends GetView<ProfileController> {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 10.5,
                     ),
                   ),
@@ -656,9 +746,9 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   // Divider
-  Widget _buildDivider() {
+  Widget _buildDivider(TechPalette p) {
     return Divider(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: p.divider,
       height: 1,
       indent: 14,
       endIndent: 14,

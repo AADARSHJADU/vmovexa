@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../../../../theme/theme_controller.dart';
+import '../../utils/gov_palette.dart';
 import '../controller/goverment_profile_controller.dart';
 import '../../dashboard/controllers/government_dashboard_controller.dart';
 
@@ -11,12 +12,13 @@ class GovernmentProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     final c = Get.isRegistered<GovernmentProfileController>()
         ? Get.find<GovernmentProfileController>()
         : Get.put(GovernmentProfileController());
 
     return Container(
-      color: AppColors.background,
+      color: p.bg,
       child: Column(
         children: [
           // Top Navigation Bar
@@ -30,8 +32,8 @@ class GovernmentProfileView extends StatelessWidget {
                     'officer_profile'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -42,7 +44,7 @@ class GovernmentProfileView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 22),
+                      icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 22),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       tooltip: 'refresh_profile_tooltip'.tr,
@@ -58,6 +60,7 @@ class GovernmentProfileView extends StatelessWidget {
                           'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
                           width: 20,
                           height: 20,
+                          colorFilter: ColorFilter.mode(p.iconPrimary, BlendMode.srcIn),
                         ),
                       ),
                     ),
@@ -71,8 +74,8 @@ class GovernmentProfileView extends StatelessWidget {
           Expanded(
             child: RefreshIndicator(
               onRefresh: c.loadProfileData,
-              color: const Color(0xFF6366F1),
-              backgroundColor: const Color(0xFF1E293B),
+              color: p.indigo,
+              backgroundColor: p.elevatedBg,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -80,56 +83,56 @@ class GovernmentProfileView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Hero Officer Profile Card
-                    _buildHeroProfileCard(c),
+                    _buildHeroProfileCard(c, p),
                     const SizedBox(height: 18),
 
                     // 2. 3 Core Metric Stat Pills matching Web
-                    _buildStatsRow(c),
+                    _buildStatsRow(c, p),
                     const SizedBox(height: 24),
 
                     // 3. Account & Security Section
                     Text(
                       'account_and_security'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _buildAccountSecurityPanel(),
+                    _buildAccountSecurityPanel(p),
                     const SizedBox(height: 24),
 
                     // 4. Helpdesk & Legal Section
                     Text(
                       'help_and_legal'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _buildHelpdeskLegalPanel(),
+                    _buildHelpdeskLegalPanel(p),
                     const SizedBox(height: 32),
 
                     // 5. Logout Account Button
                     OutlinedButton.icon(
                       onPressed: () => c.showLogoutDialog(context),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.5), width: 1.2),
-                        backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.08),
+                        side: BorderSide(color: p.red.withValues(alpha: 0.5), width: 1.2),
+                        backgroundColor: p.redPillBg,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
+                      icon: Icon(Icons.logout_rounded, color: p.red, size: 18),
                       label: Text(
                         'log_out'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFFEF4444),
+                        style: TextStyle(
+                          color: p.red,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -147,7 +150,7 @@ class GovernmentProfileView extends StatelessWidget {
   }
 
   /// 1. Hero Officer Profile Card with online badge & photo changer
-  Widget _buildHeroProfileCard(GovernmentProfileController c) {
+  Widget _buildHeroProfileCard(GovernmentProfileController c, GovPalette p) {
     return Obx(() {
       final avatar = c.avatarUrl;
       final isUploading = c.isUploadingPhoto.value;
@@ -155,12 +158,12 @@ class GovernmentProfileView extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: p.cardShadow,
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -178,8 +181,8 @@ class GovernmentProfileView extends StatelessWidget {
                     height: 74,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFF0F172A),
-                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4), width: 2),
+                      color: p.fieldBg,
+                      border: Border.all(color: p.blue.withValues(alpha: 0.4), width: 2),
                       image: avatar.isNotEmpty
                           ? DecorationImage(
                               image: NetworkImage(avatar),
@@ -188,8 +191,8 @@ class GovernmentProfileView extends StatelessWidget {
                           : null,
                     ),
                     child: avatar.isEmpty
-                        ? const Center(
-                            child: Icon(Icons.person_rounded, color: Colors.white70, size: 38),
+                        ? Center(
+                            child: Icon(Icons.person_rounded, color: p.iconSecondary, size: 38),
                           )
                         : null,
                   ),
@@ -220,7 +223,7 @@ class GovernmentProfileView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: const Color(0xFF3B82F6),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.cardBg, width: 2),
+                          border: Border.all(color: p.cardBg, width: 2),
                         ),
                         child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 12),
                       ),
@@ -234,9 +237,9 @@ class GovernmentProfileView extends StatelessWidget {
                       width: 13,
                       height: 13,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
+                        color: p.green,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.cardBg, width: 2),
+                        border: Border.all(color: p.cardBg, width: 2),
                       ),
                     ),
                   ),
@@ -255,8 +258,8 @@ class GovernmentProfileView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           c.officerName,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -272,14 +275,14 @@ class GovernmentProfileView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0x203B82F6),
+                      color: p.bluePillBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0x603B82F6), width: 0.8),
+                      border: Border.all(color: p.blue.withValues(alpha: 0.38), width: 0.8),
                     ),
                     child: Text(
                       c.officerRole,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -290,12 +293,12 @@ class GovernmentProfileView extends StatelessWidget {
                   // Department / Organization
                   Row(
                     children: [
-                      const Icon(Icons.account_balance_rounded, color: Color(0xFF94A3B8), size: 12),
+                      Icon(Icons.account_balance_rounded, color: p.textSecondary, size: 12),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           c.officerOrg,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: TextStyle(color: p.textSecondary, fontSize: 11),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -307,8 +310,8 @@ class GovernmentProfileView extends StatelessWidget {
                   // Officer Badge ID
                   Text(
                     '${'badge_id_prefix'.tr}${c.officerId}',
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w600,
@@ -324,7 +327,7 @@ class GovernmentProfileView extends StatelessWidget {
   }
 
   /// 2. 3 Core Metric Stat Pills matching Web
-  Widget _buildStatsRow(GovernmentProfileController c) {
+  Widget _buildStatsRow(GovernmentProfileController c, GovPalette p) {
     return Obx(() {
       final isLoading = c.isLoadingStats.value;
       final campaigns = c.campaignsCount.value;
@@ -336,10 +339,11 @@ class GovernmentProfileView extends StatelessWidget {
           // 1. Campaigns
           Expanded(
             child: _buildStatItem(
+              p,
               label: 'campaigns'.tr.toUpperCase(),
               value: isLoading ? '...' : campaigns.toString(),
-              valueColor: Colors.white,
-              iconColor: const Color(0xFF818CF8),
+              valueColor: p.textPrimary,
+              iconColor: p.indigoText,
               icon: Icons.campaign_rounded,
               onTap: () {
                 if (Get.isRegistered<GovernmentDashboardController>()) {
@@ -353,10 +357,11 @@ class GovernmentProfileView extends StatelessWidget {
           // 2. Broadcasts (Red accent matching Web)
           Expanded(
             child: _buildStatItem(
+              p,
               label: 'broadcasts'.tr.toUpperCase(),
               value: isLoading ? '...' : broadcasts.toString(),
-              valueColor: const Color(0xFFEF4444),
-              iconColor: const Color(0xFFEF4444),
+              valueColor: p.red,
+              iconColor: p.red,
               icon: Icons.warning_amber_rounded,
               onTap: () {
                 if (Get.isRegistered<GovernmentDashboardController>()) {
@@ -370,10 +375,11 @@ class GovernmentProfileView extends StatelessWidget {
           // 3. Monitored Units (Blue accent matching Web)
           Expanded(
             child: _buildStatItem(
+              p,
               label: 'monitored'.tr.toUpperCase(),
               value: isLoading ? '...' : monitored.toString(),
-              valueColor: const Color(0xFF3B82F6),
-              iconColor: const Color(0xFF3B82F6),
+              valueColor: p.blue,
+              iconColor: p.blue,
               icon: Icons.directions_bus_rounded,
               onTap: () {
                 Get.toNamed(Routes.GOV_LIVE_TRACKING);
@@ -385,7 +391,8 @@ class GovernmentProfileView extends StatelessWidget {
     });
   }
 
-  Widget _buildStatItem({
+  Widget _buildStatItem(
+    GovPalette p, {
     required String label,
     required String value,
     required Color valueColor,
@@ -399,9 +406,10 @@ class GovernmentProfileView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -422,8 +430,8 @@ class GovernmentProfileView extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
@@ -439,37 +447,44 @@ class GovernmentProfileView extends StatelessWidget {
   }
 
   /// 3. Account & Security Panel matching Web GovProfilePage
-  Widget _buildAccountSecurityPanel() {
+  Widget _buildAccountSecurityPanel(GovPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
+          const SizedBox(height: 4),
+          _buildAppearanceTile(p),
+          Divider(color: p.divider, height: 18),
           _buildMenuRow(
+            p,
             label: 'account_settings'.tr,
             subtitle: 'account_settings_sub'.tr,
             iconData: Icons.badge_outlined,
-            iconColor: const Color(0xFF3B82F6),
+            iconColor: p.blue,
             onTap: () => Get.toNamed(Routes.ACCOUNT_SETTINGS),
           ),
-          const Divider(color: AppColors.cardBorder, height: 14),
+          Divider(color: p.divider, height: 14),
           _buildMenuRow(
+            p,
             label: 'security_password'.tr,
             subtitle: 'security_password_sub'.tr,
             iconData: Icons.lock_outline_rounded,
-            iconColor: const Color(0xFF8B5CF6),
+            iconColor: p.violet,
             onTap: () => Get.toNamed(Routes.CHANGE_PASSWORD),
           ),
-          const Divider(color: AppColors.cardBorder, height: 14),
+          Divider(color: p.divider, height: 14),
           _buildMenuRow(
+            p,
             label: 'notification_settings'.tr,
             subtitle: 'notification_settings_sub'.tr,
             iconData: Icons.notifications_none_rounded,
-            iconColor: const Color(0xFFF59E0B),
+            iconColor: p.amber,
             onTap: () => Get.toNamed(Routes.NOTIFICATION_SETTINGS),
           ),
         ],
@@ -477,38 +492,114 @@ class GovernmentProfileView extends StatelessWidget {
     );
   }
 
+  Widget _buildAppearanceTile(GovPalette p) {
+    return Obx(() {
+      final isDark = ThemeController.to.isDark;
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: ThemeController.to.toggleTheme,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: p.fieldBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: p.borderStrong),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: (isDark ? p.amber : p.indigo).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: (isDark ? p.amber : p.indigo).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Icon(
+                    isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                    color: isDark ? p.amberText : p.indigo,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isDark ? 'Dark Mode' : 'Light Mode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isDark ? 'Switch to light appearance' : 'Switch to dark appearance',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.textMuted, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: isDark,
+                  activeThumbColor: p.violet,
+                  activeTrackColor: p.violet.withValues(alpha: 0.45),
+                  onChanged: (_) => ThemeController.to.toggleTheme(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   /// 4. Helpdesk & Legal Panel matching Web GovProfilePage
-  Widget _buildHelpdeskLegalPanel() {
+  Widget _buildHelpdeskLegalPanel(GovPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildMenuRow(
+            p,
             label: 'help_support'.tr,
             subtitle: 'gov_help.summary'.tr,
             iconData: Icons.headset_mic_outlined,
-            iconColor: const Color(0xFF10B981),
+            iconColor: p.green,
             onTap: () => Get.toNamed(Routes.GOV_HELP_SUPPORT),
           ),
-          const Divider(color: AppColors.cardBorder, height: 14),
+          Divider(color: p.divider, height: 14),
           _buildMenuRow(
+            p,
             label: 'privacy_policy'.tr,
             subtitle: 'privacy_policy_sub'.tr,
             iconData: Icons.shield_outlined,
-            iconColor: const Color(0xFF06B6D4),
+            iconColor: p.cyan,
             onTap: () => Get.toNamed(Routes.PRIVACY_POLICY),
           ),
-          const Divider(color: AppColors.cardBorder, height: 14),
+          Divider(color: p.divider, height: 14),
           _buildMenuRow(
+            p,
             label: 'terms_conditions'.tr,
             subtitle: 'terms_conditions_sub'.tr,
             iconData: Icons.description_outlined,
-            iconColor: const Color(0xFF94A3B8),
+            iconColor: p.textSecondary,
             onTap: () => Get.toNamed(Routes.TERMS_CONDITIONS),
           ),
         ],
@@ -516,7 +607,8 @@ class GovernmentProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuRow({
+  Widget _buildMenuRow(
+    GovPalette p, {
     required String label,
     required String subtitle,
     required IconData iconData,
@@ -547,8 +639,8 @@ class GovernmentProfileView extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -556,8 +648,8 @@ class GovernmentProfileView extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       height: 1.25,
                     ),
@@ -565,7 +657,7 @@ class GovernmentProfileView extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
+            Icon(Icons.chevron_right_rounded, color: p.iconMuted, size: 20),
           ],
         ),
       ),

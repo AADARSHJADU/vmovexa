@@ -7,20 +7,16 @@ import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import '../../home/controller/driver_home_controller.dart';
 import '../../profile/controller/driver_profile_controller.dart';
+import '../../utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 import '../controller/driver_dashboard_controller.dart';
 
 class DriverDrawer extends StatelessWidget {
   const DriverDrawer({super.key});
 
-  static const Color kDrawerBg = Color(0xFF0F101A);
-  static const Color kSurfaceBg = Color(0xFF161726);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6366F1);
-  static const Color kBorder = Color(0x1FFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     // Retrieve dashboard controller if available
     final dashboardCtrl = Get.isRegistered<DriverDashboardController>()
         ? Get.find<DriverDashboardController>()
@@ -33,12 +29,12 @@ class DriverDrawer extends StatelessWidget {
     final currentRoute = Get.currentRoute;
 
     return Drawer(
-      backgroundColor: kDrawerBg,
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           children: [
             // --- HEADER ---
-            _buildBrandHeader(context),
+            _buildBrandHeader(context, p),
 
             // --- DRIVER PROFILE MINI CARD ---
             Obx(() {
@@ -76,6 +72,7 @@ class DriverDrawer extends StatelessWidget {
               final isVerified = homeCtrl?.isDocumentsVerified.value ?? true;
 
               return _buildDriverProfileCard(
+                p: p,
                 driverName: driverName,
                 orgName: orgName,
                 badgeId: badgeId,
@@ -92,7 +89,7 @@ class DriverDrawer extends StatelessWidget {
               );
             }),
 
-            const Divider(color: kBorder, height: 1),
+            Divider(color: p.borderStrong, height: 1),
 
             // --- SCROLLABLE NAVIGATION LINKS ---
             Expanded(
@@ -101,11 +98,12 @@ class DriverDrawer extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 children: [
                   // --- SECTION 1: OVERVIEW ---
-                  _buildSectionHeader('overview_caps'.tr),
+                  _buildSectionHeader(p, 'overview_caps'.tr),
                   Obx(() {
                     final isSelected = currentRoute == Routes.DRIVER_DASHBOARD &&
                         ((dashboardCtrl?.selectedNavIndex.value ?? 0) == 0 || dashboardCtrl == null);
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.dashboard_rounded,
                       title: 'overview_dashboard'.tr,
                       isSelected: isSelected,
@@ -124,7 +122,7 @@ class DriverDrawer extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // --- SECTION 2: DISPATCH & ROUTES ---
-                  _buildSectionHeader('dispatch_routes_caps'.tr),
+                  _buildSectionHeader(p, 'dispatch_routes_caps'.tr),
 
                   // 2.1 My Routes
                   Obx(() {
@@ -132,9 +130,10 @@ class DriverDrawer extends StatelessWidget {
                         (currentRoute == Routes.DRIVER_DASHBOARD &&
                             (dashboardCtrl?.selectedNavIndex.value ?? -1) == 1);
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.alt_route_rounded,
                       title: 'my_routes'.tr,
-                      iconColor: const Color(0xFF6366F1),
+                      iconColor: p.indigo,
                       isSelected: isSelected,
                       onTap: () {
                         Navigator.of(context).pop();
@@ -149,9 +148,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 2.2 Completed Trips
                   _buildNavItem(
+                    p: p,
                     icon: Icons.fact_check_outlined,
                     title: 'completed_trips_drawer'.tr,
-                    iconColor: const Color(0xFF10B981),
+                    iconColor: p.green,
                     isSelected: currentRoute == Routes.DRIVER_COMPLETED_TRIPS,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -165,9 +165,10 @@ class DriverDrawer extends StatelessWidget {
                         (currentRoute == Routes.DRIVER_DASHBOARD &&
                             (dashboardCtrl?.selectedNavIndex.value ?? -1) == 2);
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.calendar_month_rounded,
                       title: 'shift_schedules'.tr,
-                      iconColor: const Color(0xFF06B6D4),
+                      iconColor: p.cyan,
                       isSelected: isSelected,
                       onTap: () {
                         Navigator.of(context).pop();
@@ -182,9 +183,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 2.4 Fleet Work Orders
                   _buildNavItem(
+                    p: p,
                     icon: Icons.engineering_rounded,
                     title: 'fleet_work_orders'.tr,
-                    iconColor: const Color(0xFFF59E0B),
+                    iconColor: p.amber,
                     isSelected: currentRoute == Routes.DRIVER_WORK_ORDERS ||
                         currentRoute == Routes.DRIVER_CREATE_WORK_ORDER ||
                         currentRoute == Routes.DRIVER_WORK_ORDER_DETAILS,
@@ -211,6 +213,7 @@ class DriverDrawer extends StatelessWidget {
 
                   // 2.5 Report Incident
                   _buildNavItem(
+                    p: p,
                     icon: Icons.warning_amber_rounded,
                     title: 'sos_report_incident'.tr,
                     iconColor: const Color(0xFFF43F5E),
@@ -244,6 +247,7 @@ class DriverDrawer extends StatelessWidget {
                         (currentRoute == Routes.DRIVER_DASHBOARD &&
                             (dashboardCtrl?.selectedNavIndex.value ?? -1) == 3);
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.assignment_outlined,
                       title: 'incidents_log'.tr,
                       iconColor: AppTheme.gradientPink,
@@ -263,27 +267,24 @@ class DriverDrawer extends StatelessWidget {
                   Obx(() {
                     final isDocVerified = homeCtrl?.isDocumentsVerified.value ?? true;
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.folder_shared_outlined,
                       title: 'driver_documents'.tr,
-                      iconColor: const Color(0xFF38BDF8),
+                      iconColor: p.cyanText,
                       isSelected: currentRoute == Routes.DRIVER_DOCUMENT,
                       badgeWidget: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isDocVerified
-                              ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                              : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                          color: isDocVerified ? p.greenPillBg : p.amberPillBg,
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: isDocVerified
-                                ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                                : const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                            color: (isDocVerified ? p.green : p.amber).withValues(alpha: 0.35),
                           ),
                         ),
                         child: Text(
                           isDocVerified ? 'verified'.tr : 'pending'.tr,
                           style: TextStyle(
-                            color: isDocVerified ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                            color: isDocVerified ? p.greenText : p.amberText,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -299,16 +300,17 @@ class DriverDrawer extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // --- SECTION 3: ALERTS & ACCOUNT ---
-                  _buildSectionHeader('alerts_account_caps'.tr),
+                  _buildSectionHeader(p, 'alerts_account_caps'.tr),
 
                   // 3.1 Alerts & Notifications
                   Obx(() {
                     final unread = homeCtrl?.notificationCount.value ?? 0;
                     final isSelected = currentRoute == Routes.DRIVER_NOTIFICATION;
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.notifications_active_outlined,
                       title: 'alerts_notifications'.tr,
-                      iconColor: const Color(0xFFFBBF24),
+                      iconColor: p.amberText,
                       isSelected: isSelected,
                       badgeWidget: unread > 0
                           ? Container(
@@ -340,9 +342,10 @@ class DriverDrawer extends StatelessWidget {
                         (currentRoute == Routes.DRIVER_DASHBOARD &&
                             (dashboardCtrl?.selectedNavIndex.value ?? -1) == 4);
                     return _buildNavItem(
+                      p: p,
                       icon: Icons.person_outline_rounded,
                       title: 'driver_profile'.tr,
-                      iconColor: const Color(0xFF10B981),
+                      iconColor: p.green,
                       isSelected: isSelected,
                       onTap: () {
                         Navigator.of(context).pop();
@@ -357,9 +360,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 3.3 Account Settings
                   _buildNavItem(
+                    p: p,
                     icon: Icons.settings_outlined,
                     title: 'account_settings'.tr,
-                    iconColor: Colors.white70,
+                    iconColor: p.iconSecondary,
                     isSelected: currentRoute == Routes.DRIVER_EDIT_PROFILE,
                     onTap: () async {
                       Navigator.of(context).pop();
@@ -375,9 +379,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 3.4 Change Language
                   _buildNavItem(
+                    p: p,
                     icon: Icons.language_rounded,
                     title: 'change_language'.tr,
-                    iconColor: const Color(0xFF60A5FA),
+                    iconColor: p.blueText,
                     isSelected: false,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -387,9 +392,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 3.5 Help & Documentation
                   _buildNavItem(
+                    p: p,
                     icon: Icons.help_outline_rounded,
                     title: 'help_documentation'.tr,
-                    iconColor: Colors.white70,
+                    iconColor: p.iconSecondary,
                     isSelected: currentRoute == Routes.DRIVER_HELP_SUPPORT,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -399,9 +405,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 3.6 Privacy Policy
                   _buildNavItem(
+                    p: p,
                     icon: Icons.shield_outlined,
                     title: 'privacy_policy'.tr,
-                    iconColor: Colors.white70,
+                    iconColor: p.iconSecondary,
                     isSelected: currentRoute == Routes.PRIVACY_POLICY,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -414,9 +421,10 @@ class DriverDrawer extends StatelessWidget {
 
                   // 3.7 Terms & Conditions
                   _buildNavItem(
+                    p: p,
                     icon: Icons.article_outlined,
                     title: 'terms_conditions'.tr,
-                    iconColor: Colors.white70,
+                    iconColor: p.iconSecondary,
                     isSelected: currentRoute == Routes.TERMS_CONDITIONS,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -431,8 +439,8 @@ class DriverDrawer extends StatelessWidget {
             ),
 
             // --- BOTTOM LOGOUT PORTAL ---
-            const Divider(color: kBorder, height: 1),
-            _buildLogoutTile(context,dashboardCtrl),
+            Divider(color: p.borderStrong, height: 1),
+            _buildLogoutTile(context, p, dashboardCtrl),
           ],
         ),
       ),
@@ -440,7 +448,7 @@ class DriverDrawer extends StatelessWidget {
   }
 
   // --- Brand Header with Logo & Close Button ---
-  Widget _buildBrandHeader(BuildContext context) {
+  Widget _buildBrandHeader(BuildContext context, DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
@@ -462,10 +470,10 @@ class DriverDrawer extends StatelessWidget {
                       child: const Icon(Icons.bolt, color: Colors.white, size: 18),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'VMOVEXA',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,
@@ -478,7 +486,7 @@ class DriverDrawer extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: p.subtleOverlay,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -498,13 +506,13 @@ class DriverDrawer extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: p.subtleOverlay,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.borderStrong),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.chevron_left_rounded,
-                color: Colors.white70,
+                color: p.iconSecondary,
                 size: 20,
               ),
             ),
@@ -516,6 +524,7 @@ class DriverDrawer extends StatelessWidget {
 
   // --- Driver Profile Summary Card ---
   Widget _buildDriverProfileCard({
+    required DriverPalette p,
     required String driverName,
     required String orgName,
     required String badgeId,
@@ -529,9 +538,9 @@ class DriverDrawer extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kSurfaceBg,
+          color: p.drawerSurface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.borderStrong),
         ),
         child: Row(
           children: [
@@ -566,8 +575,8 @@ class DriverDrawer extends StatelessWidget {
                       Flexible(
                         child: Text(
                           driverName,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -580,14 +589,10 @@ class DriverDrawer extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isVerified
-                              ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                              : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                          color: isVerified ? p.greenPillBg : p.amberPillBg,
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: isVerified
-                                ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                                : const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                            color: (isVerified ? p.green : p.amber).withValues(alpha: 0.35),
                           ),
                         ),
                         child: Row(
@@ -598,9 +603,7 @@ class DriverDrawer extends StatelessWidget {
                               height: 5,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isVerified
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFF59E0B),
+                                color: isVerified ? p.green : p.amber,
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -610,9 +613,7 @@ class DriverDrawer extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: isVerified
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFFF59E0B),
+                                  color: isVerified ? p.greenText : p.amberText,
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -626,8 +627,8 @@ class DriverDrawer extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     orgName,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10.5,
                     ),
                     maxLines: 1,
@@ -636,8 +637,8 @@ class DriverDrawer extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${'badge_label'.tr} $badgeId',
-                    style: const TextStyle(
-                      color: Color(0xFF818CF8),
+                    style: TextStyle(
+                      color: p.indigoText,
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -670,13 +671,13 @@ class DriverDrawer extends StatelessWidget {
   }
 
   // --- Section Category Header ---
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(DriverPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 10, top: 6, bottom: 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF71717A),
+        style: TextStyle(
+          color: p.sectionHeader,
           fontSize: 10,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.1,
@@ -687,10 +688,11 @@ class DriverDrawer extends StatelessWidget {
 
   // --- Standard Nav Item Tile ---
   Widget _buildNavItem({
+    required DriverPalette p,
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    Color iconColor = Colors.white70,
+    required Color iconColor,
     bool isSelected = false,
     Widget? badgeWidget,
   }) {
@@ -723,7 +725,7 @@ class DriverDrawer extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFFE4E4E7),
+            color: isSelected ? Colors.white : p.navTitle,
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -736,7 +738,7 @@ class DriverDrawer extends StatelessWidget {
   }
 
   // --- Bottom Logout Tile & Confirmation Dialog ---
-  Widget _buildLogoutTile(BuildContext context,controller) {
+  Widget _buildLogoutTile(BuildContext context, DriverPalette p, controller) {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: InkWell(
@@ -749,23 +751,23 @@ class DriverDrawer extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+            color: p.red.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: const Color(0xFFEF4444).withValues(alpha: 0.25),
+              color: p.red.withValues(alpha: 0.25),
             ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 19),
+              Icon(Icons.logout_rounded, color: p.red, size: 19),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'logout'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFFEF4444),
+                  style: TextStyle(
+                    color: p.red,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.3,

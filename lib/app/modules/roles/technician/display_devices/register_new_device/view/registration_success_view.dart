@@ -1,50 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import '../../../../../../theme/app_theme.dart';
+import '../../../utils/tech_palette.dart';
 import '../controller/register_device_controller.dart';
-import 'register_device_view.dart' show RegisterDeviceView;
 
 class RegistrationSuccessView extends GetView<RegisterDeviceController> {
   const RegistrationSuccessView({super.key});
 
-  static const Color kBg = RegisterDeviceView.kBg;
-  static const Color kCardBg = RegisterDeviceView.kCardBg;
-  static const Color kPurple = RegisterDeviceView.kPurple;
-  static const Color kIndigo = RegisterDeviceView.kIndigo;
-  static const Color kBorder = RegisterDeviceView.kBorder;
-  static const Color kGreen = Color(0xFF10B981);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
               const SizedBox(height: 24),
-              _buildSuccessBadge(),
+              _buildSuccessBadge(p),
               const SizedBox(height: 20),
               Text(
                 'device_registered_success'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               Text(
                 'register_edge_device_subtitle'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                style: TextStyle(color: p.textMuted, fontSize: 12.5),
               ),
               const SizedBox(height: 24),
-              _buildDetailsCard(),
+              _buildDetailsCard(p),
               const SizedBox(height: 24),
-              _buildPrimaryButton(),
+              _buildPrimaryButton(p),
               const SizedBox(height: 10),
-              _buildSecondaryButton(),
+              _buildSecondaryButton(p),
               const SizedBox(height: 16),
             ],
           ),
@@ -54,30 +47,30 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Animated-looking success badge ----------------
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessBadge(TechPalette p) {
     return SizedBox(
       width: 130,
       height: 130,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ..._buildDots(),
+          ..._buildDots(p),
           Container(
             width: 84,
             height: 84,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: kGreen.withValues(alpha: 0.12),
-              border: Border.all(color: kGreen, width: 2.5),
+              color: p.green.withValues(alpha: 0.12),
+              border: Border.all(color: p.green, width: 2.5),
             ),
-            child: const Icon(Icons.check, color: kGreen, size: 38),
+            child: Icon(Icons.check, color: p.greenText, size: 38),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildDots() {
+  List<Widget> _buildDots(TechPalette p) {
     const positions = [
       Alignment(-0.75, -0.75),
       Alignment(0.85, -0.55),
@@ -93,7 +86,7 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
             child: Container(
               width: 5,
               height: 5,
-              decoration: const BoxDecoration(color: kGreen, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
             ),
           ),
         )
@@ -101,46 +94,51 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Details card ----------------
-  Widget _buildDetailsCard() {
+  Widget _buildDetailsCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _detailRow(
+            p: p,
             icon: Icons.memory_rounded,
             label: 'box_id_label'.tr,
             value: controller.registeredDeviceId,
             trailing: Row(
               children: [
-                const Icon(Icons.circle, color: kGreen, size: 7),
+                Icon(Icons.circle, color: p.green, size: 7),
                 const SizedBox(width: 5),
-                Text('common.active'.tr, style: const TextStyle(color: kGreen, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                Text('common.active'.tr, style: TextStyle(color: p.greenText, fontSize: 11.5, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
-          _divider(),
+          _divider(p),
           _detailRow(
+            p: p,
             icon: Icons.router_rounded,
             label: 'device_info_section'.tr,
             value: controller.registeredDeviceTypeLabel,
           ),
-          _divider(),
+          _divider(p),
           Obx(() {
             return _detailRow(
+              p: p,
               icon: Icons.directions_bus_filled_outlined,
               label: 'select_vehicle_bus'.tr,
               value: controller.selectedVehicle.value.isEmpty ? '—' : controller.selectedVehicle.value,
               subValue: controller.registeredVehicleDepot,
             );
           }),
-          _divider(),
+          _divider(p),
           _detailRow(
+            p: p,
             icon: Icons.event_available_outlined,
             label: 'registered_on_label'.tr,
             value: controller.registeredOnText,
@@ -151,9 +149,10 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
     );
   }
 
-  Widget _divider() => Divider(color: Colors.white.withValues(alpha: 0.06), height: 1);
+  Widget _divider(TechPalette p) => Divider(color: p.divider, height: 1);
 
   Widget _detailRow({
+    required TechPalette p,
     required IconData icon,
     required String label,
     required String value,
@@ -169,25 +168,25 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kPurple.withValues(alpha: 0.12),
+              color: p.purplePillBg,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon, color: kPurple, size: 16),
+            child: Icon(icon, color: p.purpleText, size: 16),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                Text(label, style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 if (subValue != null && subValue.isNotEmpty) ...[
                   const SizedBox(height: 1),
-                  Text(subValue, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                  Text(subValue, style: TextStyle(color: p.textSubtle, fontSize: 11)),
                 ],
               ],
             ),
@@ -199,7 +198,7 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
   }
 
   // ---------------- Buttons ----------------
-  Widget _buildPrimaryButton() {
+  Widget _buildPrimaryButton(TechPalette p) {
     return Column(
       children: [
         GestureDetector(
@@ -243,22 +242,22 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
             width: double.infinity,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.borderStrong),
             ),
             alignment: Alignment.center,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.devices_other_rounded, color: Colors.white70, size: 18),
+                Icon(Icons.devices_other_rounded, color: p.textBody, size: 18),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     'edge_devices'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.textBody, fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -269,7 +268,7 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
     );
   }
 
-  Widget _buildSecondaryButton() {
+  Widget _buildSecondaryButton(TechPalette p) {
     return GestureDetector(
       onTap: controller.onRegisterAnotherDevice,
       child: Container(
@@ -278,20 +277,20 @@ class RegistrationSuccessView extends GetView<RegisterDeviceController> {
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.accentPurple),
+          border: Border.all(color: p.purple),
         ),
         alignment: Alignment.center,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add_circle_outline, color: kPurple, size: 18),
+            Icon(Icons.add_circle_outline, color: p.purpleText, size: 18),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 'register_edge_device'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.accentPurple, fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(color: p.purpleText, fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
           ],

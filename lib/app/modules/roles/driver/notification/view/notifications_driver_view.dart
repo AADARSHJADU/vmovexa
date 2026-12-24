@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/driver_colors.dart';
 import '../controller/notifications_driver_controller.dart';
 import '../model/driver_notification_model.dart';
 
 class NotificationsDriverView extends GetView<NotificationsDriverController> {
   const NotificationsDriverView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -23,11 +20,11 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _buildHeader(p),
                   const SizedBox(height: 12),
-                  _buildSearchBar(),
+                  _buildSearchBar(p),
                   const SizedBox(height: 12),
-                  _buildFilterTabs(),
+                  _buildFilterTabs(p),
                   const SizedBox(height: 8),
                 ],
               ),
@@ -40,13 +37,13 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                       )
                     : RefreshIndicator(
                         color: AppTheme.gradientBlue,
-                        backgroundColor: kCardBg,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
-                        child: _buildNotificationsList(),
+                        child: _buildNotificationsList(p),
                       ),
               ),
             ),
-            _buildPushBanner(),
+            _buildPushBanner(p),
           ],
         ),
       ),
@@ -54,7 +51,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -63,11 +60,11 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
           ),
         ),
         const SizedBox(width: 12),
@@ -79,8 +76,8 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                 'notifications'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -88,7 +85,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
               const SizedBox(height: 2),
               Text(
                 'stay_updated_alerts_sub'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -130,11 +127,11 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
                 ),
-                child: const Icon(Icons.delete_sweep_outlined, color: Colors.white60, size: 20),
+                child: Icon(Icons.delete_sweep_outlined, color: p.iconSecondary, size: 20),
               ),
             ),
           );
@@ -144,27 +141,27 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
   }
 
   // ---------------- Search bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(DriverPalette p) {
     return Container(
       height: 42,
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: p.border),
       ),
       child: TextField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 12.5),
+        style: TextStyle(color: p.textPrimary, fontSize: 12.5),
         decoration: InputDecoration(
           hintText: 'search_alerts'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 18),
+          hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
+          prefixIcon: Icon(Icons.search, color: p.iconMuted, size: 18),
           suffixIcon: Obx(() {
             if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
             return GestureDetector(
               onTap: controller.clearSearch,
-              child: const Icon(Icons.close, color: Colors.white54, size: 16),
+              child: Icon(Icons.close, color: p.iconMuted, size: 16),
             );
           }),
           border: InputBorder.none,
@@ -175,7 +172,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
   }
 
   // ---------------- Filter tabs (All, Unread, Critical, Warning, Info) with AppTheme.primaryGradient ----------------
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(DriverPalette p) {
     return Obx(() {
       final active = controller.activeTab.value;
       final tabs = [
@@ -201,9 +198,9 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: isSelected ? null : Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: isSelected ? null : Border.all(color: p.border),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
@@ -217,7 +214,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                   child: Text(
                     tab['label']!,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white60,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     ),
@@ -232,7 +229,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
   }
 
   // ---------------- Notifications list ----------------
-  Widget _buildNotificationsList() {
+  Widget _buildNotificationsList(DriverPalette p) {
     return Obx(() {
       final items = controller.filteredNotifications;
       if (items.isEmpty) {
@@ -248,16 +245,16 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: kCardBg,
+                      color: p.cardBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: kBorder),
+                      border: Border.all(color: p.border),
                     ),
-                    child: const Icon(Icons.notifications_off_outlined, color: Colors.white38, size: 28),
+                    child: Icon(Icons.notifications_off_outlined, color: p.iconMuted, size: 28),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'no_notifications_found'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
                   Padding(
@@ -267,7 +264,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
                           ? 'no_alerts_matched'.tr
                           : 'inbox_clean_sub'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                      style: TextStyle(color: p.textSubtle, fontSize: 11.5),
                     ),
                   ),
                 ],
@@ -297,13 +294,13 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
   }
 
   // ---------------- Push notification banner (footer) ----------------
-  Widget _buildPushBanner() {
+  Widget _buildPushBanner(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.divider)),
       ),
       child: Row(
         children: [
@@ -321,7 +318,7 @@ class NotificationsDriverView extends GetView<NotificationsDriverController> {
               'enable_push_notifications_sub'.tr,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white70, fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
           ),
           const SizedBox(width: 8),
@@ -369,6 +366,7 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Obx(() {
       final isUnread = !notification.isRead.value;
 
@@ -377,13 +375,20 @@ class _NotificationCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: NotificationsDriverView.kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isUnread
-                  ? AppTheme.gradientBlue.withValues(alpha: 0.35)
-                  : NotificationsDriverView.kBorder,
+                  ? AppTheme.gradientBlue.withValues(alpha: 0.4)
+                  : p.border,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: p.cardShadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,7 +421,7 @@ class _NotificationCard extends StatelessWidget {
                           color: AppTheme.gradientPink,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: NotificationsDriverView.kCardBg,
+                            color: p.cardBg,
                             width: 1.5,
                           ),
                         ),
@@ -437,22 +442,22 @@ class _NotificationCard extends StatelessWidget {
                           child: Text(
                             notification.title,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: p.textPrimary,
                               fontSize: 12.5,
                               fontWeight: isUnread ? FontWeight.w800 : FontWeight.w600,
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        _buildSeverityBadge(),
+                        _buildSeverityBadge(p),
                       ],
                     ),
                     const SizedBox(height: 3),
                     // Message
                     Text(
                       notification.message,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11.5,
                         height: 1.35,
                       ),
@@ -505,8 +510,8 @@ class _NotificationCard extends StatelessWidget {
                           children: [
                             Text(
                               notification.timeAgo,
-                              style: const TextStyle(
-                                color: Colors.white38,
+                              style: TextStyle(
+                                color: p.textSubtle,
                                 fontSize: 10,
                               ),
                             ),
@@ -516,9 +521,9 @@ class _NotificationCard extends StatelessWidget {
                                 onTap: onMarkRead,
                                 child: Container(
                                   padding: const EdgeInsets.all(3),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.done_rounded,
-                                    color: Color(0xFF2ECC71),
+                                    color: p.green,
                                     size: 16,
                                   ),
                                 ),
@@ -528,9 +533,9 @@ class _NotificationCard extends StatelessWidget {
                               onTap: onDelete,
                               child: Container(
                                 padding: const EdgeInsets.all(3),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.close_rounded,
-                                  color: Colors.white38,
+                                  color: p.iconMuted,
                                   size: 16,
                                 ),
                               ),
@@ -549,23 +554,23 @@ class _NotificationCard extends StatelessWidget {
     });
   }
 
-  Widget _buildSeverityBadge() {
+  Widget _buildSeverityBadge(DriverPalette p) {
     final sev = notification.severity.toLowerCase();
     Color bg;
     Color fg;
     String label;
 
     if (sev == 'critical' || sev == 'danger' || sev == 'error' || sev == 'emergency') {
-      bg = const Color(0xFFFF5252).withValues(alpha: 0.15);
-      fg = const Color(0xFFFF5252);
+      bg = p.redPillBg;
+      fg = p.redText;
       label = 'critical_alert'.tr;
     } else if (sev == 'warning' || sev == 'warn') {
-      bg = const Color(0xFFFFA726).withValues(alpha: 0.15);
-      fg = const Color(0xFFFFA726);
+      bg = p.amberPillBg;
+      fg = p.amberText;
       label = 'warning_alert'.tr;
     } else {
-      bg = const Color(0xFF3F7BF5).withValues(alpha: 0.15);
-      fg = const Color(0xFF3F7BF5);
+      bg = p.bluePillBg;
+      fg = p.blueText;
       label = 'info_alert'.tr;
     }
 

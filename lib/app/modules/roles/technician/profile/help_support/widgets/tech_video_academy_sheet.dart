@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../model/tech_help_support_models.dart';
 
@@ -10,17 +11,15 @@ class TechVideoAcademySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF15151F);
-    const itemBg = Color(0xFF1B1B27);
-    const borderColor = Color(0x22FFFFFF);
+    final p = context.tech;
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: const BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: p.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.only(top: 16, left: 20, right: 20, bottom: 24),
       child: Column(
@@ -32,7 +31,7 @@ class TechVideoAcademySheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: p.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -50,14 +49,14 @@ class TechVideoAcademySheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppTheme.gradientBlue.withOpacity(0.15),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppTheme.gradientBlue.withOpacity(0.4)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         academy.badge,
-                        style: const TextStyle(
-                          color: AppTheme.gradientBlue,
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -67,8 +66,8 @@ class TechVideoAcademySheet extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       academy.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -76,13 +75,13 @@ class TechVideoAcademySheet extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       academy.description,
-                      style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white54, size: 22),
+                icon: Icon(Icons.close, color: p.iconSecondary, size: 22),
                 onPressed: () => Get.back(),
               ),
             ],
@@ -93,15 +92,15 @@ class TechVideoAcademySheet extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               itemCount: academy.videos.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final video = academy.videos[index];
                 return Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: itemBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,13 +129,13 @@ class TechVideoAcademySheet extends StatelessWidget {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.08),
+                                        color: p.pinkPillBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         video.category.toUpperCase(),
-                                        style: const TextStyle(
-                                          color: AppTheme.gradientPink,
+                                        style: TextStyle(
+                                          color: p.pink,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -145,19 +144,19 @@ class TechVideoAcademySheet extends StatelessWidget {
                                     const SizedBox(width: 6),
                                     Text(
                                       '•  ${video.duration}',
-                                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                                      style: TextStyle(color: p.textSubtle, fontSize: 10),
                                     ),
                                     const Spacer(),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF2ECC71).withOpacity(0.15),
+                                        color: p.greenPillBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         video.level,
-                                        style: const TextStyle(
-                                          color: Color(0xFF2ECC71),
+                                        style: TextStyle(
+                                          color: p.greenText,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -168,8 +167,8 @@ class TechVideoAcademySheet extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   video.title,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -177,7 +176,7 @@ class TechVideoAcademySheet extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   video.desc,
-                                  style: const TextStyle(color: Colors.white60, fontSize: 11),
+                                  style: TextStyle(color: p.textBody, fontSize: 11),
                                 ),
                               ],
                             ),
@@ -189,17 +188,17 @@ class TechVideoAcademySheet extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: cardBg.withOpacity(0.6),
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white.withOpacity(0.05)),
+                            border: Border.all(color: p.subtleBorder),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'key_walkthrough_steps'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: p.textBody,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -211,10 +210,10 @@ class TechVideoAcademySheet extends StatelessWidget {
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         '✓ ',
                                         style: TextStyle(
-                                          color: Color(0xFF2ECC71),
+                                          color: p.greenText,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -222,7 +221,7 @@ class TechVideoAcademySheet extends StatelessWidget {
                                       Expanded(
                                         child: Text(
                                           ch,
-                                          style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                                          style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                                         ),
                                       ),
                                     ],

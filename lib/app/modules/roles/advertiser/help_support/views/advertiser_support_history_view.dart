@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
+import '../../utils/advertiser_palette.dart';
 import '../controllers/advertiser_support_history_controller.dart';
 
 class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryController> {
@@ -11,12 +11,13 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     final c = Get.isRegistered<AdvertiserSupportHistoryController>()
         ? Get.find<AdvertiserSupportHistoryController>()
         : Get.put(AdvertiserSupportHistoryController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -31,7 +32,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
               child: RefreshIndicator(
                 onRefresh: c.loadTickets,
                 color: const Color(0xFF3B82F6),
-                backgroundColor: const Color(0xFF1E293B),
+                backgroundColor: p.cardBg,
                 child: Obx(() {
                   if (c.isLoading.value) {
                     return const Center(child: CircularProgressIndicator(color: Color(0xFF3B82F6)));
@@ -51,16 +52,16 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
+                                  color: p.elevatedBg,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: const Color(0xFF334155)),
+                                  border: Border.all(color: p.cardBorder),
                                 ),
-                                child: const Icon(Icons.inbox_rounded, color: Color(0xFF64748B), size: 28),
+                                child: Icon(Icons.inbox_rounded, color: p.textMuted, size: 28),
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'no_tickets_match_filter'.tr,
-                                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                                style: TextStyle(color: p.textSecondary, fontSize: 12),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -104,11 +105,12 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
   }
 
   Widget _buildTopAppBar(BuildContext context, AdvertiserSupportHistoryController c) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 1)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.divider, width: 1)),
       ),
       child: Row(
         children: [
@@ -120,8 +122,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
               children: [
                 Text(
                   'support_tickets_history_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -129,8 +131,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 const SizedBox(height: 2),
                 Text(
                   'support_history_desc'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 10.5,
                   ),
                   maxLines: 1,
@@ -140,7 +142,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 20),
             onPressed: c.loadTickets,
             tooltip: 'refresh_content'.tr,
           ),
@@ -174,6 +176,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
   }
 
   Widget _buildFilterHeader(BuildContext context, AdvertiserSupportHistoryController c) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Column(
@@ -181,24 +184,24 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
           // Search Input
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(color: p.cardBorder, width: 1.2),
             ),
             child: TextField(
               controller: c.searchController,
               onChanged: (val) => c.setSearch(val),
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 hintText: 'search_support_tickets_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 suffixIcon: Obx(
                   () => c.searchQuery.value.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                          icon: Icon(Icons.clear_rounded, color: p.textMuted, size: 16),
                           onPressed: c.clearSearch,
                         )
                       : const SizedBox.shrink(),
@@ -230,17 +233,18 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : const Color(0xFF1E293B),
+                          color: isSelected ? null : p.cardBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                            color: isSelected ? Colors.transparent : p.cardBorder,
                           ),
+                          boxShadow: isSelected ? null : p.cardShadows,
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           tab['label']!,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 11,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -260,6 +264,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
   }
 
   Widget _buildTicketCard(BuildContext context, AdvertiserSupportHistoryController c, Map<String, dynamic> ticket) {
+    final p = context.adv;
     final rawStatus = (ticket['status'] ?? 'open').toString();
     final statusColor = c.getStatusColor(rawStatus);
     final statusLabel = c.getStatusLabel(rawStatus);
@@ -272,9 +277,10 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -292,11 +298,11 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
-                      child: const Icon(Icons.support_agent_rounded, color: Color(0xFF60A5FA), size: 16),
+                      child: Icon(Icons.support_agent_rounded, color: p.blueText, size: 16),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -304,8 +310,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                         code.toString(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -353,8 +359,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 // Subject Title
                 Text(
                   subject.toString(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -367,8 +373,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                   const SizedBox(height: 4),
                   Text(
                     desc.toString(),
-                    style: const TextStyle(
-                      color: Color(0xFF94A3B8),
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11,
                       height: 1.3,
                     ),
@@ -384,22 +390,22 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                   children: [
                     Text(
                       createdAt.toString().isNotEmpty ? createdAt.toString().split('T').first : '',
-                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
+                      style: TextStyle(color: p.textMuted, fontSize: 10),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
+                          color: p.elevatedBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Text(
                           category.toString(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.textSecondary, fontSize: 9.5, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -415,6 +421,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
 
   /// Global Pagination Controls matching Admin panel AdvertiserSupportHistoryPage
   Widget _buildPaginationControls(BuildContext context, AdvertiserSupportHistoryController c) {
+    final p = context.adv;
     return Obx(() {
       final total = c.filteredTickets.length;
       if (total == 0) return const SizedBox.shrink();
@@ -427,9 +434,10 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -446,7 +454,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                     }),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -456,15 +464,15 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: c.pageSize.value,
-                          dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          dropdownColor: p.dialogBg,
+                          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                           items: c.pageSizeOptions.map((size) {
                             return DropdownMenuItem<int>(
                               value: size,
@@ -482,7 +490,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
               ],
             ),
             const SizedBox(height: 10),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 10),
 
             // Row 2: Page Navigation Buttons
@@ -493,8 +501,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 IconButton(
                   onPressed: current > 1 ? c.prevPage : null,
                   icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                  color: const Color(0xFF60A5FA),
-                  disabledColor: const Color(0xFF475569),
+                  color: p.blueText,
+                  disabledColor: p.textMuted,
                   tooltip: 'previous'.tr,
                 ),
 
@@ -502,38 +510,38 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(totalPages, (i) {
-                    final p = i + 1;
+                    final pageNum = i + 1;
                     // Show up to 5 page chips around current
-                    if (totalPages > 5 && (p < current - 2 || p > current + 2)) {
-                      if (p == 1 || p == totalPages) {
+                    if (totalPages > 5 && (pageNum < current - 2 || pageNum > current + 2)) {
+                      if (pageNum == 1 || pageNum == totalPages) {
                         // show edge
                       } else {
                         return const SizedBox.shrink();
                       }
                     }
 
-                    final isCurrent = p == current;
+                    final isCurrent = pageNum == current;
                     return GestureDetector(
-                      onTap: () => c.setPage(p),
+                      onTap: () => c.setPage(pageNum),
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
                           gradient: isCurrent ? AppTheme.primaryGradient : null,
-                          color: isCurrent ? null : const Color(0xFF1E293B),
+                          color: isCurrent ? null : p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isCurrent ? Colors.transparent : const Color(0xFF334155),
+                            color: isCurrent ? Colors.transparent : p.cardBorder,
                           ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '$p',
+                          '$pageNum',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isCurrent ? Colors.white : const Color(0xFF94A3B8),
+                            color: isCurrent ? Colors.white : p.textSecondary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -547,8 +555,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 IconButton(
                   onPressed: current < totalPages ? c.nextPage : null,
                   icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                  color: const Color(0xFF60A5FA),
-                  disabledColor: const Color(0xFF475569),
+                  color: p.blueText,
+                  disabledColor: p.textMuted,
                   tooltip: 'next'.tr,
                 ),
               ],
@@ -564,6 +572,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
     AdvertiserSupportHistoryController c,
     Map<String, dynamic> ticket,
   ) {
+    final p = context.adv;
     final rawStatus = (ticket['status'] ?? 'open').toString();
     final statusColor = c.getStatusColor(rawStatus);
     final statusLabel = c.getStatusLabel(rawStatus);
@@ -583,7 +592,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: p.sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
         return Padding(
@@ -605,8 +614,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                         code.toString(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -614,7 +623,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                      icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -624,7 +633,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 // Subject
                 Text(
                   subject.toString(),
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
 
@@ -645,36 +654,36 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
-                      child: Text('${'category'.tr}: $category', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text('${'category'.tr}: $category', style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
                       ),
-                      child: Text('${'priority'.tr}: $priority', style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text('${'priority'.tr}: $priority', style: TextStyle(color: p.amberText, fontSize: 10, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Divider(color: Color(0xFF1E293B)),
+                Divider(color: p.divider),
                 const SizedBox(height: 10),
 
                 // Description
                 Text(
                   'issue_description'.tr,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   desc.toString(),
-                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12.5, height: 1.4),
+                  style: TextStyle(color: p.textBody, fontSize: 12.5, height: 1.4),
                 ),
                 const SizedBox(height: 16),
 
@@ -682,7 +691,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 if (attachments is List && attachments.isNotEmpty) ...[
                   Text(
                     'attach_evidence_files_documents'.tr,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -693,21 +702,21 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF3B82F6)),
+                          border: Border.all(color: p.blue),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.attach_file_rounded, color: Color(0xFF60A5FA), size: 14),
+                            Icon(Icons.attach_file_rounded, color: p.blueText, size: 14),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 fn.toString(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFFDBEAFE), fontSize: 11),
+                                style: TextStyle(color: p.blueText, fontSize: 11),
                               ),
                             ),
                           ],
@@ -721,7 +730,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                 // Two-Way Conversation Thread (matches TicketConversation.jsx)
                 Text(
                   'view_conversation'.tr,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Obx(() {
@@ -736,13 +745,13 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Text(
                         'no_messages_yet'.tr,
-                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 11.5),
                       ),
                     );
                   }
@@ -756,9 +765,9 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -766,13 +775,13 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                             if (senderName.isNotEmpty) ...[
                               Text(
                                 senderName,
-                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 3),
                             ],
                             Text(
                               bodyText,
-                              style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12, height: 1.35),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.35),
                             ),
                           ],
                         ),
@@ -787,20 +796,20 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                       Expanded(
                         child: TextField(
                           controller: c.replyController,
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          style: TextStyle(color: p.textPrimary, fontSize: 12),
                           decoration: InputDecoration(
                             hintText: 'type_message_hint'.tr,
-                            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                            hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                             filled: true,
-                            fillColor: const Color(0xFF1E293B),
+                            fillColor: p.fieldBg,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                              borderSide: BorderSide(color: p.cardBorder),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF334155)),
+                              borderSide: BorderSide(color: p.cardBorder),
                             ),
                           ),
                         ),
@@ -833,8 +842,8 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(ctx),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF334155)),
-                      backgroundColor: const Color(0xFF1E293B),
+                      side: BorderSide(color: p.cardBorder),
+                      backgroundColor: p.elevatedBg,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -842,7 +851,7 @@ class AdvertiserSupportHistoryView extends GetView<AdvertiserSupportHistoryContr
                       'close'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),

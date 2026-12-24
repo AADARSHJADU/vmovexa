@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/fleet_service.dart';
@@ -420,19 +421,10 @@ class AddDriverController extends GetxController {
       initialDate: initial,
       firstDate: DateTime(1950),
       lastDate: DateTime(2045),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF10B981),
-              onPrimary: Colors.white,
-              surface: Color(0xFF1E293B),
-              onSurface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
+      builder: (ctx, child) => Theme(
+        data: FleetOpPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
     );
 
     if (picked != null) {
@@ -453,19 +445,10 @@ class AddDriverController extends GetxController {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: h, minute: m),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF10B981),
-              onPrimary: Colors.white,
-              surface: Color(0xFF1E293B),
-              onSurface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
+      builder: (ctx, child) => Theme(
+        data: FleetOpPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
     );
 
     if (picked != null) {

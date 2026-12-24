@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/driver_colors.dart';
 
 enum ScheduleStatus { upcoming, pending, completed, inProgress }
 
@@ -20,9 +21,9 @@ extension ScheduleStatusX on ScheduleStatus {
   Color get color {
     switch (this) {
       case ScheduleStatus.upcoming:
-        return const Color(0xFF2ECC71);
+        return DriverPalette.current.green;
       case ScheduleStatus.pending:
-        return Colors.white38;
+        return DriverPalette.current.textSubtle;
       case ScheduleStatus.completed:
         return const Color(0xFF3F7BF5);
       case ScheduleStatus.inProgress:

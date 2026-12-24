@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../controllers/otp_verify_controller.dart';
 import '../../../../widgets/custom_back_button.dart';
 import '../../../../widgets/custom_button.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../theme/app_colors.dart';
 
 class OtpVerifyView extends GetView<OtpVerifyController> {
@@ -12,35 +13,37 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Top Bar with Back Button
+              // Top Bar with Back Button & Theme Toggle
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   CustomBackButton(),
+                  ThemeToggleButton(),
                 ],
               ),
               const SizedBox(height: 40),
 
               // Hexagonal Shield Graphic
               Center(
-                /*child: CustomPaint(
-                  size: const Size(120, 130),
-                  painter: HexShieldPainter(),
-                ),*/
-                child: Image.asset(
-                    'assets/images/image2.png',
-                  width: 130,
-                  height: 130,
-                ),
-
+                child: context.isAppDark
+                    ? Image.asset(
+                        'assets/images/image2.png',
+                        width: 130,
+                        height: 130,
+                      )
+                    : CustomPaint(
+                        size: const Size(120, 130),
+                        painter: HexShieldPainter(strokeColor: colors.iconPrimary),
+                      ),
               ),
               const SizedBox(height: 32),
 
@@ -48,8 +51,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
               Text(
                 'otp_verification'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -60,8 +63,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: colors.textSecondary,
                       fontSize: 14,
                       height: 1.4,
                     ),
@@ -69,8 +72,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
                       TextSpan(text: '${'enter_six_digit_otp_sent_to'.tr} \n'),
                       TextSpan(
                         text: controller.destination,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -97,8 +100,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
                   children: [
                     Text(
                       'resend_otp_in'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 14,
                       ),
                     ),
@@ -108,8 +111,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
                         controller.canResend.value ? 'resend_code'.tr : controller.formattedTimer,
                         style: TextStyle(
                           color: controller.canResend.value
-                              ? AppColors.textLink
-                              : const Color(0xFF6366F1),
+                              ? colors.textLink
+                              : colors.indicatorActive,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -136,14 +139,15 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
   }
 
   Widget _buildOtpBox(BuildContext context, int index) {
+    final colors = context.appColors;
     return Container(
       width: 48,
       height: 52,
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: colors.inputBg,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: AppColors.inputBorder,
+          color: colors.inputBorder,
           width: 1.2,
         ),
       ),
@@ -152,8 +156,8 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
         focusNode: controller.focusNodes[index],
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: colors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
@@ -185,6 +189,10 @@ class OtpVerifyView extends GetView<OtpVerifyController> {
 
 // Custom Painter for hexagonal shield icon with keyhole inside
 class HexShieldPainter extends CustomPainter {
+  final Color strokeColor;
+
+  const HexShieldPainter({this.strokeColor = Colors.white});
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -240,14 +248,14 @@ class HexShieldPainter extends CustomPainter {
     canvas.drawPath(shieldPath, innerPaint);
 
     final shieldStroke = Paint()
-      ..color = Colors.white
+      ..color = strokeColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     canvas.drawPath(shieldPath, shieldStroke);
 
     // Draw keyhole inside shield
     final keyholeCirclePaint = Paint()
-      ..color = Colors.white
+      ..color = strokeColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset(center.dx, center.dy - 4), 4, keyholeCirclePaint);
 
@@ -262,5 +270,6 @@ class HexShieldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant HexShieldPainter oldDelegate) =>
+      strokeColor != oldDelegate.strokeColor;
 }

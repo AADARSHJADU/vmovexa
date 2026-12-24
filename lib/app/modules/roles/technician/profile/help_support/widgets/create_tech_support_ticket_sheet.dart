@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 class CreateTechSupportTicketSheet extends StatefulWidget {
@@ -154,17 +155,15 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF15151F);
-    const inputBg = Color(0xFF1B1B27);
-    const borderColor = Color(0x22FFFFFF);
+    final tp = context.tech;
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
-      decoration: const BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: tp.sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
         top: 16,
@@ -182,7 +181,7 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: tp.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -202,8 +201,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                       'raise_support_ticket'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: tp.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -213,14 +212,14 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                       'ticket_modal_sub'.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: tp.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white54, size: 22),
+                icon: Icon(Icons.close, color: tp.iconSecondary, size: 22),
                 onPressed: () => Get.back(),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -240,8 +239,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     // Category Selection
                     Text(
                       'category'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: tp.textBody,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -250,21 +249,21 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: inputBg,
+                        color: tp.fieldBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: borderColor),
+                        border: Border.all(color: tp.border),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           isExpanded: true,
-                          dropdownColor: cardBg,
+                          dropdownColor: tp.cardBg,
                           value: _selectedCategory,
                           items: _categories.map((cat) {
                             return DropdownMenuItem(
                               value: cat['value'],
                               child: Text(
                                 cat['key']!.tr,
-                                style: const TextStyle(color: Colors.white, fontSize: 13),
+                                style: TextStyle(color: tp.textPrimary, fontSize: 13),
                               ),
                             );
                           }).toList(),
@@ -279,8 +278,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     // Priority Selection
                     Text(
                       'priority'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: tp.textBody,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -297,10 +296,10 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                               margin: const EdgeInsets.symmetric(horizontal: 3),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               decoration: BoxDecoration(
-                                color: isSel ? col.withOpacity(0.2) : inputBg,
+                                color: isSel ? col.withValues(alpha: 0.2) : tp.fieldBg,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isSel ? col : borderColor,
+                                  color: isSel ? col : tp.border,
                                   width: isSel ? 1.5 : 1,
                                 ),
                               ),
@@ -308,7 +307,7 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                                 child: Text(
                                   (p['label'] as String).tr.toUpperCase(),
                                   style: TextStyle(
-                                    color: isSel ? col : Colors.white60,
+                                    color: isSel ? col : tp.textSecondary,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -324,8 +323,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     // Subject
                     Text(
                       'subject'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: tp.textBody,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -333,24 +332,24 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _subjectController,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(color: tp.textPrimary, fontSize: 13),
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: inputBg,
+                        fillColor: tp.fieldBg,
                         hintText: 'brief_issue_summary'.tr,
-                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                        hintStyle: TextStyle(color: tp.textMuted, fontSize: 13),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: borderColor),
+                          borderSide: BorderSide(color: tp.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: borderColor),
+                          borderSide: BorderSide(color: tp.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppTheme.gradientBlue),
+                          borderSide: BorderSide(color: tp.blue),
                         ),
                       ),
                       validator: (val) {
@@ -365,8 +364,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     // Description
                     Text(
                       'description'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: tp.textBody,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -375,24 +374,24 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                     TextFormField(
                       controller: _descController,
                       maxLines: 4,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(color: tp.textPrimary, fontSize: 13),
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: inputBg,
+                        fillColor: tp.fieldBg,
                         hintText: 'describe_issue_in_detail'.tr,
-                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                        hintStyle: TextStyle(color: tp.textMuted, fontSize: 13),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: borderColor),
+                          borderSide: BorderSide(color: tp.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: borderColor),
+                          borderSide: BorderSide(color: tp.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppTheme.gradientBlue),
+                          borderSide: BorderSide(color: tp.blue),
                         ),
                       ),
                       validator: (val) {
@@ -410,8 +409,8 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                       children: [
                         Text(
                           'attachments'.tr,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: tp.textBody,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -419,12 +418,12 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                         Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.camera_alt_outlined, color: AppTheme.gradientBlue, size: 20),
+                              icon: Icon(Icons.camera_alt_outlined, color: tp.blue, size: 20),
                               onPressed: () => _pickAttachment(ImageSource.camera),
                               tooltip: 'camera'.tr,
                             ),
                             IconButton(
-                              icon: const Icon(Icons.attach_file_rounded, color: AppTheme.gradientPink, size: 20),
+                              icon: Icon(Icons.attach_file_rounded, color: tp.pink, size: 20),
                               onPressed: () => _pickAttachment(ImageSource.gallery),
                               tooltip: 'gallery'.tr,
                             ),
@@ -437,15 +436,15 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gradientBlue),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: tp.blue),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'uploading_attachment'.tr,
-                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                              style: TextStyle(color: tp.textSecondary, fontSize: 11),
                             ),
                           ],
                         ),
@@ -462,7 +461,7 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                                 height: 64,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: borderColor),
+                                  border: Border.all(color: tp.border),
                                   image: DecorationImage(
                                     image: FileImage(_localFiles[idx]),
                                     fit: BoxFit.cover,
@@ -501,7 +500,7 @@ class _CreateTechSupportTicketSheetState extends State<CreateTechSupportTicketSh
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.gradientBlue.withOpacity(0.3),
+                              color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),

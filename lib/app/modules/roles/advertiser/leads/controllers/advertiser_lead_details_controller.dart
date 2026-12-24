@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/api_response_model.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 class AdvertiserLeadDetailsController extends GetxController {
@@ -122,12 +123,7 @@ class AdvertiserLeadDetailsController extends GetxController {
       firstDate: DateTime(2024),
       lastDate: DateTime(2032),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF8B5CF6),
-            surface: Color(0xFF0F172A),
-          ),
-        ),
+        data: ctx.adv.pickerTheme(ctx),
         child: child!,
       ),
     );
@@ -137,12 +133,7 @@ class AdvertiserLeadDetailsController extends GetxController {
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF8B5CF6),
-            surface: Color(0xFF0F172A),
-          ),
-        ),
+        data: ctx.adv.pickerTheme(ctx),
         child: child!,
       ),
     );

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../../data/models/gps_device_model.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/gps_details_controller.dart';
 
 class GpsDetailsView extends GetView<GpsDetailsController> {
@@ -12,8 +12,9 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.device.value == null) {
@@ -21,11 +22,11 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  CircularProgressIndicator(color: p.indigo),
                   const SizedBox(height: 12),
                   Text(
                     'loading_edge_details'.tr,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    style: TextStyle(color: p.textSecondary, fontSize: 12),
                   ),
                 ],
               ),
@@ -34,20 +35,20 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
 
           final d = controller.device.value;
           if (d == null) {
-            return _buildNotFoundState();
+            return _buildNotFoundState(p);
           }
 
           return Column(
             children: [
               // 1. Top Header Bar
-              _buildTopBar(d),
+              _buildTopBar(p, d),
 
               // 2. Scrollable Body
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: controller.fetchDeviceDetails,
-                  color: const Color(0xFF6366F1),
-                  backgroundColor: const Color(0xFF1E293B),
+                  color: p.indigo,
+                  backgroundColor: p.dialogBg,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -55,28 +56,28 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Quick Action Controls (Admin Panel Parity)
-                        _buildActionButtonsStrip(d),
+                        _buildActionButtonsStrip(p, d),
                         const SizedBox(height: 16),
 
                         // 4 Metric Gauges Grid
-                        _buildMetricGaugesGrid(d),
+                        _buildMetricGaugesGrid(p, d),
                         const SizedBox(height: 16),
 
                         // Compute Unit Specifications Box
-                        _buildHardwareSpecsCard(d),
+                        _buildHardwareSpecsCard(p, d),
                         const SizedBox(height: 16),
 
                         // Connected GPS Module & Telemetry Feed
-                        _buildConnectedGpsCard(d),
+                        _buildConnectedGpsCard(p, d),
                         const SizedBox(height: 16),
 
                         // Organization, Fleet & Vehicle Hierarchy Card
-                        _buildOrgAndVehicleCard(d),
+                        _buildOrgAndVehicleCard(p, d),
 
                         // Notes (if present from API)
                         if (d.notes.isNotEmpty) ...[
                           const SizedBox(height: 16),
-                          _buildNotesCard(d),
+                          _buildNotesCard(p, d),
                         ],
 
                         const SizedBox(height: 30),
@@ -93,15 +94,15 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- 1. Top Header Bar ---
-  Widget _buildTopBar(GpsDeviceModel d) {
+  Widget _buildTopBar(FleetOpPalette p, GpsDeviceModel d) {
     final modelText = d.model.isNotEmpty ? d.model : '—';
     final fwText = d.agentVersion.isNotEmpty ? 'v${d.agentVersion}' : '—';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.cardBorder, width: 1.2)),
       ),
       child: Row(
         children: [
@@ -126,8 +127,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                     Flexible(
                       child: Text(
                         d.displayCode,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -136,14 +137,14 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _buildStatusBadge(d.status),
+                    _buildStatusBadge(p, d.status),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${'mac_address_short'.tr} ${d.displayMacOrImei} • ${'make_model_label'.tr}: $modelText • ${'agent_firmware_label'.tr}: $fwText',
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10.5,
                     fontFamily: 'monospace',
                   ),
@@ -154,7 +155,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 22),
             onPressed: controller.fetchDeviceDetails,
             tooltip: 'refresh'.tr,
           ),
@@ -164,7 +165,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- Action Buttons Strip (Matches Admin Panel GpsDeviceDetailsPage.jsx) ---
-  Widget _buildActionButtonsStrip(GpsDeviceModel d) {
+  Widget _buildActionButtonsStrip(FleetOpPalette p, GpsDeviceModel d) {
     final isAssigned = d.isAssigned;
 
     return Wrap(
@@ -214,21 +215,21 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.14),
+                color: p.amberPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.amber.withValues(alpha: 0.45)),
+                border: Border.all(color: p.amber.withValues(alpha: 0.45)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.link_off_rounded, size: 15, color: Colors.amberAccent),
+                  Icon(Icons.link_off_rounded, size: 15, color: p.amberText),
                   const SizedBox(width: 6),
                   Text(
                     'unassign_btn'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.amberAccent,
+                    style: TextStyle(
+                      color: p.amberText,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -245,21 +246,21 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                color: p.redPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.45)),
+                border: Border.all(color: p.red.withValues(alpha: 0.45)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFF87171)),
+                  Icon(Icons.delete_outline_rounded, size: 15, color: p.redText),
                   const SizedBox(width: 5),
                   Text(
                     'delete'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFF87171),
+                    style: TextStyle(
+                      color: p.redText,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -273,7 +274,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- 2. 4 Metric Gauges Grid ---
-  Widget _buildMetricGaugesGrid(GpsDeviceModel d) {
+  Widget _buildMetricGaugesGrid(FleetOpPalette p, GpsDeviceModel d) {
     final isAssigned = d.isAssigned;
     final busLabel = d.vehicle?.busNumber.isNotEmpty == true
         ? d.vehicle!.busNumber
@@ -295,15 +296,17 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
       children: [
         // Gauge 1: Edge Hardware
         _buildGaugeCard(
+          p: p,
           title: 'edge_hardware_label'.tr,
           value: d.model.isNotEmpty ? d.model : '—',
           subtitle: '${'agent_v_prefix'.tr}${d.agentVersion.isNotEmpty ? d.agentVersion : '—'}',
           icon: Icons.memory_rounded,
-          iconColor: const Color(0xFF38BDF8),
+          iconColor: p.cyanText,
         ),
 
         // Gauge 2: Bound Bus
         _buildGaugeCard(
+          p: p,
           title: 'bound_bus_label'.tr,
           value: busLabel,
           subtitle: isAssigned
@@ -312,31 +315,34 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                   : 'live_vehicle_link'.tr)
               : 'ready_for_installation'.tr,
           icon: Icons.directions_bus_rounded,
-          iconColor: isAssigned ? const Color(0xFF10B981) : Colors.amberAccent,
+          iconColor: isAssigned ? p.green : p.amberText,
         ),
 
         // Gauge 3: Connectivity SIM
         _buildGaugeCard(
+          p: p,
           title: 'connectivity_sim_label'.tr,
           value: simText,
           subtitle: 'high_speed_telematics_bus'.tr,
           icon: Icons.network_cell_rounded,
-          iconColor: const Color(0xFFA855F7),
+          iconColor: p.purple,
         ),
 
         // Gauge 4: Local Storage
         _buildGaugeCard(
+          p: p,
           title: 'local_storage_label'.tr,
           value: '${d.storageUsedGb} / ${d.storageTotalGb} ${'gb_unit'.tr}',
           subtitle: 'storage_healthy_label'.tr,
           icon: Icons.storage_rounded,
-          iconColor: const Color(0xFF10B981),
+          iconColor: p.green,
         ),
       ],
     );
   }
 
   Widget _buildGaugeCard({
+    required FleetOpPalette p,
     required String title,
     required String value,
     required String subtitle,
@@ -346,9 +352,10 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,8 +367,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -374,8 +381,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
             ),
@@ -396,7 +403,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- 3. Compute Unit Specifications Box ---
-  Widget _buildHardwareSpecsCard(GpsDeviceModel d) {
+  Widget _buildHardwareSpecsCard(FleetOpPalette p, GpsDeviceModel d) {
     final simData = d.network.isNotEmpty
         ? d.network
         : (d.sim.isNotEmpty ? d.sim : '—');
@@ -404,9 +411,10 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,8 +434,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               Expanded(
                 child: Text(
                   'compute_unit_spec'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -439,14 +447,14 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(7),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.border),
                 ),
                 child: Text(
                   d.displayCode,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 10.5,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.bold,
@@ -460,7 +468,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
           const SizedBox(height: 8),
           Text(
             'compute_unit_spec_desc'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
 
@@ -472,24 +480,28 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             mainAxisSpacing: 10,
             childAspectRatio: 2.15,
             children: [
-              _buildSpecItem('box_serial_label'.tr, d.displayCode, isMono: true),
+              _buildSpecItem(p, 'box_serial_label'.tr, d.displayCode, isMono: true),
               _buildSpecItem(
+                p,
                 'mac_address_label'.tr,
                 d.displayMacOrImei,
                 isMono: true,
-                onCopy: () => _copyToClipboard(d.displayMacOrImei),
+                onCopy: () => _copyToClipboard(p, d.displayMacOrImei),
               ),
               _buildSpecItem(
+                p,
                 'hw_arch_label'.tr,
                 d.model.isNotEmpty ? d.model : '—',
               ),
               _buildSpecItem(
+                p,
                 'agent_firmware_label'.tr,
                 d.agentVersion.isNotEmpty ? 'v${d.agentVersion}' : '—',
                 isMono: true,
               ),
-              _buildSpecItem('sim_mobile_data_label'.tr, simData),
+              _buildSpecItem(p, 'sim_mobile_data_label'.tr, simData),
               _buildSpecItem(
+                p,
                 'storage_allocated_label'.tr,
                 '${d.storageUsedGb} / ${d.storageTotalGb} ${'gb_unit'.tr}',
               ),
@@ -500,13 +512,13 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     );
   }
 
-  Widget _buildSpecItem(String label, String val, {bool isMono = false, VoidCallback? onCopy}) {
+  Widget _buildSpecItem(FleetOpPalette p, String label, String val, {bool isMono = false, VoidCallback? onCopy}) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,8 +530,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
@@ -529,7 +541,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
               if (onCopy != null && val != '—')
                 InkWell(
                   onTap: onCopy,
-                  child: const Icon(Icons.copy_rounded, color: Color(0xFF64748B), size: 12),
+                  child: Icon(Icons.copy_rounded, color: p.iconMuted, size: 12),
                 ),
             ],
           ),
@@ -537,7 +549,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
           Text(
             val,
             style: TextStyle(
-              color: Colors.white,
+              color: p.textPrimary,
               fontSize: 12,
               fontFamily: isMono ? 'monospace' : null,
               fontWeight: FontWeight.bold,
@@ -550,7 +562,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- 4. Connected GPS Module & Telemetry Feed (Real API values only, NO fake coords) ---
-  Widget _buildConnectedGpsCard(GpsDeviceModel d) {
+  Widget _buildConnectedGpsCard(FleetOpPalette p, GpsDeviceModel d) {
     final hasLat = d.latestLatitude != null;
     final hasLng = d.latestLongitude != null;
     final hasSpd = d.latestSpeed != null;
@@ -562,22 +574,23 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.gps_fixed_rounded, color: Colors.amberAccent, size: 18),
+              Icon(Icons.gps_fixed_rounded, color: p.amberText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'connected_gps_telemetry'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -591,9 +604,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                 children: [
                   CircleAvatar(
                     radius: 3.5,
-                    backgroundColor: d.hasLiveTelemetry
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF64748B),
+                    backgroundColor: d.hasLiveTelemetry ? p.green : p.textMuted,
                   ),
                   const SizedBox(width: 5),
                   Text(
@@ -601,9 +612,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                         ? 'gps_connected_desc'.tr
                         : 'awaiting_telemetry'.tr,
                     style: TextStyle(
-                      color: d.hasLiveTelemetry
-                          ? const Color(0xFF34D399)
-                          : const Color(0xFF94A3B8),
+                      color: d.hasLiveTelemetry ? p.greenText : p.textSecondary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -615,31 +624,34 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
           const SizedBox(height: 6),
           Text(
             'connected_gps_telemetry_desc'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 12),
 
           Row(
             children: [
               _buildTelemetryCell(
+                p: p,
                 title: 'latest_latitude_label'.tr,
                 value: lat,
                 sub: hasLat ? 'live_gnss_lock'.tr : 'no_data_label'.tr,
-                subColor: hasLat ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                subColor: hasLat ? p.green : p.textMuted,
               ),
               const SizedBox(width: 8),
               _buildTelemetryCell(
+                p: p,
                 title: 'latest_longitude_label'.tr,
                 value: lng,
                 sub: hasLng ? 'transit_zone_label'.tr : 'no_data_label'.tr,
-                subColor: hasLng ? const Color(0xFF38BDF8) : const Color(0xFF64748B),
+                subColor: hasLng ? p.cyanText : p.textMuted,
               ),
               const SizedBox(width: 8),
               _buildTelemetryCell(
+                p: p,
                 title: 'gps_speed_label'.tr,
                 value: spd,
                 sub: hasSpd ? 'active_telemetry_label'.tr : 'no_data_label'.tr,
-                subColor: hasSpd ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                subColor: hasSpd ? p.green : p.textMuted,
               ),
             ],
           ),
@@ -649,6 +661,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   Widget _buildTelemetryCell({
+    required FleetOpPalette p,
     required String title,
     required String value,
     required String sub,
@@ -658,17 +671,17 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: p.fieldBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFF1E293B)),
+          border: Border.all(color: p.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title.toUpperCase(),
-              style: const TextStyle(
-                color: Color(0xFF64748B),
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 8.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -678,8 +691,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             const SizedBox(height: 3),
             Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
@@ -701,7 +714,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- 5. Organization, Fleet & Vehicle Context Card (Admin Panel Exact Parity) ---
-  Widget _buildOrgAndVehicleCard(GpsDeviceModel d) {
+  Widget _buildOrgAndVehicleCard(FleetOpPalette p, GpsDeviceModel d) {
     final isAssigned = d.isAssigned;
     final veh = d.vehicle;
 
@@ -721,8 +734,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             flex: 2,
             child: Text(
               label.toUpperCase(),
-              style: const TextStyle(
-                color: Color(0xFF64748B),
+              style: TextStyle(
+                color: p.textMuted,
                 fontSize: 9.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -735,8 +748,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             flex: 3,
             child: Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -752,22 +765,23 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.hub_rounded, color: Color(0xFF38BDF8), size: 18),
+              Icon(Icons.hub_rounded, color: p.cyanText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'org_hierarchy_label'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -776,7 +790,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                 ),
               ),
               const SizedBox(width: 8),
-              _buildContextBadge(isAssigned),
+              _buildContextBadge(p, isAssigned),
             ],
           ),
 
@@ -786,21 +800,21 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: p.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 buildInfoRow('tenant_organization_label'.tr, orgValue),
                 const SizedBox(height: 8),
-                const Divider(height: 1, color: Color(0xFF1E293B)),
+                Divider(height: 1, color: p.divider),
                 const SizedBox(height: 8),
                 buildInfoRow('fleet_operator_label'.tr, fleetValue),
                 if (depotName.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Divider(height: 1, color: Color(0xFF1E293B)),
+                  Divider(height: 1, color: p.divider),
                   const SizedBox(height: 8),
                   buildInfoRow('home_depot_label'.tr, depotValue),
                 ],
@@ -815,17 +829,17 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: p.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'installed_on_bus_label'.tr.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -835,8 +849,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                     veh?.busNumber.isNotEmpty == true
                         ? veh!.busNumber
                         : '${'bus_hash_prefix'.tr}${d.vehicleId}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -845,7 +859,7 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                     const SizedBox(height: 2),
                     Text(
                       '${veh.model.isNotEmpty ? veh.model : 'transit_bus_fallback'.tr}${veh.vin.isNotEmpty ? ' • ${veh.vin}' : ''}',
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 11.5),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -887,8 +901,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                     child: OutlinedButton(
                       onPressed: controller.goToAssign,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFF334155)),
+                        foregroundColor: p.textPrimary,
+                        side: BorderSide(color: p.borderStrong),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
@@ -906,8 +920,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                     child: OutlinedButton(
                       onPressed: controller.handleUnassign,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFF87171),
-                        side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.45)),
+                        foregroundColor: p.redText,
+                        side: BorderSide(color: p.red.withValues(alpha: 0.45)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
@@ -924,17 +938,17 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.1),
+                color: p.amberPillBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.withValues(alpha: 0.35)),
+                border: Border.all(color: p.amber.withValues(alpha: 0.35)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'ready_for_installation'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFFDE68A),
+                    style: TextStyle(
+                      color: p.amberText,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -942,8 +956,8 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
                   const SizedBox(height: 6),
                   Text(
                     'spare_edge_install_desc'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFFCD34D),
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11.5,
                       height: 1.4,
                     ),
@@ -983,44 +997,46 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     );
   }
 
-  Widget _buildNotesCard(GpsDeviceModel d) {
+  Widget _buildNotesCard(FleetOpPalette p, GpsDeviceModel d) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.notes_rounded, color: Colors.amberAccent, size: 18),
+              Icon(Icons.notes_rounded, color: p.amberText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'install_hardware_notes'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             d.notes,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4),
+            style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.4),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildContextBadge(bool isAssigned) {
-    final color = isAssigned ? const Color(0xFF10B981) : Colors.amberAccent;
+  Widget _buildContextBadge(FleetOpPalette p, bool isAssigned) {
+    final color = isAssigned ? p.greenText : p.amberText;
+    final bg = isAssigned ? p.greenPillBg : p.amberPillBg;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: bg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
@@ -1032,32 +1048,32 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
   }
 
   // --- Status Badge (matches Admin Panel GpsDeviceDetailsPage.jsx L11-33) ---
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(FleetOpPalette p, String status) {
     final s = status.toLowerCase();
-    Color bg = const Color(0xFF1E293B);
-    Color fg = const Color(0xFF94A3B8);
-    Color border = const Color(0xFF334155);
+    Color bg = p.elevatedBg;
+    Color fg = p.textSecondary;
+    Color border = p.border;
     String label = status.isNotEmpty ? status : 'standby_label'.tr;
 
     if (s == 'online' || s == 'available' || s == 'active') {
-      bg = const Color(0xFF10B981).withValues(alpha: 0.15);
-      fg = const Color(0xFF34D399);
-      border = const Color(0xFF10B981).withValues(alpha: 0.4);
+      bg = p.greenPillBg;
+      fg = p.greenText;
+      border = p.green.withValues(alpha: 0.4);
       label = 'online_active_label'.tr;
     } else if (s == 'offline') {
-      bg = const Color(0xFF1E293B);
-      fg = const Color(0xFF94A3B8);
-      border = const Color(0xFF334155);
+      bg = p.elevatedBg;
+      fg = p.textSecondary;
+      border = p.border;
       label = 'offline'.tr;
     } else if (s == 'maintenance') {
-      bg = Colors.amber.withValues(alpha: 0.15);
-      fg = Colors.amberAccent;
-      border = Colors.amber.withValues(alpha: 0.4);
+      bg = p.amberPillBg;
+      fg = p.amberText;
+      border = p.amber.withValues(alpha: 0.4);
       label = 'in_maintenance'.tr;
     } else if (s == 'error') {
-      bg = const Color(0xFFEF4444).withValues(alpha: 0.15);
-      fg = const Color(0xFFF87171);
-      border = const Color(0xFFEF4444).withValues(alpha: 0.4);
+      bg = p.redPillBg;
+      fg = p.redText;
+      border = p.red.withValues(alpha: 0.4);
       label = 'hardware_error_label'.tr;
     }
 
@@ -1080,23 +1096,23 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     );
   }
 
-  Widget _buildNotFoundState() {
+  Widget _buildNotFoundState(FleetOpPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.amberAccent, size: 48),
+            Icon(Icons.error_outline_rounded, color: p.amberText, size: 48),
             const SizedBox(height: 16),
             Text(
               'edge_device_not_found'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               'edge_device_not_found_desc'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              style: TextStyle(color: p.textMuted, fontSize: 13),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -1122,15 +1138,15 @@ class GpsDetailsView extends GetView<GpsDetailsController> {
     );
   }
 
-  void _copyToClipboard(String text) {
+  void _copyToClipboard(FleetOpPalette p, String text) {
     if (text.isEmpty || text == '—') return;
     Clipboard.setData(ClipboardData(text: text));
     Get.snackbar(
       'copied'.tr,
       'copied_value_msg'.trParams({'value': text}),
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xFF1E293B),
-      colorText: Colors.white,
+      backgroundColor: p.dialogBg,
+      colorText: p.textPrimary,
       duration: const Duration(seconds: 1),
     );
   }

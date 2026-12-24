@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/driver_support_history_controller.dart';
 import '../model/help_support_models.dart';
@@ -7,15 +8,11 @@ import '../model/help_support_models.dart';
 class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
   const DriverSupportHistoryView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x1AFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: controller.openRaiseTicketModal,
         backgroundColor: Colors.transparent,
@@ -27,7 +24,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
             borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.gradientBlue.withOpacity(0.4),
+                color: AppTheme.gradientBlue.withValues(alpha: 0.4),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -54,18 +51,18 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
         child: Column(
           children: [
             // Header
-            _buildHeader(),
+            _buildHeader(p),
             const SizedBox(height: 12),
 
             // Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildSearchBar(),
+              child: _buildSearchBar(p),
             ),
             const SizedBox(height: 12),
 
             // Filter Tabs with AppTheme.primaryGradient for active tab
-            _buildTabs(),
+            _buildTabs(p),
             const SizedBox(height: 12),
 
             // Tickets List
@@ -83,12 +80,12 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.confirmation_number_outlined, color: Colors.white24, size: 54),
+                        Icon(Icons.confirmation_number_outlined, color: p.iconMuted, size: 54),
                         const SizedBox(height: 12),
                         Text(
                           'no_tickets_found'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
@@ -96,7 +93,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                         const SizedBox(height: 4),
                         Text(
                           'no_tickets_found_sub'.tr,
-                          style: const TextStyle(color: Colors.white38, fontSize: 12),
+                          style: TextStyle(color: p.textSubtle, fontSize: 12),
                         ),
                       ],
                     ),
@@ -105,14 +102,14 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
 
                 return RefreshIndicator(
                   color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView.separated(
                     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80, top: 4),
                     itemCount: tickets.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      return _buildTicketCard(tickets[index]);
+                      return _buildTicketCard(tickets[index], p);
                     },
                   ),
                 );
@@ -125,7 +122,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -135,11 +132,12 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
             ),
           ),
           const SizedBox(width: 12),
@@ -151,8 +149,8 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                   'support_ticket_history'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -161,7 +159,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                   'support_ticket_history_sub'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
               ],
             ),
@@ -172,24 +170,25 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
   }
 
   // ---------------- Search Bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: TextField(
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           border: InputBorder.none,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           hintText: 'search_tickets_hint'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+          hintStyle: TextStyle(color: p.textSubtle, fontSize: 12.5),
+          prefixIcon: Icon(Icons.search, color: p.textSubtle, size: 20),
           prefixIconConstraints: const BoxConstraints(minWidth: 30, minHeight: 20),
         ),
       ),
@@ -197,7 +196,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
   }
 
   // ---------------- Filter Tabs with AppTheme.primaryGradient ----------------
-  Widget _buildTabs() {
+  Widget _buildTabs(DriverPalette p) {
 
       final tabs = [
         {'key': 'All', 'label': 'all'.tr, 'count': controller.countAll},
@@ -214,12 +213,6 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
           itemCount: tabs.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
-            // final t = tabs[index];
-            // final key = t['key'] as String;
-            // final label = t['label'] as String;
-            // final count = t['count'] as int;
-            // final isSelected = controller.activeTab.value == key;
-
             return Obx((){
               final t = tabs[index];
               final key = t['key'] as String;
@@ -233,15 +226,15 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : kBorder,
+                      color: isSelected ? Colors.transparent : p.border,
                     ),
                     boxShadow: isSelected
                         ? [
                       BoxShadow(
-                        color: AppTheme.gradientBlue.withOpacity(0.3),
+                        color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -253,7 +246,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white60,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -263,14 +256,14 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Colors.white.withOpacity(0.25)
-                              : Colors.white.withOpacity(0.08),
+                              ? Colors.white.withValues(alpha: 0.25)
+                              : p.subtleOverlay,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '$count',
                           style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -288,15 +281,16 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
   }
 
   // ---------------- Ticket Card ----------------
-  Widget _buildTicketCard(DriverSupportTicketModel ticket) {
+  Widget _buildTicketCard(DriverSupportTicketModel ticket, DriverPalette p) {
     return GestureDetector(
       onTap: () => controller.openTicketDetails(ticket),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,8 +300,8 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
               children: [
                 Text(
                   ticket.code,
-                  style: const TextStyle(
-                    color: AppTheme.gradientBlue,
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -316,12 +310,12 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: p.subtleOverlay,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     _getCategoryLabel(ticket.category),
-                    style: const TextStyle(color: Colors.white70, fontSize: 10),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -329,9 +323,9 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: ticket.statusColor.withOpacity(0.15),
+                    color: ticket.statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: ticket.statusColor.withOpacity(0.3)),
+                    border: Border.all(color: ticket.statusColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     _getStatusLabel(ticket.status),
@@ -352,20 +346,23 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  ticket.subject,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    ticket.subject,
+                    style: TextStyle(
+                      color: p.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: ticket.priorityColor.withOpacity(0.15),
+                    color: ticket.priorityColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -385,7 +382,7 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
             if (ticket.description.isNotEmpty)
               Text(
                 ticket.description,
-                style: const TextStyle(color: Colors.white60, fontSize: 11.5, height: 1.3),
+                style: TextStyle(color: p.textSecondary, fontSize: 11.5, height: 1.3),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -398,14 +395,14 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.access_time_rounded, color: Colors.white38, size: 13),
+                      Icon(Icons.access_time_rounded, color: p.textSubtle, size: 13),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           ticket.createdAt ?? 'recently'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                          style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                         ),
                       ),
                     ],
@@ -419,14 +416,14 @@ class DriverSupportHistoryView extends GetView<DriverSupportHistoryController> {
                       'view_conversation'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.gradientBlue,
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_ios, color: AppTheme.gradientBlue, size: 10),
+                    Icon(Icons.arrow_forward_ios, color: p.blueText, size: 10),
                   ],
                 ),
               ],

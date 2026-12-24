@@ -6,17 +6,18 @@ class Step2MapWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: double.infinity,
       height: 280,
       margin: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F1018),
+        color: colors.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.5),
+        border: Border.all(color: colors.cardBorder, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.5),
+            color: colors.shadowColor,
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -29,7 +30,7 @@ class Step2MapWidget extends StatelessWidget {
             // Grid background pattern
             CustomPaint(
               size: const Size(double.infinity, 280),
-              painter: GridPainter(),
+              painter: GridPainter(gridColor: colors.cardBorder),
             ),
 
             // Route path painter
@@ -47,7 +48,7 @@ class Step2MapWidget extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF1D4ED8).withOpacity(0.3),
+                  color: const Color(0xFF1D4ED8).withValues(alpha: 0.3),
                   border: Border.all(color: const Color(0xFF3B82F6), width: 6),
                 ),
               ),
@@ -86,12 +87,12 @@ class Step2MapWidget extends StatelessWidget {
                 width: 170,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF14151F).withOpacity(0.95),
+                  color: colors.surface.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF2A2D3F), width: 1.2),
+                  border: Border.all(color: colors.cardBorder, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.4),
+                      color: colors.shadowColor,
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -102,13 +103,13 @@ class Step2MapWidget extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
-                      children: const [
-                        Icon(Icons.directions_bus, color: Colors.white70, size: 18),
-                        SizedBox(width: 8),
+                      children: [
+                        Icon(Icons.directions_bus, color: colors.iconSecondary, size: 18),
+                        const SizedBox(width: 8),
                         Text(
                           'MH12AB1234',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: colors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -117,13 +118,13 @@ class Step2MapWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Row(
-                      children: const [
-                        Icon(Icons.speed, color: Colors.white70, size: 18),
-                        SizedBox(width: 8),
+                      children: [
+                        Icon(Icons.speed, color: colors.iconSecondary, size: 18),
+                        const SizedBox(width: 8),
                         Text(
                           '48 km/h',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: colors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -136,16 +137,16 @@ class Step2MapWidget extends StatelessWidget {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.accentGreen,
+                            color: colors.accentGreen,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'On Route',
                           style: TextStyle(
-                            color: AppColors.accentGreen,
+                            color: colors.accentGreen,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -164,10 +165,14 @@ class Step2MapWidget extends StatelessWidget {
 }
 
 class GridPainter extends CustomPainter {
+  final Color gridColor;
+
+  const GridPainter({required this.gridColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF1A1C2A).withOpacity(0.5)
+      ..color = gridColor.withValues(alpha: 0.5)
       ..strokeWidth = 1.0;
 
     const double step = 30.0;
@@ -180,7 +185,8 @@ class GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant GridPainter oldDelegate) =>
+      gridColor != oldDelegate.gridColor;
 }
 
 class RoutePathPainter extends CustomPainter {

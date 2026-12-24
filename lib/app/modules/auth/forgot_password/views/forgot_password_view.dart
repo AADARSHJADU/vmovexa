@@ -4,6 +4,7 @@ import '../controllers/forgot_password_controller.dart';
 import '../../../../widgets/custom_back_button.dart';
 import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/custom_button.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../theme/app_colors.dart';
 
 class ForgotPasswordView extends GetView<ForgotPasswordController> {
@@ -11,34 +12,40 @@ class ForgotPasswordView extends GetView<ForgotPasswordController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Top Bar with Back Button
+              // Top Bar with Back Button & Theme Toggle
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   CustomBackButton(),
+                  ThemeToggleButton(),
                 ],
               ),
               const SizedBox(height: 50),
 
               // Neon Lock & Letter Graphic
               Center(
-                /*child: CustomPaint(
-                  size: const Size(120, 120),
-                  painter: ForgotPasswordIconPainter(),
-                ),*/
-                child: Image.asset(
-                  'assets/images/image3.png',
-                  width: 130,
-                  height: 130,
-                ),
+                child: context.isAppDark
+                    ? Image.asset(
+                        'assets/images/image3.png',
+                        width: 130,
+                        height: 130,
+                      )
+                    : CustomPaint(
+                        size: const Size(120, 120),
+                        painter: ForgotPasswordIconPainter(
+                          lockColor: colors.iconPrimary,
+                          envelopeColor: colors.accentCyan,
+                        ),
+                      ),
               ),
               const SizedBox(height: 36),
 
@@ -46,8 +53,8 @@ class ForgotPasswordView extends GetView<ForgotPasswordController> {
               Text(
                 'forgot_password'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -58,8 +65,8 @@ class ForgotPasswordView extends GetView<ForgotPasswordController> {
                 child: Text(
                   'reset_password_sub'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 14,
                     height: 1.4,
                   ),
@@ -91,8 +98,8 @@ class ForgotPasswordView extends GetView<ForgotPasswordController> {
                 onTap: controller.backToLogin,
                 child: Text(
                   'back_to_login'.tr,
-                  style: const TextStyle(
-                    color: AppColors.textLink,
+                  style: TextStyle(
+                    color: colors.textLink,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -108,6 +115,14 @@ class ForgotPasswordView extends GetView<ForgotPasswordController> {
 
 // Custom Painter for circular lock & envelope icon with purple/cyan gradient
 class ForgotPasswordIconPainter extends CustomPainter {
+  final Color lockColor;
+  final Color envelopeColor;
+
+  const ForgotPasswordIconPainter({
+    this.lockColor = Colors.white,
+    this.envelopeColor = const Color(0xFF06B6D4),
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -138,7 +153,7 @@ class ForgotPasswordIconPainter extends CustomPainter {
     // Draw lock & letter inside
     // Lock base
     final lockPaint = Paint()
-      ..color = Colors.white
+      ..color = lockColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -162,7 +177,7 @@ class ForgotPasswordIconPainter extends CustomPainter {
 
     // Envelope/Mail shape overlaid on bottom-right
     final envelopePaint = Paint()
-      ..color = const Color(0xFF06B6D4) // Cyan
+      ..color = envelopeColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -185,5 +200,7 @@ class ForgotPasswordIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant ForgotPasswordIconPainter oldDelegate) =>
+      lockColor != oldDelegate.lockColor ||
+      envelopeColor != oldDelegate.envelopeColor;
 }

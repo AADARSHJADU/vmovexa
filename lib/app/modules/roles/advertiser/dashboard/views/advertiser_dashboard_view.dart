@@ -5,7 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/widgets/theme_toggle_button.dart';
+import '../../utils/advertiser_palette.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../../../../../routes/app_routes.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
@@ -24,10 +25,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
       key: controller.scaffoldKey,
       drawer: const AdvertiserDrawerWidget(),
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           switch (controller.selectedNavIndex.value) {
@@ -48,10 +50,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       ),
       bottomNavigationBar: Obx(() {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.cardBg,
+          decoration: BoxDecoration(
+            color: p.cardBg,
             border: Border(
-              top: BorderSide(color: AppColors.cardBorder, width: 1.2),
+              top: BorderSide(color: p.cardBorder, width: 1.2),
             ),
           ),
           child: BottomNavigationBar(
@@ -60,7 +62,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             backgroundColor: Colors.transparent,
             type: BottomNavigationBarType.fixed,
             selectedItemColor: const Color(0xFF8B5CF6),
-            unselectedItemColor: AppColors.textMuted,
+            unselectedItemColor: p.textMuted,
             selectedFontSize: 9.5,
             unselectedFontSize: 9.5,
             items: [
@@ -152,6 +154,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // HOME / OVERVIEW TAB (Index 0) - Real API
   // ==========================================
   Widget _buildHomeTab() {
+    final p = Get.context!.adv;
     return Column(
       children: [
         // Top App Bar
@@ -161,19 +164,21 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
+                icon: Icon(Icons.menu_rounded, color: p.iconPrimary, size: 28),
                 onPressed: controller.openDrawer,
               ),
               Image.asset('assets/app_logo/newLogo.png', width: 140, height: 38),
               Row(
                 children: [
+                  const ThemeToggleButton(compact: true),
+                  const SizedBox(width: 4),
                   Obx(() {
                     final count = controller.unreadNotificationCount.value;
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 24),
+                          icon: Icon(Icons.notifications_none_rounded, color: p.iconPrimary, size: 24),
                           onPressed: () async {
                             await Get.toNamed(Routes.ADVERTISER_NOTIFICATIONS);
                             controller.fetchUnreadNotificationCount();
@@ -194,7 +199,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                   color: const Color(0xFFEF4444),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: const Color(0xFF0F172A),
+                                    color: p.bg,
                                     width: 1.5,
                                   ),
                                   boxShadow: [
@@ -276,7 +281,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           child: RefreshIndicator(
             onRefresh: () => controller.loadDashboardData(isRefresh: true),
             color: const Color(0xFF6366F1),
-            backgroundColor: AppColors.cardBg,
+            backgroundColor: p.cardBg,
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -325,6 +330,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildDashboardHeader() {
+    final p = Get.context!.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -338,13 +344,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 children: [
                   Text(
                     'welcome_back'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    style: TextStyle(color: p.textMuted, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${controller.greetingName}!',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       letterSpacing: -0.5,
@@ -352,7 +358,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   ),
                   const SizedBox(height: 2),
                   Text('transit_display_telemetry_sub'.tr,
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
@@ -363,7 +369,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: controller.isMqttConnected
@@ -392,8 +398,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: controller.isMqttConnected
-                              ? const Color(0xFF34D399)
-                              : const Color(0xFFF87171),
+                              ? p.greenText
+                              : p.redText,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -422,13 +428,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               height: 42,
               width: 42,
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
               child: IconButton(
                 padding: EdgeInsets.zero,
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 20),
                 onPressed: () => controller.loadDashboardData(isRefresh: true),
               ),
             ),
@@ -487,13 +494,15 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     required Color iconColor,
     required Color bgColor,
   }) {
+    final p = Get.context!.adv;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,8 +513,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
@@ -530,8 +539,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 24,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
@@ -542,8 +551,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           const SizedBox(height: 4),
           Text(
             sub,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
             ),
@@ -556,12 +565,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildPerformanceSection() {
+    final p = Get.context!.adv;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -577,8 +588,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       'campaign_performance'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -591,7 +602,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.textMuted,
+                        color: p.textMuted,
                         fontSize: 10,
                       ),
                     ),
@@ -615,8 +626,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   '${'analytics'.tr} ›',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF818CF8),
+                  style: TextStyle(
+                    color: p.indigoText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -658,10 +669,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               child: Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.bar_chart_rounded, color: AppColors.textMuted, size: 36),
+                    Icon(Icons.bar_chart_rounded, color: p.textMuted, size: 36),
                     const SizedBox(height: 8),
                     Text('no_telemetry_7days'.tr,
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
                     ),
                   ],
                 ),
@@ -672,9 +683,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.55),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -709,8 +720,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               children: [
                                 Text(
                                   controller.formatCount(val),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: p.textBody,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -726,7 +737,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     height: trackHeight,
                                     padding: const EdgeInsets.all(2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF1E293B),
+                                      color: p.elevatedBg,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     alignment: Alignment.bottomCenter,
@@ -743,8 +754,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                 const SizedBox(height: 6),
                                 Text(
                                   date,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
+                                  style: TextStyle(
+                                    color: p.textSecondary,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -765,7 +776,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             Center(
               child: Text(
                 'daily_impressions_fleet_sub'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                style: TextStyle(color: p.textMuted, fontSize: 10),
               ),
             ),
           ],
@@ -775,12 +786,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildQuickActions() {
+    final p = Get.context!.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'quick_actions'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         SingleChildScrollView(
@@ -835,14 +847,16 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final p = Get.context!.adv;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -852,8 +866,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -864,6 +878,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     );
   }
   Widget _buildRecentCampaignsHeader() {
+    final p = Get.context!.adv;
     return Row(
       children: [
         Expanded(
@@ -871,8 +886,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             'recent_campaigns'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -895,8 +910,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
             '${'view_all'.tr} ›',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF818CF8),
+            style: TextStyle(
+              color: p.indigoText,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -928,27 +943,29 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }*/
 
   Widget _buildRecentCampaigns() {
+    final p = Get.context!.adv;
     final list = controller.recentCampaigns;
     if (list.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
-            const Icon(Icons.campaign_outlined, color: AppColors.textMuted, size: 40),
+            Icon(Icons.campaign_outlined, color: p.textMuted, size: 40),
             const SizedBox(height: 8),
             Text(
               'no_campaigns_found'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text('create_first_campaign_transit'.tr,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+              style: TextStyle(color: p.textSecondary, fontSize: 10),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 14),
@@ -970,15 +987,17 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildRecentCampaignCard(CampaignModel c) {
+    final p = Get.context!.adv;
     return GestureDetector(
       onTap: () => controller.goToCampaignDetails(c),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -999,8 +1018,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 children: [
                   Text(
                     c.displayTitle,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1010,8 +1029,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const SizedBox(height: 3),
                   Text(
                     '${c.displayCode} · ${c.dateRangeText}',
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1031,8 +1050,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     '${'budget_label'.tr}: ${c.formattedBudget}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1143,9 +1162,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   minWidth: 40,
                   minHeight: 40,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.menu_rounded,
-                  color: Colors.white,
+                  color: Get.context!.adv.iconPrimary,
                   size: 28,
                 ),
                 onPressed: controller.openDrawer,
@@ -1158,8 +1177,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   'lifecycle_and_flow'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Get.context!.adv.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1174,9 +1193,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   minWidth: 40,
                   minHeight: 40,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
-                  color: Colors.white,
+                  color: Get.context!.adv.iconPrimary,
                   size: 22,
                 ),
                 onPressed: () => controller.loadDashboardData(
@@ -1190,7 +1209,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         Expanded(
           child: RefreshIndicator(
             color: const Color(0xFF8B5CF6),
-            backgroundColor: const Color(0xFF1E293B),
+            backgroundColor: Get.context!.adv.cardBg,
             onRefresh: () => controller.loadDashboardData(isRefresh: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -1203,8 +1222,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     children: [
                       Text(
                         'lifecycle_board_sub'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: Get.context!.adv.textSecondary,
                           fontSize: 11.5,
                           height: 1.35,
                         ),
@@ -1289,8 +1308,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           'campaigns_by_stage_hdr'.tr,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: Get.context!.adv.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1304,18 +1323,18 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
+                            color: Get.context!.adv.elevatedBg,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: AppColors.cardBorder,
+                              color: Get.context!.adv.cardBorder,
                             ),
                           ),
                           child: Text(
                             '${controller.lifecycleCampaigns.length} ${'campaigns_suffix'.tr}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF818CF8),
+                            style: TextStyle(
+                              color: Get.context!.adv.indigoText,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1405,6 +1424,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 
                       // Rx values are read inside this Obx's own builder
                       return Obx(() {
+                        final p = Get.context!.adv;
                         final isSelected = controller.activeLifecycleStage.value == key;
                         final count = controller.getCountForStage(key);
 
@@ -1414,18 +1434,19 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                             decoration: BoxDecoration(
                               gradient: isSelected ? AppTheme.primaryGradient : null,
-                              color: isSelected ? null : AppColors.cardBg,
+                              color: isSelected ? null : p.cardBg,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                                color: isSelected ? Colors.transparent : p.cardBorder,
                               ),
+                              boxShadow: isSelected ? null : p.cardShadows,
                             ),
                             child: Row(
                               children: [
                                 Text(
                                   label,
                                   style: TextStyle(
-                                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                                    color: isSelected ? Colors.white : p.textSecondary,
                                     fontSize: 11,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                   ),
@@ -1436,13 +1457,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? Colors.white.withValues(alpha: 0.25)
-                                        : Colors.black.withValues(alpha: 0.3),
+                                        : p.elevatedBg,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     '$count',
                                     style: TextStyle(
-                                      color: isSelected ? Colors.white : AppColors.textMuted,
+                                      color: isSelected ? Colors.white : p.textMuted,
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1461,28 +1482,30 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 
                 // 4. Campaigns List for current stage
                 Obx(() {
+                  final p = Get.context!.adv;
                   final list = controller.lifecycleCampaigns;
                   if (list.isEmpty) {
                     return Container(
                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBg,
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
+                        boxShadow: p.cardShadows,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.rocket_launch_outlined, color: AppColors.textMuted, size: 44),
+                          Icon(Icons.rocket_launch_outlined, color: p.textMuted, size: 44),
                           const SizedBox(height: 10),
                           Text(
                             'no_campaigns_in_stage_msg'.trParams({'stage': _stageDisplayLabel(controller.activeLifecycleStage.value)}),
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text('select_another_stage_sub'.tr,
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            style: TextStyle(color: p.textMuted, fontSize: 11),
                           ),
                         ],
                       ),
@@ -1511,6 +1534,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildLifecycleCampaignCard(CampaignModel c) {
+    final p = Get.context!.adv;
     final bool isPaid = c.isPaid;
     final String stage = c.stageOf;
 
@@ -1518,9 +1542,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1532,7 +1557,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               Expanded(
                 child: Text(
                   c.displayTitle,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1562,7 +1587,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: isPaid ? const Color(0xFF10B981).withValues(alpha: 0.15) : const Color(0xFFEF4444).withValues(alpha: 0.15),
+                        color: isPaid ? p.greenPillBg : p.redPillBg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: isPaid ? const Color(0xFF10B981).withValues(alpha: 0.4) : const Color(0xFFEF4444).withValues(alpha: 0.4),
@@ -1573,7 +1598,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: isPaid ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                          color: isPaid ? p.greenText : p.redText,
                           fontSize: 8.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1589,8 +1614,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           // Code
           Text(
             c.displayCode,
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
+            style: TextStyle(
+              color: p.textSecondary,
               fontFamily: 'monospace',
               fontSize: 10,
               fontWeight: FontWeight.bold,
@@ -1613,7 +1638,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       '${'budget_label'.tr}: ${c.formattedTotalPayable}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 10.5, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -1628,7 +1653,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       '${'spent_prefix'.tr}: ${c.formatInrAmount(c.stats?.spend ?? 0)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: p.textBody, fontSize: 10, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -1643,7 +1668,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       '${NumberFormat.decimalPattern('en_IN').format(num.tryParse(c.impressionsCount.toString()) ?? 0)} ${'impressions_unit'.tr}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
+                      style: TextStyle(color: p.textBody, fontSize: 10),
                     ),
                   ),
                   /*Text(
@@ -1666,7 +1691,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           : '${c.screensCount} ${'screens_suffix'.tr}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
+                      style: TextStyle(color: p.textBody, fontSize: 10),
                     ),
                   ),
                 ],
@@ -1675,7 +1700,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.cardBorder, height: 1),
           const SizedBox(height: 10),
 
           // Contextual Action Buttons (Admin Panel renderActions parity)
@@ -1697,18 +1722,18 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.share_rounded, color: Color(0xFF60A5FA), size: 13),
+                              Icon(Icons.share_rounded, color: p.blueText, size: 13),
                               const SizedBox(width: 4),
                               Text(
                                 'send_payment_link'.tr,
-                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.blueText, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -1725,7 +1750,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                           ),
@@ -1733,17 +1758,17 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isBusy)
-                                const SizedBox(
+                                SizedBox(
                                   width: 12,
                                   height: 12,
-                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: p.greenText),
                                 )
                               else
-                                const Icon(Icons.play_arrow_rounded, color: Color(0xFF34D399), size: 14),
+                                Icon(Icons.play_arrow_rounded, color: p.greenText, size: 14),
                               const SizedBox(width: 3),
                               Text(
                                 'start_ad'.tr,
-                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -1760,7 +1785,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF97316).withValues(alpha: 0.15),
+                            color: p.amberPillBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFF97316).withValues(alpha: 0.5)),
                           ),
@@ -1768,17 +1793,17 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isBusy)
-                                const SizedBox(
+                                SizedBox(
                                   width: 12,
                                   height: 12,
-                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFFFB923C)),
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: p.amberText),
                                 )
                               else
-                                const Icon(Icons.pause_rounded, color: Color(0xFFFB923C), size: 14),
+                                Icon(Icons.pause_rounded, color: p.amberText, size: 14),
                               const SizedBox(width: 3),
                               Text(
                                 'pause_ad'.tr,
-                                style: const TextStyle(color: Color(0xFFFB923C), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.amberText, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -1795,7 +1820,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                           ),
@@ -1803,19 +1828,19 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isBusy)
-                                const SizedBox(
+                                SizedBox(
                                   width: 12,
                                   height: 12,
-                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: p.greenText),
                                 )
                               else
-                                const Icon(Icons.play_arrow_rounded, color: Color(0xFF34D399), size: 14),
+                                Icon(Icons.play_arrow_rounded, color: p.greenText, size: 14),
                               const SizedBox(width: 3),
                               Text(
                                 'resume_schedule_btn'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -1828,18 +1853,18 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.schedule_rounded, color: Color(0xFFFBBF24), size: 13),
+                          Icon(Icons.schedule_rounded, color: p.amberText, size: 13),
                           const SizedBox(width: 4),
                           Text(
                             'outside_window_label'.tr,
-                            style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.amberText, fontSize: 10, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -1854,20 +1879,20 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                            color: p.redPillBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.stop_rounded, color: Color(0xFFF87171), size: 14),
+                              Icon(Icons.stop_rounded, color: p.redText, size: 14),
                               const SizedBox(width: 2),
                               Text(
                                 'end_action'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.redText, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -1899,11 +1924,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
-                      child: const Icon(Icons.bar_chart_rounded, color: Color(0xFF818CF8), size: 15),
+                      child: Icon(Icons.bar_chart_rounded, color: p.indigoText, size: 15),
                     ),
                   ),
                 ],
@@ -1919,6 +1944,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 // CAMPAIGNS TAB (Index 1)
 // ==========================================
   Widget _buildCampaignsTab() {
+    final p = Get.context!.adv;
     return Column(
       children: [
             // Header
@@ -1932,11 +1958,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     child: Text('campaigns_title'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: () => controller.fetchCampaigns(),
                     tooltip: 'refresh_campaigns_tooltip'.tr,
                   ),
@@ -1952,24 +1978,24 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppColors.inputBg,
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                        border: Border.all(color: p.cardBorder, width: 1.2),
                       ),
                       child: TextField(
                         controller: controller.searchController,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         onChanged: controller.searchCampaigns,
                         decoration: InputDecoration(
                           hintText: 'search_campaigns_ph'.tr,
-                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                          prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                           suffixIcon: Obx(() {
                             if (controller.searchQuery.value.isNotEmpty) {
                               return IconButton(
-                                icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                                icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                                 onPressed: () {
                                   controller.searchController.clear();
                                   controller.searchCampaigns('');
@@ -1985,7 +2011,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const SizedBox(width: 8),
                   PopupMenuButton<String>(
                     tooltip: controller.getSortLabel(controller.selectedSort.value),
-                    color: const Color(0xFF1E293B),
+                    color: p.dialogBg,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     onSelected: controller.setSort,
                     itemBuilder: (context) {
@@ -1999,7 +2025,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             children: [
                               Icon(
                                 isSel ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                color: isSel ? const Color(0xFF8B5CF6) : AppColors.textMuted,
+                                color: isSel ? const Color(0xFF8B5CF6) : p.textMuted,
                                 size: 16,
                               ),
                               const SizedBox(width: 8),
@@ -2009,7 +2035,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: isSel ? Colors.white : AppColors.textSecondary,
+                                    color: isSel ? p.textPrimary : p.textSecondary,
                                     fontSize: 12,
                                     fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                                   ),
@@ -2023,9 +2049,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBg,
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                        border: Border.all(color: p.cardBorder, width: 1.2),
+                        boxShadow: p.cardShadows,
                       ),
                       child: Row(
                         children: [
@@ -2037,11 +2064,11 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               controller.getSortLabel(controller.selectedSort.value),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                  color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           )),
-                          const Icon(Icons.arrow_drop_down, color: AppColors.textMuted, size: 18),
+                          Icon(Icons.arrow_drop_down, color: p.textMuted, size: 18),
                         ],
                       ),
                     ),
@@ -2078,9 +2105,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         margin: const EdgeInsets.all(20),
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBg,
+                          color: p.cardBg,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.cardBorder),
+                          border: Border.all(color: p.cardBorder),
+                          boxShadow: p.cardShadows,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -2089,21 +2117,21 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               width: 58,
                               height: 58,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B),
+                                color: p.elevatedBg,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.cardBorder),
+                                border: Border.all(color: p.cardBorder),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.campaign_rounded,
                                 size: 30,
-                                color: Color(0xFF94A3B8),
+                                color: p.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 14),
                             Text(
                               'no_campaigns_found'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -2112,8 +2140,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             Text(
                               'no_campaigns_sub'.tr,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11.5,
                                 height: 1.4,
                               ),
@@ -2127,16 +2155,16 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                 // Clear Filters Button
                                 OutlinedButton.icon(
                                   onPressed: controller.clearFilters,
-                                  icon: const Icon(Icons.filter_alt_off_rounded, size: 15, color: Colors.white),
+                                  icon: Icon(Icons.filter_alt_off_rounded, size: 15, color: p.textPrimary),
                                   label: Text(
                                     'clear_filters'.tr,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: AppColors.cardBorder),
-                                    backgroundColor: const Color(0xFF0F172A),
+                                    side: BorderSide(color: p.cardBorder),
+                                    backgroundColor: p.fieldBg,
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -2186,15 +2214,15 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               width: double.infinity,
                               child: OutlinedButton.icon(
                                 onPressed: controller.goToCreateCampaign,
-                                icon: const Icon(Icons.add_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                                icon: Icon(Icons.add_rounded, size: 16, color: p.violetText),
                                 label: Text(
                                   'create_campaign'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 12, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.violetText, fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFF8B5CF6)),
+                                  side: BorderSide(color: p.violet),
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
@@ -2208,7 +2236,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 }
                 return RefreshIndicator(
                   color: const Color(0xFF8B5CF6),
-                  backgroundColor: const Color(0xFF1E293B),
+                  backgroundColor: p.cardBg,
                   onRefresh: () => controller.fetchCampaigns(),
                   child: ListView.builder(
                     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 84),
@@ -2225,6 +2253,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
 
   Widget _buildFilterPill(String filter) {
     return Obx(() {
+      final p = Get.context!.adv;
       final isSelected = controller.activeFilter.value == filter;
       final int count = controller.getTabCount(filter);
       final label = controller.getTabLabel(filter);
@@ -2237,12 +2266,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: isSelected ? AppTheme.primaryGradient : null,
-            color: isSelected ? null : AppColors.cardBg,
+            color: isSelected ? null : p.cardBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? Colors.transparent : AppColors.cardBorder,
+              color: isSelected ? Colors.transparent : p.cardBorder,
               width: 1,
             ),
+            boxShadow: isSelected ? null : p.cardShadows,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2250,7 +2280,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected ? Colors.white : p.textSecondary,
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 ),
@@ -2259,13 +2289,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.white.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.3),
+                  color: isSelected ? Colors.white.withValues(alpha: 0.25) : p.elevatedBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '$count',
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textMuted,
+                    color: isSelected ? Colors.white : p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -2278,6 +2308,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     });
   }
   Widget _buildDetailedCampaignCard(CampaignModel c) {
+    final p = Get.context!.adv;
     final statusColor = c.statusColor;
     final isEditable = ['draft', 'pending_approval', 'rejected', 'pending'].contains(c.status.toLowerCase());
     final isRunning = c.isLive;
@@ -2289,9 +2320,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         child: Container(
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(color: p.cardBorder, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2319,16 +2351,16 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.cardBorder, width: 1),
+                        border: Border.all(color: p.cardBorder, width: 1),
                       ),
                       child: Text(
                         c.displayCode,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textBody,
                           fontFamily: 'monospace',
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -2368,8 +2400,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                        icon: const Icon(Icons.more_vert_rounded, color: Colors.white70, size: 20),
-                        color: const Color(0xFF1E293B),
+                        icon: Icon(Icons.more_vert_rounded, color: p.iconSecondary, size: 20),
+                        color: p.dialogBg,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         onSelected: (action) {
                           if (action == 'view_details') {
@@ -2395,9 +2427,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             value: 'view_details',
                             child: Row(
                               children: [
-                                const Icon(Icons.visibility_outlined, size: 16, color: Colors.white70),
+                                Icon(Icons.visibility_outlined, size: 16, color: p.iconSecondary),
                                 const SizedBox(width: 10),
-                                Expanded(child: Text('view_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12))),
+                                Expanded(child: Text('view_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12))),
                               ],
                             ),
                           ),
@@ -2406,14 +2438,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               value: 'submit_campaign',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.send_rounded, size: 16, color: Color(0xFF38BDF8)),
+                                  Icon(Icons.send_rounded, size: 16, color: p.blue),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text('submit_for_review_btn'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.blueText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2423,9 +2455,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               value: 'edit_campaign',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.edit_outlined, size: 16, color: Colors.white70),
+                                  Icon(Icons.edit_outlined, size: 16, color: p.iconSecondary),
                                   const SizedBox(width: 10),
-                                  Expanded(child: Text('edit_campaign'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12))),
+                                  Expanded(child: Text('edit_campaign'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12))),
                                 ],
                               ),
                             ),
@@ -2440,8 +2472,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     child: Text('start_broadcast'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2457,8 +2489,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     child: Text('pause_ad'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFFF59E0B), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.amberText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2474,8 +2506,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     child: Text('resume_ad'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2491,8 +2523,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     child: Text('end_campaign'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFFEF4444), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.redText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2501,9 +2533,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             value: 'view_analytics',
                             child: Row(
                               children: [
-                                const Icon(Icons.bar_chart_rounded, size: 16, color: Colors.white70),
+                                Icon(Icons.bar_chart_rounded, size: 16, color: p.iconSecondary),
                                 const SizedBox(width: 10),
-                                Expanded(child: Text('view_analytics'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12))),
+                                Expanded(child: Text('view_analytics'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12))),
                               ],
                             ),
                           ),
@@ -2518,8 +2550,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     child: Text('delete_campaign'.tr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFFEF4444), fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: TextStyle(
+                                            color: p.redText, fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],
                               ),
@@ -2538,8 +2570,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 c.displayTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -2552,32 +2584,32 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       c.brandName?.isNotEmpty == true ? c.brandName! : c.displayClient,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ),
                   if (c.clientName != null && c.clientName!.isNotEmpty) ...[
                     const SizedBox(width: 6),
-                    const Text('·', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                    Text('·', style: TextStyle(color: p.textMuted, fontSize: 11)),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3), width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.person_outline_rounded, size: 10, color: Color(0xFF60A5FA)),
+                            Icon(Icons.person_outline_rounded, size: 10, color: p.blueText),
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
                                 '${'client_prefix'.tr} ${c.clientName}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.blueText, fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -2597,9 +2629,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: p.elevatedBg,
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -2617,7 +2649,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             (c.mediaType ?? 'video_media_type'.tr).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white70, fontSize: 8.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textBody, fontSize: 8.5, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
@@ -2627,7 +2659,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                        color: p.greenPillBg,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                       ),
@@ -2641,8 +2673,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                               c.promoCode!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: Color(0xFF34D399),
+                              style: TextStyle(
+                                  color: p.greenText,
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'monospace'),
@@ -2654,20 +2686,20 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.12),
+                      color: p.indigoPillBg,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       '${'payment_prefix'.tr} ${c.isPaid ? 'paid'.tr : 'unpaid'.tr}',
-                      style: const TextStyle(color: Color(0xFFA5B4FC), fontSize: 8.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.indigoText, fontSize: 8.5, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
               ),
 
                   const SizedBox(height: 12),
-                  const Divider(color: AppColors.cardBorder, height: 1),
+                  Divider(color: p.cardBorder, height: 1),
                   const SizedBox(height: 10),
 
                   // Flight Duration & Amount Row
@@ -2678,13 +2710,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('flight_duration'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                            Text('flight_duration'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9)),
                             const SizedBox(height: 2),
                             Text(c.dates,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                                style: TextStyle(
+                                    color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -2693,13 +2725,13 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('total_amount'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9)),
+                            Text('total_amount'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9)),
                             const SizedBox(height: 2),
                             Text(c.budget,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                                style: TextStyle(
+                                    color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w900)),
                           ],
                         ),
                       ),
@@ -2720,9 +2752,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2737,8 +2769,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                                     '${c.screensCount} ${'target_screens'.tr}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Color(0xFFC4B5FD), fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                        color: p.violetText, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -2749,14 +2781,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
+                                Icon(Icons.location_on_outlined, size: 12, color: p.textMuted),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     '${c.targets.length} ${'cities_count'.tr}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                    style: TextStyle(color: p.textMuted, fontSize: 10),
                                   ),
                                 ),
                               ],
@@ -2781,6 +2813,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // ANALYTICS & HEATMAPS TAB (Index 3)
   // ==========================================
   Widget _buildAnalyticsTab() {
+    final p = Get.context!.adv;
     final analyticsCtrl = Get.isRegistered<CampaignAnalyticsController>(tag: 'tab_analytics')
         ? Get.find<CampaignAnalyticsController>(tag: 'tab_analytics')
         : Get.put(CampaignAnalyticsController(), tag: 'tab_analytics');
@@ -2800,8 +2833,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text('analytics_and_heatmaps'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -2817,7 +2850,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     color: Color(0xFF8B5CF6),
                   ),
                 )
-                    : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                    : Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                 onPressed: analyticsCtrl.refreshing.value ? null : () => analyticsCtrl.handleRefresh(),
                 tooltip: 'refresh_analytics_tooltip'.tr,
               )),
@@ -2835,6 +2868,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // PROFILE / SETTINGS TAB (Index 4 - Sub View Mode)
   // ==========================================
   Widget _buildSettingsTab() {
+    final p = Get.context!.adv;
     final profileCtrl = Get.isRegistered<AdvertiserProfileController>()
         ? Get.find<AdvertiserProfileController>()
         : Get.put(AdvertiserProfileController());
@@ -2850,8 +2884,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               Expanded(
                 child: Text(
                   'profile'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -2863,7 +2897,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 tooltip: 'edit_profile'.tr,
               ),
               IconButton(
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
                 onPressed: () => profileCtrl.loadProfileData(),
                 tooltip: 'refresh_profile_tooltip'.tr,
               ),
@@ -2884,6 +2918,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   // HELP & SUPPORT TAB (Index 4 - Sub View Mode)
   // ==========================================
   Widget _buildHelpSupportTab() {
+    final p = Get.context!.adv;
     final helpCtrl = Get.isRegistered<AdvertiserHelpSupportController>()
         ? Get.find<AdvertiserHelpSupportController>()
         : Get.put(AdvertiserHelpSupportController());
@@ -2905,16 +2940,17 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.socialBtnBg,
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: AppColors.socialBtnBorder,
+                          color: p.cardBorder,
                           width: 1.2,
                         ),
+                        boxShadow: p.cardShadows,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chevron_left_rounded,
-                        color: AppColors.textPrimary,
+                        color: p.iconPrimary,
                         size: 26,
                       ),
                     ),
@@ -2922,15 +2958,18 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                   const SizedBox(width: 10),
                   Text(
                     'help_support'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
               ),
-              SvgPicture.asset('assets/icons/fleet_operator_icons/profileHeaderSettingA.svg')
+              SvgPicture.asset(
+                'assets/icons/fleet_operator_icons/profileHeaderSettingA.svg',
+                colorFilter: ColorFilter.mode(p.iconPrimary, BlendMode.srcIn),
+              ),
             ],
           ),
         ),
@@ -2943,18 +2982,18 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               // Search input
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                  border: Border.all(color: p.cardBorder, width: 1.2),
                 ),
                 child: TextField(
                   onChanged: (val) => helpCtrl.filterFaqs(val),
                   onSubmitted: (_) => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'search_help_hint'.tr,
-                    hintStyle: const TextStyle(
-                      color: AppColors.textMuted,
+                    hintStyle: TextStyle(
+                      color: p.textMuted,
                       fontSize: 12,
                     ),
                     border: InputBorder.none,
@@ -2964,7 +3003,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     ),
                     prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: AppColors.textMuted,
+                      color: p.textMuted,
                       size: 18,
                     ),
                   ),
@@ -2975,7 +3014,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
               // Quick Help Grid
               Text('quick_help'.tr,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -3001,7 +3040,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3014,7 +3053,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Color(0xFF8B5CF6),
+                        color: p.violetText,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3035,7 +3074,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3048,7 +3087,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Color(0xFF8B5CF6),
+                        color: p.violetText,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3067,6 +3106,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
   }
 
   Widget _buildQuickHelpGrid() {
+    final p = Get.context!.adv;
     final items = [
       {
         'title': 'help_faqs_title'.tr,
@@ -3104,9 +3144,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder, width: 1.2),
+              border: Border.all(color: p.cardBorder, width: 1.2),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3120,8 +3161,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       i['title'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3129,8 +3170,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                     const SizedBox(height: 4),
                     Text(
                       i['desc'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 8,
                       ),
                       maxLines: 2,
@@ -3152,13 +3193,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         : Get.put(AdvertiserHelpSupportController());
 
     return Obx(() {
+      final p = Get.context!.adv;
       final channels = [
         {
           'title': 'live_chat_title'.tr,
           'sub': 'live_chat_sub'.tr,
           'info': 'available_now_status'.tr,
           'icon': 'assets/icons/fleet_operator_icons/smsNotificationA.svg',
-          'col': const Color(0xFF10B981),
+          'col': p.greenText,
           'onTap': () => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
         },
         {
@@ -3166,7 +3208,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           'sub': 'call_support_sub'.tr,
           'info': helpCtrl.contactPhone.value.isNotEmpty ? helpCtrl.contactPhone.value : '—',
           'icon': 'assets/icons/fleet_operator_icons/mobileNumberA.svg',
-          'col': const Color(0xFF8B5CF6),
+          'col': p.violetText,
           'onTap': () => helpCtrl.callGrowthDesk(),
         },
         {
@@ -3174,7 +3216,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
           'sub': 'email_support_sub'.tr,
           'info': helpCtrl.contactEmail.value.isNotEmpty ? helpCtrl.contactEmail.value : '—',
           'icon': 'assets/icons/fleet_operator_icons/emailA.svg',
-          'col': Colors.blueAccent,
+          'col': p.blueText,
           'onTap': () => helpCtrl.emailGrowthDesk(),
         },
       ];
@@ -3190,9 +3232,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3206,8 +3249,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           ch['title'] as String,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3247,14 +3290,16 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
     }
 
     return Obx(() {
+      final p = Get.context!.adv;
       final tickets = helpCtrl.myTickets;
       if (helpCtrl.isLoadingTickets.value) {
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: const Center(
             child: SizedBox(
@@ -3270,13 +3315,14 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: Center(
             child: Text('no_active_tickets_found'.tr,
-              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
           ),
         );
@@ -3285,9 +3331,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: tickets.take(5).map((t) {
@@ -3299,8 +3346,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                 ? 'status_resolved'.tr
                 : (status == 'closed' ? 'status_closed'.tr : 'status_open'.tr);
             final col = status == 'resolved'
-                ? const Color(0xFF10B981)
-                : (status == 'closed' ? AppColors.textMuted : const Color(0xFFF59E0B));
+                ? p.greenText
+                : (status == 'closed' ? p.textMuted : p.amberText);
 
             return InkWell(
               onTap: () => Get.toNamed(Routes.ADVERTISER_HELP_SUPPORT),
@@ -3321,8 +3368,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         children: [
                           Text(
                             id,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -3330,8 +3377,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           const SizedBox(height: 2),
                           Text(
                             title,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
+                            style: TextStyle(
+                              color: p.textSecondary,
                               fontSize: 9,
                             ),
                             maxLines: 1,
@@ -3340,8 +3387,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           const SizedBox(height: 2),
                           Text(
                             date,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 8,
                             ),
                           ),
@@ -3365,9 +3412,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
-                      color: AppColors.textMuted,
+                      color: p.textMuted,
                       size: 16,
                     ),
                   ],
@@ -3386,6 +3433,7 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
         : Get.put(AdvertiserHelpSupportController());
 
     return Obx(() {
+      final p = Get.context!.adv;
       final sourceFaqs = helpCtrl.filteredFaqs.isNotEmpty || helpCtrl.searchQuery.value.isNotEmpty
           ? helpCtrl.filteredFaqs
           : helpCtrl.allFaqs;
@@ -3394,9 +3442,10 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: list.map((a) {
@@ -3419,8 +3468,8 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                           Expanded(
                             child: Text(
                               a,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 9.5,
                               ),
                               maxLines: 1,
@@ -3430,9 +3479,9 @@ class AdvertiserDashboardView extends GetView<AdvertiserDashboardController> {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
-                      color: AppColors.textMuted,
+                      color: p.textMuted,
                       size: 16,
                     ),
                   ],

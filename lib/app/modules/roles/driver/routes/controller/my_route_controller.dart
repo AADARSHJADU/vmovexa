@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/driver_colors.dart';
 
 class MyRouteController extends GetxController {
   DriverService get _driverService => DriverService.to;
@@ -178,8 +179,8 @@ class MyRouteController extends GetxController {
       Get.snackbar(
         'driver_routes.kyc_verification_required'.tr,
         'driver_routes.kyc_verification_msg'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.amberAccent,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.amberText,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -197,8 +198,8 @@ class MyRouteController extends GetxController {
       Get.snackbar(
         'driver_routes.live_in_transit'.tr,
         tripRes.message ?? 'drv_trip_started_msg'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
 
@@ -210,8 +211,8 @@ class MyRouteController extends GetxController {
       Get.snackbar(
         'common.error'.tr,
         e.toString(),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.red,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -236,8 +237,8 @@ class MyRouteController extends GetxController {
       Get.snackbar(
         'driver_routes.shift_run_completed'.tr,
         endRes.message ?? 'drv_trip_completed_msg'.tr,
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.white,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.textPrimary,
         snackPosition: SnackPosition.BOTTOM,
       );
 
@@ -250,8 +251,8 @@ class MyRouteController extends GetxController {
       Get.snackbar(
         'common.error'.tr,
         e.toString(),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.red,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {

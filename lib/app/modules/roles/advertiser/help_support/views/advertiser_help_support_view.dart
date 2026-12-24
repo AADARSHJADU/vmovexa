@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/advertiser_palette.dart';
 import '../controllers/advertiser_help_support_controller.dart';
 
 class AdvertiserHelpSupportView extends StatefulWidget {
@@ -41,8 +41,9 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -54,7 +55,7 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
               child: RefreshIndicator(
                 onRefresh: controller.loadHelpContent,
                 color: const Color(0xFF3B82F6),
-                backgroundColor: const Color(0xFF1E293B),
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -100,11 +101,12 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   /// Top App Bar with back button, page title, subtitle, and refresh button
   Widget _buildTopAppBar(BuildContext context) {
+    final p = context.adv;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFF1E293B), width: 1)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.divider, width: 1)),
       ),
       child: Row(
         children: [
@@ -116,8 +118,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
               children: [
                 Text(
                   'help_support'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -125,8 +127,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 const SizedBox(height: 2),
                 Text(
                   'campaign_guides_sub'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 11,
                   ),
                   maxLines: 1,
@@ -136,7 +138,7 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 20),
             onPressed: controller.loadHelpContent,
             tooltip: 'refresh_content'.tr,
           ),
@@ -205,9 +207,10 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
           child: Container(
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: context.adv.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF3B82F6), width: 1.2),
+              border: Border.all(color: context.adv.blue, width: 1.2),
+              boxShadow: context.adv.cardShadows,
             ),
             child: Material(
               color: Colors.transparent,
@@ -219,13 +222,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.confirmation_number_outlined, color: Color(0xFF60A5FA), size: 15),
+                      Icon(Icons.confirmation_number_outlined, color: context.adv.blueText, size: 15),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           'view_ticket_history'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: context.adv.blueText,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.2,
@@ -505,14 +508,15 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   /// 3 Quick Help Boxes: FAQs, User Guides, Video Tutorials
   Widget _buildQuickHelpBoxes(BuildContext context) {
+    final p = context.adv;
     return Row(
       children: [
         // 1. FAQs Tile
         Expanded(
           child: _buildQuickTile(
             icon: Icons.help_outline_rounded,
-            iconColor: const Color(0xFF60A5FA),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.blueText,
+            iconBg: p.elevatedBg,
             title: 'common_faqs'.tr,
             subtitle: 'faqs_sub'.tr,
             onTap: () => _scrollToKey(_faqsKey),
@@ -524,8 +528,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
         Expanded(
           child: _buildQuickTile(
             icon: Icons.menu_book_rounded,
-            iconColor: const Color(0xFF34D399),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.greenText,
+            iconBg: p.elevatedBg,
             title: 'user_guides'.tr,
             subtitle: 'user_guides_sub'.tr,
             onTap: () => _scrollToKey(_guidesKey),
@@ -537,8 +541,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
         Expanded(
           child: _buildQuickTile(
             icon: Icons.play_circle_outline_rounded,
-            iconColor: const Color(0xFFA78BFA),
-            iconBg: const Color(0xFF1E293B),
+            iconColor: p.violetText,
+            iconBg: p.elevatedBg,
             title: 'video_tutorials'.tr,
             subtitle: 'video_tutorials_sub'.tr,
             onTap: () => _showVideoTutorialsModal(context),
@@ -556,12 +560,14 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final p = Get.context!.adv;
     return Container(
       height: 98,
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -586,8 +592,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 const SizedBox(height: 6),
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -598,8 +604,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 9,
                   ),
                   maxLines: 1,
@@ -616,6 +622,7 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   /// Standard Operating Procedures & Guides Section
   Widget _buildSopAndGuidesSection(BuildContext context) {
+    final p = context.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -627,8 +634,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 'standard_operating_procedures_and_guides'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -640,14 +647,14 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0x1F3B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: const Color(0x4D3B82F6)),
                 ),
                 child: Text(
                   '${controller.guides.length}',
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -685,11 +692,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
   }
 
   Widget _buildGuideCard(BuildContext context, AdvertiserHelpGuideItem guide) {
+    final p = context.adv;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -709,23 +718,23 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(guide.icon, color: const Color(0xFF60A5FA), size: 18),
+                      child: Icon(guide.icon, color: p.blueText, size: 18),
                     ),
                     if (guide.hasPdf)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0x1F10B981),
+                          color: p.greenPillBg,
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: const Color(0x4D10B981)),
                         ),
                         child: Text(
                           'pdf'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF34D399),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -741,8 +750,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                   children: [
                     Text(
                       guide.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -752,8 +761,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                     const SizedBox(height: 3),
                     Text(
                       guide.desc,
-                      style: const TextStyle(
-                        color: Color(0xFF94A3B8),
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 9.5,
                         height: 1.25,
                       ),
@@ -768,13 +777,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 Row(
                   children: [
                     if (guide.hasPdf) ...[
-                      const Icon(Icons.download_rounded, color: Color(0xFF60A5FA), size: 12),
+                      Icon(Icons.download_rounded, color: p.blueText, size: 12),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           'download_read_sop'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -782,13 +791,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: Color(0xFF60A5FA), size: 14),
+                      Icon(Icons.chevron_right_rounded, color: p.blueText, size: 14),
                     ] else ...[
                       Expanded(
                         child: Text(
                           'no_pdf_attached'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9,
                           ),
                           maxLines: 1,
@@ -808,6 +817,7 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   /// Frequently Asked Questions (FAQs) Section
   Widget _buildFaqsSection(BuildContext context) {
+    final p = context.adv;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -819,8 +829,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 'frequently_asked_questions'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -833,8 +843,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 'faqs_count'.trParams({'count': controller.filteredFaqs.length.toString()}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF60A5FA),
+                style: TextStyle(
+                  color: p.blueText,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),
@@ -855,25 +865,26 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
   }
 
   Widget _buildSearchBar() {
+    final p = Get.context!.adv;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
       ),
       child: TextField(
         onChanged: (val) => controller.filterFaqs(val),
-        style: const TextStyle(color: Colors.white, fontSize: 12.5),
+        style: TextStyle(color: p.textPrimary, fontSize: 12.5),
         decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+          prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
           hintText: 'search_help_topics_hint'.tr,
-          hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           suffixIcon: Obx(
             () => controller.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                    icon: Icon(Icons.clear_rounded, color: p.textMuted, size: 16),
                     onPressed: () => controller.filterFaqs(''),
                   )
                 : const SizedBox.shrink(),
@@ -884,6 +895,7 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
   }
 
   Widget _buildFaqsList() {
+    final p = Get.context!.adv;
     return Obx(() {
       final items = controller.filteredFaqs;
       if (items.isEmpty) {
@@ -892,13 +904,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
           padding: const EdgeInsets.all(24),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Text(
             'no_matching_faqs_found'.tr,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            style: TextStyle(color: p.textMuted, fontSize: 12),
           ),
         );
       }
@@ -914,12 +926,13 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
           return Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isExpanded ? const Color(0xFF3B82F6).withValues(alpha: 0.6) : AppColors.cardBorder,
+                color: isExpanded ? p.blue.withValues(alpha: 0.6) : p.cardBorder,
                 width: 1.2,
               ),
+              boxShadow: p.cardShadows,
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
@@ -935,14 +948,14 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                    color: p.bluePillBg,
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'Q',
                       style: TextStyle(
-                        color: Color(0xFF60A5FA),
+                        color: p.blueText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -952,22 +965,22 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                 title: Text(
                   faq.q,
                   style: TextStyle(
-                    color: isExpanded ? const Color(0xFF60A5FA) : Colors.white,
+                    color: isExpanded ? p.blueText : p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 trailing: Icon(
                   isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                  color: isExpanded ? const Color(0xFF60A5FA) : const Color(0xFF64748B),
+                  color: isExpanded ? p.blueText : p.textMuted,
                 ),
                 children: [
-                  const Divider(color: Color(0xFF1E293B), height: 1),
+                  Divider(color: p.divider, height: 1),
                   const SizedBox(height: 10),
                   Text(
                     faq.a,
-                    style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 11.5,
                       height: 1.45,
                     ),
@@ -983,10 +996,11 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
 
   /// Video Tutorials Bottom Sheet
   void _showVideoTutorialsModal(BuildContext context) {
+    final p = context.adv;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: p.sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
         return Container(
@@ -1004,10 +1018,10 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFA78BFA).withValues(alpha: 0.2),
+                            color: p.violetPillBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.play_circle_outline_rounded, color: Color(0xFFA78BFA), size: 18),
+                          child: Icon(Icons.play_circle_outline_rounded, color: p.violetText, size: 18),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -1015,8 +1029,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                             'video_tutorials'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1026,23 +1040,23 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: p.iconSecondary),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
               ),
               Text(
                 'video_tutorials_sub'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
+                style: TextStyle(color: p.textSecondary, fontSize: 11.5),
               ),
-              const Divider(color: Color(0xFF1E293B), height: 20),
+              Divider(color: p.divider, height: 20),
 
               Expanded(
                 child: Obx(() {
                   final videos = controller.videoTutorials;
                   if (videos.isEmpty) {
                     return Center(
-                      child: Text('no_video_tutorials_available'.tr, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                      child: Text('no_video_tutorials_available'.tr, style: TextStyle(color: p.textMuted, fontSize: 12)),
                     );
                   }
 
@@ -1054,9 +1068,9 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
+                          color: p.cardBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Row(
                           children: [
@@ -1065,12 +1079,12 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                               width: 50,
                               height: 50,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
+                                color: p.fieldBg,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color(0xFF475569)),
+                                border: Border.all(color: p.cardBorder),
                               ),
-                              child: const Center(
-                                child: Icon(Icons.play_arrow_rounded, color: Color(0xFF60A5FA), size: 28),
+                              child: Center(
+                                child: Icon(Icons.play_arrow_rounded, color: p.blueText, size: 28),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -1082,8 +1096,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                                 children: [
                                   Text(
                                     item.title,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1097,15 +1111,15 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                                            color: p.bluePillBg,
                                             borderRadius: BorderRadius.circular(4),
                                           ),
                                           child: Text(
                                             item.category,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: Color(0xFF93C5FD),
+                                            style: TextStyle(
+                                              color: p.blueText,
                                               fontSize: 9,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -1115,8 +1129,8 @@ class _AdvertiserHelpSupportViewState extends State<AdvertiserHelpSupportView> {
                                       const SizedBox(width: 6),
                                       Text(
                                         item.duration,
-                                        style: const TextStyle(
-                                          color: Color(0xFF94A3B8),
+                                        style: TextStyle(
+                                          color: p.textSecondary,
                                           fontSize: 9.5,
                                         ),
                                       ),

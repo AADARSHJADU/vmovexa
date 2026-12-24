@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/constants/api_constants.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/add_gps_controller.dart';
 
 class AddGpsView extends GetView<AddGpsController> {
@@ -12,12 +12,13 @@ class AddGpsView extends GetView<AddGpsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator(color: Color(0xFF6366F1)));
+            return Center(child: CircularProgressIndicator(color: p.indigo));
           }
 
           final isEdit = controller.isEditMode.value;
@@ -25,7 +26,7 @@ class AddGpsView extends GetView<AddGpsController> {
           return Column(
             children: [
               // Top Bar
-              _buildTopBar(isEdit),
+              _buildTopBar(p, isEdit),
 
               Expanded(
                 child: SingleChildScrollView(
@@ -36,31 +37,31 @@ class AddGpsView extends GetView<AddGpsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Image Picker Card
-                        _buildPhotoPickerCard(),
+                        _buildPhotoPickerCard(p),
                         const SizedBox(height: 16),
 
                         // Section 1: Device Identity
-                        _buildSectionHeader('fleet_gps_sec1_identity'.tr, Icons.memory_rounded, Colors.amberAccent),
+                        _buildSectionHeader(p, 'fleet_gps_sec1_identity'.tr, Icons.memory_rounded, p.amber),
                         const SizedBox(height: 12),
-                        _buildIdentityFields(),
+                        _buildIdentityFields(p),
                         const SizedBox(height: 20),
 
                         // Section 2: SIM & Network Connectivity
-                        _buildSectionHeader('fleet_gps_sec2_connectivity'.tr, Icons.sim_card_outlined, const Color(0xFFA855F7)),
+                        _buildSectionHeader(p, 'fleet_gps_sec2_connectivity'.tr, Icons.sim_card_outlined, p.purple),
                         const SizedBox(height: 12),
-                        _buildConnectivityFields(),
+                        _buildConnectivityFields(p),
                         const SizedBox(height: 20),
 
                         // Section 3: Vehicle & Mounting
-                        _buildSectionHeader('fleet_gps_sec3_mounting'.tr, Icons.directions_bus_rounded, const Color(0xFF3B82F6)),
+                        _buildSectionHeader(p, 'fleet_gps_sec3_mounting'.tr, Icons.directions_bus_rounded, p.blue),
                         const SizedBox(height: 12),
-                        _buildMountingFields(context),
+                        _buildMountingFields(context, p),
                         const SizedBox(height: 20),
 
                         // Section 4: Diagnostics & Notes
-                        _buildSectionHeader('fleet_gps_sec4_notes'.tr, Icons.notes_rounded, const Color(0xFF10B981)),
+                        _buildSectionHeader(p, 'fleet_gps_sec4_notes'.tr, Icons.notes_rounded, p.green),
                         const SizedBox(height: 12),
-                        _buildNotesFields(),
+                        _buildNotesFields(p),
                         const SizedBox(height: 24),
 
                         // Submit Button
@@ -79,12 +80,12 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Top Bar ---
-  Widget _buildTopBar(bool isEdit) {
+  Widget _buildTopBar(FleetOpPalette p, bool isEdit) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.cardBorder, width: 1.2)),
       ),
       child: Row(
         children: [
@@ -93,8 +94,8 @@ class AddGpsView extends GetView<AddGpsController> {
           Expanded(
             child: Text(
               isEdit ? 'fleet_gps_edit_title'.tr : 'fleet_gps_register_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -140,15 +141,15 @@ class AddGpsView extends GetView<AddGpsController> {
     );
   }
 
-  Widget _buildSectionHeader(String title, IconData icon, Color iconColor) {
+  Widget _buildSectionHeader(FleetOpPalette p, String title, IconData icon, Color iconColor) {
     return Row(
       children: [
         Icon(icon, color: iconColor, size: 18),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.bold,
           ),
@@ -158,7 +159,7 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Photo Picker Card ---
-  Widget _buildPhotoPickerCard() {
+  Widget _buildPhotoPickerCard(FleetOpPalette p) {
     return Obx(() {
       final file = controller.selectedImageFile.value;
       final url = controller.imageUrl.value;
@@ -168,9 +169,10 @@ class AddGpsView extends GetView<AddGpsController> {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -187,31 +189,31 @@ class AddGpsView extends GetView<AddGpsController> {
                   height: 140,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => _buildUploadPlaceholder(),
+                  errorBuilder: (context, error, stackTrace) => _buildUploadPlaceholder(p),
                 ),
               )
             else
-              _buildUploadPlaceholder(),
+              _buildUploadPlaceholder(p),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 OutlinedButton.icon(
                   onPressed: () => controller.pickImage(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt_rounded, size: 14, color: Color(0xFF818CF8)),
-                  label: Text('camera'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF818CF8), fontSize: 12)),
+                  icon: Icon(Icons.camera_alt_rounded, size: 14, color: p.indigoText),
+                  label: Text('camera'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.indigoText, fontSize: 12)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF4F46E5)),
+                    side: BorderSide(color: p.indigo),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
                 const SizedBox(width: 12),
                 OutlinedButton.icon(
                   onPressed: () => controller.pickImage(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_rounded, size: 14, color: Colors.white70),
-                  label: Text('gallery'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  icon: Icon(Icons.photo_library_rounded, size: 14, color: p.iconSecondary),
+                  label: Text('gallery'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary, fontSize: 12)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: p.cardBorder),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
@@ -223,23 +225,23 @@ class AddGpsView extends GetView<AddGpsController> {
     });
   }
 
-  Widget _buildUploadPlaceholder() {
+  Widget _buildUploadPlaceholder(FleetOpPalette p) {
     return Container(
       height: 110,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF1E293B), strokeAlign: BorderSide.strokeAlignInside),
+        border: Border.all(color: p.border, strokeAlign: BorderSide.strokeAlignInside),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_a_photo_outlined, color: AppColors.textMuted, size: 30),
+          Icon(Icons.add_a_photo_outlined, color: p.textMuted, size: 30),
           const SizedBox(height: 6),
           Text(
             'upload_edge_photo'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
+            style: TextStyle(color: p.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -247,17 +249,19 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Section 1: Device Identity Fields ---
-  Widget _buildIdentityFields() {
+  Widget _buildIdentityFields(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildTextField(
+            p: p,
             label: 'box_id_hardware_code_req'.tr,
             controller: controller.codeController,
             hint: 'fleet_gps_hint_code'.tr,
@@ -270,7 +274,7 @@ class AddGpsView extends GetView<AddGpsController> {
             children: [
               Text(
                 'mac_address_imei_req'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Row(
@@ -280,16 +284,16 @@ class AddGpsView extends GetView<AddGpsController> {
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.inputBg,
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.inputBorder, width: 1.2),
+                        border: Border.all(color: p.inputBorder, width: 1.2),
                       ),
                       child: TextField(
                         controller: controller.imeiController,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13, fontFamily: 'monospace'),
                         decoration: InputDecoration(
                           hintText: 'fleet_gps_hint_imei'.tr,
-                          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -305,18 +309,18 @@ class AddGpsView extends GetView<AddGpsController> {
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        color: p.indigoPillBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF6366F1)),
+                        border: Border.all(color: p.indigo),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF818CF8), size: 18),
+                          Icon(Icons.qr_code_scanner_rounded, color: p.indigoText, size: 18),
                           const SizedBox(width: 4),
                           Text(
                             'scan_btn'.tr,
-                            style: const TextStyle(color: Color(0xFF818CF8), fontWeight: FontWeight.bold, fontSize: 12),
+                            style: TextStyle(color: p.indigoText, fontWeight: FontWeight.bold, fontSize: 12),
                           ),
                         ],
                       ),
@@ -334,6 +338,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
+                    p: p,
                     label: 'vendor_label'.tr,
                     value: controller.selectedVendor.value,
                     items: controller.vendors,
@@ -347,6 +352,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
+                    p: p,
                     label: 'model_label'.tr,
                     value: controller.selectedModel.value,
                     items: controller.models,
@@ -361,6 +367,7 @@ class AddGpsView extends GetView<AddGpsController> {
           const SizedBox(height: 12),
 
           _buildTextField(
+            p: p,
             label: 'hardware_serial_sn'.tr,
             controller: controller.serialNoController,
             hint: 'fleet_gps_hint_serial'.tr,
@@ -368,6 +375,7 @@ class AddGpsView extends GetView<AddGpsController> {
           const SizedBox(height: 12),
 
           _buildTextField(
+            p: p,
             label: 'alias_unit_label'.tr,
             controller: controller.aliasController,
             hint: 'fleet_gps_hint_alias'.tr,
@@ -378,17 +386,19 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Section 2: SIM & Network Fields ---
-  Widget _buildConnectivityFields() {
+  Widget _buildConnectivityFields(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
           _buildTextField(
+            p: p,
             label: 'sim_card_phone_msisdn'.tr,
             controller: controller.simNoController,
             hint: 'e.g. +91 98765 43210',
@@ -401,6 +411,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
+                    p: p,
                     label: 'sim_provider'.tr,
                     value: controller.selectedProvider.value,
                     items: controller.providers,
@@ -415,6 +426,7 @@ class AddGpsView extends GetView<AddGpsController> {
               Expanded(
                 child: Obx(() {
                   return _buildDropdown(
+                    p: p,
                     label: 'network_type'.tr,
                     value: controller.selectedNetworkType.value,
                     items: controller.networkTypes,
@@ -433,6 +445,7 @@ class AddGpsView extends GetView<AddGpsController> {
             children: [
               Expanded(
                 child: _buildTextField(
+                  p: p,
                   label: 'battery_capacity'.tr,
                   controller: controller.batteryController,
                   hint: '1200 mAh',
@@ -441,6 +454,7 @@ class AddGpsView extends GetView<AddGpsController> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildTextField(
+                  p: p,
                   label: 'firmware_version'.tr,
                   controller: controller.firmwareController,
                   hint: 'v3.2.14-PROD',
@@ -454,13 +468,14 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Section 3: Vehicle Assignment & Mounting ---
-  Widget _buildMountingFields(BuildContext context) {
+  Widget _buildMountingFields(BuildContext context, FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -474,38 +489,38 @@ class AddGpsView extends GetView<AddGpsController> {
               children: [
                 Text(
                   'assign_to_fleet_vehicle'.tr,
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.inputBorder, width: 1.2),
+                    border: Border.all(color: p.inputBorder, width: 1.2),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String?>(
                       value: selected,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      dropdownColor: p.dialogBg,
+                      icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13),
                       hint: Text(
                         'unassigned_in_stock'.tr,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: p.textMuted, fontSize: 12),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
-                          child: Text('unassigned_in_stock'.tr, style: const TextStyle(color: AppColors.textMuted)),
+                          child: Text('unassigned_in_stock'.tr, style: TextStyle(color: p.textMuted)),
                         ),
                         ...vehicles.map((v) {
                           return DropdownMenuItem<String?>(
                             value: v.id.toString(),
                             child: Text(
                               '${v.busNumber} • ${v.model}',
-                              style: const TextStyle(color: Colors.white),
+                              style: TextStyle(color: p.textPrimary),
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -525,6 +540,7 @@ class AddGpsView extends GetView<AddGpsController> {
           // Mounting Position Dropdown
           Obx(() {
             return _buildDropdown(
+              p: p,
               label: 'mounting_position'.tr,
               value: controller.selectedMountingPosition.value,
               items: controller.mountingPositions,
@@ -539,6 +555,7 @@ class AddGpsView extends GetView<AddGpsController> {
           // Power Wire Dropdown
           Obx(() {
             return _buildDropdown(
+              p: p,
               label: 'power_wiring_source'.tr,
               value: controller.selectedPowerWire.value,
               items: controller.powerWires,
@@ -555,6 +572,7 @@ class AddGpsView extends GetView<AddGpsController> {
             onTap: () => controller.selectDate(context),
             child: AbsorbPointer(
               child: _buildTextField(
+                p: p,
                 label: 'installation_date'.tr,
                 controller: controller.dateController,
                 hint: 'YYYY-MM-DD',
@@ -568,36 +586,37 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   // --- Section 4: Diagnostics & Notes ---
-  Widget _buildNotesFields() {
+  Widget _buildNotesFields(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'install_tech_notes_label'.tr,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.inputBorder, width: 1.2),
+              border: Border.all(color: p.inputBorder, width: 1.2),
             ),
             child: TextField(
               controller: controller.notesController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'wiring_remarks_hint'.tr,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                 border: InputBorder.none,
               ),
             ),
@@ -656,6 +675,7 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   Widget _buildTextField({
+    required FleetOpPalette p,
     required String label,
     required TextEditingController controller,
     required String hint,
@@ -667,34 +687,34 @@ class AddGpsView extends GetView<AddGpsController> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: AppColors.inputBg,
+            color: p.inputBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.inputBorder, width: 1.2),
+            border: Border.all(color: p.inputBorder, width: 1.2),
           ),
           child: Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: controller,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13),
                   keyboardType: keyboardType,
                   decoration: InputDecoration(
                     hintText: hint,
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
               ),
-              if (suffixIcon != null) Icon(suffixIcon, color: AppColors.textMuted, size: 18),
+              if (suffixIcon != null) Icon(suffixIcon, color: p.textMuted, size: 18),
             ],
           ),
         ),
@@ -703,6 +723,7 @@ class AddGpsView extends GetView<AddGpsController> {
   }
 
   Widget _buildDropdown({
+    required FleetOpPalette p,
     required String label,
     required String value,
     required List<String> items,
@@ -714,24 +735,24 @@ class AddGpsView extends GetView<AddGpsController> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: AppColors.inputBg,
+            color: p.inputBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.inputBorder, width: 1.2),
+            border: Border.all(color: p.inputBorder, width: 1.2),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: items.contains(value) ? value : items.first,
               isExpanded: true,
-              dropdownColor: const Color(0xFF1E293B),
-              icon: const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              dropdownColor: p.dialogBg,
+              icon: Icon(Icons.arrow_drop_down_rounded, color: p.iconSecondary),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               items: items.map((item) {
                 return DropdownMenuItem<String>(
                   value: item,

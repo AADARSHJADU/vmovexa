@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/advertiser_notifications_controller.dart';
@@ -11,21 +11,22 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top Bar
-            _buildTopBar(context),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            _buildTopBar(context, p),
+            Divider(color: p.divider, height: 1),
 
             // Content
             Expanded(
               child: RefreshIndicator(
                 onRefresh: controller.loadNotifications,
-                color: const Color(0xFF2563EB),
-                backgroundColor: AppColors.cardBg,
+                color: p.blue,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   padding: const EdgeInsets.all(16),
@@ -33,23 +34,23 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Control Bar: Filter Tabs & Search
-                      _buildControlBar(),
+                      _buildControlBar(p),
                       const SizedBox(height: 16),
 
                       // Notification List / Empty State
                       Obx(() {
                         if (controller.isLoading.value) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
                             child: Center(
-                              child: CircularProgressIndicator(color: Color(0xFF2563EB)),
+                              child: CircularProgressIndicator(color: p.blue),
                             ),
                           );
                         }
 
                         final items = controller.paginatedNotifications;
                         if (items.isEmpty) {
-                          return _buildEmptyState();
+                          return _buildEmptyState(p);
                         }
 
                         return Column(
@@ -60,13 +61,13 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                               itemCount: items.length,
                               separatorBuilder: (context, index) => const SizedBox(height: 10),
                               itemBuilder: (ctx, i) {
-                                return _buildNotificationCard(items[i]);
+                                return _buildNotificationCard(p, items[i]);
                               },
                             ),
                             const SizedBox(height: 16),
 
                             // Pagination Controls
-                            _buildPaginationBar(),
+                            _buildPaginationBar(p),
                           ],
                         );
                       }),
@@ -84,7 +85,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
   // ==========================================================
   // TOP BAR
   // ==========================================================
-  Widget _buildTopBar(BuildContext context) {
+  Widget _buildTopBar(BuildContext context, AdvertiserPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -101,8 +102,8 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                     Flexible(
                       child: Text(
                         'notifications_alerts_title'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
@@ -117,14 +118,14 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1D4ED8).withValues(alpha: 0.25),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                          border: Border.all(color: p.blue.withValues(alpha: 0.5)),
                         ),
                         child: Text(
                           '$unread ${'new_badge'.tr}',
-                          style: const TextStyle(
-                            color: Color(0xFF93C5FD),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -134,9 +135,10 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text('notifications_alerts_sub'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                Text(
+                  'notifications_alerts_sub'.tr,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 11,
                   ),
                 ),
@@ -148,14 +150,14 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.tune_rounded, color: Colors.white70, size: 20),
+                icon: Icon(Icons.tune_rounded, color: p.iconSecondary, size: 20),
                 tooltip: 'notification_preferences'.tr,
                 onPressed: () => Get.toNamed(Routes.ADVERTISER_NOTIFICATION_SETTINGS),
               ),
               Obx(() {
                 if (controller.unreadCount == 0) return const SizedBox.shrink();
                 return IconButton(
-                  icon: const Icon(Icons.done_all_rounded, color: Color(0xFF60A5FA), size: 20),
+                  icon: Icon(Icons.done_all_rounded, color: p.blueText, size: 20),
                   tooltip: 'mark_all_read'.tr,
                   onPressed: controller.markAllAsRead,
                 );
@@ -170,13 +172,14 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
   // ==========================================================
   // CONTROL BAR: TABS & SEARCH
   // ==========================================================
-  Widget _buildControlBar() {
+  Widget _buildControlBar(AdvertiserPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -209,10 +212,10 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : const Color(0xFF0F172A),
+                          color: isSelected ? null : p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                            color: isSelected ? Colors.transparent : p.borderStrong,
                           ),
                         ),
                         child: Row(
@@ -221,7 +224,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                             Text(
                               label,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                                color: isSelected ? Colors.white : p.textSecondary,
                                 fontSize: 11.5,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                               ),
@@ -232,13 +235,13 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? Colors.white.withValues(alpha: 0.25)
-                                    : const Color(0xFF1E293B),
+                                    : p.elevatedBg,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 '$count',
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : const Color(0xFF64748B),
+                                  color: isSelected ? Colors.white : p.textMuted,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -260,22 +263,22 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
           Container(
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.borderStrong),
             ),
             child: Row(
               children: [
                 const SizedBox(width: 10),
-                const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+                Icon(Icons.search_rounded, color: p.textMuted, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     onChanged: controller.onSearchChanged,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'search_campaign_alerts_hint'.tr,
-                      hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 11.5),
+                      hintStyle: TextStyle(color: p.textSubtle, fontSize: 11.5),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -285,7 +288,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                 Obx(() {
                   if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
                   return IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 16),
+                    icon: Icon(Icons.close_rounded, color: p.textMuted, size: 16),
                     onPressed: controller.clearSearch,
                   );
                 }),
@@ -300,7 +303,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
   // ==========================================================
   // NOTIFICATION CARD
   // ==========================================================
-  Widget _buildNotificationCard(AdvertiserNotificationItem item) {
+  Widget _buildNotificationCard(AdvertiserPalette p, AdvertiserNotificationItem item) {
     final iconConfig = _getIconConfig(item.icon);
 
     return Obx(() {
@@ -308,12 +311,15 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
 
       return Container(
         decoration: BoxDecoration(
-          color: isRead ? AppColors.cardBg : const Color(0xFF1E293B),
+          color: isRead
+              ? p.cardBg
+              : (p.isDark ? const Color(0xFF1E293B) : p.bluePillBg.withValues(alpha: 0.45)),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isRead ? AppColors.cardBorder : const Color(0xFF2563EB).withValues(alpha: 0.35),
+            color: isRead ? p.cardBorder : p.blue.withValues(alpha: 0.4),
             width: isRead ? 1.0 : 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Material(
           color: Colors.transparent,
@@ -348,8 +354,8 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                             Expanded(
                               child: Text(
                                 item.title,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -363,15 +369,15 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: p.fieldBg,
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0xFF334155)),
+                                  border: Border.all(color: p.borderStrong),
                                 ),
                                 child: Text(
                                   controller.getCategoryLabel(item.category),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textSecondary, fontSize: 9, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ),
@@ -380,8 +386,8 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                               Container(
                                 width: 7,
                                 height: 7,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF3B82F6),
+                                decoration: BoxDecoration(
+                                  color: p.blue,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -391,8 +397,8 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                         const SizedBox(height: 4),
                         Text(
                           item.desc,
-                          style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                          style: TextStyle(
+                            color: p.textBody,
                             fontSize: 11.5,
                             height: 1.35,
                           ),
@@ -406,8 +412,8 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                                 item.time,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF64748B),
+                                style: TextStyle(
+                                  color: p.textMuted,
                                   fontSize: 10,
                                   fontFamily: 'monospace',
                                 ),
@@ -421,9 +427,9 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 14),
+                                      Icon(Icons.check_rounded, color: p.greenText, size: 14),
                                       const SizedBox(width: 2),
-                                      Text('mark_as_read'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
+                                      Text('mark_as_read'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.bold)),
                                     ],
                                   ),
                                 ),
@@ -445,7 +451,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
   // ==========================================================
   // PAGINATION BAR
   // ==========================================================
-  Widget _buildPaginationBar() {
+  Widget _buildPaginationBar(AdvertiserPalette p) {
     return Obx(() {
       final current = controller.currentPage.value;
       final total = controller.totalPages;
@@ -455,9 +461,10 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -470,28 +477,28 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                 'count': '${controller.paginatedNotifications.length}',
                 'total': '$totalFiltered',
               }),
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   'per_page_label'.tr,
-                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 10.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.borderStrong),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int>(
                       value: size,
                       isDense: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      dropdownColor: p.dialogBg,
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                       items: controller.pageSizeOptions
                           .map((opt) => DropdownMenuItem<int>(value: opt, child: Text('$opt')))
                           .toList(),
@@ -504,7 +511,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                  color: current > 1 ? Colors.white : const Color(0xFF475569),
+                  color: current > 1 ? p.iconPrimary : p.textSubtle,
                   onPressed: current > 1 ? controller.prevPage : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -512,12 +519,12 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                 const SizedBox(width: 8),
                 Text(
                   '$current / $total',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                  color: current < total ? Colors.white : const Color(0xFF475569),
+                  color: current < total ? p.iconPrimary : p.textSubtle,
                   onPressed: current < total ? controller.nextPage : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -533,14 +540,15 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
   // ==========================================================
   // EMPTY STATE
   // ==========================================================
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AdvertiserPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -548,15 +556,16 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.elevatedBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: p.borderStrong),
             ),
-            child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF64748B), size: 28),
+            child: Icon(Icons.notifications_none_rounded, color: p.textMuted, size: 28),
           ),
           const SizedBox(height: 14),
-          Text('no_notifications_yet'.tr,
-            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          Text(
+            'no_notifications_yet'.tr,
+            style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Obx(() {
@@ -566,7 +575,7 @@ class AdvertiserNotificationsView extends GetView<AdvertiserNotificationsControl
                   ? 'no_matching_alerts_query'.trParams({'query': q})
                   : 'all_caught_up_alerts_desc'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, height: 1.4),
+              style: TextStyle(color: p.textSecondary, fontSize: 11.5, height: 1.4),
             );
           }),
         ],

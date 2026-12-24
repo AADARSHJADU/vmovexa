@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/advertiser_change_password_controller.dart';
@@ -10,8 +10,9 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,17 +27,19 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('security_and_password'.tr,
+                        Text(
+                          'security_and_password'.tr,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: p.textPrimary,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 2),
-                        Text('update_credentials_sub'.tr,
+                        const SizedBox(height: 2),
+                        Text(
+                          'update_credentials_sub'.tr,
                           style: TextStyle(
-                            color: Color(0xFF94A3B8),
+                            color: p.textSecondary,
                             fontSize: 11,
                           ),
                         ),
@@ -45,12 +48,12 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary, fontSize: 13)),
                   ),
                 ],
               ),
             ),
-            const Divider(color: Color(0xFF1E293B), height: 1),
+            Divider(color: p.divider, height: 1),
 
             // Form Body
             Expanded(
@@ -64,9 +67,10 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBg,
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                        border: Border.all(color: p.cardBorder, width: 1.2),
+                        boxShadow: p.cardShadows,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,18 +81,19 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF3B82F6),
+                                decoration: BoxDecoration(
+                                  color: p.blue,
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('change_account_password_hdr'.tr,
+                                child: Text(
+                                  'change_account_password_hdr'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: p.textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
@@ -100,11 +105,13 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                           const SizedBox(height: 18),
 
                           // 1. Current Password
-                          Text('current_password_label'.tr,
-                            style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold),
+                          Text(
+                            'current_password_label'.tr,
+                            style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Obx(() => _buildPasswordField(
+                                p,
                                 controller: controller.currentPasswordController,
                                 obscure: controller.currentObscure.value,
                                 onToggleObscure: () => controller.currentObscure.toggle(),
@@ -116,10 +123,11 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                           // 2. New Password
                           Text(
                             'new_password'.tr,
-                            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Obx(() => _buildPasswordField(
+                                p,
                                 controller: controller.newPasswordController,
                                 obscure: controller.newObscure.value,
                                 onToggleObscure: () => controller.newObscure.toggle(),
@@ -140,7 +148,7 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Expanded(child: Text('password_strength'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11))),
+                                    Expanded(child: Text('password_strength'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textSecondary, fontSize: 11))),
                                     const SizedBox(width: 8),
                                     Text(
                                       strength,
@@ -159,7 +167,7 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                                         height: 4,
                                         margin: EdgeInsets.only(right: index < 3 ? 4 : 0),
                                         decoration: BoxDecoration(
-                                          color: isActive ? color : const Color(0xFF334155),
+                                          color: isActive ? color : p.borderStrong,
                                           borderRadius: BorderRadius.circular(2),
                                         ),
                                       ),
@@ -175,24 +183,25 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: p.fieldBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: p.borderStrong),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('password_requirements_title'.tr,
-                                  style: TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                                Text(
+                                  'password_requirements_title'.tr,
+                                  style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                                 ),
                                 const SizedBox(height: 8),
-                                Obx(() => _buildCriteriaItem('password_rule_min_length'.tr, controller.hasMinLength.value)),
+                                Obx(() => _buildCriteriaItem(p, 'password_rule_min_length'.tr, controller.hasMinLength.value)),
                                 const SizedBox(height: 4),
-                                Obx(() => _buildCriteriaItem('password_rule_uppercase'.tr, controller.hasUppercase.value)),
+                                Obx(() => _buildCriteriaItem(p, 'password_rule_uppercase'.tr, controller.hasUppercase.value)),
                                 const SizedBox(height: 4),
-                                Obx(() => _buildCriteriaItem('password_rule_number'.tr, controller.hasNumber.value)),
+                                Obx(() => _buildCriteriaItem(p, 'password_rule_number'.tr, controller.hasNumber.value)),
                                 const SizedBox(height: 4),
-                                Obx(() => _buildCriteriaItem('password_rule_special'.tr, controller.hasSpecial.value)),
+                                Obx(() => _buildCriteriaItem(p, 'password_rule_special'.tr, controller.hasSpecial.value)),
                               ],
                             ),
                           ),
@@ -201,10 +210,11 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
                           // 3. Confirm New Password
                           Text(
                             'confirm_new_password'.tr,
-                            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Obx(() => _buildPasswordField(
+                                p,
                                 controller: controller.confirmPasswordController,
                                 obscure: controller.confirmObscure.value,
                                 onToggleObscure: () => controller.confirmObscure.toggle(),
@@ -278,7 +288,8 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
     );
   }
 
-  Widget _buildPasswordField({
+  Widget _buildPasswordField(
+    AdvertiserPalette p, {
     required TextEditingController controller,
     required bool obscure,
     required VoidCallback onToggleObscure,
@@ -287,26 +298,26 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.borderStrong),
       ),
       child: TextField(
         controller: controller,
         obscureText: obscure,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
-          prefixIcon: Icon(prefixIcon, color: const Color(0xFF64748B), size: 18),
+          prefixIcon: Icon(prefixIcon, color: p.textMuted, size: 18),
           suffixIcon: IconButton(
             icon: Icon(
               obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: const Color(0xFF64748B),
+              color: p.textMuted,
               size: 18,
             ),
             onPressed: onToggleObscure,
           ),
           hintText: hintText,
-          hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 12),
+          hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         ),
@@ -314,12 +325,12 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
     );
   }
 
-  Widget _buildCriteriaItem(String title, bool isSatisfied) {
+  Widget _buildCriteriaItem(AdvertiserPalette p, String title, bool isSatisfied) {
     return Row(
       children: [
         Icon(
           isSatisfied ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-          color: isSatisfied ? const Color(0xFF10B981) : const Color(0xFF64748B),
+          color: isSatisfied ? p.greenText : p.textMuted,
           size: 14,
         ),
         const SizedBox(width: 8),
@@ -329,7 +340,7 @@ class AdvertiserChangePasswordView extends GetView<AdvertiserChangePasswordContr
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isSatisfied ? const Color(0xFFE2E8F0) : const Color(0xFF64748B),
+              color: isSatisfied ? p.textPrimary : p.textMuted,
               fontSize: 11,
               fontWeight: isSatisfied ? FontWeight.w600 : FontWeight.normal,
             ),

@@ -9,15 +9,16 @@ class HomeView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.cardBg,
+        backgroundColor: colors.cardBg,
         title: const AppLogoHeader(height: 40),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: Icon(Icons.logout, color: colors.iconPrimary),
             onPressed: controller.logout,
           ),
         ],
@@ -25,22 +26,22 @@ class HomeView extends GetView<HomeController> {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.check_circle_outline, color: AppColors.accentGreen, size: 80),
-            SizedBox(height: 16),
+          children: [
+            Icon(Icons.check_circle_outline, color: colors.accentGreen, size: 80),
+            const SizedBox(height: 16),
             Text(
               'Welcome to VMOVEXA',
               style: TextStyle(
-                color: Colors.white,
+                color: colors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Your Fleet Management Dashboard is Ready.',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 fontSize: 14,
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class AppLogoHeader extends StatelessWidget {
   final double height;
@@ -10,6 +11,7 @@ class AppLogoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Center(
       child: Image.asset(
         'assets/app_logo/app-logo.png',
@@ -20,14 +22,14 @@ class AppLogoHeader extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.electric_car,
                 size: 40,
-                color: Colors.white,
+                color: colors.iconPrimary,
               ),
               const SizedBox(height: 4),
               RichText(
-                text: const TextSpan(
+                text: TextSpan(
                   children: [
                     TextSpan(
                       text: 'V M O V E ',
@@ -35,10 +37,10 @@ class AppLogoHeader extends StatelessWidget {
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 4,
-                        color: Colors.white,
+                        color: colors.textPrimary,
                       ),
                     ),
-                    TextSpan(
+                    const TextSpan(
                       text: 'X',
                       style: TextStyle(
                         fontSize: 22,
@@ -53,7 +55,7 @@ class AppLogoHeader extends StatelessWidget {
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 4,
-                        color: Colors.white,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ],

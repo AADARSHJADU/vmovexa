@@ -1,10 +1,10 @@
 import 'package:vmovexa/app/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../data/models/fleet_models.dart';
+import '../../utils/fleet_op_palette.dart';
 import '../controllers/depots_list_controller.dart';
 
 class DepotsListView extends GetView<DepotsListController> {
@@ -12,19 +12,20 @@ class DepotsListView extends GetView<DepotsListController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top Bar
-            _buildTopBar(),
+            _buildTopBar(p),
 
             Expanded(
               child: RefreshIndicator(
                 onRefresh: controller.fetchDepots,
-                color: const Color(0xFF10B981),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.green,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -32,15 +33,15 @@ class DepotsListView extends GetView<DepotsListController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 3 Stat Metrics Strip
-                      _buildStatsStrip(),
+                      _buildStatsStrip(p),
                       const SizedBox(height: 16),
 
                       // Search & Status Filter
-                      _buildSearchAndFilters(),
+                      _buildSearchAndFilters(p),
                       const SizedBox(height: 16),
 
                       // Depots List
-                      _buildDepotsList(),
+                      _buildDepotsList(p),
                       const SizedBox(height: 30),
                     ],
                   ),
@@ -53,12 +54,12 @@ class DepotsListView extends GetView<DepotsListController> {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.cardBorder, width: 1.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -69,8 +70,8 @@ class DepotsListView extends GetView<DepotsListController> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 'depots_maintenance_yards'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -138,7 +139,7 @@ class DepotsListView extends GetView<DepotsListController> {
     );
   }
 
-  Widget _buildStatsStrip() {
+  Widget _buildStatsStrip(FleetOpPalette p) {
     return Obx(() {
       final total = controller.totalDepotsCount;
       final operational = controller.operationalCount;
@@ -148,31 +149,34 @@ class DepotsListView extends GetView<DepotsListController> {
         children: [
           Expanded(
             child: _buildStatCard(
+              p: p,
               title: 'total_depots_caps'.tr,
               value: '$total',
               subtitle: 'facilities_subtitle'.tr,
-              valueColor: Colors.white,
-              borderColor: AppColors.cardBorder,
+              valueColor: p.textPrimary,
+              borderColor: p.cardBorder,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _buildStatCard(
+              p: p,
               title: 'operational_caps'.tr,
               value: '$operational',
               subtitle: 'active_bases_subtitle'.tr,
-              valueColor: const Color(0xFF10B981),
-              borderColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+              valueColor: p.green,
+              borderColor: p.green.withValues(alpha: 0.3),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _buildStatCard(
+              p: p,
               title: 'ev_chargers_caps'.tr,
               value: '$chargers',
               subtitle: 'fast_ports_subtitle'.tr,
-              valueColor: const Color(0xFF38BDF8),
-              borderColor: const Color(0xFF38BDF8).withValues(alpha: 0.3),
+              valueColor: p.cyanText,
+              borderColor: p.cyan.withValues(alpha: 0.3),
             ),
           ),
         ],
@@ -181,6 +185,7 @@ class DepotsListView extends GetView<DepotsListController> {
   }
 
   Widget _buildStatCard({
+    required FleetOpPalette p,
     required String title,
     required String value,
     required String subtitle,
@@ -190,17 +195,18 @@ class DepotsListView extends GetView<DepotsListController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 9,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.4,
@@ -219,8 +225,8 @@ class DepotsListView extends GetView<DepotsListController> {
           ),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 10,
             ),
             maxLines: 1,
@@ -231,28 +237,29 @@ class DepotsListView extends GetView<DepotsListController> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(FleetOpPalette p) {
     return Column(
       children: [
         // Search Bar
         Container(
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             controller: controller.searchController,
             onChanged: controller.onSearchChanged,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'search_depot_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+              prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
               suffixIcon: Obx(() {
                 if (controller.searchQuery.value.isNotEmpty) {
                   return IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: AppColors.textMuted, size: 18),
+                    icon: Icon(Icons.clear_rounded, color: p.textMuted, size: 18),
                     onPressed: () {
                       controller.searchController.clear();
                       controller.onSearchChanged('');
@@ -273,11 +280,11 @@ class DepotsListView extends GetView<DepotsListController> {
           final current = controller.statusFilter.value;
           return Row(
             children: [
-              _buildFilterChip('all_facilities_tab'.tr, 'all', current),
+              _buildFilterChip(p, 'all_facilities_tab'.tr, 'all', current),
               const SizedBox(width: 8),
-              _buildFilterChip('operational_only_tab'.tr, 'operational', current),
+              _buildFilterChip(p, 'operational_only_tab'.tr, 'operational', current),
               const SizedBox(width: 8),
-              _buildFilterChip('closed_label'.tr, 'closed', current),
+              _buildFilterChip(p, 'closed_label'.tr, 'closed', current),
             ],
           );
         }),
@@ -285,7 +292,7 @@ class DepotsListView extends GetView<DepotsListController> {
     );
   }
 
-  Widget _buildFilterChip(String label, String value, String current) {
+  Widget _buildFilterChip(FleetOpPalette p, String label, String value, String current) {
     final isSelected = current == value;
     return Expanded(
       child: InkWell(
@@ -294,10 +301,10 @@ class DepotsListView extends GetView<DepotsListController> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF10B981).withValues(alpha: 0.15) : AppColors.cardBg,
+            color: isSelected ? p.greenPillBg : p.cardBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? const Color(0xFF10B981) : AppColors.cardBorder,
+              color: isSelected ? p.green : p.cardBorder,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -305,7 +312,7 @@ class DepotsListView extends GetView<DepotsListController> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : AppColors.textMuted,
+              color: isSelected ? p.greenText : p.textMuted,
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -317,13 +324,13 @@ class DepotsListView extends GetView<DepotsListController> {
     );
   }
 
-  Widget _buildDepotsList() {
+  Widget _buildDepotsList(FleetOpPalette p) {
     return Obx(() {
       if (controller.isLoading.value && controller.depots.isEmpty) {
-        return const Center(
+        return Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 60),
-            child: CircularProgressIndicator(color: Color(0xFF10B981)),
+            padding: const EdgeInsets.symmetric(vertical: 60),
+            child: CircularProgressIndicator(color: p.green),
           ),
         );
       }
@@ -334,29 +341,29 @@ class DepotsListView extends GetView<DepotsListController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.amberAccent.withValues(alpha: 0.1),
+                  color: p.amberPillBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.warehouse_rounded, color: Colors.amberAccent, size: 32),
+                child: Icon(Icons.warehouse_rounded, color: p.amberText, size: 32),
               ),
               const SizedBox(height: 12),
               Text(
                 'no_depot_facilities_found'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 'no_depot_match_criteria'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -379,25 +386,25 @@ class DepotsListView extends GetView<DepotsListController> {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final dep = list[index];
-          return _buildDepotCard(dep);
+          return _buildDepotCard(p, dep);
         },
       );
     });
   }
 
-  Widget _buildDepotCard(DepotItemModel dep) {
+  Widget _buildDepotCard(FleetOpPalette p, DepotItemModel dep) {
     final statusColor = dep.isOperational
-        ? const Color(0xFF10B981)
+        ? p.green
         : dep.isMaintenance
-            ? const Color(0xFFF59E0B)
-            : const Color(0xFFEF4444);
+            ? p.amber
+            : p.red;
 
     final fillPct = dep.fillPercentage;
     final fillBarColor = fillPct > 90
-        ? const Color(0xFFEF4444)
+        ? p.red
         : fillPct > 70
-            ? const Color(0xFFF59E0B)
-            : const Color(0xFF10B981);
+            ? p.amber
+            : p.green;
 
     return InkWell(
       onTap: () => controller.goToDepotDetails(dep),
@@ -405,9 +412,10 @@ class DepotsListView extends GetView<DepotsListController> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,50 +427,20 @@ class DepotsListView extends GetView<DepotsListController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+                    color: p.cyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
+                    border: Border.all(color: p.cyan.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     dep.displayCode,
-                    style: const TextStyle(
-                      color: Color(0xFF38BDF8),
+                    style: TextStyle(
+                      color: p.cyanText,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'monospace',
                     ),
                   ),
                 ),
-                // if (dep.city.isNotEmpty) ...[
-                //   const SizedBox(width: 6),
-                //   Container(
-                //     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                //     decoration: BoxDecoration(
-                //       color: Colors.white.withValues(alpha: 0.08),
-                //       borderRadius: BorderRadius.circular(6),
-                //     ),
-                //     child: Text(
-                //       dep.city,
-                //       style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
-                //     ),
-                //   ),
-                // ],
-                // const SizedBox(width: 6),
-                // Container(
-                //   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                //   decoration: BoxDecoration(
-                //     color: const Color(0xFFA855F7).withValues(alpha: 0.15),
-                //     borderRadius: BorderRadius.circular(6),
-                //   ),
-                //   child: Text(
-                //     dep.displayType.toUpperCase(),
-                //     style: const TextStyle(
-                //       color: Color(0xFFA855F7),
-                //       fontSize: 9,
-                //       fontWeight: FontWeight.bold,
-                //     ),
-                //   ),
-                // ),
                 const Spacer(),
                 // Status Badge
                 Container(
@@ -488,8 +466,8 @@ class DepotsListView extends GetView<DepotsListController> {
             // Facility Name
             Text(
               dep.name,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -498,12 +476,12 @@ class DepotsListView extends GetView<DepotsListController> {
               const SizedBox(height: 3),
               Row(
                 children: [
-                  const Icon(Icons.location_on_outlined, color: AppColors.textMuted, size: 14),
+                  Icon(Icons.location_on_outlined, color: p.textMuted, size: 14),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       dep.address,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -522,7 +500,7 @@ class DepotsListView extends GetView<DepotsListController> {
                   children: [
                     Text(
                       'parking_bays_occupancy'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
                     ),
                     Text(
                       'bays_occupancy_ratio'.trParams({
@@ -540,7 +518,7 @@ class DepotsListView extends GetView<DepotsListController> {
                   child: LinearProgressIndicator(
                     value: dep.capacity > 0 ? (dep.currentParked / dep.capacity).clamp(0.0, 1.0) : 0.0,
                     minHeight: 6,
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    backgroundColor: p.elevatedBg,
                     valueColor: AlwaysStoppedAnimation<Color>(fillBarColor),
                   ),
                 ),
@@ -552,9 +530,9 @@ class DepotsListView extends GetView<DepotsListController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.inputBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Row(
                 children: [
@@ -562,36 +540,36 @@ class DepotsListView extends GetView<DepotsListController> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('total_bays_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                        Text('total_bays_caps'.tr, style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 2),
-                        Text('${dep.capacity}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        Text('${dep.capacity}', style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
-                  Container(width: 1, height: 24, color: AppColors.cardBorder),
+                  Container(width: 1, height: 24, color: p.divider),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('parked_buses_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                          Text('parked_buses_caps'.tr, style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 2),
-                          Text('${dep.currentParked}', style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 13, fontWeight: FontWeight.bold)),
+                          Text('${dep.currentParked}', style: TextStyle(color: p.cyanText, fontSize: 13, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
                   ),
-                  Container(width: 1, height: 24, color: AppColors.cardBorder),
+                  Container(width: 1, height: 24, color: p.divider),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('ev_chargers_caps'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
+                          Text('ev_chargers_caps'.tr, style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 2),
-                          Text('${dep.evChargers}', style: const TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold)),
+                          Text('${dep.evChargers}', style: TextStyle(color: p.greenText, fontSize: 13, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -605,20 +583,20 @@ class DepotsListView extends GetView<DepotsListController> {
             Row(
               children: [
                 if (dep.contactPhone.isNotEmpty) ...[
-                  const Icon(Icons.phone_outlined, size: 13, color: AppColors.textMuted),
+                  Icon(Icons.phone_outlined, size: 13, color: p.textMuted),
                   const SizedBox(width: 5),
                   Text(
                     dep.contactPhone,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                   ),
                 ] else
-                  Text('no_phone_listed'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                  Text('no_phone_listed'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
                 const Spacer(),
 
                 // 3-Dot Action Menu
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded, color: Colors.white70, size: 20),
-                  color: const Color(0xFF1E293B),
+                  icon: Icon(Icons.more_vert_rounded, color: p.iconSecondary, size: 20),
+                  color: p.cardBg,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   onSelected: (val) {
                     switch (val) {
@@ -641,9 +619,9 @@ class DepotsListView extends GetView<DepotsListController> {
                       value: 'view',
                       child: Row(
                         children: [
-                          const Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF38BDF8)),
+                          Icon(Icons.visibility_outlined, size: 16, color: p.cyanText),
                           const SizedBox(width: 10),
-                          Text('view_facility_dossier'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                          Text('view_facility_dossier'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -651,9 +629,9 @@ class DepotsListView extends GetView<DepotsListController> {
                       value: 'edit',
                       child: Row(
                         children: [
-                          const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF10B981)),
+                          Icon(Icons.edit_outlined, size: 16, color: p.green),
                           const SizedBox(width: 10),
-                          Text('edit_facility_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                          Text('edit_facility_details'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -664,14 +642,14 @@ class DepotsListView extends GetView<DepotsListController> {
                           Icon(
                             dep.isOperational ? Icons.cancel_outlined : Icons.check_circle_outline_rounded,
                             size: 16,
-                            color: const Color(0xFFF59E0B),
+                            color: p.amber,
                           ),
                           const SizedBox(width: 10),
                           Text(
                             dep.isOperational ? 'close_facility'.tr : 'reopen_facility'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            style: TextStyle(color: p.textPrimary, fontSize: 12),
                           ),
                         ],
                       ),
@@ -681,9 +659,9 @@ class DepotsListView extends GetView<DepotsListController> {
                       value: 'delete',
                       child: Row(
                         children: [
-                          const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFEF4444)),
+                          Icon(Icons.delete_outline_rounded, size: 16, color: p.red),
                           const SizedBox(width: 10),
-                          Text('delete_facility'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 12)),
+                          Text('delete_facility'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.red, fontSize: 12)),
                         ],
                       ),
                     ),

@@ -6,7 +6,7 @@ import 'package:vmovexa/app/data/services/fleet_service.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/models/user_model.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class FleetOpDashboardController extends GetxController {
   final RxInt selectedNavIndex = 0.obs;
@@ -150,6 +150,7 @@ class FleetOpDashboardController extends GetxController {
   }
 
   void openDepotsDialog() {
+    final p = FleetOpPalette.current;
     final titles = [
       'fleet_depot_sample_1_title'.tr,
       'fleet_depot_sample_2_title'.tr,
@@ -162,23 +163,23 @@ class FleetOpDashboardController extends GetxController {
     ];
     Get.defaultDialog(
       title: 'depots_transit_yards'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: AppColors.cardBg,
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 14,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem(titles[0], subtitles[0], Icons.warehouse_rounded, Colors.indigoAccent),
+            _buildDialogItem(titles[0], subtitles[0], Icons.warehouse_rounded, p.indigo, p),
             const SizedBox(height: 8),
-            _buildDialogItem(titles[1], subtitles[1], Icons.warehouse_rounded, Colors.cyanAccent),
+            _buildDialogItem(titles[1], subtitles[1], Icons.warehouse_rounded, p.cyanText, p),
             const SizedBox(height: 8),
-            _buildDialogItem(titles[2], subtitles[2], Icons.warehouse_rounded, Colors.amberAccent),
+            _buildDialogItem(titles[2], subtitles[2], Icons.warehouse_rounded, p.amberText, p),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.indigo),
         onPressed: () => Get.back(),
         child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
       ),
@@ -186,25 +187,26 @@ class FleetOpDashboardController extends GetxController {
   }
 
   void openRoutesDialog() {
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'transit_routes_corridors'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: AppColors.cardBg,
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 14,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('fleet_route_sample_1_title'.tr, 'fleet_route_sample_1_sub'.tr, Icons.alt_route_rounded, Colors.tealAccent),
+            _buildDialogItem('fleet_route_sample_1_title'.tr, 'fleet_route_sample_1_sub'.tr, Icons.alt_route_rounded, p.teal, p),
             const SizedBox(height: 8),
-            _buildDialogItem('fleet_route_sample_2_title'.tr, 'fleet_route_sample_2_sub'.tr, Icons.alt_route_rounded, Colors.pinkAccent),
+            _buildDialogItem('fleet_route_sample_2_title'.tr, 'fleet_route_sample_2_sub'.tr, Icons.alt_route_rounded, Colors.pinkAccent, p),
             const SizedBox(height: 8),
-            _buildDialogItem('fleet_route_sample_3_title'.tr, 'fleet_route_sample_3_sub'.tr, Icons.alt_route_rounded, Colors.amberAccent),
+            _buildDialogItem('fleet_route_sample_3_title'.tr, 'fleet_route_sample_3_sub'.tr, Icons.alt_route_rounded, p.amberText, p),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.indigo),
         onPressed: () => Get.back(),
         child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
       ),
@@ -212,23 +214,24 @@ class FleetOpDashboardController extends GetxController {
   }
 
   void openTechnicianDialog() {
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'technician_work_orders'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: AppColors.cardBg,
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 14,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('fleet_wo_sample_1_title'.tr, 'fleet_wo_sample_1_sub'.tr, Icons.build_circle_outlined, Colors.cyanAccent),
+            _buildDialogItem('fleet_wo_sample_1_title'.tr, 'fleet_wo_sample_1_sub'.tr, Icons.build_circle_outlined, p.cyanText, p),
             const SizedBox(height: 8),
-            _buildDialogItem('fleet_wo_sample_2_title'.tr, 'fleet_wo_sample_2_sub'.tr, Icons.build_circle_outlined, Colors.amberAccent),
+            _buildDialogItem('fleet_wo_sample_2_title'.tr, 'fleet_wo_sample_2_sub'.tr, Icons.build_circle_outlined, p.amberText, p),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.indigo),
         onPressed: () => Get.back(),
         child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
       ),
@@ -236,23 +239,24 @@ class FleetOpDashboardController extends GetxController {
   }
 
   void openIncidentsDialog() {
+    final p = FleetOpPalette.current;
     Get.defaultDialog(
       title: 'emergency_incidents_sos'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-      backgroundColor: AppColors.cardBg,
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+      backgroundColor: p.dialogBg,
       radius: 14,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
           children: [
-            _buildDialogItem('fleet_inc_sample_1_title'.tr, 'fleet_inc_sample_1_sub'.tr, Icons.warning_amber_rounded, Colors.amberAccent),
+            _buildDialogItem('fleet_inc_sample_1_title'.tr, 'fleet_inc_sample_1_sub'.tr, Icons.warning_amber_rounded, p.amberText, p),
             const SizedBox(height: 8),
-            _buildDialogItem('fleet_inc_sample_2_title'.tr, 'fleet_inc_sample_2_sub'.tr, Icons.timer_outlined, Colors.redAccent),
+            _buildDialogItem('fleet_inc_sample_2_title'.tr, 'fleet_inc_sample_2_sub'.tr, Icons.timer_outlined, p.red, p),
           ],
         ),
       ),
       confirm: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1)),
+        style: ElevatedButton.styleFrom(backgroundColor: p.indigo),
         onPressed: () => Get.back(),
         child: Text('close'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
       ),
@@ -261,13 +265,13 @@ class FleetOpDashboardController extends GetxController {
 
 
 
-  Widget _buildDialogItem(String title, String subtitle, IconData icon, Color color) {
+  Widget _buildDialogItem(String title, String subtitle, IconData icon, Color color, FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: p.subtleOverlay,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: p.subtleBorder),
       ),
       child: Row(
         children: [
@@ -277,8 +281,8 @@ class FleetOpDashboardController extends GetxController {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                Text(title, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
+                Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 10)),
               ],
             ),
           ),

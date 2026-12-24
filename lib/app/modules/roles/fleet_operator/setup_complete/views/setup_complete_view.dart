@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/setup_complete_controller.dart';
 import '../../../../../widgets/custom_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class SetupCompleteView extends GetView<SetupCompleteController> {
   const SetupCompleteView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -21,15 +22,15 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
+                    icon: Icon(Icons.close_rounded, color: p.iconPrimary, size: 26),
                     onPressed: controller.backToFleet,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'setup_complete_title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -58,8 +59,8 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
                     Text(
                       'vehicle_successfully_configured'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -68,19 +69,19 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
                     Text(
                       'all_steps_completed_sub'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 13,
                       ),
                     ),
                     const SizedBox(height: 28),
 
                     // Setup parameters details list
-                    _buildParameterDetailsList(),
+                    _buildParameterDetailsList(p),
                     const SizedBox(height: 28),
 
                     // Steps Checklist timeline
-                    _buildTimelineSteps(),
+                    _buildTimelineSteps(p),
                     const SizedBox(height: 40),
 
                     // Bottom Action buttons
@@ -109,39 +110,40 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
     return Image.asset('assets/images/device_bus.png');
   }
 
-  Widget _buildParameterDetailsList() {
+  Widget _buildParameterDetailsList(FleetOpPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
-          _buildDetailRow('fleet_label'.tr, controller.fleetName, Icons.apartment_outlined),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          _buildDetailRow('vehicle_label'.tr, controller.vehicleName, Icons.directions_bus_rounded),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          _buildDetailRow('driver'.tr, controller.driverName, Icons.person_outline_rounded),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          _buildDetailRow('gps_device_label'.tr, controller.gpsName, Icons.wifi_tethering_rounded),
-          const Divider(color: AppColors.cardBorder, height: 1),
-          _buildDetailRow('status'.tr, 'active'.tr, Icons.shield_outlined, isStatus: true),
+          _buildDetailRow(p, 'fleet_label'.tr, controller.fleetName, Icons.apartment_outlined),
+          Divider(color: p.divider, height: 1),
+          _buildDetailRow(p, 'vehicle_label'.tr, controller.vehicleName, Icons.directions_bus_rounded),
+          Divider(color: p.divider, height: 1),
+          _buildDetailRow(p, 'driver'.tr, controller.driverName, Icons.person_outline_rounded),
+          Divider(color: p.divider, height: 1),
+          _buildDetailRow(p, 'gps_device_label'.tr, controller.gpsName, Icons.wifi_tethering_rounded),
+          Divider(color: p.divider, height: 1),
+          _buildDetailRow(p, 'status'.tr, 'active'.tr, Icons.shield_outlined, isStatus: true),
         ],
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value, IconData icon, {bool isStatus = false}) {
+  Widget _buildDetailRow(FleetOpPalette p, String label, String value, IconData icon, {bool isStatus = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF6366F1), size: 20),
+          Icon(icon, color: p.indigo, size: 20),
           const SizedBox(width: 14),
           Text(
             label,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: p.textSecondary, fontSize: 13),
           ),
           const Spacer(),
           if (isStatus)
@@ -150,54 +152,59 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'active'.tr,
-                  style: const TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.green, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ],
             )
           else
             Text(
               value,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
           const SizedBox(width: 10),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 16),
+          Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 16),
         ],
       ),
     );
   }
 
-  Widget _buildTimelineSteps() {
+  Widget _buildTimelineSteps(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTimelineItem(
+            p,
             'fleet_created_title'.tr,
             'fleet_created_sub'.trParams({'fleet': controller.fleetName}),
             true,
           ),
           _buildTimelineItem(
+            p,
             'vehicle_added_title'.tr,
             'vehicle_added_sub'.trParams({'vehicle': controller.vehicleName}),
             true,
           ),
           _buildTimelineItem(
+            p,
             'driver_assigned_title'.tr,
             'driver_assigned_sub'.trParams({'driver': controller.driverName}),
             true,
           ),
           _buildTimelineItem(
+            p,
             'gps_connected_title'.tr,
             'gps_connected_sub'.trParams({'gps': controller.gpsName}),
             false,
@@ -207,7 +214,7 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
     );
   }
 
-  Widget _buildTimelineItem(String title, String subtitle, bool showLine) {
+  Widget _buildTimelineItem(FleetOpPalette p, String title, String subtitle, bool showLine) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -218,19 +225,19 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.08),
+                color: p.green.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF10B981), width: 1.5),
+                border: Border.all(color: p.green, width: 1.5),
               ),
-              child: const Center(
-                child: Icon(Icons.check, color: Color(0xFF10B981), size: 14),
+              child: Center(
+                child: Icon(Icons.check, color: p.green, size: 14),
               ),
             ),
             if (showLine)
               Container(
                 width: 1.5,
                 height: 38,
-                color: const Color(0xFF10B981),
+                color: p.green,
               ),
           ],
         ),
@@ -241,8 +248,8 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -250,8 +257,8 @@ class SetupCompleteView extends GetView<SetupCompleteController> {
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 11,
                 ),
               ),

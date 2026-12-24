@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import '../../controller/display_devices_controller.dart';
 import '../../../technician_dashboard/controller/technician_dashboard_controller.dart';
+import '../../../utils/tech_palette.dart';
 import '../../../utils/technician_l10n.dart';
 import '../view/register_device_view.dart';
 import '../view/registration_success_view.dart';
@@ -337,22 +338,23 @@ class RegisterDeviceController extends GetxController {
   // ---------------- QR Scan / Dialog ----------------
   void onScanQr() {
     if (isEditMode.value) return; // Box ID locked in edit mode
+    final p = TechPalette.current;
 
     Get.defaultDialog(
       title: 'scan_qr_barcode_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-      backgroundColor: const Color(0xFF15151F),
+      titleStyle: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
+      backgroundColor: p.dialogBg,
       radius: 14,
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Column(
           children: [
-            const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFFB042FF), size: 54),
+            Icon(Icons.qr_code_scanner_rounded, color: p.purpleText, size: 54),
             const SizedBox(height: 12),
             Text(
               'align_rk3588_serial_desc'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: TextStyle(color: p.textBody, fontSize: 12),
             ),
             const SizedBox(height: 14),
             Row(
@@ -361,9 +363,9 @@ class RegisterDeviceController extends GetxController {
                 OutlinedButton(
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    side: BorderSide(color: p.borderStrong),
                   ),
-                  child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70)),
+                  child: Text('cancel'.tr, style: TextStyle(color: p.textBody)),
                 ),
                 const SizedBox(width: 10),
                 Container(

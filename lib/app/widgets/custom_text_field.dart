@@ -71,7 +71,7 @@ class CustomTextField extends StatelessWidget {
     this.prefixHeight,
   });
 
-  Widget? _buildPrefixIcon() {
+  Widget? _buildPrefixIcon(AppColorScheme colors) {
     if (prefixSvg != null) {
       return Padding(
         padding: prefixPadding ?? const EdgeInsets.all(16),
@@ -97,7 +97,7 @@ class CustomTextField extends StatelessWidget {
     if (prefixIcon != null) {
       final iconWidget = Icon(
         prefixIcon,
-        color: useGradientIcon ? Colors.white : AppColors.textSecondary,
+        color: useGradientIcon ? Colors.white : colors.iconSecondary,
         size: prefixWidth ?? 20,
       );
 
@@ -125,7 +125,7 @@ class CustomTextField extends StatelessWidget {
     return null;
   }
 
-  Widget? _buildSuffixIcon() {
+  Widget? _buildSuffixIcon(AppColorScheme colors) {
     // Password eye icon gets priority
     if (isPassword) {
       return IconButton(
@@ -133,7 +133,7 @@ class CustomTextField extends StatelessWidget {
           isObscured
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          color: AppColors.textSecondary,
+          color: colors.iconSecondary,
           size: 20,
         ),
         onPressed: onToggleObscure,
@@ -172,7 +172,7 @@ class CustomTextField extends StatelessWidget {
       return IconButton(
         icon: Icon(
           suffixIcon,
-          color: AppColors.textSecondary,
+          color: colors.iconSecondary,
           size: 20,
         ),
         onPressed: onSuffixTap,
@@ -184,8 +184,9 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     if (isDropdown) {
-      final prefixWidget = _buildPrefixIcon();
+      final prefixWidget = _buildPrefixIcon(colors);
       return Container(
         constraints: BoxConstraints(minHeight: height ?? 56),
         padding: EdgeInsets.only(
@@ -193,10 +194,10 @@ class CustomTextField extends StatelessWidget {
           right: 16,
         ),
         decoration: BoxDecoration(
-          color: AppColors.inputBg,
+          color: colors.inputBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppColors.inputBorder,
+            color: colors.inputBorder,
             width: 1.2,
           ),
         ),
@@ -209,14 +210,14 @@ class CustomTextField extends StatelessWidget {
                   value: dropdownValue,
                   hint: Text(
                     hintText,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: colors.textSecondary,
                       fontSize: 14,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  dropdownColor: AppColors.cardBg,
+                  dropdownColor: colors.cardBg,
                   icon: suffixSvg != null
                       ? SvgPicture.asset(
                           suffixSvg!,
@@ -232,12 +233,12 @@ class CustomTextField extends StatelessWidget {
                           : suffixIcon != null
                               ? Icon(
                                   suffixIcon,
-                                  color: AppColors.textSecondary,
+                                  color: colors.iconSecondary,
                                   size: 20,
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.keyboard_arrow_down_rounded,
-                                  color: AppColors.textSecondary,
+                                  color: colors.iconSecondary,
                                 ),
                   isExpanded: true,
                   items: dropdownItems?.map((String value) {
@@ -245,8 +246,8 @@ class CustomTextField extends StatelessWidget {
                       value: value,
                       child: Text(
                         dropdownLabelBuilder?.call(value) ?? value,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 14,
                         ),
                         maxLines: 1,
@@ -266,10 +267,10 @@ class CustomTextField extends StatelessWidget {
     return Container(
       constraints: maxLines > 1 ? null : BoxConstraints(minHeight: height ?? 56),
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: colors.inputBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.inputBorder,
+          color: colors.inputBorder,
           width: 1.2,
         ),
       ),
@@ -279,8 +280,8 @@ class CustomTextField extends StatelessWidget {
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         maxLines: maxLines,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
+        style: TextStyle(
+          color: colors.textPrimary,
           fontSize: 14,
         ),
         decoration: InputDecoration(
@@ -295,15 +296,15 @@ class CustomTextField extends StatelessWidget {
                 : 18,
           ),
 
-          prefixIcon: _buildPrefixIcon(),
+          prefixIcon: _buildPrefixIcon(colors),
 
           hintText: hintText,
-          hintStyle: const TextStyle(
-            color: AppColors.textMuted,
+          hintStyle: TextStyle(
+            color: colors.textMuted,
             fontSize: 14,
           ),
 
-          suffixIcon: _buildSuffixIcon(),
+          suffixIcon: _buildSuffixIcon(colors),
         ),
       ),
     );

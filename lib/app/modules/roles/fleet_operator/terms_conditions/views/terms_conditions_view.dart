@@ -3,14 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controllers/terms_conditions_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
-import '../../../../../theme/app_theme.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class TermsConditionsView extends GetView<TermsConditionsController> {
   const TermsConditionsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final c = Get.isRegistered<TermsConditionsController>()
         ? Get.find<TermsConditionsController>()
         : Get.put(TermsConditionsController());
@@ -23,7 +23,7 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -37,8 +37,8 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                   Expanded(
                     child: Text(
                       'terms_conditions'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -49,7 +49,7 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: c.loadTermsContent,
                     tooltip: 'refresh_terms_tooltip'.tr,
                   ),
@@ -60,8 +60,8 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: c.loadTermsContent,
-                color: const Color(0xFF6366F1),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.indigo,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -69,15 +69,15 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Banner Card
-                      _buildTermsBannerCard(c),
+                      _buildTermsBannerCard(p, c),
                       const SizedBox(height: 18),
 
                       // Search Bar
-                      _buildSearchBar(c),
+                      _buildSearchBar(p, c),
                       const SizedBox(height: 18),
 
                       // Accordion List of dynamic clauses
-                      _buildAccordionList(c),
+                      _buildAccordionList(p, c),
                       // const SizedBox(height: 24),
                       //
                       // // Questions Card
@@ -118,14 +118,15 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
     );
   }
 
-  Widget _buildTermsBannerCard(TermsConditionsController c) {
+  Widget _buildTermsBannerCard(FleetOpPalette p, TermsConditionsController c) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,19 +142,19 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                       Expanded(
                         child: Text(
                           c.pageTitle.value,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0x263B82F6),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0x4D3B82F6)),
+                          border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           'v${c.version.value}',
-                          style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.blueText, fontSize: 9.5, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -161,7 +162,7 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                   const SizedBox(height: 6),
                   Text(
                     c.pageSubtitle.value,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.4),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.4),
                   ),
                 ],
               ),
@@ -172,27 +173,27 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
     );
   }
 
-  Widget _buildSearchBar(TermsConditionsController c) {
+  Widget _buildSearchBar(FleetOpPalette p, TermsConditionsController c) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: TextField(
         onChanged: (val) => c.searchQuery.value = val,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: p.textPrimary, fontSize: 12),
         decoration: InputDecoration(
-          icon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+          icon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
           hintText: 'search_terms_clauses_hint'.tr,
-          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           suffixIcon: Obx(
             () => c.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                    icon: Icon(Icons.clear_rounded, color: p.iconMuted, size: 16),
                     onPressed: () => c.searchQuery.value = '',
                   )
                 : const SizedBox.shrink(),
@@ -202,7 +203,7 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
     );
   }
 
-  Widget _buildAccordionList(TermsConditionsController c) {
+  Widget _buildAccordionList(FleetOpPalette p, TermsConditionsController c) {
     return Obx(() {
       final sectionList = c.filteredSections;
 
@@ -210,14 +211,14 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Center(
             child: Text(
               'no_terms_clauses_match'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
           ),
         );
@@ -225,15 +226,16 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
 
       return Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: sectionList.length,
-          separatorBuilder: (context, index) => const Divider(color: AppColors.cardBorder, height: 1),
+          separatorBuilder: (context, index) => Divider(color: p.divider, height: 1),
           itemBuilder: (context, index) {
             final sec = sectionList[index];
 
@@ -251,12 +253,12 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                           Expanded(
                             child: Text(
                               sec.title,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),
                           Icon(
                             isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textMuted,
+                            color: p.textMuted,
                             size: 20,
                           ),
                         ],
@@ -265,8 +267,8 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
                         const SizedBox(height: 10),
                         Text(
                           sec.content,
-                          style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 11,
                             height: 1.5,
                           ),
@@ -283,23 +285,24 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
     });
   }
 
-  Widget _buildQuestionsCard(TermsConditionsController c) {
+  Widget _buildQuestionsCard(FleetOpPalette p, TermsConditionsController c) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0x1F3B82F6),
+              color: p.bluePillBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.gavel_rounded, color: Color(0xFF60A5FA), size: 20),
+            child: Icon(Icons.gavel_rounded, color: p.blueText, size: 20),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -308,18 +311,18 @@ class TermsConditionsView extends GetView<TermsConditionsController> {
               children: [
                 Text(
                   'questions_operator_terms'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'contact_legal_team_desc'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF60A5FA), size: 18),
+            icon: Icon(Icons.arrow_forward_rounded, color: p.blueText, size: 18),
             onPressed: c.openHelpMail,
           ),
         ],

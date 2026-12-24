@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
-import '../../../../../theme/app_colors.dart';
 import '../controllers/government_dashboard_controller.dart';
 
 class GovEmergencyDetailsSheet extends StatelessWidget {
@@ -21,6 +21,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     final controller = Get.find<GovernmentDashboardController>();
     final isAct = broadcast.isLiveOverride;
     final sevColor = broadcast.severityColor;
@@ -30,12 +31,12 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF131826),
+        color: p.sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.6),
+            color: p.isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black.withValues(alpha: 0.14),
             blurRadius: 24,
             spreadRadius: 4,
           ),
@@ -51,7 +52,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: p.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -66,14 +67,10 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isAct
-                        ? const Color(0xFFEF4444).withOpacity(0.2)
-                        : Colors.white.withOpacity(0.06),
+                    color: isAct ? p.redPillBg : p.subtleOverlay,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isAct
-                          ? const Color(0xFFEF4444).withOpacity(0.5)
-                          : AppColors.cardBorder,
+                      color: isAct ? p.red.withValues(alpha: 0.5) : p.cardBorder,
                       width: 1.2,
                     ),
                   ),
@@ -83,7 +80,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       width: 22,
                       height: 22,
                       colorFilter: ColorFilter.mode(
-                        isAct ? const Color(0xFFEF4444) : Colors.white60,
+                        isAct ? p.redText : p.iconSecondary,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -96,8 +93,8 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                     children: [
                       Text(
                         broadcast.displayHeadline,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -114,14 +111,14 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                             broadcast.displayCode,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 10.5,
                               fontFamily: 'monospace',
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          _buildStatusBadge(broadcast),
+                          _buildStatusBadge(p, broadcast),
                         ],
                       ),
                     ],
@@ -129,14 +126,14 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary, size: 20),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
               ],
             ),
           ),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: p.cardBorder, height: 1),
 
           // Scrollable Body
           Flexible(
@@ -154,9 +151,9 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: sevColor.withOpacity(0.15),
+                          color: sevColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: sevColor.withOpacity(0.4), width: 1),
+                          border: Border.all(color: sevColor.withValues(alpha: 0.4), width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -182,22 +179,22 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withOpacity(0.12),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.35), width: 1),
+                          border: Border.all(color: p.blue.withValues(alpha: 0.35), width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.gps_fixed_rounded, size: 11, color: Color(0xFF60A5FA)),
+                            Icon(Icons.gps_fixed_rounded, size: 11, color: p.blueText),
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
                                 GovernmentDashboardController.localizedEmergencyScope(broadcast),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF60A5FA),
+                                style: TextStyle(
+                                  color: p.blueText,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -211,15 +208,16 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Issuing Authority
-                  _buildSectionHeader('gov_emergency.details_authority'.tr, Icons.account_balance_outlined),
+                  _buildSectionHeader(p, 'gov_emergency.details_authority'.tr, Icons.account_balance_outlined),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBg,
+                      color: p.cardBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder, width: 1),
+                      border: Border.all(color: p.cardBorder, width: 1),
+                      boxShadow: p.cardShadows,
                     ),
                     child: Text(
                       (broadcast.authority != null &&
@@ -229,8 +227,8 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                           : (broadcast.authority == 'Government Authority'
                               ? 'government'.tr
                               : 'state_transit_dept'.tr),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -239,22 +237,23 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Alert Message Content
-                  _buildSectionHeader('gov_emergency.message_label'.tr, Icons.campaign_rounded),
+                  _buildSectionHeader(p, 'gov_emergency.message_label'.tr, Icons.campaign_rounded),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBg,
+                      color: p.cardBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder, width: 1),
+                      border: Border.all(color: p.cardBorder, width: 1),
+                      boxShadow: p.cardShadows,
                     ),
                     child: Text(
                       broadcast.message?.isNotEmpty == true
                           ? broadcast.message!
                           : (broadcast.bodyText ?? 'no_description_provided'.tr),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         height: 1.45,
                       ),
@@ -264,7 +263,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
 
                   // Attached Media (if any)
                   if (broadcast.mediaUrl != null && broadcast.mediaUrl!.isNotEmpty) ...[
-                    _buildSectionHeader('gov_emergency.attached_media'.tr, Icons.image_outlined),
+                    _buildSectionHeader(p, 'gov_emergency.attached_media'.tr, Icons.image_outlined),
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -272,14 +271,14 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         width: double.infinity,
                         height: 160,
                         decoration: BoxDecoration(
-                          color: AppColors.cardBg,
-                          border: Border.all(color: AppColors.cardBorder),
+                          color: p.cardBg,
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Image.network(
                           broadcast.resolvedMediaUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Icon(Icons.broken_image_rounded, color: AppColors.textMuted, size: 36),
+                          errorBuilder: (_, _, _) => Center(
+                            child: Icon(Icons.broken_image_rounded, color: p.textMuted, size: 36),
                           ),
                         ),
                       ),
@@ -292,6 +291,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildInfoCard(
+                          p,
                           'gov_emergency.details_created_at'.tr,
                           broadcast.createdAt != null
                               ? GovernmentDashboardController.formatLocalizedDateTime(broadcast.createdAt)
@@ -302,6 +302,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _buildInfoCard(
+                          p,
                           'gov_emergency.details_expiry'.tr,
                           GovernmentDashboardController.localizedDuration(
                             broadcast.displayDuration,
@@ -318,6 +319,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildInfoCard(
+                          p,
                           'gov_emergency.buses_affected'.tr,
                           'gov_emergency.displays_active_count'.trParams({
                             'count': '${broadcast.affectedBusesCount}',
@@ -328,6 +330,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _buildInfoCard(
+                          p,
                           'gov_emergency.details_helpline'.tr,
                           broadcast.emergencyNumber?.isNotEmpty == true
                               ? broadcast.emergencyNumber!
@@ -340,19 +343,20 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                   ),
                   if (broadcast.isGeofence && broadcast.geofences?.isNotEmpty == true) ...[
                     const SizedBox(height: 16),
-                    _buildSectionHeader('gov_emergency.targeting_geofences'.tr, Icons.radar_rounded),
+                    _buildSectionHeader(p, 'gov_emergency.targeting_geofences'.tr, Icons.radar_rounded),
                     const SizedBox(height: 6),
                     ...(broadcast.geofences ?? []).map((g) => Container(
                           margin: const EdgeInsets.only(bottom: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: AppColors.cardBg,
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: p.cardBorder),
+                            boxShadow: p.cardShadows,
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.location_on_rounded, color: Color(0xFFEF4444), size: 16),
+                              Icon(Icons.location_on_rounded, color: p.redText, size: 16),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
@@ -360,13 +364,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                                   children: [
                                     Text(
                                       g.label.isNotEmpty ? g.label : 'gov_create.geofence_zone'.tr,
-                                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                                     ),
                                     Text(
                                       g.address.isNotEmpty
                                           ? g.address
                                           : '${g.latitude?.toStringAsFixed(4) ?? '0.0'}, ${g.longitude?.toStringAsFixed(4) ?? '0.0'}',
-                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                      style: TextStyle(color: p.textMuted, fontSize: 10),
                                     ),
                                   ],
                                 ),
@@ -374,12 +378,12 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withOpacity(0.15),
+                                  color: p.redPillBg,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   '${g.radiusKm.toStringAsFixed(1)} ${'km_short'.tr}',
-                                  style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.redText, fontSize: 10, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -400,7 +404,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFEF4444).withOpacity(0.35),
+                            color: const Color(0xFFEF4444).withValues(alpha: 0.35),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -440,20 +444,20 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.6), width: 1.2),
+                        border: Border.all(color: p.red.withValues(alpha: 0.6), width: 1.2),
                       ),
                       child: TextButton.icon(
                         onPressed: () {
                           Get.back();
                           _showDeleteConfirmDialog(controller, broadcast);
                         },
-                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 16),
+                        icon: Icon(Icons.delete_outline_rounded, color: p.redText, size: 16),
                         label: Text(
                           'gov_emergency.delete_broadcast'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFEF4444),
+                          style: TextStyle(
+                            color: p.redText,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -470,18 +474,18 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title, IconData icon) {
+  Widget _buildSectionHeader(GovPalette p, String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: p.textSecondary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -491,25 +495,26 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoCard(String label, String value, IconData icon, {bool isPhone = false}) {
+  Widget _buildInfoCard(GovPalette p, String label, String value, IconData icon, {bool isPhone = false}) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 13, color: AppColors.textMuted),
+              Icon(icon, size: 13, color: p.textMuted),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -527,7 +532,7 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
             child: Text(
               value,
               style: TextStyle(
-                color: isPhone ? const Color(0xFF60A5FA) : Colors.white,
+                color: isPhone ? p.blueText : p.textPrimary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
                 decoration: isPhone ? TextDecoration.underline : TextDecoration.none,
@@ -541,27 +546,27 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(EmergencyBroadcastModel item) {
+  Widget _buildStatusBadge(GovPalette p, EmergencyBroadcastModel item) {
     if (item.isLiveOverride) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.18),
+          color: p.greenPillBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF10B981).withOpacity(0.5), width: 1),
+          border: Border.all(color: p.green.withValues(alpha: 0.5), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.circle, color: Color(0xFF10B981), size: 6),
+            Icon(Icons.circle, color: p.greenText, size: 6),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
                 'status_live_override'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF10B981),
+                style: TextStyle(
+                  color: p.greenText,
                   fontSize: 8.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -575,13 +580,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withOpacity(0.18),
+          color: p.amberPillBg,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'status_pending_review'.tr,
-          style: const TextStyle(
-            color: Color(0xFFF59E0B),
+          style: TextStyle(
+            color: p.amberText,
             fontSize: 8.5,
             fontWeight: FontWeight.bold,
           ),
@@ -592,13 +597,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF3B82F6).withOpacity(0.18),
+          color: p.bluePillBg,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'status_approved'.tr,
-          style: const TextStyle(
-            color: Color(0xFF3B82F6),
+          style: TextStyle(
+            color: p.blueText,
             fontSize: 8.5,
             fontWeight: FontWeight.bold,
           ),
@@ -609,13 +614,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFEF4444).withOpacity(0.18),
+          color: p.redPillBg,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'status_revoked'.tr,
-          style: const TextStyle(
-            color: Color(0xFFEF4444),
+          style: TextStyle(
+            color: p.redText,
             fontSize: 8.5,
             fontWeight: FontWeight.bold,
           ),
@@ -625,13 +630,13 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: p.subtleOverlay,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         'status_expired'.tr,
-        style: const TextStyle(
-          color: AppColors.textMuted,
+        style: TextStyle(
+          color: p.textMuted,
           fontSize: 8.5,
           fontWeight: FontWeight.bold,
         ),
@@ -640,17 +645,18 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
   }
 
   void _showRevokeConfirmDialog(GovernmentDashboardController controller, EmergencyBroadcastModel item) {
+    final p = GovPalette.current;
     Get.defaultDialog(
       title: 'gov_emergency.confirm_revoke_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
       middleText: 'gov_emergency.confirm_revoke_desc'.tr,
-      middleTextStyle: const TextStyle(color: Colors.white70, fontSize: 12),
-      backgroundColor: const Color(0xFF151828),
+      middleTextStyle: TextStyle(color: p.textSecondary, fontSize: 12),
+      backgroundColor: p.dialogBg,
       textConfirm: 'gov_emergency.revoke_broadcast'.tr,
       textCancel: 'common.cancel'.tr,
       confirmTextColor: Colors.white,
-      cancelTextColor: Colors.white60,
-      buttonColor: const Color(0xFFEF4444),
+      cancelTextColor: p.textMuted,
+      buttonColor: p.red,
       onConfirm: () {
         Get.back();
         if (item.id != null) {
@@ -661,17 +667,18 @@ class GovEmergencyDetailsSheet extends StatelessWidget {
   }
 
   void _showDeleteConfirmDialog(GovernmentDashboardController controller, EmergencyBroadcastModel item) {
+    final p = GovPalette.current;
     Get.defaultDialog(
       title: 'gov_emergency.confirm_delete_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
       middleText: 'gov_emergency.confirm_delete_desc'.tr,
-      middleTextStyle: const TextStyle(color: Colors.white70, fontSize: 12),
-      backgroundColor: const Color(0xFF151828),
+      middleTextStyle: TextStyle(color: p.textSecondary, fontSize: 12),
+      backgroundColor: p.dialogBg,
       textConfirm: 'gov_emergency.delete_broadcast'.tr,
       textCancel: 'common.cancel'.tr,
       confirmTextColor: Colors.white,
-      cancelTextColor: Colors.white60,
-      buttonColor: const Color(0xFFEF4444),
+      cancelTextColor: p.textMuted,
+      buttonColor: p.red,
       onConfirm: () {
         Get.back();
         if (item.id != null) {

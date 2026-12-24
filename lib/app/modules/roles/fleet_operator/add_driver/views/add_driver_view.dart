@@ -2,12 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/add_driver_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_text_field.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../../../../../widgets/location_autocomplete_field.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../data/constants/api_constants.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../utils/fleet_l10n_helper.dart';
@@ -17,13 +17,14 @@ class AddDriverView extends GetView<AddDriverController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top Bar
-            _buildTopBar(),
+            _buildTopBar(p),
 
             Expanded(
               child: SingleChildScrollView(
@@ -34,20 +35,21 @@ class AddDriverView extends GetView<AddDriverController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Context Card
-                      _buildHeaderContextCard(),
+                      _buildHeaderContextCard(p),
                       const SizedBox(height: 18),
 
                       // Section 1: Personal Information & Profile Photo
                       _buildSectionCard(
+                        p,
                         icon: Icons.person_outline_rounded,
-                        iconColor: const Color(0xFF10B981),
+                        iconColor: p.greenText,
                         title: 'driver_account_profile_photo'.tr,
                         subtitle: 'driver_account_profile_photo_desc'.tr,
                         children: [
-                          _buildAvatarUploadCard(context),
+                          _buildAvatarUploadCard(context, p),
                           const SizedBox(height: 16),
 
-                          _buildLabel('full_name_req'.tr),
+                          _buildLabel(p, 'full_name_req'.tr),
                           CustomTextField(
                             keyboardType: TextInputType.name,
                             hintText: 'full_name_hint'.tr,
@@ -65,7 +67,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('employee_id'.tr),
+                                    _buildLabel(p, 'employee_id'.tr),
                                     CustomTextField(
                                       hintText: 'EMP-0192',
                                       prefixAsset: 'assets/icons/fleet_operator_icons/id.png',
@@ -82,7 +84,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('badge_id'.tr),
+                                    _buildLabel(p, 'badge_id'.tr),
                                     CustomTextField(
                                       hintText: 'MP09-DRV-04',
                                       prefixAsset: 'assets/icons/fleet_operator_icons/id.png',
@@ -99,7 +101,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // Mobile Phone
-                          _buildLabel('mobile_phone_req'.tr),
+                          _buildLabel(p, 'mobile_phone_req'.tr),
                           CustomTextField(
                             hintText: '9826012345',
                             prefixAsset: 'assets/icons/phone.png',
@@ -112,7 +114,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // Email
-                          _buildLabel('email_address_req'.tr),
+                          _buildLabel(p, 'email_address_req'.tr),
                           CustomTextField(
                             hintText: 'driver@transit.in',
                             prefixSvg: 'assets/icons/gmail.svg',
@@ -130,7 +132,7 @@ class AddDriverView extends GetView<AddDriverController> {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLabel('driver_login_password'.tr),
+                                _buildLabel(p, 'driver_login_password'.tr),
                                 CustomTextField(
                                   hintText: 'create_login_password'.tr,
                                   prefixSvg: 'assets/icons/shield.svg',
@@ -152,7 +154,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     // _buildLabel('date_of_birth'.tr),
-                                    _buildLabel('${'date_of_birth'.tr} *'),
+                                    _buildLabel(p, '${'date_of_birth'.tr} *'),
                                     GestureDetector(
                                       onTap: () => controller.selectDate(context, controller.dobController),
                                       child: AbsorbPointer(
@@ -172,7 +174,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('gender'.tr),
+                                    _buildLabel(p, 'gender'.tr),
                                     Obx(
                                       () => CustomTextField(
                                         hintText: 'select_gender'.tr,
@@ -197,7 +199,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // Blood Group
-                          _buildLabel('blood_group'.tr),
+                          _buildLabel(p, 'blood_group'.tr),
                           Obx(
                             () => CustomTextField(
                               hintText: 'select_blood_group'.tr,
@@ -217,8 +219,9 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Section 2: Residential Address & Geolocation
                       _buildSectionCard(
+                        p,
                         icon: Icons.home_work_outlined,
-                        iconColor: const Color(0xFFA855F7),
+                        iconColor: p.purpleText,
                         title: 'residential_address'.tr,
                         subtitle: 'residential_address_desc'.tr,
                         children: [
@@ -230,7 +233,7 @@ class AddDriverView extends GetView<AddDriverController> {
                             cityController: controller.cityController,
                             stateController: controller.stateController,
                             pincodeController: controller.pincodeController,
-                            accentColor: const Color(0xFFA855F7),
+                            accentColor: p.purple,
                             required: false,
                             onPlaceSelected: controller.onResidentialPlaceSelected,
                           ),
@@ -243,7 +246,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('city_district'.tr),
+                                    _buildLabel(p, 'city_district'.tr),
                                     CustomTextField(
                                       hintText: 'fleet_hint_city'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
@@ -257,7 +260,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('state_label'.tr),
+                                    _buildLabel(p, 'state_label'.tr),
                                     CustomTextField(
                                       hintText: 'fleet_hint_state'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
@@ -271,7 +274,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // PIN Code
-                          _buildLabel('postal_pin_code_req'.tr),
+                          _buildLabel(p, 'postal_pin_code_req'.tr),
                           CustomTextField(
                             hintText: '452001',
                             prefixSvg: 'assets/icons/location.svg',
@@ -284,13 +287,14 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Section 3: Commercial DL & Compliance
                       _buildSectionCard(
+                        p,
                         icon: Icons.badge_outlined,
-                        iconColor: const Color(0xFF38BDF8),
+                        iconColor: p.lightBlue,
                         title: 'commercial_dl_compliance'.tr,
                         subtitle: 'commercial_dl_desc'.tr,
                         children: [
                           // License Number & License Type
-                          _buildLabel('commercial_dl_number_req'.tr),
+                          _buildLabel(p, 'commercial_dl_number_req'.tr),
                           CustomTextField(
                             hintText: 'fleet_hint_dl_number'.tr,
                             prefixSvg: 'assets/icons/license.svg',
@@ -299,7 +303,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           ),
                           const SizedBox(height: 14),
 
-                          _buildLabel('license_classification_req'.tr),
+                          _buildLabel(p, 'license_classification_req'.tr),
                           Obx(
                             () => CustomTextField(
                               hintText: 'select_license_type'.tr,
@@ -323,7 +327,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('dl_issue_date'.tr),
+                                    _buildLabel(p, 'dl_issue_date'.tr),
                                     GestureDetector(
                                       onTap: () => controller.selectDate(context, controller.issueDateController),
                                       child: AbsorbPointer(
@@ -343,7 +347,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('dl_expiry_date_req'.tr),
+                                    _buildLabel(p, 'dl_expiry_date_req'.tr),
                                     GestureDetector(
                                       onTap: () => controller.selectDate(context, controller.expiryDateController),
                                       child: AbsorbPointer(
@@ -363,7 +367,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // Issuing RTO Authority
-                          _buildLabel('rto_issuing_authority_req'.tr),
+                          _buildLabel(p, 'rto_issuing_authority_req'.tr),
                           CustomTextField(
                             hintText: 'rto_authority_hint'.tr,
                             prefixSvg: 'assets/icons/building.svg',
@@ -372,7 +376,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           const SizedBox(height: 14),
 
                           // Medical Fitness Certificate Validity
-                          _buildLabel('medical_cert_valid_until'.tr),
+                          _buildLabel(p, 'medical_cert_valid_until'.tr),
                           GestureDetector(
                             onTap: () => controller.selectDate(context, controller.medicalFitnessController),
                             child: AbsorbPointer(
@@ -391,26 +395,26 @@ class AddDriverView extends GetView<AddDriverController> {
                             () => Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
-                                color: AppColors.inputBg,
+                                color: p.inputBg,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.inputBorder),
+                                border: Border.all(color: p.inputBorder),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.verified_user_outlined, color: Color(0xFF10B981), size: 20),
+                                      Icon(Icons.verified_user_outlined, color: p.greenText, size: 20),
                                       const SizedBox(width: 10),
                                       Text(
                                         'aadhaar_kyc_verified'.tr,
-                                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                        style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
                                       ),
                                     ],
                                   ),
                                   Switch(
                                     value: controller.aadhaarVerified.value,
-                                    activeThumbColor: const Color(0xFF10B981),
+                                    activeThumbColor: p.green,
                                     onChanged: (val) => controller.aadhaarVerified.value = val,
                                   ),
                                 ],
@@ -423,24 +427,25 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Section 4: Operations & Shift Assignment
                       _buildSectionCard(
+                        p,
                         icon: Icons.schedule_rounded,
-                        iconColor: const Color(0xFFFBBF24),
+                        iconColor: p.amberText,
                         title: 'operations_shift_assignment'.tr,
                         subtitle: 'operations_shift_desc'.tr,
                         children: [
                           // Home Depot Dropdown
-                          _buildLabel('home_depot_req'.tr),
-                          _buildDepotDropdown(),
+                          _buildLabel(p, 'home_depot_req'.tr),
+                          _buildDepotDropdown(p),
                           const SizedBox(height: 14),
 
                           // Assigned Bus Dropdown
-                          _buildLabel('designated_bus_opt'.tr),
-                          _buildVehicleDropdown(),
+                          _buildLabel(p, 'designated_bus_opt'.tr),
+                          _buildVehicleDropdown(p),
                           const SizedBox(height: 16),
 
                           // Active Shift Presets
-                          _buildLabel('active_shift_roster_preset'.tr),
-                          _buildShiftPresetsSelector(context),
+                          _buildLabel(p, 'active_shift_roster_preset'.tr),
+                          _buildShiftPresetsSelector(context, p),
                           const SizedBox(height: 16),
 
                           // Driving Experience & Joining Date
@@ -450,7 +455,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('driving_experience'.tr),
+                                    _buildLabel(p, 'driving_experience'.tr),
                                     CustomTextField(
                                       // hintText: '5 Years',
                                       prefixSvg: 'assets/icons/shield.svg',
@@ -466,7 +471,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('joining_date'.tr),
+                                    _buildLabel(p, 'joining_date'.tr),
                                     GestureDetector(
                                       onTap: () => controller.selectDate(context, controller.joiningDateController),
                                       child: AbsorbPointer(
@@ -488,12 +493,13 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Section 5: Emergency Contact Details
                       _buildSectionCard(
+                        p,
                         icon: Icons.emergency_outlined,
-                        iconColor: const Color(0xFFEF4444),
+                        iconColor: p.redText,
                         title: 'emergency_contact_person'.tr,
                         subtitle: 'emergency_contact_desc'.tr,
                         children: [
-                          _buildLabel('contact_person_name_req'.tr),
+                          _buildLabel(p, 'contact_person_name_req'.tr),
                           CustomTextField(
                             hintText: 'emergency_person_hint'.tr,
                             prefixSvg: 'assets/icons/profile.svg',
@@ -509,7 +515,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('relationship'.tr),
+                                    _buildLabel(p, 'relationship'.tr),
                                     Obx(
                                       () => CustomTextField(
                                         hintText: 'select_relation'.tr,
@@ -533,7 +539,7 @@ class AddDriverView extends GetView<AddDriverController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('emergency_phone_req'.tr),
+                                    _buildLabel(p, 'emergency_phone_req'.tr),
                                     CustomTextField(
                                       hintText: '9826099887',
                                       prefixAsset: 'assets/icons/phone.png',
@@ -554,24 +560,26 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Section 6: Compliance KYC Documents
                       _buildSectionCard(
+                        p,
                         icon: Icons.folder_shared_outlined,
-                        iconColor: const Color(0xFF10B981),
+                        iconColor: p.greenText,
                         title: 'compliance_kyc_documents'.tr,
                         subtitle: 'compliance_kyc_desc'.tr,
                         children: [
-                          _buildDocumentsSection(context),
+                          _buildDocumentsSection(context, p),
                         ],
                       ),
                       const SizedBox(height: 18),
 
                       // Section 7: Notes & Status
                       _buildSectionCard(
+                        p,
                         icon: Icons.notes_rounded,
-                        iconColor: const Color(0xFF64748B),
+                        iconColor: p.textMuted,
                         title: 'status_operational_notes'.tr,
                         subtitle: 'status_notes_desc'.tr,
                         children: [
-                          _buildLabel('duty_status'.tr),
+                          _buildLabel(p, 'duty_status'.tr),
                           Obx(() {
                             final current = controller.status.value;
                             final safeValue = controller.statuses.contains(current) ? current : null;
@@ -588,22 +596,9 @@ class AddDriverView extends GetView<AddDriverController> {
                               },
                             );
                           }),
-                          /* Obx(
-                            () => CustomTextField(
-                              hintText: 'select_duty_status'.tr,
-                              prefixSvg: 'assets/icons/shield.svg',
-                              isDropdown: true,
-                              dropdownValue: controller.status.value,
-                              dropdownItems: controller.statuses,
-                              dropdownLabelBuilder: _statusLabel,
-                              onDropdownChanged: (val) {
-                                if (val != null) controller.status.value = val;
-                              },
-                            ),
-                          ),*/
                           const SizedBox(height: 14),
 
-                          _buildLabel('internal_notes_opt'.tr),
+                          _buildLabel(p, 'internal_notes_opt'.tr),
                           CustomTextField(
                             hintText: 'driver_notes_hint'.tr,
                             prefixSvg: 'assets/icons/note1.svg',
@@ -646,12 +641,12 @@ class AddDriverView extends GetView<AddDriverController> {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.divider, width: 1.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -662,8 +657,8 @@ class AddDriverView extends GetView<AddDriverController> {
             child: Obx(
               () => Text(
                 controller.isEditMode.value ? 'edit_driver_profile'.tr : 'onboard_new_driver'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -675,13 +670,13 @@ class AddDriverView extends GetView<AddDriverController> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.help_outline_rounded, color: Colors.white70, size: 22),
+            icon: Icon(Icons.help_outline_rounded, color: p.iconSecondary, size: 22),
             onPressed: () {
               Get.snackbar(
                 'driver_compliance_title'.tr,
                 'driver_compliance_tip_msg'.tr,
-                backgroundColor: const Color(0xFF1E293B),
-                colorText: Colors.white,
+                backgroundColor: p.dialogBg,
+                colorText: p.textPrimary,
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
@@ -691,25 +686,26 @@ class AddDriverView extends GetView<AddDriverController> {
     );
   }
 
-  Widget _buildHeaderContextCard() {
+  Widget _buildHeaderContextCard(FleetOpPalette p) {
     return Obx(() {
       final isEdit = controller.isEditMode.value;
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                color: p.greenPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.badge_outlined, color: Color(0xFF10B981), size: 22),
+              child: Icon(Icons.badge_outlined, color: p.greenText, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -718,14 +714,14 @@ class AddDriverView extends GetView<AddDriverController> {
                 children: [
                   Text(
                     isEdit ? 'modify_driver_profile'.tr : 'commercial_driver_onboarding'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isEdit
                         ? 'modify_driver_desc'.tr
                         : 'onboard_driver_desc'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -736,7 +732,8 @@ class AddDriverView extends GetView<AddDriverController> {
     });
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    FleetOpPalette p, {
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -746,9 +743,10 @@ class AddDriverView extends GetView<AddDriverController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -757,29 +755,29 @@ class AddDriverView extends GetView<AddDriverController> {
             children: [
               Icon(icon, color: iconColor, size: 20),
               const SizedBox(width: 10),
-              Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold))),
+              Expanded(child: Text(title, style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold))),
             ],
           ),
           const SizedBox(height: 3),
-          Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-          const Divider(color: AppColors.cardBorder, height: 22),
+          Text(subtitle, style: TextStyle(color: p.textSecondary, fontSize: 11)),
+          Divider(color: p.divider, height: 22),
           ...children,
         ],
       ),
     );
   }
 
-  Widget _buildLabel(String label) {
+  Widget _buildLabel(FleetOpPalette p, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
   }
 
-  Widget _buildDepotDropdown() {
+  Widget _buildDepotDropdown(FleetOpPalette p) {
     return Obx(() {
       final items = <DropdownMenuItem<String>>[];
       final seenIds = <String>{};
@@ -793,7 +791,7 @@ class AddDriverView extends GetView<AddDriverController> {
               value: idStr,
               child: Text(
                 '${depot.name} (${depot.code.isNotEmpty ? depot.code : 'depot_num_hash'.trParams({'id': idStr})})',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
               ),
             ),
           );
@@ -810,7 +808,7 @@ class AddDriverView extends GetView<AddDriverController> {
           0,
           DropdownMenuItem(
             value: currentVal,
-            child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+            child: Text(label, style: TextStyle(color: p.textPrimary, fontSize: 13)),
           ),
         );
       }
@@ -819,17 +817,17 @@ class AddDriverView extends GetView<AddDriverController> {
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.inputBg,
+          color: p.inputBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.inputBorder, width: 1.2),
+          border: Border.all(color: p.inputBorder, width: 1.2),
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: currentVal,
-            hint: Text('select_home_depot_base'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            hint: Text('select_home_depot_base'.tr, style: TextStyle(color: p.textMuted, fontSize: 13)),
             isExpanded: true,
-            dropdownColor: const Color(0xFF1E293B),
-            icon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+            dropdownColor: p.dialogBg,
+            icon: Icon(Icons.arrow_drop_down, color: p.textMuted),
             items: items,
             onChanged: (val) {
               if (val != null) controller.selectedDepotId.value = val;
@@ -840,12 +838,12 @@ class AddDriverView extends GetView<AddDriverController> {
     });
   }
 
-  Widget _buildVehicleDropdown() {
+  Widget _buildVehicleDropdown(FleetOpPalette p) {
     return Obx(() {
       final items = <DropdownMenuItem<String>>[
         DropdownMenuItem(
           value: '',
-          child: Text('unassigned_floating_roster'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          child: Text('unassigned_floating_roster'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
         ),
       ];
       final seenIds = <String>{''};
@@ -859,7 +857,7 @@ class AddDriverView extends GetView<AddDriverController> {
               value: idStr,
               child: Text(
                 '${veh.registrationNumber} • ${FleetL10n.vehicleTypeLabel(veh.vehicleType)}',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
               ),
             ),
           );
@@ -875,7 +873,7 @@ class AddDriverView extends GetView<AddDriverController> {
           1,
           DropdownMenuItem(
             value: currentVal,
-            child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+            child: Text(label, style: TextStyle(color: p.textPrimary, fontSize: 13)),
           ),
         );
       }
@@ -884,17 +882,17 @@ class AddDriverView extends GetView<AddDriverController> {
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.inputBg,
+          color: p.inputBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.inputBorder, width: 1.2),
+          border: Border.all(color: p.inputBorder, width: 1.2),
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: currentVal,
-            hint: Text('select_designated_bus'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            hint: Text('select_designated_bus'.tr, style: TextStyle(color: p.textMuted, fontSize: 13)),
             isExpanded: true,
-            dropdownColor: const Color(0xFF1E293B),
-            icon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+            dropdownColor: p.dialogBg,
+            icon: Icon(Icons.arrow_drop_down, color: p.textMuted),
             items: items,
             onChanged: (val) {
               controller.selectedVehicleId.value = (val == null || val.isEmpty) ? null : val;
@@ -905,38 +903,38 @@ class AddDriverView extends GetView<AddDriverController> {
     });
   }
 
-  Widget _buildShiftPresetsSelector(BuildContext context) {
+  Widget _buildShiftPresetsSelector(BuildContext context, FleetOpPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: controller.shiftPresets.map((p) {
+          children: controller.shiftPresets.map((preset) {
             return Obx(() {
-              final isSelected = controller.selectedShiftPreset.value == p.label;
+              final isSelected = controller.selectedShiftPreset.value == preset.label;
               return InkWell(
-                onTap: () => controller.selectShiftPreset(p),
+                onTap: () => controller.selectShiftPreset(preset),
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF10B981).withValues(alpha: 0.15) : AppColors.inputBg,
+                    color: isSelected ? p.greenPillBg : p.inputBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF10B981) : AppColors.inputBorder,
+                      color: isSelected ? p.green : p.inputBorder,
                       width: isSelected ? 1.5 : 1,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(p.icon, style: const TextStyle(fontSize: 14)),
+                      Text(preset.icon, style: const TextStyle(fontSize: 14)),
                       const SizedBox(width: 6),
                       Text(
-                        _shiftPresetLabel(p.label),
+                        _shiftPresetLabel(preset.label),
                         style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textSecondary,
+                          color: isSelected ? p.textPrimary : p.textSecondary,
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -956,9 +954,9 @@ class AddDriverView extends GetView<AddDriverController> {
             return Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.inputBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Row(
                 children: [
@@ -968,23 +966,23 @@ class AddDriverView extends GetView<AddDriverController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('start_time_caps'.tr, style: TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+                          Text('start_time_caps'.tr, style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
-                          Text(controller.shiftStartTime.value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                          Text(controller.shiftStartTime.value, style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_rounded, color: AppColors.textMuted, size: 16),
+                  Icon(Icons.arrow_forward_rounded, color: p.textMuted, size: 16),
                   Expanded(
                     child: InkWell(
                       onTap: () => controller.selectTime(context, controller.shiftEndTime),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('end_time_caps'.tr, style: TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+                          Text('end_time_caps'.tr, style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
-                          Text(controller.shiftEndTime.value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                          Text(controller.shiftEndTime.value, style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -996,17 +994,17 @@ class AddDriverView extends GetView<AddDriverController> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                color: p.greenPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                border: Border.all(color: p.green.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.access_time_filled_rounded, color: Color(0xFF10B981), size: 16),
+                  Icon(Icons.access_time_filled_rounded, color: p.greenText, size: 16),
                   const SizedBox(width: 8),
                   Text(
                     'active_shift_prefix'.trParams({'shift': controller.activeShiftString}),
-                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -1017,7 +1015,7 @@ class AddDriverView extends GetView<AddDriverController> {
     );
   }
 
-  Widget _buildAvatarUploadCard(BuildContext context) {
+  Widget _buildAvatarUploadCard(BuildContext context, FleetOpPalette p) {
     return Obx(() {
       final avatar = controller.avatarUrl.value;
       final isUploading = controller.isUploadingAvatar.value;
@@ -1026,9 +1024,9 @@ class AddDriverView extends GetView<AddDriverController> {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.inputBg,
+          color: p.inputBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.inputBorder, width: 1.2),
+          border: Border.all(color: p.inputBorder, width: 1.2),
         ),
         child: Row(
           children: [
@@ -1040,25 +1038,25 @@ class AddDriverView extends GetView<AddDriverController> {
                   height: 68,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     border: Border.all(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.5),
+                      color: p.green.withValues(alpha: 0.5),
                       width: 2,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: isUploading
-                      ? const Center(
+                      ? Center(
                           child: SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: Color(0xFF10B981),
+                              color: p.green,
                             ),
                           ),
                         )
-                      : _buildAvatarPreview(avatar, name),
+                      : _buildAvatarPreview(p, avatar, name),
                 ),
                 Positioned(
                   bottom: 0,
@@ -1068,6 +1066,7 @@ class AddDriverView extends GetView<AddDriverController> {
                         ? null
                         : () => _showMediaSourceSheet(
                               context: context,
+                              p: p,
                               title: 'driver_photo_badge'.tr,
                               subtitle: 'select_identity_photo_desc'.tr,
                               onSourceSelected: controller.pickAndUploadAvatar,
@@ -1076,9 +1075,9 @@ class AddDriverView extends GetView<AddDriverController> {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
+                        color: p.green,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.cardBg, width: 1.5),
+                        border: Border.all(color: p.cardBg, width: 1.5),
                       ),
                       child: const Icon(Icons.camera_alt_rounded, size: 13, color: Colors.white),
                     ),
@@ -1095,12 +1094,12 @@ class AddDriverView extends GetView<AddDriverController> {
                 children: [
                   Text(
                     'driver_photo_badge'.tr,
-                    style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'driver_badge_photo_desc'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                   const SizedBox(height: 8),
                   Column(
@@ -1111,6 +1110,7 @@ class AddDriverView extends GetView<AddDriverController> {
                             ? null
                             : () => _showMediaSourceSheet(
                                   context: context,
+                                  p: p,
                                   title: 'driver_photo_badge'.tr,
                                   subtitle: 'select_identity_photo_desc'.tr,
                                   onSourceSelected: controller.pickAndUploadAvatar,
@@ -1119,9 +1119,9 @@ class AddDriverView extends GetView<AddDriverController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                            border: Border.all(color: p.green.withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1129,13 +1129,13 @@ class AddDriverView extends GetView<AddDriverController> {
                               Icon(
                                 avatar.isNotEmpty ? Icons.cached_rounded : Icons.add_a_photo_outlined,
                                 size: 13,
-                                color: const Color(0xFF10B981),
+                                color: p.greenText,
                               ),
                               const SizedBox(width: 5),
                               Text(
                                 avatar.isNotEmpty ? 'change_photo_btn'.tr : 'choose_photo_btn'.tr,
-                                style: const TextStyle(
-                                  color: Color(0xFF10B981),
+                                style: TextStyle(
+                                  color: p.greenText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1152,19 +1152,19 @@ class AddDriverView extends GetView<AddDriverController> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                              color: p.redPillBg,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                              border: Border.all(color: p.red.withValues(alpha: 0.3)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
+                                Icon(Icons.delete_outline_rounded, size: 13, color: p.redText),
                                 const SizedBox(width: 4),
                                 Text(
                                   'remove_btn'.tr,
-                                  style: const TextStyle(
-                                    color: Color(0xFFEF4444),
+                                  style: TextStyle(
+                                    color: p.redText,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1185,15 +1185,15 @@ class AddDriverView extends GetView<AddDriverController> {
     });
   }
 
-  Widget _buildAvatarPlaceholder(String name) {
+  Widget _buildAvatarPlaceholder(FleetOpPalette p, String name) {
     final initials = name.trim().isNotEmpty
         ? name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join().toUpperCase()
         : 'DR';
     return Center(
       child: Text(
         initials,
-        style: const TextStyle(
-          color: Color(0xFF10B981),
+        style: TextStyle(
+          color: p.greenText,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -1201,9 +1201,9 @@ class AddDriverView extends GetView<AddDriverController> {
     );
   }
 
-  Widget _buildAvatarPreview(String url, String name) {
+  Widget _buildAvatarPreview(FleetOpPalette p, String url, String name) {
     if (url.isEmpty) {
-      return _buildAvatarPlaceholder(name);
+      return _buildAvatarPlaceholder(p, name);
     }
     if (!url.startsWith('http') && !url.startsWith('/uploads')) {
       final file = File(url);
@@ -1216,13 +1216,13 @@ class AddDriverView extends GetView<AddDriverController> {
       return Image.network(
         fullUrl,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildAvatarPlaceholder(name),
+        errorBuilder: (context, error, stackTrace) => _buildAvatarPlaceholder(p, name),
       );
     }
-    return _buildAvatarPlaceholder(name);
+    return _buildAvatarPlaceholder(p, name);
   }
 
-  Widget _buildDocumentsSection(BuildContext context) {
+  Widget _buildDocumentsSection(BuildContext context, FleetOpPalette p) {
     return Obx(() {
       final docs = controller.documents;
       final isUploading = controller.isUploadingDoc.value;
@@ -1232,16 +1232,16 @@ class AddDriverView extends GetView<AddDriverController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Category selector label
-          _buildLabel('select_doc_category_req'.tr),
+          _buildLabel(p, 'select_doc_category_req'.tr),
 
           // Dropdown Container
           Container(
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: AppColors.inputBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.inputBorder, width: 1.2),
+              border: Border.all(color: p.inputBorder, width: 1.2),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
@@ -1249,8 +1249,8 @@ class AddDriverView extends GetView<AddDriverController> {
                     ? selectedCategory
                     : controller.kycDocCategories.first,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF1E293B),
-                icon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                dropdownColor: p.dialogBg,
+                icon: Icon(Icons.arrow_drop_down, color: p.textMuted),
                 items: controller.kycDocCategories.map((cat) {
                   final isAlreadyUploaded = docs.any((d) => d.category == cat || d.purpose == cat);
                   return DropdownMenuItem<String>(
@@ -1260,14 +1260,14 @@ class AddDriverView extends GetView<AddDriverController> {
                         Icon(
                           isAlreadyUploaded ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                           size: 16,
-                          color: isAlreadyUploaded ? const Color(0xFF10B981) : Colors.white38,
+                          color: isAlreadyUploaded ? p.greenText : p.textMuted,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _kycDocCategoryLabel(cat) + (isAlreadyUploaded ? ' (${'uploaded_label'.tr})' : ''),
                             style: TextStyle(
-                              color: isAlreadyUploaded ? const Color(0xFF10B981) : Colors.white,
+                              color: isAlreadyUploaded ? p.greenText : p.textPrimary,
                               fontSize: 13,
                               fontWeight: isAlreadyUploaded ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -1294,6 +1294,7 @@ class AddDriverView extends GetView<AddDriverController> {
                 ? null
                 : () => _showMediaSourceSheet(
                       context: context,
+                      p: p,
                       title: 'upload_category_title'.trParams({'category': _kycDocCategoryLabel(selectedCategory)}),
                       subtitle: 'choose_kyc_camera_gallery'.tr,
                       onSourceSelected: controller.pickAndUploadKycDocument,
@@ -1303,35 +1304,35 @@ class AddDriverView extends GetView<AddDriverController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                color: p.greenPillBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF10B981), width: 1.2),
+                border: Border.all(color: p.green, width: 1.2),
               ),
               child: isUploading
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.green),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'uploading_kyc_doc'.tr,
-                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.greenText, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ],
                     )
                   : Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.add_a_photo_outlined, color: Color(0xFF10B981), size: 18),
+                        Icon(Icons.add_a_photo_outlined, color: p.greenText, size: 18),
                         const SizedBox(width: 8),
                         Text(
                           'take_photo_upload_btn'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF10B981),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1348,21 +1349,21 @@ class AddDriverView extends GetView<AddDriverController> {
             children: [
               Text(
                 'attached_kyc_docs_cap'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: docs.isNotEmpty ? const Color(0xFF10B981).withValues(alpha: 0.15) : AppColors.inputBg,
+                  color: docs.isNotEmpty ? p.greenPillBg : p.inputBg,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: docs.isNotEmpty ? const Color(0xFF10B981).withValues(alpha: 0.4) : AppColors.inputBorder,
+                    color: docs.isNotEmpty ? p.green.withValues(alpha: 0.4) : p.inputBorder,
                   ),
                 ),
                 child: Text(
                   'docs_uploaded_count'.trParams({'count': '${docs.length}'}),
                   style: TextStyle(
-                    color: docs.isNotEmpty ? const Color(0xFF10B981) : AppColors.textMuted,
+                    color: docs.isNotEmpty ? p.greenText : p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1378,22 +1379,22 @@ class AddDriverView extends GetView<AddDriverController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.inputBg.withValues(alpha: 0.5),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.inputBorder, style: BorderStyle.solid),
+                border: Border.all(color: p.inputBorder, style: BorderStyle.solid),
               ),
               child: Column(
                 children: [
-                  Icon(Icons.folder_open_rounded, size: 32, color: Colors.white.withValues(alpha: 0.3)),
+                  Icon(Icons.folder_open_rounded, size: 32, color: p.textMuted),
                   const SizedBox(height: 8),
                   Text(
                     'no_compliance_docs_yet'.tr,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'select_doc_cat_upload_hint'.tr,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -1410,14 +1411,14 @@ class AddDriverView extends GetView<AddDriverController> {
                 return Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.inputBorder),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: Row(
                     children: [
                       // Document preview thumbnail
-                      _buildDocThumbnail(d),
+                      _buildDocThumbnail(p, d),
                       const SizedBox(width: 12),
 
                       // Document info
@@ -1427,7 +1428,7 @@ class AddDriverView extends GetView<AddDriverController> {
                           children: [
                             Text(
                               d.category.isNotEmpty ? d.category : d.name,
-                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1437,19 +1438,19 @@ class AddDriverView extends GetView<AddDriverController> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                    color: p.greenPillBg,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     'kyc_document_badge'.tr,
-                                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.greenText, fontSize: 9, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     d.name,
-                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                    style: TextStyle(color: p.textMuted, fontSize: 10),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -1462,7 +1463,7 @@ class AddDriverView extends GetView<AddDriverController> {
 
                       // Remove button
                       IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
+                        icon: Icon(Icons.delete_outline_rounded, color: p.redText, size: 20),
                         tooltip: 'remove_document_tooltip'.tr,
                         onPressed: () => controller.removeDocument(index),
                       ),
@@ -1476,7 +1477,7 @@ class AddDriverView extends GetView<AddDriverController> {
     });
   }
 
-  Widget _buildDocThumbnail(FleetDocumentModel doc) {
+  Widget _buildDocThumbnail(FleetOpPalette p, FleetDocumentModel doc) {
     final localPath = doc.localPath;
     final path = (localPath != null && localPath.isNotEmpty) ? localPath : doc.url;
     final isImg = path.toLowerCase().endsWith('.png') ||
@@ -1505,27 +1506,27 @@ class AddDriverView extends GetView<AddDriverController> {
             width: 44,
             height: 44,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _buildDocIconFallback(doc.category),
+            errorBuilder: (context, error, stackTrace) => _buildDocIconFallback(p, doc.category),
           ),
         );
       }
     }
-    return _buildDocIconFallback(doc.category);
+    return _buildDocIconFallback(p, doc.category);
   }
 
-  Widget _buildDocIconFallback(String category) {
+  Widget _buildDocIconFallback(FleetOpPalette p, String category) {
     IconData icon = Icons.description_outlined;
-    Color color = const Color(0xFF10B981);
+    Color color = p.greenText;
     final catLower = category.toLowerCase();
     if (catLower.contains('license')) {
       icon = Icons.badge_outlined;
-      color = const Color(0xFF38BDF8);
+      color = p.lightBlue;
     } else if (catLower.contains('aadhaar') || catLower.contains('identity')) {
       icon = Icons.verified_user_outlined;
-      color = const Color(0xFFA855F7);
+      color = p.purpleText;
     } else if (catLower.contains('medical')) {
       icon = Icons.medical_services_outlined;
-      color = const Color(0xFFEF4444);
+      color = p.redText;
     }
     return Container(
       width: 44,
@@ -1541,6 +1542,7 @@ class AddDriverView extends GetView<AddDriverController> {
 
   void _showMediaSourceSheet({
     required BuildContext context,
+    required FleetOpPalette p,
     required String title,
     required String subtitle,
     required ValueChanged<ImageSource> onSourceSelected,
@@ -1548,9 +1550,9 @@ class AddDriverView extends GetView<AddDriverController> {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF161926),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1561,10 +1563,10 @@ class AddDriverView extends GetView<AddDriverController> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconMuted, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -1572,22 +1574,22 @@ class AddDriverView extends GetView<AddDriverController> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF60A5FA).withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF60A5FA), size: 20),
+                child: Icon(Icons.camera_alt_rounded, color: p.blueText, size: 20),
               ),
-              title: Text('capture_with_camera'.tr, style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('take_photo_camera_desc'.tr, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+              title: Text('capture_with_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('take_photo_camera_desc'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              tileColor: AppColors.cardBg,
+              tileColor: p.cardBg,
               onTap: () {
                 Get.back();
                 onSourceSelected(ImageSource.camera);
@@ -1598,15 +1600,15 @@ class AddDriverView extends GetView<AddDriverController> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF34D399).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF34D399), size: 20),
+                child: Icon(Icons.photo_library_rounded, color: p.greenText, size: 20),
               ),
-              title: Text('choose_from_gallery'.tr, style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text('pick_saved_doc_gallery'.tr, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: Text('pick_saved_doc_gallery'.tr, style: TextStyle(color: p.textMuted, fontSize: 11)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              tileColor: AppColors.cardBg,
+              tileColor: p.cardBg,
               onTap: () {
                 Get.back();
                 onSourceSelected(ImageSource.gallery);

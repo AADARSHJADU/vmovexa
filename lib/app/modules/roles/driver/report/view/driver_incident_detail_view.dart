@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
@@ -20,15 +21,6 @@ class DriverIncidentDetailView extends StatefulWidget {
 }
 
 class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-  static const Color kRed = Color(0xFFFF4D4D);
-  static const Color kOrange = Color(0xFFFF9500);
-  static const Color kGreen = Color(0xFF2ECC71);
-  static const Color kBlue = Color(0xFF3F7BF5);
-
   DriverIncidentItem? incident;
   bool isLoading = false;
   final MapController _mapController = MapController();
@@ -71,11 +63,12 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
+        final p = DriverPalette.current;
         Get.snackbar(
           'maps'.tr,
           'could_not_launch_map'.tr,
-          backgroundColor: kCardBg,
-          colorText: Colors.white,
+          backgroundColor: p.cardBg,
+          colorText: p.textPrimary,
           snackPosition: SnackPosition.BOTTOM,
         );
       }
@@ -84,19 +77,20 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: isLoading
             ? const Center(child: CircularProgressIndicator(color: AppColors.accentPurple))
             : incident == null
-                ? _buildNotFound()
-                : _buildContent(),
+                ? _buildNotFound(p)
+                : _buildContent(p),
       ),
     );
   }
 
-  Widget _buildNotFound() {
+  Widget _buildNotFound(DriverPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -106,21 +100,21 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kRed.withValues(alpha: 0.12),
+                color: p.redPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.warning_amber_rounded, color: kRed, size: 44),
+              child: Icon(Icons.warning_amber_rounded, color: p.redText, size: 44),
             ),
             const SizedBox(height: 16),
             Text(
               'incident_not_found'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
               'incident_not_found_desc'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -152,25 +146,25 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(DriverPalette p) {
     final item = incident!;
     final sev = (item.severity ?? 'low').toLowerCase();
-    Color sevColor = kGreen;
-    if (sev == 'critical') sevColor = kRed;
-    if (sev == 'high') sevColor = kOrange;
-    if (sev == 'medium') sevColor = Colors.amber;
+    Color sevColor = p.greenText;
+    if (sev == 'critical') sevColor = p.redText;
+    if (sev == 'high') sevColor = p.isDark ? const Color(0xFFFF9500) : const Color(0xFFEA580C);
+    if (sev == 'medium') sevColor = p.amberText;
 
     final st = (item.status ?? 'open').toLowerCase();
-    Color stColor = kBlue;
+    Color stColor = p.blueText;
     String stLabel = 'stat_review'.tr;
     if (st.contains('progress') || st.contains('investigat')) {
-      stColor = Colors.amber;
+      stColor = p.amberText;
       stLabel = 'stat_in_progress'.tr;
     } else if (st.contains('resolv')) {
-      stColor = kGreen;
+      stColor = p.greenText;
       stLabel = 'stat_resolved'.tr;
     } else if (st.contains('clos')) {
-      stColor = Colors.grey;
+      stColor = p.textSubtle;
       stLabel = 'stat_closed'.tr;
     }
 
@@ -180,13 +174,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
     return Column(
       children: [
         // App Bar Header
-        _buildAppBar(ticket, stLabel, stColor),
+        _buildAppBar(p, ticket, stLabel, stColor),
 
         // Scrollable Body Content
         Expanded(
           child: RefreshIndicator(
             color: AppColors.accentPurple,
-            backgroundColor: kCardBg,
+            backgroundColor: p.cardBg,
             onRefresh: () async {
               if (item.id != null) {
                 await _fetchFreshDetails(item.id!);
@@ -196,48 +190,48 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
               children: [
                 // 1. Hero Summary Card (Primary Gradient Accent)
-                _buildHeroCard(item, incType, sev, sevColor, stLabel, stColor),
+                _buildHeroCard(p, item, incType, sev, sevColor, stLabel, stColor),
                 const SizedBox(height: 14),
 
                 // 2. Environmental & Context Card (Weather, Road, Disruption, Parties)
-                _buildEnvironmentalCard(item),
+                _buildEnvironmentalCard(p, item),
                 const SizedBox(height: 14),
 
                 // 3. Location & GPS Telemetry Card (with Mini Map & Open Map button)
-                _buildLocationGpsCard(item),
+                _buildLocationGpsCard(p, item),
                 const SizedBox(height: 14),
 
                 // 4. Emergency Medical & Casualty Box
-                _buildMedicalCasualtyCard(item),
+                _buildMedicalCasualtyCard(p, item),
                 const SizedBox(height: 14),
 
                 // 5. Police & Towing Assistance Card
-                _buildAssistanceCard(item),
+                _buildAssistanceCard(p, item),
                 const SizedBox(height: 14),
 
                 // 6. Incident Description & Immediate Action Taken
-                _buildDescriptionActionCard(item),
+                _buildDescriptionActionCard(p, item),
                 const SizedBox(height: 14),
 
                 // 7. Photo Evidence Gallery
                 if (item.photos.isNotEmpty) ...[
-                  _buildPhotoGallery(item),
+                  _buildPhotoGallery(p, item),
                   const SizedBox(height: 14),
                 ],
 
                 // 8. Video Evidence Gallery
                 if (item.videos.isNotEmpty) ...[
-                  _buildVideoGallery(item),
+                  _buildVideoGallery(p, item),
                   const SizedBox(height: 14),
                 ],
 
                 // 9. Control Room Dispatch & Clearance Audit Card
-                _buildClearanceAuditCard(item, stLabel, stColor),
+                _buildClearanceAuditCard(p, item, stLabel, stColor),
                 const SizedBox(height: 14),
 
                 // 10. Step-by-Step Activity & Audit Trail Timeline
                 if (item.activityLogs.isNotEmpty) ...[
-                  _buildActivityTimelineCard(item),
+                  _buildActivityTimelineCard(p, item),
                   const SizedBox(height: 14),
                 ],
 
@@ -253,12 +247,12 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
 
   // ---------------- 1. App Bar ----------------
 
-  Widget _buildAppBar(String ticket, String stLabel, Color stColor) {
+  Widget _buildAppBar(DriverPalette p, String ticket, String stLabel, Color stColor) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      decoration: const BoxDecoration(
-        color: kBg,
-        border: Border(bottom: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.bg,
+        border: Border(bottom: BorderSide(color: p.divider)),
       ),
       child: Row(
         children: [
@@ -268,13 +262,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: p.iconPrimary,
                 size: 18,
               ),
             ),
@@ -292,8 +286,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         ticket,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                           fontFamily: 'monospace',
@@ -336,8 +330,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                   'incident_audit_record'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11,
                   ),
                 ),
@@ -403,22 +397,23 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
 
 
   // ---------------- 2. Hero Summary Banner Card ----------------
-  Widget _buildHeroCard(DriverIncidentItem item, String incType, String sev, Color sevColor, String stLabel, Color stColor) {
+  Widget _buildHeroCard(DriverPalette p, DriverIncidentItem item, String incType, String sev, Color sevColor, String stLabel, Color stColor) {
     final IconData categoryIcon = _getIncidentIcon(incType);
     final String disruptionText = _formatDisruptionLevel(item.trafficDisruptionLevel);
 
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,8 +459,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                               children: [
                                 Text(
                                   'incident_type_label'.tr.toUpperCase(),
-                                  style: const TextStyle(
-                                    color: Colors.white38,
+                                  style: TextStyle(
+                                    color: p.textSubtle,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.8,
@@ -474,8 +469,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                                 const SizedBox(height: 2),
                                 Text(
                                   _getCategoryLocalized(incType),
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -508,7 +503,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Divider(color: Colors.white10, height: 1),
+                Divider(color: p.divider, height: 1),
                 const SizedBox(height: 12),
 
                 // Recorded Date & Disruption Level
@@ -517,12 +512,12 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(Icons.access_time_rounded, color: Colors.white38, size: 14),
+                          Icon(Icons.access_time_rounded, color: p.textSubtle, size: 14),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               _formatFullDate(item.reportedAt),
-                              style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w500),
                             ),
                           ),
                         ],
@@ -532,13 +527,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: kFieldBg,
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: p.border),
                         ),
                         child: Text(
                           disruptionText,
-                          style: const TextStyle(color: Colors.white60, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                         ),
                       ),
                   ],
@@ -552,30 +547,31 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 3. Environmental Context & Affected Parties ----------------
-  Widget _buildEnvironmentalCard(DriverIncidentItem item) {
+  Widget _buildEnvironmentalCard(DriverPalette p, DriverIncidentItem item) {
     final weather = item.weatherConditions ?? 'Clear';
     final road = item.roadType ?? 'City Street';
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.wb_sunny_outlined, color: kOrange, size: 17),
+              Icon(Icons.wb_sunny_outlined, color: p.amberText, size: 17),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'env_context_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -589,26 +585,26 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'weather_label'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(_getWeatherIcon(weather), color: Colors.amber, size: 14),
+                          Icon(_getWeatherIcon(weather), color: p.amberText, size: 14),
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
                               _getWeatherLocalized(weather),
-                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -624,16 +620,16 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'road_type_label'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -643,7 +639,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                           Expanded(
                             child: Text(
                               _getRoadTypeLocalized(road),
-                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -662,7 +658,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             const SizedBox(height: 12),
             Text(
               'affected_parties_title'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -683,7 +679,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       const SizedBox(width: 4),
                       Text(
                         _getAffectedPartyLocalized(party),
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -697,7 +693,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 4. Location & GPS Telemetry Card ----------------
-  Widget _buildLocationGpsCard(DriverIncidentItem item) {
+  Widget _buildLocationGpsCard(DriverPalette p, DriverIncidentItem item) {
     final locAddress = item.locationName ?? item.location?.address ?? 'incident_gps_coords'.tr;
     final hasCoords = item.latitude != null && item.longitude != null;
     final lat = item.latitude ?? 20.5937;
@@ -706,16 +702,17 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on_rounded, color: kBlue, size: 18),
+              Icon(Icons.location_on_rounded, color: p.blueText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -725,28 +722,28 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       'loc_address_label'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 5),
                     if (hasCoords)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: kGreen.withValues(alpha: 0.15),
+                          color: p.greenPillBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: kGreen.withValues(alpha: 0.35)),
+                          border: Border.all(color: p.green.withValues(alpha: 0.35)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.gps_fixed, color: kGreen, size: 11),
+                            Icon(Icons.gps_fixed, color: p.greenText, size: 11),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 'gps_recorded'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: kGreen, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -762,20 +759,20 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
           // Address Text
           Text(
             locAddress,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, height: 1.35),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600, height: 1.35),
           ),
 
           if (item.landmark != null && item.landmark!.isNotEmpty) ...[
             const SizedBox(height: 5),
             Row(
               children: [
-                const Icon(Icons.flag_outlined, color: Colors.white38, size: 13),
+                Icon(Icons.flag_outlined, color: p.textSubtle, size: 13),
                 const SizedBox(width: 5),
-                Text('${'landmark_label'.tr}: ', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                Text('${'landmark_label'.tr}: ', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                 Expanded(
                   child: Text(
                     item.landmark!,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -789,16 +786,16 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.explore_outlined, color: Colors.white38, size: 13),
+                  Icon(Icons.explore_outlined, color: p.textSubtle, size: 13),
                   const SizedBox(width: 6),
                   Text(
                     '${'lat_label'.tr}: ${lat.toStringAsFixed(5)}, ${'lng_label'.tr}: ${lng.toStringAsFixed(5)}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                   ),
                 ],
               ),
@@ -904,25 +901,26 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 5. Emergency Medical & Casualty Box ----------------
-  Widget _buildMedicalCasualtyCard(DriverIncidentItem item) {
+  Widget _buildMedicalCasualtyCard(DriverPalette p, DriverIncidentItem item) {
     final hasCasualty = item.hasCasualties;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: hasCasualty ? kRed.withValues(alpha: 0.08) : kCardBg,
+        color: hasCasualty ? p.redPillBg : p.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: hasCasualty ? kRed.withValues(alpha: 0.45) : kBorder,
+          color: hasCasualty ? p.red.withValues(alpha: 0.45) : p.border,
           width: hasCasualty ? 1.2 : 1.0,
         ),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.emergency_rounded, color: kRed, size: 18),
+              Icon(Icons.emergency_rounded, color: p.redText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -933,7 +931,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: hasCasualty ? Colors.white : Colors.white70,
+                        color: hasCasualty ? p.textPrimary : p.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -943,15 +941,15 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: kRed.withValues(alpha: 0.2),
+                          color: p.redPillBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: kRed),
+                          border: Border.all(color: p.redText),
                         ),
                         child: Text(
                           'casualties_alert'.tr.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: kRed, fontSize: 9.5, fontWeight: FontWeight.w900),
+                          style: TextStyle(color: p.redText, fontSize: 9.5, fontWeight: FontWeight.w900),
                         ),
                       ),
                   ],
@@ -968,19 +966,19 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: item.deadCasualty > 0 ? kRed.withValues(alpha: 0.4) : Colors.white10),
+                    border: Border.all(color: item.deadCasualty > 0 ? p.red.withValues(alpha: 0.4) : p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('fatalities_label'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('fatalities_label'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 3),
                       Text(
                         '${item.deadCasualty}',
                         style: TextStyle(
-                          color: item.deadCasualty > 0 ? kRed : Colors.white70,
+                          color: item.deadCasualty > 0 ? p.redText : p.textSecondary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -994,19 +992,19 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: item.injuredCount > 0 ? kOrange.withValues(alpha: 0.4) : Colors.white10),
+                    border: Border.all(color: item.injuredCount > 0 ? p.amber.withValues(alpha: 0.4) : p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('injured_count_label'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('injured_count_label'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 3),
                       Text(
                         '${item.injuredCount}',
                         style: TextStyle(
-                          color: item.injuredCount > 0 ? kOrange : Colors.white70,
+                          color: item.injuredCount > 0 ? p.amberText : p.textSecondary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1023,21 +1021,21 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: p.border),
             ),
             child: Column(
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.local_hospital_outlined, color: Colors.white54, size: 14),
+                    Icon(Icons.local_hospital_outlined, color: p.textMuted, size: 14),
                     const SizedBox(width: 8),
-                    Text('${'hospital_name_label'.tr}: ', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                    Text('${'hospital_name_label'.tr}: ', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                     Expanded(
                       child: Text(
                         (item.hospitalName != null && item.hospitalName!.isNotEmpty) ? item.hospitalName! : 'none_specified'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1047,16 +1045,16 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.airport_shuttle_outlined, color: Colors.white54, size: 14),
+                    Icon(Icons.airport_shuttle_outlined, color: p.textMuted, size: 14),
                     const SizedBox(width: 8),
-                    Text('${'ambulance_dispatch_label'.tr}: ', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                    Text('${'ambulance_dispatch_label'.tr}: ', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                     Expanded(
                       child: Text(
                         item.ambulanceAssigned
                             ? '${'assigned_label'.tr} ${(item.ambulanceTiming != null && item.ambulanceTiming!.isNotEmpty) ? "(${item.ambulanceTiming})" : ""}'
                             : 'not_assigned_label'.tr,
                         style: TextStyle(
-                          color: item.ambulanceAssigned ? kGreen : Colors.white70,
+                          color: item.ambulanceAssigned ? p.greenText : p.textSecondary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1073,27 +1071,28 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 6. Police & Towing Assistance Card ----------------
-  Widget _buildAssistanceCard(DriverIncidentItem item) {
+  Widget _buildAssistanceCard(DriverPalette p, DriverIncidentItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.security_rounded, color: kBlue, size: 18),
+              Icon(Icons.security_rounded, color: p.blueText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'police_assistance_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -1107,16 +1106,16 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'police_label'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -1126,7 +1125,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                                 : '${'yes_label'.tr} (${'drv_inc_fir_lodged'.tr})')
                             : 'no_police_dispatch'.tr,
                         style: TextStyle(
-                          color: item.policeNotified ? kBlue : Colors.white70,
+                          color: item.policeNotified ? p.blueText : p.textSecondary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1142,22 +1141,22 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'towing_label'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         item.towingRequested ? 'requested_tow_truck'.tr : 'no_towing_requested'.tr,
                         style: TextStyle(
-                          color: item.towingRequested ? kOrange : Colors.white70,
+                          color: item.towingRequested ? p.amberText : p.textSecondary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1174,19 +1173,19 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.phone_in_talk_outlined, color: kGreen, size: 14),
+                  Icon(Icons.phone_in_talk_outlined, color: p.greenText, size: 14),
                   const SizedBox(width: 8),
-                  Text('${'contact_info_label'.tr}: ', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                  Text('${'contact_info_label'.tr}: ', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                   Expanded(
                     child: Text(
                       item.contactNumber!,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                     ),
                   ),
                 ],
@@ -1199,13 +1198,14 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 7. Description & Action Taken ----------------
-  Widget _buildDescriptionActionCard(DriverIncidentItem item) {
+  Widget _buildDescriptionActionCard(DriverPalette p, DriverIncidentItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1216,7 +1216,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               const SizedBox(width: 8),
               Text(
                 'incident_description_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -1225,21 +1225,21 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             (item.description != null && item.description!.isNotEmpty)
                 ? item.description!
                 : 'no_additional_description'.tr,
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.45),
+            style: TextStyle(color: p.textSecondary, fontSize: 12.5, height: 1.45),
           ),
 
           if (item.immediateAction != null && item.immediateAction!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Divider(color: Colors.white10, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 10),
             Text(
               'immediate_action_title'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textSubtle, fontSize: 10.5, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               item.immediateAction!,
-              style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4, fontWeight: FontWeight.w500),
+              style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.4, fontWeight: FontWeight.w500),
             ),
           ],
         ],
@@ -1248,13 +1248,14 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 8. Photo Gallery ----------------
-  Widget _buildPhotoGallery(DriverIncidentItem item) {
+  Widget _buildPhotoGallery(DriverPalette p, DriverIncidentItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1264,17 +1265,17 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.photo_library_outlined, color: Colors.white70, size: 18),
+                  Icon(Icons.photo_library_outlined, color: p.textSecondary, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     'photo_evidence_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               Text(
                 '${item.photos.length} ${'attached_files_count'.tr}',
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
             ],
           ),
@@ -1293,15 +1294,15 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                   child: Container(
                     width: 90,
                     height: 90,
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
                         Image.network(
                           fullUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Center(
-                            child: Icon(Icons.broken_image, color: Colors.white38),
+                          errorBuilder: (context, error, stackTrace) => Center(
+                            child: Icon(Icons.broken_image, color: p.textSubtle),
                           ),
                         ),
                         Positioned(
@@ -1332,13 +1333,14 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 9. Video Gallery ----------------
-  Widget _buildVideoGallery(DriverIncidentItem item) {
+  Widget _buildVideoGallery(DriverPalette p, DriverIncidentItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1352,13 +1354,13 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                   const SizedBox(width: 8),
                   Text(
                     'video_recordings_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               Text(
                 '${item.videos.length} ${'attached_files_count'.tr}',
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
             ],
           ),
@@ -1372,9 +1374,9 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: p.border),
                 ),
                 child: Row(
                   children: [
@@ -1386,12 +1388,12 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         children: [
                           Text(
                             'video_index'.trParams({'index': '${idx + 1}'}),
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             fileName,
-                            style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                            style: TextStyle(color: p.textMuted, fontSize: 10.5),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1409,20 +1411,21 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 10. Control Room & Clearance Audit ----------------
-  Widget _buildClearanceAuditCard(DriverIncidentItem item, String stLabel, Color stColor) {
+  Widget _buildClearanceAuditCard(DriverPalette p, DriverIncidentItem item, String stLabel, Color stColor) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.verified_user_outlined, color: kBlue, size: 18),
+              Icon(Icons.verified_user_outlined, color: p.blueText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -1432,7 +1435,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                       'control_room_audit_title'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 5),
                     Container(
@@ -1463,18 +1466,18 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('voice_contact_label'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('voice_contact_label'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
                         item.contactedDriver ? 'driver_contacted_verified'.tr : 'awaiting_contact_call'.tr,
                         style: TextStyle(
-                          color: item.contactedDriver ? kBlue : Colors.amber,
+                          color: item.contactedDriver ? p.blueText : p.amberText,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1483,7 +1486,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         const SizedBox(height: 4),
                         Text(
                           '"${item.contactNotes}"',
-                          style: const TextStyle(color: Colors.white60, fontSize: 10, fontStyle: FontStyle.italic),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10, fontStyle: FontStyle.italic),
                         ),
                       ],
                     ],
@@ -1495,18 +1498,18 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('site_recovery_label'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('site_recovery_label'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
                         item.recoveredAt != null ? '${'site_recovered'.tr} (${_formatFullDate(item.recoveredAt)})' : 'pending_site_recovery'.tr,
                         style: TextStyle(
-                          color: item.recoveredAt != null ? kGreen : Colors.white60,
+                          color: item.recoveredAt != null ? p.greenText : p.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1523,18 +1526,18 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                const Icon(Icons.admin_panel_settings_outlined, color: Colors.white54, size: 15),
+                Icon(Icons.admin_panel_settings_outlined, color: p.textMuted, size: 15),
                 const SizedBox(width: 8),
-                Text('${'clearance_officer_label'.tr}: ', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                Text('${'clearance_officer_label'.tr}: ', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                 Expanded(
                   child: Text(
                     item.resolverName ?? 'super_admin_clearance_pending'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1547,27 +1550,27 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: kGreen.withValues(alpha: 0.1),
+                color: p.greenPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kGreen.withValues(alpha: 0.35)),
+                border: Border.all(color: p.green.withValues(alpha: 0.35)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'final_resolution_report'.tr,
-                    style: const TextStyle(color: kGreen, fontSize: 11, fontWeight: FontWeight.w900),
+                    style: TextStyle(color: p.greenText, fontSize: 11, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.resolution!,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.4),
                   ),
                   if (item.resolvedAt != null) ...[
                     const SizedBox(height: 6),
                     Text(
                       '${'resolved_on_label'.tr}: ${_formatFullDate(item.resolvedAt)}',
-                      style: const TextStyle(color: Colors.white54, fontSize: 10),
+                      style: TextStyle(color: p.textMuted, fontSize: 10),
                     ),
                   ],
                 ],
@@ -1580,13 +1583,14 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
   }
 
   // ---------------- 11. Step-by-Step Activity & Audit Trail Timeline ----------------
-  Widget _buildActivityTimelineCard(DriverIncidentItem item) {
+  Widget _buildActivityTimelineCard(DriverPalette p, DriverIncidentItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1608,8 +1612,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         'action_timeline_title'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1622,8 +1626,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
               Text(
                 '${item.activityLogs.length}',
                 maxLines: 1,
-                style: const TextStyle(
-                  color: Colors.white38,
+                style: TextStyle(
+                  color: p.textSubtle,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1648,7 +1652,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                           width: 14,
                           height: 14,
                           decoration: BoxDecoration(
-                            color: kBlue,
+                            color: p.blue,
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 2),
                           ),
@@ -1657,7 +1661,7 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                           Expanded(
                             child: Container(
                               width: 1.5,
-                              color: Colors.white12,
+                              color: p.borderStrong,
                             ),
                           ),
                       ],
@@ -1670,9 +1674,9 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: kFieldBg,
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white10),
+                          border: Border.all(color: p.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1683,34 +1687,34 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                                 Expanded(
                                   child: Text(
                                     DriverL10n.localizeLabel(log.description, fallbackKey: 'action_logged'),
-                                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                                 if (log.createdAt != null)
                                   Text(
                                     _formatFullDate(log.createdAt),
-                                    style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                                    style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                                   ),
                               ],
                             ),
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                Text('${'by_actor'.tr} ', style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                                Text('${'by_actor'.tr} ', style: TextStyle(color: p.textSubtle, fontSize: 10)),
                                 Text(
                                   log.actorName ?? 'drv_inc_system_operator'.tr,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: Colors.white10,
+                                    color: p.subtleOverlay,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     log.actorRole ?? 'drv_inc_staff'.tr,
-                                    style: const TextStyle(color: Colors.white54, fontSize: 9, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -1719,14 +1723,14 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                               const SizedBox(height: 4),
                               Text(
                                 '${'status_changed_to'.tr}: ${DriverL10n.localizeIncidentStatus(log.oldStatus)} → ${DriverL10n.localizeIncidentStatus(log.newStatus)}',
-                                style: const TextStyle(color: kGreen, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.greenText, fontSize: 10.5, fontWeight: FontWeight.bold),
                               ),
                             ],
                             if (log.notes != null && log.notes!.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Text(
                                 '"${log.notes}"',
-                                style: const TextStyle(color: Colors.white60, fontSize: 10, fontStyle: FontStyle.italic),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10, fontStyle: FontStyle.italic),
                               ),
                             ],
                           ],
@@ -1808,8 +1812,8 @@ class _DriverIncidentDetailViewState extends State<DriverIncidentDetailView> {
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) => Container(
                   padding: const EdgeInsets.all(20),
-                  color: kCardBg,
-                  child: Text('could_not_load_image'.tr, style: const TextStyle(color: Colors.white)),
+                  color: DriverPalette.current.cardBg,
+                  child: Text('could_not_load_image'.tr, style: TextStyle(color: DriverPalette.current.textPrimary)),
                 ),
               ),
             ),

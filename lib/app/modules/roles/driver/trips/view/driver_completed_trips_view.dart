@@ -3,62 +3,55 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/driver_models.dart';
 import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 import '../controller/driver_completed_trips_controller.dart';
 
 class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   const DriverCompletedTripsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-  static const Color kGreen = Color(0xFF10B981);
-  static const Color kBlue = Color(0xFF3B82F6);
-  static const Color kPurple = Color(0xFF8B5CF6);
-  static const Color kAmber = Color(0xFFF59E0B);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Obx(
               () => Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: _buildHeaderBar(context),
+                child: _buildHeaderBar(context, p),
               ),
             ),
             Expanded(
               child: Obx(() {
                 return RefreshIndicator(
                   color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                     children: [
                       // 2. 4-KPI Metric Summary Cards
-                      _buildKpiGrid(),
+                      _buildKpiGrid(p),
                       const SizedBox(height: 16),
 
                       // 3. Filter Tabs (All Time, Today, Past 7 Days) & Search Bar
-                      _buildFilterSearchBar(),
+                      _buildFilterSearchBar(p),
                       const SizedBox(height: 14),
 
                       // 4. Trips Content List
                       if (controller.isLoading.value)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 40),
-                          child: Center(child: CircularProgressIndicator(color: AppColors.accentPurple)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Center(child: CircularProgressIndicator(color: p.purple)),
                         )
                       else if (controller.trips.isEmpty)
-                        _buildEmptyState()
+                        _buildEmptyState(p)
                       else
-                        _buildTripsList(),
+                        _buildTripsList(p),
                     ],
                   ),
                 );
@@ -73,7 +66,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 1. Header Bar
   // =========================================================================
-  Widget _buildHeaderBar(BuildContext context) {
+  Widget _buildHeaderBar(BuildContext context, DriverPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -86,11 +79,11 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
                 ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
               ),
             ),
             const SizedBox(width: 8),
@@ -143,8 +136,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                 'completed_trips_log'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 19,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.3,
@@ -154,18 +147,18 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: kGreen.withValues(alpha: 0.15),
+                color: p.greenPillBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kGreen.withValues(alpha: 0.4)),
+                border: Border.all(color: p.green.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle, color: kGreen, size: 12),
+                  Icon(Icons.check_circle, color: p.green, size: 12),
                   const SizedBox(width: 4),
                   Text(
                     '${controller.totalCompleted.value} ${'common.completed'.tr}',
-                    style: const TextStyle(color: kGreen, fontSize: 10, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -175,7 +168,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
         const SizedBox(height: 4),
         Text(
           'completed_trips_sub'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.35),
+          style: TextStyle(color: p.textMuted, fontSize: 11, height: 1.35),
         ),
       ],
     );
@@ -184,28 +177,30 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 2. 4-KPI Metric Summary Cards
   // =========================================================================
-  Widget _buildKpiGrid() {
+  Widget _buildKpiGrid(DriverPalette p) {
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: _buildMetricCard(
+                p: p,
                 title: 'stat_completed_trips'.tr,
                 value: '${controller.totalCompleted.value}',
                 subtext: 'verified_telemetry'.tr,
                 icon: Icons.check_circle_rounded,
-                iconColor: kGreen,
+                iconColor: p.green,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _buildMetricCard(
+                p: p,
                 title: 'stat_total_distance'.tr,
                 value: DriverL10n.formatDistanceKm(controller.totalDistanceStr),
                 subtext: 'accumulated_km_sub'.tr,
                 icon: Icons.route_rounded,
-                iconColor: kBlue,
+                iconColor: p.blue,
               ),
             ),
           ],
@@ -215,6 +210,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           children: [
             Expanded(
               child: _buildMetricCard(
+                p: p,
                 title: 'stat_road_duration'.tr,
                 value: controller.totalHoursStr,
                 subtext: 'total_voyage_runtime'.tr,
@@ -225,11 +221,12 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             const SizedBox(width: 10),
             Expanded(
               child: _buildMetricCard(
+                p: p,
                 title: 'stat_driver_status'.tr,
                 value: controller.driverStatus,
                 subtext: controller.driverName,
                 icon: Icons.person_rounded,
-                iconColor: kAmber,
+                iconColor: p.amber,
               ),
             ),
           ],
@@ -239,6 +236,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   }
 
   Widget _buildMetricCard({
+    required DriverPalette p,
     required String title,
     required String value,
     required String subtext,
@@ -248,12 +246,12 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: p.cardShadow,
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -268,8 +266,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  style: TextStyle(
+                    color: p.textSubtle,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -291,8 +289,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.2,
@@ -304,7 +302,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           Text(
             subtext,
             style: TextStyle(
-              color: iconColor.withValues(alpha: 0.9),
+              color: iconColor,
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
             ),
@@ -319,13 +317,13 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 3. Filter Tabs & Search Controls Bar
   // =========================================================================
-  Widget _buildFilterSearchBar() {
+  Widget _buildFilterSearchBar(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         children: [
@@ -333,43 +331,43 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                _buildFilterTabItem('all', 'filter_all_time'.tr),
-                _buildFilterTabItem('today', 'filter_today'.tr),
-                _buildFilterTabItem('week', 'filter_past_7_days'.tr),
+                _buildFilterTabItem(p, 'all', 'filter_all_time'.tr),
+                _buildFilterTabItem(p, 'today', 'filter_today'.tr),
+                _buildFilterTabItem(p, 'week', 'filter_past_7_days'.tr),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          const Divider(color: Colors.white10, height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 10),
 
           // Search Field
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: p.border),
             ),
             child: TextField(
               controller: controller.searchController,
               onChanged: controller.onSearchChanged,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+              style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: InputDecoration(
-                icon: const Icon(Icons.search, color: Colors.white38, size: 17),
+                icon: Icon(Icons.search, color: p.iconMuted, size: 17),
                 hintText: 'search_trips_input_ph'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 11.5),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 suffixIcon: controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.white54, size: 16),
+                        icon: Icon(Icons.clear, color: p.iconMuted, size: 16),
                         onPressed: controller.clearSearch,
                       )
                     : null,
@@ -381,7 +379,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     );
   }
 
-  Widget _buildFilterTabItem(String key, String title) {
+  Widget _buildFilterTabItem(DriverPalette p, String key, String title) {
     final isSelected = controller.timeFilter.value == key;
 
     return Expanded(
@@ -406,7 +404,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           child: Text(
             title,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.white60,
+              color: isSelected ? Colors.white : p.textSecondary,
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
             ),
@@ -420,17 +418,17 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 4. Trips Content Area
   // =========================================================================
-  Widget _buildTripsList() {
+  Widget _buildTripsList(DriverPalette p) {
     return Column(
       children: [
-        ...controller.trips.map((trip) => _buildTripCard(trip)),
+        ...controller.trips.map((trip) => _buildTripCard(p, trip)),
         const SizedBox(height: 12),
-        _buildPaginationBar(),
+        _buildPaginationBar(p),
       ],
     );
   }
 
-  Widget _buildTripCard(DriverTripItem trip) {
+  Widget _buildTripCard(DriverPalette p, DriverTripItem trip) {
     final dateStr = _formatDate(trip.startedAt);
     final startTimeStr = _formatTime(trip.startedAt);
     final endTimeStr = _formatTime(trip.endedAt);
@@ -445,12 +443,12 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: p.cardShadow,
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -471,8 +469,8 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                       trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         fontFamily: 'monospace',
@@ -483,7 +481,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                       dateStr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                      style: TextStyle(color: p.textSubtle, fontSize: 10),
                     ),
                   ],
                 ),
@@ -492,18 +490,18 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: kGreen.withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: kGreen.withValues(alpha: 0.4)),
+                  border: Border.all(color: p.green.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle, color: kGreen, size: 11),
+                    Icon(Icons.check_circle, color: p.green, size: 11),
                     const SizedBox(width: 4),
                     Text(
                       'common.completed'.tr,
-                      style: const TextStyle(color: kGreen, fontSize: 9.5, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -512,21 +510,21 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Colors.white10, height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 10),
 
           // Row 2: Bus Number & Model
           Row(
             children: [
-              const Icon(Icons.directions_bus_rounded, color: kBlue, size: 15),
+              Icon(Icons.directions_bus_rounded, color: p.blue, size: 15),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   trip.busNumber ?? '—',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     fontFamily: 'monospace',
@@ -540,7 +538,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                     '· ${trip.vehicleModel}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ),
               ],
@@ -554,7 +552,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             trip.routeName ?? '${trip.origin ?? "—"} ➔ ${trip.destination ?? "—"}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
           ),
           if (trip.origin != null && trip.destination != null) ...[
             const SizedBox(height: 2),
@@ -562,7 +560,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
               '${trip.origin} ➔ ${trip.destination}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
             ),
           ],
 
@@ -581,7 +579,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                       '$startTimeStr – $endTimeStr',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                     ),
                     const SizedBox(height: 2),
                     Row(
@@ -591,7 +589,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                             '${'runtime_label'.tr}: $durationStr',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: kGreen, fontSize: 10.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: p.greenText, fontSize: 10.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -600,7 +598,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                             '· ${DriverL10n.formatDistanceKm(distanceStr)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: p.textMuted, fontSize: 10.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -612,23 +610,23 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
 
               // Summary Button
               InkWell(
-                onTap: () => _showTripDetailsDialog(trip),
+                onTap: () => _showTripDetailsDialog(p, trip),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.visibility_outlined, color: kBlue, size: 13),
+                      Icon(Icons.visibility_outlined, color: p.blueText, size: 13),
                       const SizedBox(width: 4),
                       Text(
                         'view_summary_btn'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 10.5, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -644,29 +642,29 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 5. Empty State
   // =========================================================================
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         children: [
-          const Icon(Icons.history_toggle_off_rounded, color: Colors.white30, size: 44),
+          Icon(Icons.history_toggle_off_rounded, color: p.textSubtle, size: 44),
           const SizedBox(height: 12),
           Text(
             'no_completed_trips_found'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Text(
             controller.searchQuery.value.isNotEmpty
                 ? '${'no_completed_trips_search'.tr} "${controller.searchQuery.value}".'
                 : 'no_completed_trips_desc'.tr,
-            style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.4),
+            style: TextStyle(color: p.textMuted, fontSize: 11, height: 1.4),
             textAlign: TextAlign.center,
           ),
           if (controller.searchQuery.value.isNotEmpty) ...[
@@ -675,7 +673,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
               onPressed: controller.clearSearch,
               child: Text(
                 'driver_routes.clear_search'.tr,
-                style: const TextStyle(color: kBlue, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.blueText, fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -687,13 +685,13 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 6. Pagination Bar
   // =========================================================================
-  Widget _buildPaginationBar() {
+  Widget _buildPaginationBar(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -706,15 +704,15 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: controller.currentPage.value > 1 ? kFieldBg : Colors.white10,
+                color: controller.currentPage.value > 1 ? p.fieldBg : p.subtleOverlay,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text('previous'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text('previous'.tr, style: TextStyle(color: controller.currentPage.value > 1 ? p.textPrimary : p.textSubtle, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           ),
           Text(
             '${'gov_billing.page'.tr} ${controller.currentPage.value} ${'gov_billing.of'.tr} ${controller.totalPages.value}',
-            style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
           ),
           InkWell(
             onTap: controller.currentPage.value < controller.totalPages.value
@@ -724,10 +722,10 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: controller.currentPage.value < controller.totalPages.value ? kFieldBg : Colors.white10,
+                color: controller.currentPage.value < controller.totalPages.value ? p.fieldBg : p.subtleOverlay,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text('next'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text('next'.tr, style: TextStyle(color: controller.currentPage.value < controller.totalPages.value ? p.textPrimary : p.textSubtle, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -738,14 +736,14 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
   // =========================================================================
   // 7. Completed Trip Details Dialog
   // =========================================================================
-  void _showTripDetailsDialog(DriverTripItem trip) {
+  void _showTripDetailsDialog(DriverPalette p, DriverTripItem trip) {
     controller.openTripDetails(trip);
     Get.dialog(
       Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: SingleChildScrollView(
-          child: _buildTripDetailsModal(trip),
+          child: _buildTripDetailsModal(p, trip),
         ),
       ),
     ).then((_) {
@@ -753,7 +751,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     });
   }
 
-  Widget _buildTripDetailsModal(DriverTripItem trip) {
+  Widget _buildTripDetailsModal(DriverPalette p, DriverTripItem trip) {
     final displayDistance = (trip.coveredKm != null &&
             trip.coveredKm.toString() != '0.00' &&
             trip.coveredKm.toString() != '0')
@@ -763,12 +761,12 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1B2A),
+        color: p.dialogBg,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFF1C68FD).withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
+            color: p.cardShadow,
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -802,13 +800,13 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                               trip.tripCode ?? 'TRIP-${trip.id ?? "—"}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
+                              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'monospace'),
                             ),
                             Text(
                               'trip_summary_dialog_title'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white54, fontSize: 10),
+                              style: TextStyle(color: p.textMuted, fontSize: 10),
                             ),
                           ],
                         ),
@@ -822,38 +820,38 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                     if (Get.isDialogOpen == true) Get.back();
                   },
                   borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Icon(Icons.close, color: Colors.white60, size: 20),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(Icons.close, color: p.iconSecondary, size: 20),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            const Divider(color: Colors.white10, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 12),
 
             // Corridor Route Box
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: p.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'corridor_route_label'.tr.toUpperCase(),
-                    style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     trip.routeName ?? '${trip.origin ?? "—"} ➔ ${trip.destination ?? "—"}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   if (trip.origin != null && trip.destination != null) ...[
                     const SizedBox(height: 2),
@@ -861,7 +859,7 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                       '${trip.origin} ➔ ${trip.destination}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ],
@@ -876,18 +874,18 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kFieldBg,
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white10),
+                      border: Border.all(color: p.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('assigned_bus_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('assigned_bus_label'.tr.toUpperCase(), style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
-                        Text(trip.busNumber ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        Text(trip.busNumber ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                         if (trip.vehicleModel != null)
-                          Text(trip.vehicleModel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9.5)),
+                          Text(trip.vehicleModel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                       ],
                     ),
                   ),
@@ -897,16 +895,16 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kFieldBg,
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white10),
+                      border: Border.all(color: p.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('distance_covered_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('distance_covered_label'.tr.toUpperCase(), style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
-                        Text(displayDistance, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        Text(displayDistance, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                       ],
                     ),
                   ),
@@ -919,42 +917,42 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: p.border),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       children: [
-                        Text('departure_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('departure_label'.tr.toUpperCase(), style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
-                        Text(_formatTime(trip.startedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        Text(_formatTime(trip.startedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                       ],
                     ),
                   ),
-                  Container(width: 1, height: 26, color: Colors.white10),
+                  Container(width: 1, height: 26, color: p.divider),
                   Expanded(
                     child: Column(
                       children: [
-                        Text('arrival_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('arrival_label'.tr.toUpperCase(), style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
-                        Text(_formatTime(trip.endedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        Text(_formatTime(trip.endedAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                       ],
                     ),
                   ),
-                  Container(width: 1, height: 26, color: Colors.white10),
+                  Container(width: 1, height: 26, color: p.divider),
                   Expanded(
                     child: Column(
                       children: [
-                        Text('runtime_label'.tr.toUpperCase(), style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('runtime_label'.tr.toUpperCase(), style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
                         Text(
                           trip.duration ?? _computeDuration(trip.startedAt, trip.endedAt),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: kGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.greenText, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -975,11 +973,11 @@ class DriverCompletedTripsView extends GetView<DriverCompletedTripsController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
                   ),
-                  child: Text('close_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                  child: Text('close_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold)),
                 ),
               ),
             ),

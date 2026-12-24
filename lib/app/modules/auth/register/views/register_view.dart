@@ -5,6 +5,7 @@ import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/custom_checkbox.dart';
 import '../../../../widgets/custom_button.dart';
 import '../../../../widgets/social_button.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../theme/app_colors.dart';
 
 class RegisterView extends GetView<RegisterController> {
@@ -12,15 +13,20 @@ class RegisterView extends GetView<RegisterController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 10),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: ThemeToggleButton(),
+              ),
+              const SizedBox(height: 4),
 
               // Header Logo (Image 1)
               //const AppLogoHeader(height: 70),
@@ -31,23 +37,23 @@ class RegisterView extends GetView<RegisterController> {
               ),
 
               // Title & Subtitle
-              const Text(
+              Text(
                 'Create Your Account',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: colors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Join VMOVEXA to manage your fleet with intelligent mobility.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     fontSize: 14,
                     height: 1.35,
                   ),
@@ -132,22 +138,22 @@ class RegisterView extends GetView<RegisterController> {
 
               // Divider "Or Continue With"
               Row(
-                children: const [
+                children: [
                   Expanded(
-                    child: Divider(color: Color(0xFF1E202F), thickness: 1.2),
+                    child: Divider(color: colors.divider, thickness: 1.2),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
                       'Or Continue With',
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                         fontSize: 13,
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Divider(color: Color(0xFF1E202F), thickness: 1.2),
+                    child: Divider(color: colors.divider, thickness: 1.2),
                   ),
                 ],
               ),
@@ -180,19 +186,19 @@ class RegisterView extends GetView<RegisterController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Already have an account? ',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                       fontSize: 14,
                     ),
                   ),
                   GestureDetector(
                     onTap: controller.goToLogin,
-                    child: const Text(
+                    child: Text(
                       'Log-In',
                       style: TextStyle(
-                        color: AppColors.textLink,
+                        color: colors.textLink,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),

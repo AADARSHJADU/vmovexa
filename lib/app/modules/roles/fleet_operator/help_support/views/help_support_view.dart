@@ -3,19 +3,20 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controllers/help_support_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class HelpSupportView extends GetView<HelpSupportController> {
   const HelpSupportView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final c = Get.isRegistered<HelpSupportController>()
         ? Get.find<HelpSupportController>()
         : Get.put(HelpSupportController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -29,8 +30,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                   Expanded(
                     child: Text(
                       'help_support'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -41,7 +42,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                     onPressed: c.loadHelpContent,
                     tooltip: 'refresh_content'.tr,
                   ),
@@ -52,8 +53,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: c.loadHelpContent,
-                color: const Color(0xFF6366F1),
-                backgroundColor: const Color(0xFF1E293B),
+                color: p.indigo,
+                backgroundColor: p.cardBg,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -61,17 +62,17 @@ class HelpSupportView extends GetView<HelpSupportController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Help Banner Card (from API / role defaults)
-                      _buildHelpBannerCard(c),
+                      _buildHelpBannerCard(p, c),
                       const SizedBox(height: 20),
 
                       // Search Bar for FAQs & Guides
-                      _buildSearchBar(c),
+                      _buildSearchBar(p, c),
                       const SizedBox(height: 20),
 
                       // User Guides Section
-                      Text('user_guides_and_sops'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('user_guides_and_sops'.tr, style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 10),
-                      _buildGuidesPanel(c),
+                      _buildGuidesPanel(p, c),
                       const SizedBox(height: 24),
 
                       // Frequently Asked Questions Section
@@ -81,8 +82,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                           Expanded(
                             child: Text(
                               'frequently_asked_questions'.tr,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -98,8 +99,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                 'faqs_count'.trParams({
                                   'count': c.filteredFaqs.length.toString(),
                                 }),
-                                style: const TextStyle(
-                                  color: Color(0xFF60A5FA),
+                                style: TextStyle(
+                                  color: p.blueText,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -114,7 +115,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                       ),
 
                       const SizedBox(height: 10),
-                      _buildFaqsPanel(c),
+                      _buildFaqsPanel(p, c),
                       const SizedBox(height: 24),
 
                       // Contact Support Section
@@ -143,14 +144,15 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildHelpBannerCard(HelpSupportController c) {
+  Widget _buildHelpBannerCard(FleetOpPalette p, HelpSupportController c) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,21 +165,21 @@ class HelpSupportView extends GetView<HelpSupportController> {
                 children: [
                   Text(
                     c.bannerTitle.value,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     c.bannerDescription.value,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, height: 1.3),
+                    style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.3),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0x1F3B82F6),
+                      color: p.bluePillBg,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: const Color(0x4D3B82F6),
+                        color: p.blue.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -187,8 +189,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                         Container(
                           width: 6,
                           height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF3B82F6),
+                          decoration: BoxDecoration(
+                            color: p.blue,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -196,8 +198,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                         Flexible(
                           child: Text(
                             c.supportHours.value,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -217,27 +219,27 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildSearchBar(HelpSupportController c) {
+  Widget _buildSearchBar(FleetOpPalette p, HelpSupportController c) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: TextField(
         onChanged: (val) => c.searchQuery.value = val,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: p.textPrimary, fontSize: 12),
         decoration: InputDecoration(
-          icon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 18),
+          icon: Icon(Icons.search_rounded, color: p.textMuted, size: 18),
           hintText: 'search_faqs_hint'.tr,
-          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           suffixIcon: Obx(
             () => c.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                    icon: Icon(Icons.clear_rounded, color: p.iconMuted, size: 16),
                     onPressed: () => c.searchQuery.value = '',
                   )
                 : const SizedBox.shrink(),
@@ -247,14 +249,15 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildGuidesPanel(HelpSupportController c) {
+  Widget _buildGuidesPanel(FleetOpPalette p, HelpSupportController c) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: c.guides.map((guide) {
@@ -262,10 +265,11 @@ class HelpSupportView extends GetView<HelpSupportController> {
             return Column(
               children: [
                 _buildGuideRow(
+                  p,
                   guide,
                   () => c.openGuide(guide),
                 ),
-                if (!isLast) const Divider(color: AppColors.cardBorder, height: 16),
+                if (!isLast) Divider(color: p.divider, height: 16),
               ],
             );
           }).toList(),
@@ -274,7 +278,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildGuideRow(HelpGuideItem guide, VoidCallback onTap) {
+  Widget _buildGuideRow(FleetOpPalette p, HelpGuideItem guide, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -287,6 +291,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
               "assets/icons/fleet_operator_icons/userGuidesA.svg",
               width: 24,
               height: 24,
+              colorFilter: ColorFilter.mode(p.indigoText, BlendMode.srcIn),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -298,8 +303,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                       Flexible(
                         child: Text(
                           _guideTitleLabel(guide.title),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -312,14 +317,14 @@ class HelpSupportView extends GetView<HelpSupportController> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0x1F10B981),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0x4D10B981)),
+                            border: Border.all(color: p.green.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             'pdf'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF34D399),
+                            style: TextStyle(
+                              color: p.greenText,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -331,8 +336,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                   const SizedBox(height: 3),
                   Text(
                     _guideDescLabel(guide.desc),
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 9.5,
                     ),
                   ),
@@ -340,16 +345,16 @@ class HelpSupportView extends GetView<HelpSupportController> {
                   Row(
                     children: [
                       if (guide.hasPdf) ...[
-                        const Icon(
+                        Icon(
                           Icons.download_rounded,
-                          color: Color(0xFF60A5FA),
+                          color: p.blueText,
                           size: 11,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           'download_read_sop'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -357,8 +362,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                       ] else ...[
                         Text(
                           'no_pdf_attached'.tr,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9,
                           ),
                         ),
@@ -371,7 +376,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
             const SizedBox(width: 8),
             Icon(
               guide.hasPdf ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
-              color: guide.hasPdf ? const Color(0xFF60A5FA) : AppColors.textMuted,
+              color: guide.hasPdf ? p.blueText : p.textMuted,
               size: 16,
             ),
           ],
@@ -380,21 +385,21 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildFaqsPanel(HelpSupportController c) {
+  Widget _buildFaqsPanel(FleetOpPalette p, HelpSupportController c) {
     return Obx(() {
       final faqList = c.filteredFaqs;
       if (faqList.isEmpty) {
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
           ),
           child: Center(
             child: Text(
               'no_faqs_match'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
           ),
         );
@@ -403,9 +408,10 @@ class HelpSupportView extends GetView<HelpSupportController> {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: faqList.asMap().entries.map((entry) {
@@ -427,13 +433,13 @@ class HelpSupportView extends GetView<HelpSupportController> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.help_outline_rounded, color: Color(0xFF60A5FA), size: 16),
+                            Icon(Icons.help_outline_rounded, color: p.blueText, size: 16),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 item.question,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   height: 1.3,
@@ -442,7 +448,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                             ),
                             Icon(
                               isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                              color: AppColors.textMuted,
+                              color: p.textMuted,
                               size: 18,
                             ),
                           ],
@@ -453,8 +459,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                             padding: const EdgeInsets.only(left: 26, right: 6),
                             child: Text(
                               item.answer,
-                              style: const TextStyle(
-                                color: Color(0xFFCBD5E1),
+                              style: TextStyle(
+                                color: p.textSecondary,
                                 fontSize: 11,
                                 height: 1.45,
                               ),
@@ -465,7 +471,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
                     ),
                   ),
                 ),
-                if (!isLast) const Divider(color: AppColors.cardBorder, height: 16),
+                if (!isLast) Divider(color: p.divider, height: 16),
               ],
             );
           }).toList(),
@@ -474,47 +480,50 @@ class HelpSupportView extends GetView<HelpSupportController> {
     });
   }
 
-  Widget _buildContactSupportPanel(HelpSupportController c) {
+  Widget _buildContactSupportPanel(FleetOpPalette p, HelpSupportController c) {
     return Obx(
       () => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
-            _buildItemRow('email_support_desk'.tr, c.supportEmail.value, "assets/icons/fleet_operator_icons/emailA.svg", c.openEmail),
-            const Divider(color: AppColors.cardBorder, height: 16),
-            _buildItemRow('phone_hotline'.tr, c.supportPhone.value, "assets/icons/fleet_operator_icons/mobileNumberA.svg", c.openCall),
-            const Divider(color: AppColors.cardBorder, height: 16),
-            _buildItemRow('whatsapp_support_desk'.tr, c.supportPhone.value, "assets/icons/fleet_operator_icons/whatsappA.svg", c.openWhatsapp),
+            _buildItemRow(p, 'email_support_desk'.tr, c.supportEmail.value, "assets/icons/fleet_operator_icons/emailA.svg", c.openEmail),
+            Divider(color: p.divider, height: 16),
+            _buildItemRow(p, 'phone_hotline'.tr, c.supportPhone.value, "assets/icons/fleet_operator_icons/mobileNumberA.svg", c.openCall),
+            Divider(color: p.divider, height: 16),
+            _buildItemRow(p, 'whatsapp_support_desk'.tr, c.supportPhone.value, "assets/icons/fleet_operator_icons/whatsappA.svg", c.openWhatsapp),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSupportHistoryPanel(HelpSupportController c) {
+  Widget _buildSupportHistoryPanel(FleetOpPalette p, HelpSupportController c) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
-      child: _buildItemRow('your_support_history'.tr, 'view_support_history_sub'.tr, "assets/icons/fleet_operator_icons/supportHistoryA.svg", c.goToSupportHistory),
+      child: _buildItemRow(p, 'your_support_history'.tr, 'view_support_history_sub'.tr, "assets/icons/fleet_operator_icons/supportHistoryA.svg", c.goToSupportHistory),
     );
   }
 
-  Widget _buildCommitmentCard() {
+  Widget _buildCommitmentCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -526,12 +535,12 @@ class HelpSupportView extends GetView<HelpSupportController> {
               children: [
                 Text(
                   'satisfaction_priority'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'support_commitment_desc'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
                 ),
               ],
             ),
@@ -541,7 +550,7 @@ class HelpSupportView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildItemRow(String label, String subtitle, String icon, VoidCallback onTap) {
+  Widget _buildItemRow(FleetOpPalette p, String label, String subtitle, String icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -555,13 +564,13 @@ class HelpSupportView extends GetView<HelpSupportController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text(label, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 3),
-                  Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                  Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 18),
+            Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 18),
           ],
         ),
       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../controllers/tech_edge_setup_controller.dart';
 
 class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
@@ -9,13 +9,15 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0C14),
+      backgroundColor: p.bgAlt,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.navBg,
+        foregroundColor: p.textPrimary,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          icon: Icon(Icons.arrow_back_rounded, color: p.iconPrimary),
           onPressed: () => Get.back(),
         ),
         title: Column(
@@ -23,8 +25,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           children: [
             Text(
               'edge_setup_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -32,7 +34,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             const SizedBox(height: 2),
             Text(
               'RK3588 • USB ADB • deploy_edge.bat',
-              style: const TextStyle(color: Colors.white60, fontSize: 10, fontFamily: 'monospace'),
+              style: TextStyle(color: p.textSecondary, fontSize: 10, fontFamily: 'monospace'),
             ),
           ],
         ),
@@ -41,12 +43,12 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             () => IconButton(
               onPressed: controller.isVerifying.value ? null : () => controller.verifyHandshake(),
               icon: controller.isVerifying.value
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: p.indigoText, strokeWidth: 2),
                     )
-                  : const Icon(Icons.refresh_rounded, color: Color(0xFF818CF8)),
+                  : Icon(Icons.refresh_rounded, color: p.indigoText),
               tooltip: 'refresh_status'.tr,
             ),
           ),
@@ -58,15 +60,15 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSubtitleHeader(),
+              _buildSubtitleHeader(p),
               const SizedBox(height: 14),
-              _buildOneCommandCard(context),
+              _buildOneCommandCard(p),
               const SizedBox(height: 14),
-              _buildOfflineDownloadCard(context),
+              _buildOfflineDownloadCard(p),
               const SizedBox(height: 16),
-              _buildHandshakeMonitorCard(context),
+              _buildHandshakeMonitorCard(p),
               const SizedBox(height: 16),
-              _buildDiagnosticsAccordion(context),
+              _buildDiagnosticsAccordion(context, p),
               const SizedBox(height: 30),
             ],
           ),
@@ -76,14 +78,15 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
   }
 
   // ---------------- Subtitle Banner ----------------
-  Widget _buildSubtitleHeader() {
+  Widget _buildSubtitleHeader(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,12 +106,12 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               children: [
                 Text(
                   'edge_setup_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'edge_setup_subtitle'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.35),
+                  style: TextStyle(color: p.textBody, fontSize: 11, height: 1.35),
                 ),
               ],
             ),
@@ -119,17 +122,17 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
   }
 
   // ---------------- Card 1: Fully Automatic Installer Card ----------------
-  Widget _buildOneCommandCard(BuildContext context) {
+  Widget _buildOneCommandCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35)),
+        border: Border.all(color: p.indigo.withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.08),
+            color: p.indigo.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -142,18 +145,18 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.16),
+              color: p.indigoPillBg,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+              border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.shield_outlined, color: Color(0xFF818CF8), size: 13),
+                Icon(Icons.shield_outlined, color: p.indigoText, size: 13),
                 const SizedBox(width: 5),
                 Text(
                   'one_command_installer'.tr,
-                  style: const TextStyle(color: Color(0xFF818CF8), fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.indigoText, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -161,19 +164,19 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           const SizedBox(height: 14),
 
           // 4 Steps matching TechEdgeSetupPage.jsx
-          _buildStepRow('1', 'step_download_zip'.tr, 'step_download_zip_detail'.tr),
+          _buildStepRow(p, '1', 'step_download_zip'.tr, 'step_download_zip_detail'.tr),
           const SizedBox(height: 10),
-          _buildStepRow('2', 'step_open_folder'.tr, 'step_open_folder_detail'.tr),
+          _buildStepRow(p, '2', 'step_open_folder'.tr, 'step_open_folder_detail'.tr),
           const SizedBox(height: 10),
-          _buildStepRow('3', 'step_connect_usb'.tr, 'step_connect_usb_detail'.tr),
+          _buildStepRow(p, '3', 'step_connect_usb'.tr, 'step_connect_usb_detail'.tr),
           const SizedBox(height: 10),
-          _buildStepRow('4', 'step_run_one_command'.tr, 'step_run_one_command_detail'.tr),
+          _buildStepRow(p, '4', 'step_run_one_command'.tr, 'step_run_one_command_detail'.tr),
           const SizedBox(height: 16),
 
           // The Command Box
           Text(
             'the_command_label'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
 
@@ -181,29 +184,29 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF05070D),
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         r'# Example: D:\vmovexa_core>',
                         style: TextStyle(
-                          color: Colors.white54,
+                          color: p.textMuted,
                           fontSize: 11,
                           fontFamily: 'monospace',
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         r'.\deploy_edge.bat',
                         style: TextStyle(
-                          color: Color(0xFF34D399),
+                          color: p.greenText,
                           fontSize: 13.5,
                           fontFamily: 'monospace',
                           fontWeight: FontWeight.bold,
@@ -247,20 +250,20 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           const SizedBox(height: 8),
           Text(
             'command_note'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.35),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5, height: 1.35),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStepRow(String number, String title, String detail) {
+  Widget _buildStepRow(TechPalette p, String number, String title, String detail) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B).withValues(alpha: 0.5),
+        color: p.fieldBg.withValues(alpha: p.isDark ? 0.6 : 1.0),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF334155).withValues(alpha: 0.4)),
+        border: Border.all(color: p.borderStrong.withValues(alpha: p.isDark ? 0.45 : 1.0)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,12 +289,12 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.3),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.3),
                 ),
               ],
             ),
@@ -302,24 +305,25 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
   }
 
   // ---------------- Card 2: Offline Package Download Card ----------------
-  Widget _buildOfflineDownloadCard(BuildContext context) {
+  Widget _buildOfflineDownloadCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+              color: p.cyanPillBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.download_rounded, color: Color(0xFF38BDF8), size: 20),
+            child: Icon(Icons.download_rounded, color: p.cyanText, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -333,18 +337,18 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                   children: [
                     Text(
                       'step_1_download_package'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                        color: p.redPillBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                        border: Border.all(color: p.red.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         'required_badge'.tr,
-                        style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 9, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.redText, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -352,20 +356,20 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                 const SizedBox(height: 4),
                 Text(
                   'offline_package_detail'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5, height: 1.3),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF05070D).withValues(alpha: 0.65),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF1E293B)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Text(
                     '${'example_path_label'.tr} D:\\vmovexa_core\\deploy_edge.bat',
-                    style: const TextStyle(color: Colors.white70, fontSize: 10, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textBody, fontSize: 10, fontFamily: 'monospace'),
                   ),
                 ),
               ],
@@ -380,7 +384,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: controller.isDownloading.value ? null : AppTheme.primaryGradient,
-                  color: controller.isDownloading.value ? const Color(0xFF334155) : null,
+                  color: controller.isDownloading.value ? p.elevatedBg : null,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: controller.isDownloading.value
@@ -411,14 +415,15 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
   }
 
   // ---------------- Card 3: Live Telemetry & Handshake Monitor Card ----------------
-  Widget _buildHandshakeMonitorCard(BuildContext context) {
+  Widget _buildHandshakeMonitorCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E293B), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,11 +438,11 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
+                      decoration: BoxDecoration(
+                        color: p.green,
                         shape: BoxShape.circle,
                         boxShadow: [
-                          BoxShadow(color: Color(0xFF10B981), blurRadius: 6, spreadRadius: 1),
+                          BoxShadow(color: p.green, blurRadius: 6, spreadRadius: 1),
                         ],
                       ),
                     ),
@@ -445,8 +450,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     Expanded(
                       child: Text(
                         'live_handshake_monitor'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -459,7 +464,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                 () => controller.lastCheckTime.value.isNotEmpty
                     ? Text(
                         controller.lastCheckTime.value,
-                        style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textMuted, fontSize: 10.5, fontFamily: 'monospace'),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -476,9 +481,9 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.borderStrong),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
@@ -486,10 +491,10 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                           devList.any((d) => d.boxId == controller.targetBoxId.value))
                       ? controller.targetBoxId.value
                       : null,
-                  hint: Text('select_deployed_device_hint'.tr, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  hint: Text('select_deployed_device_hint'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12)),
                   isExpanded: true,
-                  dropdownColor: const Color(0xFF1E293B),
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  dropdownColor: p.cardBg,
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   items: [
                     if (!devList.any((d) => d.boxId == 'APC3588Q26360091'))
                       DropdownMenuItem<String>(
@@ -524,21 +529,25 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               Expanded(
                 child: TextField(
                   controller: controller.boxIdTextCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontFamily: 'monospace'),
                   decoration: InputDecoration(
                     hintText: 'enter_box_id_ph'.tr,
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: p.fieldBg,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     isDense: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: BorderSide(color: p.borderStrong),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: p.borderStrong),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF10B981)),
+                      borderSide: BorderSide(color: p.green),
                     ),
                   ),
                 ),
@@ -553,7 +562,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       gradient: controller.isVerifying.value ? null : AppTheme.primaryGradient,
-                      color: controller.isVerifying.value ? const Color(0xFF334155) : null,
+                      color: controller.isVerifying.value ? p.elevatedBg : null,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
@@ -587,17 +596,17 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
           const SizedBox(height: 16),
 
           // 4 Status Tiles
-          _buildLiveTilesGrid(),
+          _buildLiveTilesGrid(p),
           const SizedBox(height: 14),
 
           // Handshake Result Banner
-          _buildHandshakeResultBanner(),
+          _buildHandshakeResultBanner(p),
         ],
       ),
     );
   }
 
-  Widget _buildLiveTilesGrid() {
+  Widget _buildLiveTilesGrid(TechPalette p) {
     return Obx(() {
       final data = controller.handshakeData.value;
       final isOnline = data?['isOnline'] == true;
@@ -616,40 +625,44 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
         children: [
           // Tile 1: DB Registration
           _buildStatusTile(
+            p: p,
             title: 'db_registration'.tr,
             badge: isReg ? 'registered'.tr : 'pending'.tr,
-            badgeBg: isReg ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFFF59E0B).withValues(alpha: 0.2),
-            badgeColor: isReg ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+            badgeBg: isReg ? p.greenPillBg : p.amberPillBg,
+            badgeColor: isReg ? p.greenText : p.amberText,
             mainText: data?['boxId'] ?? controller.targetBoxId.value,
             subText: isReg ? 'verified_in_db'.tr : 'auto_reg_desc'.tr,
           ),
 
           // Tile 2: Broker State
           _buildStatusTile(
+            p: p,
             title: 'broker_state'.tr,
             badge: isOnline ? 'online'.tr.toUpperCase() : 'offline'.tr.toUpperCase(),
-            badgeBg: isOnline ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFFEF4444).withValues(alpha: 0.2),
-            badgeColor: isOnline ? const Color(0xFF34D399) : const Color(0xFFF87171),
+            badgeBg: isOnline ? p.greenPillBg : p.redPillBg,
+            badgeColor: isOnline ? p.greenText : p.redText,
             mainText: isOnline ? 'emqx_connected'.tr : 'no_heartbeat'.tr,
             subText: '${'last_seen'.tr} ${controller.lastCheckTime.value.isNotEmpty ? controller.lastCheckTime.value : "—"}',
           ),
 
           // Tile 3: GPS Telemetry
           _buildStatusTile(
+            p: p,
             title: 'gps_fix'.tr,
             badge: isGpsLocked ? 'tech_sats_count'.trParams({'n': '${gps?['satellites'] ?? 0}'}) : 'tech_no_fix'.tr,
-            badgeBg: isGpsLocked ? const Color(0xFF38BDF8).withValues(alpha: 0.2) : Colors.white12,
-            badgeColor: isGpsLocked ? const Color(0xFF38BDF8) : Colors.white60,
+            badgeBg: isGpsLocked ? p.cyanPillBg : p.subtleOverlay,
+            badgeColor: isGpsLocked ? p.cyanText : p.textSecondary,
             mainText: isGpsLocked ? 'tech_speed_lock'.trParams({'speed': '${gps?['speed'] ?? 0}'}) : 'awaiting_sat'.tr,
             subText: isGpsLocked ? 'tech_lat_lng_broadcasting'.tr : 'tech_no_valid_sat_lock'.tr,
           ),
 
           // Tile 4: HW Vitals
           _buildStatusTile(
+            p: p,
             title: 'hw_vitals'.tr,
             badge: 'RK3588',
-            badgeBg: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-            badgeColor: const Color(0xFFA78BFA),
+            badgeBg: p.violetPillBg,
+            badgeColor: p.violetText,
             mainText: telemetry != null
                 ? '${telemetry['socTemp'] ?? '—'} • ${telemetry['cpuUsage'] ?? '—'}'
                 : '— • —',
@@ -664,6 +677,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
 
 
   Widget _buildStatusTile({
+    required TechPalette p,
     required String title,
     required String badge,
     required Color badgeBg,
@@ -674,9 +688,9 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B).withValues(alpha: 0.6),
+        color: p.fieldBg.withValues(alpha: p.isDark ? 0.6 : 1.0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.borderStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -690,8 +704,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -727,16 +741,16 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
             mainText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             subText,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 9.5,
             ),
             maxLines: 1,
@@ -749,7 +763,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
 
 
 
-  Widget _buildHandshakeResultBanner() {
+  Widget _buildHandshakeResultBanner(TechPalette p) {
     return Obx(() {
       final isOnline = controller.handshakeData.value?['isOnline'] == true;
 
@@ -757,14 +771,10 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isOnline
-              ? const Color(0xFF10B981).withValues(alpha: 0.15)
-              : const Color(0xFF1E293B),
+          color: isOnline ? p.greenPillBg : p.fieldBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isOnline
-                ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                : const Color(0xFF334155),
+            color: isOnline ? p.green.withValues(alpha: 0.4) : p.borderStrong,
           ),
         ),
         child: Row(
@@ -774,9 +784,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               isOnline
                   ? Icons.check_circle_rounded
                   : Icons.info_outline_rounded,
-              color: isOnline
-                  ? const Color(0xFF10B981)
-                  : Colors.white60,
+              color: isOnline ? p.greenText : p.textSecondary,
               size: 22,
             ),
             const SizedBox(width: 10),
@@ -794,9 +802,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     overflow: TextOverflow.ellipsis,
                     softWrap: true,
                     style: TextStyle(
-                      color: isOnline
-                          ? const Color(0xFF34D399)
-                          : Colors.white,
+                      color: isOnline ? p.greenText : p.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -809,8 +815,8 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     softWrap: true,
-                    style: const TextStyle(
-                      color: Colors.white60,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -824,7 +830,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
               child: TextButton(
                 onPressed: () => controller.verifyHandshake(),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF818CF8),
+                  foregroundColor: p.indigoText,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -850,7 +856,7 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
 
 
   // ---------------- Card 4: Diagnostics Accordion ----------------
-  Widget _buildDiagnosticsAccordion(BuildContext context) {
+  Widget _buildDiagnosticsAccordion(BuildContext context, TechPalette p) {
     final adbCommands = [
       {'key': 'adb_cmd_usb_devices', 'cmd': 'adb devices'},
       {'key': 'adb_cmd_serial_number', 'cmd': 'adb shell getprop ro.serialno'},
@@ -862,22 +868,23 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          iconColor: Colors.white70,
-          collapsedIconColor: Colors.white38,
+          iconColor: p.iconSecondary,
+          collapsedIconColor: p.textSubtle,
           title: Text(
             'diagnostics_troubleshoot'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
             'diagnostics_troubleshoot_desc'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+            style: TextStyle(color: p.textMuted, fontSize: 10.5),
           ),
           children: [
             Padding(
@@ -888,9 +895,9 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B).withValues(alpha: 0.5),
+                      color: p.fieldBg.withValues(alpha: p.isDark ? 0.55 : 1.0),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.borderStrong),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -901,18 +908,18 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                             Expanded(
                               child: Text(
                                 item['key']!.tr,
-                                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600),
                               ),
                             ),
                             InkWell(
                               onTap: () => controller.copyCommand(item['cmd']!, item['key']!.tr),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.copy_rounded, color: Color(0xFF818CF8), size: 12),
+                                  Icon(Icons.copy_rounded, color: p.indigoText, size: 12),
                                   const SizedBox(width: 4),
                                   Text(
                                     'copy'.tr,
-                                    style: const TextStyle(color: Color(0xFF818CF8), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.indigoText, fontSize: 10.5, fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
@@ -924,12 +931,13 @@ class TechEdgeSetupView extends GetView<TechEdgeSetupController> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF05070D),
+                            color: p.inputBg,
                             borderRadius: BorderRadius.circular(8),
+                            border: p.isDark ? null : Border.all(color: p.cardBorder),
                           ),
                           child: Text(
                             item['cmd']!,
-                            style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'monospace'),
+                            style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                           ),
                         ),
                       ],

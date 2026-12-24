@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controllers/advertiser_dashboard_controller.dart';
 
@@ -11,12 +11,14 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,18 +79,18 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                              color: p.indigoPillBg,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                                color: p.indigo.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Text(
                               'vmovexa_dooh_engine'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF818CF8),
+                              style: TextStyle(
+                                color: p.indigoText,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,
@@ -99,8 +101,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                             'end_to_end_campaign_flow'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 10,
                             ),
                           ),
@@ -109,8 +111,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'campaign_approval_lifecycle'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -124,16 +126,16 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.cardBorder),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Text(
                           controller.showDiagram.value ? 'hide_diagram'.tr : 'show_diagram'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -157,11 +159,11 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: _buildTabButton('pipeline', 'visual_pipeline_tab'.tr, Icons.rocket_launch_outlined),
+                        child: _buildTabButton(p, 'pipeline', 'visual_pipeline_tab'.tr, Icons.rocket_launch_outlined),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _buildTabButton('roles', 'roles_actions_tab'.tr, Icons.person_outline_rounded),
+                        child: _buildTabButton(p, 'roles', 'roles_actions_tab'.tr, Icons.person_outline_rounded),
                       ),
                     ],
                   ),
@@ -171,7 +173,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                 // Tab Content Body
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                  child: _buildActiveTabContent(),
+                  child: _buildActiveTabContent(p),
                 ),
               ],
             );
@@ -181,7 +183,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTabButton(String key, String label, IconData icon) {
+  Widget _buildTabButton(AdvertiserPalette p, String key, String label, IconData icon) {
     return Obx(() {
       final isSelected = controller.activeLifecycleTab.value == key;
       return GestureDetector(
@@ -190,17 +192,17 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             gradient: isSelected ? AppTheme.primaryGradient : null,
-            color: isSelected ? null : const Color(0xFF0F172A),
+            color: isSelected ? null : p.fieldBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? Colors.transparent : AppColors.cardBorder,
+              color: isSelected ? Colors.transparent : p.cardBorder,
               width: 1,
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 14, color: isSelected ? Colors.white : AppColors.textMuted),
+              Icon(icon, size: 14, color: isSelected ? Colors.white : p.textMuted),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -208,7 +210,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? Colors.white : p.textSecondary,
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -221,20 +223,20 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
     });
   }
 
-  Widget _buildActiveTabContent() {
+  Widget _buildActiveTabContent(AdvertiserPalette p) {
     switch (controller.activeLifecycleTab.value) {
       case 'roles':
-        return _buildRolesTab();
+        return _buildRolesTab(p);
       case 'pipeline':
       default:
-        return _buildVisualPipelineTab();
+        return _buildVisualPipelineTab(p);
     }
   }
 
   // ==========================================
   // TAB 1: VISUAL PIPELINE
   // ==========================================
-  Widget _buildVisualPipelineTab() {
+  Widget _buildVisualPipelineTab(AdvertiserPalette p) {
     final steps = [
       {
         'id': 1,
@@ -352,16 +354,18 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                     width: 180,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
+                      color: isSelected
+                          ? (p.isDark ? const Color(0xFF1E293B) : p.violetPillBg)
+                          : p.fieldBg,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF8B5CF6) : AppColors.cardBorder,
+                        color: isSelected ? p.violet : p.cardBorder,
                         width: isSelected ? 2 : 1,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                                color: p.violet.withValues(alpha: 0.2),
                                 blurRadius: 10,
                                 spreadRadius: 1,
                               )
@@ -389,7 +393,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFF8B5CF6) : const Color(0xFF1E293B),
+                                  color: isSelected ? p.violet : p.elevatedBg,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -397,7 +401,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: isSelected ? Colors.white : AppColors.textMuted,
+                                    color: isSelected ? Colors.white : p.textMuted,
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -412,7 +416,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                             Text(
                               step['title'] as String,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFFE2E8F0),
+                                color: isSelected ? p.textPrimary : p.textBody,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -422,8 +426,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               step['action'] as String,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 9.5,
                               ),
                               maxLines: 2,
@@ -446,7 +450,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const Icon(Icons.arrow_forward_rounded, color: Color(0xFF818CF8), size: 12),
+                            Icon(Icons.arrow_forward_rounded, color: p.indigoText, size: 12),
                           ],
                         ),
                       ],
@@ -470,9 +474,9 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,8 +501,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                         children: [
                           Text(
                             '${'stage_prefix'.tr} $selId: ${step['title']}',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                             ),
@@ -523,25 +527,25 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Text(
                         '${'status_label'.tr}: ${step['statusLabel']}'.toUpperCase(),
-                        style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.amberText, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.cardBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Text(
                         '${'payment_prefix'.tr}: ${step['paymentLabel']}'.toUpperCase(),
-                        style: const TextStyle(color: Color(0xFF10B981), fontSize: 9, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.greenText, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -550,9 +554,10 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Highlights Checklist
-                Text('system_workflow_highlights'.tr,
+                Text(
+                  'system_workflow_highlights'.tr,
                   style: TextStyle(
-                    color: AppColors.textMuted,
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -566,12 +571,12 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 14),
+                          Icon(Icons.check_circle_rounded, color: p.greenText, size: 14),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               item,
-                              style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
+                              style: TextStyle(color: p.textBody, fontSize: 11),
                             ),
                           ),
                         ],
@@ -581,26 +586,27 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 10),
-                const Divider(color: AppColors.cardBorder, height: 1),
+                Divider(color: p.cardBorder, height: 1),
                 const SizedBox(height: 10),
 
                 // Triggered API Endpoint
                 Row(
                   children: [
-                    Text('api_trigger_label'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                    Text('api_trigger_label'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
                     Expanded(
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF000000),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         child: Text(
                           step['api'] as String,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF34D399),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontFamily: 'monospace',
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -615,12 +621,12 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.notifications_active_outlined, color: Color(0xFF818CF8), size: 14),
+                    Icon(Icons.notifications_active_outlined, color: p.indigoText, size: 14),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         step['notification'] as String,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                        style: TextStyle(color: p.textSecondary, fontSize: 10),
                       ),
                     ),
                   ],
@@ -636,13 +642,14 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
   // ==========================================
   // TAB 2: ROLES & RESPONSIBILITIES
   // ==========================================
-  Widget _buildRolesTab() {
+  Widget _buildRolesTab(AdvertiserPalette p) {
     return Column(
       children: [
         _buildRoleCard(
+          p,
           title: 'commercial_advertiser'.tr,
           badge: 'lc_role1_badge'.tr,
-          badgeColor: const Color(0xFF3B82F6),
+          badgeColor: p.blueText,
           icon: Icons.campaign_rounded,
           accentGradient: const [Color(0xFF3B82F6), Color(0xFF6366F1)],
           items: [
@@ -656,9 +663,10 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _buildRoleCard(
+          p,
           title: 'platform_super_admin'.tr,
           badge: 'lc_role2_badge'.tr,
-          badgeColor: const Color(0xFF8B5CF6),
+          badgeColor: p.violetText,
           icon: Icons.shield_outlined,
           accentGradient: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
           items: [
@@ -671,9 +679,10 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _buildRoleCard(
+          p,
           title: 'transit_screen_iot_node'.tr,
           badge: 'lc_role3_badge'.tr,
-          badgeColor: const Color(0xFF10B981),
+          badgeColor: p.greenText,
           icon: Icons.directions_bus_rounded,
           accentGradient: const [Color(0xFFF59E0B), Color(0xFF10B981)],
           items: [
@@ -687,7 +696,8 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildRoleCard({
+  Widget _buildRoleCard(
+    AdvertiserPalette p, {
     required String title,
     required String badge,
     required Color badgeColor,
@@ -697,9 +707,9 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -733,7 +743,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                          Text(title, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 2),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -762,7 +772,7 @@ class CampaignLifecycleFlowWidget extends StatelessWidget {
                           Text('•', style: TextStyle(color: badgeColor, fontSize: 14, height: 1.1)),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(it, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5)),
+                            child: Text(it, style: TextStyle(color: p.textBody, fontSize: 10.5)),
                           ),
                         ],
                       ),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/work_order_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/tech_work_order_detail_controller.dart';
 import 'work_order_resolution_sheet.dart';
@@ -13,26 +13,28 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: p.navBg,
+        foregroundColor: p.textPrimary,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Obx(() {
           final ord = controller.order.value;
           return Text(
             ord != null ? ord.code : 'work_order_details'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
           );
         }),
         actions: [
           IconButton(
             tooltip: 'refresh'.tr,
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary),
             onPressed: () => controller.fetchDetail(),
           ),
         ],
@@ -40,8 +42,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.order.value == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+            return Center(
+              child: CircularProgressIndicator(color: p.indigo),
             );
           }
 
@@ -53,24 +55,24 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 48),
+                    Icon(Icons.error_outline_rounded, color: p.redText, size: 48),
                     const SizedBox(height: 12),
                     Text(
                       'work_order_not_found'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'work_order_not_found_desc'.tr,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      style: TextStyle(color: p.textMuted, fontSize: 12),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () => Get.back(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E293B),
-                        foregroundColor: Colors.white,
+                        backgroundColor: p.fieldBg,
+                        foregroundColor: p.textPrimary,
                       ),
                       child: Text('back_to_work_orders'.tr),
                     ),
@@ -99,53 +101,53 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 1. Top Header Banner
-                      _buildHeaderBanner(context, order, sla),
+                      _buildHeaderBanner(p, order, sla),
                       const SizedBox(height: 14),
 
                       // 2. Field Execution Lifecycle Stepper
-                      _buildLifecycleStepper(order),
+                      _buildLifecycleStepper(p, order),
                       const SizedBox(height: 14),
 
                       // 3. Issue & Symptoms Card
-                      _buildIssueSymptomsCard(order),
+                      _buildIssueSymptomsCard(p, order),
                       const SizedBox(height: 14),
 
                       // 4. Resolution Summary Card (when resolution notes exist)
                       if (order.resolutionNotes != null &&
                           order.resolutionNotes!.trim().isNotEmpty) ...[
-                        _buildResolutionSummaryCard(order),
+                        _buildResolutionSummaryCard(p, order),
                         const SizedBox(height: 14),
                       ],
 
                       // 4b. Client Performance Review Card (if rated)
                       if (order.rating != null && order.rating! > 0) ...[
-                        _buildClientRatingCard(order),
+                        _buildClientRatingCard(p, order),
                         const SizedBox(height: 14),
                       ],
 
                       // 5. Target Vehicle Information Card
-                      _buildVehicleCard(order),
+                      _buildVehicleCard(p, order),
                       const SizedBox(height: 14),
 
                       // 6. Maintenance Depot Location Card
-                      _buildDepotCard(order),
+                      _buildDepotCard(p, order),
                       const SizedBox(height: 14),
 
                       // 6b. Fleet & Depot Operations Contacts
                       if (_hasOperationsContacts(order)) ...[
-                        _buildOperationsContactsCard(order),
+                        _buildOperationsContactsCard(p, order),
                         const SizedBox(height: 14),
                       ],
 
                       // 6c. Requesting Tenant Contact
                       if (order.requestedByName != null &&
                           order.requestedByName!.trim().isNotEmpty) ...[
-                        _buildRequesterContactCard(order),
+                        _buildRequesterContactCard(p, order),
                         const SizedBox(height: 14),
                       ],
 
                       // 7. Activity Logs & Audit History
-                      _buildAuditTrailCard(order),
+                      _buildAuditTrailCard(p, order),
                       const SizedBox(height: 20),
                     ],
                   ),
@@ -153,7 +155,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               ),
 
               // Sticky Bottom Action Bar
-              _buildBottomActionBar(order, isDispatched, isOnSite, isResolved),
+              _buildBottomActionBar(p, order, isDispatched, isOnSite, isResolved),
             ],
           );
         }),
@@ -162,13 +164,14 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 1. Top Header Banner (Code, SLA, Badges, Date)
-  Widget _buildHeaderBanner(BuildContext context, WorkOrderModel order, Map<String, dynamic> sla) {
+  Widget _buildHeaderBanner(TechPalette p, WorkOrderModel order, Map<String, dynamic> sla) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,9 +182,9 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.18),
+                    color: p.indigoPillBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                    border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -189,8 +192,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       Flexible(
                         child: Text(
                           order.code,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
@@ -201,16 +204,16 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       const SizedBox(width: 4),
                       InkWell(
                         onTap: controller.copyCode,
-                        child: const Icon(Icons.copy_rounded, color: Color(0xFF818CF8), size: 14),
+                        child: Icon(Icons.copy_rounded, color: p.indigoText, size: 14),
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              _buildUrgencyPill(order.urgency),
+              _buildUrgencyPill(p, order.urgency),
               const Spacer(),
-              _buildStatusPill(order.status),
+              _buildStatusPill(p, order.status),
             ],
           ),
           const SizedBox(height: 10),
@@ -236,7 +239,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   Text(
                     sla['text'].toString(),
                     style: TextStyle(
-                      color: sla['color'] as Color? ?? Colors.white,
+                      color: sla['color'] as Color? ?? p.textPrimary,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -250,7 +253,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           // Assigned on date & assigned by
           Row(
             children: [
-              const Icon(Icons.calendar_today_rounded, size: 12, color: Colors.white38),
+              Icon(Icons.calendar_today_rounded, size: 12, color: p.textSubtle),
               const SizedBox(width: 5),
               Expanded(
                 child: Column(
@@ -258,8 +261,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   children: [
                     Text(
                       '${'assigned_on'.tr} ${order.dispatchedAt != null ? TechnicianL10n.formatDateTime(DateTime.parse(order.dispatchedAt!), includeSeconds: true) : '—'}',
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -269,7 +272,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       const SizedBox(height: 2),
                       Text(
                         '${'by'.tr} ${order.assignedByName}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -291,31 +294,35 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             childAspectRatio: 2.5,
             children: [
               _buildSummaryTile(
+                p: p,
                 label: 'target_bus_label'.tr,
                 value: order.busNumber,
-                accentColor: const Color(0xFF3B82F6),
+                accentColor: p.blueText,
                 isMonospace: true,
               ),
               _buildSummaryTile(
+                p: p,
                 label: 'company_label'.tr,
                 value: order.organizationName?.isNotEmpty == true
                     ? order.organizationName!
                     : 'not_available'.tr,
-                accentColor: const Color(0xFF64748B),
+                accentColor: p.textSecondary,
               ),
               _buildSummaryTile(
+                p: p,
                 label: 'operating_fleet'.tr,
                 value: order.fleetName?.isNotEmpty == true
                     ? order.fleetName!
                     : 'not_available'.tr,
-                accentColor: const Color(0xFF64748B),
+                accentColor: p.textSecondary,
               ),
               _buildSummaryTile(
+                p: p,
                 label: 'field_site'.tr,
                 value: order.depotName.isNotEmpty
                     ? order.depotName
                     : 'main_transit_yard'.tr,
-                accentColor: const Color(0xFF10B981),
+                accentColor: p.greenText,
                 icon: Icons.pin_drop_outlined,
                 onTap: controller.openDepotInMaps,
               ),
@@ -327,6 +334,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   Widget _buildSummaryTile({
+    required TechPalette p,
     required String label,
     required String value,
     required Color accentColor,
@@ -337,7 +345,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.1),
+        color: accentColor.withValues(alpha: p.isDark ? 0.1 : 0.08),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: accentColor.withValues(alpha: 0.3)),
       ),
@@ -372,7 +380,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Colors.white,
+              color: p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w800,
               fontFamily: isMonospace ? 'monospace' : null,
@@ -390,7 +398,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 2. Field Execution Lifecycle Stepper (3 Stages)
-  Widget _buildLifecycleStepper(WorkOrderModel order) {
+  Widget _buildLifecycleStepper(TechPalette p, WorkOrderModel order) {
     final status = order.status.toLowerCase();
     final step1Done = true;
     final step2Done = status == 'on_site' || status == 'resolved' || status == 'completed' || status == 'closed';
@@ -401,21 +409,22 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.timeline_rounded, color: Color(0xFF38BDF8), size: 18),
+              Icon(Icons.timeline_rounded, color: p.cyanText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'field_execution_lifecycle'.tr.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -430,6 +439,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             children: [
               Expanded(
                 child: _buildStepItem(
+                  p: p,
                   title: '1. ${'dispatched'.tr}',
                   subtitle: order.dispatchedAt != null ? _formatTime(order.dispatchedAt!) : 'recorded'.tr,
                   isDone: step1Done,
@@ -439,6 +449,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildStepItem(
+                  p: p,
                   title: '2. ${'arrived_on_site'.tr}',
                   subtitle: order.onSiteAt != null
                       ? _formatTime(order.onSiteAt!)
@@ -450,6 +461,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildStepItem(
+                  p: p,
                   title: '3. ${'resolved_tested'.tr}',
                   subtitle: order.resolvedAt != null
                       ? _formatTime(order.resolvedAt!)
@@ -466,6 +478,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   Widget _buildStepItem({
+    required TechPalette p,
     required String title,
     required String subtitle,
     required bool isDone,
@@ -474,14 +487,14 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     Color borderColor;
     Color bgColor;
     if (isActive) {
-      borderColor = const Color(0xFF38BDF8);
-      bgColor = const Color(0xFF38BDF8).withValues(alpha: 0.12);
+      borderColor = p.cyan;
+      bgColor = p.cyanPillBg;
     } else if (isDone) {
-      borderColor = const Color(0xFF10B981).withValues(alpha: 0.4);
-      bgColor = const Color(0xFF10B981).withValues(alpha: 0.08);
+      borderColor = p.green.withValues(alpha: 0.4);
+      bgColor = p.greenPillBg;
     } else {
-      borderColor = const Color(0xFF1E293B);
-      bgColor = const Color(0xFF0F172A);
+      borderColor = p.cardBorder;
+      bgColor = p.inputBg;
     }
 
     return Container(
@@ -501,7 +514,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 child: Text(
                   title,
                   style: TextStyle(
-                    color: isActive ? Colors.white : (isDone ? const Color(0xFF34D399) : Colors.white60),
+                    color: isActive ? p.textPrimary : (isDone ? p.greenText : p.textSecondary),
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -510,13 +523,13 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 ),
               ),
               if (isDone)
-                const Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF10B981))
+                Icon(Icons.check_circle_rounded, size: 12, color: p.greenText)
               else if (isActive)
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF38BDF8),
+                  decoration: BoxDecoration(
+                    color: p.cyan,
                     shape: BoxShape.circle,
                   ),
                 )
@@ -525,7 +538,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: p.textFaint),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -534,7 +547,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+            style: TextStyle(color: p.textSubtle, fontSize: 9.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -544,25 +557,26 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 3. Issue & Symptoms Card
-  Widget _buildIssueSymptomsCard(WorkOrderModel order) {
+  Widget _buildIssueSymptomsCard(TechPalette p, WorkOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.description_outlined, color: Color(0xFF6366F1), size: 18),
+              Icon(Icons.description_outlined, color: p.indigoText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'issue_symptoms'.tr.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -576,13 +590,13 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+              color: p.indigoPillBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
+              border: Border.all(color: p.indigo.withValues(alpha: 0.3)),
             ),
             child: Text(
               TechnicianL10n.displayWorkOrderCategory(order.issueCategory),
-              style: const TextStyle(color: Color(0xFF818CF8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.indigoText, fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 10),
@@ -590,20 +604,20 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           // Reported Problem Description
           Text(
             'reported_problem'.tr,
-            style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: p.cardBorder),
             ),
             child: Text(
               order.description.isNotEmpty ? order.description : 'no_desc_provided'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+              style: TextStyle(color: p.textBody, fontSize: 12, height: 1.4),
             ),
           ),
 
@@ -612,20 +626,20 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             const SizedBox(height: 10),
             Text(
               'special_instructions'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Text(
                 order.instructions!,
-                style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 12, height: 1.4),
+                style: TextStyle(color: p.amberText, fontSize: 12, height: 1.4),
               ),
             ),
           ],
@@ -635,25 +649,25 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 4. Resolution Summary Card (if resolved)
-  Widget _buildResolutionSummaryCard(WorkOrderModel order) {
+  Widget _buildResolutionSummaryCard(TechPalette p, WorkOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF065F46).withValues(alpha: 0.15),
+        color: p.greenPillBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4), width: 1.2),
+        border: Border.all(color: p.green.withValues(alpha: 0.4), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
+              Icon(Icons.check_circle_rounded, color: p.greenText, size: 20),
               const SizedBox(width: 8),
               Text(
                 'work_order_resolved'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -665,7 +679,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.resolvedAt != null)
             Text(
               '${'completed_on'.tr} ${order.resolvedAt}',
-              style: const TextStyle(color: Colors.white60, fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
 
           if (order.resolutionNotes != null && order.resolutionNotes!.isNotEmpty) ...[
@@ -674,12 +688,12 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 order.resolutionNotes!,
-                style: const TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.3),
+                style: TextStyle(color: p.textBody, fontSize: 11.5, height: 1.3),
               ),
             ),
           ],
@@ -688,7 +702,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             const SizedBox(height: 10),
             Text(
               'parts_replaced_optional'.tr,
-              style: const TextStyle(color: Colors.white60, fontSize: 10.5, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Wrap(
@@ -696,8 +710,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               runSpacing: 4,
               children: order.partsReplaced.map((part) {
                 return Chip(
-                  label: Text(part, style: const TextStyle(color: Colors.white, fontSize: 10)),
-                  backgroundColor: const Color(0xFF1E293B),
+                  label: Text(part, style: TextStyle(color: p.textPrimary, fontSize: 10)),
+                  backgroundColor: p.fieldBg,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                 );
               }).toList(),
@@ -709,25 +723,26 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 5. Target Vehicle Card
-  Widget _buildVehicleCard(WorkOrderModel order) {
+  Widget _buildVehicleCard(TechPalette p, WorkOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.directions_bus_rounded, color: Color(0xFF38BDF8), size: 18),
+              Icon(Icons.directions_bus_rounded, color: p.cyanText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'target_vehicle'.tr.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -739,6 +754,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
 
           // Bus Registration
           _buildInfoRow(
+            p: p,
             label: 'bus_registration'.tr,
             value: order.busNumber,
             isHighlight: true,
@@ -746,6 +762,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.vehicleModel != null && order.vehicleModel!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'chassis_model'.tr,
               value: order.vehicleModel!,
             ),
@@ -753,6 +770,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.organizationName != null && order.organizationName!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'company_organization_label'.tr,
               value: order.organizationName!,
             ),
@@ -760,6 +778,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.vehicleType != null && order.vehicleType!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'vehicle_type_label'.tr,
               value: TechnicianL10n.displayVehicleType(order.vehicleType),
             ),
@@ -767,6 +786,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.fleetName != null && order.fleetName!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'operating_fleet'.tr,
               value: order.fleetName!,
             ),
@@ -774,6 +794,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.fleetType != null && order.fleetType!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'fleet_type_label'.tr,
               value: order.fleetType!,
             ),
@@ -781,6 +802,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.assignedRoute != null && order.assignedRoute!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'assigned_route_label'.tr,
               value: order.assignedRoute!,
             ),
@@ -788,6 +810,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.vin != null && order.vin!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'vin_chassis_label'.tr,
               value: order.vin!,
             ),
@@ -798,15 +821,15 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 4b. Client Performance Review Card (if rated)
-  Widget _buildClientRatingCard(WorkOrderModel order) {
+  Widget _buildClientRatingCard(TechPalette p, WorkOrderModel order) {
     final score = order.rating ?? 0;
     final filledStars = score.round().clamp(0, 5);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF451A03).withValues(alpha: 0.22),
+        color: p.ratingBannerBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35), width: 1.2),
+        border: Border.all(color: p.amber.withValues(alpha: 0.35), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -816,10 +839,10 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                  color: p.amber.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 18),
+                child: Icon(Icons.star_rounded, color: p.amberText, size: 18),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -828,8 +851,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   children: [
                     Text(
                       'client_performance_review'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Color(0xFFFDE68A),
+                      style: TextStyle(
+                        color: p.amberText,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -837,7 +860,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                     ),
                     Text(
                       'verified_customer_feedback'.tr,
-                      style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5),
+                      style: TextStyle(color: p.amberText, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -845,9 +868,9 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                  border: Border.all(color: p.amber.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -857,13 +880,13 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       (i) => Icon(
                         i < filledStars ? Icons.star_rounded : Icons.star_border_rounded,
                         size: 13,
-                        color: i < filledStars ? const Color(0xFFFBBF24) : Colors.white24,
+                        color: i < filledStars ? p.amberText : p.textFaint,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '${score.toStringAsFixed(1)} / 5',
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -876,14 +899,14 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.25)),
+                border: Border.all(color: p.amber.withValues(alpha: 0.25)),
               ),
               child: Text(
                 '"${order.ratingComment!.trim()}"',
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: p.textBody,
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
                   height: 1.35,
@@ -900,18 +923,18 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                    color: p.amberPillBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                    border: Border.all(color: p.amber.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.check_rounded, size: 12, color: Color(0xFFFBBF24)),
+                      Icon(Icons.check_rounded, size: 12, color: p.amberText),
                       const SizedBox(width: 4),
                       Text(
                         tag,
-                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 10.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.amberText, fontSize: 10.5, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -923,7 +946,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
             const SizedBox(height: 8),
             Text(
               '${'submitted_on'.tr} ${order.ratedAt!}',
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              style: TextStyle(color: p.textSubtle, fontSize: 10.5),
             ),
           ],
         ],
@@ -932,26 +955,27 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 6. Maintenance Depot Location Card
-  Widget _buildDepotCard(WorkOrderModel order) {
+  Widget _buildDepotCard(TechPalette p, WorkOrderModel order) {
     final fullAddr = order.fullDepotAddress;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on_rounded, color: Color(0xFFF59E0B), size: 18),
+              Icon(Icons.location_on_rounded, color: p.amberText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'maintenance_depot'.tr.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -962,6 +986,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           const SizedBox(height: 10),
 
           _buildInfoRow(
+            p: p,
             label: 'depot_name'.tr,
             value: order.depotName.isNotEmpty ? order.depotName : 'main_transit_yard'.tr,
             isHighlight: true,
@@ -969,6 +994,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (fullAddr.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'full_address_label'.tr,
               value: fullAddr,
             ),
@@ -976,6 +1002,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.hasDepotCoordinates) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'coordinates_label'.tr,
               value: '${order.depotLatitude!.toStringAsFixed(6)}, ${order.depotLongitude!.toStringAsFixed(6)}',
             ),
@@ -983,6 +1010,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.eta != null && order.eta!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'eta_label'.tr,
               value: order.eta!,
               isHighlight: true,
@@ -991,6 +1019,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           if (order.maintenanceBay != null && order.maintenanceBay!.isNotEmpty) ...[
             const SizedBox(height: 8),
             _buildInfoRow(
+              p: p,
               label: 'maintenance_bay'.tr,
               value: order.maintenanceBay!,
             ),
@@ -1044,22 +1073,23 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
         (order.depotEmergencyPhone?.isNotEmpty == true);
   }
 
-  Widget _buildOperationsContactsCard(WorkOrderModel order) {
+  Widget _buildOperationsContactsCard(TechPalette p, WorkOrderModel order) {
     final opName = order.depotOperatorName ?? order.depotContactPerson;
     final opPhone = order.depotOperatorPhone ?? order.depotContactPhone;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.contact_phone_outlined, color: Color(0xFF818CF8), size: 18),
+              Icon(Icons.contact_phone_outlined, color: p.indigoText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -1067,8 +1097,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   children: [
                     Text(
                       'operations_contacts'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -1076,7 +1106,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                     ),
                     Text(
                       'operator_and_fleet_contact'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -1086,6 +1116,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           const SizedBox(height: 10),
           if (opName != null && opName.isNotEmpty) ...[
             _buildContactBlock(
+              p: p,
               title: 'depot_operator_label'.tr,
               name: opName,
               phone: opPhone,
@@ -1094,6 +1125,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           ],
           if (order.fleetContactPerson != null && order.fleetContactPerson!.isNotEmpty) ...[
             _buildContactBlock(
+              p: p,
               title: 'fleet_contact_label'.tr,
               name: order.fleetDesignation != null && order.fleetDesignation!.isNotEmpty
                   ? '${order.fleetContactPerson!} - ${order.fleetDesignation!}'
@@ -1110,20 +1142,20 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                  color: p.redPillBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.35)),
+                  border: Border.all(color: p.red.withValues(alpha: 0.35)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'depot_emergency_label'.tr,
-                      style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11.5, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: p.redText, fontSize: 11.5, fontWeight: FontWeight.w700),
                     ),
                     Text(
                       order.depotEmergencyPhone!,
-                      style: const TextStyle(color: Color(0xFFF87171), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.redText, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -1134,20 +1166,21 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     );
   }
 
-  Widget _buildRequesterContactCard(WorkOrderModel order) {
+  Widget _buildRequesterContactCard(TechPalette p, WorkOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.phone_in_talk_rounded, color: Color(0xFFA855F7), size: 18),
+              Icon(Icons.phone_in_talk_rounded, color: p.purpleText, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -1155,8 +1188,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   children: [
                     Text(
                       'depot_contact_label'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -1164,7 +1197,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                     ),
                     Text(
                       'requester_onsite_label'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -1173,6 +1206,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
           ),
           const SizedBox(height: 10),
           _buildContactBlock(
+            p: p,
             title: 'name'.tr,
             name: order.requestedByName ?? '—',
             phone: order.requestedByPhone,
@@ -1184,6 +1218,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   Widget _buildContactBlock({
+    required TechPalette p,
     required String title,
     required String name,
     String? phone,
@@ -1193,18 +1228,18 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
+          Text(title, style: TextStyle(color: p.textMuted, fontSize: 10.5)),
           const SizedBox(height: 3),
           Text(
             name,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
           ),
           if (phone != null && phone.trim().isNotEmpty) ...[
             const SizedBox(height: 5),
@@ -1213,11 +1248,11 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.phone_rounded, size: 13, color: Color(0xFF38BDF8)),
+                  Icon(Icons.phone_rounded, size: 13, color: p.cyanText),
                   const SizedBox(width: 5),
                   Text(
                     phone,
-                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.cyanText, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -1229,7 +1264,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               onTap: () => controller.sendEmail(email),
               child: Text(
                 email,
-                style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontFamily: 'monospace'),
+                style: TextStyle(color: p.textBody, fontSize: 11.5, fontFamily: 'monospace'),
               ),
             ),
           ],
@@ -1239,25 +1274,26 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 7. Activity Logs & Audit History
-  Widget _buildAuditTrailCard(WorkOrderModel order) {
+  Widget _buildAuditTrailCard(TechPalette p, WorkOrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.history_rounded, color: Color(0xFF818CF8), size: 18),
+              Icon(Icons.history_rounded, color: p.indigoText, size: 18),
               const SizedBox(width: 8),
               Text(
                 'audit_trail'.tr.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -1278,9 +1314,9 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                 return Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF1E293B)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1289,8 +1325,8 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                         width: 8,
                         height: 8,
                         margin: const EdgeInsets.only(top: 4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF818CF8),
+                        decoration: BoxDecoration(
+                          color: p.indigoText,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -1301,13 +1337,13 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                           children: [
                             Text(
                               entry.title,
-                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                             ),
                             if (entry.description.isNotEmpty) ...[
                               const SizedBox(height: 2),
                               Text(
                                 entry.description,
-                                style: const TextStyle(color: Colors.white60, fontSize: 10.5),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                               ),
                             ],
                           ],
@@ -1315,7 +1351,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                       ),
                       Text(
                         entry.timestamp,
-                        style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                        style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                       ),
                     ],
                   ),
@@ -1327,7 +1363,7 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'initial_dispatch_logged'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
             ),
         ],
@@ -1336,16 +1372,16 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
   }
 
   // 8. Sticky Bottom Action Bar
-  Widget _buildBottomActionBar(WorkOrderModel order, bool isDispatched, bool isOnSite, bool isResolved) {
+  Widget _buildBottomActionBar(TechPalette p, WorkOrderModel order, bool isDispatched, bool isOnSite, bool isResolved) {
     if (!isDispatched && !isOnSite && !isResolved) {
       return const SizedBox.shrink();
     }
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
-        border: Border(top: BorderSide(color: Color(0xFF1E293B), width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.navBg,
+        border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
       ),
       child: isDispatched
           ? SizedBox(
@@ -1415,30 +1451,30 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                    border: Border.all(color: p.green.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.verified_rounded, size: 16, color: Color(0xFF10B981)),
+                      Icon(Icons.verified_rounded, size: 16, color: p.greenText),
                       const SizedBox(width: 6),
                       Text(
                         'completed_tested'.tr,
-                        style: const TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.greenText, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       if (order.status.toLowerCase() == 'closed') ...[
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
+                            color: p.fieldBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             'archived_by_depot'.tr,
-                            style: const TextStyle(color: Colors.white60, fontSize: 10),
+                            style: TextStyle(color: p.textSecondary, fontSize: 10),
                           ),
                         ),
                       ],
@@ -1448,23 +1484,23 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     );
   }
 
-  Widget _buildInfoRow({required String label, required String value, bool isHighlight = false}) {
+  Widget _buildInfoRow({required TechPalette p, required String label, required String value, bool isHighlight = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          Text(label, style: TextStyle(color: p.textMuted, fontSize: 11)),
           Flexible(
             child: Text(
               value,
               style: TextStyle(
-                color: isHighlight ? Colors.white : Colors.white70,
+                color: isHighlight ? p.textPrimary : p.textBody,
                 fontSize: 12,
                 fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
               ),
@@ -1477,29 +1513,29 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     );
   }
 
-  Widget _buildUrgencyPill(String urgency) {
+  Widget _buildUrgencyPill(TechPalette p, String urgency) {
     Color bg;
     Color text;
     String label = urgency.toUpperCase();
     switch (urgency.toLowerCase()) {
       case 'critical':
-        bg = const Color(0xFFEF4444).withValues(alpha: 0.18);
-        text = const Color(0xFFF87171);
+        bg = p.redPillBg;
+        text = p.redText;
         label = 'critical'.tr.toUpperCase();
         break;
       case 'high':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        text = p.amberText;
         label = 'high'.tr.toUpperCase();
         break;
       case 'low':
         bg = const Color(0xFF64748B).withValues(alpha: 0.18);
-        text = const Color(0xFF94A3B8);
+        text = p.textSecondary;
         label = 'low'.tr.toUpperCase();
         break;
       default:
-        bg = const Color(0xFF38BDF8).withValues(alpha: 0.15);
-        text = const Color(0xFF38BDF8);
+        bg = p.cyanPillBg;
+        text = p.cyanText;
         label = 'normal'.tr.toUpperCase();
     }
     return Container(
@@ -1512,46 +1548,46 @@ class TechWorkOrderDetailView extends GetView<TechWorkOrderDetailController> {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(TechPalette p, String status) {
     Color bg;
     Color dot;
     String label = status;
     switch (status.toLowerCase()) {
       case 'resolved':
       case 'completed':
-        bg = const Color(0xFF10B981).withValues(alpha: 0.18);
-        dot = const Color(0xFF10B981);
+        bg = p.greenPillBg;
+        dot = p.greenText;
         label = 'resolved'.tr;
         break;
       case 'closed':
         bg = const Color(0xFF64748B).withValues(alpha: 0.18);
-        dot = const Color(0xFF94A3B8);
+        dot = p.textSecondary;
         label = 'closed'.tr;
         break;
       case 'rejected':
-        bg = const Color(0xFFEF4444).withValues(alpha: 0.18);
-        dot = const Color(0xFFF87171);
+        bg = p.redPillBg;
+        dot = p.redText;
         label = 'rejected'.tr;
         break;
       case 'approved':
-        bg = const Color(0xFFA855F7).withValues(alpha: 0.18);
-        dot = const Color(0xFFC084FC);
+        bg = p.purplePillBg;
+        dot = p.purpleText;
         label = 'approved'.tr;
         break;
       case 'submitted':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
-        dot = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        dot = p.amberText;
         label = 'pending'.tr;
         break;
       case 'on_site':
       case 'in_progress':
-        bg = const Color(0xFFF59E0B).withValues(alpha: 0.18);
-        dot = const Color(0xFFF59E0B);
+        bg = p.amberPillBg;
+        dot = p.amberText;
         label = 'on_site'.tr;
         break;
       default:
-        bg = const Color(0xFF6366F1).withValues(alpha: 0.18);
-        dot = const Color(0xFF818CF8);
+        bg = p.indigoPillBg;
+        dot = p.indigoText;
         label = 'dispatched'.tr;
     }
     return Container(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../utils/technician_l10n.dart';
 import '../controller/tech_support_history_controller.dart';
@@ -8,14 +9,11 @@ import '../model/tech_help_support_models.dart';
 class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
   const TechSupportHistoryView({super.key});
 
-  static const Color kBg = Color(0xFF0D0F18);
-  static const Color kCardBg = Color(0xFF151824);
-  static const Color kBorder = Color(0x24FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: controller.openRaiseTicketModal,
         elevation: 4,
@@ -27,7 +25,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
             borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.gradientBlue.withOpacity(0.4),
+                color: AppTheme.gradientBlue.withValues(alpha: 0.4),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -60,26 +58,26 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
 
             // Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildSearchBar(),
+              child: _buildSearchBar(p),
             ),
             const SizedBox(height: 12),
 
             // Filter Tabs with AppTheme.primaryGradient for active tab
-            _buildTabs(),
+            _buildTabs(p),
             const SizedBox(height: 12),
 
             // Tickets List
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.blue),
                   );
                 }
 
@@ -90,16 +88,16 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.confirmation_number_outlined,
                           size: 54,
-                          color: Colors.white24,
+                          color: p.textSubtle,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'no_tickets_found'.tr,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: p.textBody,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -107,7 +105,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                         const SizedBox(height: 4),
                         Text(
                           'no_tickets_match_filter'.tr,
-                          style: const TextStyle(color: Colors.white38, fontSize: 12),
+                          style: TextStyle(color: p.textSubtle, fontSize: 12),
                         ),
                       ],
                     ),
@@ -115,16 +113,16 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                 }
 
                 return RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
+                  color: p.blue,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView.separated(
                     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80, top: 4),
                     itemCount: tickets.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final ticket = tickets[index];
-                      return _buildTicketCard(ticket);
+                      return _buildTicketCard(p, ticket);
                     },
                   ),
                 );
@@ -137,7 +135,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -145,11 +143,11 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
           ),
         ),
         const SizedBox(width: 12),
@@ -159,8 +157,8 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
             children: [
               Text(
                 'ticket_history'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -168,7 +166,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
               const SizedBox(height: 2),
               Text(
                 'track_support_requests'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
             ],
           ),
@@ -178,23 +176,24 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
   }
 
   // ---------------- Search Bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: TextField(
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           border: InputBorder.none,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           hintText: 'search_tickets_hint'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 12.5),
+          prefixIcon: Icon(Icons.search, color: p.textMuted, size: 20),
           prefixIconConstraints: const BoxConstraints(minWidth: 30, minHeight: 20),
         ),
       ),
@@ -202,7 +201,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
   }
 
   // ---------------- Filter Tabs with AppTheme.primaryGradient ----------------
-  Widget _buildTabs() {
+  Widget _buildTabs(TechPalette p) {
     return Obx(() {
       final tabs = [
         {'key': 'All', 'label': 'all'.tr, 'count': controller.countAll},
@@ -217,7 +216,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: tabs.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
             final t = tabs[index];
             final key = t['key'] as String;
@@ -232,15 +231,15 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: isSelected ? AppTheme.primaryGradient : null,
-                  color: isSelected ? null : kCardBg,
+                  color: isSelected ? null : p.cardBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isSelected ? Colors.transparent : kBorder,
+                    color: isSelected ? Colors.transparent : p.border,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppTheme.gradientBlue.withOpacity(0.3),
+                            color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -252,7 +251,7 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                     Text(
                       label,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white60,
+                        color: isSelected ? Colors.white : p.textSecondary,
                         fontSize: 12,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                       ),
@@ -262,14 +261,14 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? Colors.white.withOpacity(0.25)
-                            : Colors.white.withOpacity(0.08),
+                            ? Colors.white.withValues(alpha: 0.25)
+                            : p.subtleOverlay,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '$count',
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white54,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -286,15 +285,16 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
   }
 
   // ---------------- Ticket Card ----------------
-  Widget _buildTicketCard(TechSupportTicketModel ticket) {
+  Widget _buildTicketCard(TechPalette p, TechSupportTicketModel ticket) {
     return GestureDetector(
       onTap: () => controller.openTicketDetails(ticket),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,8 +304,8 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
               children: [
                 Text(
                   ticket.code,
-                  style: const TextStyle(
-                    color: AppTheme.gradientBlue,
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -314,9 +314,9 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: ticket.priorityColor.withOpacity(0.15),
+                    color: ticket.priorityColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: ticket.priorityColor.withOpacity(0.4)),
+                    border: Border.all(color: ticket.priorityColor.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     TechnicianL10n.displayPriority(ticket.priority).toUpperCase(),
@@ -331,9 +331,9 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: ticket.statusColor.withOpacity(0.15),
+                    color: ticket.statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: ticket.statusColor.withOpacity(0.4)),
+                    border: Border.all(color: ticket.statusColor.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     TechnicianL10n.displayTicketStatus(ticket.status).toUpperCase(),
@@ -351,8 +351,8 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
             // Subject
             Text(
               ticket.subject,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 13.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -364,13 +364,13 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
             // Description preview
             Text(
               ticket.description,
-              style: const TextStyle(color: Colors.white54, fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 10),
 
-            Divider(color: Colors.white.withOpacity(0.06), height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 8),
 
             // Bottom metadata: category, replies count & date
@@ -379,21 +379,21 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     TechnicianL10n.displayTicketCategory(ticket.category),
-                    style: const TextStyle(color: Colors.white60, fontSize: 10),
+                    style: TextStyle(color: p.textBody, fontSize: 10),
                   ),
                 ),
                 const Spacer(),
                 if (ticket.messages.isNotEmpty) ...[
-                  const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white38, size: 12),
+                  Icon(Icons.chat_bubble_outline_rounded, color: p.textSubtle, size: 12),
                   const SizedBox(width: 4),
                   Text(
                     '${ticket.messages.length}',
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: TextStyle(color: p.textSubtle, fontSize: 10),
                   ),
                   const SizedBox(width: 10),
                 ],
@@ -401,14 +401,14 @@ class TechSupportHistoryView extends GetView<TechSupportHistoryController> {
                   children: [
                     Text(
                       'view_thread'.tr,
-                      style: const TextStyle(
-                        color: AppTheme.gradientBlue,
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_ios, color: AppTheme.gradientBlue, size: 10),
+                    Icon(Icons.arrow_forward_ios, color: p.blueText, size: 10),
                   ],
                 ),
               ],

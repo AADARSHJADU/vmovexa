@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/location_autocomplete_field.dart';
 import 'package:vmovexa/app/widgets/route_map_viewer_widget.dart';
@@ -11,13 +11,14 @@ class AddRouteView extends GetView<AddRouteController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Obx(() {
@@ -26,8 +27,8 @@ class AddRouteView extends GetView<AddRouteController> {
             children: [
               Text(
                 controller.isEditMode.value ? 'edit_transit_route'.tr : 'add_transit_route'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -36,8 +37,8 @@ class AddRouteView extends GetView<AddRouteController> {
               ),
               Text(
                 'corridor_lines_stops_sub'.tr,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 11,
                 ),
                 maxLines: 1,
@@ -53,19 +54,19 @@ class AddRouteView extends GetView<AddRouteController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Section 1: Route Identity
-            _buildSection1Identity(),
+            _buildSection1Identity(p),
             const SizedBox(height: 16),
 
             // Section 2: Origin & Destination Corridor
-            _buildSection2Corridor(),
+            _buildSection2Corridor(p),
             const SizedBox(height: 16),
 
             // Section 3: Corridor Distance & Schedule Duration
-            _buildSection3Metrics(),
+            _buildSection3Metrics(p),
             const SizedBox(height: 16),
 
             // Section 4: Waypoint Stops Management
-            _buildSection4Stops(),
+            _buildSection4Stops(p),
             const SizedBox(height: 24),
 
             // Live Corridor Map Preview (Google Static Map & Polyline)
@@ -73,7 +74,7 @@ class AddRouteView extends GetView<AddRouteController> {
             const SizedBox(height: 16),
 
             // Submit & Cancel Buttons
-            _buildActionButtons(),
+            _buildActionButtons(p),
             const SizedBox(height: 32),
           ],
         ),
@@ -116,7 +117,8 @@ class AddRouteView extends GetView<AddRouteController> {
     });
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    FleetOpPalette p, {
     required String title,
     required String subtitle,
     required IconData icon,
@@ -127,9 +129,10 @@ class AddRouteView extends GetView<AddRouteController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,16 +155,16 @@ class AddRouteView extends GetView<AddRouteController> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -178,7 +181,8 @@ class AddRouteView extends GetView<AddRouteController> {
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(
+    FleetOpPalette p, {
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -193,8 +197,8 @@ class AddRouteView extends GetView<AddRouteController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFFCBD5E1),
+          style: TextStyle(
+            color: p.textBody,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -205,27 +209,27 @@ class AddRouteView extends GetView<AddRouteController> {
           keyboardType: keyboardType,
           maxLines: maxLines,
           onChanged: onChanged,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: p.textPrimary, fontSize: 13),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
             helperText: helperText,
-            helperStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
-            prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: const Color(0xFF94A3B8), size: 18) : null,
+            helperStyle: TextStyle(color: p.textMuted, fontSize: 10),
+            prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: p.iconMuted, size: 18) : null,
             filled: true,
-            fillColor: const Color(0xFF0F172A),
+            fillColor: p.inputBg,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF334155)),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF334155)),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF6366F1)),
+              borderSide: BorderSide(color: p.indigo),
             ),
           ),
         ),
@@ -233,14 +237,16 @@ class AddRouteView extends GetView<AddRouteController> {
     );
   }
 
-  Widget _buildSection1Identity() {
+  Widget _buildSection1Identity(FleetOpPalette p) {
     return _buildSectionCard(
+      p,
       title: 'route_identification'.tr,
       subtitle: 'route_id_desc'.tr,
       icon: Icons.alt_route_rounded,
-      iconColor: const Color(0xFF3B82F6),
+      iconColor: p.blueText,
       children: [
         _buildTextField(
+          p,
           controller: controller.nameController,
           label: 'route_name_req'.tr,
           hint: 'route_name_hint_example'.tr,
@@ -251,6 +257,7 @@ class AddRouteView extends GetView<AddRouteController> {
           children: [
             Expanded(
               child: _buildTextField(
+                p,
                 controller: controller.codeController,
                 label: 'route_code_req'.tr,
                 hint: 'e.g. RTE-1042',
@@ -265,7 +272,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   Text(
                     'operating_status'.tr,
                     style: TextStyle(
-                      color: Color(0xFFCBD5E1),
+                      color: p.textBody,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -275,16 +282,16 @@ class AddRouteView extends GetView<AddRouteController> {
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: p.inputBorder),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: controller.status.value,
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          dropdownColor: p.dialogBg,
+                          style: TextStyle(color: p.textPrimary, fontSize: 13),
                           items: [
                             DropdownMenuItem(value: 'active', child: Text('active_running'.tr)),
                             DropdownMenuItem(value: 'pending_approval', child: Text('pending_approval'.tr)),
@@ -305,32 +312,33 @@ class AddRouteView extends GetView<AddRouteController> {
     );
   }
 
-  Widget _buildSection2Corridor() {
+  Widget _buildSection2Corridor(FleetOpPalette p) {
     return _buildSectionCard(
+      p,
       title: 'origin_dest_corridor'.tr,
       subtitle: 'origin_dest_desc'.tr,
       icon: Icons.multiple_stop_rounded,
-      iconColor: const Color(0xFF10B981),
+      iconColor: p.greenText,
       children: [
         // Origin Station (Start Point)
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+            border: Border.all(color: p.green.withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.trip_origin_rounded, color: Color(0xFF10B981), size: 16),
+                  Icon(Icons.trip_origin_rounded, color: p.greenText, size: 16),
                   const SizedBox(width: 8),
                   Text(
                     'origin_start_terminal_cap'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFF10B981),
+                    style: TextStyle(
+                      color: p.greenText,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
@@ -348,12 +356,13 @@ class AddRouteView extends GetView<AddRouteController> {
                 lngController: controller.startLngController,
                 cityController: controller.startCityController,
                 stateController: controller.startStateController,
-                accentColor: const Color(0xFF10B981),
+                accentColor: p.green,
                 onPlaceSelected: controller.onOriginPlaceSelected,
                 required: true,
               ),
               const SizedBox(height: 10),
               _buildTextField(
+                p,
                 controller: controller.startAddressController,
                 label: 'origin_landmark_street'.tr,
                 hint: 'fleet_hint_origin_street'.tr,
@@ -363,6 +372,7 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.startLatController,
                       label: 'latitude_label'.tr,
                       hint: 'e.g. 22.7188',
@@ -372,6 +382,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.startLngController,
                       label: 'longitude_label'.tr,
                       hint: 'e.g. 75.8560',
@@ -385,6 +396,7 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.startCityController,
                       label: 'city_label'.tr,
                       hint: 'fleet_hint_city_eg'.tr,
@@ -393,6 +405,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.startStateController,
                       label: 'state_label'.tr,
                       hint: 'fleet_hint_state_eg'.tr,
@@ -409,21 +422,21 @@ class AddRouteView extends GetView<AddRouteController> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            border: Border.all(color: p.red.withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.pin_drop_rounded, color: Color(0xFFEF4444), size: 16),
+                  Icon(Icons.pin_drop_rounded, color: p.redText, size: 16),
                   const SizedBox(width: 8),
                   Text(
                     'dest_end_terminal_cap'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFEF4444),
+                    style: TextStyle(
+                      color: p.redText,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
@@ -441,12 +454,13 @@ class AddRouteView extends GetView<AddRouteController> {
                 lngController: controller.endLngController,
                 cityController: controller.endCityController,
                 stateController: controller.endStateController,
-                accentColor: const Color(0xFFEF4444),
+                accentColor: p.red,
                 onPlaceSelected: controller.onDestinationPlaceSelected,
                 required: true,
               ),
               const SizedBox(height: 10),
               _buildTextField(
+                p,
                 controller: controller.endAddressController,
                 label: 'destination_landmark_street'.tr,
                 hint: 'fleet_hint_dest_street'.tr,
@@ -456,6 +470,7 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.endLatController,
                       label: 'latitude_label'.tr,
                       hint: 'e.g. 22.7533',
@@ -465,6 +480,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.endLngController,
                       label: 'longitude_label'.tr,
                       hint: 'e.g. 75.8937',
@@ -478,6 +494,7 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.endCityController,
                       label: 'city_label'.tr,
                       hint: 'fleet_hint_city_eg'.tr,
@@ -486,6 +503,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildTextField(
+                      p,
                       controller: controller.endStateController,
                       label: 'state_label'.tr,
                       hint: 'fleet_hint_state_eg'.tr,
@@ -500,17 +518,19 @@ class AddRouteView extends GetView<AddRouteController> {
     );
   }
 
-  Widget _buildSection3Metrics() {
+  Widget _buildSection3Metrics(FleetOpPalette p) {
     return _buildSectionCard(
+      p,
       title: 'corridor_metrics_road_geo'.tr,
       subtitle: 'corridor_metrics_desc'.tr,
       icon: Icons.speed_rounded,
-      iconColor: const Color(0xFFF59E0B),
+      iconColor: p.amberText,
       children: [
         Row(
           children: [
             Expanded(
               child: _buildTextField(
+                p,
                 controller: controller.distanceController,
                 label: 'total_distance_km_label'.tr,
                 hint: 'e.g. 12.8',
@@ -521,6 +541,7 @@ class AddRouteView extends GetView<AddRouteController> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildTextField(
+                p,
                 controller: controller.durationController,
                 label: 'expected_duration_mins_label'.tr,
                 hint: 'e.g. 45',
@@ -586,12 +607,12 @@ class AddRouteView extends GetView<AddRouteController> {
         Center(
           child: TextButton.icon(
             onPressed: controller.autoEstimateMetrics,
-            icon: const Icon(Icons.calculate_outlined, size: 14, color: AppColors.textSecondary),
+            icon: Icon(Icons.calculate_outlined, size: 14, color: p.textSecondary),
             label: Text(
               'estimate_haversine_btn'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
           ),
         ),
@@ -599,14 +620,15 @@ class AddRouteView extends GetView<AddRouteController> {
     );
   }
 
-  Widget _buildSection4Stops() {
+  Widget _buildSection4Stops(FleetOpPalette p) {
     return Obx(() {
       final stopItems = controller.stops;
       return _buildSectionCard(
+        p,
         title: 'waypoint_stops_schedules'.tr,
         subtitle: 'waypoint_stops_desc'.tr,
         icon: Icons.pin_drop_rounded,
-        iconColor: const Color(0xFF818CF8),
+        iconColor: p.indigoText,
         trailing: Container(
           decoration: BoxDecoration(
             gradient: AppTheme.primaryGradient,
@@ -653,22 +675,22 @@ class AddRouteView extends GetView<AddRouteController> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.alt_route_rounded, color: AppColors.textMuted, size: 28),
+                  Icon(Icons.alt_route_rounded, color: p.textMuted, size: 28),
                   const SizedBox(height: 8),
                   Text(
                     'no_intermediate_stops_added'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'tap_add_stop_hint'.tr,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
@@ -716,7 +738,7 @@ class AddRouteView extends GetView<AddRouteController> {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final stop = stopItems[index];
-                return _buildSingleStopForm(stop, index);
+                return _buildSingleStopForm(p, stop, index);
               },
             ),
         ],
@@ -724,13 +746,13 @@ class AddRouteView extends GetView<AddRouteController> {
     });
   }
 
-  Widget _buildSingleStopForm(StopFormItem stop, int index) {
+  Widget _buildSingleStopForm(FleetOpPalette p, StopFormItem stop, int index) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -742,15 +764,15 @@ class AddRouteView extends GetView<AddRouteController> {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                  color: p.indigoPillBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF6366F1)),
+                  border: Border.all(color: p.indigo),
                 ),
                 child: Center(
                   child: Text(
                     '${index + 1}',
-                    style: const TextStyle(
-                      color: Color(0xFF818CF8),
+                    style: TextStyle(
+                      color: p.indigoText,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -760,15 +782,15 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(width: 8),
               Text(
                 'waypoint_stop_num'.trParams({'num': '${index + 1}'}),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const Spacer(),
               IconButton(
-                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFF43F5E), size: 18),
+                icon: Icon(Icons.delete_outline_rounded, color: p.redText, size: 18),
                 onPressed: () => controller.removeStop(index),
                 tooltip: 'remove_stop_tooltip'.tr,
                 padding: EdgeInsets.zero,
@@ -786,12 +808,13 @@ class AddRouteView extends GetView<AddRouteController> {
             addressController: stop.addressController,
             latController: stop.latController,
             lngController: stop.lngController,
-            accentColor: const Color(0xFF818CF8),
+            accentColor: p.indigoText,
             onPlaceSelected: (place) => controller.onStopPlaceSelected(index, place),
             required: true,
           ),
           const SizedBox(height: 8),
           _buildTextField(
+            p,
             controller: stop.addressController,
             label: 'landmark_street_address'.tr,
             hint: 'fleet_hint_stop_street'.tr,
@@ -803,6 +826,7 @@ class AddRouteView extends GetView<AddRouteController> {
             children: [
               Expanded(
                 child: _buildTextField(
+                  p,
                   controller: stop.latController,
                   label: 'latitude_label'.tr,
                   hint: 'e.g. 22.7244',
@@ -813,6 +837,7 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildTextField(
+                  p,
                   controller: stop.lngController,
                   label: 'longitude_label'.tr,
                   hint: 'e.g. 75.8839',
@@ -829,6 +854,7 @@ class AddRouteView extends GetView<AddRouteController> {
             children: [
               Expanded(
                 child: _buildTextField(
+                  p,
                   controller: stop.distanceController,
                   label: 'dist_from_start_km'.tr,
                   hint: 'e.g. 4.2',
@@ -838,6 +864,7 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildTextField(
+                  p,
                   controller: stop.etaController,
                   label: 'expected_eta'.tr,
                   hint: 'fleet_hint_eta'.tr,
@@ -846,6 +873,7 @@ class AddRouteView extends GetView<AddRouteController> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildTextField(
+                  p,
                   controller: stop.geofenceController,
                   label: 'geofence_m'.tr,
                   hint: '50',
@@ -865,16 +893,16 @@ class AddRouteView extends GetView<AddRouteController> {
                 children: [
                   Text(
                     'stop_type_purpose'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
+                    style: TextStyle(
+                      color: p.textBody,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     'why_stop_here'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                     ),
                   ),
@@ -886,21 +914,21 @@ class AddRouteView extends GetView<AddRouteController> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: currentType.isNotEmpty ? currentType : null,
                       hint: Text(
                         'select_stop_type'.tr,
-                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                        style: TextStyle(color: p.textMuted, fontSize: 12),
                       ),
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF94A3B8)),
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      dropdownColor: p.dialogBg,
+                      icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconMuted),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13),
                       items: [
                         ...kStopTypeOptions.map((type) => DropdownMenuItem(
                               value: type,
@@ -948,16 +976,16 @@ class AddRouteView extends GetView<AddRouteController> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFF1E293B),
+                                color: isSelected ? p.blue : p.cardBg,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFF334155),
+                                  color: isSelected ? p.blue : p.cardBorder,
                                 ),
                               ),
                               child: Text(
                                 _getStopTypeLocalized(type),
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                                  color: isSelected ? Colors.white : p.textSecondary,
                                   fontSize: 10,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
@@ -975,6 +1003,7 @@ class AddRouteView extends GetView<AddRouteController> {
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: _buildTextField(
+                      p,
                       controller: stop.haltReasonController,
                       label: 'custom_stop_purpose'.tr,
                       hint: 'enter_halt_reason_hint'.tr,
@@ -1013,7 +1042,7 @@ class AddRouteView extends GetView<AddRouteController> {
     }
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(FleetOpPalette p) {
     return Obx(() {
       return Row(
         children: [
@@ -1021,13 +1050,13 @@ class AddRouteView extends GetView<AddRouteController> {
             child: OutlinedButton(
               onPressed: () => Get.back(),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF475569)),
+                side: BorderSide(color: p.borderStrong),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(
                 'cancel'.tr,
-                style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textBody, fontSize: 14, fontWeight: FontWeight.bold),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),

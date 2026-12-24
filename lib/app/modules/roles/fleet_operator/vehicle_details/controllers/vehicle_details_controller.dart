@@ -6,7 +6,7 @@ import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/auth_service.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 
 class VehicleDetailsController extends GetxController {
   final Rx<VehicleItemModel?> vehicle = Rx<VehicleItemModel?>(null);
@@ -307,22 +307,26 @@ class VehicleDetailsController extends GetxController {
     final id = vehicleId ?? vehicle.value?.id;
     if (id == null || id.isEmpty) return;
     final reasonCtrl = TextEditingController();
+    final p = FleetOpPalette.current;
 
     await Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: p.dialogBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: p.border),
+        ),
         title: Row(
           children: [
             Container(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFF43F5E).withValues(alpha: 0.16),
+                color: p.rose.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.35)),
+                border: Border.all(color: p.rose.withValues(alpha: 0.35)),
               ),
-              child: const Icon(Icons.close_rounded, color: Color(0xFFF43F5E), size: 20),
+              child: Icon(Icons.close_rounded, color: p.rose, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -331,11 +335,11 @@ class VehicleDetailsController extends GetxController {
                 children: [
                   Text(
                     'reject_vehicle_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     '${'rejecting_label'.tr} $registrationNumber',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontFamily: 'monospace'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -351,37 +355,37 @@ class VehicleDetailsController extends GetxController {
             children: [
               Text(
                 'reject_reason_label'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: reasonCtrl,
                 maxLines: 4,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 decoration: InputDecoration(
                   hintText: 'reject_vehicle_placeholder'.tr,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFF43F5E)),
+                    borderSide: BorderSide(color: p.rose),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'reject_log_notice'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                style: TextStyle(color: p.textMuted, fontSize: 10.5),
               ),
             ],
           ),
@@ -389,7 +393,7 @@ class VehicleDetailsController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -460,10 +464,14 @@ class VehicleDetailsController extends GetxController {
   }
 
   Future<void> confirmDeleteVehicle() async {
+    final p = FleetOpPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: p.dialogBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.border),
+        ),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
@@ -471,19 +479,19 @@ class VehicleDetailsController extends GetxController {
             Expanded(
               child: Text(
                 'delete_vehicle'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
         content: Text(
           'delete_vehicle_confirm_desc'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),

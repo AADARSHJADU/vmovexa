@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../../../../../data/models/work_order_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import '../controllers/driver_work_orders_controller.dart';
 
 class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
@@ -12,19 +12,20 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar
-            _buildTopAppBar(),
+            _buildTopAppBar(p),
 
             // Main Body with RefreshIndicator
             Expanded(
               child: RefreshIndicator(
                 color: AppTheme.gradientBlue,
-                backgroundColor: AppColors.cardBg,
+                backgroundColor: p.cardBg,
                 onRefresh: () => controller.fetchWorkOrders(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -33,27 +34,27 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Banner
-                      _buildHeaderBanner(),
+                      _buildHeaderBanner(p),
                       const SizedBox(height: 16),
 
                       // KPI Metrics Grid
-                      _buildKpiMetricsGrid(),
+                      _buildKpiMetricsGrid(p),
                       const SizedBox(height: 16),
 
                       // Search and Filter Controls
-                      _buildSearchAndFilters(),
+                      _buildSearchAndFilters(p),
                       const SizedBox(height: 14),
 
                       // Status Tabs
-                      _buildStatusTabs(),
+                      _buildStatusTabs(p),
                       const SizedBox(height: 16),
 
                       // Work Orders List
-                      _buildWorkOrdersList(),
+                      _buildWorkOrdersList(p),
                       const SizedBox(height: 20),
 
                       // Pagination Footer
-                      _buildPaginationFooter(),
+                      _buildPaginationFooter(p),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -66,7 +67,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildTopAppBar() {
+  Widget _buildTopAppBar(DriverPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -79,8 +80,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.2,
@@ -88,7 +89,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
             onPressed: () => controller.fetchWorkOrders(),
             tooltip: 'refresh'.tr,
           ),
@@ -97,20 +98,21 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(DriverPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: p.border, width: 1.2),
+        boxShadow: p.cardShadows ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,8 +134,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                   children: [
                     Text(
                       'driver_work_orders_title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.3,
@@ -142,8 +144,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                     const SizedBox(height: 2),
                     Text(
                       'driver_work_orders_subtitle'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11,
                         height: 1.3,
                       ),
@@ -165,34 +167,37 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildKpiMetricsGrid() {
+  Widget _buildKpiMetricsGrid(DriverPalette p) {
     return Obx(() {
       return Row(
         children: [
           Expanded(
             child: _buildMetricCard(
+              p: p,
               title: 'total_requests_stat'.tr,
               count: '${controller.totalWorkOrdersCount}',
               icon: Icons.assignment_outlined,
-              color: const Color(0xFF6366F1),
+              color: p.indigoText,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: _buildMetricCard(
+              p: p,
               title: 'active_repair_stat'.tr,
               count: '${controller.activeRepairCount}',
               icon: Icons.build_circle_outlined,
-              color: const Color(0xFFF59E0B),
+              color: p.amberText,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: _buildMetricCard(
+              p: p,
               title: 'resolved_stat'.tr,
               count: '${controller.resolvedCount}',
               icon: Icons.check_circle_outline_rounded,
-              color: const Color(0xFF10B981),
+              color: p.greenText,
             ),
           ),
         ],
@@ -201,6 +206,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
   }
 
   Widget _buildMetricCard({
+    required DriverPalette p,
     required String title,
     required String count,
     required IconData icon,
@@ -209,9 +215,10 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,8 +228,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
             children: [
               Text(
                 count,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
@@ -233,8 +240,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
           const SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -246,28 +253,29 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(DriverPalette p) {
     return Column(
       children: [
         // Search Input
         Container(
           height: 46,
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             controller: controller.searchController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'search_work_orders_hint'.tr,
-              hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 20),
+              hintStyle: TextStyle(color: p.textSecondary, fontSize: 12),
+              prefixIcon: Icon(Icons.search_rounded, color: p.textSecondary, size: 20),
               suffixIcon: Obx(() {
                 if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
                 return IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 18),
+                  icon: Icon(Icons.close_rounded, color: p.textSecondary, size: 18),
                   onPressed: () {
                     controller.searchController.clear();
                     controller.searchQuery.value = '';
@@ -307,16 +315,16 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         gradient: isSelected ? AppTheme.primaryGradient : null,
-                        color: isSelected ? null : AppColors.cardBg,
+                        color: isSelected ? null : p.cardBg,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                          color: isSelected ? Colors.transparent : p.border,
                         ),
                       ),
                       child: Text(
                         opt['label']!,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textSecondary,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -332,7 +340,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildStatusTabs() {
+  Widget _buildStatusTabs(DriverPalette p) {
     return Obx(() {
       final currentTab = controller.activeTab.value;
       final tabs = [
@@ -345,9 +353,10 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
       return Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: tabs.map((t) {
@@ -366,7 +375,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                     child: Text(
                       t['label']!,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        color: isSelected ? Colors.white : p.textSecondary,
                         fontSize: 11,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                       ),
@@ -380,7 +389,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
       );
     });
   }
-  Widget _buildWorkOrdersList() {
+  Widget _buildWorkOrdersList(DriverPalette p) {
     return Obx(() {
       // Sabhi observables yahin read karo, taaki Obx track kare
       final loading = controller.isLoading.value;
@@ -399,7 +408,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
       }
 
       if (items.isEmpty) {
-        return _buildEmptyState();
+        return _buildEmptyState(p);
       }
 
       return ListView.separated(
@@ -407,7 +416,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) => _buildWorkOrderCard(items[index]),
+        itemBuilder: (context, index) => _buildWorkOrderCard(items[index], p),
       );
     });
   }
@@ -443,14 +452,15 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
 
   }*/
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -458,20 +468,20 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: p.subtleOverlay,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.build_circle_outlined,
               size: 44,
-              color: AppColors.textSecondary,
+              color: p.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
           Text(
             'no_work_orders_recorded'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -480,8 +490,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
           Text(
             'no_work_orders_sub'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -498,7 +508,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildWorkOrderCard(WorkOrderModel order) {
+  Widget _buildWorkOrderCard(WorkOrderModel order, DriverPalette p) {
     final urgencyColor = _getUrgencyColor(order.urgency);
     final statusColor = _getStatusColor(order.status);
 
@@ -508,9 +518,10 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.1),
+          border: Border.all(color: p.border, width: 1.1),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,18 +537,18 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      color: p.indigo.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                        color: p.indigo.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Text(
                       order.code,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF818CF8),
+                      style: TextStyle(
+                        color: p.indigoText,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -620,8 +631,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
             // Issue Category Title
             Text(
               _getCategoryLabel(order.issueCategory),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -633,8 +644,8 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
               const SizedBox(height: 4),
               Text(
                 order.description,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 12,
                   height: 1.3,
                 ),
@@ -644,30 +655,30 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
             ],
 
             const SizedBox(height: 12),
-            const Divider(color: AppColors.cardBorder, height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 10),
 
             // Bottom Row: Bus, Depot, and Technician info
             Row(
               children: [
-                Icon(Icons.directions_bus_rounded, size: 14, color: Colors.cyanAccent.shade200),
+                Icon(Icons.directions_bus_rounded, size: 14, color: p.cyanText),
                 const SizedBox(width: 5),
                 Text(
                   order.busNumber,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.location_on_outlined, size: 14, color: p.textSecondary),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     order.depotName,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11,
                     ),
                     maxLines: 1,
@@ -682,7 +693,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: p.subtleOverlay,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -690,7 +701,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                   Icon(
                     Icons.person_pin_rounded,
                     size: 14,
-                    color: order.technician != null ? const Color(0xFF10B981) : Colors.orangeAccent,
+                    color: order.technician != null ? p.greenText : p.amberText,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -699,14 +710,14 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: order.technician != null ? Colors.white : Colors.orangeAccent,
+                        color: order.technician != null ? p.textPrimary : p.amberText,
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.textSecondary),
+                  Icon(Icons.chevron_right_rounded, size: 16, color: p.textSecondary),
                 ],
               ),
             ),
@@ -716,7 +727,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
     );
   }
 
-  Widget _buildPaginationFooter() {
+  Widget _buildPaginationFooter(DriverPalette p) {
     return Obx(() {
       if (controller.totalPages.value <= 1) return const SizedBox.shrink();
 
@@ -724,7 +735,7 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, size: 16, color: Colors.white),
+            icon: Icon(Icons.arrow_back_ios_rounded, size: 16, color: p.iconPrimary),
             onPressed: controller.currentPage.value > 1
                 ? () => controller.goToPage(controller.currentPage.value - 1)
                 : null,
@@ -732,15 +743,15 @@ class DriverWorkOrdersView extends GetView<DriverWorkOrdersController> {
           const SizedBox(width: 8),
           Text(
             '${'page'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages.value}',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.white),
+            icon: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: p.iconPrimary),
             onPressed: controller.currentPage.value < controller.totalPages.value
                 ? () => controller.goToPage(controller.currentPage.value + 1)
                 : null,

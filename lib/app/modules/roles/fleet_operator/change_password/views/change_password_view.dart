@@ -4,19 +4,20 @@ import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
 import '../controllers/change_password_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
-import '../../../../../theme/app_colors.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class ChangePasswordView extends StatelessWidget {
   const ChangePasswordView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     final controller = Get.isRegistered<ChangePasswordController>()
         ? Get.find<ChangePasswordController>()
         : Get.put(ChangePasswordController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -30,8 +31,8 @@ class ChangePasswordView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'change_password'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -53,15 +54,15 @@ class ChangePasswordView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Top Info Shield banner card
-                    _buildInfoBannerCard(),
+                    _buildInfoBannerCard(p),
                     const SizedBox(height: 24),
 
                     // Inputs Card
-                    _buildInputsCard(controller),
+                    _buildInputsCard(p, controller),
                     const SizedBox(height: 24),
 
                     // Requirements Card
-                    _buildRequirementsCard(controller),
+                    _buildRequirementsCard(p, controller),
                     const SizedBox(height: 36),
 
                     // Actions
@@ -110,14 +111,14 @@ class ChangePasswordView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: controller.cancel,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF1E293B)),
+                        side: BorderSide(color: p.borderStrong),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         backgroundColor: Colors.transparent,
                       ),
-                      icon: SvgPicture.asset("assets/icons/fleet_operator_icons/cancelA.svg", colorFilter: const ColorFilter.mode(Color(0xFF3B82F6), BlendMode.srcIn), width: 18, height: 18),
-                      label: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 13, fontWeight: FontWeight.bold)),
+                      icon: SvgPicture.asset("assets/icons/fleet_operator_icons/cancelA.svg", colorFilter: ColorFilter.mode(p.blue, BlendMode.srcIn), width: 18, height: 18),
+                      label: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.blue, fontSize: 13, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -130,13 +131,14 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoBannerCard() {
+  Widget _buildInfoBannerCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -149,12 +151,12 @@ class ChangePasswordView extends StatelessWidget {
               children: [
                 Text(
                   'keep_account_secure'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'keep_account_secure_desc'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.4),
                 ),
               ],
             ),
@@ -164,22 +166,24 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
-  Widget _buildInputsCard(ChangePasswordController controller) {
+  Widget _buildInputsCard(FleetOpPalette p, ChangePasswordController controller) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Current password field
-          Text('current_password_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+          Text('current_password_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Obx(
             () => _buildPasswordField(
+              p: p,
               controller: controller.currentPasswordController,
               obscure: controller.currentObscure.value,
               onToggle: () => controller.currentObscure.value = !controller.currentObscure.value,
@@ -189,10 +193,11 @@ class ChangePasswordView extends StatelessWidget {
           const SizedBox(height: 20),
 
           // New password field
-          Text('new_password'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+          Text('new_password'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Obx(
             () => _buildPasswordField(
+              p: p,
               controller: controller.newPasswordController,
               obscure: controller.newObscure.value,
               onToggle: () => controller.newObscure.value = !controller.newObscure.value,
@@ -202,14 +207,15 @@ class ChangePasswordView extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Strength Bars Indicators
-          _buildStrengthRow(controller),
+          _buildStrengthRow(p, controller),
           const SizedBox(height: 20),
 
           // Confirm password field
-          Text('confirm_new_password'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+          Text('confirm_new_password'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Obx(
             () => _buildPasswordField(
+              p: p,
               controller: controller.confirmPasswordController,
               obscure: controller.confirmObscure.value,
               onToggle: () => controller.confirmObscure.value = !controller.confirmObscure.value,
@@ -222,6 +228,7 @@ class ChangePasswordView extends StatelessWidget {
   }
 
   Widget _buildPasswordField({
+    required FleetOpPalette p,
     required TextEditingController controller,
     required bool obscure,
     required VoidCallback onToggle,
@@ -229,17 +236,17 @@ class ChangePasswordView extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.inputBorder, width: 1.2),
       ),
       child: TextField(
         controller: controller,
         obscureText: obscure,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           prefixIcon: Padding(
@@ -249,7 +256,7 @@ class ChangePasswordView extends StatelessWidget {
           suffixIcon: IconButton(
             icon: Icon(
               obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: AppColors.textMuted,
+              color: p.textMuted,
               size: 18,
             ),
             onPressed: onToggle,
@@ -259,20 +266,20 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
-  Widget _buildStrengthRow(ChangePasswordController controller) {
+  Widget _buildStrengthRow(FleetOpPalette p, ChangePasswordController controller) {
     return Obx(
       () {
         int score = controller.passwordStrength.value;
         String text = controller.strengthText.value;
         Color strengthColor = score <= 1
-            ? Colors.redAccent
-            : (score == 2 ? Colors.orangeAccent : (score == 3 ? Colors.blueAccent : const Color(0xFF10B981)));
+            ? p.red
+            : (score == 2 ? p.amber : (score == 3 ? p.blue : p.green));
 
         return Row(
           children: [
             Text(
               'password_strength_label'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+              style: TextStyle(color: p.textMuted, fontSize: 10),
             ),
             const SizedBox(width: 6),
             Text(
@@ -289,7 +296,7 @@ class ChangePasswordView extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
-                        color: index < score ? strengthColor : const Color(0xFF1E293B),
+                        color: index < score ? strengthColor : p.elevatedBg,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -303,13 +310,14 @@ class ChangePasswordView extends StatelessWidget {
     );
   }
 
-  Widget _buildRequirementsCard(ChangePasswordController controller) {
+  Widget _buildRequirementsCard(FleetOpPalette p, ChangePasswordController controller) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,24 +328,24 @@ class ChangePasswordView extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'password_requirements_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Obx(() => _buildRequirementItem('req_min_8_chars'.tr, controller.hasMinLength.value)),
+          Obx(() => _buildRequirementItem(p, 'req_min_8_chars'.tr, controller.hasMinLength.value)),
           const SizedBox(height: 10),
-          Obx(() => _buildRequirementItem('req_one_uppercase'.tr, controller.hasUppercase.value)),
+          Obx(() => _buildRequirementItem(p, 'req_one_uppercase'.tr, controller.hasUppercase.value)),
           const SizedBox(height: 10),
-          Obx(() => _buildRequirementItem('req_one_number'.tr, controller.hasNumber.value)),
+          Obx(() => _buildRequirementItem(p, 'req_one_number'.tr, controller.hasNumber.value)),
           const SizedBox(height: 10),
-          Obx(() => _buildRequirementItem('req_one_special'.tr, controller.hasSpecialChar.value)),
+          Obx(() => _buildRequirementItem(p, 'req_one_special'.tr, controller.hasSpecialChar.value)),
         ],
       ),
     );
   }
 
-  Widget _buildRequirementItem(String label, bool isMet) {
+  Widget _buildRequirementItem(FleetOpPalette p, String label, bool isMet) {
     return Row(
       children: [
         Container(
@@ -345,7 +353,7 @@ class ChangePasswordView extends StatelessWidget {
           height: 14,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isMet ? const Color(0xFF6366F1) : const Color(0xFF1E293B),
+            color: isMet ? p.indigo : p.elevatedBg,
           ),
           child: Center(
             child: Icon(
@@ -359,7 +367,7 @@ class ChangePasswordView extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: isMet ? Colors.white : AppColors.textMuted,
+            color: isMet ? p.textPrimary : p.textMuted,
             fontSize: 11,
             fontWeight: isMet ? FontWeight.bold : FontWeight.normal,
           ),

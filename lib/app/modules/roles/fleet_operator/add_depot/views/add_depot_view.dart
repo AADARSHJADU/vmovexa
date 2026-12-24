@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_text_field.dart';
 import '../../../../../widgets/custom_button.dart';
+import '../../utils/fleet_op_palette.dart';
 import '../controllers/add_depot_controller.dart';
 
 class AddDepotView extends GetView<AddDepotController> {
@@ -11,13 +11,14 @@ class AddDepotView extends GetView<AddDepotController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top Bar
-            _buildTopBar(),
+            _buildTopBar(p),
 
             Expanded(
               child: SingleChildScrollView(
@@ -28,17 +29,18 @@ class AddDepotView extends GetView<AddDepotController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header Context Card
-                      _buildHeaderContextCard(),
+                      _buildHeaderContextCard(p),
                       const SizedBox(height: 18),
 
                       // Section 1: Facility Identification & Classification
                       _buildSectionCard(
+                        p: p,
                         icon: Icons.warehouse_rounded,
-                        iconColor: const Color(0xFF10B981),
+                        iconColor: p.green,
                         title: 'facility_id_type'.tr,
                         subtitle: 'facility_id_type_desc'.tr,
                         children: [
-                          _buildLabel('facility_name_req'.tr),
+                          _buildLabel(p, 'facility_name_req'.tr),
                           CustomTextField(
                             hintText: 'facility_name_hint'.tr,
                             prefixSvg: 'assets/icons/building.svg',
@@ -52,7 +54,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('depot_code'.tr),
+                                    _buildLabel(p, 'depot_code'.tr),
                                     CustomTextField(
                                       hintText: 'DEP-VN-01',
                                       prefixAsset: 'assets/icons/fleet_operator_icons/id.png',
@@ -69,7 +71,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('operating_status'.tr),
+                                    _buildLabel(p, 'operating_status'.tr),
                                     Obx(
                                       () => CustomTextField(
                                         hintText: 'select_status'.tr,
@@ -91,28 +93,28 @@ class AddDepotView extends GetView<AddDepotController> {
                           const SizedBox(height: 14),
 
                           // Depot Type Dropdown
-                          _buildLabel('facility_classification_req'.tr),
+                          _buildLabel(p, 'facility_classification_req'.tr),
                           Obx(
                             () => Container(
                               height: 52,
                               padding: const EdgeInsets.symmetric(horizontal: 14),
                               decoration: BoxDecoration(
-                                color: AppColors.inputBg,
+                                color: p.inputBg,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.inputBorder, width: 1.2),
+                                border: Border.all(color: p.inputBorder, width: 1.2),
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
                                   value: controller.selectedDepotType.value,
                                   isExpanded: true,
-                                  dropdownColor: const Color(0xFF1E293B),
-                                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                                  dropdownColor: p.cardBg,
+                                  icon: Icon(Icons.arrow_drop_down, color: p.textMuted),
                                   items: controller.depotTypes.map((item) {
                                     return DropdownMenuItem<String>(
                                       value: item['value'],
                                       child: Text(
                                         _getDepotTypeLabel(item['value'] ?? ''),
-                                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                                       ),
                                     );
                                   }).toList(),
@@ -129,8 +131,9 @@ class AddDepotView extends GetView<AddDepotController> {
 
                       // Section 2: Capacity & Bay Infrastructure
                       _buildSectionCard(
+                        p: p,
                         icon: Icons.local_parking_rounded,
-                        iconColor: const Color(0xFF38BDF8),
+                        iconColor: p.cyanText,
                         title: 'capacity_bay_infra'.tr,
                         subtitle: 'capacity_bay_infra_desc'.tr,
                         children: [
@@ -140,7 +143,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('total_parking_bays_req'.tr),
+                                    _buildLabel(p, 'total_parking_bays_req'.tr),
                                     CustomTextField(
                                       hintText: '35',
                                       prefixSvg: 'assets/icons/bus.svg',
@@ -155,7 +158,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('ev_fast_chargers'.tr),
+                                    _buildLabel(p, 'ev_fast_chargers'.tr),
                                     CustomTextField(
                                       hintText: '6',
                                       prefixSvg: 'assets/icons/droplet.svg',
@@ -175,7 +178,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('maintenance_pits_bays'.tr),
+                                    _buildLabel(p, 'maintenance_pits_bays'.tr),
                                     CustomTextField(
                                       hintText: '2',
                                       prefixSvg: 'assets/icons/license.svg',
@@ -190,7 +193,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('automated_wash_bays'.tr),
+                                    _buildLabel(p, 'automated_wash_bays'.tr),
                                     CustomTextField(
                                       hintText: '1',
                                       prefixSvg: 'assets/icons/calendar.svg',
@@ -208,12 +211,13 @@ class AddDepotView extends GetView<AddDepotController> {
 
                       // Section 3: Energy & Supported Amenities
                       _buildSectionCard(
+                        p: p,
                         icon: Icons.electric_bolt_rounded,
-                        iconColor: const Color(0xFFFBBF24),
+                        iconColor: p.amberText,
                         title: 'energy_onsite_amenities'.tr,
                         subtitle: 'energy_onsite_amenities_desc'.tr,
                         children: [
-                          _buildLabel('supported_fuel_energy'.tr),
+                          _buildLabel(p, 'supported_fuel_energy'.tr),
                           Obx(
                             () => Wrap(
                               spacing: 8,
@@ -224,19 +228,19 @@ class AddDepotView extends GetView<AddDepotController> {
                                   label: Text(_getFuelTypeLabel(fuel)),
                                   selected: isSelected,
                                   onSelected: (_) => controller.toggleFuelType(fuel),
-                                  backgroundColor: AppColors.inputBg,
-                                  selectedColor: const Color(0xFF38BDF8).withValues(alpha: 0.2),
+                                  backgroundColor: p.inputBg,
+                                  selectedColor: p.cyan.withValues(alpha: 0.18),
                                   side: BorderSide(
-                                    color: isSelected ? const Color(0xFF38BDF8) : AppColors.inputBorder,
+                                    color: isSelected ? p.cyan : p.inputBorder,
                                     width: isSelected ? 1.5 : 1,
                                   ),
                                   labelStyle: TextStyle(
-                                    color: isSelected ? Colors.white : AppColors.textMuted,
+                                    color: isSelected ? p.cyanText : p.textMuted,
                                     fontSize: 12,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                   ),
                                   avatar: isSelected
-                                      ? const Icon(Icons.check_circle_rounded, color: Color(0xFF38BDF8), size: 16)
+                                      ? Icon(Icons.check_circle_rounded, color: p.cyanText, size: 16)
                                       : null,
                                 );
                               }).toList(),
@@ -244,7 +248,7 @@ class AddDepotView extends GetView<AddDepotController> {
                           ),
                           const SizedBox(height: 16),
 
-                          _buildLabel('onsite_yard_amenities'.tr),
+                          _buildLabel(p, 'onsite_yard_amenities'.tr),
                           Obx(
                             () => Wrap(
                               spacing: 8,
@@ -255,19 +259,19 @@ class AddDepotView extends GetView<AddDepotController> {
                                   label: Text(_getAmenityLabel(amenity)),
                                   selected: isSelected,
                                   onSelected: (_) => controller.toggleAmenity(amenity),
-                                  backgroundColor: AppColors.inputBg,
-                                  selectedColor: const Color(0xFF10B981).withValues(alpha: 0.2),
+                                  backgroundColor: p.inputBg,
+                                  selectedColor: p.greenPillBg,
                                   side: BorderSide(
-                                    color: isSelected ? const Color(0xFF10B981) : AppColors.inputBorder,
+                                    color: isSelected ? p.green : p.inputBorder,
                                     width: isSelected ? 1.5 : 1,
                                   ),
                                   labelStyle: TextStyle(
-                                    color: isSelected ? Colors.white : AppColors.textMuted,
+                                    color: isSelected ? p.greenText : p.textMuted,
                                     fontSize: 12,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                   ),
                                   avatar: isSelected
-                                      ? const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16)
+                                      ? Icon(Icons.check_circle_rounded, color: p.greenText, size: 16)
                                       : null,
                                 );
                               }).toList(),
@@ -279,12 +283,13 @@ class AddDepotView extends GetView<AddDepotController> {
 
                       // Section 4: Location & Geospatial
                       _buildSectionCard(
+                        p: p,
                         icon: Icons.location_on_outlined,
-                        iconColor: const Color(0xFFA855F7),
+                        iconColor: p.purpleText,
                         title: 'geospatial_loc_geofence'.tr,
                         subtitle: 'geospatial_loc_geofence_desc'.tr,
                         children: [
-                          _buildLabel('full_street_address_req'.tr),
+                          _buildLabel(p, 'full_street_address_req'.tr),
                           CustomTextField(
                             hintText: 'street_address_hint'.tr,
                             prefixSvg: 'assets/icons/location.svg',
@@ -298,7 +303,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('city_district'.tr),
+                                    _buildLabel(p, 'city_district'.tr),
                                     CustomTextField(
                                       hintText: 'fleet_hint_city'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
@@ -312,7 +317,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('state_label'.tr),
+                                    _buildLabel(p, 'state_label'.tr),
                                     CustomTextField(
                                       hintText: 'fleet_hint_state'.tr,
                                       prefixSvg: 'assets/icons/building.svg',
@@ -331,7 +336,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('postal_pin_code_req'.tr),
+                                    _buildLabel(p, 'postal_pin_code_req'.tr),
                                     CustomTextField(
                                       hintText: '452010',
                                       prefixSvg: 'assets/icons/location.svg',
@@ -346,7 +351,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('geofence_radius_meters'.tr),
+                                    _buildLabel(p, 'geofence_radius_meters'.tr),
                                     CustomTextField(
                                       hintText: '300',
                                       prefixSvg: 'assets/icons/shield.svg',
@@ -367,7 +372,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('latitude_label'.tr),
+                                    _buildLabel(p, 'latitude_label'.tr),
                                     CustomTextField(
                                       hintText: '22.7533',
                                       prefixSvg: 'assets/icons/location.svg',
@@ -382,7 +387,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('longitude_label'.tr),
+                                    _buildLabel(p, 'longitude_label'.tr),
                                     CustomTextField(
                                       hintText: '75.8937',
                                       prefixSvg: 'assets/icons/location.svg',
@@ -400,12 +405,13 @@ class AddDepotView extends GetView<AddDepotController> {
 
                       // Section 5: Personnel & Helplines
                       _buildSectionCard(
+                        p: p,
                         icon: Icons.contact_phone_outlined,
                         iconColor: const Color(0xFFEC4899),
                         title: 'personnel_operating_helplines'.tr,
                         subtitle: 'personnel_helplines_desc'.tr,
                         children: [
-                          _buildLabel('facility_incharge_supervisor'.tr),
+                          _buildLabel(p, 'facility_incharge_supervisor'.tr),
                           CustomTextField(
                             hintText: 'incharge_supervisor_hint'.tr,
                             prefixSvg: 'assets/icons/profile.svg',
@@ -421,7 +427,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('helpline_phone_digits'.tr),
+                                    _buildLabel(p, 'helpline_phone_digits'.tr),
                                     CustomTextField(
                                       hintText: '9827011223',
                                       prefixAsset: 'assets/icons/phone.png',
@@ -439,7 +445,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('emergency_desk_phone'.tr),
+                                    _buildLabel(p, 'emergency_desk_phone'.tr),
                                     CustomTextField(
                                       hintText: '9827099887',
                                       prefixAsset: 'assets/icons/phone.png',
@@ -462,7 +468,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('facility_email'.tr),
+                                    _buildLabel(p, 'facility_email'.tr),
                                     CustomTextField(
                                       hintText: 'depot.north@transit.in',
                                       prefixSvg: 'assets/icons/gmail.svg',
@@ -479,7 +485,7 @@ class AddDepotView extends GetView<AddDepotController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildLabel('operating_hours'.tr),
+                                    _buildLabel(p, 'operating_hours'.tr),
                                     CustomTextField(
                                       hintText: '24x7',
                                       prefixSvg: 'assets/icons/calendar.svg',
@@ -529,13 +535,13 @@ class AddDepotView extends GetView<AddDepotController> {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
+      decoration: BoxDecoration(
+        color: p.bg,
         border: Border(bottom: BorderSide(
-            color: AppColors.cardBorder, width: 1.2)),
+            color: p.cardBorder, width: 1.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -546,8 +552,8 @@ class AddDepotView extends GetView<AddDepotController> {
             child: Obx(
               () => Text(
                 controller.isEditMode.value ? 'edit_depot_title'.tr : 'add_depot_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -564,25 +570,26 @@ class AddDepotView extends GetView<AddDepotController> {
     );
   }
 
-  Widget _buildHeaderContextCard() {
+  Widget _buildHeaderContextCard(FleetOpPalette p) {
     return Obx(() {
       final isEdit = controller.isEditMode.value;
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                color: p.greenPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.warehouse_rounded, color: Color(0xFF10B981), size: 22),
+              child: Icon(Icons.warehouse_rounded, color: p.green, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -591,14 +598,14 @@ class AddDepotView extends GetView<AddDepotController> {
                 children: [
                   Text(
                     isEdit ? 'depot_mod_title'.tr : 'depot_reg_title'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isEdit
                         ? 'depot_mod_desc'.tr
                         : 'depot_reg_desc'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
@@ -610,6 +617,7 @@ class AddDepotView extends GetView<AddDepotController> {
   }
 
   Widget _buildSectionCard({
+    required FleetOpPalette p,
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -619,9 +627,10 @@ class AddDepotView extends GetView<AddDepotController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,24 +639,24 @@ class AddDepotView extends GetView<AddDepotController> {
             children: [
               Icon(icon, color: iconColor, size: 20),
               const SizedBox(width: 10),
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+              Text(title, style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 3),
-          Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-          const Divider(color: AppColors.cardBorder, height: 22),
+          Text(subtitle, style: TextStyle(color: p.textSecondary, fontSize: 11)),
+          Divider(color: p.divider, height: 22),
           ...children,
         ],
       ),
     );
   }
 
-  Widget _buildLabel(String label) {
+  Widget _buildLabel(FleetOpPalette p, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
   }

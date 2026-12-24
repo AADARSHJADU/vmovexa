@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/technician/utils/tech_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/tech_help_support_controller.dart';
 import '../model/tech_help_support_models.dart';
@@ -7,45 +8,42 @@ import '../model/tech_help_support_models.dart';
 class TechHelpSupportView extends GetView<TechHelpSupportController> {
   const TechHelpSupportView({super.key});
 
-  static const Color kBg = Color(0xFF0D0F18);
-  static const Color kCardBg = Color(0xFF151824);
-  static const Color kBorder = Color(0x24FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final ScrollController scrollController = ScrollController();
     final GlobalKey guidesKey = GlobalKey();
     final GlobalKey faqsKey = GlobalKey();
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(context),
+              child: _buildHeader(context, p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.blue),
                   );
                 }
 
                 final content = controller.helpContent.value;
 
                 return RefreshIndicator(
-                  color: AppTheme.gradientBlue,
-                  backgroundColor: kCardBg,
+                  color: p.blue,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView(
                     controller: scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
                     children: [
                       // 2. Search Field
-                      _buildSearchBar(),
+                      _buildSearchBar(p),
                       const SizedBox(height: 16),
 
                 // // 3. Engineering Escalation NOC Card
@@ -54,6 +52,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
 
                 // 4. Quick Action Tiles (FAQs, Guides, Video Academy)
                 _buildQuickActionTiles(
+                  p,
                   onFaqsTap: () {
                     Scrollable.ensureVisible(
                       faqsKey.currentContext!,
@@ -75,16 +74,16 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
 
                 // 5. Standard Operating Procedures & Guides (4 Cards)
                 Container(key: guidesKey),
-                _buildSopGuidesSection(content.guides),
+                _buildSopGuidesSection(p, content.guides),
                 const SizedBox(height: 20),
 
                 // 6. Recent Tickets Section
-                _buildRecentTicketsSection(),
+                _buildRecentTicketsSection(p),
                 const SizedBox(height: 20),
 
                 // 7. Frequently Asked Questions (FAQs) Accordion with Live Search
                 Container(key: faqsKey),
-                _buildFaqsSection(),
+                _buildFaqsSection(p),
                 const SizedBox(height: 30),
               ],
             ),
@@ -98,7 +97,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
 }
 
   // ---------------- 1. Header ----------------
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, TechPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -106,11 +105,11 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
           ),
         ),
         const SizedBox(width: 12),
@@ -120,8 +119,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             children: [
               Text(
                 'technician_field_help'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -131,7 +130,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
               const SizedBox(height: 2),
               Text(
                 'technician_field_help_sub'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -143,24 +142,25 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
   }
 
   // ---------------- 2. Search Bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: TextField(
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: 'search_tech_faqs'.tr,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 13),
+          prefixIcon: Icon(Icons.search, color: p.textMuted, size: 20),
           suffixIcon: Obx(() {
             if (controller.searchQuery.value.isNotEmpty) {
               return IconButton(
-                icon: const Icon(Icons.close, color: Colors.white38, size: 18),
+                icon: Icon(Icons.close, color: p.textMuted, size: 18),
                 onPressed: () => controller.onSearchChanged(''),
               );
             }
@@ -174,16 +174,17 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
   }
 
   // ---------------- 3. Engineering Escalation NOC Card ----------------
-  Widget _buildNocHotlineCard(TechContactInfo contact) {
+  // ignore: unused_element
+  Widget _buildNocHotlineCard(TechPalette p, TechContactInfo contact) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B2E),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF3F7BF5).withOpacity(0.35)),
+        border: Border.all(color: p.blue.withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3F7BF5).withOpacity(0.12),
+            color: p.blue.withValues(alpha: 0.12),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -203,7 +204,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.gradientBlue.withOpacity(0.4),
+                      color: AppTheme.gradientBlue.withValues(alpha: 0.4),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -221,14 +222,14 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppTheme.gradientBlue.withOpacity(0.18),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppTheme.gradientBlue.withOpacity(0.4)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         contact.badge,
-                        style: const TextStyle(
-                          color: AppTheme.gradientBlue,
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -238,8 +239,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     const SizedBox(height: 6),
                     Text(
                       contact.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
@@ -247,8 +248,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     const SizedBox(height: 3),
                     Text(
                       contact.description,
-                      style: const TextStyle(
-                        color: Colors.white60,
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 11,
                         height: 1.3,
                       ),
@@ -272,7 +273,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.gradientBlue.withOpacity(0.3),
+                          color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -306,7 +307,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
   }
 
   // ---------------- 4. Quick Action Tiles ----------------
-  Widget _buildQuickActionTiles({
+  Widget _buildQuickActionTiles(
+    TechPalette p, {
     required VoidCallback onFaqsTap,
     required VoidCallback onGuidesTap,
     required VoidCallback onVideosTap,
@@ -317,21 +319,21 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
         'title': 'hardware_faqs'.tr,
         'subtitle': 'faqs_sub'.tr,
         'icon': Icons.help_outline_rounded,
-        'color': AppTheme.gradientBlue,
+        'color': p.blue,
         'onTap': onFaqsTap,
       },
       {
         'title': 'sop_and_guides'.tr,
         'subtitle': 'guides_sub'.tr,
         'icon': Icons.menu_book_outlined,
-        'color': AppTheme.gradientPink,
+        'color': p.pink,
         'onTap': onGuidesTap,
       },
       {
         'title': 'video_academy'.tr,
         'subtitle': '$videoCount ${'tutorials_count_label'.tr}',
         'icon': Icons.play_circle_outline_rounded,
-        'color': const Color(0xFF2ECC71),
+        'color': p.green,
         'onTap': onVideosTap,
       },
     ];
@@ -346,9 +348,10 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,7 +359,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: col.withOpacity(0.12),
+                      color: col.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(item['icon'] as IconData, color: col, size: 18),
@@ -364,8 +367,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   const SizedBox(height: 8),
                   Text(
                     item['title'] as String,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -375,7 +378,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   const SizedBox(height: 2),
                   Text(
                     item['subtitle'] as String,
-                    style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                    style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -390,7 +393,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
 
   // ---------------- 5. Standard Operating Procedures & Guides (4 Cards) ----------------
 
-  Widget _buildSopGuidesSection(List<TechGuideItem> guides) {
+  Widget _buildSopGuidesSection(TechPalette p, List<TechGuideItem> guides) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -399,8 +402,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             Expanded(
               child: Text(
                 'sop_and_guides'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -412,8 +415,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
         ),
         Text(
           'tech_sop_guides_sub'.tr,
-          style: const TextStyle(
-            color: Colors.white38,
+          style: TextStyle(
+            color: p.textSubtle,
             fontSize: 11,
           ),
           maxLines: 2,
@@ -439,9 +442,10 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,7 +456,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: guide.iconColor.withOpacity(0.15),
+                            color: guide.iconColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
@@ -468,16 +472,16 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2ECC71).withOpacity(0.15),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: const Color(0xFF2ECC71).withOpacity(0.3),
+                              color: p.green.withValues(alpha: 0.3),
                             ),
                           ),
-                          child: const Text(
+                          child: Text(
                             'PDF',
                             style: TextStyle(
-                              color: Color(0xFF2ECC71),
+                              color: p.greenText,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -491,8 +495,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     // Guide title
                     Text(
                       guide.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -505,8 +509,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     // Guide description
                     Text(
                       guide.desc,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textSubtle,
                         fontSize: 10,
                       ),
                       maxLines: 1,
@@ -518,17 +522,17 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     // Download action
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.download_rounded,
-                          color: Color(0xFF60A5FA),
+                          color: p.blueText,
                           size: 12,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             'download_read_sop'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -537,9 +541,9 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.open_in_new_rounded,
-                          color: Color(0xFF60A5FA),
+                          color: p.blueText,
                           size: 11,
                         ),
                       ],
@@ -556,7 +560,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
 
 
   // ---------------- 6. Recent Tickets Section ----------------
-  Widget _buildRecentTicketsSection() {
+  Widget _buildRecentTicketsSection(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -568,8 +572,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                 'recent_tickets'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -582,8 +586,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                 'view_all'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.gradientBlue,
+                style: TextStyle(
+                  color: p.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -609,7 +613,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.gradientBlue.withOpacity(0.3),
+                        color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -652,24 +656,25 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   height: 40,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.history_outlined,
-                        color: Colors.white70,
+                        color: p.iconSecondary,
                         size: 16,
                       ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           'ticket_history'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -691,10 +696,10 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
         // Ticket List or Empty Box
         Obx(() {
           if (controller.isLoadingTickets.value) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: CircularProgressIndicator(color: AppTheme.gradientBlue),
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: CircularProgressIndicator(color: p.blue),
               ),
             );
           }
@@ -703,23 +708,24 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             return Container(
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.confirmation_number_outlined, color: Colors.white24, size: 36),
+                    Icon(Icons.confirmation_number_outlined, color: p.textSubtle, size: 36),
                     const SizedBox(height: 8),
                     Text(
                       'no_recent_tickets'.tr,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textBody, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'no_recent_tickets_sub'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      style: TextStyle(color: p.textSubtle, fontSize: 11),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -732,7 +738,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: controller.recentTickets.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final ticket = controller.recentTickets[index];
               return GestureDetector(
@@ -740,9 +746,10 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
+                    boxShadow: p.cardShadows,
                   ),
                   child: Row(
                     children: [
@@ -767,8 +774,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                                     ticket.code,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppTheme.gradientBlue,
+                                    style: TextStyle(
+                                      color: p.blueText,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -778,9 +785,9 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: ticket.statusColor.withOpacity(0.15),
+                                    color: ticket.statusColor.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: ticket.statusColor.withOpacity(0.4)),
+                                    border: Border.all(color: ticket.statusColor.withValues(alpha: 0.4)),
                                   ),
                                   child: Text(
                                     ticket.status.toUpperCase(),
@@ -798,8 +805,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                             const SizedBox(height: 3),
                             Text(
                               ticket.subject,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -809,13 +816,13 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                             const SizedBox(height: 2),
                             Text(
                               ticket.category,
-                              style: const TextStyle(color: Colors.white38, fontSize: 10),
+                              style: TextStyle(color: p.textSubtle, fontSize: 10),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.chevron_right, color: Colors.white38, size: 18),
+                      Icon(Icons.chevron_right, color: p.textSubtle, size: 18),
                     ],
                   ),
                 ),
@@ -828,7 +835,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
   }
 
   // ---------------- 7. FAQs Accordion Section ----------------
-  Widget _buildFaqsSection() {
+  Widget _buildFaqsSection(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -845,8 +852,8 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             const SizedBox(width: 8),
             Text(
               'frequently_asked_questions'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -856,7 +863,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
         const SizedBox(height: 4),
         Text(
           'faqs_sub_detail'.tr,
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+          style: TextStyle(color: p.textSubtle, fontSize: 11),
         ),
         const SizedBox(height: 12),
 
@@ -866,14 +873,15 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Center(
                 child: Text(
                   'no_faqs_found'.tr,
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: p.textSubtle, fontSize: 12),
                 ),
               ),
             );
@@ -883,7 +891,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: faqs.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final faq = faqs[index];
               return Obx(() {
@@ -892,11 +900,12 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                   duration: const Duration(milliseconds: 250),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isOpen ? const Color(0xFF1B1E2D) : kCardBg,
+                    color: isOpen ? p.fieldBg : p.cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isOpen ? AppTheme.gradientBlue.withOpacity(0.5) : kBorder,
+                      color: isOpen ? p.blue.withValues(alpha: 0.5) : p.border,
                     ),
+                    boxShadow: p.cardShadows,
                   ),
                   child: InkWell(
                     onTap: () => controller.toggleFaq(index),
@@ -910,7 +919,7 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                               child: Text(
                                 faq.question,
                                 style: TextStyle(
-                                  color: isOpen ? Colors.white : Colors.white70,
+                                  color: isOpen ? p.textPrimary : p.textBody,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -919,19 +928,19 @@ class TechHelpSupportView extends GetView<TechHelpSupportController> {
                             const SizedBox(width: 8),
                             Icon(
                               isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                              color: isOpen ? AppTheme.gradientBlue : Colors.white38,
+                              color: isOpen ? p.blueText : p.textSubtle,
                               size: 18,
                             ),
                           ],
                         ),
                         if (isOpen) ...[
                           const SizedBox(height: 8),
-                          Divider(color: Colors.white.withOpacity(0.06), height: 1),
+                          Divider(color: p.divider, height: 1),
                           const SizedBox(height: 8),
                           Text(
                             faq.answer,
-                            style: const TextStyle(
-                              color: Colors.white60,
+                            style: TextStyle(
+                              color: p.textSecondary,
                               fontSize: 11.5,
                               height: 1.45,
                             ),

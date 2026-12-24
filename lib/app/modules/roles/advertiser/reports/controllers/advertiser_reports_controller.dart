@@ -7,8 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/models/advertiser_report_model.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/services/advertiser_service.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/advertiser_palette.dart';
 
 class AdvertiserReportsController extends GetxController {
   static AdvertiserReportsController get to => Get.find<AdvertiserReportsController>();
@@ -375,13 +375,14 @@ class AdvertiserReportsController extends GetxController {
     required String filePath,
     required AdvertiserReportModel report,
   }) {
+    final p = AdvertiserPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           child: Column(
@@ -406,8 +407,8 @@ class AdvertiserReportsController extends GetxController {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -415,8 +416,8 @@ class AdvertiserReportsController extends GetxController {
                         const SizedBox(height: 2),
                         Text(
                           'file_saved_downloads_msg'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF34D399),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -433,22 +434,22 @@ class AdvertiserReportsController extends GetxController {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'saved_file_path_hdr'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 8.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       filePath,
-                      style: const TextStyle(
-                        color: Color(0xFF38BDF8),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontFamily: 'monospace',
                         fontSize: 11,
                       ),
@@ -520,20 +521,20 @@ class AdvertiserReportsController extends GetxController {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.copy_rounded, color: Colors.white70, size: 15),
+                          Icon(Icons.copy_rounded, color: p.iconSecondary, size: 15),
                           const SizedBox(width: 6),
                           Text(
                             'copy_path'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: p.textBody,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),

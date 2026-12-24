@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import 'package:vmovexa/app/translations/models/language_model.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../controllers/advertiser_profile_controller.dart';
@@ -12,8 +12,9 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -25,11 +26,12 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   const CustomBackButton(),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('account_settings'.tr,
+                    child: Text(
+                      'account_settings'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: p.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -37,7 +39,12 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   ),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    child: Text(
+                      'cancel'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.textSecondary, fontSize: 12),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Obx(() => Container(
@@ -82,23 +89,23 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                 child: Column(
                   children: [
                     // Photo Upload Section
-                    _buildPhotoUploadCard(context),
+                    _buildPhotoUploadCard(context, p),
                     const SizedBox(height: 16),
 
                     // Section 1: Personal Information
-                    _buildPersonalInfoCard(),
+                    _buildPersonalInfoCard(p),
                     const SizedBox(height: 16),
 
                     // Section 2: Brand / Agency Information
-                    _buildBrandInfoCard(),
+                    _buildBrandInfoCard(p),
                     const SizedBox(height: 16),
 
                     // Section 3: Regional Preferences & Timezone
-                    _buildPreferencesCard(),
+                    _buildPreferencesCard(p),
                     const SizedBox(height: 24),
 
                     // Bottom Save Changes Button
-                    _buildBottomSaveBar(),
+                    _buildBottomSaveBar(p),
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -113,13 +120,14 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // ==========================================================
   // PHOTO UPLOAD CARD
   // ==========================================================
-  Widget _buildPhotoUploadCard(BuildContext context) {
+  Widget _buildPhotoUploadCard(BuildContext context, AdvertiserPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -134,9 +142,9 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF334155), width: 1.5),
+                    border: Border.all(color: p.borderStrong, width: 1.5),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(15),
@@ -177,12 +185,14 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('profile_photo'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                Text(
+                  'profile_photo'.tr,
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
-                Text('profile_photo_format_hint'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                Text(
+                  'profile_photo_format_hint'.tr,
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 ),
               ],
             ),
@@ -205,15 +215,16 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   const SizedBox(width: 4),
                 ],
                 ElevatedButton.icon(
-                  onPressed: () => _showImageSourcePicker(context),
+                  onPressed: () => _showImageSourcePicker(context, p),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFF334155)),
+                    backgroundColor: p.btnMutedBg,
+                    foregroundColor: p.textPrimary,
+                    elevation: 0,
+                    side: BorderSide(color: p.borderStrong),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 14, color: Color(0xFF8B5CF6)),
+                  icon: Icon(Icons.camera_alt_outlined, size: 14, color: p.violet),
                   label: Text('change_btn'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 ),
               ],
@@ -242,13 +253,14 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
     );
   }
 
-  void _showImageSourcePicker(BuildContext context) {
+  void _showImageSourcePicker(BuildContext context, AdvertiserPalette p) {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -256,24 +268,24 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
           children: [
             Text(
               'select_profile_photo'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               'choose_upload_option'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                  color: p.violetPillBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF8B5CF6), size: 20),
+                child: Icon(Icons.camera_alt_rounded, color: p.violet, size: 20),
               ),
-              title: Text('take_photo_camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+              title: Text('take_photo_camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
               onTap: () {
                 Get.back();
                 controller.pickImage(ImageSource.camera);
@@ -284,12 +296,12 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF3B82F6), size: 20),
+                child: Icon(Icons.photo_library_rounded, color: p.blue, size: 20),
               ),
-              title: Text('choose_from_gallery'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+              title: Text('choose_from_gallery'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
               onTap: () {
                 Get.back();
                 controller.pickImage(ImageSource.gallery);
@@ -305,34 +317,37 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // ==========================================================
   // SECTION 1: PERSONAL INFORMATION
   // ==========================================================
-  Widget _buildPersonalInfoCard() {
+  Widget _buildPersonalInfoCard(AdvertiserPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF3B82F6), shape: BoxShape.circle)),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: p.blue, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('personal_information_sec'.tr,
+                child: Text(
+                  'personal_information_sec'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                 ),
               ),
             ],
           ),
-          const Divider(color: Color(0xFF334155), height: 20),
+          Divider(color: p.borderStrong, height: 20),
 
           // Full Name
           _buildFormField(
+            p,
             label: 'full_name'.tr,
             controller: controller.nameController,
             hintText: 'enter_full_name_hint'.tr,
@@ -342,6 +357,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
 
           // Email Address
           _buildFormField(
+            p,
             label: 'email_address'.tr,
             controller: controller.emailController,
             hintText: 'enter_email_hint'.tr,
@@ -352,6 +368,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
 
           // Phone Number
           _buildFormField(
+            p,
             label: 'phone_mobile'.tr,
             controller: controller.phoneController,
             hintText: 'enter_phone_hint'.tr,
@@ -364,19 +381,19 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('account_code_system_id'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('account_code_system_id'.tr, style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Obx(() => Text(
                       controller.advId.value,
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold),
                     )),
               ),
             ],
@@ -389,13 +406,14 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // ==========================================================
   // SECTION 2: BRAND / AGENCY INFORMATION
   // ==========================================================
-  Widget _buildBrandInfoCard() {
+  Widget _buildBrandInfoCard(AdvertiserPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,15 +434,16 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   'brand_agency_info_sec'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                 ),
               ),
             ],
           ),
-          const Divider(color: Color(0xFF334155), height: 20),
+          Divider(color: p.borderStrong, height: 20),
 
           // Company Name
           _buildFormField(
+            p,
             label: 'brand_company_label'.tr,
             controller: controller.companyController,
             hintText: 'enter_brand_agency_hint'.tr,
@@ -434,6 +453,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
 
           // Branch / Division
           _buildFormField(
+            p,
             label: 'branch_division'.tr,
             controller: controller.branchController,
             hintText: 'branch_division_example_hint'.tr,
@@ -443,6 +463,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
 
           // Billing Address
           _buildFormField(
+            p,
             label: 'billing_address'.tr,
             controller: controller.addressController,
             hintText: 'enter_office_address_hint'.tr,
@@ -457,7 +478,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // ==========================================================
   // SECTION 3: REGIONAL PREFERENCES & TIMEZONE
   // ==========================================================
-  Widget _buildPreferencesCard() {
+  Widget _buildPreferencesCard(AdvertiserPalette p) {
     final languageOptions = LanguageModel.supportedLanguages
         .map((lang) => {
               'code': lang.languageCode,
@@ -477,50 +498,52 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle)),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: p.green, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('preferences_timezone_sec'.tr,
+                child: Text(
+                  'preferences_timezone_sec'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                 ),
               ),
             ],
           ),
-          const Divider(color: Color(0xFF334155), height: 20),
+          Divider(color: p.borderStrong, height: 20),
 
           // Language Dropdown
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('interface_language'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('interface_language'.tr, style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Obx(() => DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: languageOptions.any((l) => l['code'] == controller.language.value)
                             ? controller.language.value
                             : 'en',
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: p.dialogBg,
                         isExpanded: true,
-                        icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12),
                         items: languageOptions.map((l) {
                           return DropdownMenuItem<String>(
                             value: l['code'],
@@ -541,24 +564,24 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('analytics_timezone'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('analytics_timezone'.tr, style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Obx(() => DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: timezoneItems.any((e) => e.key == controller.timeZone.value)
                             ? controller.timeZone.value
                             : 'Asia/Kolkata',
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: p.dialogBg,
                         isExpanded: true,
-                        icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12),
                         items: timezoneItems.map((tz) {
                           return DropdownMenuItem<String>(
                             value: tz.key,
@@ -581,7 +604,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
   // ==========================================================
   // BOTTOM SAVE CHANGES BAR
   // ==========================================================
-  Widget _buildBottomSaveBar() {
+  Widget _buildBottomSaveBar(AdvertiserPalette p) {
     return Column(
       children: [
         SizedBox(
@@ -589,8 +612,8 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
           child: OutlinedButton(
             onPressed: () => Get.back(),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white70,
-              side: const BorderSide(color: Color(0xFF334155)),
+              foregroundColor: p.textSecondary,
+              side: BorderSide(color: p.borderStrong),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -638,7 +661,8 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
     );
   }
 
-  Widget _buildFormField({
+  Widget _buildFormField(
+    AdvertiserPalette p, {
     required String label,
     required TextEditingController controller,
     required String hintText,
@@ -649,13 +673,13 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(label, style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: p.borderStrong),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           child: Row(
@@ -663,7 +687,7 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
             children: [
               Padding(
                 padding: EdgeInsets.only(top: maxLines > 1 ? 10 : 0),
-                child: Icon(icon, color: AppColors.textMuted, size: 18),
+                child: Icon(icon, color: p.textMuted, size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -671,10 +695,10 @@ class AdvertiserEditProfileView extends GetView<AdvertiserProfileController> {
                   controller: controller,
                   keyboardType: keyboardType,
                   maxLines: maxLines,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12),
                   decoration: InputDecoration(
                     hintText: hintText,
-                    hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                    hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),

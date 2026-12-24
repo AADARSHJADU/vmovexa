@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/profile/driver_documents/model/document_requirement_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import 'package:vmovexa/app/modules/roles/driver/utils/driver_l10n.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controller/driver_documents_controller.dart';
@@ -8,21 +9,17 @@ import '../controller/driver_documents_controller.dart';
 class DriverDocumentsView extends GetView<DriverDocumentsController> {
   const DriverDocumentsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(
@@ -30,7 +27,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                     ? const Center(child: CircularProgressIndicator(color: AppTheme.gradientBlue))
                     : RefreshIndicator(
                         color: AppTheme.gradientBlue,
-                        backgroundColor: kCardBg,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -39,20 +36,20 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                             const SizedBox(height: 4),
 
                             // Driver KYC & DL Summary Metric Cards (matching website)
-                            _buildSummaryMetrics(),
+                            _buildSummaryMetrics(p),
 
                             // Rejection Alert Banner if rejected
                             if (controller.isRejected.value) ...[
                               const SizedBox(height: 12),
-                              _buildRejectionBanner(),
+                              _buildRejectionBanner(p),
                             ],
 
                             const SizedBox(height: 18),
-                            _buildDocumentsHeader(),
+                            _buildDocumentsHeader(p),
                             const SizedBox(height: 10),
                             _buildDocumentsList(),
                             const SizedBox(height: 14),
-                            _buildFormatNote(),
+                            _buildFormatNote(p),
                             const SizedBox(height: 24),
                           ],
                         ),
@@ -65,14 +62,14 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
           onTap: controller.onBackPressed,
-          child: const Padding(
-            padding: EdgeInsets.all(4.0),
-            child: Icon(Icons.arrow_back, color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary),
           ),
         ),
         const SizedBox(width: 8),
@@ -87,17 +84,17 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
                       'driver_documents'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.w800),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _buildStatusBadge(),
+                  _buildStatusBadge(p),
                 ],
               ),
               const SizedBox(height: 2),
               Text(
                 'driver_docs_sub'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -125,51 +122,52 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     );
   }
 
-  Widget _buildStatusBadge() {
+  Widget _buildStatusBadge(DriverPalette p) {
     return Obx(() {
       if (controller.isRejected.value) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+            color: p.redPillBg,
             borderRadius: BorderRadius.circular(5),
-            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            border: Border.all(color: p.red.withValues(alpha: 0.3)),
           ),
-          child: Text('rejected'.tr.toUpperCase(), style: const TextStyle(color: Color(0xFFEF4444), fontSize: 8.5, fontWeight: FontWeight.bold)),
+          child: Text('rejected'.tr.toUpperCase(), style: TextStyle(color: p.redText, fontSize: 8.5, fontWeight: FontWeight.bold)),
         );
       }
       if (controller.isVerified.value) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+            color: p.greenPillBg,
             borderRadius: BorderRadius.circular(5),
-            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+            border: Border.all(color: p.green.withValues(alpha: 0.3)),
           ),
-          child: Text('verified'.tr.toUpperCase(), style: const TextStyle(color: Color(0xFF10B981), fontSize: 8.5, fontWeight: FontWeight.bold)),
+          child: Text('verified'.tr.toUpperCase(), style: TextStyle(color: p.greenText, fontSize: 8.5, fontWeight: FontWeight.bold)),
         );
       }
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+          color: p.amberPillBg,
           borderRadius: BorderRadius.circular(5),
-          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+          border: Border.all(color: p.amber.withValues(alpha: 0.3)),
         ),
-        child: Text('under_review'.tr.toUpperCase(), style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 8.5, fontWeight: FontWeight.bold)),
+        child: Text('under_review'.tr.toUpperCase(), style: TextStyle(color: p.amberText, fontSize: 8.5, fontWeight: FontWeight.bold)),
       );
     });
   }
 
   // ---------------- Summary Metric Cards (DL No, Bus, Shift, Validity) ----------------
-  Widget _buildSummaryMetrics() {
+  Widget _buildSummaryMetrics(DriverPalette p) {
     return Obx(() {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -177,19 +175,21 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
               children: [
                 Expanded(
                   child: _metricBox(
+                    p: p,
                     label: 'dl_number'.tr,
                     value: controller.dlNumber.value,
                     subtext: 'commercial_heavy_dl'.tr,
-                    color: Colors.white,
+                    color: p.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _metricBox(
+                    p: p,
                     label: 'assigned_bus'.tr,
                     value: DriverL10n.localizeLabel(controller.assignedBus.value),
                     subtext: 'active_vehicle'.tr,
-                    color: const Color(0xFF38BDF8),
+                    color: p.cyanText,
                   ),
                 ),
               ],
@@ -199,19 +199,21 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
               children: [
                 Expanded(
                   child: _metricBox(
+                    p: p,
                     label: 'active_shift'.tr,
                     value: DriverL10n.localizeShiftType(controller.activeShift.value),
                     subtext: 'roster_duty'.tr,
-                    color: const Color(0xFF10B981),
+                    color: p.greenText,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _metricBox(
+                    p: p,
                     label: 'dl_validity'.tr,
                     value: DriverL10n.localizeLabel(controller.dlStatus.value),
                     subtext: 'exp_prefix'.trParams({'date': controller.dlExpiry.value}),
-                    color: const Color(0xFFFBBF24),
+                    color: p.amberText,
                   ),
                 ),
               ],
@@ -223,6 +225,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
   }
 
   Widget _metricBox({
+    required DriverPalette p,
     required String label,
     required String value,
     required String subtext,
@@ -231,14 +234,14 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white38, fontSize: 8.5, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(color: p.textSubtle, fontSize: 8.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(
             value,
@@ -247,25 +250,25 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 1),
-          Text(subtext, style: const TextStyle(color: Colors.white30, fontSize: 9.5), maxLines: 1),
+          Text(subtext, style: TextStyle(color: p.textSubtle, fontSize: 9.5), maxLines: 1),
         ],
       ),
     );
   }
 
-  Widget _buildRejectionBanner() {
+  Widget _buildRejectionBanner(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+        color: p.redPillBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+        border: Border.all(color: p.red.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 18),
+          Icon(Icons.error_outline_rounded, color: p.redText, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -273,14 +276,14 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
               children: [
                 Text(
                   'doc_verification_rejected'.tr,
-                  style: const TextStyle(color: Color(0xFFEF4444), fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.redText, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   controller.rejectionReason.value.isNotEmpty
                       ? controller.rejectionReason.value
                       : 'reupload_clear_docs'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
               ],
             ),
@@ -290,7 +293,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     );
   }
 
-  Widget _buildDocumentsHeader() {
+  Widget _buildDocumentsHeader(DriverPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -299,7 +302,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
             'compliance_legal_attachments'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 8),
@@ -310,7 +313,7 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
             '$uploadedCount / $totalCount ${'attached_fraction'.tr}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppTheme.gradientBlue, fontSize: 11, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.w600),
           );
         }),
       ],
@@ -342,12 +345,12 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
     );
   }
 
-  Widget _buildFormatNote() {
+  Widget _buildFormatNote(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.25)),
       ),
@@ -363,9 +366,9 @@ class DriverDocumentsView extends GetView<DriverDocumentsController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('supported_formats_note'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                Text('supported_formats_note'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11)),
                 const SizedBox(height: 1),
-                Text('file_size_note'.tr, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                Text('file_size_note'.tr, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
               ],
             ),
           ),
@@ -391,13 +394,9 @@ class _DocumentCard extends StatelessWidget {
     this.isLocked = false,
   });
 
-  static const Color kCardBg = DriverDocumentsView.kCardBg;
-  static const Color kFieldBg = DriverDocumentsView.kFieldBg;
-  // static  Color kPurple = DriverDocumentsView.kPurple;
-  static const Color kBorder = DriverDocumentsView.kBorder;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     final isUploaded = document.status != DocumentReqStatus.notUploaded;
 
     return GestureDetector(
@@ -405,14 +404,15 @@ class _DocumentCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isUploaded
                 ? document.status.color.withValues(alpha: 0.25)
-                : kBorder,
+                : p.border,
             width: 1.2,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,10 +442,10 @@ class _DocumentCard extends StatelessWidget {
                             child: RichText(
                               text: TextSpan(
                                 text: DriverL10n.localizeDocTitle(document.docType, document.title),
-                                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                                 children: document.isMandatory
-                                    ? const [TextSpan(text: ' *', style: TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.bold))]
-                                    : [],
+                                    ? [TextSpan(text: ' *', style: TextStyle(color: p.redText, fontWeight: FontWeight.bold))]
+                                    : const [],
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -455,12 +455,12 @@ class _DocumentCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: p.subtleOverlay,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               document.isMandatory ? 'mandatory'.tr : 'optional'.tr,
-                              style: const TextStyle(color: Colors.white54, fontSize: 9, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: p.textMuted, fontSize: 9, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -468,7 +468,7 @@ class _DocumentCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         DriverL10n.localizeDocCategory(document.docType, document.category),
-                        style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -507,13 +507,13 @@ class _DocumentCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                  border: Border.all(color: p.border),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.insert_drive_file_outlined, color: Colors.white54, size: 15),
+                    Icon(Icons.insert_drive_file_outlined, color: p.textMuted, size: 15),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -521,7 +521,7 @@ class _DocumentCard extends StatelessWidget {
                         children: [
                           Text(
                             document.fileName?.isNotEmpty == true ? document.fileName! : 'attached_file'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -531,7 +531,7 @@ class _DocumentCard extends StatelessWidget {
                               if (document.fileSize?.isNotEmpty == true) document.fileSize!,
                               if (document.validTillText != null) document.validTillText!,
                             ].join(' • '),
-                            style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+                            style: TextStyle(color: p.textSubtle, fontSize: 9.5),
                           ),
                         ],
                       ),
@@ -543,15 +543,15 @@ class _DocumentCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF38BDF8).withValues(alpha: 0.12),
+                          color: p.cyan.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.visibility_outlined, color: Color(0xFF38BDF8), size: 12),
+                            Icon(Icons.visibility_outlined, color: p.cyanText, size: 12),
                             const SizedBox(width: 4),
-                            Text('view_action'.tr, style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.w700)),
+                            Text('view_action'.tr, style: TextStyle(color: p.cyanText, fontSize: 10, fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
@@ -564,10 +564,10 @@ class _DocumentCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                            color: p.redPillBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 14),
+                          child: Icon(Icons.delete_outline_rounded, color: p.redText, size: 14),
                         ),
                       ),
                     ],

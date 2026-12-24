@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../../../../../data/services/fleet_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/fleet_op_palette.dart';
 
 class DepotDetailsController extends GetxController {
   final Rxn<DepotItemModel> depot = Rxn<DepotItemModel>();
@@ -94,26 +95,27 @@ class DepotDetailsController extends GetxController {
   void confirmDelete() {
     final current = depot.value;
     if (current == null) return;
+    final p = FleetOpPalette.current;
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                color: p.redPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 22),
+              child: Icon(Icons.delete_outline_rounded, color: p.red, size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'delete_depot_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -123,16 +125,16 @@ class DepotDetailsController extends GetxController {
             'name': current.name,
             'code': current.displayCode,
           }),
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: p.red,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () {

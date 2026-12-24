@@ -5,7 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_text_field.dart';
 import '../controllers/government_dashboard_controller.dart';
@@ -15,14 +15,15 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF131826),
+        backgroundColor: p.cardBg,
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 18),
           onPressed: () => Get.back(),
         ),
         title: Column(
@@ -32,8 +33,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               'gov_emergency.create_title'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -42,8 +43,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               'gov_emergency.create_subtitle'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 10,
               ),
             ),
@@ -56,9 +57,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.16),
+                color: p.redPillBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5), width: 1),
+                border: Border.all(color: p.red.withValues(alpha: 0.5), width: 1),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -66,8 +67,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFEF4444),
+                    decoration: BoxDecoration(
+                      color: p.red,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -77,8 +78,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       'gov_emergency.channel_active'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFFCA5A5),
+                      style: TextStyle(
+                        color: p.redText,
                         fontSize: 9.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -97,35 +98,35 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Hero Alert Warning Card (Matching Admin Panel GovEmergencyBroadcastPage)
-            _buildHeroWarningCard(),
+            _buildHeroWarningCard(p),
             const SizedBox(height: 20),
 
             // 2. Alert Broadcast Headline * with live /100 chars counter
-            _buildHeadlineSection(),
+            _buildHeadlineSection(p),
             const SizedBox(height: 18),
 
             // 3. Emergency Number (optional) with overlay hint
-            _buildEmergencyNumberSection(),
+            _buildEmergencyNumberSection(p),
             const SizedBox(height: 18),
 
             // 4. Severity Level (4 selectable cards matching Admin Panel)
-            _buildSeveritySection(),
+            _buildSeveritySection(p),
             const SizedBox(height: 22),
 
             // 5. Upload Creative Assets or Video URL (EmergencyCreativeEditor & Gallery)
-            _buildCreativeEditorSection(context),
+            _buildCreativeEditorSection(context, p),
             const SizedBox(height: 22),
 
             // 6. Broadcast Target Scope (All Screens vs Specific Routes & Vehicles)
-            _buildTargetScopeSection(),
+            _buildTargetScopeSection(context, p),
             const SizedBox(height: 20),
 
             // 7. Settings Toggles (Push Notification & Auto-Expire)
-            _buildSettingsToggles(context),
+            _buildSettingsToggles(context, p),
             const SizedBox(height: 26),
 
             // 8. Big Submit CTA Button with SuperAdmin note
-            _buildSubmitSection(),
+            _buildSubmitSection(p),
             const SizedBox(height: 36),
           ],
         ),
@@ -136,22 +137,22 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 1. HERO WARNING CARD
   // ==========================================
-  Widget _buildHeroWarningCard() {
+  Widget _buildHeroWarningCard(GovPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFFEF4444).withValues(alpha: 0.2),
-            const Color(0xFFEF4444).withValues(alpha: 0.06),
+            p.red.withValues(alpha: p.isDark ? 0.2 : 0.14),
+            p.red.withValues(alpha: p.isDark ? 0.06 : 0.04),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFEF4444).withValues(alpha: 0.5),
+          color: p.red.withValues(alpha: 0.5),
           width: 1.4,
         ),
       ),
@@ -162,16 +163,16 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444).withValues(alpha: 0.22),
+              color: p.red.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.6), width: 1.2),
+              border: Border.all(color: p.red.withValues(alpha: 0.6), width: 1.2),
             ),
             child: Center(
               child: SvgPicture.asset(
                 'assets/icons/active-alert.svg',
                 width: 24,
                 height: 24,
-                colorFilter: const ColorFilter.mode(Color(0xFFEF4444), BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(p.red, BlendMode.srcIn),
               ),
             ),
           ),
@@ -182,8 +183,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               children: [
                 Text(
                   'gov_emergency.high_priority_transmitter'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFFEF4444),
+                  style: TextStyle(
+                    color: p.redText,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -192,8 +193,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 const SizedBox(height: 4),
                 Text(
                   'gov_emergency.hero_warning_desc_exact'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11,
                     height: 1.35,
                   ),
@@ -209,7 +210,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 2. HEADLINE SECTION
   // ==========================================
-  Widget _buildHeadlineSection() {
+  Widget _buildHeadlineSection(GovPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -219,24 +220,24 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             Expanded(
               child: Row(
                 children: [
-                  const Icon(Icons.title_rounded, color: Color(0xFFEF4444), size: 16),
+                  Icon(Icons.title_rounded, color: p.red, size: 16),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       'gov_emergency.headline_label'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  const Text(' *', style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+                  Text(' *', style: TextStyle(color: p.red, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Obx(() => Text(
                   '${controller.headlineCharLength.value}${'gov_emergency.chars_100'.tr}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 11, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textMuted, fontSize: 11, fontFamily: 'monospace'),
                 )),
           ],
         ),
@@ -254,26 +255,26 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 3. EMERGENCY NUMBER SECTION
   // ==========================================
-  Widget _buildEmergencyNumberSection() {
+  Widget _buildEmergencyNumberSection(GovPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.phone_in_talk_rounded, color: Color(0xFFEF4444), size: 16),
+            Icon(Icons.phone_in_talk_rounded, color: p.red, size: 16),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 'gov_emergency.emergency_number_label'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(width: 4),
             Text(
               'gov_emergency.optional'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+              style: TextStyle(color: p.textMuted, fontSize: 10.5),
             ),
           ],
         ),
@@ -286,7 +287,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         const SizedBox(height: 4),
         Text(
           'gov_emergency.emergency_number_hint'.tr,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+          style: TextStyle(color: p.textMuted, fontSize: 10),
         ),
       ],
     );
@@ -295,7 +296,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 4. SEVERITY LEVEL (4 SELECTABLE CARDS)
   // ==========================================
-  Widget _buildSeveritySection() {
+  Widget _buildSeveritySection(GovPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -305,7 +306,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               'assets/icons/fleet_operator_icons/securityA.svg',
               width: 16,
               height: 16,
-              colorFilter: const ColorFilter.mode(Color(0xFFEF4444), BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(p.red, BlendMode.srcIn),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -313,7 +314,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 'gov_emergency.severity'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -330,38 +331,42 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             childAspectRatio: 1.85,
             children: [
               _buildSeverityCard(
+                p: p,
                 level: 'Critical',
                 title: 'critical'.tr,
                 desc: 'gov_emergency.full_screen_flash'.tr,
                 iconData: Icons.notifications_active_rounded,
-                iconColor: const Color(0xFFEF4444),
+                iconColor: p.redText,
                 isSelected: currentSev == 'Critical',
                 onTap: () => controller.selectedSeverity.value = 'Critical',
               ),
               _buildSeverityCard(
+                p: p,
                 level: 'High',
                 title: 'high'.tr,
                 desc: 'gov_emergency.top_banner_override'.tr,
                 iconData: Icons.warning_amber_rounded,
-                iconColor: const Color(0xFFF59E0B),
+                iconColor: p.amberText,
                 isSelected: currentSev == 'High',
                 onTap: () => controller.selectedSeverity.value = 'High',
               ),
               _buildSeverityCard(
+                p: p,
                 level: 'Medium',
                 title: 'medium'.tr,
                 desc: 'gov_emergency.ticker_scroll'.tr,
                 iconData: Icons.campaign_rounded,
-                iconColor: const Color(0xFF3B82F6),
+                iconColor: p.blueText,
                 isSelected: currentSev == 'Medium',
                 onTap: () => controller.selectedSeverity.value = 'Medium',
               ),
               _buildSeverityCard(
+                p: p,
                 level: 'Low',
                 title: 'low'.tr,
                 desc: 'gov_emergency.standard_loop'.tr,
                 iconData: Icons.info_outline_rounded,
-                iconColor: const Color(0xFF94A3B8),
+                iconColor: p.textMuted,
                 isSelected: currentSev == 'Low',
                 onTap: () => controller.selectedSeverity.value = 'Low',
               ),
@@ -373,6 +378,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   }
 
   Widget _buildSeverityCard({
+    required GovPalette p,
     required String level,
     required String title,
     required String desc,
@@ -387,12 +393,13 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? iconColor.withValues(alpha: 0.12) : AppColors.cardBg,
+          color: isSelected ? iconColor.withValues(alpha: 0.12) : p.cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? iconColor : AppColors.cardBorder,
+            color: isSelected ? iconColor : p.cardBorder,
             width: isSelected ? 1.6 : 1,
           ),
+          boxShadow: isSelected ? null : p.cardShadows,
         ),
         child: Row(
           children: [
@@ -416,7 +423,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isSelected ? iconColor : Colors.white,
+                      color: isSelected ? iconColor : p.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -424,7 +431,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   const SizedBox(height: 2),
                   Text(
                     desc,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                    style: TextStyle(color: p.textMuted, fontSize: 8.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -440,39 +447,40 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 5. UPLOAD CREATIVE ASSETS OR VIDEO URL
   // ==========================================
-  Widget _buildCreativeEditorSection(BuildContext context) {
+  Widget _buildCreativeEditorSection(BuildContext context, GovPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'gov_emergency.upload_assets_or_url'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             'gov_emergency.attach_multiple_hint'.tr,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.3),
+            style: TextStyle(color: p.textMuted, fontSize: 10, height: 1.3),
           ),
           const SizedBox(height: 14),
 
           // 5 Filter Tabs (All Creatives, Image, Video, PDF Document, URL)
-          _buildCreativeTypeFilterTabs(),
+          _buildCreativeTypeFilterTabs(p),
           const SizedBox(height: 14),
 
           // Upload Box or URL Input Box based on active tab
           Obx(() {
             if (controller.activeCreativeTab.value == 'URL') {
-              return _buildUrlInputBox();
+              return _buildUrlInputBox(p);
             } else {
-              return _buildUploadPickerBox();
+              return _buildUploadPickerBox(p);
             }
           }),
           const SizedBox(height: 16),
@@ -480,18 +488,18 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           // Attached Creative Assets Gallery
           Obx(() {
             if (controller.mediaItems.isEmpty) return const SizedBox.shrink();
-            return _buildAttachedGallery();
+            return _buildAttachedGallery(p);
           }),
 
           // Transit Screen Media Preview (16:9 Black Screen + Emergency Number Overlay)
           const SizedBox(height: 16),
-          _buildTransitScreenPreview(),
+          _buildTransitScreenPreview(p),
         ],
       ),
     );
   }
 
-  Widget _buildCreativeTypeFilterTabs() {
+  Widget _buildCreativeTypeFilterTabs(GovPalette p) {
     final tabs = [
       {'key': 'All', 'label': 'gov_emergency.all_creatives'.tr, 'icon': Icons.folder_open_rounded},
       {'key': 'Image', 'label': 'gov_emergency.type_image'.tr, 'icon': Icons.image_rounded},
@@ -517,24 +525,24 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : Colors.white.withValues(alpha: 0.06),
+                    color: isSelected ? null : p.subtleOverlay,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                      color: isSelected ? Colors.transparent : p.cardBorder,
                       width: 1,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(t['icon'] as IconData, color: isSelected ? Colors.white : Colors.white70, size: 14),
+                      Icon(t['icon'] as IconData, color: isSelected ? Colors.white : p.iconSecondary, size: 14),
                       const SizedBox(width: 6),
                       Text(
                         t['label'] as String,
                         maxLines: 1,
                         softWrap: false,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 10.5,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -550,30 +558,30 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
     );
   }
 
-  Widget _buildUrlInputBox() {
+  Widget _buildUrlInputBox(GovPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'gov_emergency.youtube_web_url_label'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: controller.mediaUrlInputController,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'gov_emergency.paste_url_ph'.tr,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
               filled: true,
-              fillColor: const Color(0xFF1E293B),
+              fillColor: p.elevatedBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             ),
@@ -609,17 +617,17 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
     );
   }
 
-  Widget _buildUploadPickerBox() {
+  Widget _buildUploadPickerBox(GovPalette p) {
     return GestureDetector(
       onTap: () => controller.pickCreativeMedia(controller.activeCreativeTab.value),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: p.subtleOverlay,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: p.borderStrong,
             width: 1.4,
           ),
         ),
@@ -629,26 +637,26 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: p.elevatedBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.cloud_upload_outlined, color: Colors.white70, size: 24),
+              child: Icon(Icons.cloud_upload_outlined, color: p.iconSecondary, size: 24),
             ),
             const SizedBox(height: 10),
             Text(
               'gov_emergency.upload_assets_multi'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
             Text(
               'gov_emergency.drag_drop_files'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+              style: TextStyle(color: p.textMuted, fontSize: 10),
             ),
             const SizedBox(height: 6),
             Text(
               'gov_emergency.upload_limits'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+              style: TextStyle(color: p.textMuted, fontSize: 8.5),
               textAlign: TextAlign.center,
             ),
           ],
@@ -660,7 +668,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // ATTACHED CREATIVE ASSETS GALLERY
   // ==========================================
-  Widget _buildAttachedGallery() {
+  Widget _buildAttachedGallery(GovPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -672,7 +680,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 '${'gov_emergency.attached_creative_assets'.tr} (${controller.mediaItems.length})',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(width: 8),
@@ -681,7 +689,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 'gov_emergency.preview_ready_badge'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF34D399), fontSize: 8.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.greenText, fontSize: 8.5, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -698,15 +706,15 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: p.subtleOverlay,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Text(
                   'gov_emergency.add_more_files'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -715,15 +723,15 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                  color: p.redPillBg,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                  border: Border.all(color: p.red.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   'gov_emergency.clear_all'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFFF87171), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.redText, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -741,10 +749,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             return Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF1E293B) : Colors.white.withValues(alpha: 0.04),
+                color: isSelected ? p.elevatedBg : p.subtleOverlay,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+                  color: isSelected ? p.blue : p.cardBorder,
                   width: isSelected ? 1.4 : 1,
                 ),
               ),
@@ -758,9 +766,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.black26,
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.cardBorder),
+                          border: Border.all(color: p.cardBorder),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: item.type == 'Image' && item.localPath != null
@@ -768,7 +776,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 File(item.localPath!),
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(Icons.image, color: Colors.white54, size: 20),
+                                    Icon(Icons.image, color: p.iconMuted, size: 20),
                               )
                             : Icon(
                                 item.type == 'Video'
@@ -777,10 +785,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                         ? Icons.picture_as_pdf_rounded
                                         : Icons.link_rounded,
                                 color: item.type == 'Video'
-                                    ? const Color(0xFF6366F1)
+                                    ? p.indigoText
                                     : item.type == 'PDF'
-                                        ? const Color(0xFFEF4444)
-                                        : const Color(0xFF3B82F6),
+                                        ? p.red
+                                        : p.blue,
                                 size: 22,
                               ),
                       ),
@@ -791,7 +799,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           children: [
                             Text(
                               item.name,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -800,13 +808,13 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                               '${GovernmentDashboardController.localizedMediaType(item.type)} · ${GovernmentDashboardController.localizedMediaSize(item.size)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                              style: TextStyle(color: p.textMuted, fontSize: 9.5),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                        icon: Icon(Icons.delete_outline_rounded, color: p.red, size: 18),
                         onPressed: () => controller.removeCreativeItem(item.id),
                         constraints: const BoxConstraints(),
                         padding: const EdgeInsets.only(left: 6),
@@ -826,7 +834,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 '${'gov_emergency.seq'.tr} ${idx + 1}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -836,12 +844,12 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                               child: TextField(
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                                 textAlign: TextAlign.center,
                                 decoration: InputDecoration(
                                   contentPadding: EdgeInsets.zero,
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: p.fieldBg,
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
                                 ),
                                 controller: TextEditingController(text: item.displayDurationSec.toString())
@@ -858,7 +866,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 'gov_emergency.sec'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                                style: TextStyle(color: p.textMuted, fontSize: 9.5),
                               ),
                             ),
                           ],
@@ -872,7 +880,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFF3B82F6) : Colors.white.withValues(alpha: 0.08),
+                              color: isSelected ? p.blue : p.subtleOverlay,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
@@ -886,7 +894,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: isSelected ? Colors.white : Colors.white70,
+                                      color: isSelected ? Colors.white : p.textSecondary,
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -911,7 +919,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // TRANSIT SCREEN MEDIA PREVIEW (16:9 Black Screen Simulator)
   // ==========================================
-  Widget _buildTransitScreenPreview() {
+  Widget _buildTransitScreenPreview(GovPalette p) {
     return Obx(() {
       final items = controller.mediaItems;
       final selectedIdx = controller.selectedPreviewIndex.value;
@@ -928,7 +936,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   'gov_emergency.media_preview_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
               ),
               if (active != null)
@@ -938,7 +946,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     ' • ${selectedIdx + 1} / ${items.length}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                    style: TextStyle(color: p.textMuted, fontSize: 10.5),
                   ),
                 ),
             ],
@@ -951,7 +959,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 1.2),
+                border: Border.all(color: p.borderStrong, width: 1.2),
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -1052,7 +1060,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 6. TARGET BROADCAST SCOPE & ROUTE PICKER
   // ==========================================
-  Widget _buildTargetScopeSection() {
+  Widget _buildTargetScopeSection(BuildContext context, GovPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1062,7 +1070,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               'assets/icons/tower.svg',
               width: 18,
               height: 18,
-              colorFilter: const ColorFilter.mode(Color(0xFFEF4444), BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(p.red, BlendMode.srcIn),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -1070,7 +1078,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 'gov_emergency.target_scope'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -1083,6 +1091,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           return Column(
             children: [
               _buildScopeOptionCard(
+                p: p,
                 title: 'gov_emergency.all_screens_opt'.tr,
                 subtitle: 'gov_emergency.all_screens_desc'.tr,
                 iconData: Icons.public_rounded,
@@ -1091,6 +1100,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               ),
               const SizedBox(height: 10),
               _buildScopeOptionCard(
+                p: p,
                 title: 'gov_emergency.location_based'.tr,
                 subtitle: 'gov_emergency.location_based_desc'.tr,
                 iconData: Icons.radar_rounded,
@@ -1111,7 +1121,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           if (controller.targetAllScreens.value) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: _buildEmergencyGeofenceSection(),
+            child: _buildEmergencyGeofenceSection(context, p),
           );
         }),
       ],
@@ -1119,6 +1129,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   }
 
   Widget _buildScopeOptionCard({
+    required GovPalette p,
     required String title,
     required String subtitle,
     required IconData iconData,
@@ -1131,12 +1142,13 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.12) : AppColors.cardBg,
+          color: isSelected ? p.redPillBg : p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? const Color(0xFFEF4444) : AppColors.cardBorder,
+            color: isSelected ? p.red : p.cardBorder,
             width: isSelected ? 1.6 : 1,
           ),
+          boxShadow: isSelected ? null : p.cardShadows,
         ),
         child: Row(
           children: [
@@ -1144,10 +1156,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
+                color: isSelected ? p.red.withValues(alpha: 0.2) : p.subtleOverlay,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(iconData, color: isSelected ? const Color(0xFFEF4444) : Colors.white70, size: 20),
+              child: Icon(iconData, color: isSelected ? p.red : p.iconSecondary, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1157,7 +1169,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   Text(
                     title,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white70,
+                      color: isSelected ? p.textPrimary : p.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1165,14 +1177,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                    style: TextStyle(color: p.textMuted, fontSize: 9.5),
                   ),
                 ],
               ),
             ),
             Icon(
               isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              color: isSelected ? const Color(0xFFEF4444) : Colors.white38,
+              color: isSelected ? p.red : p.iconMuted,
               size: 20,
             ),
           ],
@@ -1184,7 +1196,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // EMERGENCY GEOFENCE TARGETING SECTION (Location Based)
   // ==========================================
-  Widget _buildEmergencyGeofenceSection() {
+  Widget _buildEmergencyGeofenceSection(BuildContext context, GovPalette p) {
     return Obx(() {
       final preview = controller.emergencyTargetingPreview.value;
       final isLoading = controller.isLoadingEmergencyPreview.value;
@@ -1192,9 +1204,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF131826),
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1202,37 +1215,37 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             // 1. Search a location (Places search)
             Text(
               'geofence_search'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: TextField(
                 controller: controller.locationSearchController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 onChanged: (v) => controller.onLocationSearchChanged(v),
                 decoration: InputDecoration(
                   hintText: 'geofence_search_placeholder'.tr,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 12.5),
+                  prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
                   suffixIcon: Obx(() {
                     if (controller.isSearchingLocation.value) {
-                      return const Padding(
-                        padding: EdgeInsets.all(12),
+                      return Padding(
+                        padding: const EdgeInsets.all(12),
                         child: SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFEF4444)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.red),
                         ),
                       );
                     }
                     if (controller.locationSearchController.text.isNotEmpty) {
                       return IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
+                        icon: Icon(Icons.close_rounded, color: p.textMuted, size: 18),
                         onPressed: () {
                           controller.locationSearchController.clear();
                           controller.locationPredictions.clear();
@@ -1254,12 +1267,12 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               return Container(
                 margin: const EdgeInsets.only(top: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: p.elevatedBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.borderStrong),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Colors.black.withValues(alpha: p.isDark ? 0.3 : 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -1270,32 +1283,32 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   shrinkWrap: true,
                   padding: EdgeInsets.zero,
                   itemCount: places.length,
-                  separatorBuilder: (_, _) => const Divider(color: Color(0xFF334155), height: 1),
+                  separatorBuilder: (_, _) => Divider(color: p.divider, height: 1),
                   itemBuilder: (context, i) {
-                    final p = places[i];
+                    final place = places[i];
                     return InkWell(
-                      onTap: () => controller.selectPlacePrediction(p),
+                      onTap: () => controller.selectPlacePrediction(place),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         child: Row(
                           children: [
-                            const Icon(Icons.place_outlined, color: Color(0xFFF87171), size: 18),
+                            Icon(Icons.place_outlined, color: p.redText, size: 18),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    p.name,
-                                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                                    place.name,
+                                    style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  if (p.formattedAddress.isNotEmpty) ...[
+                                  if (place.formattedAddress.isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      p.formattedAddress,
-                                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                                      place.formattedAddress,
+                                      style: TextStyle(color: p.textMuted, fontSize: 11),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1319,7 +1332,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               clipBehavior: Clip.antiAlias,
               child: Obx(() {
@@ -1409,9 +1422,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1425,7 +1438,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           children: [
                             Text(
                               'geofence_radius_km'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 2),
                             Obx(() {
@@ -1433,7 +1446,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                               final km = active != null ? active.radiusKm : 2.0;
                               return Text(
                                 '${km.toStringAsFixed(1)} ${'km_short'.tr} (${active?.radiusM ?? 2000} ${'unit_m'.tr})',
-                                style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w600),
                               );
                             }),
                           ],
@@ -1484,11 +1497,11 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                     final active = controller.activeEmergencyGeofence;
                     final currentKm = active != null ? active.radiusKm : 2.0;
                     return SliderTheme(
-                      data: SliderTheme.of(Get.context!).copyWith(
+                      data: SliderTheme.of(context).copyWith(
                         trackHeight: 3,
-                        activeTrackColor: const Color(0xFFEF4444),
-                        inactiveTrackColor: const Color(0xFF334155),
-                        thumbColor: const Color(0xFFF87171),
+                        activeTrackColor: p.red,
+                        inactiveTrackColor: p.borderStrong,
+                        thumbColor: p.redText,
                         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
                       ),
                       child: Slider(
@@ -1512,9 +1525,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               final isExpanded = controller.isCoordinatesExpanded.value;
               return Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   children: [
@@ -1529,14 +1542,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                             Expanded(
                               child: Row(
                                 children: [
-                                  const Icon(Icons.pin_drop_outlined, color: AppColors.textMuted, size: 18),
+                                  Icon(Icons.pin_drop_outlined, color: p.textMuted, size: 18),
                                   const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
                                       'geofence_enter_coordinates'.tr,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                      style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                                     ),
                                   ),
                                 ],
@@ -1544,7 +1557,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                             ),
                             Icon(
                               isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                              color: AppColors.textMuted,
+                              color: p.textMuted,
                               size: 20,
                             ),
                           ],
@@ -1552,7 +1565,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       ),
                     ),
                     if (isExpanded) ...[
-                      const Divider(color: Color(0xFF1E293B), height: 1),
+                      Divider(color: p.divider, height: 1),
                       Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(
@@ -1563,10 +1576,11 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 children: [
                                   Text(
                                     'geofence_latitude'.tr,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 6),
                                   _buildCoordTextField(
+                                    p: p,
                                     controller: controller.latitudeInputController,
                                     hint: 'gov_emergency.lat_range_hint'.tr,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
@@ -1585,10 +1599,11 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 children: [
                                   Text(
                                     'geofence_longitude'.tr,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 6),
                                   _buildCoordTextField(
+                                    p: p,
                                     controller: controller.longitudeInputController,
                                     hint: 'gov_emergency.lng_range_hint'.tr,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
@@ -1620,7 +1635,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 children: [
                   Text(
                     '${'geofence_campaign_locations'.tr} (${locFences.length})',
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   if (locFences.isEmpty)
@@ -1628,14 +1643,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: p.cardBorder),
                       ),
                       child: Center(
                         child: Text(
                           'geofence_no_locations'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          style: TextStyle(color: p.textMuted, fontSize: 12),
                         ),
                       ),
                     )
@@ -1654,10 +1669,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFEF4444).withValues(alpha: 0.12) : const Color(0xFF0F172A),
+                          color: isSelected ? p.redPillBg : p.fieldBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFFEF4444) : AppColors.cardBorder,
+                            color: isSelected ? p.red : p.cardBorder,
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -1673,13 +1688,17 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   height: 26,
                                   decoration: BoxDecoration(
                                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                                    color: isSelected ? null : const Color(0xFF1E293B),
+                                    color: isSelected ? null : p.elevatedBg,
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
                                     '${index + 1}',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      color: isSelected ? Colors.white : p.textPrimary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -1690,7 +1709,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                       Text(
                                         name,
                                         style: TextStyle(
-                                          color: isSelected ? Colors.white : Colors.white70,
+                                          color: isSelected ? p.textPrimary : p.textSecondary,
                                           fontSize: 12,
                                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                         ),
@@ -1702,7 +1721,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                         fence.address.isNotEmpty
                                             ? '${fence.address} · $radiusText'
                                             : '${fence.latitude != null ? '${fence.latitude?.toStringAsFixed(4)}, ${fence.longitude?.toStringAsFixed(4)}' : 'geofence_complete_location'.tr} · $radiusText',
-                                        style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                                        style: TextStyle(color: p.textMuted, fontSize: 10.5),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -1720,14 +1739,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 16),
+                                          Icon(Icons.delete_outline_rounded, color: p.red, size: 16),
                                           const SizedBox(width: 4),
                                           Flexible(
                                             child: Text(
                                               'geofence_remove'.tr,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(color: Color(0xFFF87171), fontSize: 11, fontWeight: FontWeight.bold),
+                                              style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ],
@@ -1752,9 +1771,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF334155), width: 1),
+                border: Border.all(color: p.borderStrong, width: 1),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1765,14 +1784,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       Expanded(
                         child: Row(
                           children: [
-                            const Icon(Icons.radar_rounded, color: Color(0xFFEF4444), size: 16),
+                            Icon(Icons.radar_rounded, color: p.red, size: 16),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 'geofence_preview_title'.tr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -1786,27 +1805,27 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.elevatedBg,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.cardBorder),
+                              border: Border.all(color: p.cardBorder),
                             ),
                             child: isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 12,
                                     height: 12,
-                                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFFEF4444)),
+                                    child: CircularProgressIndicator(strokeWidth: 1.5, color: p.red),
                                   )
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.refresh_rounded, color: Color(0xFFF87171), size: 12),
+                                      Icon(Icons.refresh_rounded, color: p.redText, size: 12),
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
                                           'common.refresh'.tr,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(color: Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.redText, fontSize: 10, fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                     ],
@@ -1825,17 +1844,17 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.elevatedBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.cardBorder),
+                              border: Border.all(color: p.cardBorder),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('geofence_eligible'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                                Text('geofence_eligible'.tr, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                                 const SizedBox(height: 4),
-                                Text('${preview.eligibleDevices}', style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 15, fontWeight: FontWeight.bold)),
-                                Text('${preview.supportedDevices} ${'geofence_supported'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+                                Text('${preview.eligibleDevices}', style: TextStyle(color: p.cyanText, fontSize: 15, fontWeight: FontWeight.bold)),
+                                Text('${preview.supportedDevices} ${'geofence_supported'.tr}', style: TextStyle(color: p.textMuted, fontSize: 8.5)),
                               ],
                             ),
                           ),
@@ -1845,17 +1864,17 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.elevatedBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.cardBorder),
+                              border: Border.all(color: p.cardBorder),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('geofence_inside'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                                Text('geofence_inside'.tr, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                                 const SizedBox(height: 4),
-                                Text('${preview.insideVehicles}', style: const TextStyle(color: Color(0xFF34D399), fontSize: 15, fontWeight: FontWeight.bold)),
-                                Text('${preview.outsideVehicles} ${'geofence_outside'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5)),
+                                Text('${preview.insideVehicles}', style: TextStyle(color: p.greenText, fontSize: 15, fontWeight: FontWeight.bold)),
+                                Text('${preview.outsideVehicles} ${'geofence_outside'.tr}', style: TextStyle(color: p.textMuted, fontSize: 8.5)),
                               ],
                             ),
                           ),
@@ -1865,13 +1884,13 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
 
                     if (preview.vehicles.isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      Text('geofence_active_vehicles'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('geofence_active_vehicles'.tr, style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
                       ...preview.vehicles.take(5).map((v) => Container(
                             margin: const EdgeInsets.only(bottom: 4),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
+                              color: p.elevatedBg,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
@@ -1882,7 +1901,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                     children: [
                                       Icon(
                                         v.state == 'inside' ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                        color: v.state == 'inside' ? const Color(0xFF34D399) : AppColors.textMuted,
+                                        color: v.state == 'inside' ? p.greenText : p.textMuted,
                                         size: 13,
                                       ),
                                       const SizedBox(width: 6),
@@ -1891,7 +1910,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                           v.busNumber,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.textPrimary, fontSize: 10.5, fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                     ],
@@ -1902,7 +1921,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                   v.distanceM > 0
                                       ? 'gov_emergency.km_away'.trParams({'km': (v.distanceM / 1000).toStringAsFixed(1)})
                                       : _localizedVehicleState(v.state),
-                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                                  style: TextStyle(color: p.textMuted, fontSize: 9.5),
                                 ),
                               ],
                             ),
@@ -1915,7 +1934,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                       child: Center(
                         child: Text(
                           isLoading ? 'gov_emergency.evaluating_reach'.tr : 'gov_emergency.add_loc_refresh_preview'.tr,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                          style: TextStyle(color: p.textMuted, fontSize: 11),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -1931,6 +1950,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   }
 
   Widget _buildCoordTextField({
+    required GovPalette p,
     required TextEditingController controller,
     required String hint,
     TextInputType keyboardType = TextInputType.text,
@@ -1939,18 +1959,18 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         onChanged: onChanged,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
@@ -1961,16 +1981,17 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 7. SETTINGS TOGGLES (PUSH NOTIFICATION & AUTO-EXPIRE)
   // ==========================================
-  Widget _buildSettingsToggles(BuildContext context) {
+  Widget _buildSettingsToggles(BuildContext context, GovPalette p) {
     return Column(
       children: [
         // Push notification switch
         Obx(() => Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder, width: 1),
+                border: Border.all(color: p.cardBorder, width: 1),
+                boxShadow: p.cardShadows,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1982,6 +2003,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                           'assets/icons/fleet_operator_icons/notification.svg',
                           width: 18,
                           height: 18,
+                          colorFilter: ColorFilter.mode(p.iconSecondary, BlendMode.srcIn),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -1992,8 +2014,8 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 'gov_emergency.send_push_notification'.tr,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2003,7 +2025,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 'gov_emergency.notify_crew'.tr,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                                style: TextStyle(color: p.textMuted, fontSize: 8.5),
                               ),
                             ],
                           ),
@@ -2015,9 +2037,9 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                   Switch(
                     value: controller.sendPushNotification.value,
                     onChanged: (val) => controller.sendPushNotification.value = val,
-                    activeTrackColor: const Color(0xFFEF4444),
+                    activeTrackColor: p.red,
                     activeThumbColor: Colors.white,
-                    inactiveTrackColor: Colors.grey.shade700,
+                    inactiveTrackColor: p.isDark ? Colors.grey.shade700 : const Color(0xFFCBD5E1),
                     inactiveThumbColor: Colors.white,
                     trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
                   ),
@@ -2032,9 +2054,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder, width: 1),
+              border: Border.all(color: p.cardBorder, width: 1),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2042,7 +2065,12 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 Expanded(
                   child: Row(
                     children: [
-                      SvgPicture.asset('assets/icons/clock.svg', width: 18, height: 18),
+                      SvgPicture.asset(
+                        'assets/icons/clock.svg',
+                        width: 18,
+                        height: 18,
+                        colorFilter: ColorFilter.mode(p.iconSecondary, BlendMode.srcIn),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -2052,14 +2080,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                               'gov_emergency.auto_expire_alert'.tr,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'gov_emergency.resume_regular'.tr,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5),
+                              style: TextStyle(color: p.textMuted, fontSize: 8.5),
                             ),
                           ],
                         ),
@@ -2082,15 +2110,15 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFEF4444),
+                                style: TextStyle(
+                                  color: p.redText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
                               )),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 13),
+                        Icon(Icons.arrow_forward_ios_rounded, color: p.textMuted, size: 13),
                       ],
                     ),
                   ),
@@ -2106,7 +2134,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   // ==========================================
   // 8. SUBMIT BUTTON & PRECEDENCE FOOTNOTE
   // ==========================================
-  Widget _buildSubmitSection() {
+  Widget _buildSubmitSection(GovPalette p) {
     return Column(
       children: [
         Obx(() => Container(
@@ -2163,7 +2191,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
         const SizedBox(height: 8),
         Text(
           'gov_emergency.override_precedence_note'.tr,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+          style: TextStyle(color: p.textMuted, fontSize: 9.5),
           textAlign: TextAlign.center,
         ),
       ],
@@ -2171,13 +2199,14 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
   }
 
   void _showDurationPicker(BuildContext context) {
+    final p = context.gov;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF131826),
+          color: p.sheetBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2185,7 +2214,7 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
           children: [
             Text(
               'gov_emergency.auto_expire_alert'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 14),
             ...['2 Hours', '6 Hours', '12 Hours', '24 Hours'].map((dur) {
@@ -2193,10 +2222,10 @@ class GovCreateEmergencyView extends GetView<GovernmentDashboardController> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   GovernmentDashboardController.localizedDuration(dur),
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 ),
                 trailing: controller.autoExpireAlert.value == dur
-                    ? const Icon(Icons.check_rounded, color: Color(0xFFEF4444), size: 18)
+                    ? Icon(Icons.check_rounded, color: p.red, size: 18)
                     : null,
                 onTap: () {
                   controller.autoExpireAlert.value = dur;

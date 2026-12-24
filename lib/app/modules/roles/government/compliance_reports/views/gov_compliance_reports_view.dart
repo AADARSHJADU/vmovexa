@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../controllers/gov_compliance_reports_controller.dart';
 
@@ -10,19 +10,20 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.gov;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.cardBg,
+        backgroundColor: p.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Text(
           'gov_reports.compliance_reports'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
@@ -32,34 +33,34 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             final isRef = controller.isRefreshing.value;
             return IconButton(
               icon: isRef
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: p.iconPrimary),
                     )
-                  : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                  : Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
               onPressed: isRef ? null : () => controller.handleRefresh(),
             );
           }),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: AppColors.cardBorder, height: 1),
+          child: Container(color: p.cardBorder, height: 1),
         ),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(
+          return Center(
             child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+              valueColor: AlwaysStoppedAnimation<Color>(p.blue),
             ),
           );
         }
 
         return RefreshIndicator(
           onRefresh: () => controller.handleRefresh(),
-          color: const Color(0xFF3B82F6),
-          backgroundColor: AppColors.cardBg,
+          color: p.blue,
+          backgroundColor: p.cardBg,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -67,27 +68,27 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Header Banner
-                _buildHeaderBanner(context),
+                _buildHeaderBanner(context, p),
                 const SizedBox(height: 16),
 
                 // 2. Performance Trend Daily Bar Chart
-                _buildPerformanceTrendSection(),
+                _buildPerformanceTrendSection(p),
                 const SizedBox(height: 16),
 
                 // 3. Search and View Mode Toggle
-                _buildSearchAndControlsRow(),
+                _buildSearchAndControlsRow(p),
                 const SizedBox(height: 14),
 
                 // 4. Reports List (Card or Table)
-                _buildReportsContent(context),
+                _buildReportsContent(context, p),
                 const SizedBox(height: 16),
 
                 // 5. Pagination
-                _buildPaginationSection(),
+                _buildPaginationSection(p),
                 const SizedBox(height: 16),
 
                 // 6. Impressions by Location (from adAnalytics.advertisements)
-                _buildLocationImpressionsSection(),
+                _buildLocationImpressionsSection(p),
                 const SizedBox(height: 24),
               ],
             ),
@@ -98,13 +99,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 1. Header Banner
-  Widget _buildHeaderBanner(BuildContext context) {
+  Widget _buildHeaderBanner(BuildContext context, GovPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,8 +114,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           // Breadcrumb
           Text(
             '${'nav_government'.tr} / ${'gov_reports.breadcrumb'.tr}',
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
             ),
@@ -123,8 +125,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           // Title & Subtitle
           Text(
             'gov_reports.title'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.3,
@@ -133,8 +135,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           const SizedBox(height: 4),
           Text(
             'gov_reports.subtitle'.tr,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11,
               height: 1.3,
             ),
@@ -159,16 +161,16 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   height: 38,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
+                    border: Border.all(color: p.cardBorder, width: 1),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: validCat,
-                      dropdownColor: AppColors.cardBg,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                      dropdownColor: p.elevatedBg,
+                      icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                       items: [
                         DropdownMenuItem<String>(
                           value: 'all',
@@ -195,16 +197,16 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   height: 38,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
+                    border: Border.all(color: p.cardBorder, width: 1),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: range,
-                      dropdownColor: AppColors.cardBg,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                      dropdownColor: p.elevatedBg,
+                      icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                       items: [
                         DropdownMenuItem<String>(
                           value: '7days',
@@ -294,22 +296,22 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.black26,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder, width: 1),
+              border: Border.all(color: p.cardBorder, width: 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.table_view_rounded, color: Color(0xFF60A5FA), size: 15),
+                    Icon(Icons.table_view_rounded, color: p.blueText, size: 15),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'gov_reports.excel_campaign'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -331,17 +333,17 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                           height: 38,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
-                            color: AppColors.cardBg,
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: p.cardBorder),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               value: safeVal,
                               isExpanded: true,
-                              dropdownColor: AppColors.cardBg,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
-                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                              dropdownColor: p.elevatedBg,
+                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                               items: [
                                 DropdownMenuItem<String>(
                                   value: 'all',
@@ -374,19 +376,19 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                           height: 38,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
+                            border: Border.all(color: p.green.withValues(alpha: 0.45)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 15),
+                              Icon(Icons.download_rounded, color: p.greenText, size: 15),
                               const SizedBox(width: 5),
                               Text(
                                 'gov_analytics.export_excel'.tr,
-                                style: const TextStyle(
-                                  color: Color(0xFF34D399),
+                                style: TextStyle(
+                                  color: p.greenText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -401,8 +403,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 const SizedBox(height: 6),
                 Text(
                   'gov_reports.excel_note'.tr,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 10,
                     height: 1.3,
                   ),
@@ -416,7 +418,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 2. Performance Trend Section (DOOH Playback Telemetry)
-  Widget _buildPerformanceTrendSection() {
+  Widget _buildPerformanceTrendSection(GovPalette p) {
     return Obx(() {
       final daysTrend = controller.daysTrend;
       final maxDayCount = controller.maxDayCount;
@@ -425,9 +427,10 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,8 +445,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     children: [
                       Text(
                         'gov_reports.perf_trend'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.4,
@@ -452,8 +455,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                       const SizedBox(height: 3),
                       Text(
                         '${'gov_reports.perf_trend_sub'.tr} — $totalPlays ${'gov_reports.broadcast_plays_verified'.tr}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 10,
                         ),
                       ),
@@ -466,14 +469,12 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: totalPlays > 0
-                        ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                        : Colors.black26,
+                    color: totalPlays > 0 ? p.greenPillBg : p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: totalPlays > 0
-                          ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                          : AppColors.cardBorder,
+                          ? p.green.withValues(alpha: 0.3)
+                          : p.cardBorder,
                       width: 1,
                     ),
                   ),
@@ -482,7 +483,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                         ? 'gov_reports.verified_telemetry'.tr
                         : 'gov_reports.waiting_telemetry'.tr,
                     style: TextStyle(
-                      color: totalPlays > 0 ? const Color(0xFF34D399) : AppColors.textMuted,
+                      color: totalPlays > 0 ? p.greenText : p.textMuted,
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -498,14 +499,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Text(
                   'gov_reports.no_playback_loops'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
               )
             else
@@ -513,9 +514,9 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 height: 160,
                 padding: const EdgeInsets.fromLTRB(10, 16, 10, 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.5),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -550,7 +551,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                   Text(
                                     count > 0 ? (count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}${'unit_k_abbr'.tr}' : '${count.toInt()}') : '—',
                                     style: TextStyle(
-                                      color: count > 0 ? const Color(0xFF60A5FA) : AppColors.textMuted,
+                                      color: count > 0 ? p.blueText : p.textMuted,
                                       fontSize: isFewItems ? 9.5 : 8,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -561,7 +562,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                     height: barHeight,
                                     decoration: BoxDecoration(
                                       gradient: count > 0 ? AppTheme.primaryGradient : null,
-                                      color: count > 0 ? null : const Color(0xFF334155),
+                                      color: count > 0 ? null : p.elevatedBg,
                                       borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
                                     ),
                                   ),
@@ -571,7 +572,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: count > 0 ? Colors.white70 : AppColors.textMuted,
+                                      color: count > 0 ? p.textSecondary : p.textMuted,
                                       fontSize: isFewItems ? 9.5 : 8.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -593,13 +594,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 3. Search and View Mode Controls Row
-  Widget _buildSearchAndControlsRow() {
+  Widget _buildSearchAndControlsRow(GovPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -609,21 +611,21 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: Colors.black26,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder, width: 1),
+                border: Border.all(color: p.cardBorder, width: 1),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 18),
+                  Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
                       controller: controller.searchController,
-                      style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                      style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                       decoration: InputDecoration(
                         hintText: 'gov_reports.search_ph'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
@@ -634,7 +636,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     if (controller.searchQuery.value.isNotEmpty) {
                       return GestureDetector(
                         onTap: () => controller.searchController.clear(),
-                        child: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                        child: Icon(Icons.close_rounded, color: p.iconMuted, size: 16),
                       );
                     }
                     return const SizedBox.shrink();
@@ -651,9 +653,9 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             return Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: Colors.black26,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -663,13 +665,13 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: vm == 'card' ? const Color(0xFF3B82F6) : Colors.transparent,
+                        color: vm == 'card' ? p.blue : Colors.transparent,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Icon(
                         Icons.grid_view_rounded,
                         size: 16,
-                        color: vm == 'card' ? Colors.white : AppColors.textMuted,
+                        color: vm == 'card' ? Colors.white : p.textMuted,
                       ),
                     ),
                   ),
@@ -678,13 +680,13 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: vm == 'table' ? const Color(0xFF3B82F6) : Colors.transparent,
+                        color: vm == 'table' ? p.blue : Colors.transparent,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Icon(
                         Icons.table_rows_rounded,
                         size: 16,
-                        color: vm == 'table' ? Colors.white : AppColors.textMuted,
+                        color: vm == 'table' ? Colors.white : p.textMuted,
                       ),
                     ),
                   ),
@@ -698,7 +700,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 4. Reports Content (Card View vs Table View)
-  Widget _buildReportsContent(BuildContext context) {
+  Widget _buildReportsContent(BuildContext context, GovPalette p) {
     return Obx(() {
       final list = controller.paginatedReports;
       final vm = controller.viewMode.value;
@@ -708,9 +710,10 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+            border: Border.all(color: p.cardBorder, width: 1.2),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             children: [
@@ -718,22 +721,22 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.black26,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
-                child: const Icon(Icons.search_off_rounded, color: AppColors.textMuted, size: 24),
+                child: Icon(Icons.search_off_rounded, color: p.iconMuted, size: 24),
               ),
               const SizedBox(height: 12),
               Text(
                 'gov_reports.no_reports'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 'gov_reports.no_reports_desc'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                style: TextStyle(color: p.textSecondary, fontSize: 10),
               ),
             ],
           ),
@@ -742,16 +745,17 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
 
       if (vm == 'card') {
         return Column(
-          children: list.map((item) => _buildReportCard(item)).toList(),
+          children: list.map((item) => _buildReportCard(item, p)).toList(),
         );
       }
 
       // Table View
       return Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -764,16 +768,16 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             dataRowMinHeight: 48,
             dataRowMaxHeight: 52,
             border: TableBorder(
-              horizontalInside: BorderSide(color: AppColors.cardBorder.withValues(alpha: 0.4), width: 1),
+              horizontalInside: BorderSide(color: p.divider, width: 1),
             ),
             columns: [
-              DataColumn(label: Text('gov_reports.rank_campaign'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('gov_reports.total_scans'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('gov_reports.unique_scanners'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('gov_reports.scan_rate'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('gov_reports.avg_day'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('gov_reports.primary_location'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
-              DataColumn(label: Text('common.status'.tr.toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.rank_campaign'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.total_scans'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.unique_scanners'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.scan_rate'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.avg_day'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('gov_reports.primary_location'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('common.status'.tr.toUpperCase(), style: TextStyle(color: p.textMuted, fontSize: 9.5, fontWeight: FontWeight.bold))),
             ],
             rows: list.map((item) {
               return DataRow(
@@ -794,25 +798,25 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                             item['name']?.toString() ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${item['category']} · ${item['id']}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
+                            style: TextStyle(color: p.textMuted, fontSize: 9),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  DataCell(Text('${item['qrScans']}', style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 11, fontWeight: FontWeight.bold))),
-                  DataCell(Text('${item['unique']}', style: const TextStyle(color: Colors.white, fontSize: 11))),
-                  DataCell(Text('${item['rate']}', style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.bold))),
-                  DataCell(Text('${item['avgPerDay']}', style: const TextStyle(color: Colors.white, fontSize: 11))),
-                  DataCell(Text(item['location']?.toString() ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 10))),
-                  DataCell(_buildStatusBadge(item['rawStatus']?.toString() ?? '')),
+                  DataCell(Text('${item['qrScans']}', style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold))),
+                  DataCell(Text('${item['unique']}', style: TextStyle(color: p.textPrimary, fontSize: 11))),
+                  DataCell(Text('${item['rate']}', style: TextStyle(color: p.greenText, fontSize: 11, fontWeight: FontWeight.bold))),
+                  DataCell(Text('${item['avgPerDay']}', style: TextStyle(color: p.textPrimary, fontSize: 11))),
+                  DataCell(Text(item['location']?.toString() ?? '', style: TextStyle(color: p.textSecondary, fontSize: 10))),
+                  DataCell(_buildStatusBadge(item['rawStatus']?.toString() ?? '', p)),
                 ],
               );
             }).toList(),
@@ -822,14 +826,15 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
     });
   }
 
-  Widget _buildReportCard(Map<String, dynamic> item) {
+  Widget _buildReportCard(Map<String, dynamic> item, GovPalette p) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: InkWell(
         onTap: () {
@@ -855,19 +860,18 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                                color: p.bluePillBg,
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                                border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                               ),
                               child: Text(
                                 item['category']?.toString() ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.blueText, fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),
-
                         ],
                       ),
                       const SizedBox(height: 5),
@@ -879,7 +883,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                               item['name']?.toString() ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -889,17 +893,16 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                               item['id']?.toString() ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
+                              style: TextStyle(color: p.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
                             ),
                           ),
                         ],
                       ),
-
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                _buildStatusBadge(item['rawStatus']?.toString() ?? ''),
+                _buildStatusBadge(item['rawStatus']?.toString() ?? '', p),
               ],
             ),
             const SizedBox(height: 12),
@@ -913,10 +916,10 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               crossAxisSpacing: 6,
               childAspectRatio: 2.0,
               children: [
-                _buildMetricPill('gov_reports.total_scans'.tr, '${item['qrScans']}', const Color(0xFF3B82F6)),
-                _buildMetricPill('gov_reports.unique_scanners'.tr, '${item['unique']}', Colors.white),
-                _buildMetricPill('gov_reports.scan_rate'.tr, item['rate']?.toString() ?? '0%', const Color(0xFF10B981)),
-                _buildMetricPill('gov_reports.avg_day'.tr, '${item['avgPerDay']}', Colors.white),
+                _buildMetricPill(p, 'gov_reports.total_scans'.tr, '${item['qrScans']}', p.blueText),
+                _buildMetricPill(p, 'gov_reports.unique_scanners'.tr, '${item['unique']}', p.textPrimary),
+                _buildMetricPill(p, 'gov_reports.scan_rate'.tr, item['rate']?.toString() ?? '0%', p.greenText),
+                _buildMetricPill(p, 'gov_reports.avg_day'.tr, '${item['avgPerDay']}', p.textPrimary),
               ],
             ),
             const SizedBox(height: 12),
@@ -924,8 +927,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             // Footer: Location + Verified Telemetry
             Container(
               padding: const EdgeInsets.only(top: 8),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.cardBorder, width: 0.8)),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: p.divider, width: 0.8)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -933,14 +936,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, color: AppColors.textMuted, size: 14),
+                        Icon(Icons.location_on_outlined, color: p.iconMuted, size: 14),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             item['location']?.toString() ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                            style: TextStyle(color: p.textSecondary, fontSize: 10),
                           ),
                         ),
                       ],
@@ -953,7 +956,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                       'gov_reports.verified_telemetry'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 9.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.blueText, fontSize: 9.5, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -965,13 +968,13 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
     );
   }
 
-  Widget _buildMetricPill(String label, String value, Color valueColor) {
+  Widget _buildMetricPill(GovPalette p, String label, String value, Color valueColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder, width: 0.8),
+        border: Border.all(color: p.cardBorder, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -981,7 +984,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
             label.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textMuted, fontSize: 8.5, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
           FittedBox(
@@ -998,7 +1001,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(String status, GovPalette p) {
     final s = status.trim().toLowerCase();
     Color bg;
     Color border;
@@ -1006,49 +1009,49 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
     String label = s;
 
     if (s == 'live' || s == 'active') {
-      bg = const Color(0xFF10B981).withValues(alpha: 0.15);
-      border = const Color(0xFF10B981).withValues(alpha: 0.4);
-      textColor = const Color(0xFF34D399);
+      bg = p.greenPillBg;
+      border = p.green.withValues(alpha: 0.4);
+      textColor = p.greenText;
       label = 'common.live'.tr;
     } else if (s == 'completed') {
-      bg = const Color(0xFF3B82F6).withValues(alpha: 0.15);
-      border = const Color(0xFF3B82F6).withValues(alpha: 0.4);
-      textColor = const Color(0xFF60A5FA);
+      bg = p.bluePillBg;
+      border = p.blue.withValues(alpha: 0.4);
+      textColor = p.blueText;
       label = 'common.completed'.tr;
     } else if (s == 'approved') {
-      bg = const Color(0xFF10B981).withValues(alpha: 0.15);
-      border = const Color(0xFF10B981).withValues(alpha: 0.4);
-      textColor = const Color(0xFF34D399);
+      bg = p.greenPillBg;
+      border = p.green.withValues(alpha: 0.4);
+      textColor = p.greenText;
       label = 'common.approved'.tr;
     } else if (s == 'rejected') {
-      bg = const Color(0xFFEF4444).withValues(alpha: 0.15);
-      border = const Color(0xFFEF4444).withValues(alpha: 0.4);
-      textColor = const Color(0xFFF87171);
+      bg = p.redPillBg;
+      border = p.red.withValues(alpha: 0.4);
+      textColor = p.redText;
       label = 'gov_analytics.status_rejected'.tr;
     } else if (s == 'paused') {
-      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
-      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
-      textColor = const Color(0xFFFBBF24);
+      bg = p.amberPillBg;
+      border = p.amber.withValues(alpha: 0.4);
+      textColor = p.amberText;
       label = 'status_paused'.tr;
     } else if (s == 'scheduled') {
-      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
-      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
-      textColor = const Color(0xFFFBBF24);
+      bg = p.amberPillBg;
+      border = p.amber.withValues(alpha: 0.4);
+      textColor = p.amberText;
       label = 'status_scheduled'.tr;
     } else if (s == 'draft') {
-      bg = const Color(0xFF64748B).withValues(alpha: 0.15);
-      border = const Color(0xFF64748B).withValues(alpha: 0.4);
-      textColor = const Color(0xFF94A3B8);
+      bg = p.subtleOverlay;
+      border = p.cardBorder;
+      textColor = p.textSecondary;
       label = 'status_draft'.tr;
     } else if (s == 'pending_approval' || s == 'pending') {
-      bg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
-      border = const Color(0xFFF59E0B).withValues(alpha: 0.4);
-      textColor = const Color(0xFFFBBF24);
+      bg = p.amberPillBg;
+      border = p.amber.withValues(alpha: 0.4);
+      textColor = p.amberText;
       label = 'pending'.tr;
     } else {
-      bg = const Color(0xFF64748B).withValues(alpha: 0.15);
-      border = const Color(0xFF64748B).withValues(alpha: 0.4);
-      textColor = const Color(0xFF94A3B8);
+      bg = p.subtleOverlay;
+      border = p.cardBorder;
+      textColor = p.textSecondary;
       label = s.isEmpty ? 'wo_urgency_unknown'.tr : s.replaceAll('_', ' ');
     }
 
@@ -1071,23 +1074,24 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 6. Impressions by Location Section (from adAnalytics.advertisements)
-  Widget _buildLocationImpressionsSection() {
+  Widget _buildLocationImpressionsSection(GovPalette p) {
     return Obx(() {
       final rows = controller.locationImpressionRows;
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.2),
+          border: Border.all(color: p.cardBorder, width: 1.2),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.location_on_outlined, color: Color(0xFF60A5FA), size: 18),
+                Icon(Icons.location_on_outlined, color: p.blueText, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -1095,8 +1099,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                     children: [
                       Text(
                         'gov_reports.impressions_by_location'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1104,8 +1108,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                       const SizedBox(height: 2),
                       Text(
                         'gov_reports.impressions_by_location_sub'.tr,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 10.5,
                         ),
                       ),
@@ -1115,14 +1119,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Text(
                     '${rows.length}',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1136,7 +1140,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'gov_analytics.no_location_impressions'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 11.5),
                 ),
               )
             else
@@ -1145,9 +1149,9 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     children: [
@@ -1157,8 +1161,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                           children: [
                             Text(
                               r['locationName']?.toString() ?? '—',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1168,8 +1172,8 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                               '${r['campaignName']} · ${r['adName']}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 10.5,
                               ),
                             ),
@@ -1180,14 +1184,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.14),
+                          color: p.bluePillBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                          border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           '${r['impressions'] ?? 0}',
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
@@ -1204,7 +1208,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
   }
 
   // 5. Pagination Section
-  Widget _buildPaginationSection() {
+  Widget _buildPaginationSection(GovPalette p) {
     return Obx(() {
       final totalP = controller.totalPages;
       final currentP = controller.currentPage.value;
@@ -1215,9 +1219,10 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1),
+          border: Border.all(color: p.cardBorder, width: 1),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1227,7 +1232,7 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
                 '${'gov_reports.page'.tr} $currentP ${'gov_reports.of'.tr} $totalP ($total ${'items_suffix'.tr})',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(width: 8),
@@ -1235,14 +1240,14 @@ class GovComplianceReportsView extends GetView<GovComplianceReportsController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 22),
+                  icon: Icon(Icons.chevron_left_rounded, color: p.iconPrimary, size: 22),
                   onPressed: currentP > 1 ? () => controller.currentPage.value-- : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
                 const SizedBox(width: 14),
                 IconButton(
-                  icon: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 22),
+                  icon: Icon(Icons.chevron_right_rounded, color: p.iconPrimary, size: 22),
                   onPressed: currentP < totalP ? () => controller.currentPage.value++ : null,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

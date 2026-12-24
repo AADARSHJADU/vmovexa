@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../data/models/fleet_models.dart';
 import '../controllers/routes_list_controller.dart';
@@ -10,13 +10,14 @@ class RoutesListView extends GetView<RoutesListController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: p.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 20),
           onPressed: () => Get.back(),
         ),
         title: Column(
@@ -24,16 +25,16 @@ class RoutesListView extends GetView<RoutesListController> {
           children: [
             Text(
               'transit_routes'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               'transit_corridors_sub'.tr,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11,
               ),
             ),
@@ -41,7 +42,7 @@ class RoutesListView extends GetView<RoutesListController> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconPrimary, size: 22),
             onPressed: () => controller.fetchRoutes(),
             tooltip: 'refresh_routes_tooltip'.tr,
           ),
@@ -50,8 +51,8 @@ class RoutesListView extends GetView<RoutesListController> {
       ),
       body: RefreshIndicator(
         onRefresh: () => controller.fetchRoutes(),
-        color: const Color(0xFF6366F1),
-        backgroundColor: const Color(0xFF1E293B),
+        color: p.indigo,
+        backgroundColor: p.cardBg,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -59,23 +60,23 @@ class RoutesListView extends GetView<RoutesListController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Top Action Row
-              _buildTopBar(context),
+              _buildTopBar(context, p),
               const SizedBox(height: 16),
 
               // KPI 4-Card Strip
-              _buildStatsStrip(),
+              _buildStatsStrip(p),
               const SizedBox(height: 16),
 
               // Status Filter Tabs
-              _buildFilterTabs(),
+              _buildFilterTabs(p),
               const SizedBox(height: 12),
 
               // Search Bar
-              _buildSearchBar(),
+              _buildSearchBar(p),
               const SizedBox(height: 16),
 
               // Routes List
-              _buildRoutesList(),
+              _buildRoutesList(p),
             ],
           ),
         ),
@@ -83,13 +84,14 @@ class RoutesListView extends GetView<RoutesListController> {
     );
   }
 
-  Widget _buildTopBar(BuildContext context) {
+  Widget _buildTopBar(BuildContext context, FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -100,8 +102,8 @@ class RoutesListView extends GetView<RoutesListController> {
               children: [
                 Text(
                   'route_network'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -111,8 +113,8 @@ class RoutesListView extends GetView<RoutesListController> {
                 const SizedBox(height: 2),
                 Text(
                   'manage_corridors_sub'.tr,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 11,
                   ),
                   maxLines: 1,
@@ -166,7 +168,7 @@ class RoutesListView extends GetView<RoutesListController> {
     );
   }
 
-  Widget _buildStatsStrip() {
+  Widget _buildStatsStrip(FleetOpPalette p) {
     return Obx(() {
       return GridView.count(
         crossAxisCount: 2,
@@ -177,36 +179,40 @@ class RoutesListView extends GetView<RoutesListController> {
         childAspectRatio: 2.2,
         children: [
           _buildStatCard(
+            p,
             'total_routes'.tr,
             controller.totalRoutesCount.toString(),
             'corridors_registered'.tr,
             Icons.alt_route_rounded,
-            const Color(0xFF3B82F6),
-            const Color(0xFF3B82F6).withValues(alpha: 0.15),
+            p.blueText,
+            p.bluePillBg,
           ),
           _buildStatCard(
+            p,
             'active_lines'.tr,
             controller.activeCorridorsCount.toString(),
             'operational_corridors'.tr,
             Icons.check_circle_outline_rounded,
-            const Color(0xFF10B981),
-            const Color(0xFF10B981).withValues(alpha: 0.15),
+            p.greenText,
+            p.greenPillBg,
           ),
           _buildStatCard(
+            p,
             'pending_review'.tr,
             controller.pendingReviewCount.toString(),
             'awaiting_approval'.tr,
             Icons.hourglass_top_rounded,
-            const Color(0xFFF59E0B),
-            const Color(0xFFF59E0B).withValues(alpha: 0.15),
+            p.amberText,
+            p.amberPillBg,
           ),
           _buildStatCard(
+            p,
             'waypoints'.tr,
             controller.totalWaypointsCount.toString(),
             'total_scheduled_stops'.tr,
             Icons.pin_drop_outlined,
-            const Color(0xFF818CF8),
-            const Color(0xFF818CF8).withValues(alpha: 0.15),
+            p.indigoText,
+            p.indigoPillBg,
           ),
         ],
       );
@@ -214,6 +220,7 @@ class RoutesListView extends GetView<RoutesListController> {
   }
 
   Widget _buildStatCard(
+    FleetOpPalette p,
     String label,
     String value,
     String subtitle,
@@ -224,9 +231,10 @@ class RoutesListView extends GetView<RoutesListController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -255,8 +263,8 @@ class RoutesListView extends GetView<RoutesListController> {
                 ),
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -271,7 +279,7 @@ class RoutesListView extends GetView<RoutesListController> {
     );
   }
 
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(FleetOpPalette p) {
     final tabs = [
       {'key': 'ALL', 'label': 'all_routes'.tr},
       {'key': 'active', 'label': 'active'.tr},
@@ -294,10 +302,10 @@ class RoutesListView extends GetView<RoutesListController> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : const Color(0xFF1E293B),
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : const Color(0xFF334155),
+                      color: isSelected ? Colors.transparent : p.cardBorder,
                     ),
                     boxShadow: isSelected
                         ? [
@@ -312,7 +320,7 @@ class RoutesListView extends GetView<RoutesListController> {
                   child: Text(
                     t['label']!,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 12,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     ),
@@ -326,25 +334,25 @@ class RoutesListView extends GetView<RoutesListController> {
     });
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(FleetOpPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.inputBorder),
       ),
       child: TextField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: 'search_routes_hint'.tr,
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+          hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+          prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
           suffixIcon: Obx(() {
             return controller.searchQuery.value.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: AppColors.textMuted, size: 18),
+                    icon: Icon(Icons.clear_rounded, color: p.textMuted, size: 18),
                     onPressed: () {
                       controller.searchController.clear();
                       controller.onSearchChanged('');
@@ -359,13 +367,13 @@ class RoutesListView extends GetView<RoutesListController> {
     );
   }
 
-  Widget _buildRoutesList() {
+  Widget _buildRoutesList(FleetOpPalette p) {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Center(
+        return Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: CircularProgressIndicator(color: p.indigo),
           ),
         );
       }
@@ -377,9 +385,10 @@ class RoutesListView extends GetView<RoutesListController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             children: [
@@ -387,16 +396,16 @@ class RoutesListView extends GetView<RoutesListController> {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF334155).withValues(alpha: 0.5),
+                  color: p.fieldBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.alt_route_rounded, color: AppColors.textMuted, size: 30),
+                child: Icon(Icons.alt_route_rounded, color: p.textMuted, size: 30),
               ),
               const SizedBox(height: 12),
               Text(
                 'no_routes_found'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -406,7 +415,7 @@ class RoutesListView extends GetView<RoutesListController> {
                 controller.searchQuery.value.isNotEmpty
                     ? 'no_corridors_match_query'.trParams({'query': controller.searchQuery.value})
                     : 'create_first_route'.tr,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -462,36 +471,37 @@ class RoutesListView extends GetView<RoutesListController> {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final route = list[index];
-          return _buildRouteCard(route);
+          return _buildRouteCard(p, route);
         },
       );
     });
   }
 
-  Widget _buildRouteCard(RouteItemModel route) {
+  Widget _buildRouteCard(FleetOpPalette p, RouteItemModel route) {
     Color statusColor;
     Color statusBg;
     String statusLabel;
 
     if (route.isActive) {
-      statusColor = const Color(0xFF10B981);
-      statusBg = const Color(0xFF10B981).withValues(alpha: 0.15);
+      statusColor = p.greenText;
+      statusBg = p.greenPillBg;
       statusLabel = 'active_status_label'.tr;
     } else if (route.isPending) {
-      statusColor = const Color(0xFFF59E0B);
-      statusBg = const Color(0xFFF59E0B).withValues(alpha: 0.15);
+      statusColor = p.amberText;
+      statusBg = p.amberPillBg;
       statusLabel = 'pending_approval'.tr;
     } else {
-      statusColor = const Color(0xFFEF4444);
-      statusBg = const Color(0xFFEF4444).withValues(alpha: 0.15);
+      statusColor = p.redText;
+      statusBg = p.redPillBg;
       statusLabel = 'status_rejected'.tr;
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -510,14 +520,14 @@ class RoutesListView extends GetView<RoutesListController> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.18),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         route.displayCode,
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -528,8 +538,8 @@ class RoutesListView extends GetView<RoutesListController> {
                     Expanded(
                       child: Text(
                         route.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),
@@ -557,11 +567,11 @@ class RoutesListView extends GetView<RoutesListController> {
                       ),
                     ),
                     PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert_rounded, color: AppColors.textMuted, size: 20),
-                      color: const Color(0xFF1E293B),
+                      icon: Icon(Icons.more_vert_rounded, color: p.textMuted, size: 20),
+                      color: p.dialogBg,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Color(0xFF334155)),
+                        side: BorderSide(color: p.cardBorder),
                       ),
                       onSelected: (val) {
                         switch (val) {
@@ -587,9 +597,9 @@ class RoutesListView extends GetView<RoutesListController> {
                           value: 'view',
                           child: Row(
                             children: [
-                              const Icon(Icons.visibility_outlined, color: Colors.blueAccent, size: 16),
+                              Icon(Icons.visibility_outlined, color: p.blueText, size: 16),
                               const SizedBox(width: 8),
-                              Text('view_details_stops'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                              Text('view_details_stops'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -597,9 +607,9 @@ class RoutesListView extends GetView<RoutesListController> {
                           value: 'edit',
                           child: Row(
                             children: [
-                              const Icon(Icons.edit_outlined, color: Colors.amberAccent, size: 16),
+                              Icon(Icons.edit_outlined, color: p.amberText, size: 16),
                               const SizedBox(width: 8),
-                              Text('edit_route'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                              Text('edit_route'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -608,9 +618,9 @@ class RoutesListView extends GetView<RoutesListController> {
                             value: 'approve',
                             child: Row(
                               children: [
-                                const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 16),
+                                Icon(Icons.check_circle_outline_rounded, color: p.greenText, size: 16),
                                 const SizedBox(width: 8),
-                                Text('approve_route'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 12)),
+                                Text('approve_route'.tr, style: TextStyle(color: p.greenText, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -618,9 +628,9 @@ class RoutesListView extends GetView<RoutesListController> {
                             value: 'reject',
                             child: Row(
                               children: [
-                                const Icon(Icons.cancel_outlined, color: Color(0xFFF43F5E), size: 16),
+                                Icon(Icons.cancel_outlined, color: p.redText, size: 16),
                                 const SizedBox(width: 8),
-                                Text('reject_route'.tr, style: const TextStyle(color: Color(0xFFF43F5E), fontSize: 12)),
+                                Text('reject_route'.tr, style: TextStyle(color: p.redText, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -629,9 +639,9 @@ class RoutesListView extends GetView<RoutesListController> {
                           value: 'delete',
                           child: Row(
                             children: [
-                              const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                              Icon(Icons.delete_outline_rounded, color: p.redText, size: 16),
                               const SizedBox(width: 8),
-                              Text('delete_route'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                              Text('delete_route'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.redText, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -645,9 +655,9 @@ class RoutesListView extends GetView<RoutesListController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155).withValues(alpha: 0.5)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,8 +667,8 @@ class RoutesListView extends GetView<RoutesListController> {
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
+                            decoration: BoxDecoration(
+                              color: p.green,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -666,8 +676,8 @@ class RoutesListView extends GetView<RoutesListController> {
                           Expanded(
                             child: Text(
                               route.originDisplay,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -684,7 +694,7 @@ class RoutesListView extends GetView<RoutesListController> {
                             Container(
                               width: 1,
                               height: 14,
-                              color: const Color(0xFF475569),
+                              color: p.borderStrong,
                             ),
                           ],
                         ),
@@ -694,8 +704,8 @@ class RoutesListView extends GetView<RoutesListController> {
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEF4444),
+                            decoration: BoxDecoration(
+                              color: p.red,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -703,8 +713,8 @@ class RoutesListView extends GetView<RoutesListController> {
                           Expanded(
                             child: Text(
                               route.destinationDisplay,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -727,22 +737,22 @@ class RoutesListView extends GetView<RoutesListController> {
                     _buildMetricChip(
                       icon: Icons.straighten_rounded,
                       text: route.totalDistanceKm > 0 ? '${route.totalDistanceKm} ${'km_unit'.tr}' : '— ${'km_unit'.tr}',
-                      color: const Color(0xFF38BDF8),
+                      color: p.cyanText,
                     ),
                     _buildMetricChip(
                       icon: Icons.timer_outlined,
                       text: route.totalDurationMin > 0 ? '~${route.totalDurationMin} ${'min_short'.tr}' : '— ${'min_short'.tr}',
-                      color: const Color(0xFFA78BFA),
+                      color: p.purpleText,
                     ),
                     _buildMetricChip(
                       icon: Icons.location_on_outlined,
                       text: '${route.stopsCount} ${'stops'.tr}',
-                      color: const Color(0xFF34D399),
+                      color: p.greenText,
                     ),
                     _buildMetricChip(
                       icon: Icons.directions_bus_rounded,
                       text: '${route.assignedVehiclesCount} ${'buses'.tr}',
-                      color: const Color(0xFFFBBF24),
+                      color: p.amberText,
                     ),
                   ],
                 ),

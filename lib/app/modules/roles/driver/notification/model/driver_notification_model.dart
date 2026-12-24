@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 
 enum NotificationCategory { alert, update, system }
@@ -66,18 +67,19 @@ class DriverNotification {
   bool get isInfo => !isCritical && !isWarning;
 
   Color get severityColor {
+    final p = DriverPalette.current;
     switch (severity.toLowerCase()) {
       case 'critical':
       case 'danger':
       case 'emergency':
       case 'error':
-        return const Color(0xFFFF5252);
+        return p.red;
       case 'warning':
       case 'warn':
-        return const Color(0xFFFFA726);
+        return p.amber;
       case 'info':
       default:
-        return const Color(0xFF3F7BF5);
+        return p.blueText;
     }
   }
 

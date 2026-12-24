@@ -2,23 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/controller/report_incident_controller.dart';
 import 'package:vmovexa/app/modules/roles/driver/report/model/incident_type_model.dart';
+import 'package:vmovexa/app/modules/roles/driver/utils/driver_colors.dart';
 import '../../../../../theme/app_theme.dart';
-import 'incident_details_view.dart' show IncidentDetailsView;
 
 class IncidentSubmittedView extends GetView<ReportIncidentController> {
   const IncidentSubmittedView({super.key});
 
-  static const Color kBg = IncidentDetailsView.kBg;
-  static const Color kCardBg = IncidentDetailsView.kCardBg;
-  static const Color kFieldBg = IncidentDetailsView.kFieldBg;
-  static const Color kPurple = IncidentDetailsView.kPurple;
-  static const Color kIndigo = Color(0xFF6A5CFF);
-  static const Color kBlue = Color(0xFF3F7BF5);
-  static const Color kBorder = Color(0x14FFFFFF);
-  static const Color kGreen = Color(0xFF2ECC71);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.drv;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -26,7 +18,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
         controller.onGoToHome();
       },
       child: Scaffold(
-        backgroundColor: kBg,
+        backgroundColor: p.bg,
         body: SafeArea(
           child: Column(
             children: [
@@ -34,7 +26,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Column(
                   children: [
-                    _buildHeader(),
+                    _buildHeader(p),
                     const SizedBox(height: 18),
                     _buildStepper(),
                   ],
@@ -44,13 +36,13 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   children: [
-                    _buildSuccessBadge(),
+                    _buildSuccessBadge(p),
                     const SizedBox(height: 16),
                     Text(
                       'incident_reported_success'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
@@ -59,19 +51,19 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                     Text(
                       'thank_you_keep_ops_safe'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 18),
-                    _buildDetailsCard(),
+                    _buildDetailsCard(p),
                     const SizedBox(height: 16),
-                    _buildWhatsNextCard(),
+                    _buildWhatsNextCard(p),
                   ],
                 ),
               ),
-              _buildFooterButtons(),
+              _buildFooterButtons(p),
             ],
           ),
         ),
@@ -79,15 +71,15 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(DriverPalette p) {
     return Row(
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: controller.onGoToHome,
-          child: const Padding(
-            padding: EdgeInsets.all(4.0),
-            child: Icon(Icons.arrow_back, color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary),
           ),
         ),
         const SizedBox(width: 10),
@@ -99,8 +91,8 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                 'report_incident'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
@@ -110,7 +102,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                 'incident_submitted_success_sub'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                style: TextStyle(color: p.textMuted, fontSize: 11.5),
               ),
             ],
           ),
@@ -177,14 +169,14 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Success badge (report icon + ring + decorative dots) ----------------
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessBadge(DriverPalette p) {
     return SizedBox(
       width: 120,
       height: 120,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ..._buildDots(),
+          ..._buildDots(p),
           Container(
             width: 88,
             height: 88,
@@ -210,9 +202,9 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: kGreen,
+                color: p.green,
                 shape: BoxShape.circle,
-                border: Border.all(color: kBg, width: 2),
+                border: Border.all(color: p.bg, width: 2),
               ),
               child: const Icon(Icons.check, color: Colors.white, size: 12),
             ),
@@ -222,7 +214,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
     );
   }
 
-  List<Widget> _buildDots() {
+  List<Widget> _buildDots(DriverPalette p) {
     const positions = [
       Alignment(-0.85, -0.65),
       Alignment(0.9, -0.5),
@@ -238,7 +230,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
               width: 5,
               height: 5,
               decoration: BoxDecoration(
-                color: kBlue.withValues(alpha: 0.8),
+                color: p.blue.withValues(alpha: 0.8),
                 shape: BoxShape.circle,
               ),
             ),
@@ -248,19 +240,21 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Details card ----------------
-  Widget _buildDetailsCard() {
+  Widget _buildDetailsCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(
         () => Column(
           children: [
             _detailRow(
+              p: p,
               icon: Icons.confirmation_number_outlined,
               label: 'incident_id'.tr,
               trailing: Row(
@@ -279,26 +273,30 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
                 ],
               ),
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.calendar_today_outlined,
               label: 'date_time_label'.tr,
               value: controller.submittedOnText,
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.location_on_outlined,
               label: 'location_label'.tr,
               value: controller.locationCtrl.text,
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.warning_amber_rounded,
               label: 'incident_type_label'.tr,
               value: controller.selectedIncidentType.value.label,
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.speed_outlined,
               label: 'severity_label'.tr,
               trailing: Container(
@@ -340,10 +338,11 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
     );
   }
 
-  Widget _divider() =>
-      Divider(color: Colors.white.withValues(alpha: 0.06), height: 1);
+  Widget _divider(DriverPalette p) =>
+      Divider(color: p.divider, height: 1);
 
   Widget _detailRow({
+    required DriverPalette p,
     required IconData icon,
     required String label,
     String? value,
@@ -369,57 +368,58 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: p.textMuted, fontSize: 12),
                 ),
             trailing ?? Text(value ?? '—',
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5,
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5,
                       fontWeight: FontWeight.w600)),
               ],
             ),
           ),
-          // trailing ?? Text(value ?? '—',
-          //     style: const TextStyle(color: Colors.white, fontSize: 12.5,
-          //         fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 
   // ---------------- "What happens next?" card ----------------
-  Widget _buildWhatsNextCard() {
+  Widget _buildWhatsNextCard(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'what_happens_next'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 12),
           _nextStepRow(
+            p: p,
             icon: Icons.visibility_outlined,
             title: 'review_title'.tr,
             description: 'review_incident_team_desc'.tr,
           ),
           const SizedBox(height: 12),
           _nextStepRow(
+            p: p,
             icon: Icons.bolt_outlined,
             title: 'action_title'.tr,
             description: 'appropriate_action_desc'.tr,
           ),
           const SizedBox(height: 12),
           _nextStepRow(
+            p: p,
             icon: Icons.notifications_none_rounded,
             title: 'update_title'.tr,
             description: 'update_notified_desc'.tr,
@@ -430,6 +430,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
   }
 
   Widget _nextStepRow({
+    required DriverPalette p,
     required IconData icon,
     required String title,
     required String description,
@@ -452,8 +453,8 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -461,7 +462,7 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
               const SizedBox(height: 2),
               Text(
                 description,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ],
           ),
@@ -471,14 +472,14 @@ class IncidentSubmittedView extends GetView<ReportIncidentController> {
   }
 
   // ---------------- Footer buttons ----------------
-  Widget _buildFooterButtons() {
+  Widget _buildFooterButtons(DriverPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
-        color: kBg,
+        color: p.bg,
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          top: BorderSide(color: p.divider),
         ),
       ),
       child: Column(

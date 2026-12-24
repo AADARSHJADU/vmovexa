@@ -5,6 +5,7 @@ import '../controllers/reset_password_controller.dart';
 import '../../../../widgets/custom_back_button.dart';
 import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/custom_button.dart';
+import '../../../../widgets/theme_toggle_button.dart';
 import '../../../../theme/app_colors.dart';
 
 class ResetPasswordView extends GetView<ResetPasswordController> {
@@ -12,19 +13,21 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar with Back Button
+              // Top Bar with Back Button & Theme Toggle
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   CustomBackButton(),
+                  ThemeToggleButton(),
                 ],
               ),
               const SizedBox(height: 32),
@@ -32,8 +35,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
               // Title & Subtitle
               Text(
                 'update_password'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -42,8 +45,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
               if (controller.email.isNotEmpty)
                 RichText(
                   text: TextSpan(
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: colors.textSecondary,
                       fontSize: 14,
                       height: 1.4,
                     ),
@@ -51,8 +54,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
                       TextSpan(text: '${'enter_six_digit_otp_sent_to'.tr} '),
                       TextSpan(
                         text: controller.email,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -62,8 +65,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
               else
                 Text(
                   'enter_password'.tr,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 14,
                   ),
                 ),
@@ -94,8 +97,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
                         cooldown > 0
                             ? '${'resend_otp_in'.tr}${cooldown}s'
                             : '',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: colors.textSecondary,
                           fontSize: 13,
                         ),
                       ),
@@ -107,8 +110,8 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
                           isResending ? '...' : 'resend_code'.tr,
                           style: TextStyle(
                             color: (cooldown == 0 && !isResending)
-                                ? AppColors.textLink
-                                : AppColors.textSecondary,
+                                ? colors.textLink
+                                : colors.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -137,13 +140,13 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
               Obx(
                 () => Column(
                   children: [
-                    _buildCheckItem('req_min_8_chars'.tr, controller.hasAtLeast8Chars.value),
+                    _buildCheckItem(colors, 'req_min_8_chars'.tr, controller.hasAtLeast8Chars.value),
                     const SizedBox(height: 10),
-                    _buildCheckItem('req_one_uppercase'.tr, controller.hasUppercase.value),
+                    _buildCheckItem(colors, 'req_one_uppercase'.tr, controller.hasUppercase.value),
                     const SizedBox(height: 10),
-                    _buildCheckItem('req_one_number'.tr, controller.hasNumber.value),
+                    _buildCheckItem(colors, 'req_one_number'.tr, controller.hasNumber.value),
                     const SizedBox(height: 10),
-                    _buildCheckItem('req_one_special'.tr, controller.hasSpecialChar.value),
+                    _buildCheckItem(colors, 'req_one_special'.tr, controller.hasSpecialChar.value),
                   ],
                 ),
               ),
@@ -178,7 +181,7 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
     );
   }
 
-  Widget _buildCheckItem(String text, bool isChecked) {
+  Widget _buildCheckItem(AppColorScheme colors, String text, bool isChecked) {
     return Row(
       children: [
         Container(
@@ -186,9 +189,9 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
           height: 18,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isChecked ? AppColors.accentGreen : Colors.transparent,
+            color: isChecked ? colors.accentGreen : Colors.transparent,
             border: Border.all(
-              color: isChecked ? AppColors.accentGreen : AppColors.indicatorInactive,
+              color: isChecked ? colors.accentGreen : colors.indicatorInactive,
               width: 1.5,
             ),
           ),
@@ -196,7 +199,7 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
               ? const Icon(
                   Icons.check,
                   size: 11,
-                  color: Colors.black,
+                  color: Colors.white,
                 )
               : null,
         ),
@@ -204,7 +207,7 @@ class ResetPasswordView extends GetView<ResetPasswordController> {
         Text(
           text,
           style: TextStyle(
-            color: isChecked ? Colors.white : AppColors.textSecondary,
+            color: isChecked ? colors.textPrimary : colors.textSecondary,
             fontSize: 13,
             fontWeight: isChecked ? FontWeight.bold : FontWeight.normal,
           ),

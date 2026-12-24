@@ -1,4 +1,5 @@
 import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/modules/roles/fleet_operator/utils/fleet_op_palette.dart';
 import 'package:vmovexa/app/modules/roles/fleet_operator/utils/slot_eligibility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,15 +8,15 @@ import '../controllers/assign_driver_controller.dart';
 import '../../add_driver/controllers/add_driver_controller.dart';
 import '../../../../../widgets/custom_back_button.dart';
 import '../../../../../widgets/custom_button.dart';
-import '../../../../../theme/app_colors.dart';
 
 class AssignDriverView extends GetView<AssignDriverController> {
   const AssignDriverView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.flt;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -32,8 +33,8 @@ class AssignDriverView extends GetView<AssignDriverController> {
                   ),
                   Text(
                     'assign_driver'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -51,17 +52,17 @@ class AssignDriverView extends GetView<AssignDriverController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Vehicle Info context card
-                    _buildVehicleContextCard(),
+                    _buildVehicleContextCard(p),
                     const SizedBox(height: 24),
 
                     Text(
                       'select_driver'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'choose_available_driver_msg'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      style: TextStyle(color: p.textSecondary, fontSize: 13),
                     ),
                     const SizedBox(height: 16),
 
@@ -73,17 +74,17 @@ class AssignDriverView extends GetView<AssignDriverController> {
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             decoration: BoxDecoration(
-                              color: AppColors.inputBg,
+                              color: p.inputBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.inputBorder, width: 1.2),
+                              border: Border.all(color: p.inputBorder, width: 1.2),
                             ),
                             child: TextField(
                               controller: controller.searchController,
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              style: TextStyle(color: p.textPrimary, fontSize: 14),
                               decoration: InputDecoration(
-                                icon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 20),
+                                icon: Icon(Icons.search_rounded, color: p.textSecondary, size: 20),
                                 hintText: 'search_driver_hint'.tr,
-                                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                                hintStyle: TextStyle(color: p.textMuted, fontSize: 14),
                                 border: InputBorder.none,
                               ),
                             ),
@@ -94,12 +95,13 @@ class AssignDriverView extends GetView<AssignDriverController> {
                           height: 52,
                           width: 52,
                           decoration: BoxDecoration(
-                            color: AppColors.cardBg,
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                            border: Border.all(color: p.cardBorder, width: 1.2),
+                            boxShadow: p.cardShadows,
                           ),
                           child: IconButton(
-                            icon: const Icon(Icons.filter_list_rounded, color: Colors.white, size: 20),
+                            icon: Icon(Icons.filter_list_rounded, color: p.iconPrimary, size: 20),
                             onPressed: () {},
                           ),
                         ),
@@ -111,26 +113,29 @@ class AssignDriverView extends GetView<AssignDriverController> {
                     Obx(
                       () => Container(
                         padding: const EdgeInsets.only(bottom: 10),
-                        decoration: const BoxDecoration(
-                          border: Border(bottom: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: p.divider, width: 1.2)),
                         ),
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
                               _buildTabItem(
+                                p,
                                 '${'all'.tr} (${controller.allCount.toString().padLeft(2, '0')})',
                                 controller.selectedTab.value == 'All',
                                 () => controller.switchTab('All'),
                               ),
                               const SizedBox(width: 10),
                               _buildTabItem(
+                                p,
                                 '${'available_tab'.tr} (${controller.availableCount.toString().padLeft(2, '0')})',
                                 controller.selectedTab.value == 'Available',
                                 () => controller.switchTab('Available'),
                               ),
                               const SizedBox(width: 10),
                               _buildTabItem(
+                                p,
                                 '${'assigned_tab'.tr} (${controller.assignedCount.toString().padLeft(2, '0')})',
                                 controller.selectedTab.value == 'Assigned',
                                 () => controller.switchTab('Assigned'),
@@ -145,10 +150,10 @@ class AssignDriverView extends GetView<AssignDriverController> {
                     // Drivers List with synchronous reactive map
                     Obx(() {
                       if (controller.isLoading.value) {
-                        return const Center(
+                        return Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
-                            child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                            padding: const EdgeInsets.symmetric(vertical: 40),
+                            child: CircularProgressIndicator(color: p.indigo),
                           ),
                         );
                       }
@@ -162,13 +167,14 @@ class AssignDriverView extends GetView<AssignDriverController> {
                           padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: AppColors.cardBg,
+                            color: p.cardBg,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.cardBorder, width: 1.2),
+                            border: Border.all(color: p.cardBorder, width: 1.2),
+                            boxShadow: p.cardShadows,
                           ),
                           child: Column(
                             children: [
-                              const Icon(Icons.person_off_outlined, color: AppColors.textMuted, size: 36),
+                              Icon(Icons.person_off_outlined, color: p.textMuted, size: 36),
                               const SizedBox(height: 10),
                               Text(
                                 controller.searchPattern.value.isNotEmpty
@@ -176,7 +182,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
                                         'query': controller.searchPattern.value,
                                       })
                                     : 'eligibility.no_drivers_in_tab'.tr,
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                                style: TextStyle(color: p.textSecondary, fontSize: 13),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -186,14 +192,14 @@ class AssignDriverView extends GetView<AssignDriverController> {
 
                       return Column(
                         children: controller.filteredDrivers.map((driver) {
-                          return _buildDriverCard(driver);
+                          return _buildDriverCard(p, driver);
                         }).toList(),
                       );
                     }),
                     const SizedBox(height: 16),
 
                     // No Available Drivers prompt card / Add Driver Helper
-                    _buildNoDriversCard(),
+                    _buildNoDriversCard(p),
                     const SizedBox(height: 28),
 
                     // Confirm Assignment Button
@@ -222,13 +228,14 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildVehicleContextCard() {
+  Widget _buildVehicleContextCard(FleetOpPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,9 +247,9 @@ class AssignDriverView extends GetView<AssignDriverController> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.08),
+                  color: p.indigoPillBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.2), width: 1.2),
+                  border: Border.all(color: p.indigo.withValues(alpha: 0.25), width: 1.2),
                 ),
                 child: Center(
                   child: ShaderMask(
@@ -269,7 +276,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
                   children: [
                     Text(
                       '${'vehicle_label'.tr} ${controller.vehicleName}',
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     if (controller.vehicleStatus != null && controller.vehicleStatus!.isNotEmpty) ...[
                       const SizedBox(height: 6),
@@ -287,11 +294,11 @@ class AssignDriverView extends GetView<AssignDriverController> {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildVehicleInfoDetail('type'.tr, controller.vehicleType, _buildGradientIcon(Icons.directions_bus_outlined, size: 18)),
-              _buildDivider(),
-              _buildVehicleInfoDetail('fleet'.tr, controller.fleetName, _buildGradientIcon(Icons.business_rounded, size: 18)),
-              _buildDivider(),
-              _buildVehicleStatusDetail('status'.tr, 'active'.tr),
+              _buildVehicleInfoDetail(p, 'type'.tr, controller.vehicleType, _buildGradientIcon(Icons.directions_bus_outlined, size: 18)),
+              _buildDivider(p),
+              _buildVehicleInfoDetail(p, 'fleet'.tr, controller.fleetName, _buildGradientIcon(Icons.business_rounded, size: 18)),
+              _buildDivider(p),
+              _buildVehicleStatusDetail(p, 'status'.tr, 'active'.tr),
             ],
           ),
         ],
@@ -299,7 +306,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildTabItem(String label, bool isSelected, VoidCallback onTap) {
+  Widget _buildTabItem(FleetOpPalette p, String label, bool isSelected, VoidCallback onTap) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -313,7 +320,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
             color: isSelected ? null : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? Colors.transparent : AppColors.cardBorder,
+              color: isSelected ? Colors.transparent : p.cardBorder,
               width: 1.0,
             ),
             boxShadow: isSelected
@@ -329,7 +336,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? Colors.white : p.textSecondary,
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -339,7 +346,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildDriverCard(DriverModel driver) {
+  Widget _buildDriverCard(FleetOpPalette p, DriverModel driver) {
     return Obx(() {
       final isSelected = controller.isDriverSelected(driver);
       final elig = driver.eligibility;
@@ -349,12 +356,13 @@ class AssignDriverView extends GetView<AssignDriverController> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF6366F1).withValues(alpha: 0.12) : AppColors.cardBg,
+            color: isSelected ? p.indigoPillBg : p.cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? const Color(0xFF6366F1) : AppColors.cardBorder,
+              color: isSelected ? p.indigo : p.cardBorder,
               width: isSelected ? 1.8 : 1.2,
             ),
+            boxShadow: p.cardShadows,
           ),
           child: Material(
             color: Colors.transparent,
@@ -372,14 +380,14 @@ class AssignDriverView extends GetView<AssignDriverController> {
                           children: [
                             CircleAvatar(
                               radius: 22,
-                              backgroundColor: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                              backgroundColor: p.indigoPillBg,
                               backgroundImage: (driver.avatarUrl != null && driver.avatarUrl!.isNotEmpty)
                                   ? NetworkImage(driver.avatarUrl!)
                                   : null,
                               child: (driver.avatarUrl == null || driver.avatarUrl!.isEmpty)
                                   ? Text(
                                       driver.name.isNotEmpty ? driver.name.substring(0, 1).toUpperCase() : 'D',
-                                      style: const TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold, fontSize: 16),
+                                      style: TextStyle(color: p.purpleText, fontWeight: FontWeight.bold, fontSize: 16),
                                     )
                                   : null,
                             ),
@@ -390,9 +398,9 @@ class AssignDriverView extends GetView<AssignDriverController> {
                                 width: 10,
                                 height: 10,
                                 decoration: BoxDecoration(
-                                  color: isEligible ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                                  color: isEligible ? p.green : p.amber,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.background, width: 1.5),
+                                  border: Border.all(color: p.bg, width: 1.5),
                                 ),
                               ),
                             ),
@@ -405,21 +413,21 @@ class AssignDriverView extends GetView<AssignDriverController> {
                             children: [
                               Text(
                                 driver.name,
-                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '${driver.empId} • ${driver.dlNo}',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 '${'license_expiry'.tr}: ${driver.dlExpiry}',
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                style: TextStyle(color: p.textMuted, fontSize: 10),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -432,11 +440,11 @@ class AssignDriverView extends GetView<AssignDriverController> {
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
                               color: !isEligible
-                                  ? const Color(0xFF475569)
-                                  : (isSelected ? const Color(0xFF10B981) : const Color(0xFF8B5CF6)),
+                                  ? p.borderStrong
+                                  : (isSelected ? p.green : p.purple),
                             ),
                             backgroundColor: isSelected
-                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                                ? p.greenPillBg
                                 : Colors.transparent,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -446,7 +454,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isSelected) ...[
-                                const Icon(Icons.check, color: Color(0xFF10B981), size: 13),
+                                Icon(Icons.check, color: p.greenText, size: 13),
                                 const SizedBox(width: 4),
                               ],
                               Text(
@@ -455,8 +463,8 @@ class AssignDriverView extends GetView<AssignDriverController> {
                                     : (isSelected ? 'selected'.tr : 'assign'.tr),
                                 style: TextStyle(
                                   color: !isEligible
-                                      ? const Color(0xFF64748B)
-                                      : (isSelected ? const Color(0xFF10B981) : Colors.white),
+                                      ? p.textMuted
+                                      : (isSelected ? p.greenText : p.textPrimary),
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -472,13 +480,13 @@ class AssignDriverView extends GetView<AssignDriverController> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 14),
+                          Icon(Icons.warning_amber_rounded, color: p.amberText, size: 14),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               elig.reason!,
-                              style: const TextStyle(
-                                color: Color(0xFFFDE68A),
+                              style: TextStyle(
+                                color: p.amberText,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -497,14 +505,15 @@ class AssignDriverView extends GetView<AssignDriverController> {
     });
   }
 
-  Widget _buildNoDriversCard() {
+  Widget _buildNoDriversCard(FleetOpPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
+        border: Border.all(color: p.cardBorder, width: 1.2),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
@@ -520,12 +529,12 @@ class AssignDriverView extends GetView<AssignDriverController> {
               children: [
                 Text(
                   'no_available_drivers_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'add_driver_assign_msg'.tr,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -533,12 +542,12 @@ class AssignDriverView extends GetView<AssignDriverController> {
                     OutlinedButton(
                       onPressed: controller.goToAddDriver,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF8B5CF6)),
-                        backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: 0.05),
+                        side: BorderSide(color: p.purple),
+                        backgroundColor: p.purplePillBg,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
-                      child: Text('+ ${'add_driver'.tr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      child: Text('+ ${'add_driver'.tr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(width: 16),
                     TextButton(
@@ -552,7 +561,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
                         'skip_for_now'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF3B82F6), fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -584,7 +593,7 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildVehicleInfoDetail(String label, String value, Widget icon) {
+  Widget _buildVehicleInfoDetail(FleetOpPalette p, String label, String value, Widget icon) {
     return Expanded(
       child: Row(
         children: [
@@ -596,12 +605,12 @@ class AssignDriverView extends GetView<AssignDriverController> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                  style: TextStyle(color: p.textMuted, fontSize: 10),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -613,14 +622,14 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildVehicleStatusDetail(String label, String status) {
+  Widget _buildVehicleStatusDetail(FleetOpPalette p, String label, String status) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+            style: TextStyle(color: p.textMuted, fontSize: 10),
           ),
           const SizedBox(height: 2),
           Row(
@@ -628,12 +637,12 @@ class AssignDriverView extends GetView<AssignDriverController> {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle),
+                decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
               ),
               const SizedBox(width: 6),
               Text(
                 status,
-                style: const TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.greenText, fontSize: 11, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -642,12 +651,12 @@ class AssignDriverView extends GetView<AssignDriverController> {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(FleetOpPalette p) {
     return Container(
       height: 24,
       width: 1.2,
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      color: AppColors.cardBorder,
+      color: p.divider,
     );
   }
 }

@@ -7,8 +7,8 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vmovexa/app/modules/roles/government/utils/gov_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
@@ -541,18 +541,19 @@ class GovernmentDashboardController extends GetxController {
   Future<void> handleEndCampaign(GovCampaignModel c) async {
     final id = c.id ?? '';
     if (id.isEmpty) return;
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('gov_confirm_end_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text('gov_confirm_end_title'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
-          child: Text('gov_confirm_end_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          child: Text('gov_confirm_end_msg'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -615,27 +616,28 @@ class GovernmentDashboardController extends GetxController {
     final id = c.id ?? '';
     if (id.isEmpty) return;
     final remarksController = TextEditingController();
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('gov_reject_dialog_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text('gov_reject_dialog_title'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('gov_reject_dialog_hint'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              Text('gov_reject_dialog_hint'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
               const SizedBox(height: 12),
               TextField(
                 controller: remarksController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 maxLines: 3,
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.fieldBg,
                   hintText: 'enter_reason_hint'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                 ),
               ),
@@ -645,7 +647,7 @@ class GovernmentDashboardController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -687,18 +689,19 @@ class GovernmentDashboardController extends GetxController {
   Future<void> handleDeleteCampaign(GovCampaignModel c) async {
     final id = c.id ?? '';
     if (id.isEmpty) return;
+    final p = GovPalette.current;
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('gov_confirm_delete_title'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text('gov_confirm_delete_title'.tr, style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
-          child: Text('gov_confirm_delete_msg'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          child: Text('gov_confirm_delete_msg'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60)),
+            child: Text('Cancel'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -2370,13 +2373,14 @@ class GovernmentDashboardController extends GetxController {
     required String savedPath,
     required String fileName,
   }) {
+    final p = GovPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(22),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
         ),
         child: SafeArea(
           top: false,
@@ -2387,20 +2391,20 @@ class GovernmentDashboardController extends GetxController {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: p.greenPillBg,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                    color: p.green.withValues(alpha: 0.4),
                     width: 1.5,
                   ),
                 ),
-                child: const Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 28),
+                child: Icon(Icons.check_rounded, color: p.greenText, size: 28),
               ),
               const SizedBox(height: 14),
               Text(
                 'gov_reports.download_complete'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -2409,24 +2413,24 @@ class GovernmentDashboardController extends GetxController {
               Text(
                 'gov_reports.file_saved_downloads'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
               const SizedBox(height: 12),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.black26,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder, width: 1),
+                  border: Border.all(color: p.cardBorder, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       fileName,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -2434,7 +2438,7 @@ class GovernmentDashboardController extends GetxController {
                     const SizedBox(height: 3),
                     Text(
                       savedPath,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5),
                     ),
                   ],
                 ),
@@ -2446,13 +2450,13 @@ class GovernmentDashboardController extends GetxController {
                     child: OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: p.borderStrong),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text(
                         'gov_reports.done'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                     ),
                   ),

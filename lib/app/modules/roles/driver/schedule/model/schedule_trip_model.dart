@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/driver_colors.dart';
 
 enum ScheduleTripStatus { onDuty, pending, scheduled, completed }
 
@@ -20,13 +21,13 @@ extension ScheduleTripStatusX on ScheduleTripStatus {
   Color get color {
     switch (this) {
       case ScheduleTripStatus.onDuty:
-        return const Color(0xFF2ECC71);
+        return DriverPalette.current.green;
       case ScheduleTripStatus.pending:
-        return Colors.white54;
+        return DriverPalette.current.textMuted;
       case ScheduleTripStatus.scheduled:
         return const Color(0xFF3F7BF5);
       case ScheduleTripStatus.completed:
-        return const Color(0xFF10B981);
+        return DriverPalette.current.green;
     }
   }
 }

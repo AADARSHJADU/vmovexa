@@ -7,6 +7,7 @@ import 'package:vmovexa/app/data/services/auth_service.dart';
 import 'package:vmovexa/app/data/services/driver_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import '../../driver_dashboard/controller/driver_dashboard_controller.dart';
+import '../../utils/driver_colors.dart';
 import '../../utils/driver_l10n.dart';
 import '../model/driver_dashboard_models.dart';
 
@@ -302,8 +303,8 @@ class DriverHomeController extends GetxController {
         Get.snackbar(
           'duty_status_updated'.tr,
           isOnDuty.value ? 'on_duty'.tr : 'off_duty'.tr,
-          backgroundColor: const Color(0xFF15151F),
-          colorText: Colors.white,
+          backgroundColor: DriverPalette.current.cardBg,
+          colorText: DriverPalette.current.textPrimary,
           snackPosition: SnackPosition.BOTTOM,
           duration: const Duration(seconds: 2),
         );
@@ -311,8 +312,8 @@ class DriverHomeController extends GetxController {
         Get.snackbar(
           'error'.tr,
           response.message ?? 'update_failed'.tr,
-          backgroundColor: const Color(0xFF15151F),
-          colorText: Colors.redAccent,
+          backgroundColor: DriverPalette.current.cardBg,
+          colorText: DriverPalette.current.red,
           snackPosition: SnackPosition.BOTTOM,
         );
       }
@@ -320,8 +321,8 @@ class DriverHomeController extends GetxController {
       Get.snackbar(
         'error'.tr,
         e.toString(),
-        backgroundColor: const Color(0xFF15151F),
-        colorText: Colors.redAccent,
+        backgroundColor: DriverPalette.current.cardBg,
+        colorText: DriverPalette.current.red,
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -389,8 +390,8 @@ class DriverHomeController extends GetxController {
         'access_restricted'.tr,
         'locked_pending_approval'.tr,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF2A1C0E),
-        colorText: Colors.amber,
+        backgroundColor: DriverPalette.current.amberBannerBg,
+        colorText: DriverPalette.current.amberText,
       );
       return;
     }
@@ -407,8 +408,8 @@ class DriverHomeController extends GetxController {
         'access_restricted'.tr,
         'locked_pending_approval'.tr,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF2A1C0E),
-        colorText: Colors.amber,
+        backgroundColor: DriverPalette.current.amberBannerBg,
+        colorText: DriverPalette.current.amberText,
       );
       return;
     }
@@ -425,8 +426,8 @@ class DriverHomeController extends GetxController {
         'access_restricted'.tr,
         'locked_pending_approval'.tr,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF2A1C0E),
-        colorText: Colors.amber,
+        backgroundColor: DriverPalette.current.amberBannerBg,
+        colorText: DriverPalette.current.amberText,
       );
       return;
     }
@@ -451,8 +452,8 @@ class DriverHomeController extends GetxController {
         'access_restricted'.tr,
         'locked_pending_approval'.tr,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF2A1C0E),
-        colorText: Colors.amber,
+        backgroundColor: DriverPalette.current.amberBannerBg,
+        colorText: DriverPalette.current.amberText,
       );
       return;
     }

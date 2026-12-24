@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/fleet_service.dart';
+import 'package:vmovexa/app/theme/app_colors.dart';
 
 class LocationAutocompleteField extends StatefulWidget {
   final String label;
@@ -145,6 +146,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -161,8 +163,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFCBD5E1),
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -225,10 +227,10 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
         // Search Input Field
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: colors.inputBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: _showDropdown ? widget.accentColor : const Color(0xFF334155),
+              color: _showDropdown ? widget.accentColor : colors.inputBorder,
             ),
           ),
           child: Column(
@@ -237,10 +239,10 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
               TextField(
                 controller: widget.controller,
                 onChanged: _onQueryChanged,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: colors.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: widget.hint,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                  hintStyle: TextStyle(color: colors.textMuted, fontSize: 12),
                   prefixIcon: Icon(Icons.search_rounded, color: widget.accentColor, size: 20),
                   suffixIcon: _isLoading
                       ? Container(
@@ -254,7 +256,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                         )
                       : widget.controller.text.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, color: Color(0xFF94A3B8), size: 18),
+                              icon: Icon(Icons.clear_rounded, color: colors.iconSecondary, size: 18),
                               onPressed: () {
                                 widget.controller.clear();
                                 if (widget.addressController != null) widget.addressController!.clear();
@@ -278,18 +280,18 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
               // Predictions Dropdown List
               if (_showDropdown && _predictions.isNotEmpty) ...[
-                const Divider(height: 1, color: Color(0xFF334155)),
+                Divider(height: 1, color: colors.divider),
                 Container(
                   constraints: const BoxConstraints(maxHeight: 220),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF1E293B),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)),
+                  decoration: BoxDecoration(
+                    color: colors.cardBg,
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
                   ),
                   child: ListView.separated(
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     itemCount: _predictions.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFF334155)),
+                    separatorBuilder: (_, _) => Divider(height: 1, color: colors.divider),
                     itemBuilder: (context, index) {
                       final place = _predictions[index];
                       return ListTile(
@@ -306,8 +308,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                         ),
                         title: Text(
                           place.name,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: colors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -319,7 +321,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                           children: [
                             Text(
                               place.formattedAddress,
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              style: TextStyle(color: colors.textSecondary, fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -332,24 +334,24 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                       margin: const EdgeInsets.only(right: 4),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF334155),
+                                        color: colors.cardAltBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         place.city!,
-                                        style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9),
+                                        style: TextStyle(color: colors.textSecondary, fontSize: 9),
                                       ),
                                     ),
                                   if (place.state != null)
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF334155),
+                                        color: colors.cardAltBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         place.state!,
-                                        style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 9),
+                                        style: TextStyle(color: colors.textSecondary, fontSize: 9),
                                       ),
                                     ),
                                 ],
@@ -373,7 +375,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: colors.inputBg,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: widget.accentColor.withValues(alpha: 0.3)),
             ),
@@ -383,19 +385,19 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.latitudeLabel ?? 'Latitude', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text(widget.latitudeLabel ?? 'Latitude', style: TextStyle(color: colors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       TextField(
                         controller: widget.latController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        style: TextStyle(color: colors.textPrimary, fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'e.g. 22.7188',
-                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                          hintStyle: TextStyle(color: colors.textMuted, fontSize: 11),
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFF334155))),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFF334155))),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: colors.inputBorder)),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: colors.inputBorder)),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: widget.accentColor)),
                         ),
                       ),
@@ -407,19 +409,19 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.longitudeLabel ?? 'Longitude', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text(widget.longitudeLabel ?? 'Longitude', style: TextStyle(color: colors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       TextField(
                         controller: widget.lngController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        style: TextStyle(color: colors.textPrimary, fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'e.g. 75.8560',
-                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                          hintStyle: TextStyle(color: colors.textMuted, fontSize: 11),
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFF334155))),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFF334155))),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: colors.inputBorder)),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: colors.inputBorder)),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide(color: widget.accentColor)),
                         ),
                       ),

@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart';
 import 'package:vmovexa/app/data/models/government_models.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_l10n_helper.dart';
+import 'package:vmovexa/app/modules/roles/advertiser/utils/advertiser_palette.dart';
 import '../../../../../widgets/custom_button.dart';
 import '../controllers/create_campaign_controller.dart';
 import '../models/advertiser_ad_config.dart';
@@ -19,13 +19,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.adv;
     return Obx(() {
       if (controller.isSubmitted.value) {
         return _buildSuccessScreen();
       }
 
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: p.bg,
         body: SafeArea(
           child: Column(
             children: [
@@ -67,6 +68,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // TOP APP BAR
   // ==========================================================
   Widget _buildTopBar() {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child:
@@ -79,9 +81,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               minWidth: 36,
               minHeight: 40,
             ),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
+              color: p.iconPrimary,
               size: 20,
             ),
             onPressed: controller.previousStep,
@@ -103,8 +105,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -119,8 +121,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10.5,
                     ),
                   );
@@ -147,17 +149,15 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6)
-                            .withValues(alpha: 0.15),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: const Color(0xFF3B82F6)
-                              .withValues(alpha: 0.4),
+                          color: p.blue.withValues(alpha: 0.4),
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.refresh_rounded,
-                        color: Color(0xFF60A5FA),
+                        color: p.blueText,
                         size: 16,
                       ),
                     ),
@@ -172,17 +172,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       color: isSaved
-                          ? const Color(0xFF10B981)
-                          .withValues(alpha: 0.15)
-                          : const Color(0xFF8B5CF6)
-                          .withValues(alpha: 0.12),
+                          ? p.greenPillBg
+                          : p.violetPillBg,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSaved
-                            ? const Color(0xFF10B981)
-                            .withValues(alpha: 0.6)
-                            : const Color(0xFF8B5CF6)
-                            .withValues(alpha: 0.4),
+                            ? p.green.withValues(alpha: 0.6)
+                            : p.violet.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Icon(
@@ -190,8 +186,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                           ? Icons.check_circle_rounded
                           : Icons.save_as_outlined,
                       color: isSaved
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFF8B5CF6),
+                          ? p.green
+                          : p.violet,
                       size: 16,
                     ),
                   ),
@@ -317,6 +313,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // ==========================================================
   Widget _buildSavedDraftBanner() {
     return Obx(() {
+      final p = Get.context?.adv ?? AdvertiserPalette.current;
       if (!controller.hasSavedDraft.value || controller.isEditMode.value || controller.draftInfo.value == null) {
         return const SizedBox.shrink();
       }
@@ -329,16 +326,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         margin: const EdgeInsets.only(left: 16, right: 16, bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B).withValues(alpha: 0.9),
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: p.blue.withValues(alpha: 0.35)),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -370,16 +361,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         overflow: TextOverflow.ellipsis,
                         text: TextSpan(
                           text: '${'saved_draft_avail'.tr}: ',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
                           children: [
                             TextSpan(
                               text: campaignName,
-                              style: const TextStyle(
-                                color: Color(0xFF60A5FA),
+                              style: TextStyle(
+                                color: p.blueText,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -389,8 +380,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       const SizedBox(height: 2),
                       Text(
                         '${'last_saved_at'.tr} $savedTime · ${'ready_resume_step'.tr} $step',
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -471,24 +462,24 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 Flexible(
                   child: OutlinedButton.icon(
                     onPressed: controller.discardDraft,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
                       size: 13,
-                      color: AppColors.textMuted,
+                      color: p.textMuted,
                     ),
                     label: Text(
                       'discard_btn'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.15),
+                        color: p.cardBorder,
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
@@ -572,14 +563,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // ==========================================================
   Widget _buildStepperProgress() {
     return Obx(() {
+      final p = Get.context?.adv ?? AdvertiserPalette.current;
       final current = controller.currentStep.value;
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           children: [
@@ -601,9 +594,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: (isCompleted || isCurrent) ? AppTheme.primaryGradient : null,
-                            color: (isCompleted || isCurrent) ? null : const Color(0xFF1E293B),
+                            color: (isCompleted || isCurrent) ? null : p.elevatedBg,
                             border: Border.all(
-                              color: isCurrent ? Colors.white : (isCompleted ? Colors.transparent : AppColors.cardBorder),
+                              color: isCurrent ? p.textPrimary : (isCompleted ? Colors.transparent : p.cardBorder),
                               width: 1.5,
                             ),
                           ),
@@ -613,7 +606,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                 : Text(
                               '$stepNum',
                               style: TextStyle(
-                                color: isCurrent ? Colors.white : AppColors.textMuted,
+                                color: isCurrent ? Colors.white : p.textMuted,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -629,7 +622,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             margin: const EdgeInsets.symmetric(horizontal: 4),
                             decoration: BoxDecoration(
                               gradient: isCompleted ? AppTheme.primaryGradient : null,
-                              color: isCompleted ? null : const Color(0xFF1E293B),
+                              color: isCompleted ? null : p.elevatedBg,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -645,11 +638,11 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               children: [
                 Text(
                   '${((current - 1) / (controller.totalSteps - 1) * 100).round()}% ${'completed_pct_suffix'.tr}',
-                  style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.violetText, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   controller.stepLabels[current - 1],
-                  style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -681,6 +674,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // STEP 1: CAMPAIGN INFO & CUSTOMER DETAILS
   // ==========================================================
   Widget _buildStep1Info() {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -709,7 +703,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         // Campaign Type Tiles
         Text(
           'campaign_type_label'.tr,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Obx(() {
@@ -728,17 +722,17 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : AppColors.cardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                      color: isSelected ? Colors.transparent : p.cardBorder,
                     ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     controller.getCampaignTypeLabel(type),
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     ),
@@ -767,21 +761,22 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('objective_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text('objective_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Obx(() => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: controller.selectedObjective.value,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        style: const TextStyle(color: Colors.white, fontSize: 11),
+                        dropdownColor: p.elevatedBg,
+                        iconEnabledColor: p.iconSecondary,
+                        style: TextStyle(color: p.textPrimary, fontSize: 11),
                         items: controller.objectives.map((o) => DropdownMenuItem(value: o, child: Text(controller.getObjectiveLabel(o), maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
                         onChanged: (v) => controller.selectedObjective.value = v ?? controller.objectives.first,
                       ),
@@ -795,21 +790,22 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('campaign_category_label'.tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text('campaign_category_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Obx(() => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: p.cardBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: controller.selectedCategory.value,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        style: const TextStyle(color: Colors.white, fontSize: 11),
+                        dropdownColor: p.elevatedBg,
+                        iconEnabledColor: p.iconSecondary,
+                        style: TextStyle(color: p.textPrimary, fontSize: 11),
                         items: controller.categories.map((c) => DropdownMenuItem(value: c, child: Text(controller.getCategoryLabel(c), maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
                         onChanged: (v) => controller.selectedCategory.value = v ?? 'Retail',
                       ),
@@ -828,9 +824,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B).withValues(alpha: 0.5),
+            color: p.cardAltBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.4)),
+            border: Border.all(color: p.blue.withValues(alpha: 0.35)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -853,12 +849,12 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: [
                         Text(
                           'customer_client_details_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'customer_client_details_sub'.tr,
-                          style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10),
+                          style: TextStyle(color: p.blueSoftText, fontSize: 10),
                         ),
                       ],
                     ),
@@ -921,6 +917,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // STEP 2: CREATIVE ASSETS & VIDEO URL
   // ==========================================================
   Widget _buildStep2Creative({int adIndex = 0}) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     final ad = controller.adConfigs[adIndex];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -958,16 +955,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: isSelected ? AppTheme.primaryGradient : null,
-                      color: isSelected ? null : AppColors.cardBg,
+                      color: isSelected ? null : p.cardBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: isSelected ? Colors.transparent : AppColors.cardBorder),
+                      border: Border.all(color: isSelected ? Colors.transparent : p.cardBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(icon, color: isSelected ? Colors.white : AppColors.textMuted, size: 14),
+                        Icon(icon, color: isSelected ? Colors.white : p.textMuted, size: 14),
                         const SizedBox(width: 6),
-                        Text(label, style: TextStyle(color: isSelected ? Colors.white : AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+                        Text(label, style: TextStyle(color: isSelected ? Colors.white : p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
@@ -984,9 +981,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             return Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -999,29 +997,29 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
                       ),
                       const SizedBox(width: 8),
-                      Text('youtube_video_url_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text('youtube_video_url_title'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                       const Spacer(),
                       if (ad.detectedYtId.value.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                          child: Text('${'detected_label'.tr} (${ad.detectedYtId.value})', style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                          decoration: BoxDecoration(color: p.greenPillBg, borderRadius: BorderRadius.circular(6)),
+                          child: Text('${'detected_label'.tr} (${ad.detectedYtId.value})', style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.bold)),
                         ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: ad.youtubeUrlController,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'youtube_url_or_hint'.tr,
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
                       filled: true,
-                      fillColor: const Color(0xFF0F172A),
+                      fillColor: p.fieldBg,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.violet)),
                     ),
                   ),
                   if (ad.ytThumbnailUrl.value.isNotEmpty) ...[
@@ -1052,22 +1050,23 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           return Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder, style: BorderStyle.solid),
+              border: Border.all(color: p.cardBorder, style: BorderStyle.solid),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               children: [
-                const Icon(Icons.cloud_upload_outlined, color: Color(0xFF8B5CF6), size: 40),
+                Icon(Icons.cloud_upload_outlined, color: p.violet, size: 40),
                 const SizedBox(height: 10),
                 Text(
                   'browse_creative_from_device'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'media_supported_specs'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 ),
                 const SizedBox(height: 16),
                 Wrap(
@@ -1119,9 +1118,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(
-                          color: AppColors.cardBorder,
+                        foregroundColor: p.textPrimary,
+                        side: BorderSide(
+                          color: p.cardBorder,
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1149,9 +1148,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(
-                          color: AppColors.cardBorder,
+                        foregroundColor: p.textPrimary,
+                        side: BorderSide(
+                          color: p.cardBorder,
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1173,7 +1172,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         // Attached Creatives List
         Text(
           'attached_creatives_title'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Obx(() {
@@ -1181,13 +1180,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               alignment: Alignment.center,
               child: Text('no_creatives_attached_msg'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11), textAlign: TextAlign.center),
+                  style: TextStyle(color: p.textMuted, fontSize: 11), textAlign: TextAlign.center),
             );
           }
 
@@ -1201,9 +1200,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   children: [
@@ -1211,7 +1211,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                        color: p.violetPillBg,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -1220,7 +1220,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             : (item.type == 'PDF'
                                 ? Icons.picture_as_pdf_rounded
                                 : (item.type == 'URL' ? Icons.play_circle_outline_rounded : Icons.image_rounded)),
-                        color: const Color(0xFF8B5CF6),
+                        color: p.violet,
                         size: 20,
                       ),
                     ),
@@ -1229,14 +1229,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(item.name, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 2),
-                          Text('${AdvertiserL10n.mediaType(item.type)} • ${AdvertiserL10n.mediaSize(item.size)} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                          Text('${AdvertiserL10n.mediaType(item.type)} • ${AdvertiserL10n.mediaSize(item.size)} • ${item.durationSec}${'seconds_suffix_s'.tr}', style: TextStyle(color: p.textMuted, fontSize: 10)),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                      icon: Icon(Icons.delete_outline_rounded, color: p.red, size: 18),
                       onPressed: () => controller.removeCreativeItem(item.id, adIndex: adIndex),
                     ),
                   ],
@@ -1263,106 +1263,117 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         const SizedBox(height: 14),
 
         // Base Airtime Fee Input
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('base_airtime_fee_label'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: controller.baseAmountController,
-                keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  prefixText: '₹ ',
-                  prefixStyle: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 18, fontWeight: FontWeight.bold),
-                  filled: true,
-                  fillColor: const Color(0xFF0F172A),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                ),
-                onChanged: (_) => controller.breakdownItems.refresh(),
+        Builder(
+          builder: (ctx) {
+            final p = ctx.adv;
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: p.cardBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
-              const SizedBox(height: 10),
-              // Quick Tax Calculation Buttons
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: controller.applyAutoCgst,
-                    icon: const Icon(Icons.percent_rounded, size: 14, color: Color(0xFF8B5CF6)),
-                    label: Text('auto_cgst_9_btn'.tr, style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 11, fontWeight: FontWeight.bold)),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF8B5CF6)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  Text('base_airtime_fee_label'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: controller.baseAmountController,
+                    keyboardType: TextInputType.number,
+                    style: TextStyle(color: p.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+                    decoration: InputDecoration(
+                      prefixText: '₹ ',
+                      prefixStyle: TextStyle(color: p.violet, fontSize: 18, fontWeight: FontWeight.bold),
+                      filled: true,
+                      fillColor: p.fieldBg,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                     ),
+                    onChanged: (_) => controller.breakdownItems.refresh(),
                   ),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: controller.applyAutoIgst,
-                    icon: const Icon(Icons.percent_rounded, size: 14, color: Color(0xFF38BDF8)),
-                    label: Text('auto_igst_18_btn'.tr, style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold)),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF38BDF8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                  const SizedBox(height: 10),
+                  // Quick Tax Calculation Buttons
+                  Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: controller.applyAutoCgst,
+                        icon: Icon(Icons.percent_rounded, size: 14, color: p.violet),
+                        label: Text('auto_cgst_9_btn'.tr, style: TextStyle(color: p.violet, fontSize: 11, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: p.violet),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: controller.applyAutoIgst,
+                        icon: Icon(Icons.percent_rounded, size: 14, color: p.blueText),
+                        label: Text('auto_igst_18_btn'.tr, style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: p.blue),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            );
+          },
         ),
         const SizedBox(height: 16),
 
         // Dynamic Line Item Builder
 
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'itemized_line_items_title'.tr,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
+        Builder(
+          builder: (ctx) {
+            final p = ctx.adv;
+            return Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'itemized_line_items_title'.tr,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            TextButton.icon(
-              onPressed: controller.addBreakdownItem,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: const Icon(
-                Icons.add_rounded,
-                size: 16,
-                color: Color(0xFF8B5CF6),
-              ),
-              label: Text(
-                'add_line_item_btn'.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF8B5CF6),
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 6),
+                TextButton.icon(
+                  onPressed: controller.addBreakdownItem,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: Icon(
+                    Icons.add_rounded,
+                    size: 16,
+                    color: p.violet,
+                  ),
+                  label: Text(
+                    'add_line_item_btn'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.violet,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
         /*Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1378,17 +1389,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         const SizedBox(height: 6),
 
         Obx(() {
+          final p = Get.context?.adv ?? AdvertiserPalette.current;
           if (controller.breakdownItems.isEmpty) {
             return Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: p.cardBorder),
               ),
               alignment: Alignment.center,
               child: Text('no_line_items_msg'.tr,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5), textAlign: TextAlign.center),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5), textAlign: TextAlign.center),
             );
           }
 
@@ -1398,15 +1410,17 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             itemCount: controller.breakdownItems.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
+              final p = Get.context?.adv ?? AdvertiserPalette.current;
               final item = controller.breakdownItems[index];
               final isTax = item.type == 'tax' || item.key.startsWith('GST_');
 
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1423,22 +1437,23 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             children: [
                               Text(
                                 'item_label'.tr,
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: p.fieldBg,
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppColors.cardBorder),
+                                  border: Border.all(color: p.cardBorder),
                                 ),
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
                                     value: item.key,
                                     isExpanded: true,
-                                    dropdownColor: const Color(0xFF1E293B),
-                                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                                    dropdownColor: p.elevatedBg,
+                                    iconEnabledColor: p.iconSecondary,
+                                    style: TextStyle(color: p.textPrimary, fontSize: 11),
                                     items: [
                                       if (!const [
                                         'GST_CGST',
@@ -1478,25 +1493,26 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             children: [
                               Text(
                                 'type_label'.tr,
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: p.fieldBg,
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppColors.cardBorder),
+                                  border: Border.all(color: p.cardBorder),
                                 ),
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
                                     value: item.type,
                                     isExpanded: true,
-                                    dropdownColor: const Color(0xFF1E293B),
+                                    dropdownColor: p.elevatedBg,
+                                    iconEnabledColor: p.iconSecondary,
                                     style: TextStyle(
                                       color: item.type == 'discount'
-                                          ? const Color(0xFF34D399)
-                                          : (item.type == 'tax' ? const Color(0xFFFBBF24) : const Color(0xFF60A5FA)),
+                                          ? p.greenText
+                                          : (item.type == 'tax' ? p.amberText : p.blueText),
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1518,7 +1534,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
 
                         // Delete Action Button
                         IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
+                          icon: Icon(Icons.delete_outline_rounded, color: p.red, size: 20),
                           onPressed: () => controller.removeBreakdownItem(item.id),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 36),
@@ -1537,21 +1553,21 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('description'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                              Text('description'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
                               const SizedBox(height: 4),
                               TextFormField(
                                 key: ValueKey('lbl_${item.id}_${item.key}'),
                                 initialValue: item.label,
                                 onChanged: (v) => controller.updateBreakdownItemLabel(item.id, v),
-                                style: const TextStyle(color: Colors.white, fontSize: 11),
+                                style: TextStyle(color: p.textPrimary, fontSize: 11),
                                 decoration: InputDecoration(
                                   hintText: 'description'.tr,
-                                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                                  hintStyle: TextStyle(color: p.textMuted, fontSize: 10),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: p.fieldBg,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
+                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.cardBorder)),
                                 ),
                               ),
                             ],
@@ -1568,7 +1584,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('amount_inr'.tr, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                                  Text('amount_inr'.tr, style: TextStyle(color: p.textMuted, fontSize: 10)),
                                   if (isTax)
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -1578,11 +1594,11 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                                              color: p.violetPillBg,
                                               borderRadius: BorderRadius.circular(4),
-                                              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.4)),
+                                              border: Border.all(color: p.violet.withValues(alpha: 0.4)),
                                             ),
-                                            child: const Text('9%', style: TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold)),
+                                            child: Text('9%', style: TextStyle(color: p.violetText, fontSize: 9, fontWeight: FontWeight.bold)),
                                           ),
                                         ),
                                         const SizedBox(width: 4),
@@ -1591,11 +1607,11 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                                              color: p.violetPillBg,
                                               borderRadius: BorderRadius.circular(4),
-                                              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.4)),
+                                              border: Border.all(color: p.violet.withValues(alpha: 0.4)),
                                             ),
-                                            child: const Text('18%', style: TextStyle(color: Color(0xFFC084FC), fontSize: 9, fontWeight: FontWeight.bold)),
+                                            child: Text('18%', style: TextStyle(color: p.violetText, fontSize: 9, fontWeight: FontWeight.bold)),
                                           ),
                                         ),
                                       ],
@@ -1612,32 +1628,32 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                   final val = double.tryParse(v) ?? 0.0;
                                   controller.updateBreakdownItemAmount(item.id, val);
                                 },
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
                                 decoration: InputDecoration(
                                   prefixText: '₹ ',
-                                  prefixStyle: const TextStyle(
-                                    color: Color(0xFF8B5CF6),
+                                  prefixStyle: TextStyle(
+                                    color: p.violet,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
                                   hintText: '0',
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: p.fieldBg,
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                     vertical: 10,
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(color: AppColors.cardBorder),
+                                    borderSide: BorderSide(color: p.cardBorder),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(color: AppColors.cardBorder),
+                                    borderSide: BorderSide(color: p.cardBorder),
                                   ),
                                 ),
                               ),
@@ -1658,12 +1674,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         // FINAL INVOICE SUMMARY CARD (Matching Admin Panel)
         // ==========================================================
         Obx(() {
+          final p = Get.context?.adv ?? AdvertiserPalette.current;
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.4)),
+              border: Border.all(color: p.violet.withValues(alpha: 0.4)),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1705,8 +1723,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         'final_invoice_summary_title'.tr,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.3,
@@ -1720,25 +1738,25 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                        color: p.greenPillBg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                          color: p.green.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.fiber_manual_record,
-                            color: Color(0xFF10B981),
+                            color: p.green,
                             size: 8,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             'live_calculation_badge'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF34D399),
+                            style: TextStyle(
+                              color: p.greenText,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1761,8 +1779,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   final isDiscount = item.type == 'discount';
                   final isTax = item.type == 'tax';
                   final color = isDiscount
-                      ? const Color(0xFF34D399)
-                      : (isTax ? const Color(0xFFFBBF24) : const Color(0xFF60A5FA));
+                      ? p.greenText
+                      : (isTax ? p.amberText : p.blueText);
                   final prefix = isDiscount ? '- ' : '+ ';
 
                   return _buildSummaryLine(
@@ -1772,16 +1790,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   );
                 }),
 
-                const Divider(color: Color(0xFF334155), height: 16),
+                Divider(color: p.divider, height: 16),
 
                 // Subtotal Net
                 _buildSummaryLine(
                   'subtotal_net_label'.tr,
                   '₹ ${NumberFormat('#,##,###').format(controller.subtotalNet)}',
-                  color: Colors.white,
+                  color: p.textPrimary,
                 ),
 
-                const Divider(color: Color(0xFF475569), height: 18, thickness: 1.5),
+                Divider(color: p.borderStrong, height: 18, thickness: 1.5),
 
                 // Highlighted Final Total Amount
                 Row(
@@ -1792,7 +1810,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: [
                         Text(
                           'total_payable_amount_label'.tr,
-                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.4),
+                          style: TextStyle(color: p.greenText, fontSize: 12.5, fontWeight: FontWeight.bold, letterSpacing: 0.4),
                         ),
                         const SizedBox(height: 2),
                         // Text(
@@ -1804,7 +1822,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     ),
                     Text(
                       '₹ ${NumberFormat('#,##,###').format(controller.finalTotalAmount)}',
-                      style: const TextStyle(color: Color(0xFF10B981), fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.greenText, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                     ),
                   ],
                 ),
@@ -1814,19 +1832,19 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.cardBorder),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.bolt_rounded, color: Color(0xFFF59E0B), size: 16),
+                      Icon(Icons.bolt_rounded, color: p.amber, size: 16),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           '${'invoice_notice_text'.tr} (₹ ${NumberFormat('#,##,###').format(controller.finalTotalAmount)})',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, height: 1.3),
+                          style: TextStyle(color: p.textMuted, fontSize: 9.5, height: 1.3),
                         ),
                       ),
                     ],
@@ -1847,12 +1865,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ),
         const SizedBox(height: 10),
 
-        Container(
+        Builder(
+          builder: (ctx) {
+            final p = ctx.adv;
+            return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1864,20 +1886,20 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: p.greenPillBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                      border: Border.all(color: p.green.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.fiber_manual_record, color: Color(0xFF10B981), size: 10),
+                        Icon(Icons.fiber_manual_record, color: p.green, size: 10),
                         const SizedBox(width: 4),
-                        Text('active_dynamic_qr_badge'.tr, style: const TextStyle(color: Color(0xFF10B981), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                        Text('active_dynamic_qr_badge'.tr, style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
-                  Obx(() => Text(controller.qrCodeId.value, style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace'))),
+                  Obx(() => Text(controller.qrCodeId.value, style: TextStyle(color: p.violet, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace'))),
                 ],
               ),
               const SizedBox(height: 14),
@@ -1893,7 +1915,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
+                        color: Colors.black.withValues(alpha: p.isDark ? 0.2 : 0.08),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -1955,9 +1977,9 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1967,10 +1989,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: [
                         Text(
                           'tracking_gateway_url_label'.tr,
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.copy_rounded, color: Color(0xFF8B5CF6), size: 15),
+                          icon: Icon(Icons.copy_rounded, color: p.violet, size: 15),
                           onPressed: controller.copyTrackingGatewayUrl,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
@@ -1981,7 +2003,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 2),
                     Obx(() => Text(
                       controller.trackingGatewayUrl,
-                      style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                     )),
                     ValueListenableBuilder<TextEditingValue>(
                       valueListenable: controller.qrRedirectUrlController,
@@ -1994,14 +2016,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Divider(
-                                  color: Color(0xFF1E293B),
+                                Divider(
+                                  color: p.divider,
                                   height: 10,
                                 ),
                                 Text(
                                   'landing_target_preview_label'.tr,
-                                  style: const TextStyle(
-                                    color: AppColors.textMuted,
+                                  style: TextStyle(
+                                    color: p.textMuted,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -2009,8 +2031,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                 const SizedBox(height: 1),
                                 Text(
                                   landing,
-                                  style: const TextStyle(
-                                    color: Color(0xFF34D399),
+                                  style: TextStyle(
+                                    color: p.greenText,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
                                     fontFamily: 'monospace',
@@ -2068,10 +2090,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: controller.shareQrCode,
-                      icon: const Icon(Icons.share_rounded, size: 14, color: Colors.white),
-                      label: Text('share_qr_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      icon: Icon(Icons.share_rounded, size: 14, color: p.iconPrimary),
+                      label: Text('share_qr_btn'.tr, style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.bold)),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: p.cardBorder),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
@@ -2081,10 +2103,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: controller.downloadQrCode,
-                      icon: const Icon(Icons.file_download_outlined, size: 14, color: Color(0xFF8B5CF6)),
-                      label: Text('download_qr_btn'.tr, style: const TextStyle(color: Color(0xFF8B5CF6), fontSize: 11, fontWeight: FontWeight.bold)),
+                      icon: Icon(Icons.file_download_outlined, size: 14, color: p.violet),
+                      label: Text('download_qr_btn'.tr, style: TextStyle(color: p.violet, fontSize: 11, fontWeight: FontWeight.bold)),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF8B5CF6)),
+                        side: BorderSide(color: p.violet),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
@@ -2094,6 +2116,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               ),
             ],
           ),
+            );
+          },
         ),
       ],
     );
@@ -2227,26 +2251,31 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
         ),
         if (controller.deliveryMode.value == 'geofence') ...[
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E3A8A).withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline_rounded, color: Color(0xFF60A5FA), size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'geofence_workflow'.tr,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4),
-                  ),
+          Builder(
+            builder: (ctx) {
+              final p = ctx.adv;
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: p.bluePillBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                 ),
-              ],
-            ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: p.blueText, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'geofence_workflow'.tr,
+                        style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ],
@@ -2257,11 +2286,12 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // BOTTOM NAVIGATION & SUBMIT BAR
   // ==========================================================
   Widget _buildBottomActionBar() {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: AppColors.cardBg,
-        border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1.2)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(top: BorderSide(color: p.cardBorder, width: 1.2)),
       ),
       child: Obx(() {
         final current = controller.currentStep.value;
@@ -2276,11 +2306,11 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 child: OutlinedButton(
                   onPressed: isSubmitting ? null : controller.previousStep,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: p.cardBorder),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  child: Text('back_step_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                  child: Text('back_step_btn'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                 ),
               ),
             if (current > 1) const SizedBox(width: 10),
@@ -2303,6 +2333,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // SUCCESS SCREEN (Matching CampaignSuccessPage)
   // ==========================================================
   Widget _buildSuccessScreen() {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     final created = controller.createdCampaign.value;
     final campaignCode = (created?.code != null && created!.code!.trim().isNotEmpty)
         ? created.code!.trim()
@@ -2310,7 +2341,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     final submittedStr = AdvertiserL10n.formatDate(DateTime.now());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -2330,13 +2361,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               const SizedBox(height: 20),
               Text(
                 'campaign_submitted_title'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 'campaign_submitted_desc'.tr,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -2345,9 +2376,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2356,8 +2388,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       children: [
                         Text(
                           campaignCode,
-                          style: const TextStyle(
-                            color: Color(0xFF8B5CF6),
+                          style: TextStyle(
+                            color: p.violet,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -2374,22 +2406,22 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                               duration: const Duration(seconds: 2),
                             );
                           },
-                          child: const Icon(Icons.copy_rounded, size: 15, color: Color(0xFF8B5CF6)),
+                          child: Icon(Icons.copy_rounded, size: 15, color: p.violet),
                         ),
                       ],
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        color: p.amberPillBg,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                        border: Border.all(color: p.amber.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         'status_under_review'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.amberText, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -2401,9 +2433,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   children: [
@@ -2440,14 +2473,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 onPressed: controller.resetForm,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 48),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: p.cardBorder),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 child: Text(
                   'create_another_campaign_btn'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -2461,12 +2494,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   // HELPER REUSABLE WIDGETS
   // ==========================================================
   Widget _buildSectionHeader(String title, String subtitle) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+        Text(title, style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
         const SizedBox(height: 2),
-        Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+        Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 11)),
       ],
     );
   }
@@ -2478,25 +2512,26 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
   }) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
+        Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
-          style: const TextStyle(color: Colors.white, fontSize: 12),
+          style: TextStyle(color: p.textPrimary, fontSize: 12),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
             filled: true,
-            fillColor: const Color(0xFF0F172A),
+            fillColor: p.fieldBg,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF8B5CF6))),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.violet)),
           ),
         ),
       ],
@@ -2509,12 +2544,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     required String title,
     required List<Map<String, String>> items,
   }) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2526,8 +2563,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -2539,8 +2576,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 child: Text(
                   'edit'.tr,
                   maxLines: 1,
-                  style: const TextStyle(
-                    color: Color(0xFF8B5CF6),
+                  style: TextStyle(
+                    color: p.violet,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -2558,7 +2595,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               ),
             ],
           ),*/
-          const Divider(color: Color(0xFF334155), height: 14),
+          Divider(color: p.divider, height: 14),
           Column(
             children: items.map((it) {
               return Padding(
@@ -2570,8 +2607,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       flex: 2,
                       child: Text(
                         it['label'] ?? '',
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 10.5,
                         ),
                         maxLines: 1,
@@ -2585,8 +2622,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         it['value']?.isNotEmpty == true
                             ? it['value']!
                             : '–',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),
@@ -2621,13 +2658,14 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   }
 
   Widget _buildSummaryLine(String label, String value, {Color? color}) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-          Text(value, style: TextStyle(color: color ?? Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+          Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11)),
+          Text(value, style: TextStyle(color: color ?? p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -2638,6 +2676,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   }
 
   Widget _buildStep2AdsAndTargeting(BuildContext context) {
+    final p = context.adv;
     return Obx(() => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2650,7 +2689,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             // Screen Booking Mode
             Text(
               'screen_booking_mode'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
@@ -2742,9 +2781,10 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2754,13 +2794,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         Expanded(
                           child: Text(
                             'advertisement_numbered'.trParams({'num': '${index + 1}'}),
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ),
                         if (controller.adConfigs.length > 1)
                           IconButton(
                             onPressed: () => controller.removeAdvertisement(index),
-                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                            icon: Icon(Icons.delete_outline, color: p.red, size: 20),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                           ),
@@ -2769,14 +2809,15 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     const SizedBox(height: 10),
                     TextField(
                       controller: ad.nameController,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                       decoration: InputDecoration(
                         hintText: 'advertisement_name_hint'.tr,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                        prefixIcon: const Icon(Icons.campaign_outlined, color: AppColors.textMuted, size: 18),
+                        hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+                        prefixIcon: Icon(Icons.campaign_outlined, color: p.iconMuted, size: 18),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        fillColor: p.fieldBg,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2784,7 +2825,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Screen Checkboxes
                     Text(
                       'target_screens'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -2795,12 +2836,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                         return FilterChip(
                           label: Text(
                             AdvertiserAdConfig.localizedScreenPosition(pos),
-                            style: const TextStyle(fontSize: 11),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isChecked ? p.blueText : p.textSecondary,
+                              fontWeight: isChecked ? FontWeight.bold : FontWeight.normal,
+                            ),
                           ),
                           selected: isChecked,
                           onSelected: (_) => controller.toggleAdScreen(index, pos),
-                          selectedColor: const Color(0xFF3B82F6).withValues(alpha: 0.25),
-                          checkmarkColor: const Color(0xFF60A5FA),
+                          backgroundColor: p.fieldBg,
+                          selectedColor: p.bluePillBg,
+                          checkmarkColor: p.blueText,
+                          side: BorderSide(color: isChecked ? p.blue : p.cardBorder),
                         );
                       }).toList(),
                     ),
@@ -2809,7 +2856,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Media Playlist
                     Text(
                       'media_playlist_subtitle'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     _buildStep2Creative(adIndex: index),
@@ -2818,7 +2865,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Geo-fenced Locations
                     Text(
                       'geofenced_eligible_title'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     CampaignGeofenceWidget(
@@ -2850,20 +2897,22 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Schedule & Operational Conditions
                     Text(
                       'schedule_operational_cond'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       initialValue: ad.scheduleType.value,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      dropdownColor: p.elevatedBg,
+                      iconEnabledColor: p.iconSecondary,
+                      style: TextStyle(color: p.textPrimary, fontSize: 12),
                       decoration: InputDecoration(
                         labelText: 'schedule_type_label'.tr,
-                        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        fillColor: p.fieldBg,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                       ),
                       items: [
                         DropdownMenuItem(value: 'slot', child: Text('exact_time_slot'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -2878,14 +2927,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       DropdownButtonFormField<String>(
                         initialValue: ad.shift.value,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        dropdownColor: p.elevatedBg,
+                        iconEnabledColor: p.iconSecondary,
+                        style: TextStyle(color: p.textPrimary, fontSize: 12),
                         decoration: InputDecoration(
                           labelText: 'vehicle_shift_label'.tr,
-                          labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                          labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                           filled: true,
-                          fillColor: const Color(0xFF0F172A),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          fillColor: p.fieldBg,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                         ),
                         items: AdvertiserAdConfig.operationalShifts
                             .map((s) => DropdownMenuItem(
@@ -2925,26 +2976,26 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E3A8A).withValues(alpha: 0.25),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.45)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.35)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'effective_airtime_caps'.tr,
-                            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.blueText, fontSize: 9.5, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             ad.localizedEffectiveAirtimeDisplay,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                           ),
                           if (ad.scheduleType.value == 'shift')
                             Text(
                               ad.selectedShiftDef.localizedLabel,
-                              style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10),
+                              style: TextStyle(color: p.blueSoftText, fontSize: 10),
                             ),
                         ],
                       ),
@@ -2982,7 +3033,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Active Days (Sun..Sat)
                     Text(
                       'active_days'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -2998,10 +3049,11 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
+                                  color: isActive ? null : p.fieldBg,
                                   gradient: isActive ? AppTheme.primaryGradient : null,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: AppColors.cardBorder,
+                                    color: isActive ? Colors.transparent : p.cardBorder,
                                   ),
                                 ),
                                 child: Text(
@@ -3009,7 +3061,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: isActive ? Colors.white : AppColors.textMuted,
+                                    color: isActive ? Colors.white : p.textMuted,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -3025,7 +3077,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     // Rotation & Fallback Rules
                     Text(
                       'rotation_fallback_rules'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -3034,14 +3086,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                           child: DropdownButtonFormField<String>(
                             initialValue: ad.priority.value,
                             isExpanded: true,
-                            dropdownColor: const Color(0xFF1E293B),
-                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            dropdownColor: p.elevatedBg,
+                            iconEnabledColor: p.iconSecondary,
+                            style: TextStyle(color: p.textPrimary, fontSize: 12),
                             decoration: InputDecoration(
                               labelText: 'campaign_priority_label'.tr,
-                              labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                              labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                               filled: true,
-                              fillColor: const Color(0xFF0F172A),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              fillColor: p.fieldBg,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                             ),
                             items: [
                               DropdownMenuItem(value: 'low', child: Text('priority_low_short'.tr)),
@@ -3062,17 +3116,18 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                               FilteringTextInputFormatter.digitsOnly,
                               _MaxIntInputFormatter(10),
                             ],
-                            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                            style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                             onChanged: (v) {
                               final parsed = int.tryParse(v) ?? 1;
                               ad.rotationWeight.value = parsed.clamp(1, 10);
                             },
                             decoration: InputDecoration(
                               labelText: 'rotation_weight_range_label'.tr,
-                              labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                              labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                               filled: true,
-                              fillColor: const Color(0xFF0F172A),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              fillColor: p.fieldBg,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                             ),
                           ),
                         ),
@@ -3082,14 +3137,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                     DropdownButtonFormField<String>(
                       initialValue: ad.fallbackBehavior.value,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      dropdownColor: p.elevatedBg,
+                      iconEnabledColor: p.iconSecondary,
+                      style: TextStyle(color: p.textPrimary, fontSize: 12),
                       decoration: InputDecoration(
                         labelText: 'outside_zone_gps_label'.tr,
-                        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        labelStyle: TextStyle(color: p.textSecondary, fontSize: 11),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        fillColor: p.fieldBg,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: p.cardBorder)),
                       ),
                       items: [
                         DropdownMenuItem(value: 'pause', child: Text('fallback_pause_ad'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -3110,30 +3167,31 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
   }
 
   Widget _buildAdAvailabilityBox(AdvertiserAdConfig ad, int index) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     final st = ad.availabilityStatus.value;
-    Color borderColor = AppColors.cardBorder;
-    Color bgColor = const Color(0xFF0F172A);
-    Color badgeColor = const Color(0xFF64748B);
+    Color borderColor = p.cardBorder;
+    Color bgColor = p.fieldBg;
+    Color badgeColor = p.textMuted;
     String badgeLabel = 'details_required_badge'.tr;
     if (st == 'checking') {
-      borderColor = const Color(0xFF3B82F6).withValues(alpha: 0.6);
-      bgColor = const Color(0xFF1E3A8A).withValues(alpha: 0.2);
-      badgeColor = const Color(0xFF3B82F6);
+      borderColor = p.blue.withValues(alpha: 0.5);
+      bgColor = p.bluePillBg;
+      badgeColor = p.blueText;
       badgeLabel = 'checking_live_badge'.tr;
     } else if (st == 'available') {
-      borderColor = const Color(0xFF10B981).withValues(alpha: 0.6);
-      bgColor = const Color(0xFF064E3B).withValues(alpha: 0.25);
-      badgeColor = const Color(0xFF10B981);
+      borderColor = p.green.withValues(alpha: 0.5);
+      bgColor = p.greenPillBg;
+      badgeColor = p.greenText;
       badgeLabel = 'available'.tr;
     } else if (st == 'conflict') {
-      borderColor = const Color(0xFFEF4444).withValues(alpha: 0.7);
-      bgColor = const Color(0xFF7F1D1D).withValues(alpha: 0.25);
-      badgeColor = const Color(0xFFEF4444);
+      borderColor = p.red.withValues(alpha: 0.55);
+      bgColor = p.redPillBg;
+      badgeColor = p.redText;
       badgeLabel = 'conflict_found_badge'.tr;
     } else if (st == 'error') {
-      borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.6);
-      bgColor = const Color(0xFF78350F).withValues(alpha: 0.2);
-      badgeColor = const Color(0xFFF59E0B);
+      borderColor = p.amber.withValues(alpha: 0.5);
+      bgColor = p.amberPillBg;
+      badgeColor = p.amberText;
       badgeLabel = 'check_unavailable_badge'.tr;
     }
 
@@ -3153,16 +3211,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
               Expanded(
                 child: Text(
                   'real_time_availability_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.2),
+                  color: badgeColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: badgeColor.withValues(alpha: 0.5)),
+                  border: Border.all(color: badgeColor.withValues(alpha: 0.45)),
                 ),
                 child: Text(
                   badgeLabel,
@@ -3174,7 +3232,7 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
           const SizedBox(height: 6),
           Text(
             ad.availabilityMessage.value,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+            style: TextStyle(color: p.textSecondary, fontSize: 11),
           ),
           const SizedBox(height: 8),
           Align(
@@ -3184,8 +3242,8 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
                   ? null
                   : () => controller.checkAdAvailability(index),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF3B82F6)),
+                foregroundColor: p.blueText,
+                side: BorderSide(color: p.blue),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -3204,25 +3262,27 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3B82F6).withValues(alpha: 0.18) : AppColors.cardBg,
+          color: isSelected ? p.bluePillBg : p.cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF3B82F6) : AppColors.cardBorder,
+            color: isSelected ? p.blue : p.cardBorder,
             width: isSelected ? 1.5 : 1,
           ),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+            Text(title, style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
             const SizedBox(height: 3),
-            Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+            Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 10)),
           ],
         ),
       ),
@@ -3246,12 +3306,13 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
     bool showClockIcon = false,
     bool showCalendarIcon = false,
   }) {
+    final p = Get.context?.adv ?? AdvertiserPalette.current;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: p.cardBorder),
       ),
       child: Row(
         children: [
@@ -3259,16 +3320,16 @@ class CreateCampaignView extends GetView<CreateCampaignController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5)),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textMuted, fontSize: 9.5)),
                 const SizedBox(height: 3),
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
           if (showClockIcon)
-            const Icon(Icons.access_time_rounded, color: Color(0xFF60A5FA), size: 15)
+            Icon(Icons.access_time_rounded, color: p.blueText, size: 15)
           else if (showCalendarIcon)
-            const Icon(Icons.calendar_today_rounded, color: Color(0xFF60A5FA), size: 14),
+            Icon(Icons.calendar_today_rounded, color: p.blueText, size: 14),
         ],
       ),
     );
