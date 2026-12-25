@@ -1,65 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/connectivity_troubleshooting_controller.dart';
 
 class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootingController> {
   const ConnectivityTroubleshootingView({super.key});
 
-  // Dark Theme Colors
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kCardBorder = Color(0x1AFFFFFF);
-  static const Color kFieldBg = Color(0xFF1C1C28);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kEmerald = Color(0xFF10B981);
-  static const Color kEmeraldText = Color(0xFF34D399);
-  static const Color kEmeraldBg = Color(0x2610B981);
-  static const Color kAmber = Color(0xFFF59E0B);
-  static const Color kAmberText = Color(0xFFFBBF24);
-  static const Color kAmberBg = Color(0x26F59E0B);
-  static const Color kRed = Color(0xFFEF4444);
-  static const Color kRedText = Color(0xFFF87171);
-  static const Color kRedBg = Color(0x26EF4444);
-  static const Color kBlue = Color(0xFF3B82F6);
-  static const Color kBlueBg = Color(0x263B82F6);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.selectedDevice.value == null) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: kPurple),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.purple),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
+                  color: p.purple,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.loadDevices,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
                     children: [
-                      _buildTargetUnitCard(context),
+                      _buildTargetUnitCard(context, p),
                       const SizedBox(height: 18),
-                      _buildMatrixHeader(),
+                      _buildMatrixHeader(p),
                       const SizedBox(height: 10),
-                      _buildConnectivityMatrixGrid(),
+                      _buildConnectivityMatrixGrid(p),
                       const SizedBox(height: 20),
-                      _buildTroubleshootingActionsSection(),
+                      _buildTroubleshootingActionsSection(p),
                       const SizedBox(height: 20),
-                      _buildResolutionResultCard(),
+                      _buildResolutionResultCard(p),
                     ],
                   ),
                 );
@@ -75,7 +59,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // Header with Breadcrumb & Link to Full Diagnostics
   // =====================================================================
 
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -84,9 +68,9 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
           children: [
             GestureDetector(
               onTap: controller.onBackPressed,
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Colors.white70,
+                color: p.iconSecondary,
                 size: 16,
               ),
             ),
@@ -95,8 +79,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
             Flexible(
               child: Text(
                 'technician'.tr,
-                style: const TextStyle(
-                  color: Colors.white54,
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -105,10 +89,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
               ),
             ),
 
-            const Text(
+            Text(
               '  /  ',
               style: TextStyle(
-                color: Colors.white24,
+                color: p.textFaint,
                 fontSize: 12,
               ),
             ),
@@ -116,8 +100,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
             Expanded(
               child: Text(
                 'connectivity_troubleshooting'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -140,8 +124,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                 children: [
                   Text(
                     'connectivity_troubleshooting'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
@@ -154,8 +138,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
 
                   Text(
                     'connectivity_troubleshooting_desc'.tr,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       height: 1.35,
@@ -178,17 +162,18 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kCardBorder),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'diagnostics'.tr,
-                      style: const TextStyle(
-                        color: kPurple,
+                      style: TextStyle(
+                        color: p.purpleText,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -196,9 +181,9 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(width: 3),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
-                      color: kPurple,
+                      color: p.purpleText,
                       size: 13,
                     ),
                   ],
@@ -214,7 +199,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // Selected Target Unit Info Card + Device Switcher
   // =====================================================================
-  Widget _buildTargetUnitCard(BuildContext context) {
+  Widget _buildTargetUnitCard(BuildContext context, TechPalette p) {
     return Obx(() {
       final dev = controller.selectedDevice.value;
       final isOnline = controller.isOnline;
@@ -222,9 +207,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kCardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,8 +223,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                     'target_unit_details'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white38,
+                    style: TextStyle(
+                      color: p.textSubtle,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
@@ -253,9 +239,9 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: kFieldBg,
+                      color: p.fieldBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: kPurple.withValues(alpha: 0.4)),
+                      border: Border.all(color: p.purple.withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -265,11 +251,11 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                             'switch_device'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: kPurple, fontSize: 10.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: p.purpleText, fontSize: 10.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: kPurple, size: 14),
+                        Icon(Icons.keyboard_arrow_down_rounded, color: p.purpleText, size: 14),
                       ],
                     ),
                   ),
@@ -282,10 +268,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                 Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: kPurple.withValues(alpha: 0.15),
+                    color: p.purplePillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.wifi_tethering_rounded, color: kPurple, size: 20),
+                  child: Icon(Icons.wifi_tethering_rounded, color: p.purpleText, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -299,8 +285,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                               dev?.boxId.isNotEmpty == true ? dev!.boxId : (dev?.displayId ?? '—'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                                 fontFamily: 'monospace',
@@ -312,10 +298,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: isOnline ? kEmeraldBg : kRedBg,
+                              color: isOnline ? p.greenPillBg : p.redPillBg,
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(
-                                color: isOnline ? kEmerald.withValues(alpha: 0.3) : kRed.withValues(alpha: 0.3),
+                                color: isOnline ? p.green.withValues(alpha: 0.3) : p.red.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
@@ -325,7 +311,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                   width: 5,
                                   height: 5,
                                   decoration: BoxDecoration(
-                                    color: isOnline ? kEmerald : kRed,
+                                    color: isOnline ? p.greenText : p.redText,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -335,7 +321,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                       ? (dev.isOnline ? 'online'.tr.toUpperCase() : 'offline'.tr.toUpperCase())
                                       : 'offline'.tr.toUpperCase(),
                                   style: TextStyle(
-                                    color: isOnline ? kEmeraldText : kRedText,
+                                    color: isOnline ? p.greenText : p.redText,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -350,7 +336,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                         '${'vehicle'.tr} ${dev?.vehicleRegistration ?? '—'} · MAC: ${dev?.mac.isNotEmpty == true ? dev!.mac : "—"}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: p.textMuted, fontSize: 11),
                       ),
                     ],
                   ),
@@ -366,12 +352,12 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // Connectivity Matrix Header
   // =====================================================================
-  Widget _buildMatrixHeader() {
+  Widget _buildMatrixHeader(TechPalette p) {
     return Row(
       children: [
         Text(
           'connectivity_status_matrix'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+          style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ],
     );
@@ -380,7 +366,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // 4 Connectivity Matrix Cards (Matching TechConnectivityPage)
   // =====================================================================
-  Widget _buildConnectivityMatrixGrid() {
+  Widget _buildConnectivityMatrixGrid(TechPalette p) {
     return Obx(() {
       final dev = controller.selectedDevice.value;
       final tele = controller.telemetry.value;
@@ -424,7 +410,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                 ? (test.isHealthy ? 'healthy'.tr : TechnicianL10n.displayConnectivityStatus(test.status))
                 : (isOnline ? 'healthy'.tr : 'offline'.tr),
             isOk: test?.isHealthy ?? isOnline,
-            statusColor: kBlue,
+            statusColor: p.blueText,
             primaryText: test?.timestamp.isNotEmpty == true ? test!.timestamp : 'today_just_now'.tr,
             secondaryText: test != null
                 ? '${test.latency} ${'ms_unit'.tr} · ${test.packetLoss}% ${'loss_text'.tr}'
@@ -438,18 +424,18 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // Troubleshooting Actions Section (Test Connection & Reconnect)
   // =====================================================================
-  Widget _buildTroubleshootingActionsSection() {
+  Widget _buildTroubleshootingActionsSection(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'troubleshooting_actions'.tr,
-          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+          style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 2),
         Text(
           'run_troubleshooting_scripts_desc'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+          style: TextStyle(color: p.textMuted, fontSize: 11.5),
         ),
         const SizedBox(height: 12),
         Obx(
@@ -458,7 +444,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
               // Action 1: Test Network Latency
               _ActionCard(
                 icon: Icons.speed_rounded,
-                iconColor: kEmerald,
+                iconColor: p.greenText,
                 title: 'test_network_latency'.tr,
                 subtitle: 'ping_gateway_dns_desc'.tr,
                 isLoading: controller.isTestingConnection.value,
@@ -470,7 +456,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
               // Action 2: Force Reconnect / Renew DHCP
               _ActionCard(
                 icon: Icons.restart_alt_rounded,
-                iconColor: kPurple,
+                iconColor: p.purpleText,
                 title: 'force_reconnect_dhcp'.tr,
                 subtitle: 'cycle_cellular_modem_desc'.tr,
                 isLoading: controller.isReconnecting.value,
@@ -487,21 +473,22 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // =====================================================================
   // Resolution / Status Result Card (Matching TechConnectivityPage)
   // =====================================================================
-  Widget _buildResolutionResultCard() {
+  Widget _buildResolutionResultCard(TechPalette p) {
     return Obx(() {
       final test = controller.latestTest.value;
       if (test == null) {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kCardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Center(
             child: Text(
               'no_conn_tests_recorded'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: TextStyle(color: p.textSubtle, fontSize: 12),
             ),
           ),
         );
@@ -510,9 +497,9 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kEmeraldBg,
+          color: p.greenPillBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kEmerald.withValues(alpha: 0.35)),
+          border: Border.all(color: p.green.withValues(alpha: 0.35)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,10 +507,10 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kEmerald.withValues(alpha: 0.2),
+                color: p.green.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle_rounded, color: kEmeraldText, size: 20),
+              child: Icon(Icons.check_circle_rounded, color: p.greenText, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -532,8 +519,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                 children: [
                   Text(
                     'latest_connectivity_test'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -541,22 +528,22 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                   const SizedBox(height: 4),
                   RichText(
                     text: TextSpan(
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                      style: TextStyle(color: p.textBody, fontSize: 12, height: 1.4),
                       children: [
                         TextSpan(text: 'ping_latency_is'.tr),
                         TextSpan(
                           text: '${test.latency} ${'ms_unit'.tr}',
-                          style: const TextStyle(color: kEmeraldText, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.greenText, fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: 'with_text'.tr),
                         TextSpan(
                           text: '${test.packetLoss}%',
-                          style: const TextStyle(color: kEmeraldText, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.greenText, fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: 'packet_loss_rssi'.tr),
                         TextSpan(
                           text: '${test.rssi ?? -68} ${'tech_dbm_unit'.tr}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                         ),
                         TextSpan(text: '${'status_dot'.tr}${test.isHealthy ? 'healthy'.tr : TechnicianL10n.displayConnectivityStatus(test.status)}.'),
                       ],
@@ -565,7 +552,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                   const SizedBox(height: 6),
                   Text(
                     '${'last_checked_prefix'.tr}${controller.lastCheckedText}',
-                    style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                    style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                   ),
                 ],
               ),
@@ -580,12 +567,13 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
   // Device Selection Modal Bottom Sheet
   // =====================================================================
   void _showDeviceSelectionModal(BuildContext context) {
+    final p = context.tech;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: kCardBg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.65),
         child: Column(
@@ -599,41 +587,41 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                     'select_target_unit'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close, color: Colors.white54, size: 20),
+                  icon: Icon(Icons.close, color: p.textMuted, size: 20),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               'pick_device_ping_tests_desc'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 12),
             // Search Input
             Container(
               height: 40,
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kCardBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: TextField(
                 onChanged: controller.onSearchChanged,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
-                cursorColor: kPurple,
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
+                cursorColor: p.purple,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   hintText: 'filter_by_id_or_bus'.tr,
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                  hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
+                  prefixIcon: Icon(Icons.search_rounded, color: p.textSubtle, size: 18),
                 ),
               ),
             ),
@@ -643,7 +631,7 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                 final list = controller.filteredDevicesList;
                 if (list.isEmpty) {
                   return Center(
-                    child: Text('no_devices_found'.tr, style: const TextStyle(color: Colors.white38)),
+                    child: Text('no_devices_found'.tr, style: TextStyle(color: p.textSubtle)),
                   );
                 }
 
@@ -664,17 +652,17 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isSelected ? kPurple.withValues(alpha: 0.15) : kFieldBg,
+                            color: isSelected ? p.purplePillBg : p.fieldBg,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? kPurple : kCardBorder,
+                              color: isSelected ? p.purple : p.inputBorder,
                             ),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.wifi_tethering_rounded,
-                                color: isSelected ? kPurple : Colors.white54,
+                                color: isSelected ? p.purpleText : p.textMuted,
                                 size: 18,
                               ),
                               const SizedBox(width: 10),
@@ -684,8 +672,8 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                   children: [
                                     Text(
                                       d.displayId,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         fontFamily: 'monospace',
@@ -693,13 +681,13 @@ class ConnectivityTroubleshootingView extends GetView<ConnectivityTroubleshootin
                                     ),
                                     Text(
                                       '${'vehicle'.tr} ${d.vehicleRegistration} · ${d.isOnline ? 'online'.tr : (d.status.isNotEmpty ? d.status : 'offline'.tr)}',
-                                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                      style: TextStyle(color: p.textMuted, fontSize: 11),
                                     ),
                                   ],
                                 ),
                               ),
                               if (isSelected)
-                                const Icon(Icons.check_circle_rounded, color: kPurple, size: 18),
+                                Icon(Icons.check_circle_rounded, color: p.purpleText, size: 18),
                             ],
                           ),
                         ),
@@ -739,15 +727,17 @@ class _MatrixCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = statusColor ?? (isOk ? ConnectivityTroubleshootingView.kEmeraldText : ConnectivityTroubleshootingView.kRedText);
+    final p = context.tech;
+    final color = statusColor ?? (isOk ? p.greenText : p.redText);
     final icon = isOk ? '✓' : '✕';
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: ConnectivityTroubleshootingView.kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ConnectivityTroubleshootingView.kCardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,8 +750,8 @@ class _MatrixCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  style: TextStyle(
+                    color: p.textSubtle,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -787,12 +777,12 @@ class _MatrixCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             primaryText,
-            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 3),
           Text(
             secondaryText,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
         ],
       ),
@@ -824,6 +814,7 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return InkWell(
       onTap: isLoading ? null : onTap,
       borderRadius: BorderRadius.circular(12),
@@ -831,9 +822,10 @@ class _ActionCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: ConnectivityTroubleshootingView.kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: ConnectivityTroubleshootingView.kCardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -859,7 +851,7 @@ class _ActionCard extends StatelessWidget {
                   Text(
                     isLoading ? loadingText : title,
                     style: TextStyle(
-                      color: isLoading ? iconColor : Colors.white,
+                      color: isLoading ? iconColor : p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -867,12 +859,12 @@ class _ActionCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Colors.white38, size: 18),
+            Icon(Icons.chevron_right_rounded, color: p.textSubtle, size: 18),
           ],
         ),
       ),

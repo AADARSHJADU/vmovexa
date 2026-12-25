@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/manage_subscription_controller.dart';
 import '../model/subscription_model.dart';
 
 class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   const ManageSubscriptionView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kBorder = Color(0x14FFFFFF);
-  static const Color kBorderHighlight = Color(0x28FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
@@ -33,12 +29,12 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.arrow_back, color: Color(0xFF60A5FA), size: 15),
+                      Icon(Icons.arrow_back, color: p.blueSoftText, size: 15),
                       const SizedBox(width: 6),
                       Text(
                         'back_to_subscriptions'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueSoftText,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -51,27 +47,27 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             const SizedBox(height: 10),
 
             // Organization Top Profile Card with Actions
-            Obx(() => _buildOrganizationHeaderCard()),
+            Obx(() => _buildOrganizationHeaderCard(p)),
             const SizedBox(height: 12),
 
             // 4 Top KPI Stat Cards
-            _buildKpiCardsRow(),
+            _buildKpiCardsRow(p),
             const SizedBox(height: 12),
 
             // Sub-Tabs Navigation (Exact 3 Tabs)
-            _buildSubTabBar(),
+            _buildSubTabBar(p),
             const SizedBox(height: 14),
 
             // Active Tab Content (flows inside the main screen ListView)
             Obx(() {
               switch (controller.selectedTabIndex.value) {
                 case 1:
-                  return _buildDepotsTab();
+                  return _buildDepotsTab(p);
                 case 2:
-                  return _buildBillingTab();
+                  return _buildBillingTab(p);
                 case 0:
                 default:
-                  return _buildOverviewTab();
+                  return _buildOverviewTab(p);
               }
             }),
           ],
@@ -81,14 +77,15 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   }
 
   // ---------------- Organization Top Header Card with Actions ----------------
-  Widget _buildOrganizationHeaderCard() {
+  Widget _buildOrganizationHeaderCard(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +103,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                       : null,
                   color: controller.subscription.avatarColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kBorderHighlight),
+                  border: Border.all(color: p.border),
                   image: controller.logoUrl != null && controller.logoUrl!.isNotEmpty
                       ? DecorationImage(
                           image: NetworkImage(controller.logoUrl!),
@@ -134,8 +131,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         Flexible(
                           child: Text(
                             controller.companyName,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                             ),
@@ -147,13 +144,13 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0x283B82F6),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
                             controller.companyCode,
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'monospace',
@@ -165,7 +162,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     const SizedBox(height: 4),
                     Text(
                       controller.locationText.isNotEmpty ? controller.locationText : 'fin_country_india'.tr,
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -180,7 +177,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         _buildStatusBadge(controller.currentStatus.value),
 
                         // Payment Status Badge
-                        _buildPaymentStatusBadge(controller.isPaid),
+                        _buildPaymentStatusBadge(p, controller.isPaid),
                       ],
                     ),
                   ],
@@ -190,7 +187,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(color: Color(0x14FFFFFF), height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 10),
 
           // Action Buttons Bar (Edit, Approve, Suspend/Reactivate, Reset Pass)
@@ -209,7 +206,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF1C68FD).withValues(alpha: 0.35),
+                        color: AppTheme.gradientBlue.withValues(alpha: 0.35),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -240,18 +237,18 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: p.greenPillBg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+                      border: Border.all(color: p.green.withValues(alpha: 0.5)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 13),
+                        Icon(Icons.check_circle_outline, color: p.green, size: 13),
                         const SizedBox(width: 4),
                         Text(
                           'approve_tenant'.tr,
-                          style: const TextStyle(color: Color(0xFF10B981), fontSize: 11.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: p.green, fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
@@ -265,13 +262,13 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
                     color: controller.currentStatus.value == SubscriptionStatus.suspended
-                        ? const Color(0x1F10B981)
-                        : const Color(0x1FEF4444),
+                        ? p.greenPillBg
+                        : p.redPillBg,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: controller.currentStatus.value == SubscriptionStatus.suspended
-                          ? const Color(0x4010B981)
-                          : const Color(0x40EF4444),
+                          ? p.green.withValues(alpha: 0.35)
+                          : p.red.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
@@ -282,8 +279,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                             ? Icons.play_arrow_outlined
                             : Icons.block_outlined,
                         color: controller.currentStatus.value == SubscriptionStatus.suspended
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFEF4444),
+                            ? p.green
+                            : p.red,
                         size: 13,
                       ),
                       const SizedBox(width: 4),
@@ -293,8 +290,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                             : 'suspend_btn'.tr,
                         style: TextStyle(
                           color: controller.currentStatus.value == SubscriptionStatus.suspended
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFEF4444),
+                              ? p.green
+                              : p.red,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -310,18 +307,18 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0x18FFFFFF),
+                    color: p.btnMutedBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x28FFFFFF)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.lock_reset, color: Colors.white70, size: 13),
+                      Icon(Icons.lock_reset, color: p.textSecondary, size: 13),
                       const SizedBox(width: 4),
                       Text(
                         'reset_pwd_btn'.tr,
-                        style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -335,7 +332,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   }
 
   // ---------------- 4 Top KPI Stat Cards Row ----------------
-  Widget _buildKpiCardsRow() {
+  Widget _buildKpiCardsRow(FinPalette p) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
@@ -343,47 +340,51 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
         children: [
           // 1. Subscription Plan
           _buildKpiCard(
+            p: p,
             title: 'subscription_plan_lbl'.tr,
             icon: Icons.confirmation_number_outlined,
-            iconColor: const Color(0xFF818CF8),
+            iconColor: p.indigoSoftText,
             mainValue: controller.hasSubscriptionOrPlan ? controller.planName : 'no_plan_selected'.tr,
             subText: controller.hasSubscriptionOrPlan
                 ? '₹${controller.planMonthlyPrice.toStringAsFixed(0)} ${'fin_per_mo_short'.tr} • ${'monthly_saas'.tr}'
                 : 'not_subscribed'.tr,
-            subTextColor: controller.hasSubscriptionOrPlan ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+            subTextColor: controller.hasSubscriptionOrPlan ? p.green : p.textMuted,
           ),
           const SizedBox(width: 10),
 
           // 2. Payment Status
           _buildKpiCard(
+            p: p,
             title: 'payment_status_lbl'.tr,
             icon: controller.isPaid ? Icons.check_circle_outline : Icons.pending_actions,
-            iconColor: controller.isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+            iconColor: controller.isPaid ? p.green : p.amber,
             mainValue: controller.isPaid ? 'status_paid'.tr : 'payment_pending_status'.tr,
             subText: controller.isPaid ? 'settled_in_good_standing'.tr : 'invoice_payment_pending'.tr,
-            subTextColor: controller.isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+            subTextColor: controller.isPaid ? p.green : p.amber,
           ),
           const SizedBox(width: 10),
 
           // 3. Fleet Vehicles
           _buildKpiCard(
+            p: p,
             title: 'fleet_vehicles_lbl'.tr,
             icon: Icons.directions_bus_outlined,
-            iconColor: const Color(0xFF60A5FA),
+            iconColor: p.blueSoftText,
             mainValue: '${controller.busUsed} / ${controller.busLimit}',
             subText: '${controller.busRemaining} ${'slots_free'.tr}',
-            subTextColor: const Color(0xFF60A5FA),
+            subTextColor: p.blueSoftText,
           ),
           const SizedBox(width: 10),
 
           // 4. Depots & Coverage
           _buildKpiCard(
+            p: p,
             title: 'depots_coverage_lbl'.tr,
             icon: Icons.storefront_outlined,
-            iconColor: const Color(0xFF2DD4BF),
+            iconColor: p.cyanText,
             mainValue: '${controller.depotUsed} / ${controller.depotLimit} ${'depots'.tr}',
             subText: '${controller.depotRemaining} ${'slots_free'.tr} • ${controller.locationText}',
-            subTextColor: const Color(0xFF2DD4BF),
+            subTextColor: p.cyanText,
           ),
         ],
       ),
@@ -391,6 +392,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   }
 
   Widget _buildKpiCard({
+    required FinPalette p,
     required String title,
     required IconData icon,
     required Color iconColor,
@@ -402,9 +404,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
       width: 175,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,8 +418,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.3,
@@ -438,8 +441,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           const SizedBox(height: 8),
           Text(
             mainValue,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w800,
             ),
@@ -463,7 +466,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   }
 
   // ---------------- Sub-Tabs Bar (3 Tabs Only) ----------------
-  Widget _buildSubTabBar() {
+  Widget _buildSubTabBar(FinPalette p) {
     return Obx(() {
       // Saare observables yahin, Obx ke build ke andar read karo
       final selected = controller.selectedTabIndex.value;
@@ -494,15 +497,15 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   gradient: isActive ? AppTheme.primaryGradient : null,
-                  color: isActive ? null : kCardBg,
+                  color: isActive ? null : p.cardBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isActive ? Colors.transparent : kBorder,
+                    color: isActive ? Colors.transparent : p.cardBorder,
                   ),
                   boxShadow: isActive
                       ? [
                     BoxShadow(
-                      color: const Color(0xFF1C68FD).withValues(alpha: 0.35),
+                      color: AppTheme.gradientBlue.withValues(alpha: 0.35),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -515,13 +518,13 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     Icon(
                       tab.icon,
                       size: 14,
-                      color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                      color: isActive ? Colors.white : p.textMuted,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       tab.label,
                       style: TextStyle(
-                        color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                        color: isActive ? Colors.white : p.textMuted,
                         fontSize: 11.5,
                         fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                       ),
@@ -615,27 +618,28 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   // =========================================================================
   // TAB 1: ORGANIZATION OVERVIEW (Clean Company & Sub Quota Parity)
   // =========================================================================
-  Widget _buildOverviewTab() {
+  Widget _buildOverviewTab(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Company & Administrator Card
         _buildSectionCard(
+          p: p,
           title: 'company_admin_title'.tr,
           icon: Icons.person_outline,
-          iconColor: const Color(0xFF60A5FA),
+          iconColor: p.blueSoftText,
           child: Column(
             children: [
-              _buildDetailRow('lbl_admin_name'.tr, controller.adminName),
-              _buildDetailRow('common_email'.tr, controller.adminEmail),
-              _buildDetailRow('common_phone'.tr, controller.adminPhone),
+              _buildDetailRow(p, 'lbl_admin_name'.tr, controller.adminName),
+              _buildDetailRow(p, 'common_email'.tr, controller.adminEmail),
+              _buildDetailRow(p, 'common_phone'.tr, controller.adminPhone),
               if (controller.adminEnrollmentNo != null)
-                _buildDetailRow('lbl_enrollment_id'.tr, controller.adminEnrollmentNo!),
-              _buildDetailRow('lbl_location'.tr, controller.locationText),
-              _buildDetailRow('lbl_office_address'.tr, controller.officeAddress),
-              _buildDetailRow('lbl_gstin'.tr, controller.gstin.isNotEmpty ? controller.gstin : '—'),
-              _buildDetailRow('lbl_cin'.tr, controller.cin.isNotEmpty ? controller.cin : '—'),
-              _buildDetailRow('joined_date_lbl'.tr, controller.joinedDate, isLast: true),
+                _buildDetailRow(p, 'lbl_enrollment_id'.tr, controller.adminEnrollmentNo!),
+              _buildDetailRow(p, 'lbl_location'.tr, controller.locationText),
+              _buildDetailRow(p, 'lbl_office_address'.tr, controller.officeAddress),
+              _buildDetailRow(p, 'lbl_gstin'.tr, controller.gstin.isNotEmpty ? controller.gstin : '—'),
+              _buildDetailRow(p, 'lbl_cin'.tr, controller.cin.isNotEmpty ? controller.cin : '—'),
+              _buildDetailRow(p, 'joined_date_lbl'.tr, controller.joinedDate, isLast: true),
             ],
           ),
         ),
@@ -644,19 +648,20 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // 2. Subscription & Account Card
         _buildSectionCard(
+          p: p,
           title: 'sub_account_title'.tr,
           icon: Icons.confirmation_number_outlined,
-          iconColor: const Color(0xFF818CF8),
+          iconColor: p.indigoSoftText,
           trailingBadge: controller.companyCode,
           child: controller.hasSubscriptionOrPlan
-              ? _buildActiveSubscriptionSection()
-              : _buildUnsubscribedSection(),
+              ? _buildActiveSubscriptionSection(p)
+              : _buildUnsubscribedSection(p),
         ),
       ],
     );
   }
 
-  Widget _buildActiveSubscriptionSection() {
+  Widget _buildActiveSubscriptionSection(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -664,9 +669,9 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.cardInnerBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.borderSubtle),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -681,26 +686,26 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         Flexible(
                           child: Text(
                             controller.planName,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        _buildPaymentStatusBadge(controller.isPaid),
+                        _buildPaymentStatusBadge(p, controller.isPaid),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${'lbl_purchased'.tr} ${controller.formattedPurchasedDate}',
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${'lbl_renewal'.tr} ${controller.formattedRenewalDate}',
-                      style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: p.textBody, fontSize: 10.5, fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -710,15 +715,15 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 children: [
                   Text(
                     '₹${controller.planMonthlyPrice.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      color: Color(0xFF10B981),
+                    style: TextStyle(
+                      color: p.green,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   Text(
                     'per_month'.tr,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                    style: TextStyle(color: p.textMuted, fontSize: 10),
                   ),
                 ],
               ),
@@ -737,8 +742,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 softWrap: false,
-                style: const TextStyle(
-                  color: Color(0xFFE2E8F0),
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -752,8 +757,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 textAlign: TextAlign.end,
                 overflow: TextOverflow.ellipsis,
                 softWrap: false,
-                style: const TextStyle(
-                  color: Color(0xFF94A3B8),
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 10,
                 ),
               ),
@@ -765,9 +770,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // 1. Buses / Fleet Vehicles Progress Bar
         _buildQuotaProgressCard(
+          p: p,
           title: 'fleet_vehicles_buses'.tr,
           icon: Icons.directions_bus_outlined,
-          color: const Color(0xFF3B82F6),
+          color: p.blue,
           used: controller.busUsed,
           limit: controller.busLimit,
           remaining: controller.busRemaining,
@@ -778,9 +784,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // 2. Drivers Progress Bar
         _buildQuotaProgressCard(
+          p: p,
           title: 'tab_drivers'.tr,
           icon: Icons.badge_outlined,
-          color: const Color(0xFF10B981),
+          color: p.green,
           used: controller.driverUsed,
           limit: controller.driverLimit,
           remaining: controller.driverRemaining,
@@ -791,9 +798,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // 3. Depots & Garages Progress Bar
         _buildQuotaProgressCard(
+          p: p,
           title: 'depots_garages_lbl'.tr,
           icon: Icons.storefront_outlined,
-          color: const Color(0xFF2DD4BF),
+          color: p.cyanText,
           used: controller.depotUsed,
           limit: controller.depotLimit,
           remaining: controller.depotRemaining,
@@ -804,9 +812,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
         // 4. Fleet Operators Progress Bar
         _buildQuotaProgressCard(
+          p: p,
           title: 'fleet_operators_lbl'.tr,
           icon: Icons.supervised_user_circle_outlined,
-          color: const Color(0xFF818CF8),
+          color: p.indigoSoftText,
           used: controller.operatorUsed,
           limit: controller.operatorLimit,
           remaining: controller.operatorRemaining,
@@ -814,7 +823,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
         ),
 
         const SizedBox(height: 12),
-        const Divider(color: Color(0x14FFFFFF), height: 1),
+        Divider(color: p.divider, height: 1),
         const SizedBox(height: 10),
 
         // Portal Slug Row
@@ -823,12 +832,12 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           children: [
             Text(
               'portal_slug_lbl'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
+              style: TextStyle(color: p.textMuted, fontSize: 11.5),
             ),
             Text(
               controller.portalSlug,
-              style: const TextStyle(
-                color: Color(0xFFCBD5E1),
+              style: TextStyle(
+                color: p.textBody,
                 fontSize: 11.5,
                 fontFamily: 'monospace',
                 fontWeight: FontWeight.w600,
@@ -841,6 +850,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   }
 
   Widget _buildQuotaProgressCard({
+    required FinPalette p,
     required String title,
     required IconData icon,
     required Color color,
@@ -850,17 +860,17 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     required double percent,
   }) {
     final barColor = percent >= 0.9
-        ? const Color(0xFFEF4444)
+        ? p.red
         : percent >= 0.75
-            ? const Color(0xFFF59E0B)
+            ? p.amber
             : color;
 
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -874,8 +884,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   const SizedBox(width: 6),
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -884,8 +894,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
               ),
               Text(
                 '$used / $limit',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
                   fontFamily: 'monospace',
@@ -898,7 +908,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: percent,
-              backgroundColor: const Color(0xFF334155),
+              backgroundColor: p.slateBorder,
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
               minHeight: 5,
             ),
@@ -909,11 +919,11 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             children: [
               Text(
                 '$remaining ${'slots_free'.tr}',
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                style: TextStyle(color: p.textMuted, fontSize: 10),
               ),
               Text(
                 '${'plan_limit_cap'.tr} $limit',
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                style: TextStyle(color: p.textMuted, fontSize: 10),
               ),
             ],
           ),
@@ -922,26 +932,26 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     );
   }
 
-  Widget _buildUnsubscribedSection() {
+  Widget _buildUnsubscribedSection(FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.info_outline, color: Color(0xFFF59E0B), size: 16),
+              Icon(Icons.info_outline, color: p.amber, size: 16),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'no_subscription_assigned_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
@@ -952,19 +962,19 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           const SizedBox(height: 6),
           Text(
             'no_sub_assigned_desc'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.4),
+            style: TextStyle(color: p.textMuted, fontSize: 11, height: 1.4),
           ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF15151F),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.borderSubtle),
             ),
             child: Text(
               'locked_quotas_note'.tr,
-              style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 10.5),
+              style: TextStyle(color: p.amberText, fontSize: 10.5),
             ),
           ),
         ],
@@ -975,7 +985,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   // =========================================================================
   // TAB 2: DEPOT & FLEET ROSTER (Exact Admin Panel Parity)
   // =========================================================================
-  Widget _buildDepotsTab() {
+  Widget _buildDepotsTab(FinPalette p) {
     final depots = controller.depotsList;
 
     return Column(
@@ -993,25 +1003,25 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   children: [
                     Text(
                       'registered_depots_title'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                       ),
                     ),
-                    SizedBox(width: 10,),
+                    const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0x1F3B82F6),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0x403B82F6)),
+                        border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         '${depots.length} ${'active_in_db'.tr}',
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1023,8 +1033,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 Text(
                   'registered_depots_desc'.tr,
                   maxLines: 2,
-                  style: const TextStyle(color: Color(0xFF94A3B8),
-                      fontSize: 10.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 ),
               ],
             ),
@@ -1039,9 +1048,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               children: [
@@ -1049,39 +1059,41 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0x1A60A5FA),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(25),
                   ),
-                  child: const Icon(Icons.storefront_outlined, color: Color(0xFF60A5FA), size: 24),
+                  child: Icon(Icons.storefront_outlined, color: p.blueSoftText, size: 24),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   'no_depots_yet_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'no_depots_yet_desc'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.4),
+                  style: TextStyle(color: p.textMuted, fontSize: 11, height: 1.4),
                 ),
               ],
             ),
           )
         else
-          ...depots.map((d) => _buildDepotCard(d)),
+          ...depots.map((d) => _buildDepotCard(p, d)),
       ],
     );
   }
 
-  Widget _buildDepotCard(TenantDepotItem d) {
+  Widget _buildDepotCard(FinPalette p, TenantDepotItem d) {
+    final isOp = d.status.toLowerCase() == 'operational';
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1093,18 +1105,18 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 children: [
                   Text(
                     d.name,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0x18FFFFFF),
+                      color: p.badgeNeutralBg,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       d.code,
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textMuted, fontSize: 9.5, fontFamily: 'monospace'),
                     ),
                   ),
                 ],
@@ -1115,17 +1127,13 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: d.status.toLowerCase() == 'operational'
-                  ? const Color(0x1F10B981)
-                  : const Color(0x1FEF4444),
+              color: isOp ? p.greenPillBg : p.redPillBg,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               d.status.toUpperCase(),
               style: TextStyle(
-                color: d.status.toLowerCase() == 'operational'
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFEF4444),
+                color: isOp ? p.greenText : p.redText,
                 fontSize: 9.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1134,24 +1142,25 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           const SizedBox(height: 4),
           Text(
             d.address,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: _buildDepotStatBox('capacity_lbl'.tr, '${d.capacity}'),
+                child: _buildDepotStatBox(p, 'capacity_lbl'.tr, '${d.capacity}'),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildDepotStatBox('parked_lbl'.tr, '${d.currentParked}'),
+                child: _buildDepotStatBox(p, 'parked_lbl'.tr, '${d.currentParked}'),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildDepotStatBox(
+                  p,
                   'ev_bays_lbl'.tr,
                   '${d.evChargers}',
-                  valueColor: const Color(0xFF10B981),
+                  valueColor: p.green,
                 ),
               ),
             ],
@@ -1160,11 +1169,11 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.phone_outlined, color: Color(0xFF94A3B8), size: 12),
+                Icon(Icons.phone_outlined, color: p.textMuted, size: 12),
                 const SizedBox(width: 4),
                 Text(
                   d.contactPhone,
-                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10.5, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textBody, fontSize: 10.5, fontFamily: 'monospace'),
                 ),
               ],
             ),
@@ -1174,25 +1183,25 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     );
   }
 
-  Widget _buildDepotStatBox(String label, String value, {Color? valueColor}) {
+  Widget _buildDepotStatBox(FinPalette p, String label, String value, {Color? valueColor}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5),
+            style: TextStyle(color: p.textMuted, fontSize: 9.5),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              color: valueColor ?? Colors.white,
+              color: valueColor ?? p.textPrimary,
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
             ),
@@ -1205,7 +1214,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
   // =========================================================================
   // TAB 3: BILLING & TAX INVOICES (Exact Admin Panel Parity)
   // =========================================================================
-  Widget _buildBillingTab() {
+  Widget _buildBillingTab(FinPalette p) {
     final invoices = controller.invoicesList;
 
     return Column(
@@ -1215,9 +1224,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Row(
             children: [
@@ -1225,11 +1235,11 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0x1F3B82F6),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0x403B82F6)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                 ),
-                child: const Icon(Icons.receipt_long_outlined, color: Color(0xFF60A5FA), size: 20),
+                child: Icon(Icons.receipt_long_outlined, color: p.blueSoftText, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1243,7 +1253,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                             controller.hasSubscriptionOrPlan
                                 ? controller.planName
                                 : 'no_subscription_plan'.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: p.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w800),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1251,8 +1261,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                         const SizedBox(width: 6),
                         Text(
                           '₹${controller.planMonthlyPrice.toStringAsFixed(0)}${'fin_per_mo_compact'.tr}',
-                          style: const TextStyle(
-                            color: Color(0xFF10B981),
+                          style: TextStyle(
+                            color: p.green,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1262,14 +1272,14 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     const SizedBox(height: 2),
                     Text(
                       '${'billed_to_lbl'.tr} ${controller.companyName}',
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              _buildPaymentStatusBadge(controller.isPaid),
+              _buildPaymentStatusBadge(p, controller.isPaid),
             ],
           ),
         ),
@@ -1284,8 +1294,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
               children: [
                 Text(
                   'tax_invoices_title'.tr.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
@@ -1295,19 +1305,19 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0x1F3B82F6),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${invoices.length}',
-                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.blueText, fontSize: 10, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
             ),
             Text(
               '${'showing_lbl'.tr} ${invoices.length} ${'invoices_lbl'.tr}',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+              style: TextStyle(color: p.textMuted, fontSize: 10.5),
             ),
           ],
         ),
@@ -1318,9 +1328,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               children: [
@@ -1328,48 +1339,49 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0x1AF59E0B),
+                    color: p.amberPillBg,
                     borderRadius: BorderRadius.circular(25),
                   ),
-                  child: const Icon(Icons.receipt_outlined, color: Color(0xFFF59E0B), size: 24),
+                  child: Icon(Icons.receipt_outlined, color: p.amber, size: 24),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   'no_invoices_found_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'no_invoices_found_desc'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.4),
+                  style: TextStyle(color: p.textMuted, fontSize: 11, height: 1.4),
                 ),
               ],
             ),
           )
         else
-          ...invoices.map((inv) => _buildInvoiceCard(inv)),
+          ...invoices.map((inv) => _buildInvoiceCard(p, inv)),
       ],
     );
   }
 
-  Widget _buildInvoiceCard(TenantInvoiceItem inv) {
+  Widget _buildInvoiceCard(FinPalette p, TenantInvoiceItem inv) {
     final isPaid = inv.status == 'paid';
     final isOverdue = inv.status == 'overdue';
 
     final badgeColor = isPaid
-        ? const Color(0xFF10B981)
+        ? p.green
         : isOverdue
-            ? const Color(0xFFEF4444)
-            : const Color(0xFFF59E0B);
+            ? p.red
+            : p.amber;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1382,8 +1394,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   children: [
                     Text(
                       inv.code,
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: p.blueSoftText,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
                         fontFamily: 'monospace',
@@ -1392,19 +1404,19 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                     const SizedBox(width: 6),
                     GestureDetector(
                       onTap: () => controller.copyToClipboard(inv.code, 'invoice_code_copied'.tr),
-                      child: const Icon(Icons.copy, color: Color(0xFF94A3B8), size: 13),
+                      child: Icon(Icons.copy, color: p.textMuted, size: 13),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   inv.issuedAt.isNotEmpty ? inv.issuedAt.split('T').first : '—',
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   inv.type.replaceAll('_', ' ').toUpperCase(),
-                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 10, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textBody, fontSize: 10, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -1414,8 +1426,8 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
             children: [
               Text(
                 '₹${inv.total.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1424,7 +1436,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
+                  color: badgeColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
                 ),
@@ -1446,6 +1458,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
 
   // ---------------- Shared Components & Badges ----------------
   Widget _buildSectionCard({
+    required FinPalette p,
     required String title,
     required IconData icon,
     required Color iconColor,
@@ -1456,9 +1469,10 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1480,35 +1494,37 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
                   const SizedBox(width: 8),
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
               ),
-              if (trailingBadge != null)
+              if (trailingBadge != null) ...[
+                const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0x1F3B82F6),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     trailingBadge,
-                    style: const TextStyle(
-                      color: Color(0xFF60A5FA),
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'monospace',
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0x14FFFFFF), height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 10),
           child,
         ],
@@ -1516,7 +1532,7 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     );
   }
 
-  Widget _buildDetailRow(String label, String value, {bool isLast = false}) {
+  Widget _buildDetailRow(FinPalette p, String label, String value, {bool isLast = false}) {
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
       child: Row(
@@ -1525,15 +1541,15 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
+            style: TextStyle(color: p.textMuted, fontSize: 11.5),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1565,9 +1581,9 @@ class ManageSubscriptionView extends GetView<ManageSubscriptionController> {
     );
   }
 
-  Widget _buildPaymentStatusBadge(bool isPaid) {
-    final color = isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
-    final bg = isPaid ? const Color(0x1F10B981) : const Color(0x1FF59E0B);
+  Widget _buildPaymentStatusBadge(FinPalette p, bool isPaid) {
+    final color = isPaid ? p.greenText : p.amberText;
+    final bg = isPaid ? p.greenPillBg : p.amberPillBg;
     final text = isPaid ? 'status_paid'.tr : 'payment_pending_status'.tr;
 
     return Container(

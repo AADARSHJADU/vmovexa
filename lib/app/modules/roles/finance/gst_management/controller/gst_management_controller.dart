@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
+import '../../utils/finance_palette.dart';
 import '../model/gst_model.dart';
 
 class GSTManagementController extends GetxController with GetSingleTickerProviderStateMixin {
@@ -134,6 +135,10 @@ class GSTManagementController extends GetxController with GetSingleTickerProvide
       lastDate: DateTime(now.year + 1, 12, 31),
       initialDatePickerMode: DatePickerMode.year,
       helpText: 'select_gst_month'.tr,
+      builder: (ctx, child) => Theme(
+        data: FinPalette.current.pickerTheme(ctx),
+        child: child!,
+      ),
     );
 
     if (selected != null) {

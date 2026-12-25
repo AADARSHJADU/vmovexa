@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
 import 'shared_widgets.dart';
@@ -9,21 +10,23 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        _buildCurrentNetworkStatusCard(),
+        _buildCurrentNetworkStatusCard(p),
         const SizedBox(height: 16),
-        _buildPrivacyProxyCard(),
+        _buildPrivacyProxyCard(p),
       ],
     );
   }
 
   // ---------------- Current Network Status Card ----------------
-  Widget _buildCurrentNetworkStatusCard() {
+  Widget _buildCurrentNetworkStatusCard(TechPalette p) {
     return Obx(() {
       final dev = controller.selectedDevice.value;
       final isOnline = dev?.isOnline ?? true;
+      final badgeColor = isOnline ? p.greenText : p.redText;
 
       return SectionCard(
         icon: Icons.wifi,
@@ -31,9 +34,9 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
         trailingBadge: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: (isOnline ? kGreen : kRed).withValues(alpha: 0.15),
+            color: (isOnline ? p.green : p.red).withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: (isOnline ? kGreen : kRed).withValues(alpha: 0.4)),
+            border: Border.all(color: (isOnline ? p.green : p.red).withValues(alpha: 0.4)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -43,14 +46,14 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
                 height: 6,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isOnline ? kGreen : kRed,
+                  color: badgeColor,
                 ),
               ),
               const SizedBox(width: 5),
               Text(
                 isOnline ? 'connected_status'.tr : 'disconnected_status'.tr,
                 style: TextStyle(
-                  color: isOnline ? kGreen : kRed,
+                  color: badgeColor,
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -63,7 +66,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
           children: [
             Text(
               'current_net_desc'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: TextStyle(color: p.textSubtle, fontSize: 11),
             ),
             const SizedBox(height: 14),
 
@@ -71,9 +74,9 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(color: p.inputBorder),
               ),
               child: GridView.count(
                 crossAxisCount: 2,
@@ -84,28 +87,32 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   _telemetryItem(
+                    p,
                     'connection_type_label'.tr,
                     TechnicianL10n.displayHardwareOption(controller.networkType.value),
-                    Colors.white,
+                    p.textPrimary,
                   ),
                   _telemetryItem(
+                    p,
                     'ssid_network_label'.tr,
                     controller.ssidCtrl.text.isNotEmpty
                         ? controller.ssidCtrl.text
                         : (dev?.simNetwork ?? '—'),
-                    Colors.white,
+                    p.textPrimary,
                   ),
                   _telemetryItem(
+                    p,
                     'local_ip_label'.tr,
                     controller.ipAddress.value.isNotEmpty
                         ? controller.ipAddress.value
                         : ((dev != null && dev.ipAddress.isNotEmpty) ? dev.ipAddress : '—'),
-                    const Color(0xFF60A5FA),
+                    p.blueText,
                   ),
                   _telemetryItem(
+                    p,
                     'sim_network_label'.tr,
                     dev?.simNetwork ?? '—',
-                    kGreen,
+                    p.greenText,
                   ),
                 ],
               ),
@@ -129,24 +136,24 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
               children: [
                 Text(
                   'wifi_ssid_label'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: TextField(
                     controller: controller.ssidCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       isDense: true,
                       hintText: 'enter_wifi_ssid'.tr,
-                      hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+                      hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
                     ),
                   ),
                 ),
@@ -158,12 +165,12 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
     });
   }
 
-  Widget _telemetryItem(String label, String value, Color valueColor) {
+  Widget _telemetryItem(TechPalette p, String label, String value, Color valueColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+        Text(label, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
         const SizedBox(height: 2),
         Text(
           value.isNotEmpty ? value : '—',
@@ -175,7 +182,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Privacy & Enterprise Proxy Card ----------------
-  Widget _buildPrivacyProxyCard() {
+  Widget _buildPrivacyProxyCard(TechPalette p) {
     return Obx(
       () => SectionCard(
         icon: Icons.shield_outlined,
@@ -185,7 +192,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
           children: [
             Text(
               'proxy_vpn_desc'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: TextStyle(color: p.textSubtle, fontSize: 11),
             ),
             const SizedBox(height: 14),
             SettingToggleRow(
@@ -210,6 +217,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
                   Expanded(
                     flex: 2,
                     child: _buildTextInput(
+                      p: p,
                       label: 'proxy_host'.tr,
                       hint: 'proxy_host_hint'.tr,
                       controller: controller.proxyHostCtrl,
@@ -219,6 +227,7 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
                   Expanded(
                     flex: 1,
                     child: _buildTextInput(
+                      p: p,
                       label: 'proxy_port'.tr,
                       hint: '8080',
                       controller: controller.proxyPortCtrl,
@@ -233,30 +242,35 @@ class NetworkSettingsTab extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _buildTextInput({required String label, required String hint, required TextEditingController controller}) {
+  Widget _buildTextInput({
+    required TechPalette p,
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+          style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: p.inputBorder),
           ),
           child: TextField(
             controller: controller,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               border: InputBorder.none,
               isDense: true,
               hintText: hint,
-              hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
             ),
           ),
         ),

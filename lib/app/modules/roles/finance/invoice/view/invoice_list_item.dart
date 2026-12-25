@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 
 class InvoiceListItem extends StatelessWidget {
   final InvoiceModel invoice;
@@ -31,12 +31,14 @@ class InvoiceListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: p.cardBorder, width: 1),
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -61,7 +63,7 @@ class InvoiceListItem extends StatelessWidget {
                               Text(
                                 invoice.code,
                                 style: GoogleFonts.firaCode(
-                                  color: const Color(0xFF60A5FA),
+                                  color: p.blueText,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -75,7 +77,7 @@ class InvoiceListItem extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.raleway(
-                              color: AppColors.textPrimary,
+                              color: p.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
@@ -84,8 +86,8 @@ class InvoiceListItem extends StatelessWidget {
                             invoice.categoryDisplay,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -125,17 +127,17 @@ class InvoiceListItem extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
                             color: invoice.type == 'ad_spend'
-                                ? const Color(0x26A855F7)
+                                ? p.purplePillBg
                                 : invoice.type == 'psa_spend'
-                                    ? const Color(0x26F59E0B)
-                                    : const Color(0x263B82F6),
+                                    ? p.amberPillBg
+                                    : p.bluePillBg,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: invoice.type == 'ad_spend'
-                                  ? const Color(0x66A855F7)
+                                  ? p.purple.withValues(alpha: 0.4)
                                   : invoice.type == 'psa_spend'
-                                      ? const Color(0x66F59E0B)
-                                      : const Color(0x663B82F6),
+                                      ? p.amber.withValues(alpha: 0.4)
+                                      : p.blue.withValues(alpha: 0.4),
                             ),
                           ),
                           child: Text(
@@ -144,10 +146,10 @@ class InvoiceListItem extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: invoice.type == 'ad_spend'
-                                  ? const Color(0xFFC084FC)
+                                  ? p.purpleText
                                   : invoice.type == 'psa_spend'
-                                      ? const Color(0xFFFBBF24)
-                                      : const Color(0xFF93C5FD),
+                                      ? p.amberText
+                                      : p.blueSoftText,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -163,9 +165,9 @@ class InvoiceListItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.inputBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inputBorder),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     children: [
@@ -177,8 +179,8 @@ class InvoiceListItem extends StatelessWidget {
                               'total_amount_inc_gst'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: p.textSecondary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -190,7 +192,7 @@ class InvoiceListItem extends StatelessWidget {
                             child: Text(
                               _formatCurrency(invoice.amount),
                               style: GoogleFonts.raleway(
-                                color: const Color(0xFF10B981),
+                                color: p.green,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -207,8 +209,8 @@ class InvoiceListItem extends StatelessWidget {
                               'issue_date_label'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -216,8 +218,8 @@ class InvoiceListItem extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             _formatDate(invoice.invoiceDate),
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -233,8 +235,8 @@ class InvoiceListItem extends StatelessWidget {
                               'due_date_label'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -244,8 +246,8 @@ class InvoiceListItem extends StatelessWidget {
                             _formatDate(invoice.dueDate),
                             style: TextStyle(
                               color: invoice.status == InvoiceStatus.overdue
-                                  ? const Color(0xFFEF4444)
-                                  : AppColors.textSecondary,
+                                  ? p.red
+                                  : p.textSecondary,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -269,22 +271,22 @@ class InvoiceListItem extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0x1A3B82F6),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0x403B82F6)),
+                            border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.download_rounded, color: Color(0xFF60A5FA), size: 14),
+                              Icon(Icons.download_rounded, color: p.blueText, size: 14),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   'download_pdf'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xFF60A5FA),
+                                  style: TextStyle(
+                                    color: p.blueText,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),

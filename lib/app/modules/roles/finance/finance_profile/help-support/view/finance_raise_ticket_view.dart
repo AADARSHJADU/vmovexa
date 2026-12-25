@@ -2,28 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/finance_raise_ticket_controller.dart';
 
 class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
   const FinanceRaiseTicketView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kMuted = Color(0xFF94A3B8);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     final controller = Get.isRegistered<FinanceRaiseTicketController>()
         ? Get.find<FinanceRaiseTicketController>()
         : Get.put(FinanceRaiseTicketController());
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopAppBar(context),
+            _buildTopAppBar(context, p),
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -32,11 +29,11 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Subtitle Banner
-                    _buildSubtitleBanner(),
+                    _buildSubtitleBanner(p),
                     const SizedBox(height: 16),
 
                     // Main Form Card Container
-                    _buildFormCard(context, controller),
+                    _buildFormCard(context, controller, p),
                     const SizedBox(height: 32),
                   ],
                 ),
@@ -49,12 +46,12 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
   }
 
   // Top App Bar with Breadcrumbs & Back Button
-  Widget _buildTopAppBar(BuildContext context) {
+  Widget _buildTopAppBar(BuildContext context, FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(bottom: BorderSide(color: p.border)),
       ),
       child: Row(
         children: [
@@ -63,11 +60,11 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kBg,
+                color: p.bg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+              child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
             ),
           ),
           const SizedBox(width: 12),
@@ -79,8 +76,8 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                   'finance_help.raise_ticket_title'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -95,24 +92,24 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
   }
 
   // Subtitle Banner matching Admin Panel
-  Widget _buildSubtitleBanner() {
+  Widget _buildSubtitleBanner(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF818CF8).withValues(alpha: 0.12),
+        color: p.indigoPillBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.3)),
+        border: Border.all(color: p.indigoText.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded, color: Color(0xFF818CF8), size: 18),
+          Icon(Icons.info_outline_rounded, color: p.indigoText, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'submit_formal_query_desc'.tr,
-              style: const TextStyle(
-                color: Color(0xFFCBD5E1),
+              style: TextStyle(
+                color: p.textBody,
                 fontSize: 11,
                 height: 1.35,
               ),
@@ -124,13 +121,14 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
   }
 
   // Main Form Card Container
-  Widget _buildFormCard(BuildContext context, FinanceRaiseTicketController controller) {
+  Widget _buildFormCard(BuildContext context, FinanceRaiseTicketController controller, FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,25 +138,25 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
             children: [
               Text(
                 'ticket_subject'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 4),
-              const Text('*', style: TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold)),
+              Text('*', style: TextStyle(color: p.red, fontSize: 13, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
-              color: kBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
             child: TextField(
               controller: controller.subjectController,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
                 hintText: 'finance_help.ticket_subject_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),
@@ -177,24 +175,24 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                   children: [
                     Text(
                       'category'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Obx(
                       () => Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: kBg,
+                          color: p.inputBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: kBorder),
+                          border: Border.all(color: p.border),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: controller.selectedCategory.value,
                             isExpanded: true,
-                            dropdownColor: kCardBg,
-                            style: const TextStyle(color: Colors.white, fontSize: 11.5),
-                            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                            dropdownColor: p.cardBg,
+                            style: TextStyle(color: p.textPrimary, fontSize: 11.5),
+                            icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
                             items: controller.categories.map((cat) {
                               return DropdownMenuItem<String>(
                                 value: cat,
@@ -224,24 +222,24 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                   children: [
                     Text(
                       'priority_level'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Obx(
                       () => Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: kBg,
+                          color: p.inputBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: kBorder),
+                          border: Border.all(color: p.border),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: controller.selectedPriority.value,
                             isExpanded: true,
-                            dropdownColor: kCardBg,
-                            style: const TextStyle(color: Colors.white, fontSize: 11.5),
-                            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                            dropdownColor: p.cardBg,
+                            style: TextStyle(color: p.textPrimary, fontSize: 11.5),
+                            icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.iconSecondary, size: 18),
                             items: controller.priorities.map((item) {
                               final val = item['value']!;
                               final labelKey = item['labelKey']!;
@@ -273,26 +271,26 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
             children: [
               Text(
                 'issue_description'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 4),
-              const Text('*', style: TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold)),
+              Text('*', style: TextStyle(color: p.red, fontSize: 13, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
-              color: kBg,
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
             ),
             child: TextField(
               controller: controller.descriptionController,
               maxLines: 5,
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: p.textPrimary, fontSize: 12.5),
               decoration: InputDecoration(
                 hintText: 'finance_help.description_hint'.tr,
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
               ),
@@ -303,7 +301,7 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
           // 4. Attach Evidence Files / Documents Section
           Text(
             'attach_evidence_files_documents'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
 
@@ -311,23 +309,23 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
           Row(
             children: [
               GestureDetector(
-                onTap: () => _showAttachmentPicker(context, controller),
+                onTap: () => _showAttachmentPicker(context, controller, p),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: kBg,
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.4)),
+                    border: Border.all(color: p.indigoText.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.attach_file_rounded, color: Color(0xFF818CF8), size: 16),
+                      Icon(Icons.attach_file_rounded, color: p.indigoText, size: 16),
                       const SizedBox(width: 6),
                       Text(
                         'choose_file_photo'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF818CF8),
+                        style: TextStyle(
+                          color: p.indigoText,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -339,12 +337,12 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
               const SizedBox(width: 10),
               Obx(
                 () => controller.isUploadingFile.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF818CF8)),
+                          valueColor: AlwaysStoppedAnimation<Color>(p.indigoText),
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -370,20 +368,20 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF818CF8).withValues(alpha: 0.12),
+                    color: p.indigoPillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.3)),
+                    border: Border.all(color: p.indigoText.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.insert_drive_file_outlined, color: Color(0xFF818CF8), size: 14),
+                      Icon(Icons.insert_drive_file_outlined, color: p.indigoText, size: 14),
                       const SizedBox(width: 6),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 160),
                         child: Text(
                           fileSize.isNotEmpty ? '$fileName ($fileSize)' : fileName,
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w600),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -391,7 +389,7 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                       const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () => controller.removeAttachment(idx),
-                        child: const Icon(Icons.close_rounded, color: Colors.white60, size: 14),
+                        child: Icon(Icons.close_rounded, color: p.textFaint, size: 14),
                       ),
                     ],
                   ),
@@ -411,16 +409,16 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                     decoration: BoxDecoration(
-                      color: kBg,
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: kBorder),
+                      border: Border.all(color: p.border),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         'cancel'.tr,
                         maxLines: 1,
-                        style: const TextStyle(color: kMuted, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -439,7 +437,7 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF818CF8).withValues(alpha: 0.3),
+                            color: p.indigoText.withValues(alpha: 0.3),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -480,17 +478,17 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
   }
 
   // Image / Attachment Source Picker Dialog
-  void _showAttachmentPicker(BuildContext context, FinanceRaiseTicketController controller) {
+  void _showAttachmentPicker(BuildContext context, FinanceRaiseTicketController controller, FinPalette p) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: kCardBg,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border(top: BorderSide(color: kBorder)),
+          decoration: BoxDecoration(
+            color: p.sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border: Border(top: BorderSide(color: p.border)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -498,24 +496,24 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
               Container(
                 width: 36,
                 height: 4,
-                decoration: BoxDecoration(color: kBorder, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: p.dragHandle, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 16),
               Text(
                 'attach_evidence_files_documents'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                    color: p.indigoPillBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.camera_alt_outlined, color: Color(0xFF818CF8), size: 18),
+                  child: Icon(Icons.camera_alt_outlined, color: p.indigoText, size: 18),
                 ),
-                title: Text('camera'.tr, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                title: Text('camera'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12.5)),
                 onTap: () {
                   Navigator.pop(ctx);
                   controller.pickAttachment(source: ImageSource.camera);
@@ -525,12 +523,12 @@ class FinanceRaiseTicketView extends GetView<FinanceRaiseTicketController> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                    color: p.indigoPillBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.photo_library_outlined, color: Color(0xFF818CF8), size: 18),
+                  child: Icon(Icons.photo_library_outlined, color: p.indigoText, size: 18),
                 ),
-                title: Text('gallery_photo_library'.tr, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                title: Text('gallery_photo_library'.tr, style: TextStyle(color: p.textPrimary, fontSize: 12.5)),
                 onTap: () {
                   Navigator.pop(ctx);
                   controller.pickAttachment(source: ImageSource.gallery);

@@ -5,6 +5,7 @@ import 'package:vmovexa/app/data/models/edge_device_model.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import '../../technician_dashboard/controller/technician_dashboard_controller.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../views/configuration_saved_view.dart';
 
@@ -411,15 +412,16 @@ class HardwareConfigController extends GetxController {
     required String confirmLabel,
     required Color confirmColor,
   }) {
+    final p = TechPalette.current;
     return AlertDialog(
-      backgroundColor: const Color(0xFF15151F),
+      backgroundColor: p.dialogBg,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-      content: Text(message, style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4)),
+      title: Text(title, style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
+      content: Text(message, style: TextStyle(color: p.textBody, fontSize: 13, height: 1.4)),
       actions: [
         TextButton(
           onPressed: () => Get.back(result: false),
-          child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w600)),
+          child: Text('cancel'.tr, style: TextStyle(color: p.textMuted, fontWeight: FontWeight.w600)),
         ),
         ElevatedButton(
           onPressed: () => Get.back(result: true),

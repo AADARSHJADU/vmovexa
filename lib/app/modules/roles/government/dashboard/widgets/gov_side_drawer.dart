@@ -45,7 +45,9 @@ class GovSideDrawer extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Image.asset(
-                            'assets/app_logo/newLogo.png',
+                            p.isDark
+                                ? 'assets/app_logo/newLogo.png'
+                                : 'assets/app_logo/logo-black.png',
                             height: 32,
                             fit: BoxFit.contain,
                             errorBuilder: (ctx, err, stack) => Text(

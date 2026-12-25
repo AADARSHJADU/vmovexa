@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../../widgets/finance_drawer_widget.dart';
 import '../controller/finance_dashboard_controller.dart';
 import '../../home/view/finance_home_view.dart';
@@ -15,10 +15,11 @@ class FinanceDashboardView extends GetView<FinanceDashboardController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
       key: controller.scaffoldKey,
       drawer: const FinanceDrawerWidget(),
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           switch (controller.selectedNavIndex.value) {
@@ -39,10 +40,10 @@ class FinanceDashboardView extends GetView<FinanceDashboardController> {
       ),
       bottomNavigationBar: Obx(
         () => Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: AppColors.cardBorder,
+                color: p.cardBorder,
                 width: 1.2,
               ),
             ),
@@ -50,10 +51,10 @@ class FinanceDashboardView extends GetView<FinanceDashboardController> {
           child: BottomNavigationBar(
             currentIndex: controller.selectedNavIndex.value,
             onTap: controller.onNavItemTapped,
-            backgroundColor: AppColors.cardBg,
+            backgroundColor: p.navBg,
             type: BottomNavigationBarType.fixed,
             selectedItemColor: AppTheme.gradientBlue,
-            unselectedItemColor: AppColors.textMuted,
+            unselectedItemColor: p.textMuted,
             selectedFontSize: 11,
             unselectedFontSize: 11,
             items: [

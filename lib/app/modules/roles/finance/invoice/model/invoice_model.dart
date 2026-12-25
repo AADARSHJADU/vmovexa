@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/finance_palette.dart';
 
 /// Status of an invoice, drives badge color + summary counts.
 enum InvoiceStatus { paid, pending, overdue, cancelled }
@@ -19,42 +20,25 @@ extension InvoiceStatusX on InvoiceStatus {
   }
 
   Color get color {
+    final p = FinPalette.current;
     switch (this) {
       case InvoiceStatus.paid:
-        return const Color(0xFF10B981); // green
+        return p.green;
       case InvoiceStatus.pending:
-        return const Color(0xFFF59E0B); // amber
+        return p.amber;
       case InvoiceStatus.overdue:
-        return const Color(0xFFEF4444); // red
+        return p.red;
       case InvoiceStatus.cancelled:
-        return const Color(0xFF94A3B8); // slate
+        return p.textSecondary;
     }
   }
 
   Color get bgColor {
-    switch (this) {
-      case InvoiceStatus.paid:
-        return const Color(0x1F10B981);
-      case InvoiceStatus.pending:
-        return const Color(0x1FF59E0B);
-      case InvoiceStatus.overdue:
-        return const Color(0x1FEF4444);
-      case InvoiceStatus.cancelled:
-        return const Color(0x1F94A3B8);
-    }
+    return color.withValues(alpha: 0.12);
   }
 
   Color get borderColor {
-    switch (this) {
-      case InvoiceStatus.paid:
-        return const Color(0x4D10B981);
-      case InvoiceStatus.pending:
-        return const Color(0x4DF59E0B);
-      case InvoiceStatus.overdue:
-        return const Color(0x4DEF4444);
-      case InvoiceStatus.cancelled:
-        return const Color(0x4D94A3B8);
-    }
+    return color.withValues(alpha: 0.30);
   }
 
   IconData get icon {

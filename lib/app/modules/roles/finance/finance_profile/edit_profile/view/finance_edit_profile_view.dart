@@ -3,46 +3,43 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/finance_edit_profile_controller.dart';
 
 class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   const FinanceEditProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kInputBg = Color(0xFF0F0F1A);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<FinanceEditProfileController>()) {
       Get.put(FinanceEditProfileController());
     }
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                 children: [
-                  _buildPhotoSection(),
+                  _buildPhotoSection(p),
                   const SizedBox(height: 14),
-                  _buildCorporateSettingsQuickNav(),
+                  _buildCorporateSettingsQuickNav(p),
                   const SizedBox(height: 16),
-                  _buildPersonalInformationSection(),
+                  _buildPersonalInformationSection(p),
                   const SizedBox(height: 16),
-                  _buildCorporateDepartmentSection(),
+                  _buildCorporateDepartmentSection(p),
                   const SizedBox(height: 16),
-                  _buildPreferencesSection(),
+                  _buildPreferencesSection(p),
                   const SizedBox(height: 24),
-                  _buildActionButtons(),
+                  _buildActionButtons(p),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -54,7 +51,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 1. Header (Back button, Title, Subtitle)
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -65,11 +62,12 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
               ),
             ),
             const SizedBox(width: 12),
@@ -81,8 +79,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                     'finance_officer_title'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -96,21 +94,22 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
         const SizedBox(height: 6),
         Text(
           'finance_officer_subtitle'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+          style: TextStyle(color: p.textFaint, fontSize: 11.5),
         ),
       ],
     );
   }
 
   // 2. Photo Upload Section
-  Widget _buildPhotoSection() {
+  Widget _buildPhotoSection(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -124,7 +123,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.btnMutedBg,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.5), width: 1.5),
                   ),
@@ -133,9 +132,9 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                       ? Image.network(
                           resolved,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => _buildAvatarFallback(),
+                          errorBuilder: (context, error, stackTrace) => _buildAvatarFallback(p),
                         )
-                      : _buildAvatarFallback(),
+                      : _buildAvatarFallback(p),
                 );
               }),
               Positioned(
@@ -145,9 +144,9 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   width: 12,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981),
+                    color: p.green,
                     shape: BoxShape.circle,
-                    border: Border.all(color: kCardBg, width: 2),
+                    border: Border.all(color: p.cardBg, width: 2),
                   ),
                 ),
               ),
@@ -160,8 +159,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
               children: [
                 Text(
                   'finance_officer_avatar_title'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -169,7 +168,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                 const SizedBox(height: 3),
                 Text(
                   'finance_officer_avatar_desc'.tr,
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                  style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                 ),
                 const SizedBox(height: 10),
                 Column(
@@ -231,14 +230,14 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                            color: p.red.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                            border: Border.all(color: p.red.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             'finance_officer_remove_photo'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFFEF4444),
+                            style: TextStyle(
+                              color: p.red,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -256,16 +255,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
     );
   }
 
-  Widget _buildAvatarFallback() {
+  Widget _buildAvatarFallback(FinPalette p) {
     final name = controller.fullNameController.text.trim();
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'F';
     return Container(
-      color: const Color(0xFF1E293B),
+      color: p.btnMutedBg,
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: p.textPrimary,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -274,15 +273,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 2b. Corporate Settings Quick Nav Card (Matches Admin Panel 1:1)
-  Widget _buildCorporateSettingsQuickNav() {
+  Widget _buildCorporateSettingsQuickNav(FinPalette p) {
     return GestureDetector(
       onTap: () => Get.toNamed(Routes.FINANCE_SETTINGS),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.3)),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: [
@@ -301,8 +301,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                 children: [
                   Text(
                     'finance_officer_corp_q'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -310,8 +310,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   const SizedBox(height: 2),
                   Text(
                     'finance_officer_corp_desc'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFF94A3B8),
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 10.5,
                     ),
                   ),
@@ -349,14 +349,15 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 3. Section 1: Officer Personal Information
-  Widget _buildPersonalInformationSection() {
+  Widget _buildPersonalInformationSection(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,16 +367,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF60A5FA),
+                decoration: BoxDecoration(
+                  color: p.blueText,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 'finance_officer_sec1_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -385,6 +386,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p,
             label: 'finance_officer_full_name'.tr,
             isRequired: true,
             controller: controller.fullNameController,
@@ -393,6 +395,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 12),
           _buildTextField(
+            p,
             label: 'finance_officer_email'.tr,
             isRequired: true,
             controller: controller.emailController,
@@ -402,6 +405,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 12),
           _buildTextField(
+            p,
             label: 'finance_officer_mobile'.tr,
             controller: controller.phoneController,
             hint: 'finance_officer_ph_phone'.tr,
@@ -410,6 +414,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 12),
           _buildTextField(
+            p,
             label: 'finance_officer_badge_id'.tr,
             controller: controller.badgeIdController,
             hint: 'finance_officer_ph_badge'.tr,
@@ -422,14 +427,15 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 4. Section 2: Corporate Department & Role
-  Widget _buildCorporateDepartmentSection() {
+  Widget _buildCorporateDepartmentSection(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,16 +445,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFC084FC),
+                decoration: BoxDecoration(
+                  color: p.purpleText,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 'finance_officer_sec2_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -458,6 +464,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 14),
           _buildTextField(
+            p,
             label: 'finance_officer_legal_entity'.tr,
             controller: controller.companyNameController,
             hint: 'finance_officer_ph_entity'.tr,
@@ -465,6 +472,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 12),
           _buildTextField(
+            p,
             label: 'finance_officer_assigned_branch'.tr,
             controller: controller.branchController,
             hint: 'finance_officer_ph_branch'.tr,
@@ -472,6 +480,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           ),
           const SizedBox(height: 12),
           _buildTextField(
+            p,
             label: 'finance_officer_office_address'.tr,
             controller: controller.addressController,
             hint: 'finance_officer_ph_address'.tr,
@@ -484,14 +493,15 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 5. Section 3: Preferences
-  Widget _buildPreferencesSection() {
+  Widget _buildPreferencesSection(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,8 +512,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF34D399),
+                decoration: BoxDecoration(
+                  color: p.greenText,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -514,8 +524,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
@@ -527,16 +537,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           const SizedBox(height: 14),
           Text(
             'finance_officer_interface_lang'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Obx(
             () => Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: kInputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
@@ -544,14 +554,14 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   value: controller.languages.any((l) => l['code'] == controller.selectedLanguage.value)
                       ? controller.selectedLanguage.value
                       : 'en',
-                  dropdownColor: const Color(0xFF15151F),
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
                   items: controller.languages.map((lang) {
                     return DropdownMenuItem<String>(
                       value: lang['code'],
                       child: Text(
                         (lang['labelKey'] ?? lang['name'] ?? '').tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                       ),
                     );
                   }).toList(),
@@ -565,16 +575,16 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           const SizedBox(height: 14),
           Text(
             'finance_officer_tz_clock'.tr,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Obx(
             () => Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: kInputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
@@ -582,14 +592,14 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
                   value: controller.timezones.any((tz) => tz['code'] == controller.selectedTimezone.value)
                       ? controller.selectedTimezone.value
                       : 'Asia/Kolkata',
-                  dropdownColor: const Color(0xFF15151F),
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
                   items: controller.timezones.map((tz) {
                     return DropdownMenuItem<String>(
                       value: tz['code'],
                       child: Text(
                         (tz['labelKey'] ?? tz['name'] ?? '').tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                       ),
                     );
                   }).toList(),
@@ -606,7 +616,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
   }
 
   // 6. Action Buttons
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(FinPalette p) {
     return Column(
       children: [
         Obx(() {
@@ -667,7 +677,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           child: OutlinedButton(
             onPressed: controller.onBackPressed,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: kBorder),
+              side: BorderSide(color: p.border),
               backgroundColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -675,8 +685,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
             ),
             child: Text(
               'cancel'.tr,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -687,7 +697,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(
+    FinPalette p, {
     required String label,
     required TextEditingController controller,
     required String hint,
@@ -704,25 +715,25 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
             if (isRequired)
-              const Text(
+              Text(
                 ' *',
-                style: TextStyle(color: Color(0xFFEF4444), fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.red, fontSize: 12, fontWeight: FontWeight.bold),
               ),
           ],
         ),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: enabled ? kInputBg : const Color(0xFF141420),
+            color: enabled ? p.inputBg : p.fieldBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.border),
           ),
           child: TextField(
             controller: controller,
@@ -730,7 +741,7 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
             maxLines: maxLines,
             keyboardType: keyboardType,
             style: TextStyle(
-              color: enabled ? Colors.white : Colors.white38,
+              color: enabled ? p.textPrimary : p.textSubtle,
               fontSize: 13,
               fontFamily: !enabled ? 'monospace' : null,
               fontWeight: FontWeight.w500,
@@ -738,8 +749,8 @@ class FinanceEditProfileView extends GetView<FinanceEditProfileController> {
             decoration: InputDecoration(
               isDense: true,
               hintText: hint,
-              hintStyle: const TextStyle(color: Color(0xFF475569), fontSize: 12),
-              prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 18),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+              prefixIcon: Icon(icon, color: p.iconMuted, size: 18),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../../../../../theme/app_colors.dart';
+import '../../utils/finance_palette.dart';
 
 class SummaryStatCard extends StatelessWidget {
   final IconData icon;
@@ -23,6 +22,7 @@ class SummaryStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -30,7 +30,7 @@ class SummaryStatCard extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: iconColor, size: 20),
@@ -42,7 +42,7 @@ class SummaryStatCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.raleway(
-            color: AppColors.textSecondary,
+            color: p.textSecondary,
             fontSize: 12,
           ),
         ),
@@ -52,7 +52,7 @@ class SummaryStatCard extends StatelessWidget {
           child: Text(
             value,
             style: GoogleFonts.raleway(
-              color: AppColors.textPrimary,
+              color: p.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
@@ -65,7 +65,7 @@ class SummaryStatCard extends StatelessWidget {
             child: Text(
               amountLabel!,
               style: GoogleFonts.raleway(
-                color: amountColor ?? AppColors.textSecondary,
+                color: amountColor ?? p.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

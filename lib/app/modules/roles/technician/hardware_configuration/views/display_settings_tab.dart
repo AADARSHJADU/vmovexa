@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
 import 'shared_widgets.dart';
@@ -9,6 +10,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
@@ -21,7 +23,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
             children: [
               Text(
                 'display_settings_desc'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
               const SizedBox(height: 14),
               Obx(
@@ -92,7 +94,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
             children: [
               Text(
                 'audio_settings_desc'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
               const SizedBox(height: 14),
               Obx(
@@ -142,7 +144,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
             children: [
               Text(
                 'power_mgmt_desc'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: TextStyle(color: p.textSubtle, fontSize: 11),
               ),
               const SizedBox(height: 14),
               Obx(
@@ -160,6 +162,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                 children: [
                   Expanded(
                     child: _buildTimeInput(
+                      p: p,
                       label: 'auto_power_on'.tr,
                       controller: controller.autoPowerOnCtrl,
                     ),
@@ -167,6 +170,7 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildTimeInput(
+                      p: p,
                       label: 'auto_power_off'.tr,
                       controller: controller.autoPowerOffCtrl,
                     ),
@@ -180,30 +184,30 @@ class DisplaySettingsTab extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _buildTimeInput({required String label, required TextEditingController controller}) {
+  Widget _buildTimeInput({required TechPalette p, required String label, required TextEditingController controller}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+          style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: p.inputBorder),
           ),
           child: TextField(
             controller: controller,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               border: InputBorder.none,
               isDense: true,
               hintText: '06:00 ${'am_label'.tr}',
-              hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+              hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
             ),
           ),
         ),

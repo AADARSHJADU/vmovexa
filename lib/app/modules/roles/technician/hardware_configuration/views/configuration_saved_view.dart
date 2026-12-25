@@ -1,26 +1,19 @@
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../utils/tech_palette.dart';
 import '../controllers/hardware_config_controller.dart';
-import 'hardware_configuration_view.dart' show HardwareConfigurationView;
 
 /// Shown after `onConfirmSaveConfig()` succeeds on the Review & Save screen.
 /// Shares `HardwareConfigController` so it can read back what was just saved.
 class ConfigurationSavedView extends GetView<HardwareConfigController> {
   const ConfigurationSavedView({super.key});
 
-  static const Color kBg = HardwareConfigurationView.kBg;
-  static const Color kCardBg = HardwareConfigurationView.kCardBg;
-  static const Color kFieldBg = HardwareConfigurationView.kFieldBg;
-  static const Color kPurple = HardwareConfigurationView.kPurple;
-  static const Color kIndigo = HardwareConfigurationView.kIndigo;
-  static const Color kBorder = HardwareConfigurationView.kBorder;
-  static const Color kGreen = HardwareConfigurationView.kGreen;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -28,26 +21,26 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
             child: Column(
               children: [
                 const SizedBox(height: 20),
-                _buildSuccessBadge(),
+                _buildSuccessBadge(p),
                 const SizedBox(height: 18),
                 Text(
                   'tech_config_saved_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: p.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'tech_config_saved_sub'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 12.5),
                 ),
                 const SizedBox(height: 22),
-                _buildDetailsCard(),
+                _buildDetailsCard(p),
                 const SizedBox(height: 22),
-                _buildStatusIllustration(),
+                _buildStatusIllustration(p),
                 const SizedBox(height: 22),
                 _buildPrimaryButton(),
                 const SizedBox(height: 10),
-                _buildSecondaryButton(),
+                _buildSecondaryButton(p),
                 const SizedBox(height: 12),
               ],
             ),
@@ -58,26 +51,26 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Success badge (green ring + check + decorative dots) ----------------
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessBadge(TechPalette p) {
     return SizedBox(
       width: 130,
       height: 130,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ..._buildDots(),
+          ..._buildDots(p),
           Container(
             width: 84,
             height: 84,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kGreen, width: 2.5)),
-            child: const Icon(Icons.check, color: kGreen, size: 38),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: p.green, width: 2.5)),
+            child: Icon(Icons.check, color: p.greenText, size: 38),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildDots() {
+  List<Widget> _buildDots(TechPalette p) {
     const positions = [
       Alignment(-0.75, -0.75),
       Alignment(0.85, -0.55),
@@ -93,7 +86,7 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
             child: Container(
               width: 5,
               height: 5,
-              decoration: const BoxDecoration(color: kGreen, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
             ),
           ),
         )
@@ -101,51 +94,56 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Details card ----------------
-  Widget _buildDetailsCard() {
+  Widget _buildDetailsCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(
         () => Column(
           children: [
             _detailRow(
+              p: p,
               icon: Icons.desktop_windows_outlined,
               label: '${'device_colon'.tr} ${controller.deviceId.value}',
               value: '${controller.vehicleNumber.value} · ${controller.depotLocation.value}',
               trailing: Row(
                 children: [
-                  const Icon(Icons.circle, color: kGreen, size: 7),
+                  Icon(Icons.circle, color: p.greenText, size: 7),
                   const SizedBox(width: 5),
-                  Text('online'.tr, style: const TextStyle(color: kGreen, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                  Text('online'.tr, style: TextStyle(color: p.greenText, fontSize: 11.5, fontWeight: FontWeight.w600)),
                 ],
               ),
               isHeaderRow: true,
             ),
-            _divider(),
-            _detailRow(icon: Icons.event_available_outlined, label: 'saved_on_label'.tr, value: controller.savedOnText, alignEnd: true),
-            _divider(),
-            _detailRow(icon: Icons.person_outline, label: 'saved_by_label'.tr, value: controller.savedByLabel.value, alignEnd: true),
-            _divider(),
+            _divider(p),
+            _detailRow(p: p, icon: Icons.event_available_outlined, label: 'saved_on_label'.tr, value: controller.savedOnText, alignEnd: true),
+            _divider(p),
+            _detailRow(p: p, icon: Icons.person_outline, label: 'saved_by_label'.tr, value: controller.savedByLabel.value, alignEnd: true),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.info_outline,
               label: 'config_version_label'.tr,
               value: controller.configVersionLabel.value,
               alignEnd: true,
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.checklist_rtl,
               label: 'sections_updated_label'.tr,
               value: controller.sectionsUpdatedLabel.value,
               alignEnd: true,
             ),
-            _divider(),
+            _divider(p),
             _detailRow(
+              p: p,
               icon: Icons.description_outlined,
               label: 'change_log_label'.tr,
               value: '',
@@ -157,8 +155,8 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('view_details_btn'.tr, style: const TextStyle(color: kPurple, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                    const Icon(Icons.chevron_right, color: kPurple, size: 15),
+                    Text('view_details_btn'.tr, style: TextStyle(color: p.indigoText, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    Icon(Icons.chevron_right, color: p.indigoText, size: 15),
                   ],
                 ),
               ),
@@ -170,9 +168,10 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _divider() => Divider(color: Colors.white.withValues(alpha: 0.06), height: 1);
+  Widget _divider(TechPalette p) => Divider(color: p.divider, height: 1);
 
   Widget _detailRow({
+    required TechPalette p,
     required IconData icon,
     required String label,
     required String value,
@@ -188,8 +187,8 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
         children: [
           Container(
             padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(color: kPurple.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, color: kPurple, size: 15),
+            decoration: BoxDecoration(color: p.indigoPillBg, borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, color: p.indigoText, size: 15),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -197,12 +196,12 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                      Text(label, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
-                      Text(value, style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                      Text(value, style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
                     ],
                   )
-                : Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                : Text(label, style: TextStyle(color: p.textMuted, fontSize: 12)),
           ),
           if (!isHeaderRow)
             Flexible(
@@ -212,7 +211,7 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
                     textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
             ),
           if (isHeaderRow && trailing != null) trailing,
@@ -222,7 +221,7 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Device illustration + status line ----------------
-  Widget _buildStatusIllustration() {
+  Widget _buildStatusIllustration(TechPalette p) {
     return Column(
       children: [
         Stack(
@@ -232,21 +231,21 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: p.inputBorder),
               ),
-              child: const Icon(Icons.desktop_windows_outlined, color: Colors.white24, size: 28),
+              child: Icon(Icons.desktop_windows_outlined, color: p.textFaint, size: 28),
             ),
             Positioned(
               bottom: -2,
               right: -2,
               child: Container(
                 padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(color: kBg, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: p.bg, shape: BoxShape.circle),
                 child: Container(
                   padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(color: kGreen, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
                   child: const Icon(Icons.check, color: Colors.white, size: 12),
                 ),
               ),
@@ -257,7 +256,7 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
         Text(
           'tech_config_applied_msg'.tr,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+          style: TextStyle(color: p.textSubtle, fontSize: 11),
         ),
       ],
     );
@@ -301,7 +300,7 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _buildSecondaryButton() {
+  Widget _buildSecondaryButton(TechPalette p) {
     return GestureDetector(
       onTap: controller.onConfigureAnotherDevice,
       child: Container(
@@ -309,20 +308,20 @@ class ConfigurationSavedView extends GetView<HardwareConfigController> {
         height: 52,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kPurple.withValues(alpha: 0.5)),
+          border: Border.all(color: p.indigo.withValues(alpha: 0.5)),
         ),
         alignment: Alignment.center,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.tune, color: kPurple, size: 18),
+            Icon(Icons.tune, color: p.indigoText, size: 18),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 'configure_another_device'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kPurple, fontSize: 14.5, fontWeight: FontWeight.w700),
+                style: TextStyle(color: p.indigoText, fontSize: 14.5, fontWeight: FontWeight.w700),
               ),
             ),
           ],

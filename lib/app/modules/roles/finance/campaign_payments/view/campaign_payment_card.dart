@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/campaign_payments_controller.dart';
 import '../model/campaign_payment_model.dart';
 
@@ -16,24 +17,19 @@ class CampaignPaymentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: p.cardSlateBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: campaign.isLive
-              ? const Color(0xFF10B981).withValues(alpha: 0.35)
-              : const Color(0xFF334155),
+              ? p.green.withValues(alpha: 0.4)
+              : p.slateBorder,
           width: campaign.isLive ? 1.5 : 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: p.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -60,28 +56,28 @@ class CampaignPaymentCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
+                            color: p.inputBg,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF334155)),
+                            border: Border.all(color: p.slateBorder),
                           ),
                           child: Text(
                             campaign.code,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
-                              color: Color(0xFF94A3B8),
+                              color: p.textMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
                         // Payment Pill (Paid / Pending)
-                        _buildPaymentPill(campaign.isPaid),
+                        _buildPaymentPill(p, campaign.isPaid),
                       ],
                     ),
 
                     // Status Badge (Live, Approved, Completed, Paused, Rejected)
-                    _buildStatusBadge(campaign.status),
+                    _buildStatusBadge(p, campaign.status),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -89,8 +85,8 @@ class CampaignPaymentCard extends StatelessWidget {
                 // Title & Brand Name
                 Text(
                   campaign.title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     height: 1.25,
@@ -102,17 +98,17 @@ class CampaignPaymentCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.sell_outlined,
                         size: 13,
-                        color: Color(0xFF818CF8),
+                        color: p.indigoSoftText,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           campaign.brandName,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoSoftText,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -129,10 +125,10 @@ class CampaignPaymentCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                    color: p.cardInnerBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: const Color(0xFF334155).withValues(alpha: 0.5),
+                      color: p.slateBorder.withValues(alpha: 0.6),
                     ),
                   ),
                   child: Row(
@@ -140,13 +136,13 @@ class CampaignPaymentCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF334155),
+                          color: p.badgeNeutralBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.person_outline,
                           size: 14,
-                          color: Colors.white,
+                          color: p.iconPrimary,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -156,8 +152,8 @@ class CampaignPaymentCard extends StatelessWidget {
                           children: [
                             Text(
                               campaign.clientDisplayName,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -171,8 +167,8 @@ class CampaignPaymentCard extends StatelessWidget {
                                 campaign.clientPhone.isNotEmpty
                                     ? campaign.clientPhone
                                     : campaign.clientEmail,
-                                style: const TextStyle(
-                                  color: Color(0xFF94A3B8),
+                                style: TextStyle(
+                                  color: p.textMuted,
                                   fontSize: 11,
                                 ),
                                 maxLines: 1,
@@ -189,21 +185,22 @@ class CampaignPaymentCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
+                            color: p.cardSlateBg,
                             borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: p.borderSubtle),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.calendar_today_outlined,
                                 size: 11,
-                                color: Color(0xFF94A3B8),
+                                color: p.textMuted,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 '${campaign.durationDays} ${'days'.tr}',
-                                style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
+                                style: TextStyle(
+                                  color: p.textBody,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -227,8 +224,8 @@ class CampaignPaymentCard extends StatelessWidget {
                         children: [
                           Text(
                             'total_amount_inc_gst'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -241,8 +238,8 @@ class CampaignPaymentCard extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               '₹${campaign.totalPayable.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Color(0xFF10B981),
+                              style: TextStyle(
+                                color: p.green,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.3,
@@ -257,8 +254,8 @@ class CampaignPaymentCard extends StatelessWidget {
                       child: Text(
                         '${'base'.tr}: ₹${campaign.budget.toStringAsFixed(0)} + ${'gst'.tr}: ₹${campaign.taxAmount.toStringAsFixed(0)}',
                         textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
+                        style: TextStyle(
+                          color: p.textSubtle,
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
                         ),
@@ -271,7 +268,7 @@ class CampaignPaymentCard extends StatelessWidget {
                 const SizedBox(height: 14),
 
                 // Divider
-                Container(height: 1, color: const Color(0xFF334155)),
+                Container(height: 1, color: p.slateBorder),
                 const SizedBox(height: 12),
 
                 // Bottom Action Buttons
@@ -282,28 +279,26 @@ class CampaignPaymentCard extends StatelessWidget {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () => controller.openShareModal(campaign),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.share_outlined,
                             size: 14,
-                            color: Color(0xFF818CF8),
+                            color: p.indigoSoftText,
                           ),
                           label: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               'share_link'.tr,
                               maxLines: 1,
-                              style: const TextStyle(
-                                color: Color(0xFF818CF8),
+                              style: TextStyle(
+                                color: p.indigoSoftText,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF4F46E5)),
-                            backgroundColor: const Color(
-                              0xFF4F46E5,
-                            ).withValues(alpha: 0.12),
+                            side: BorderSide(color: p.indigo),
+                            backgroundColor: p.indigo.withValues(alpha: 0.1),
                             padding: const EdgeInsets.symmetric(
                               vertical: 9,
                               horizontal: 8,
@@ -321,28 +316,26 @@ class CampaignPaymentCard extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () =>
                               controller.openRecordPaymentModal(campaign),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.payments_outlined,
                             size: 14,
-                            color: Color(0xFF10B981),
+                            color: p.green,
                           ),
                           label: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               'record_payment'.tr,
                               maxLines: 1,
-                              style: const TextStyle(
-                                color: Color(0xFF10B981),
+                              style: TextStyle(
+                                color: p.green,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF10B981)),
-                            backgroundColor: const Color(
-                              0xFF10B981,
-                            ).withValues(alpha: 0.12),
+                            side: BorderSide(color: p.green),
+                            backgroundColor: p.green.withValues(alpha: 0.1),
                             padding: const EdgeInsets.symmetric(
                               vertical: 9,
                               horizontal: 8,
@@ -422,7 +415,7 @@ class CampaignPaymentCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(FinPalette p, String status) {
     Color bg;
     Color border;
     Color text;
@@ -431,40 +424,40 @@ class CampaignPaymentCard extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'live':
-        bg = const Color(0xFF064E3B).withValues(alpha: 0.6);
-        border = const Color(0xFF059669);
-        text = const Color(0xFF34D399);
+        bg = p.greenPillBg;
+        border = p.green;
+        text = p.greenText;
         isPulse = true;
         break;
       case 'pending_approval':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.6);
-        border = const Color(0xFFF59E0B);
-        text = const Color(0xFFFCD34D);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         break;
       case 'approved':
-        bg = const Color(0xFF1E3A8A).withValues(alpha: 0.6);
-        border = const Color(0xFF2563EB);
-        text = const Color(0xFF60A5FA);
+        bg = p.bluePillBg;
+        border = p.blue;
+        text = p.blueText;
         break;
       case 'completed':
-        bg = const Color(0xFF334155).withValues(alpha: 0.6);
-        border = const Color(0xFF475569);
-        text = const Color(0xFFCBD5E1);
+        bg = p.badgeNeutralBg;
+        border = p.slateBorder;
+        text = p.textBody;
         break;
       case 'paused':
-        bg = const Color(0xFF78350F).withValues(alpha: 0.6);
-        border = const Color(0xFFD97706);
-        text = const Color(0xFFFBBF24);
+        bg = p.amberPillBg;
+        border = p.amber;
+        text = p.amberText;
         break;
       case 'rejected':
-        bg = const Color(0xFF7F1D1D).withValues(alpha: 0.6);
-        border = const Color(0xFFDC2626);
-        text = const Color(0xFFF87171);
+        bg = p.redPillBg;
+        border = p.red;
+        text = p.redText;
         break;
       default:
-        bg = const Color(0xFF1E293B);
-        border = const Color(0xFF475569);
-        text = const Color(0xFF94A3B8);
+        bg = p.badgeNeutralBg;
+        border = p.slateBorder;
+        text = p.textMuted;
     }
 
     return Container(
@@ -499,24 +492,24 @@ class CampaignPaymentCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentPill(bool isPaid) {
+  Widget _buildPaymentPill(FinPalette p, bool isPaid) {
     if (isPaid) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: const Color(0xFF064E3B).withValues(alpha: 0.45),
+          color: p.greenPillBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF059669)),
+          border: Border.all(color: p.green),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, size: 11, color: Color(0xFF34D399)),
+            Icon(Icons.check_circle, size: 11, color: p.greenText),
             const SizedBox(width: 4),
             Text(
               'paid'.tr.toUpperCase(),
-              style: const TextStyle(
-                color: Color(0xFF34D399),
+              style: TextStyle(
+                color: p.greenText,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
               ),
@@ -528,23 +521,23 @@ class CampaignPaymentCard extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: const Color(0xFF78350F).withValues(alpha: 0.45),
+          color: p.amberPillBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFFD97706)),
+          border: Border.all(color: p.amber),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.hourglass_empty,
               size: 11,
-              color: Color(0xFFFBBF24),
+              color: p.amberText,
             ),
             const SizedBox(width: 4),
             Text(
               'pending'.tr.toUpperCase(),
-              style: const TextStyle(
-                color: Color(0xFFFBBF24),
+              style: TextStyle(
+                color: p.amberText,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
               ),

@@ -7,6 +7,7 @@ import '../../../../../data/models/device_telemetry_model.dart';
 import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/services/technician_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../model/diagnostic_check_model.dart';
 
@@ -569,10 +570,11 @@ class DeviceDiagnosticsController extends GetxController {
   Future<void> onRebootPressed() async {
     if (selectedDevice.value == null || isRebooting.value) return;
     final boxId = selectedDevice.value!.displayId;
+    final p = TechPalette.current;
 
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF15151F),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -598,11 +600,11 @@ class DeviceDiagnosticsController extends GetxController {
                       children: [
                         Text(
                           'confirm_reboot_modal_title'.tr,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                         ),
                         Text(
                           '${'confirm_reboot_modal_desc'.tr} $boxId',
-                          style: const TextStyle(color: Colors.white54, fontSize: 11),
+                          style: TextStyle(color: p.textMuted, fontSize: 11),
                         ),
                       ],
                     ),
@@ -613,13 +615,13 @@ class DeviceDiagnosticsController extends GetxController {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1C1C28),
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0x1AFFFFFF)),
+                  border: Border.all(color: p.borderStrong),
                 ),
                 child: Text(
                   'confirm_reboot_modal_notice'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.4),
+                  style: TextStyle(color: p.textBody, fontSize: 11, height: 1.4),
                 ),
               ),
               const SizedBox(height: 18),
@@ -628,7 +630,7 @@ class DeviceDiagnosticsController extends GetxController {
                 children: [
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel_btn'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    child: Text('cancel_btn'.tr, style: TextStyle(color: p.textBody, fontSize: 12)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(

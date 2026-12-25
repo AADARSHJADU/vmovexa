@@ -5,40 +5,32 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/finance_payments_controller.dart';
 
 class FinancePaymentsView extends GetView<FinancePaymentsController> {
   const FinancePaymentsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF13131F);
-  static const Color kCardInnerBg = Color(0xFF1B1B2A);
-  static const Color kBorderColor = Color(0xFF222235);
-  static const Color kGreen = Color(0xFF10B981);
-  static const Color kAmber = Color(0xFFF59E0B);
-  static const Color kRed = Color(0xFFEF4444);
-  static const Color kBlue = Color(0xFF3B82F6);
-  static const Color kPurple = Color(0xFF8B5CF6);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<FinancePaymentsController>()) {
       Get.put(FinancePaymentsController());
     }
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: kPurple,
-                backgroundColor: kCardBg,
+                color: p.violet,
+                backgroundColor: p.cardAltBg,
                 onRefresh: controller.onRefresh,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -49,20 +41,20 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildStatusTabs(),
+                            _buildStatusTabs(p),
                             const SizedBox(height: 14),
-                            _buildSearchAndFilterBar(context),
+                            _buildSearchAndFilterBar(context, p),
                             const SizedBox(height: 12),
-                            _buildActiveFilterChips(),
+                            _buildActiveFilterChips(p),
                           ],
                         ),
                       ),
                     ),
                     Obx(() {
                       if (controller.isLoading.value && controller.payments.isEmpty) {
-                        return const SliverFillRemaining(
+                        return SliverFillRemaining(
                           child: Center(
-                            child: CircularProgressIndicator(color: kPurple),
+                            child: CircularProgressIndicator(color: p.violet),
                           ),
                         );
                       }
@@ -70,7 +62,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                       if (controller.payments.isEmpty) {
                         return SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _buildEmptyState(),
+                          child: _buildEmptyState(p),
                         );
                       }
 
@@ -81,9 +73,9 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                             (context, index) {
                               if (index < controller.payments.length) {
                                 final item = controller.payments[index];
-                                return _buildPaymentCard(context, item);
+                                return _buildPaymentCard(context, p, item);
                               } else {
-                                return _buildPaginationControls();
+                                return _buildPaginationControls(p);
                               }
                             },
                             childCount: controller.payments.length + 1,
@@ -102,45 +94,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- HEADER ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Row(
-        //   children: [
-        //     Text(
-        //       'finance_portal_breadcrumb'.tr,
-        //       style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-        //     ),
-        //     const SizedBox(width: 4),
-        //     Text(
-        //       'payment_settlements'.tr,
-        //       style: const TextStyle(
-        //         color: Color(0xFF60A5FA),
-        //         fontSize: 11,
-        //         fontWeight: FontWeight.w600,
-        //       ),
-        //     ),
-        //     const Spacer(),
-        //     Obx(
-        //       () => IconButton(
-        //         onPressed: controller.onRefresh,
-        //         icon: controller.isRefreshing.value
-        //             ? const SizedBox(
-        //                 width: 16,
-        //                 height: 16,
-        //                 child: CircularProgressIndicator(
-        //                   strokeWidth: 2,
-        //                   color: Colors.white70,
-        //                 ),
-        //               )
-        //             : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
-        //         tooltip: 'refresh_settlements'.tr,
-        //       ),
-        //     ),
-        //   ],
-        // ),
-        // const SizedBox(height: 2),
         Row(
           children: [
             Expanded(
@@ -149,7 +106,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.raleway(
-                  color: Colors.white,
+                  color: p.textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
@@ -161,15 +118,15 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
               () => IconButton(
                 onPressed: controller.onRefresh,
                 icon: controller.isRefreshing.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white70,
+                          color: p.iconSecondary,
                         ),
                       )
-                    : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 20),
                 tooltip: 'refresh_settlements'.tr,
               ),
             ),
@@ -181,7 +138,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.raleway(
-            color: Colors.white54,
+            color: p.textFaint,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -191,7 +148,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- 4 STATUS TABS ----------------
-  Widget _buildStatusTabs() {
+  Widget _buildStatusTabs(FinPalette p) {
     return Obx(() {
       final currentTab = controller.selectedTab.value;
       final tabs = [
@@ -223,21 +180,21 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardAltBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : kBorderColor,
+                      color: isSelected ? Colors.transparent : p.border,
                       width: 1,
                     ),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.35),
+                              color: p.indigo.withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
                           ]
-                        : null,
+                        : p.cardShadows,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -245,7 +202,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected ? Colors.white : p.textLight70,
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                         ),
@@ -257,13 +214,13 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Colors.white.withValues(alpha: 0.25)
-                                : const Color(0xFF202030),
+                                : p.badgeNeutralBg,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             '$count',
                             style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.white60,
+                              color: isSelected ? Colors.white : p.textPrimary,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                             ),
@@ -282,7 +239,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- SEARCH AND FILTER BAR ----------------
-  Widget _buildSearchAndFilterBar(BuildContext context) {
+  Widget _buildSearchAndFilterBar(BuildContext context, FinPalette p) {
     return Row(
       children: [
         // Search Input
@@ -290,21 +247,22 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           child: Container(
             height: 44,
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardAltBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.border),
+              boxShadow: p.cardShadows,
             ),
             child: TextField(
               controller: controller.searchController,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'search_payments_hint'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
+                prefixIcon: Icon(Icons.search_rounded, color: p.iconMuted, size: 18),
                 suffixIcon: Obx(
                   () => controller.searchQuery.value.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 16),
+                          icon: Icon(Icons.clear_rounded, color: p.textFaint, size: 16),
                           onPressed: () {
                             controller.searchController.clear();
                           },
@@ -325,31 +283,32 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           final bool hasActiveFilters = filterCount > 0;
 
           return InkWell(
-            onTap: () => _openFilterBottomSheet(context),
+            onTap: () => _openFilterBottomSheet(context, p),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 gradient: hasActiveFilters ? AppTheme.primaryGradient : null,
-                color: hasActiveFilters ? null : kCardBg,
+                color: hasActiveFilters ? null : p.cardAltBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: hasActiveFilters ? Colors.transparent : kBorderColor,
+                  color: hasActiveFilters ? Colors.transparent : p.border,
                 ),
+                boxShadow: hasActiveFilters ? null : p.cardShadows,
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.filter_list_rounded,
-                    color: hasActiveFilters ? Colors.white : Colors.white70,
+                    color: hasActiveFilters ? Colors.white : p.iconSecondary,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'filter_label'.tr,
                     style: TextStyle(
-                      color: hasActiveFilters ? Colors.white : Colors.white70,
+                      color: hasActiveFilters ? Colors.white : p.textLight70,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -364,8 +323,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                       ),
                       child: Text(
                         '$filterCount',
-                        style: const TextStyle(
-                          color: Color(0xFF6366F1),
+                        style: TextStyle(
+                          color: p.indigo,
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
                         ),
@@ -382,30 +341,34 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- ACTIVE FILTER CHIPS ----------------
-  Widget _buildActiveFilterChips() {
+  Widget _buildActiveFilterChips(FinPalette p) {
     return Obx(() {
       final chips = <Widget>[];
 
       if (controller.selectedPayerType.value.isNotEmpty) {
         chips.add(_buildFilterChip(
+          p,
           '${'filter_payer_type'.tr}: ${formatPayerLabel(controller.selectedPayerType.value)}',
           () => controller.applyFilters(payerType: ''),
         ));
       }
       if (controller.selectedPurpose.value.isNotEmpty) {
         chips.add(_buildFilterChip(
+          p,
           '${'filter_purpose'.tr}: ${formatPurposeLabel(controller.selectedPurpose.value)}',
           () => controller.applyFilters(purpose: ''),
         ));
       }
       if (controller.selectedMethod.value.isNotEmpty) {
         chips.add(_buildFilterChip(
+          p,
           '${'filter_method'.tr}: ${formatMethodLabel(controller.selectedMethod.value)}',
           () => controller.applyFilters(method: ''),
         ));
       }
       if (controller.selectedPaymentMode.value.isNotEmpty) {
         chips.add(_buildFilterChip(
+          p,
           '${'filter_channel'.tr}: ${formatChannelLabel(controller.selectedPaymentMode.value)}',
           () => controller.applyFilters(paymentMode: ''),
         ));
@@ -414,6 +377,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         final startStr = controller.startDate.value.isNotEmpty ? controller.startDate.value : '';
         final endStr = controller.endDate.value.isNotEmpty ? controller.endDate.value : '';
         chips.add(_buildFilterChip(
+          p,
           '$startStr - $endStr',
           () => controller.applyFilters(fromDate: '', toDate: ''),
         ));
@@ -422,6 +386,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         final minStr = controller.minAmount.value.isNotEmpty ? '₹${controller.minAmount.value}' : '₹0';
         final maxStr = controller.maxAmount.value.isNotEmpty ? '₹${controller.maxAmount.value}' : 'any_amount'.tr;
         chips.add(_buildFilterChip(
+          p,
           '$minStr - $maxStr',
           () => controller.applyFilters(minAmt: '', maxAmt: ''),
         ));
@@ -446,8 +411,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 ),
                 child: Text(
                   'clear_all'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFFF87171),
+                  style: TextStyle(
+                    color: p.redText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -460,26 +425,26 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     });
   }
 
-  Widget _buildFilterChip(String text, VoidCallback onRemove) {
+  Widget _buildFilterChip(FinPalette p, String text, VoidCallback onRemove) {
     return Container(
       margin: const EdgeInsets.only(right: 6),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF33334A)),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             text,
-            style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+            style: TextStyle(color: p.textLight70, fontSize: 11, fontWeight: FontWeight.w500),
           ),
           const SizedBox(width: 4),
           InkWell(
             onTap: onRemove,
-            child: const Icon(Icons.close_rounded, color: Colors.white54, size: 13),
+            child: Icon(Icons.close_rounded, color: p.textFaint, size: 13),
           ),
         ],
       ),
@@ -487,7 +452,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- PAYMENT CARD (MATCHING ADMIN PANEL) ----------------
-  Widget _buildPaymentCard(BuildContext context, Map<String, dynamic> pay) {
+  Widget _buildPaymentCard(BuildContext context, FinPalette p, Map<String, dynamic> pay) {
     final currencyFormatter = NumberFormat.currency(
       locale: 'en_IN',
       symbol: '₹',
@@ -538,12 +503,12 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     final isFailed = rawStatus == 'failed' || rawStatus == 'overdue';
 
     final Color statusColor = isPaid
-        ? kGreen
+        ? p.green
         : isPending
-            ? kAmber
+            ? p.amber
             : isFailed
-                ? kRed
-                : Colors.white70;
+                ? p.red
+                : p.textSecondary;
 
     final Color statusBg = statusColor.withValues(alpha: 0.12);
     final Color statusBorder = statusColor.withValues(alpha: 0.3);
@@ -558,9 +523,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -577,7 +543,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         child: Text(
                           code,
                           style: GoogleFonts.firaCode(
-                            color: const Color(0xFF60A5FA),
+                            color: p.blueText,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -598,10 +564,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                               duration: const Duration(seconds: 2),
                             );
                           },
-                          child: const Icon(
+                          child: Icon(
                             Icons.copy_rounded,
                             size: 13,
-                            color: Colors.white38,
+                            color: p.iconMuted,
                           ),
                         ),
                       ],
@@ -612,16 +578,16 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: isOffline ? kAmber.withValues(alpha: 0.15) : kBlue.withValues(alpha: 0.15),
+                      color: isOffline ? p.amberPillBg : p.bluePillBg,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: isOffline ? kAmber.withValues(alpha: 0.35) : kBlue.withValues(alpha: 0.35),
+                        color: isOffline ? p.amber.withValues(alpha: 0.35) : p.blue.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       paymentMode.toUpperCase(),
                       style: TextStyle(
-                        color: isOffline ? kAmber : const Color(0xFF93C5FD),
+                        color: isOffline ? p.amberText : p.blueSoftText,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                       ),
@@ -663,7 +629,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFF1C1C2C)),
+          Divider(height: 1, color: p.border),
 
           // Card Body: Client Name, Meta Tags, Financial Row
           Padding(
@@ -674,8 +640,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 // Client Name
                 Text(
                   clientName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -692,29 +658,29 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1C1C2E),
+                            color: p.badgeNeutralBg,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             payerType.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white54,
+                            style: TextStyle(
+                              color: p.textFaint,
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                       if (payerType.isNotEmpty && purpose.isNotEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: Text('·', style: TextStyle(color: Colors.white38)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text('·', style: TextStyle(color: p.textSubtle)),
                         ),
                       if (purpose.isNotEmpty)
                         Flexible(
                           child: Text(
                             FinanceL10n.displayPaymentPurpose(purpose),
-                            style: const TextStyle(
-                              color: Colors.white60,
+                            style: TextStyle(
+                              color: p.textSecondary,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -731,9 +697,9 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: kCardInnerBg,
+                    color: p.cardInnerBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF262638)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -747,8 +713,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                               'settlement_amount_caps'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white38,
+                              style: TextStyle(
+                                color: p.textSubtle,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
@@ -761,7 +727,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                               child: Text(
                                 formattedAmount,
                                 style: GoogleFonts.firaCode(
-                                  color: Colors.white,
+                                  color: p.textPrimary,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900,
                                 ),
@@ -781,8 +747,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                               methodLabel.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF93C5FD),
+                              style: TextStyle(
+                                color: p.blueSoftText,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -791,10 +757,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.calendar_today_rounded,
                                   size: 10,
-                                  color: Colors.white38,
+                                  color: p.iconMuted,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
@@ -802,8 +768,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                                     settlementDate,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white54,
+                                    style: TextStyle(
+                                      color: p.textFaint,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -823,15 +789,15 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.link_rounded,
                         size: 13,
-                        color: Colors.white38,
+                        color: p.iconMuted,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'linked_ref'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 10),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -840,7 +806,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.firaCode(
-                            color: const Color(0xFF60A5FA),
+                            color: p.blueText,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -896,7 +862,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- PAGINATION CONTROLS ----------------
-  Widget _buildPaginationControls() {
+  Widget _buildPaginationControls(FinPalette p) {
     return Obx(() {
       final current = controller.currentPage.value;
       final totalP = controller.totalPages.value;
@@ -908,9 +874,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
         margin: const EdgeInsets.only(top: 8, bottom: 16),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardAltBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kBorderColor),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -920,8 +887,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 '${'page_indicator'.tr} $current / $totalP ($totalI)',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white60,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -933,8 +900,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 IconButton(
                   onPressed: current > 1 ? () => controller.goToPage(current - 1) : null,
                   icon: const Icon(Icons.chevron_left_rounded),
-                  color: Colors.white70,
-                  disabledColor: Colors.white24,
+                  color: p.iconSecondary,
+                  disabledColor: p.textMuted.withValues(alpha: 0.4),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 ),
@@ -942,8 +909,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 IconButton(
                   onPressed: current < totalP ? () => controller.goToPage(current + 1) : null,
                   icon: const Icon(Icons.chevron_right_rounded),
-                  color: Colors.white70,
-                  disabledColor: Colors.white24,
+                  color: p.iconSecondary,
+                  disabledColor: p.textMuted.withValues(alpha: 0.4),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 ),
@@ -956,7 +923,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- EMPTY STATE ----------------
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(FinPalette p) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -966,21 +933,21 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2A),
+                color: p.cardInnerBg,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF28283C)),
+                border: Border.all(color: p.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.account_balance_wallet_outlined,
                 size: 44,
-                color: Colors.white38,
+                color: p.iconMuted,
               ),
             ),
             const SizedBox(height: 18),
             Text(
               'no_settlements'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
               ),
@@ -989,8 +956,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             const SizedBox(height: 6),
             Text(
               'no_settlements_desc'.tr,
-              style: const TextStyle(
-                color: Colors.white54,
+              style: TextStyle(
+                color: p.textFaint,
                 fontSize: 12,
               ),
               textAlign: TextAlign.center,
@@ -1000,15 +967,15 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
               OutlinedButton.icon(
                 onPressed: controller.resetFilters,
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF6366F1)),
+                  side: BorderSide(color: p.indigo),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                icon: const Icon(Icons.refresh_rounded, size: 14, color: Color(0xFF818CF8)),
+                icon: Icon(Icons.refresh_rounded, size: 14, color: p.indigoText),
                 label: Text(
                   'reset_filters'.tr,
-                  style: const TextStyle(color: Color(0xFF818CF8), fontSize: 12),
+                  style: TextStyle(color: p.indigoText, fontSize: 12),
                 ),
               ),
             ],
@@ -1019,7 +986,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
   }
 
   // ---------------- ADVANCED FILTER BOTTOM SHEET ----------------
-  void _openFilterBottomSheet(BuildContext context) {
+  void _openFilterBottomSheet(BuildContext context, FinPalette p) {
     final tempPayer = controller.selectedPayerType.value.obs;
     final tempPurpose = controller.selectedPurpose.value.obs;
     final tempMethod = controller.selectedMethod.value.obs;
@@ -1104,11 +1071,11 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           maxHeight: MediaQuery.of(context).size.height * 0.85,
         ),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF11111C),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border(
-            top: BorderSide(color: Color(0xFF26263B), width: 1.5),
+            top: BorderSide(color: p.border, width: 1.5),
           ),
         ),
         child: Column(
@@ -1121,7 +1088,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: p.dragHandle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1135,8 +1102,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
               children: [
                 Text(
                   'filter_settlements'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1154,7 +1121,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                   },
                   child: Text(
                     'reset_filters'.tr,
-                    style: const TextStyle(color: Color(0xFFF87171), fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.redText, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1172,6 +1139,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     Obx(
                       () => _buildFilterSelectField(
                         context: context,
+                        p: p,
                         label: 'filter_payer_type'.tr,
                         currentValue: tempPayer.value,
                         options: buildDynamicOptions(controller.payerTypeOptions, defaultPayerOptions, payerLabels),
@@ -1184,6 +1152,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     Obx(
                       () => _buildFilterSelectField(
                         context: context,
+                        p: p,
                         label: 'filter_purpose'.tr,
                         currentValue: tempPurpose.value,
                         options: buildDynamicOptions(controller.purposeOptions, defaultPurposeOptions, purposeLabels),
@@ -1196,6 +1165,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     Obx(
                       () => _buildFilterSelectField(
                         context: context,
+                        p: p,
                         label: 'filter_method'.tr,
                         currentValue: tempMethod.value,
                         options: buildDynamicOptions(controller.methodOptions, defaultMethodOptions, methodLabels),
@@ -1208,6 +1178,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                     Obx(
                       () => _buildFilterSelectField(
                         context: context,
+                        p: p,
                         label: 'filter_channel'.tr,
                         currentValue: tempMode.value,
                         options: buildDynamicOptions(controller.paymentModeOptions, defaultChannelOptions, channelLabels),
@@ -1223,10 +1194,11 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildSectionTitle('filter_from_date'.tr),
+                              _buildSectionTitle(p, 'filter_from_date'.tr),
                               Obx(
                                 () => _buildDatePickerField(
                                   context,
+                                  p,
                                   'filter_from_date'.tr,
                                   tempStart.value,
                                   (selected) => tempStart.value = selected,
@@ -1240,10 +1212,11 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildSectionTitle('filter_to_date'.tr),
+                              _buildSectionTitle(p, 'filter_to_date'.tr),
                               Obx(
                                 () => _buildDatePickerField(
                                   context,
+                                  p,
                                   'filter_to_date'.tr,
                                   tempEnd.value,
                                   (selected) => tempEnd.value = selected,
@@ -1263,8 +1236,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildSectionTitle('filter_min_amount'.tr),
-                              _buildTextField(minCtrl, '₹0'),
+                              _buildSectionTitle(p, 'filter_min_amount'.tr),
+                              _buildTextField(p, minCtrl, '₹0'),
                             ],
                           ),
                         ),
@@ -1273,8 +1246,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildSectionTitle('filter_max_amount'.tr),
-                              _buildTextField(maxCtrl, 'any_amount'.tr),
+                              _buildSectionTitle(p, 'filter_max_amount'.tr),
+                              _buildTextField(p, maxCtrl, 'any_amount'.tr),
                             ],
                           ),
                         ),
@@ -1370,6 +1343,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
 
   Widget _buildFilterSelectField({
     required BuildContext context,
+    required FinPalette p,
     required String label,
     required String currentValue,
     required List<Map<String, String>> options,
@@ -1383,11 +1357,12 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(label),
+        _buildSectionTitle(p, label),
         InkWell(
           onTap: () {
             _showOptionsSelectorDialog(
               context: context,
+              p: p,
               title: label,
               currentValue: currentValue,
               options: options,
@@ -1399,10 +1374,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1C1C2C),
+              color: p.inputBg,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: currentValue.isNotEmpty ? const Color(0xFF6366F1) : const Color(0xFF2A2A3E),
+                color: currentValue.isNotEmpty ? p.indigo : p.border,
               ),
             ),
             child: Row(
@@ -1412,17 +1387,17 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                   child: Text(
                     selectedOption['label'] ?? 'common_all'.tr,
                     style: TextStyle(
-                      color: currentValue.isNotEmpty ? Colors.white : Colors.white70,
+                      color: currentValue.isNotEmpty ? p.textPrimary : p.textLight70,
                       fontSize: 13,
                       fontWeight: currentValue.isNotEmpty ? FontWeight.w700 : FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 20,
-                  color: Colors.white54,
+                  color: p.textFaint,
                 ),
               ],
             ),
@@ -1434,6 +1409,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
 
   void _showOptionsSelectorDialog({
     required BuildContext context,
+    required FinPalette p,
     required String title,
     required String currentValue,
     required List<Map<String, String>> options,
@@ -1445,10 +1421,10 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           maxHeight: MediaQuery.of(context).size.height * 0.65,
         ),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF13131F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: Color(0xFF2B2B3E), width: 1.5)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.border, width: 1.5)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1459,7 +1435,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: p.dragHandle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1467,8 +1443,8 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             const SizedBox(height: 12),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
               ),
@@ -1478,7 +1454,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
               child: ListView.separated(
                 physics: const BouncingScrollPhysics(),
                 itemCount: options.length,
-                separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFF1F1F32)),
+                separatorBuilder: (_, _) => Divider(height: 1, color: p.border),
                 itemBuilder: (context, index) {
                   final opt = options[index];
                   final val = opt['value'] ?? '';
@@ -1500,17 +1476,17 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
                             child: Text(
                               lbl,
                               style: TextStyle(
-                                color: isSelected ? const Color(0xFF818CF8) : Colors.white,
+                                color: isSelected ? p.indigoText : p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                               ),
                             ),
                           ),
                           if (isSelected)
-                            const Icon(
+                            Icon(
                               Icons.check_rounded,
                               size: 18,
-                              color: Color(0xFF818CF8),
+                              color: p.indigoText,
                             ),
                         ],
                       ),
@@ -1527,13 +1503,13 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(FinPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: p.textLight70,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
@@ -1543,6 +1519,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
 
   Widget _buildDatePickerField(
     BuildContext context,
+    FinPalette p,
     String label,
     String currentValue,
     Function(String) onDateSelected,
@@ -1557,14 +1534,7 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
           lastDate: DateTime(2030),
           builder: (context, child) {
             return Theme(
-              data: ThemeData.dark().copyWith(
-                colorScheme: const ColorScheme.dark(
-                  primary: Color(0xFF6366F1),
-                  onPrimary: Colors.white,
-                  surface: Color(0xFF151522),
-                  onSurface: Colors.white,
-                ),
-              ),
+              data: p.pickerTheme(context),
               child: child!,
             );
           },
@@ -1577,9 +1547,9 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF1C1C2C),
+          color: p.inputBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFF2A2A3E)),
+          border: Border.all(color: p.border),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1587,31 +1557,31 @@ class FinancePaymentsView extends GetView<FinancePaymentsController> {
             Text(
               currentValue.isNotEmpty ? currentValue : label,
               style: TextStyle(
-                color: currentValue.isNotEmpty ? Colors.white : Colors.white38,
+                color: currentValue.isNotEmpty ? p.textPrimary : p.textSubtle,
                 fontSize: 11,
               ),
             ),
-            const Icon(Icons.calendar_today_rounded, size: 14, color: Colors.white38),
+            Icon(Icons.calendar_today_rounded, size: 14, color: p.iconMuted),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField(TextEditingController ctrl, String hint) {
+  Widget _buildTextField(FinPalette p, TextEditingController ctrl, String hint) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1C1C2C),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF2A2A3E)),
+        border: Border.all(color: p.border),
       ),
       child: TextField(
         controller: ctrl,
         keyboardType: TextInputType.number,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: p.textPrimary, fontSize: 12),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
+          hintStyle: TextStyle(color: p.textSubtle, fontSize: 11),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),

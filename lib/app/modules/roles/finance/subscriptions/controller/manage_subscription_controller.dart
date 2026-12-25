@@ -9,6 +9,7 @@ import '../../subscriptions/model/subscription_model.dart';
 import '../../subscriptions/onboard_tenant/controller/onboard_tenant_controller.dart';
 import '../../subscriptions/onboard_tenant/view/onboard_tenant_view.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 
 class ManageSubscriptionController extends GetxController {
   ManageSubscriptionController({required this.subscription});
@@ -404,10 +405,12 @@ class ManageSubscriptionController extends GetxController {
     final newPassCtrl = TextEditingController(text: _generateSecurePassword());
     final isShow = true.obs;
 
+    final p = FinPalette.current;
+
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF15151F),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0x1FFFFFFF))),
+        backgroundColor: p.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: p.borderGlass)),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -421,27 +424,27 @@ class ManageSubscriptionController extends GetxController {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(color: const Color(0x1F3B82F6), borderRadius: BorderRadius.circular(8)),
-                        child: const Icon(Icons.lock_reset, color: Color(0xFF3B82F6), size: 18),
+                        decoration: BoxDecoration(color: p.bluePillBg, borderRadius: BorderRadius.circular(8)),
+                        child: Icon(Icons.lock_reset, color: p.blue, size: 18),
                       ),
                       const SizedBox(width: 8),
-                      Text('reset_admin_password_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                      Text('reset_admin_password_title'.tr, style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
                     ],
                   ),
-                  IconButton(onPressed: () => Get.back(), icon: const Icon(Icons.close, color: Colors.white54, size: 18), padding: EdgeInsets.zero, constraints: const BoxConstraints()),
+                  IconButton(onPressed: () => Get.back(), icon: Icon(Icons.close, color: p.iconMuted, size: 18), padding: EdgeInsets.zero, constraints: const BoxConstraints()),
                 ],
               ),
               const SizedBox(height: 6),
-              Text('${'reset_pass_desc'.tr} $adminEmail', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5)),
+              Text('${'reset_pass_desc'.tr} $adminEmail', style: TextStyle(color: p.textMuted, fontSize: 11.5)),
               const SizedBox(height: 16),
-              Text('new_password'.tr, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5, fontWeight: FontWeight.w600)),
+              Text('new_password'.tr, style: TextStyle(color: p.textBody, fontSize: 11.5, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Obx(() => Container(
-                    decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0x1FFFFFFF))),
+                    decoration: BoxDecoration(color: p.inputBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: p.borderGlass)),
                     child: TextField(
                       controller: newPassCtrl,
                       obscureText: !isShow.value,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13, fontFamily: 'monospace'),
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -449,11 +452,11 @@ class ManageSubscriptionController extends GetxController {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: Icon(isShow.value ? Icons.visibility_off : Icons.visibility, color: Colors.white54, size: 18),
+                              icon: Icon(isShow.value ? Icons.visibility_off : Icons.visibility, color: p.iconMuted, size: 18),
                               onPressed: () => isShow.toggle(),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.refresh, color: Color(0xFF3B82F6), size: 18),
+                              icon: Icon(Icons.refresh, color: p.blue, size: 18),
                               onPressed: () => newPassCtrl.text = _generateSecurePassword(),
                             ),
                           ],
@@ -467,7 +470,7 @@ class ManageSubscriptionController extends GetxController {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0x2FFFFFFF)),
+                        side: BorderSide(color: p.border),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 11),
                       ),
@@ -475,7 +478,7 @@ class ManageSubscriptionController extends GetxController {
                         Clipboard.setData(ClipboardData(text: newPassCtrl.text));
                         Get.snackbar('copied'.tr, 'password_copied_clipboard'.tr, snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF10B981), colorText: Colors.white);
                       },
-                      child: Text('copy_info'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: Text('copy_info'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 10),

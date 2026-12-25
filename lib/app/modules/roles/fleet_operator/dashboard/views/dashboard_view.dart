@@ -96,7 +96,14 @@ class FleetOpDashboardView extends StatelessWidget {
                   tooltip: 'open_menu'.tr,
                 ),
               ),
-              Image.asset('assets/app_logo/newLogo.png', width: 140, height: 36),
+              Image.asset(
+                p.isDark
+                    ? 'assets/app_logo/newLogo.png'
+                    : 'assets/app_logo/logo-black.png',
+                width: 140,
+                height: 36,
+                fit: BoxFit.contain,
+              ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

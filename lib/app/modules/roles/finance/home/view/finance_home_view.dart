@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../routes/app_routes.dart';
-import '../../../../../theme/app_colors.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../../../../widgets/theme_toggle_button.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/finance_home_controller.dart';
 
 class FinanceHomeView extends GetView<FinanceHomeController> {
   const FinanceHomeView({super.key});
 
-  static const Color kDarkCardBg = Color(0xFF1E293B);
-  static const Color kBorderColor = Color(0xFF334155);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              child: _buildTopGreetingHeader(context),
+              child: _buildTopGreetingHeader(context, p),
             ),
             Expanded(
               child: Obx(
@@ -33,23 +32,23 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                       )
                     : RefreshIndicator(
                         color: AppTheme.gradientBlue,
-                        backgroundColor: kDarkCardBg,
+                        backgroundColor: p.cardSlateBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: [
-                            _buildPeriodFilterRow(),
+                            _buildPeriodFilterRow(p),
                             const SizedBox(height: 18),
-                            _build4PrimaryKpiCards(),
+                            _build4PrimaryKpiCards(p),
                             const SizedBox(height: 18),
-                            _buildRevenueBySourceCard(),
+                            _buildRevenueBySourceCard(p),
                             const SizedBox(height: 18),
-                            _buildSavedTaxBreakdownCard(),
+                            _buildSavedTaxBreakdownCard(p),
                             const SizedBox(height: 18),
-                            _buildRecentInvoicesCard(),
+                            _buildRecentInvoicesCard(p),
                             const SizedBox(height: 18),
-                            _buildActiveSubscriptionsCard(),
+                            _buildActiveSubscriptionsCard(p),
                             const SizedBox(height: 28),
                           ],
                         ),
@@ -65,7 +64,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 1. Top Greeting Header (Welcome, User + Actions)
   // ==========================================================
-  Widget _buildTopGreetingHeader(BuildContext context) {
+  Widget _buildTopGreetingHeader(BuildContext context, FinPalette p) {
     return Row(
       children: [
         // Hamburger Menu Icon with subtle gradient glow
@@ -75,11 +74,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
           child: Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: kDarkCardBg,
+              color: p.cardSlateBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.slateBorder),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.menu, color: Colors.white, size: 22),
+            child: Icon(Icons.menu, color: p.iconPrimary, size: 22),
           ),
         ),
         const SizedBox(width: 12),
@@ -90,8 +90,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               Obx(
                 () => Text(
                   '${'welcome_comma'.tr}${controller.userName.value}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.3,
@@ -103,8 +103,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               const SizedBox(height: 2),
               Text(
                 'overview_revenue_sub'.tr,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: p.textMuted,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
                 ),
@@ -115,6 +115,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
           ),
         ),
         const SizedBox(width: 8),
+        const ThemeToggleButton(compact: true),
+        const SizedBox(width: 8),
         // Refresh Action Button with AppTheme.primaryGradient glow
         Obx(
           () => InkWell(
@@ -123,9 +125,10 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             child: Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: kDarkCardBg,
+                color: p.cardSlateBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kBorderColor),
+                border: Border.all(color: p.slateBorder),
+                boxShadow: p.cardShadows,
               ),
               child: controller.isRefreshing.value
                   ? const SizedBox(
@@ -136,7 +139,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         color: AppTheme.gradientPink,
                       ),
                     )
-                  : const Icon(Icons.refresh, color: Colors.white, size: 20),
+                  : Icon(Icons.refresh, color: p.iconPrimary, size: 20),
             ),
           ),
         ),
@@ -147,7 +150,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 2. Period Filter Pills (All time, This month, This quarter, This year)
   // ==========================================================
-  Widget _buildPeriodFilterRow() {
+  Widget _buildPeriodFilterRow(FinPalette p) {
     final periods = [
       {'key': 'all', 'label': 'all_time'.tr},
       {'key': 'month', 'label': 'this_month'.tr},
@@ -161,22 +164,22 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         child: Row(
-          children: periods.map((p) {
-            final isSelected = current == p['key'];
+          children: periods.map((item) {
+            final isSelected = current == item['key'];
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: InkWell(
-                onTap: () => controller.onPeriodChanged(p['key']!),
+                onTap: () => controller.onPeriodChanged(item['key']!),
                 borderRadius: BorderRadius.circular(20),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kDarkCardBg,
+                    color: isSelected ? null : p.cardSlateBg,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : kBorderColor,
+                      color: isSelected ? Colors.transparent : p.slateBorder,
                     ),
                     boxShadow: isSelected
                         ? [
@@ -186,12 +189,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                               offset: const Offset(0, 2),
                             ),
                           ]
-                        : null,
+                        : p.cardShadows,
                   ),
                   child: Text(
-                    p['label']!,
+                    item['label']!,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textMuted,
+                      color: isSelected ? Colors.white : p.textSecondary,
                       fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                     ),
@@ -208,7 +211,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 3. 4 Primary KPI Cards (Exact Mirror of FinanceDashboardPage.jsx)
   // ==========================================================
-  Widget _build4PrimaryKpiCards() {
+  Widget _build4PrimaryKpiCards(FinPalette p) {
     return Obx(() {
       final k = controller.kpis.value;
       return Column(
@@ -218,11 +221,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               // Card 1: Collected Revenue
               Expanded(
                 child: _buildKpiCard(
+                  p,
                   title: 'collected_revenue'.tr,
                   value: controller.formatCurrency(k.totalRevenue),
                   subtitle: '${'base'.tr} ${controller.formatCurrency(k.baseRevenue)} + ${'tax_plus'.tr} ${controller.formatCurrency(k.taxCollected)}',
                   icon: Icons.check_circle_outline,
-                  accentColor: const Color(0xFF10B981),
+                  accentColor: p.green,
                   onTap: () => controller.navigateToTab(2), // Payments tab
                 ),
               ),
@@ -230,11 +234,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               // Card 2: Total Invoices
               Expanded(
                 child: _buildKpiCard(
+                  p,
                   title: 'total_invoices_label'.tr,
                   value: controller.formatNumber(k.totalInvoices),
                   subtitle: '${controller.formatNumber(k.paidInvoices)} ${'paid_invoices_count'.tr}',
                   icon: Icons.receipt_long_outlined,
-                  accentColor: const Color(0xFF3B82F6),
+                  accentColor: p.blue,
                   onTap: () => controller.navigateToTab(1), // Invoices tab
                 ),
               ),
@@ -246,11 +251,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               // Card 3: Successful Payments
               Expanded(
                 child: _buildKpiCard(
+                  p,
                   title: 'successful_payments'.tr,
                   value: controller.formatCurrency(k.totalPayments),
                   subtitle: '${controller.formatNumber(k.successfulPayments)} ${'ledger_entries_count'.tr}',
                   icon: Icons.bar_chart_outlined,
-                  accentColor: const Color(0xFF818CF8),
+                  accentColor: p.indigoText,
                   onTap: () => controller.navigateToTab(2), // Payments tab
                 ),
               ),
@@ -258,11 +264,12 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               // Card 4: Outstanding Receivables
               Expanded(
                 child: _buildKpiCard(
+                  p,
                   title: 'outstanding_receivables'.tr,
                   value: controller.formatCurrency(k.pendingAmount),
                   subtitle: '${controller.formatNumber(k.pendingInvoices)} ${'pending_dot'.tr} ${controller.formatNumber(k.overdueInvoices)} ${'overdue_suffix'.tr}',
                   icon: Icons.warning_amber_rounded,
-                  accentColor: const Color(0xFFF59E0B),
+                  accentColor: p.amber,
                   onTap: () => controller.navigateToTab(1), // Invoices tab
                 ),
               ),
@@ -273,7 +280,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     });
   }
 
-  Widget _buildKpiCard({
+  Widget _buildKpiCard(
+    FinPalette p, {
     required String title,
     required String value,
     required String subtitle,
@@ -287,9 +295,10 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kDarkCardBg,
+          color: p.cardSlateBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kBorderColor),
+          border: Border.all(color: p.slateBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,8 +335,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
             const SizedBox(height: 10),
             Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
@@ -342,8 +351,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 Expanded(
                   child: Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
@@ -367,15 +376,16 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 4. Revenue by Source Card (Exact Mirror of FinanceDashboardPage.jsx)
   // ==========================================================
-  Widget _buildRevenueBySourceCard() {
+  Widget _buildRevenueBySourceCard(FinPalette p) {
     return Obx(() {
       final k = controller.kpis.value;
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kDarkCardBg,
+          color: p.cardSlateBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kBorderColor),
+          border: Border.all(color: p.slateBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,8 +400,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                     children: [
                       Text(
                         'revenue_by_source'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.3,
@@ -400,8 +410,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                       const SizedBox(height: 2),
                       Text(
                         'revenue_by_source_sub'.tr,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -423,17 +433,19 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               children: [
                 Expanded(
                   child: _buildBreakdownTile(
+                    p,
                     label: 'advertising_campaigns'.tr,
                     amount: controller.formatCurrency(k.advertisingRevenue),
-                    accentColor: const Color(0xFF3B82F6),
+                    accentColor: p.blue,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBreakdownTile(
+                    p,
                     label: 'government_psa'.tr,
                     amount: controller.formatCurrency(k.governmentRevenue),
-                    accentColor: const Color(0xFF8B5CF6),
+                    accentColor: p.violet,
                   ),
                 ),
               ],
@@ -443,17 +455,19 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               children: [
                 Expanded(
                   child: _buildBreakdownTile(
+                    p,
                     label: 'subscriptions_revenue'.tr,
                     amount: controller.formatCurrency(k.subscriptionRevenue),
-                    accentColor: const Color(0xFF10B981),
+                    accentColor: p.green,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBreakdownTile(
+                    p,
                     label: 'other_revenue'.tr,
                     amount: controller.formatCurrency(k.otherRevenue),
-                    accentColor: const Color(0xFF94A3B8),
+                    accentColor: p.textSecondary,
                   ),
                 ),
               ],
@@ -464,7 +478,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     });
   }
 
-  Widget _buildBreakdownTile({
+  Widget _buildBreakdownTile(
+    FinPalette p, {
     required String label,
     required String amount,
     required Color accentColor,
@@ -495,8 +510,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
           const SizedBox(height: 6),
           Text(
             amount,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w900,
               fontFamily: 'monospace',
@@ -512,15 +527,16 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 5. Saved Tax Breakdown Card (Exact Mirror of FinanceDashboardPage.jsx)
   // ==========================================================
-  Widget _buildSavedTaxBreakdownCard() {
+  Widget _buildSavedTaxBreakdownCard(FinPalette p) {
     return Obx(() {
       final k = controller.kpis.value;
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kDarkCardBg,
+          color: p.cardSlateBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kBorderColor),
+          border: Border.all(color: p.slateBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -540,8 +556,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.3,
@@ -553,8 +569,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -596,26 +612,26 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               ],
             ),
             const SizedBox(height: 14),
-            _buildTaxRow('base_revenue_label'.tr, controller.formatCurrency(k.baseRevenue)),
+            _buildTaxRow(p, 'base_revenue_label'.tr, controller.formatCurrency(k.baseRevenue)),
             const SizedBox(height: 8),
-            _buildTaxRow('fin_cgst_short'.tr, controller.formatCurrency(k.cgst)),
+            _buildTaxRow(p, 'fin_cgst_short'.tr, controller.formatCurrency(k.cgst)),
             const SizedBox(height: 8),
-            _buildTaxRow('fin_sgst_short'.tr, controller.formatCurrency(k.sgst)),
+            _buildTaxRow(p, 'fin_sgst_short'.tr, controller.formatCurrency(k.sgst)),
             const SizedBox(height: 8),
-            _buildTaxRow('fin_igst_short'.tr, controller.formatCurrency(k.igst)),
+            _buildTaxRow(p, 'fin_igst_short'.tr, controller.formatCurrency(k.igst)),
             const SizedBox(height: 8),
-            _buildTaxRow('gst_compensation_cess'.tr, controller.formatCurrency(k.cess)),
+            _buildTaxRow(p, 'gst_compensation_cess'.tr, controller.formatCurrency(k.cess)),
             const SizedBox(height: 8),
-            _buildTaxRow('other_statutory_tax'.tr, controller.formatCurrency(k.otherStatutoryTax)),
-            const Divider(color: kBorderColor, height: 18),
+            _buildTaxRow(p, 'other_statutory_tax'.tr, controller.formatCurrency(k.otherStatutoryTax)),
+            Divider(color: p.slateBorder, height: 18),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
                     'total_tax_collected'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFFFBBF24),
+                    style: TextStyle(
+                      color: p.amberText,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -626,8 +642,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 const SizedBox(width: 8),
                 Text(
                   controller.formatCurrency(k.taxCollected),
-                  style: const TextStyle(
-                    color: Color(0xFFFBBF24),
+                  style: TextStyle(
+                    color: p.amberText,
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
                     fontFamily: 'monospace',
@@ -635,15 +651,15 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 ),
               ],
             ),
-            const Divider(color: kBorderColor, height: 18),
+            Divider(color: p.slateBorder, height: 18),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
                     'total_collected'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w900,
                     ),
@@ -654,8 +670,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 const SizedBox(width: 8),
                 Text(
                   controller.formatCurrency(k.totalRevenue),
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: p.greenText,
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
                     fontFamily: 'monospace',
@@ -669,15 +685,15 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     });
   }
 
-  Widget _buildTaxRow(String label, String value) {
+  Widget _buildTaxRow(FinPalette p, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -688,8 +704,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
         const SizedBox(width: 8),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             fontFamily: 'monospace',
@@ -702,13 +718,14 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
   // ==========================================================
   // 6. Recent Invoices Card (Top 5 Real Invoices from Backend)
   // ==========================================================
-  Widget _buildRecentInvoicesCard() {
+  Widget _buildRecentInvoicesCard(FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kDarkCardBg,
+        color: p.cardSlateBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.slateBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -722,8 +739,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                   children: [
                     Text(
                       'recent_invoices'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
@@ -734,8 +751,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                     const SizedBox(height: 2),
                     Text(
                       'latest_bills_sub'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -765,7 +782,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               ),
             ],
           ),
-          const Divider(color: kBorderColor, height: 20),
+          Divider(color: p.slateBorder, height: 20),
           Obx(() {
             if (controller.recentInvoices.isEmpty) {
               return Padding(
@@ -773,7 +790,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 child: Center(
                   child: Text(
                     'no_invoices_generated'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    style: TextStyle(color: p.textMuted, fontSize: 12),
                   ),
                 ),
               );
@@ -784,19 +801,19 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 final isPaid = inv.status == 'paid';
                 final isOverdue = inv.status == 'overdue';
                 final statusBg = isPaid
-                    ? const Color(0x2610B981)
+                    ? p.greenPillBg
                     : isOverdue
-                        ? const Color(0x26EF4444)
+                        ? p.redPillBg
                         : isCancelled
-                            ? const Color(0x2694A3B8)
-                            : const Color(0x26F59E0B);
+                            ? p.textSecondary.withValues(alpha: 0.15)
+                            : p.amberPillBg;
                 final statusColor = isPaid
-                    ? const Color(0xFF34D399)
+                    ? p.greenText
                     : isOverdue
-                        ? const Color(0xFFF87171)
+                        ? p.redText
                         : isCancelled
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFFFBBF24);
+                            ? p.textSecondary
+                            : p.amberText;
                 final statusLabel = _translateBillingStatus(inv.status);
 
                 final dateStr = inv.issuedAt != null
@@ -816,8 +833,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                                 Flexible(
                                   child: Text(
                                     inv.code,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w800,
                                       fontFamily: 'monospace',
@@ -830,8 +847,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                                 Expanded(
                                   child: Text(
                                     inv.customerName,
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: p.textLight70,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -844,8 +861,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                             const SizedBox(height: 3),
                             Text(
                               '${'issued_colon'.tr}$dateStr',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 10.5,
                               ),
                             ),
@@ -858,8 +875,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         children: [
                           Text(
                             controller.formatCurrency(inv.total),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w900,
                               fontFamily: 'monospace',
@@ -899,7 +916,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: kDarkCardBg,
+                color: p.cardSlateBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppTheme.gradientBlue.withValues(alpha: 0.4)),
               ),
@@ -940,13 +957,14 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
     return rawStatus.capitalizeFirst ?? rawStatus;
   }
 
-  Widget _buildActiveSubscriptionsCard() {
+  Widget _buildActiveSubscriptionsCard(FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kDarkCardBg,
+        color: p.cardSlateBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.slateBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -960,8 +978,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                   children: [
                     Text(
                       'active_subscriptions'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
@@ -972,8 +990,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                     const SizedBox(height: 2),
                     Text(
                       'active_client_plans_sub'.tr,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -1003,7 +1021,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               ),
             ],
           ),
-          const Divider(color: kBorderColor, height: 20),
+          Divider(color: p.slateBorder, height: 20),
           Obx(() {
             if (controller.activeSubscriptions.isEmpty) {
               return Padding(
@@ -1011,7 +1029,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                 child: Center(
                   child: Text(
                     'no_active_subscriptions'.tr,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    style: TextStyle(color: p.textMuted, fontSize: 12),
                   ),
                 ),
               );
@@ -1033,8 +1051,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                                 Expanded(
                                   child: Text(
                                     sub.organizationName,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -1047,14 +1065,14 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF6366F1).withValues(alpha: 0.18),
+                                      color: p.indigoPillBg,
                                       borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.35)),
+                                      border: Border.all(color: p.indigo.withValues(alpha: 0.35)),
                                     ),
                                     child: Text(
                                       sub.planName,
-                                      style: const TextStyle(
-                                        color: Color(0xFFA5B4FC),
+                                      style: TextStyle(
+                                        color: p.indigoSoftText,
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -1068,8 +1086,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                             const SizedBox(height: 3),
                             Text(
                               '${'cycle_colon'.tr}$cycleDisplay',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 10.5,
                               ),
                             ),
@@ -1082,8 +1100,8 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                         children: [
                           Text(
                             controller.formatCurrency(sub.amount),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w900,
                               fontFamily: 'monospace',
@@ -1093,14 +1111,14 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0x2610B981),
+                              color: p.greenPillBg,
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                              border: Border.all(color: p.green.withValues(alpha: 0.4)),
                             ),
                             child: Text(
                               _translateBillingStatus(sub.status.isEmpty ? 'active' : sub.status),
-                              style: const TextStyle(
-                                color: Color(0xFF34D399),
+                              style: TextStyle(
+                                color: p.greenText,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1123,7 +1141,7 @@ class FinanceHomeView extends GetView<FinanceHomeController> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: kDarkCardBg,
+                color: p.cardSlateBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppTheme.gradientPink.withValues(alpha: 0.4)),
               ),

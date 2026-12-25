@@ -2,47 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/gps_installation_controller.dart';
 
 class GpsInstallationView extends GetView<GpsInstallationController> {
   const GpsInstallationView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kFieldBg = Color(0xFF1B1B27);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6366F1);
-  static const Color kBorder = Color(0x1FFFFFFF);
-  static const Color kGreen = Color(0xFF10B981);
-  static const Color kAmber = Color(0xFFF59E0B);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             const SizedBox(height: 12),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                 children: [
-                  _buildVehicleSelectionCard(),
+                  _buildVehicleSelectionCard(p),
                   const SizedBox(height: 16),
-                  _buildGpsDetailsCard(),
+                  _buildGpsDetailsCard(p),
                   const SizedBox(height: 16),
-                  _buildCalibrationProtocolCard(),
+                  _buildCalibrationProtocolCard(p),
                   const SizedBox(height: 8),
                 ],
               ),
             ),
-            _buildFooterActions(),
+            _buildFooterActions(p),
           ],
         ),
       ),
@@ -52,7 +45,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Header with Back, Title & Quick Telematics Status Link
   // ==========================================================
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -61,11 +54,12 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 16),
+            child: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconPrimary, size: 16),
           ),
         ),
         const SizedBox(width: 12),
@@ -75,12 +69,12 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
             children: [
               Text(
                 'gps_installation'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 3),
               Text(
                 'gps_installation_desc'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5, height: 1.3),
+                style: TextStyle(color: p.textMuted, fontSize: 11.5, height: 1.3),
               ),
             ],
           ),
@@ -92,18 +86,19 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              border: Border.all(color: p.borderStrong),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.sensors, color: Color(0xFF818CF8), size: 14),
+                Icon(Icons.sensors, color: p.indigoText, size: 14),
                 const SizedBox(width: 5),
                 Text(
                   'telematics_status'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -116,12 +111,14 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Step 1: Target Vehicle Selection Card
   // ==========================================================
-  Widget _buildVehicleSelectionCard() {
+  Widget _buildVehicleSelectionCard(TechPalette p) {
     return _cardContainer(
+      p: p,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionTitle(
+            p: p,
             stepNumber: '1',
             icon: Icons.directions_bus_filled_outlined,
             title: 'gps_install_step1_title'.tr,
@@ -130,7 +127,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           const SizedBox(height: 14),
           Text(
             'select_vehicle_required'.tr,
-            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Obx(() {
@@ -138,15 +135,15 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
               return Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 alignment: Alignment.center,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(color: Color(0xFF818CF8), strokeWidth: 2),
+                  child: CircularProgressIndicator(color: p.indigoText, strokeWidth: 2),
                 ),
               );
             }
@@ -157,22 +154,22 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: controller.vehicleError.value != null
-                      ? const Color(0xFFEF4444)
-                      : Colors.white.withValues(alpha: 0.08),
+                      ? p.red
+                      : p.inputBorder,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: list.any((v) => v.id == selectedId) ? selectedId : (list.isNotEmpty ? list.first.id : null),
                   isExpanded: true,
-                  dropdownColor: const Color(0xFF1E1E2E),
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-                  hint: Text('select_a_vehicle'.tr, style: const TextStyle(color: Colors.white30, fontSize: 12)),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                  hint: Text('select_a_vehicle'.tr, style: TextStyle(color: p.textSubtle, fontSize: 12)),
                   items: list.map((VehicleItemModel v) {
                     final depotStr = v.depotName != null && v.depotName!.isNotEmpty
                         ? v.depotName!
@@ -195,7 +192,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
             if (err == null) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.only(top: 4, left: 2),
-              child: Text(err, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11)),
+              child: Text(err, style: TextStyle(color: p.redText, fontSize: 11)),
             );
           }),
           const SizedBox(height: 14),
@@ -208,14 +205,14 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F0F1A),
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   'gps_select_vehicle_view_details'.tr,
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: p.textSubtle, fontSize: 12),
                 ),
               );
             }
@@ -230,9 +227,9 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F0F1A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,8 +242,8 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                           veh.registrationNumber,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             fontFamily: 'monospace',
@@ -257,15 +254,15 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: p.subtleOverlay,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                          border: Border.all(color: p.subtleBorder),
                         ),
                         child: Text(
                           '${'vehicle_hash_prefix'.tr}${veh.id}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -273,16 +270,16 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                   const SizedBox(height: 4),
                   Text(
                     '${TechnicianL10n.displayVehicleType(veh.vehicleType)} · $depot',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: p.textMuted, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      Text('${'code_colon'.tr} $code', style: const TextStyle(color: Colors.white38, fontSize: 11)),
-                      const Text('·', style: TextStyle(color: Colors.white24, fontSize: 11)),
-                      Text('${'org_colon'.tr} $org', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                      Text('${'code_colon'.tr} $code', style: TextStyle(color: p.textSubtle, fontSize: 11)),
+                      Text('·', style: TextStyle(color: p.textFaint, fontSize: 11)),
+                      Text('${'org_colon'.tr} $org', style: TextStyle(color: p.textSubtle, fontSize: 11)),
                     ],
                   ),
                 ],
@@ -297,12 +294,14 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Step 2: GPS Telematics Box ID Card + 3 Hardware Dropdowns
   // ==========================================================
-  Widget _buildGpsDetailsCard() {
+  Widget _buildGpsDetailsCard(TechPalette p) {
     return _cardContainer(
+      p: p,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionTitle(
+            p: p,
             stepNumber: '2',
             icon: Icons.memory,
             title: 'gps_install_step2_title'.tr,
@@ -313,7 +312,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           // GPS Device ID with Scan QR button
           Text(
             'gps_device_id_required'.tr,
-            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Row(
@@ -321,29 +320,29 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
               Expanded(
                 child: TextField(
                   controller: controller.gpsDeviceIdCtrl,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.w700,
                   ),
                   decoration: InputDecoration(
                     hintText: 'gps_device_id_hint'.tr,
-                    hintStyle: const TextStyle(color: Colors.white30, fontSize: 12.5),
+                    hintStyle: TextStyle(color: p.textSubtle, fontSize: 12.5),
                     filled: true,
-                    fillColor: kFieldBg,
+                    fillColor: p.fieldBg,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                      borderSide: BorderSide(color: p.inputBorder),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                      borderSide: BorderSide(color: p.inputBorder),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF818CF8), width: 1.5),
+                      borderSide: BorderSide(color: p.indigo, width: 1.5),
                     ),
                   ),
                 ),
@@ -356,17 +355,17 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    border: Border.all(color: p.borderStrong),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.qr_code_scanner, color: Color(0xFF818CF8), size: 18),
+                      Icon(Icons.qr_code_scanner, color: p.indigoText, size: 18),
                       const SizedBox(width: 6),
                       Text(
                         'scan_qr_btn'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -379,13 +378,14 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
             if (err == null) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.only(top: 4, left: 2),
-              child: Text(err, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11)),
+              child: Text(err, style: TextStyle(color: p.redText, fontSize: 11)),
             );
           }),
           const SizedBox(height: 16),
 
           // 3 Hardware Dropdowns (Matching Admin Panel)
           _buildDropdownField(
+            p: p,
             label: 'gps_mounting_position'.tr,
             valueRx: controller.mountingPosition,
             options: controller.mountingOptions,
@@ -393,6 +393,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           const SizedBox(height: 12),
 
           _buildDropdownField(
+            p: p,
             label: 'gps_power_conn'.tr,
             valueRx: controller.powerWire,
             options: controller.powerOptions,
@@ -400,6 +401,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           const SizedBox(height: 12),
 
           _buildDropdownField(
+            p: p,
             label: 'gps_sim_cellular'.tr,
             valueRx: controller.simCardProvider,
             options: controller.simOptions,
@@ -410,6 +412,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   }
 
   Widget _buildDropdownField({
+    required TechPalette p,
     required String label,
     required RxString valueRx,
     required List<String> options,
@@ -419,24 +422,24 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
+          style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Obx(
           () => Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: options.contains(valueRx.value) ? valueRx.value : options.first,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF1E1E2E),
-                icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                dropdownColor: p.cardBg,
+                icon: Icon(Icons.arrow_drop_down, color: p.iconSecondary),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                 items: options.map((opt) {
                   return DropdownMenuItem<String>(
                     value: opt,
@@ -457,21 +460,21 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Step 3: Hardware Calibration Protocol Card
   // ==========================================================
-  Widget _buildCalibrationProtocolCard() {
+  Widget _buildCalibrationProtocolCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E38).withValues(alpha: 0.6),
+        color: p.indigoPillBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.3)),
+        border: Border.all(color: p.indigo.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.gps_fixed, color: kAmber, size: 18),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.gps_fixed, color: p.amberText, size: 18),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -480,12 +483,12 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
               children: [
                 Text(
                   'gps_calibration_protocol'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'gps_calibration_protocol_desc'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.35),
+                  style: TextStyle(color: p.textBody, fontSize: 11.5, height: 1.35),
                 ),
               ],
             ),
@@ -498,13 +501,13 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Footer: Cancel & Primary CTA Button
   // ==========================================================
-  Widget _buildFooterActions() {
+  Widget _buildFooterActions(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: kBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+        color: p.bg,
+        border: Border(top: BorderSide(color: p.divider)),
       ),
       child: Row(
         children: [
@@ -515,16 +518,16 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                border: Border.all(color: p.borderStrong),
               ),
               alignment: Alignment.center,
               child: Text(
                 'cancel'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700),
+                style: TextStyle(color: p.textBody, fontSize: 13, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -581,20 +584,22 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Reusable Container & Section Header
   // ==========================================================
-  Widget _cardContainer({required Widget child}) {
+  Widget _cardContainer({required TechPalette p, required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: child,
     );
   }
 
   Widget _sectionTitle({
+    required TechPalette p,
     required String stepNumber,
     required IconData icon,
     required String title,
@@ -608,17 +613,17 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                color: p.indigoPillBg,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: const Color(0xFF818CF8), size: 16),
+              child: Icon(icon, color: p.indigoText, size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 '$stepNumber. $title',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.4,
@@ -632,7 +637,7 @@ class GpsInstallationView extends GetView<GpsInstallationController> {
           padding: const EdgeInsets.only(left: 33),
           child: Text(
             subtitle,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: p.textSubtle, fontSize: 11),
           ),
         ),
       ],

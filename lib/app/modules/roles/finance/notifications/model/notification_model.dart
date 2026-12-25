@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 
 class FinanceNotificationModel {
   final String id;
@@ -83,15 +84,16 @@ class FinanceNotificationModel {
   }
 
   Color get iconColor {
+    final p = FinPalette.current;
     switch (category) {
       case 'Invoices':
-        return const Color(0xFF60A5FA);
+        return p.blueText;
       case 'Payments':
-        return const Color(0xFF34D399);
+        return p.greenText;
       case 'Subscriptions':
-        return const Color(0xFFC084FC);
+        return p.purpleText;
       default:
-        return const Color(0xFF94A3B8);
+        return p.textSecondary;
     }
   }
 }

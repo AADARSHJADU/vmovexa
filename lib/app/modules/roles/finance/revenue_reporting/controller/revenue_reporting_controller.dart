@@ -9,6 +9,7 @@ import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../model/report_models.dart';
 
 class RevenueReportingController extends GetxController {
@@ -185,15 +186,7 @@ class RevenueReportingController extends GetxController {
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF3B82F6),
-            onPrimary: Colors.white,
-            surface: Color(0xFF1E293B),
-            onSurface: Colors.white,
-          ),
-          dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF0F172A)),
-        ),
+        data: FinPalette.current.pickerTheme(context),
         child: child!,
       ),
     );
@@ -825,14 +818,15 @@ class RevenueReportingController extends GetxController {
   /// Displays download confirmation bottom sheet with file path
   void _showDownloadSuccessSheet(RecentReport report, String filePath, {bool isCompiled = false}) {
     Clipboard.setData(ClipboardData(text: filePath));
+    final p = FinPalette.current;
 
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF181827),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: Color(0xFF28283E))),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: p.borderSubtle)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -843,10 +837,10 @@ class RevenueReportingController extends GetxController {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.download_done_rounded, color: Color(0xFF10B981), size: 24),
+                  child: Icon(Icons.download_done_rounded, color: p.green, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -855,12 +849,12 @@ class RevenueReportingController extends GetxController {
                     children: [
                       Text(
                         isCompiled ? 'report_compiled_and_downloaded'.tr : 'report_downloaded_success'.tr,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         report.title,
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: p.textMuted, fontSize: 11),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -871,25 +865,25 @@ class RevenueReportingController extends GetxController {
             const SizedBox(height: 18),
             Text(
               'file_saved_to_device'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F0F1A),
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF28283E)),
+                border: Border.all(color: p.borderSubtle),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.insert_drive_file_outlined, color: Color(0xFF60A5FA), size: 16),
+                  Icon(Icons.insert_drive_file_outlined, color: p.blueSoftText, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       filePath,
-                      style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.blueText, fontSize: 11, fontFamily: 'monospace'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -903,11 +897,11 @@ class RevenueReportingController extends GetxController {
                   child: OutlinedButton(
                     onPressed: () => Get.back(),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF28283E)),
+                      side: BorderSide(color: p.border),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text('close'.tr, style: const TextStyle(color: Colors.white70)),
+                    child: Text('close'.tr, style: TextStyle(color: p.textSecondary)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -961,35 +955,36 @@ class RevenueReportingController extends GetxController {
 
   /// Delete Report with confirmation modal
   void confirmDeleteReport(RecentReport report) {
+    final p = FinPalette.current;
     Get.dialog(
       AlertDialog(
-        backgroundColor: const Color(0xFF181827),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                color: p.redPillBg,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444), size: 20),
+              child: Icon(Icons.delete_forever_rounded, color: p.red, size: 20),
             ),
             const SizedBox(width: 10),
             Text(
               'delete_report_question'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ],
         ),
         content: Text(
           'delete_report_confirm_msg'.tr,
-          style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4),
+          style: TextStyle(color: p.textSecondary, fontSize: 12.5, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             onPressed: () async {

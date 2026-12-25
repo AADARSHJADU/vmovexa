@@ -2,52 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/generate_invoice_controller.dart';
 
 class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   const GenerateInvoiceView({super.key});
 
-  static const Color kDarkBg = Color(0xFF0F172A);
-  static const Color kCardBg = Color(0xFF1E293B);
-  static const Color kBorder = Color(0xFF334155);
-  static const Color kPrimaryBlue = Color(0xFF2563EB);
-  static const Color kPrimaryIndigo = Color(0xFF6366F1);
-  static const Color kGreen = Color(0xFF10B981);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<GenerateInvoiceController>()) {
       Get.put(GenerateInvoiceController());
     }
 
     return Scaffold(
-      backgroundColor: kDarkBg,
+      backgroundColor: p.bgNavy,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildStepperBar(),
+              child: _buildStepperBar(p),
             ),
             const SizedBox(height: 14),
             Expanded(
               child: Obx(() {
                 switch (controller.currentStep.value) {
                   case 1:
-                    return _buildStep1CustomerDetails();
+                    return _buildStep1CustomerDetails(p);
                   case 2:
-                    return _buildStep2LineItems();
+                    return _buildStep2LineItems(p);
                   case 3:
-                    return _buildStep3TaxesAndTerms(context);
+                    return _buildStep3TaxesAndTerms(context, p);
                   case 4:
-                    return _buildStep4ReviewAndIssue();
+                    return _buildStep4ReviewAndIssue(p);
                   default:
-                    return _buildStep1CustomerDetails();
+                    return _buildStep1CustomerDetails(p);
                 }
               }),
             ),
@@ -58,7 +53,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- Top Header (Mirroring GenerateInvoicePage.jsx) ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -66,7 +61,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
           children: [
             IconButton(
               onPressed: () => Get.back(),
-              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              icon: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
@@ -77,7 +72,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 'fin_inv_gen_breadcrumb'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
             ),
             const SizedBox(width: 8),
@@ -85,16 +80,16 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               () => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                  color: kPrimaryBlue.withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: kPrimaryBlue.withValues(alpha: 0.3)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${'step_x_of_y'.tr} ${controller.currentStep.value} ${'of'.tr} 4',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF93C5FD),
+                  style: TextStyle(
+                    color: p.blueSoftText,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -106,8 +101,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
         const SizedBox(height: 6),
         Text(
           'generate_tax_invoice'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -116,14 +111,14 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
         const SizedBox(height: 2),
         Text(
           'issue_gst_invoice_sub'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+          style: TextStyle(color: p.textFaint, fontSize: 11.5),
         ),
       ],
     );
   }
 
   // ---------------- Horizontal Stepper Bar (Mirroring GenerateInvoicePage.jsx) ----------------
-  Widget _buildStepperBar() {
+  Widget _buildStepperBar(FinPalette p) {
     final steps = [
       {'step': 1, 'title': 'customer_details'.tr, 'desc': 'fin_step_party_info'.tr},
       {'step': 2, 'title': 'line_items'.tr, 'desc': 'fin_step_itemization'.tr},
@@ -135,9 +130,10 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
       () => Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardSlateBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.slateBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: steps.map((s) {
@@ -156,14 +152,14 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                     color: isActive
                         ? null
                         : isCompleted
-                            ? kGreen.withValues(alpha: 0.1)
+                            ? p.greenPillBg
                             : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isActive
                           ? Colors.transparent
                           : isCompleted
-                              ? kGreen.withValues(alpha: 0.3)
+                              ? p.green.withValues(alpha: 0.3)
                               : Colors.transparent,
                     ),
                     boxShadow: isActive
@@ -181,10 +177,10 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                       CircleAvatar(
                         radius: 10,
                         backgroundColor: isCompleted
-                            ? kGreen
+                            ? p.green
                             : isActive
                                 ? Colors.white.withValues(alpha: 0.25)
-                                : const Color(0xFF475569),
+                                : p.textMuted,
                         child: isCompleted
                             ? const Icon(Icons.check, size: 12, color: Colors.white)
                             : Text(
@@ -201,7 +197,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                         s['title'] as String,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                          color: isActive ? Colors.white : p.textSecondary,
                           fontSize: 9.5,
                           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -220,24 +216,25 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- STEP 1: Customer Details ----------------
-  Widget _buildStep1CustomerDetails() {
+  Widget _buildStep1CustomerDetails(FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       children: [
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardSlateBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.slateBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'fin_step_1_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -246,16 +243,18 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               const SizedBox(height: 2),
               Text(
                 'recipient_advertiser_corp_reg'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
-              const Divider(color: kBorder, height: 24),
+              Divider(color: p.slateBorder, height: 24),
               _buildInputField(
+                p,
                 label: 'customer_company_name_star'.tr,
                 controller: controller.customerNameCtrl,
                 hintText: 'eg_customer_name'.tr,
               ),
               const SizedBox(height: 12),
               _buildInputField(
+                p,
                 label: 'client_gstin_star'.tr,
                 controller: controller.gstinCtrl,
                 hintText: 'eg_gstin'.tr,
@@ -263,6 +262,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               ),
               const SizedBox(height: 12),
               _buildInputField(
+                p,
                 label: 'po_work_order_ref'.tr,
                 controller: controller.poReferenceCtrl,
                 hintText: 'eg_po_number'.tr,
@@ -270,6 +270,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               ),
               const SizedBox(height: 12),
               _buildInputField(
+                p,
                 label: 'billing_address_star'.tr,
                 controller: controller.billingAddressCtrl,
                 hintText: 'eg_billing_address'.tr,
@@ -289,16 +290,17 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- STEP 2: Line Items ----------------
-  Widget _buildStep2LineItems() {
+  Widget _buildStep2LineItems(FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       children: [
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardSlateBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.slateBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,8 +313,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                     children: [
                       Text(
                         'fin_step_2_title'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
@@ -321,7 +323,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                       const SizedBox(height: 2),
                       Text(
                         'fin_step_2_sub'.tr,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                        style: TextStyle(color: p.textSecondary, fontSize: 11),
                       ),
                     ],
                   ),
@@ -355,7 +357,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                   ),
                 ],
               ),
-              const Divider(color: kBorder, height: 24),
+              Divider(color: p.slateBorder, height: 24),
               Obx(
                 () => Column(
                   children: controller.items.asMap().entries.map((entry) {
@@ -366,9 +368,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: p.darkSurface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: kBorder),
+                        border: Border.all(color: p.slateBorder),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,8 +380,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                             children: [
                               Text(
                                 '${'fin_item_upper'.tr} #${idx + 1}',
-                                style: const TextStyle(
-                                  color: Color(0xFF94A3B8),
+                                style: TextStyle(
+                                  color: p.textSecondary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.5,
@@ -390,9 +392,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                                   onTap: () => controller.removeItem(it.id),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.delete_outline, size: 14, color: Colors.redAccent),
+                                      Icon(Icons.delete_outline, size: 14, color: p.red),
                                       const SizedBox(width: 2),
-                                      Text('remove'.tr, style: const TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold)),
+                                      Text('remove'.tr, style: TextStyle(color: p.red, fontSize: 11, fontWeight: FontWeight.bold)),
                                     ],
                                   ),
                                 ),
@@ -400,6 +402,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                           ),
                           const SizedBox(height: 8),
                           _buildInputField(
+                            p,
                             label: 'description'.tr,
                             controller: it.descCtrl,
                             hintText: 'eg_item_desc'.tr,
@@ -410,6 +413,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                               Expanded(
                                 flex: 2,
                                 child: _buildInputField(
+                                  p,
                                   label: 'qty_col'.tr,
                                   controller: it.qtyCtrl,
                                   hintText: '1',
@@ -420,6 +424,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                               Expanded(
                                 flex: 3,
                                 child: _buildInputField(
+                                  p,
                                   label: 'unit_rate_inr'.tr,
                                   controller: it.rateCtrl,
                                   hintText: '85000',
@@ -432,18 +437,18 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('total'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.bold)),
+                                    Text('total'.tr, style: TextStyle(color: p.textSecondary, fontSize: 10.5, fontWeight: FontWeight.bold)),
                                     const SizedBox(height: 4),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF1E293B),
+                                        color: p.cardSlateBg,
                                         borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: kBorder),
+                                        border: Border.all(color: p.slateBorder),
                                       ),
                                       child: Text(
                                         '₹${it.total.toStringAsFixed(0)}',
-                                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -465,20 +470,20 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 () => Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.darkSurface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         'fin_taxable_subtotal_colon'.tr,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       Text(
                         '₹${controller.subtotal.value.toStringAsFixed(0)}',
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w900),
                       ),
                     ],
                   ),
@@ -491,11 +496,11 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                     child: OutlinedButton(
                       onPressed: controller.previousStep,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: kBorder),
+                        side: BorderSide(color: p.slateBorder),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: Text('back_arrow_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text('back_arrow_label'.tr, style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -517,24 +522,25 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- STEP 3: Taxes & Terms ----------------
-  Widget _buildStep3TaxesAndTerms(BuildContext context) {
+  Widget _buildStep3TaxesAndTerms(BuildContext context, FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       children: [
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardSlateBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.slateBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'fin_step_3_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -543,29 +549,29 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               const SizedBox(height: 2),
               Text(
                 'fin_step_3_sub'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
-              const Divider(color: kBorder, height: 24),
+              Divider(color: p.slateBorder, height: 24),
               // Place of Supply Dropdown
               Text(
                 '${'place_of_supply'.tr} *',
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Obx(
                 () => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.darkSurface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.placeOfSupply.value,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: p.cardSlateBg,
                       isExpanded: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                       items: controller.placeOfSupplyOptions
                           .map(
                             (opt) => DropdownMenuItem(
@@ -585,7 +591,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               // Due Date Picker
               Text(
                 'fin_payment_terms_due_star'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               InkWell(
@@ -594,9 +600,9 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.darkSurface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -604,16 +610,17 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                       Obx(
                         () => Text(
                           controller.dueDateFormatted,
-                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold),
                         ),
                       ),
-                      const Icon(Icons.calendar_today_outlined, color: Color(0xFF94A3B8), size: 16),
+                      Icon(Icons.calendar_today_outlined, color: p.textSecondary, size: 16),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               _buildInputField(
+                p,
                 label: 'service_delivery_terms'.tr,
                 controller: controller.deliveryTermsCtrl,
                 hintText: 'eg_payment_terms'.tr,
@@ -624,43 +631,43 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                 () => Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.darkSurface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: Column(
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('taxable_value_colon'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
-                          Text('₹${controller.subtotal.value.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+                          Text('taxable_value_colon'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12)),
+                          Text('₹${controller.subtotal.value.toStringAsFixed(0)}', style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('cgst_9_colon'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
-                          Text('₹${controller.cgst.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+                          Text('cgst_9_colon'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12)),
+                          Text('₹${controller.cgst.toStringAsFixed(0)}', style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('sgst_9_colon'.tr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
-                          Text('₹${controller.sgst.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold)),
+                          Text('sgst_9_colon'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12)),
+                          Text('₹${controller.sgst.toStringAsFixed(0)}', style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.bold)),
                         ],
                       ),
-                      const Divider(color: kBorder, height: 16),
+                      Divider(color: p.slateBorder, height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('grand_total_colon'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                          Text('grand_total_colon'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w800)),
                           Text(
                             '₹${controller.grandTotal.toStringAsFixed(0)}',
-                            style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 17, fontWeight: FontWeight.w900),
+                            style: TextStyle(color: p.blueText, fontSize: 17, fontWeight: FontWeight.w900),
                           ),
                         ],
                       ),
@@ -675,11 +682,11 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                     child: OutlinedButton(
                       onPressed: controller.previousStep,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: kBorder),
+                        side: BorderSide(color: p.slateBorder),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: Text('back_arrow_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text('back_arrow_label'.tr, style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -701,24 +708,25 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- STEP 4: Review & Issue ----------------
-  Widget _buildStep4ReviewAndIssue() {
+  Widget _buildStep4ReviewAndIssue(FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       children: [
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardSlateBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.slateBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'review_tax_invoice_before_dispatch'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.3,
@@ -727,53 +735,57 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
               const SizedBox(height: 2),
               Text(
                 'verify_bill_party_info'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
-              const Divider(color: kBorder, height: 24),
+              Divider(color: p.slateBorder, height: 24),
               // Review Details Card
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.darkSurface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.slateBorder),
                 ),
                 child: Column(
                   children: [
                     _buildReviewRow(
+                      p,
                       label: 'recipient_party_colon'.tr,
                       value: controller.customerNameCtrl.text.trim(),
                     ),
-                    const Divider(color: Color(0x1FFFFFFF), height: 16),
+                    Divider(color: p.border, height: 16),
                     _buildReviewRow(
+                      p,
                       label: 'gstin_label'.tr,
                       value: controller.gstinCtrl.text.trim().isNotEmpty
                           ? controller.gstinCtrl.text.trim()
                           : 'not_provided'.tr,
                       isMono: true,
                     ),
-                    const Divider(color: Color(0x1FFFFFFF), height: 16),
+                    Divider(color: p.border, height: 16),
                     _buildReviewRow(
+                      p,
                       label: 'place_of_supply_colon'.tr,
                       value: controller.placeOfSupply.value,
                     ),
-                    const Divider(color: Color(0x1FFFFFFF), height: 16),
+                    Divider(color: p.border, height: 16),
                     _buildReviewRow(
+                      p,
                       label: 'payment_due_colon'.tr,
                       value: controller.dueDateFormatted,
                     ),
-                    const Divider(color: Color(0x1FFFFFFF), height: 16),
+                    Divider(color: p.border, height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           'final_invoice_total_colon'.tr,
-                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: p.textSecondary, fontSize: 12.5, fontWeight: FontWeight.bold),
                         ),
                         Text(
                           '₹${controller.grandTotal.toStringAsFixed(0)}',
-                          style: const TextStyle(
-                            color: Color(0xFF60A5FA),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                           ),
@@ -791,11 +803,11 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
                       child: OutlinedButton(
                         onPressed: controller.isSubmitting.value ? null : controller.previousStep,
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: kBorder),
+                          side: BorderSide(color: p.slateBorder),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
-                        child: Text('back_arrow_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                        child: Text('back_arrow_label'.tr, style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.bold)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -822,7 +834,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
   }
 
   // ---------------- Reusable Helpers ----------------
-  Widget _buildInputField({
+  Widget _buildInputField(
+    FinPalette p, {
     required String label,
     required TextEditingController controller,
     required String hintText,
@@ -835,8 +848,8 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
@@ -847,28 +860,28 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           style: TextStyle(
-            color: Colors.white,
+            color: p.textPrimary,
             fontSize: 12.5,
             fontFamily: isMono ? 'monospace' : null,
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+            hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
             filled: true,
-            fillColor: const Color(0xFF0F172A),
+            fillColor: p.darkSurface,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: kBorder),
+              borderSide: BorderSide(color: p.slateBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: kBorder),
+              borderSide: BorderSide(color: p.slateBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: kPrimaryBlue),
+              borderSide: BorderSide(color: p.blue),
             ),
           ),
         ),
@@ -876,7 +889,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
     );
   }
 
-  Widget _buildReviewRow({required String label, required String value, bool isMono = false}) {
+  Widget _buildReviewRow(FinPalette p, {required String label, required String value, bool isMono = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -884,7 +897,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
           flex: 2,
           child: Text(
             label,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            style: TextStyle(color: p.textSecondary, fontSize: 12),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -896,7 +909,7 @@ class GenerateInvoiceView extends GetView<GenerateInvoiceController> {
             value,
             textAlign: TextAlign.end,
             style: TextStyle(
-              color: Colors.white,
+              color: p.textPrimary,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               fontFamily: isMono ? 'monospace' : null,

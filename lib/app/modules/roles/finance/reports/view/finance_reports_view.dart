@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/finance_reports_controller.dart';
 import '../../revenue_reporting/view/revenue_reporting_view.dart';
 import '../../revenue_reporting/controller/revenue_reporting_controller.dart';
@@ -14,12 +15,9 @@ import '../../subscriptions/controller/subscriptions_controller.dart';
 class FinanceReportsView extends GetView<FinanceReportsController> {
   const FinanceReportsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kIndigo = Color(0xFF6366F1);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<FinanceReportsController>()) {
       Get.put(FinanceReportsController());
     }
@@ -44,7 +42,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
     ];
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -60,7 +58,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                         Text(
                           'reports_compliance'.tr,
                           style: GoogleFonts.raleway(
-                            color: Colors.white,
+                            color: p.textPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                           ),
@@ -69,7 +67,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                         Text(
                           'reports_compliance_subtitle'.tr,
                           style: GoogleFonts.raleway(
-                            color: Colors.white54,
+                            color: p.textMuted,
                             fontSize: 11.5,
                           ),
                         ),
@@ -87,9 +85,10 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0x14FFFFFF)),
+                  border: Border.all(color: p.cardBorder),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Row(
                   children: List.generate(tabs.length, (index) {
@@ -100,7 +99,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: isSelected ? kIndigo : Colors.transparent,
+                            color: isSelected ? p.indigo : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           alignment: Alignment.center,
@@ -110,7 +109,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                               Icon(
                                 tabs[index]['icon'] as IconData,
                                 size: 14,
-                                color: isSelected ? Colors.white : Colors.white60,
+                                color: isSelected ? Colors.white : p.textSecondary,
                               ),
                               const SizedBox(width: 4),
                               Flexible(
@@ -119,7 +118,7 @@ class FinanceReportsView extends GetView<FinanceReportsController> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: isSelected ? Colors.white : Colors.white60,
+                                    color: isSelected ? Colors.white : p.textSecondary,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                     fontSize: 11,
                                   ),

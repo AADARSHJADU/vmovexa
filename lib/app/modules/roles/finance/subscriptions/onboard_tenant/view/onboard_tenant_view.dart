@@ -5,26 +5,21 @@ import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 
 import '../../../utils/finance_l10n.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/onboard_tenant_controller.dart';
 
 class OnboardTenantView extends GetView<OnboardTenantController> {
   const OnboardTenantView({super.key});
-
-  static const Color kDarkBg = Color(0xFF0F0F17);
-  static const Color kCardBg = Color(0xFF161623);
-  static const Color kBorder = Color(0x1FFFFFFF);
-  static const Color kFieldBg = Color(0xFF10101C);
-  static const Color kGreen = Color(0xFF10B981);
-  static const Color kAmber = Color(0xFFF59E0B);
 
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<OnboardTenantController>()) {
       Get.put(OnboardTenantController());
     }
+    final p = context.fin;
 
     return Scaffold(
-      backgroundColor: kDarkBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -32,27 +27,27 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _buildHeader(),
+                  child: _buildHeader(p),
                 ),
                 const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildStepperBar(),
+                  child: _buildStepperBar(p),
                 ),
                 const SizedBox(height: 14),
                 Expanded(
                   child: Obx(() {
                     switch (controller.currentStep.value) {
                       case 1:
-                        return _buildStep1CompanyInfo(context);
+                        return _buildStep1CompanyInfo(context, p);
                       case 2:
-                        return _buildStep2AdminAccount();
+                        return _buildStep2AdminAccount(p);
                       case 3:
-                        return _buildStep3PlanAndBilling(context);
+                        return _buildStep3PlanAndBilling(context, p);
                       case 4:
-                        return _buildStep4ReviewAndConfirm();
+                        return _buildStep4ReviewAndConfirm(p);
                       default:
-                        return _buildStep1CompanyInfo(context);
+                        return _buildStep1CompanyInfo(context, p);
                     }
                   }),
                 ),
@@ -62,7 +57,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             // Success Modal Dialog Overlay
             Obx(() {
               if (controller.successModalData.value != null) {
-                return _buildSuccessModal();
+                return _buildSuccessModal(p);
               }
               return const SizedBox.shrink();
             }),
@@ -73,7 +68,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   // ---------------- Header (Mirroring OnboardTenantPage.jsx) ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Row(
       children: [
         GestureDetector(
@@ -81,11 +76,11 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.cardBorder),
             ),
-            child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+            child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -96,8 +91,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               Obx(
                 () => Text(
                   controller.isEditMode.value ? 'edit_tenant_title'.tr : 'onboard_add_new_tenant'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
@@ -108,8 +103,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               Obx(
                 () => Text(
                   controller.isEditMode.value ? 'edit_tenant_subtitle'.tr : 'onboard_page_subtitle'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 11.5,
                   ),
                   maxLines: 1,
@@ -123,16 +118,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           () => Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFF1C68FD).withValues(alpha: 0.15),
+              color: p.bluePillBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: const Color(0xFF1C68FD).withValues(alpha: 0.3),
+                color: p.blue.withValues(alpha: 0.3),
               ),
             ),
             child: Text(
               '${'step'.tr} ${controller.currentStep.value} ${'of'.tr} 4',
-              style: const TextStyle(
-                color: Color(0xFF93C5FD),
+              style: TextStyle(
+                color: p.blueText,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),
@@ -144,7 +139,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   // ---------------- 4-Step Stepper Bar ----------------
-  Widget _buildStepperBar() {
+  Widget _buildStepperBar(FinPalette p) {
     final steps = [
       {
         'step': 1,
@@ -172,9 +167,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
       () => Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Row(
           children: steps.map((s) {
@@ -193,11 +189,11 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   decoration: BoxDecoration(
                     gradient: isCurrent ? AppTheme.primaryGradient : null,
                     color: isPassed
-                        ? kGreen.withValues(alpha: 0.18)
+                        ? p.greenPillBg
                         : (isCurrent ? null : Colors.transparent),
                     borderRadius: BorderRadius.circular(10),
                     border: isPassed
-                        ? Border.all(color: kGreen.withValues(alpha: 0.4))
+                        ? Border.all(color: p.green.withValues(alpha: 0.4))
                         : null,
                   ),
                   child: Column(
@@ -208,10 +204,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         height: 18,
                         decoration: BoxDecoration(
                           color: isPassed
-                              ? kGreen
+                              ? p.green
                               : (isCurrent
                                     ? Colors.white
-                                    : const Color(0xFF334155)),
+                                    : p.badgeNeutralBg),
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
@@ -225,8 +221,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                                 '$stepNum',
                                 style: TextStyle(
                                   color: isCurrent
-                                      ? const Color(0xFF1C68FD)
-                                      : Colors.white70,
+                                      ? AppTheme.gradientBlue
+                                      : p.textSecondary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -239,8 +235,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                           color: isCurrent
                               ? Colors.white
                               : (isPassed
-                                    ? const Color(0xFF6EE7B7)
-                                    : const Color(0xFF94A3B8)),
+                                    ? p.greenText
+                                    : p.textMuted),
                           fontSize: 10,
                           fontWeight: isCurrent
                               ? FontWeight.w800
@@ -264,22 +260,24 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // STEP 1: COMPANY INFO (With Logo Upload & Google Places Autocomplete)
   // =========================================================================
-  Widget _buildStep1CompanyInfo(BuildContext context) {
+  Widget _buildStep1CompanyInfo(BuildContext context, FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
         _buildSectionHeader(
+          p,
           'onboard_sec1_title'.tr,
           'onboard_sec1_subtitle'.tr,
         ),
         const SizedBox(height: 14),
 
         // Company Logo Upload Box (Matching OnboardTenantPage.jsx)
-        _buildLogoUploadBox(context),
+        _buildLogoUploadBox(context, p),
         const SizedBox(height: 16),
 
         // Company Name *
         _buildInputField(
+          p: p,
           label: 'onboard_company_name_label'.tr,
           controller: controller.nameCtrl,
           placeholder: 'ph_company_name'.tr,
@@ -288,7 +286,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 14),
 
         // Office Address (Google Places Autocomplete)
-        _buildGooglePlacesAddressField(context),
+        _buildGooglePlacesAddressField(context, p),
         const SizedBox(height: 14),
 
         // City * & State / UT Dropdown
@@ -297,6 +295,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             Expanded(
               flex: 3,
               child: _buildInputField(
+                p: p,
                 label: 'city_label'.tr,
                 controller: controller.cityCtrl,
                 placeholder: 'ph_city'.tr,
@@ -309,29 +308,29 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildLabel('state_label'.tr),
+                  _buildLabel(p, 'state_label'.tr),
                   const SizedBox(height: 6),
                   Obx(
                     () => Container(
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        color: kFieldBg,
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kBorder),
+                        border: Border.all(color: p.inputBorder),
                       ),
                       alignment: Alignment.center,
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: controller.selectedState.value,
-                          dropdownColor: kCardBg,
-                          icon: const Icon(
+                          dropdownColor: p.cardBg,
+                          icon: Icon(
                             Icons.arrow_drop_down,
-                            color: Color(0xFF94A3B8),
+                            color: p.textMuted,
                           ),
                           isExpanded: true,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -368,6 +367,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             Expanded(
               flex: 2,
               child: _buildInputField(
+                p: p,
                 label: 'pincode_label'.tr,
                 controller: controller.pincodeCtrl,
                 placeholder: 'ph_pincode'.tr,
@@ -379,6 +379,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             Expanded(
               flex: 3,
               child: _buildInputField(
+                p: p,
                 label: 'cin_label'.tr,
                 controller: controller.cinCtrl,
                 placeholder: 'ph_cin'.tr,
@@ -392,6 +393,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // GSTIN (15 Digits - Optional)
         _buildInputField(
+          p: p,
           label: 'gstin_label'.tr,
           controller: controller.gstinCtrl,
           placeholder: 'ph_gstin'.tr,
@@ -402,6 +404,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Next Button
         _buildBottomBar(
+          p: p,
           nextText: '${'btn_next_admin'.tr} →',
           onNext: controller.nextStep,
         ),
@@ -410,21 +413,22 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   // ---------------- Logo Upload Box ----------------
-  Widget _buildLogoUploadBox(BuildContext context) {
+  Widget _buildLogoUploadBox(BuildContext context, FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'company_logo_label'.tr.toUpperCase(),
-            style: const TextStyle(
-              color: Color(0xFF64748B),
+            style: TextStyle(
+              color: p.textSubtle,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -439,10 +443,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10101C),
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: p.border,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -482,7 +486,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       children: [
                         // Upload / Change button with AppTheme.primaryGradient
                         GestureDetector(
-                          onTap: () => _showImageSourcePicker(context),
+                          onTap: () => _showImageSourcePicker(context, p),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -493,9 +497,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(
-                                    0xFF1C68FD,
-                                  ).withValues(alpha: 0.3),
+                                  color: AppTheme.gradientBlue.withValues(alpha: 0.3),
                                   blurRadius: 6,
                                   offset: const Offset(0, 2),
                                 ),
@@ -540,18 +542,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0x1EEF4444),
+                                color: p.redPillBg,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: const Color(
-                                    0xFFEF4444,
-                                  ).withValues(alpha: 0.4),
+                                  color: p.red.withValues(alpha: 0.4),
                                 ),
                               ),
                               child: Text(
                                 'remove_logo'.tr,
-                                style: const TextStyle(
-                                  color: Color(0xFFEF4444),
+                                style: TextStyle(
+                                  color: p.redText,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -567,8 +567,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       if (f != null) {
                         return Text(
                           'ready_to_upload'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF10B981),
+                          style: TextStyle(
+                            color: p.green,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -576,8 +576,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       }
                       return Text(
                         'logo_allowed_types'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
+                        style: TextStyle(
+                          color: p.textSubtle,
                           fontSize: 10,
                         ),
                       );
@@ -592,13 +592,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
     );
   }
 
-  void _showImageSourcePicker(BuildContext context) {
+  void _showImageSourcePicker(BuildContext context, FinPalette p) {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1A1A2A),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -606,22 +606,22 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           children: [
             Text(
               'select_image_source'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 14),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.photo_library,
-                color: Color(0xFF60A5FA),
+                color: p.blueSoftText,
               ),
               title: Text(
                 'gallery'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -631,11 +631,11 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Color(0xFF60A5FA)),
+              leading: Icon(Icons.camera_alt, color: p.blueSoftText),
               title: Text(
                 'camera'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -651,14 +651,14 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   // ---------------- Google Places Autocomplete Address Field ----------------
-  Widget _buildGooglePlacesAddressField(BuildContext context) {
+  Widget _buildGooglePlacesAddressField(BuildContext context, FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildLabel('office_address_label'.tr),
+            _buildLabel(p, 'office_address_label'.tr),
             Obx(() {
               if (controller.latitude.value != null &&
                   controller.longitude.value != null) {
@@ -668,16 +668,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0x1E60A5FA),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: const Color(0xFF60A5FA).withValues(alpha: 0.3),
+                      color: p.blue.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
                     '${'fin_gps_prefix'.tr}: ${controller.latitude.value!.toStringAsFixed(4)}, ${controller.longitude.value!.toStringAsFixed(4)}',
-                    style: const TextStyle(
-                      color: Color(0xFF93C5FD),
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 9.5,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w700,
@@ -694,9 +694,9 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         // Search Input Field
         Container(
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.inputBorder),
           ),
           child: Column(
             children: [
@@ -705,41 +705,41 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                 onChanged: controller.onAddressSearchChanged,
                 maxLines: 2,
                 minLines: 1,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
                 decoration: InputDecoration(
                   hintText: 'ph_office_address'.tr,
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF64748B),
+                  hintStyle: TextStyle(
+                    color: p.textSubtle,
                     fontSize: 12,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.location_on_outlined,
-                    color: Color(0xFF94A3B8),
+                    color: p.textMuted,
                     size: 18,
                   ),
                   suffixIcon: Obx(() {
                     if (controller.isSearchingPlaces.value) {
-                      return const Padding(
-                        padding: EdgeInsets.all(12),
+                      return Padding(
+                        padding: const EdgeInsets.all(12),
                         child: SizedBox(
                           width: 14,
                           height: 14,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFF1C68FD),
+                            color: p.blue,
                           ),
                         ),
                       );
                     }
                     if (controller.officeAddressCtrl.text.isNotEmpty) {
                       return IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: Colors.white54,
+                          color: p.iconMuted,
                           size: 16,
                         ),
                         onPressed: controller.clearAddress,
@@ -764,38 +764,38 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
                 return Container(
                   constraints: const BoxConstraints(maxHeight: 200),
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: kBorder)),
-                    color: Color(0xFF141422),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: p.divider)),
+                    color: p.cardBg,
                   ),
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: controller.placesPredictions.length,
                     separatorBuilder: (_, __) => Divider(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: p.divider,
                       height: 1,
                     ),
                     itemBuilder: (context, idx) {
                       final place = controller.placesPredictions[idx];
                       return ListTile(
                         dense: true,
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.place,
-                          color: Color(0xFF1C68FD),
+                          color: p.blue,
                           size: 16,
                         ),
                         title: Text(
                           place.name,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         subtitle: Text(
                           place.formattedAddress,
-                          style: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 11,
                           ),
                           maxLines: 1,
@@ -813,7 +813,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 4),
         Text(
           'address_hint'.tr,
-          style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
+          style: TextStyle(color: p.textSubtle, fontSize: 10),
         ),
       ],
     );
@@ -822,11 +822,12 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // STEP 2: ADMIN USER ACCOUNT
   // =========================================================================
-  Widget _buildStep2AdminAccount() {
+  Widget _buildStep2AdminAccount(FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
         _buildSectionHeader(
+          p,
           'onboard_sec2_title'.tr,
           'onboard_sec2_subtitle'.tr,
         ),
@@ -834,6 +835,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Admin Full Name *
         _buildInputField(
+          p: p,
           label: 'admin_name_label'.tr,
           controller: controller.adminNameCtrl,
           placeholder: 'ph_admin_name'.tr,
@@ -843,6 +845,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Admin Email (Login ID) *
         _buildInputField(
+          p: p,
           label: 'admin_email_label'.tr,
           controller: controller.adminEmailCtrl,
           placeholder: 'ph_admin_email'.tr,
@@ -852,28 +855,28 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 14),
 
         // Mobile Phone (10 Digits) *
-        _buildLabel('admin_phone_label'.tr),
+        _buildLabel(p, 'admin_phone_label'.tr),
         const SizedBox(height: 6),
         Container(
           height: 48,
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.inputBorder),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 height: double.infinity,
-                decoration: const BoxDecoration(
-                  border: Border(right: BorderSide(color: kBorder)),
+                decoration: BoxDecoration(
+                  border: Border(right: BorderSide(color: p.divider)),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   '+91',
                   style: TextStyle(
-                    color: Color(0xFF94A3B8),
+                    color: p.textMuted,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -884,20 +887,20 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   controller: controller.adminPhoneCtrl,
                   keyboardType: TextInputType.phone,
                   maxLength: 10,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     counterText: '',
                     hintText: '9820012345',
                     hintStyle: TextStyle(
-                      color: Color(0xFF64748B),
+                      color: p.textSubtle,
                       fontSize: 12,
                     ),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                 ),
               ),
@@ -910,13 +913,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildLabel('password_label'.tr),
+            _buildLabel(p, 'password_label'.tr),
             GestureDetector(
               onTap: controller.generateRandomPassword,
               child: Text(
                 'auto_generate_password'.tr,
-                style: const TextStyle(
-                  color: Color(0xFF93C5FD),
+                style: TextStyle(
+                  color: p.blueText,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   decoration: TextDecoration.underline,
@@ -930,28 +933,28 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           () => Container(
             height: 48,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               controller: controller.adminPasswordCtrl,
               obscureText: !controller.showPassword.value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 13,
                 fontFamily: 'monospace',
                 fontWeight: FontWeight.w700,
               ),
               decoration: InputDecoration(
                 hintText: 'ph_password'.tr,
-                hintStyle: const TextStyle(
-                  color: Color(0xFF64748B),
+                hintStyle: TextStyle(
+                  color: p.textSubtle,
                   fontSize: 12,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.lock_outline,
-                  color: Color(0xFF94A3B8),
+                  color: p.textMuted,
                   size: 18,
                 ),
                 suffixIcon: IconButton(
@@ -959,7 +962,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     controller.showPassword.value
                         ? Icons.visibility_off
                         : Icons.visibility,
-                    color: Colors.white54,
+                    color: p.iconMuted,
                     size: 18,
                   ),
                   onPressed: () => controller.showPassword.toggle(),
@@ -973,12 +976,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 6),
         Text(
           'password_hint'.tr,
-          style: const TextStyle(color: Color(0xFF64748B), fontSize: 10.5),
+          style: TextStyle(color: p.textSubtle, fontSize: 10.5),
         ),
         const SizedBox(height: 24),
 
         // Navigation Buttons
         _buildBottomBar(
+          p: p,
           nextText: '${'btn_next_plan'.tr} →',
           onNext: controller.nextStep,
           onBack: controller.prevStep,
@@ -990,25 +994,26 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // STEP 3: PLAN & BILLING (Locked Quotas, No Dummy Fields)
   // =========================================================================
-  Widget _buildStep3PlanAndBilling(BuildContext context) {
+  Widget _buildStep3PlanAndBilling(BuildContext context, FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
         _buildSectionHeader(
+          p,
           'onboard_sec3_title'.tr,
           'onboard_sec3_subtitle'.tr,
         ),
         const SizedBox(height: 14),
 
         // Plan Selection Cards
-        _buildLabel('select_plan_tier_label'.tr),
+        _buildLabel(p, 'select_plan_tier_label'.tr),
         const SizedBox(height: 8),
         Obx(() {
           if (controller.loadingPlans.value) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(color: Color(0xFF1C68FD)),
+                padding: const EdgeInsets.all(20),
+                child: CircularProgressIndicator(color: p.blue),
               ),
             );
           }
@@ -1019,16 +1024,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               alignment: Alignment.center,
               child: Text(
                 'no_plans_available'.tr,
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
               ),
             );
           }
 
           return Column(
-            children: controller.plans.map((p) {
-              final isSelected = controller.selectedPlan.value?.id == p.id;
+            children: controller.plans.map((plan) {
+              final isSelected = controller.selectedPlan.value?.id == plan.id;
               return GestureDetector(
-                onTap: () => controller.selectPlan(p),
+                onTap: () => controller.selectPlan(plan),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
@@ -1036,17 +1041,18 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     gradient: isSelected
                         ? LinearGradient(
                             colors: [
-                              const Color(0xFF1C68FD).withValues(alpha: 0.18),
-                              const Color(0xFFDA29F4).withValues(alpha: 0.18),
+                              AppTheme.gradientBlue.withValues(alpha: p.isDark ? 0.18 : 0.1),
+                              const Color(0xFFDA29F4).withValues(alpha: p.isDark ? 0.18 : 0.08),
                             ],
                           )
                         : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF1C68FD) : kBorder,
+                      color: isSelected ? p.blue : p.cardBorder,
                       width: isSelected ? 1.8 : 1,
                     ),
+                    boxShadow: isSelected ? null : p.cardShadows,
                   ),
                   child: Row(
                     children: [
@@ -1057,8 +1063,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF1C68FD)
-                                : const Color(0xFF64748B),
+                                ? p.blue
+                                : p.textSubtle,
                             width: 2,
                           ),
                         ),
@@ -1080,18 +1086,18 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              p.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              plan.name,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${p.busesLimit} ${'buses'.tr} • ${p.depotsLimit} ${'depots'.tr}',
-                              style: const TextStyle(
-                                color: Color(0xFF94A3B8),
+                              '${plan.busesLimit} ${'buses'.tr} • ${plan.depotsLimit} ${'depots'.tr}',
+                              style: TextStyle(
+                                color: p.textMuted,
                                 fontSize: 11,
                               ),
                             ),
@@ -1102,17 +1108,17 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            '₹${p.monthlyPrice.toStringAsFixed(0)}',
-                            style: const TextStyle(
-                              color: Color(0xFF60A5FA),
+                            '₹${plan.monthlyPrice.toStringAsFixed(0)}',
+                            style: TextStyle(
+                              color: p.blueSoftText,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           Text(
                             'gst_included_label'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF64748B),
+                            style: TextStyle(
+                              color: p.textSubtle,
                               fontSize: 9.5,
                             ),
                           ),
@@ -1129,13 +1135,14 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Locked Quota Specifications (Only 2 Cards: Buses Quota & Depots Limit, NO Dummy Fields)
         Obx(() {
-          final p = controller.selectedPlan.value;
+          final selPlan = controller.selectedPlan.value;
           return Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1145,8 +1152,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   children: [
                     Text(
                       'plan_tier_quota_specs'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
+                      style: TextStyle(
+                        color: p.textSubtle,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1157,13 +1164,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0x1E1C68FD),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         'locked_by_tier'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF93C5FD),
+                        style: TextStyle(
+                          color: p.blueText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1176,16 +1183,18 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   children: [
                     Expanded(
                       child: _buildQuotaBox(
+                        p,
                         'buses_quota_label'.tr,
-                        '${p?.busesLimit ?? 0} ${'buses'.tr}',
+                        '${selPlan?.busesLimit ?? 0} ${'buses'.tr}',
                         'included_fleet_cap'.tr,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildQuotaBox(
+                        p,
                         'depots_limit_label'.tr,
-                        '${p?.depotsLimit ?? 0} ${'depots'.tr}',
+                        '${selPlan?.depotsLimit ?? 0} ${'depots'.tr}',
                         'included_terminal_cap'.tr,
                       ),
                     ),
@@ -1194,8 +1203,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                 const SizedBox(height: 6),
                 Text(
                   'quota_auto_bound_note'.tr,
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
+                  style: TextStyle(
+                    color: p.textSubtle,
                     fontSize: 9.5,
                     fontStyle: FontStyle.italic,
                   ),
@@ -1207,7 +1216,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 16),
 
         // Payment Mode Selector (Offline vs Online)
-        _buildLabel('payment_mode_label'.tr),
+        _buildLabel(p, 'payment_mode_label'.tr),
         const SizedBox(height: 8),
         Obx(
           () => Row(
@@ -1219,13 +1228,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: controller.paymentMode.value == 'offline'
-                          ? kGreen.withValues(alpha: 0.15)
-                          : kCardBg,
+                          ? p.greenPillBg
+                          : p.cardBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: controller.paymentMode.value == 'offline'
-                            ? kGreen
-                            : kBorder,
+                            ? p.green
+                            : p.cardBorder,
                       ),
                     ),
                     child: Column(
@@ -1236,16 +1245,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                             Icon(
                               Icons.account_balance_outlined,
                               color: controller.paymentMode.value == 'offline'
-                                  ? kGreen
-                                  : const Color(0xFF94A3B8),
+                                  ? p.green
+                                  : p.textMuted,
                               size: 16,
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 'payment_mode_offline'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1258,8 +1267,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         const SizedBox(height: 4),
                         Text(
                           'payment_mode_offline_desc'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9.5,
                           ),
                           maxLines: 2,
@@ -1278,13 +1287,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: controller.paymentMode.value == 'online'
-                          ? const Color(0xFF1C68FD).withValues(alpha: 0.15)
-                          : kCardBg,
+                          ? p.bluePillBg
+                          : p.cardBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: controller.paymentMode.value == 'online'
-                            ? const Color(0xFF1C68FD)
-                            : kBorder,
+                            ? p.blue
+                            : p.cardBorder,
                       ),
                     ),
                     child: Column(
@@ -1295,16 +1304,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                             Icon(
                               Icons.credit_card_outlined,
                               color: controller.paymentMode.value == 'online'
-                                  ? const Color(0xFF60A5FA)
-                                  : const Color(0xFF94A3B8),
+                                  ? p.blueSoftText
+                                  : p.textMuted,
                               size: 16,
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 'payment_mode_online'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1317,8 +1326,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         const SizedBox(height: 4),
                         Text(
                           'payment_mode_online_desc'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 9.5,
                           ),
                           maxLines: 2,
@@ -1343,25 +1352,25 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: kGreen.withValues(alpha: 0.05),
+              color: p.green.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kGreen.withValues(alpha: 0.25)),
+              border: Border.all(color: p.green.withValues(alpha: 0.25)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.receipt_long_outlined,
-                      color: kGreen,
+                      color: p.green,
                       size: 16,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'payment_record_details'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF6EE7B7),
+                      style: TextStyle(
+                        color: p.greenText,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1372,6 +1381,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
                 // Bank Name
                 _buildInputField(
+                  p: p,
                   label: 'bank_name_label'.tr,
                   controller: controller.bankNameCtrl,
                   placeholder: 'ph_bank_name'.tr,
@@ -1381,6 +1391,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
                 // Bank Reference / UTR
                 _buildInputField(
+                  p: p,
                   label: 'bank_ref_label'.tr,
                   controller: controller.bankRefCtrl,
                   placeholder: 'ph_bank_ref'.tr,
@@ -1396,20 +1407,20 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildLabel('amount_paid_label'.tr),
+                        _buildLabel(p, 'amount_paid_label'.tr),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: p.badgeNeutralBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             'fixed_from_plan'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1422,15 +1433,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       height: 48,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0D0D17),
+                        color: p.inputBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kBorder),
+                        border: Border.all(color: p.inputBorder),
                       ),
                       alignment: Alignment.centerLeft,
                       child: Text(
                         '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
@@ -1444,7 +1455,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildLabel('payment_date_label'.tr),
+                    _buildLabel(p, 'payment_date_label'.tr),
                     const SizedBox(height: 6),
                     GestureDetector(
                       onTap: () async {
@@ -1453,6 +1464,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                           initialDate: controller.paymentDate.value,
                           firstDate: DateTime(2020),
                           lastDate: DateTime.now(),
+                          builder: (ctx, child) => Theme(
+                            data: p.pickerTheme(ctx),
+                            child: child!,
+                          ),
                         );
                         if (picked != null)
                           controller.paymentDate.value = picked;
@@ -1461,9 +1476,9 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                         height: 48,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: kFieldBg,
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: kBorder),
+                          border: Border.all(color: p.inputBorder),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1472,15 +1487,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                               DateFormat(
                                 'yyyy-MM-dd',
                               ).format(controller.paymentDate.value),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.calendar_today,
-                              color: Color(0xFF94A3B8),
+                              color: p.textMuted,
                               size: 16,
                             ),
                           ],
@@ -1497,6 +1512,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Navigation Buttons
         _buildBottomBar(
+          p: p,
           nextText: '${'btn_next_review'.tr} →',
           onNext: controller.nextStep,
           onBack: controller.prevStep,
@@ -1505,21 +1521,21 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
     );
   }
 
-  Widget _buildQuotaBox(String label, String value, String sub) {
+  Widget _buildQuotaBox(FinPalette p, String label, String value, String sub) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF10101C),
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label.toUpperCase(),
-            style: const TextStyle(
-              color: Color(0xFF64748B),
+            style: TextStyle(
+              color: p.textSubtle,
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
             ),
@@ -1527,8 +1543,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           const SizedBox(height: 3),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
@@ -1536,7 +1552,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           const SizedBox(height: 2),
           Text(
             sub,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5),
+            style: TextStyle(color: p.textMuted, fontSize: 9.5),
           ),
         ],
       ),
@@ -1546,11 +1562,12 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // STEP 4: REVIEW & CONFIRM
   // =========================================================================
-  Widget _buildStep4ReviewAndConfirm() {
+  Widget _buildStep4ReviewAndConfirm(FinPalette p) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
         _buildSectionHeader(
+          p,
           'onboard_sec4_title'.tr,
           'onboard_sec4_subtitle'.tr,
         ),
@@ -1558,34 +1575,40 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Review 1: Organization Details
         _buildReviewCard(
+          p: p,
           title: 'review_sec1_title'.tr,
           onEdit: () => controller.goToStep(1),
           children: [
             _buildReviewRow(
+              p,
               'lbl_company_name'.tr,
               controller.nameCtrl.text.trim(),
             ),
             _buildReviewRow(
+              p,
               'lbl_location'.tr,
               '${controller.cityCtrl.text.trim()}, ${FinanceL10n.displayStateName(controller.selectedState.value)}',
             ),
             if (controller.pincodeCtrl.text.isNotEmpty)
               _buildReviewRow(
+                p,
                 'lbl_pincode'.tr,
                 controller.pincodeCtrl.text.trim(),
               ),
             if (controller.cinCtrl.text.isNotEmpty)
-              _buildReviewRow('lbl_cin'.tr, controller.cinCtrl.text.trim()),
+              _buildReviewRow(p, 'lbl_cin'.tr, controller.cinCtrl.text.trim()),
             if (controller.gstinCtrl.text.isNotEmpty)
-              _buildReviewRow('lbl_gstin'.tr, controller.gstinCtrl.text.trim()),
+              _buildReviewRow(p, 'lbl_gstin'.tr, controller.gstinCtrl.text.trim()),
             if (controller.latitude.value != null &&
                 controller.longitude.value != null)
               _buildReviewRow(
+                p,
                 'lbl_gps'.tr,
                 '${controller.latitude.value!.toStringAsFixed(4)}, ${controller.longitude.value!.toStringAsFixed(4)}',
               ),
             if (controller.officeAddressCtrl.text.isNotEmpty)
               _buildReviewRow(
+                p,
                 'lbl_office_address'.tr,
                 controller.officeAddressCtrl.text.trim(),
               ),
@@ -1595,23 +1618,28 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Review 2: Admin Account
         _buildReviewCard(
+          p: p,
           title: 'review_sec2_title'.tr,
           onEdit: () => controller.goToStep(2),
           children: [
             _buildReviewRow(
+              p,
               'lbl_admin_name'.tr,
               controller.adminNameCtrl.text.trim(),
             ),
             _buildReviewRow(
+              p,
               'lbl_login_email'.tr,
               controller.adminEmailCtrl.text.trim(),
             ),
             _buildReviewRow(
+              p,
               'lbl_mobile_phone'.tr,
               '+91 ${controller.adminPhoneCtrl.text.trim()}',
             ),
             Obx(
               () => _buildReviewRow(
+                p,
                 'lbl_temp_password'.tr,
                 controller.showReviewPassword.value
                     ? controller.adminPasswordCtrl.text.trim()
@@ -1620,8 +1648,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   onTap: () => controller.showReviewPassword.toggle(),
                   child: Text(
                     controller.showReviewPassword.value ? 'hide'.tr : 'show'.tr,
-                    style: const TextStyle(
-                      color: Color(0xFF93C5FD),
+                    style: TextStyle(
+                      color: p.blueText,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1635,26 +1663,32 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
 
         // Review 3: Plan & Payment
         _buildReviewCard(
+          p: p,
           title: 'review_sec3_title'.tr,
           onEdit: () => controller.goToStep(3),
           children: [
             _buildReviewRow(
+              p,
               'lbl_selected_tier'.tr,
               controller.selectedPlan.value?.name ?? '—',
             ),
             _buildReviewRow(
+              p,
               'lbl_plan_rate'.tr,
               '₹${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'} ${'per_month'.tr}',
             ),
             _buildReviewRow(
+              p,
               'lbl_buses_quota'.tr,
               '${controller.selectedPlan.value?.busesLimit ?? 0} ${'buses'.tr}',
             ),
             _buildReviewRow(
+              p,
               'lbl_depots_limit'.tr,
               '${controller.selectedPlan.value?.depotsLimit ?? 0} ${'depots'.tr}',
             ),
             _buildReviewRow(
+              p,
               'lbl_payment_mode'.tr,
               controller.paymentMode.value == 'offline'
                   ? 'offline_bank_settlement'.tr
@@ -1662,18 +1696,22 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             ),
             if (controller.paymentMode.value == 'offline') ...[
               _buildReviewRow(
+                p,
                 'lbl_settlement_bank'.tr,
                 controller.bankNameCtrl.text.trim(),
               ),
               _buildReviewRow(
+                p,
                 'lbl_utr_ref'.tr,
                 controller.bankRefCtrl.text.trim(),
               ),
               _buildReviewRow(
+                p,
                 'lbl_amount_paid'.tr,
                 '₹ ${controller.selectedPlan.value?.monthlyPrice.toStringAsFixed(0) ?? '0'}',
               ),
               _buildReviewRow(
+                p,
                 'lbl_payment_date'.tr,
                 DateFormat('yyyy-MM-dd').format(controller.paymentDate.value),
               ),
@@ -1687,12 +1725,12 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
           () => Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: controller.acceptContract.value
-                    ? const Color(0xFF1C68FD)
-                    : kBorder,
+                    ? p.blue
+                    : p.cardBorder,
               ),
             ),
             child: Row(
@@ -1700,7 +1738,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               children: [
                 Checkbox(
                   value: controller.acceptContract.value,
-                  activeColor: const Color(0xFF1C68FD),
+                  activeColor: p.blue,
                   onChanged: (val) =>
                       controller.acceptContract.value = val ?? false,
                 ),
@@ -1709,8 +1747,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       'contract_confirm_label'.tr,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11.5,
                         height: 1.4,
                       ),
@@ -1733,15 +1771,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                   child: Container(
                     height: 48,
                     decoration: BoxDecoration(
-                      color: kCardBg,
+                      color: p.cardBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: kBorder),
+                      border: Border.all(color: p.border),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       '← ${'back'.tr}',
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1766,14 +1804,12 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                           : null,
                       color: controller.acceptContract.value
                           ? null
-                          : const Color(0xFF1E2235),
+                          : p.btnMutedBg,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: controller.acceptContract.value
                           ? [
                               BoxShadow(
-                                color: const Color(
-                                  0xFF1C68FD,
-                                ).withValues(alpha: 0.35),
+                                color: AppTheme.gradientBlue.withValues(alpha: 0.35),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -1800,8 +1836,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                                   controller.isEditMode.value
                                       ? 'btn_save_changes_tenant'.tr
                                       : 'btn_complete_onboarding'.tr,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: controller.acceptContract.value
+                                        ? Colors.white
+                                        : p.textMuted,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -1820,6 +1858,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   Widget _buildReviewCard({
+    required FinPalette p,
     required String title,
     required VoidCallback onEdit,
     required List<Widget> children,
@@ -1827,9 +1866,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1839,8 +1879,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             children: [
               Text(
                 title.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
+                style: TextStyle(
+                  color: p.textSubtle,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1849,16 +1889,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                 onTap: onEdit,
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.edit_outlined,
-                      color: Color(0xFF93C5FD),
+                      color: p.blueText,
                       size: 12,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'edit'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF93C5FD),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1869,7 +1909,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             ],
           ),
           const SizedBox(height: 8),
-          Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -1877,7 +1917,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
     );
   }
 
-  Widget _buildReviewRow(String label, String value, {Widget? trailing}) {
+  Widget _buildReviewRow(FinPalette p, String label, String value, {Widget? trailing}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -1885,7 +1925,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
+            style: TextStyle(color: p.textMuted, fontSize: 11.5),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1899,7 +1939,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: trailing != null
                           ? FontWeight.w600
@@ -1940,7 +1980,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // SUCCESS MODAL
   // =========================================================================
-  Widget _buildSuccessModal() {
+  Widget _buildSuccessModal(FinPalette p) {
     final d = controller.successModalData.value!;
     return Container(
       color: Colors.black.withValues(alpha: 0.75),
@@ -1949,9 +1989,10 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kGreen.withValues(alpha: 0.4)),
+          border: Border.all(color: p.green.withValues(alpha: 0.4)),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1960,16 +2001,16 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: kGreen.withValues(alpha: 0.15),
+                color: p.greenPillBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle, color: kGreen, size: 32),
+              child: Icon(Icons.check_circle, color: p.green, size: 32),
             ),
             const SizedBox(height: 12),
             Text(
               'tenant_onboarded_success_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
               ),
@@ -1977,7 +2018,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             const SizedBox(height: 4),
             Text(
               '${d['orgName']} (${d['planName']})',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5),
+              style: TextStyle(color: p.textMuted, fontSize: 11.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -1986,17 +2027,17 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: kFieldBg,
+                color: p.fieldBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.borderSubtle),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'primary_admin_credentials_heading'.tr.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
+                    style: TextStyle(
+                      color: p.textSubtle,
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2007,15 +2048,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     children: [
                       Text(
                         'lbl_login_email'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 11,
                         ),
                       ),
                       Text(
                         '${d['adminEmail']}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -2028,15 +2069,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                     children: [
                       Text(
                         'password_label'.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 11,
                         ),
                       ),
                       Text(
                         '${d['adminPassword']}',
-                        style: const TextStyle(
-                          color: Color(0xFF60A5FA),
+                        style: TextStyle(
+                          color: p.blueSoftText,
                           fontSize: 11.5,
                           fontFamily: 'monospace',
                           fontWeight: FontWeight.w700,
@@ -2060,8 +2101,8 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                       style: const TextStyle(fontSize: 11.5),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: kBorder),
+                      foregroundColor: p.textPrimary,
+                      side: BorderSide(color: p.border),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
@@ -2104,14 +2145,14 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   // =========================================================================
   // HELPER WIDGETS
   // =========================================================================
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(FinPalette p, String title, String subtitle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.3,
@@ -2120,17 +2161,17 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
         const SizedBox(height: 3),
         Text(
           subtitle,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
       ],
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(FinPalette p, String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: Color(0xFFCBD5E1),
+      style: TextStyle(
+        color: p.textBody,
         fontSize: 11.5,
         fontWeight: FontWeight.w600,
       ),
@@ -2138,6 +2179,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   Widget _buildInputField({
+    required FinPalette p,
     required String label,
     required TextEditingController controller,
     required String placeholder,
@@ -2150,13 +2192,13 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel(label),
+        _buildLabel(p, label),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: kFieldBg,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.inputBorder),
           ),
           child: TextField(
             controller: controller,
@@ -2164,20 +2206,20 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
             maxLength: maxLength,
             textCapitalization: capitalization,
             maxLines: maxLines,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               counterText: '',
               hintText: placeholder,
-              hintStyle: const TextStyle(
-                color: Color(0xFF64748B),
+              hintStyle: TextStyle(
+                color: p.textSubtle,
                 fontSize: 12,
               ),
               prefixIcon: icon != null
-                  ? Icon(icon, color: const Color(0xFF94A3B8), size: 18)
+                  ? Icon(icon, color: p.textMuted, size: 18)
                   : null,
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
@@ -2192,6 +2234,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
   }
 
   Widget _buildBottomBar({
+    required FinPalette p,
     required String nextText,
     required VoidCallback onNext,
     VoidCallback? onBack,
@@ -2205,15 +2248,15 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '← ${'back'.tr}',
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -2234,7 +2277,7 @@ class OnboardTenantView extends GetView<OnboardTenantController> {
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF1C68FD).withValues(alpha: 0.35),
+                    color: AppTheme.gradientBlue.withValues(alpha: 0.35),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),

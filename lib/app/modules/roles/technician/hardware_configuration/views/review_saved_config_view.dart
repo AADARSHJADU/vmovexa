@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controllers/hardware_config_controller.dart';
-import 'hardware_configuration_view.dart' show HardwareConfigurationView;
 
 /// Shown when the technician taps "Save Config" / "Save Configuration" on
 /// the Hardware Configuration screen — a final read-only review before the
@@ -11,33 +11,27 @@ import 'hardware_configuration_view.dart' show HardwareConfigurationView;
 class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
   const ReviewAndSaveConfigView({super.key});
 
-  static const Color kBg = HardwareConfigurationView.kBg;
-  static const Color kCardBg = HardwareConfigurationView.kCardBg;
-  static const Color kFieldBg = HardwareConfigurationView.kFieldBg;
-  static const Color kPurple = HardwareConfigurationView.kPurple;
-  static const Color kBlue = HardwareConfigurationView.kBlue;
-  static const Color kBorder = HardwareConfigurationView.kBorder;
-  static const Color kGreen = HardwareConfigurationView.kGreen;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             const SizedBox(height: 14),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
-                  _buildDeviceSummaryCard(),
+                  _buildDeviceSummaryCard(p),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.directions_bus_filled_outlined,
                     title: 'assigned_vehicle_section'.tr,
                     tabIndexToEdit: null,
@@ -45,17 +39,18 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('vehicle'.tr, controller.assignedVehicle.value),
-                          _kv('organization'.tr, controller.organizationFleet.value),
-                          _kv('depot'.tr, controller.depotLocation.value),
-                          _kv('installation_position'.tr, controller.installationPosition.value),
-                          _kv('power_source'.tr, controller.vehiclePowerSource.value),
+                          _kv(p, 'vehicle'.tr, controller.assignedVehicle.value),
+                          _kv(p, 'organization'.tr, controller.organizationFleet.value),
+                          _kv(p, 'depot'.tr, controller.depotLocation.value),
+                          _kv(p, 'installation_position'.tr, controller.installationPosition.value),
+                          _kv(p, 'power_source'.tr, controller.vehiclePowerSource.value),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.tv_outlined,
                     title: 'display_settings_section'.tr,
                     tabIndexToEdit: 0,
@@ -63,17 +58,18 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('screen_brightness_label'.tr, '${controller.screenBrightness.value.round()}%'),
-                          _kv('screen_timeout_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenTimeout.value)),
-                          _kv('auto_brightness_label'.tr, controller.autoBrightness.value ? 'enabled_status'.tr : 'disabled_status'.tr),
-                          _kv('screen_orientation_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenOrientation.value)),
-                          _kv('display_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.displayMode.value)),
+                          _kv(p, 'screen_brightness_label'.tr, '${controller.screenBrightness.value.round()}%'),
+                          _kv(p, 'screen_timeout_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenTimeout.value)),
+                          _kv(p, 'auto_brightness_label'.tr, controller.autoBrightness.value ? 'enabled_status'.tr : 'disabled_status'.tr),
+                          _kv(p, 'screen_orientation_label'.tr, TechnicianL10n.displayHardwareOption(controller.screenOrientation.value)),
+                          _kv(p, 'display_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.displayMode.value)),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.wifi,
                     title: 'network_settings_section'.tr,
                     tabIndexToEdit: 1,
@@ -81,18 +77,19 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('connection_type_label'.tr, TechnicianL10n.displayHardwareOption(controller.connectionType.value)),
-                          _kv('ssid_label'.tr, controller.wifiSsid.value),
-                          _kv('ip_config_label'.tr, 'DHCP'),
-                          _kv('ip_address'.tr, controller.ipAddress.value),
-                          _kvSignal('signal_strength_label'.tr, controller.signalStrengthPercent.value),
-                          _kv('proxy_label'.tr, controller.useProxy.value ? 'enabled_status'.tr : 'disabled_status'.tr),
+                          _kv(p, 'connection_type_label'.tr, TechnicianL10n.displayHardwareOption(controller.connectionType.value)),
+                          _kv(p, 'ssid_label'.tr, controller.wifiSsid.value),
+                          _kv(p, 'ip_config_label'.tr, 'DHCP'),
+                          _kv(p, 'ip_address'.tr, controller.ipAddress.value),
+                          _kvSignal(p, 'signal_strength_label'.tr, controller.signalStrengthPercent.value),
+                          _kv(p, 'proxy_label'.tr, controller.useProxy.value ? 'enabled_status'.tr : 'disabled_status'.tr),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.settings_outlined,
                     title: 'system_settings_section'.tr,
                     tabIndexToEdit: 2,
@@ -100,17 +97,18 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('device_datetime_label'.tr, controller.deviceDateTime.value),
-                          _kv('timezone_label'.tr, controller.timeZoneLabel.value),
-                          _kv('auto_time_sync_label'.tr, controller.autoTimeSync.value ? 'enabled_status'.tr : 'disabled_status'.tr),
-                          _kv('firmware_version_label'.tr, controller.firmwareVersion.value),
-                          _kv('edge_agent_version_label'.tr, controller.edgeAgentVersion.value),
+                          _kv(p, 'device_datetime_label'.tr, controller.deviceDateTime.value),
+                          _kv(p, 'timezone_label'.tr, controller.timeZoneLabel.value),
+                          _kv(p, 'auto_time_sync_label'.tr, controller.autoTimeSync.value ? 'enabled_status'.tr : 'disabled_status'.tr),
+                          _kv(p, 'firmware_version_label'.tr, controller.firmwareVersion.value),
+                          _kv(p, 'edge_agent_version_label'.tr, controller.edgeAgentVersion.value),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.volume_up_outlined,
                     title: 'audio_settings_section'.tr,
                     tabIndexToEdit: 0,
@@ -118,15 +116,16 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('volume_level_label'.tr, '${controller.volumeLevel.value.round()}%'),
-                          _kv('mute_label'.tr, controller.isMuted.value ? 'enabled_status'.tr : 'disabled_status'.tr),
-                          _kv('audio_output_label'.tr, TechnicianL10n.displayHardwareOption(controller.audioOutput.value)),
+                          _kv(p, 'volume_level_label'.tr, '${controller.volumeLevel.value.round()}%'),
+                          _kv(p, 'mute_label'.tr, controller.isMuted.value ? 'enabled_status'.tr : 'disabled_status'.tr),
+                          _kv(p, 'audio_output_label'.tr, TechnicianL10n.displayHardwareOption(controller.audioOutput.value)),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
                   _buildSectionCard(
+                    p: p,
                     icon: Icons.bolt_outlined,
                     title: 'power_settings_section'.tr,
                     tabIndexToEdit: 0,
@@ -134,9 +133,9 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                           () => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _kv('power_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.powerMode.value)),
-                          _kv('auto_power_on_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOn.value)),
-                          _kv('auto_power_off_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOff.value)),
+                          _kv(p, 'power_mode_label'.tr, TechnicianL10n.displayHardwareOption(controller.powerMode.value)),
+                          _kv(p, 'auto_power_on_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOn.value)),
+                          _kv(p, 'auto_power_off_label'.tr, TechnicianL10n.formatTime12Text(controller.autoPowerOff.value)),
                         ],
                       ),
                     ),
@@ -144,7 +143,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                 ],
               ),
             ),
-            _buildFooter(),
+            _buildFooter(p),
           ],
         ),
       ),
@@ -152,23 +151,23 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Header ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Row(
       children: [
         GestureDetector(
           onTap: controller.onBackPressed,
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: p.iconPrimary),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('review_and_save_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w700)),
+              Text('review_and_save_title'.tr, style: TextStyle(color: p.textPrimary, fontSize: 16.5, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(
                 'review_and_save_subtitle'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                style: TextStyle(color: p.textMuted, fontSize: 11.5),
               ),
             ],
           ),
@@ -178,9 +177,9 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
             onTap: controller.isSaving.value ? null : controller.onConfirmSaveConfig,
             child: Column(
               children: [
-                const Icon(Icons.save_outlined, color: kPurple, size: 20),
+                Icon(Icons.save_outlined, color: p.indigoText, size: 20),
                 const SizedBox(height: 2),
-                Text('save_config_action'.tr, style: const TextStyle(color: kPurple, fontSize: 10, fontWeight: FontWeight.w600)),
+                Text('save_config_action'.tr, style: TextStyle(color: p.indigoText, fontSize: 10, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -190,21 +189,22 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Device summary strip ----------------
-  Widget _buildDeviceSummaryCard() {
+  Widget _buildDeviceSummaryCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: kPurple.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(9)),
-            child: const Icon(Icons.desktop_windows_outlined, color: kPurple, size: 16),
+            decoration: BoxDecoration(color: p.indigoPillBg, borderRadius: BorderRadius.circular(9)),
+            child: Icon(Icons.desktop_windows_outlined, color: p.indigoText, size: 16),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -213,10 +213,10 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('${'device_colon'.tr} ${controller.deviceId.value}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: p.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text('${controller.vehicleNumber.value} · ${controller.depotLocation.value}',
-                      style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                      style: TextStyle(color: p.textSubtle, fontSize: 10.5)),
                 ],
               ),
             ),
@@ -228,7 +228,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: controller.isDeviceOnline.value ? kGreen : Colors.redAccent,
+                    color: controller.isDeviceOnline.value ? p.greenText : p.redText,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -236,7 +236,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                 Text(
                   controller.isDeviceOnline.value ? 'online'.tr : 'offline'.tr,
                   style: TextStyle(
-                    color: controller.isDeviceOnline.value ? kGreen : Colors.redAccent,
+                    color: controller.isDeviceOnline.value ? p.greenText : p.redText,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -251,6 +251,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
 
   // ---------------- Shared section card with Edit link ----------------
   Widget _buildSectionCard({
+    required TechPalette p,
     required IconData icon,
     required String title,
     required int? tabIndexToEdit,
@@ -260,9 +261,10 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,14 +275,14 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(icon, color: kPurple, size: 16),
+                    Icon(icon, color: p.indigoText, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -297,10 +299,10 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                         'edit'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: kPurple, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.indigoText, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(width: 3),
-                      const Icon(Icons.edit_outlined, color: kPurple, size: 13),
+                      Icon(Icons.edit_outlined, color: p.indigoText, size: 13),
                     ],
                   ),
                 ),
@@ -314,7 +316,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _kv(String label, String value) {
+  Widget _kv(TechPalette p, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Row(
@@ -325,7 +327,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+              style: TextStyle(color: p.textMuted, fontSize: 11.5),
             ),
           ),
           const SizedBox(width: 8),
@@ -335,7 +337,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
               textAlign: TextAlign.end,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -343,29 +345,29 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
     );
   }
 
-  Widget _kvSignal(String label, int percent) {
+  Widget _kvSignal(TechPalette p, String label, int percent) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11.5))),
-          const Icon(Icons.signal_cellular_alt, color: kGreen, size: 13),
+          Expanded(child: Text(label, style: TextStyle(color: p.textMuted, fontSize: 11.5))),
+          Icon(Icons.signal_cellular_alt, color: p.greenText, size: 13),
           const SizedBox(width: 4),
           Text('${'good_signal'.tr} ($percent%)',
-              style: const TextStyle(color: kGreen, fontSize: 11.5, fontWeight: FontWeight.w600)),
+              style: TextStyle(color: p.greenText, fontSize: 11.5, fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 
   // ---------------- Footer (Back + Save Configuration + info note) ----------------
-  Widget _buildFooter() {
+  Widget _buildFooter(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
-        color: kBg,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        color: p.bg,
+        border: Border(top: BorderSide(color: p.divider)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -378,19 +380,19 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                   height: 50,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
-                    color: kFieldBg,
+                    color: p.fieldBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kPurple.withValues(alpha: 0.4)),
+                    border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                   ),
                   alignment: Alignment.center,
                   child: Row(
                     children: [
-                      const Icon(Icons.chevron_left, color: kPurple, size: 18),
+                      Icon(Icons.chevron_left, color: p.indigoText, size: 18),
                       Text(
                         'back'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: kPurple, fontSize: 13.5, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.indigoText, fontSize: 13.5, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -404,7 +406,7 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
                     child: Container(
                       height: 50,
                       decoration: BoxDecoration(
-                        gradient:AppTheme.primaryGradient,
+                        gradient: AppTheme.primaryGradient,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
@@ -438,12 +440,12 @@ class ReviewAndSaveConfigView extends GetView<HardwareConfigController> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.info_outline, color: Colors.white38, size: 13),
+              Icon(Icons.info_outline, color: p.textSubtle, size: 13),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'review_and_save_subtitle'.tr,
-                  style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                  style: TextStyle(color: p.textSubtle, fontSize: 10.5),
                 ),
               ),
             ],

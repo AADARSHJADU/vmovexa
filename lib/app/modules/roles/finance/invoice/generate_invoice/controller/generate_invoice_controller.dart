@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/services/finance_service.dart';
 import 'package:vmovexa/app/utils/device_file_saver.dart';
 import '../../controller/invoice_controller.dart';
 import '../../../home/controller/finance_home_controller.dart';
+import '../../../utils/finance_palette.dart';
 
 class GenerateInvoiceItemState {
   final int id;
@@ -201,23 +202,14 @@ class GenerateInvoiceController extends GetxController {
 
   // ---------------- Date Picker ----------------
   Future<void> pickDueDate(BuildContext context) async {
+    final p = FinPalette.current;
     final picked = await showDatePicker(
       context: context,
       initialDate: dueDate.value,
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF6366F1),
-            onPrimary: Colors.white,
-            surface: Color(0xFF1E293B),
-            onSurface: Colors.white,
-          ),
-          dialogTheme: const DialogThemeData(
-            backgroundColor: Color(0xFF0F172A),
-          ),
-        ),
+        data: p.pickerTheme(context),
         child: child!,
       ),
     );

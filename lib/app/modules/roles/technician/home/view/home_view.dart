@@ -88,7 +88,14 @@ class HomeView extends GetView<HomeController> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset('assets/app_logo/newLogo.png', width: 120, height: 36),
+              Image.asset(
+                p.isDark
+                    ? 'assets/app_logo/newLogo.png'
+                    : 'assets/app_logo/logo-black.png',
+                width: 120,
+                height: 36,
+                fit: BoxFit.contain,
+              ),
             ],
           ),
         ),

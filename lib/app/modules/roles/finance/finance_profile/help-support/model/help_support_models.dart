@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../utils/finance_palette.dart';
 
 // ---------------- Quick Help ----------------
 class QuickHelpItem {
@@ -55,13 +56,14 @@ extension TicketStatusX on TicketStatus {
   }
 
   Color get color {
+    final p = FinPalette.current;
     switch (this) {
       case TicketStatus.inProgress:
-        return const Color(0xFFB042FF);
+        return p.purple;
       case TicketStatus.resolved:
-        return const Color(0xFF3F7BF5);
+        return p.blue;
       case TicketStatus.closed:
-        return const Color(0xFF2ECC71);
+        return p.green;
     }
   }
 }

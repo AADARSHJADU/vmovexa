@@ -520,7 +520,14 @@ class DriverProfileController extends GetxController {
       backgroundColor: p.dialogBg,
       content: Column(
         children: [
-          Image.asset('assets/app_logo/newLogo.png', width: 140, height: 40),
+          Image.asset(
+            p.isDark
+                ? 'assets/app_logo/newLogo.png'
+                : 'assets/app_logo/logo-black.png',
+            width: 140,
+            height: 40,
+            fit: BoxFit.contain,
+          ),
           const SizedBox(height: 12),
           Text(
             'about_vmovexa_dialog_desc'.tr,

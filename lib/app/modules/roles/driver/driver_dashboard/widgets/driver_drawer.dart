@@ -457,8 +457,11 @@ class DriverDrawer extends StatelessWidget {
           Row(
             children: [
               Image.asset(
-                'assets/app_logo/newLogo.png',
+                p.isDark
+                    ? 'assets/app_logo/newLogo.png'
+                    : 'assets/app_logo/logo-black.png',
                 height: 30,
+                fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) => Row(
                   children: [
                     Container(

@@ -3,19 +3,16 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/revenue_reporting_controller.dart';
 import '../model/report_models.dart';
 
 class RevenueReportingView extends GetView<RevenueReportingController> {
   const RevenueReportingView({super.key});
 
-  static const Color kBg = Color(0xFF0D0D15);
-  static const Color kCardBg = Color(0xFF151522);
-  static const Color kBorderColor = Color(0xFF232336);
-  static const Color kInputBg = Color(0xFF1B1B2C);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     final currencyFormatter = NumberFormat.currency(
       locale: 'en_IN',
       symbol: '₹',
@@ -23,24 +20,24 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
     );
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value &&
               controller.archiveReports.isEmpty &&
               controller.liveInvoices.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+            return Center(
+              child: CircularProgressIndicator(color: p.blue),
             );
           }
 
           return Column(
             children: [
-              _buildTopHeader(),
+              _buildTopHeader(p),
               Expanded(
                 child: RefreshIndicator(
-                  color: const Color(0xFF3B82F6),
-                  backgroundColor: const Color(0xFF1B1B28),
+                  color: p.blue,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -52,15 +49,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 1. LIVE PERIOD FINANCIAL KPI STRIP (4 BOXES)
-                        _build4LiveKpiCards(currencyFormatter),
+                        _build4LiveKpiCards(p, currencyFormatter),
                         const SizedBox(height: 16),
 
                         // 2. SIMPLE GENERATION & FILTER STUDIO (Filter By Period + Category + Compile CSV)
-                        _buildFilterStudioCard(context),
+                        _buildFilterStudioCard(context, p),
                         const SizedBox(height: 20),
 
                         // 3. WORKSPACE TABS & REGISTRY (Live Revenue Ledger | Compiled Reports)
-                        _buildWorkspaceTabsAndRegistry(currencyFormatter),
+                        _buildWorkspaceTabsAndRegistry(p, currencyFormatter),
                         const SizedBox(height: 24),
                       ],
                     ),
@@ -77,24 +74,24 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // TOP APP BAR
   // ==========================================
-  Widget _buildTopHeader() {
+  Widget _buildTopHeader(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: Color(0xFF13131F),
-        border: Border(bottom: BorderSide(color: Color(0xFF1F1F30), width: 1)),
+      decoration: BoxDecoration(
+        color: p.cardAltBg,
+        border: Border(bottom: BorderSide(color: p.borderSubtle, width: 1)),
       ),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
-              color: Colors.white,
+              color: p.iconPrimary,
               size: 20,
             ),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -109,8 +106,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               children: [
                 Text(
                   'financial_reports_and_ledgers'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.3,
@@ -121,7 +118,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                 const SizedBox(height: 2),
                 Text(
                   'financial_reports_sub'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                  style: TextStyle(color: p.textMuted, fontSize: 10.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -130,13 +127,13 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           ),
           IconButton(
             onPressed: controller.onRefresh,
-            icon: const Icon(
+            icon: Icon(
               Icons.refresh_rounded,
-              color: Colors.white70,
+              color: p.iconSecondary,
               size: 18,
             ),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -148,7 +145,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           TextButton(
             onPressed: () => Get.toNamed(Routes.GST_MANAGEMENT),
             style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               minimumSize: Size.zero,
               shape: RoundedRectangleBorder(
@@ -157,8 +154,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             ),
             child: Text(
               '${'gst'.tr} →',
-              style: const TextStyle(
-                color: Color(0xFF60A5FA),
+              style: TextStyle(
+                color: p.blueSoftText,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -172,7 +169,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // SECTION 1: 4 LIVE KPI CARDS (Matching Admin Panel)
   // ==========================================
-  Widget _build4LiveKpiCards(NumberFormat currencyFormatter) {
+  Widget _build4LiveKpiCards(FinPalette p, NumberFormat currencyFormatter) {
     return Obx(() {
       final isLoading = controller.summaryLoading.value;
 
@@ -198,9 +195,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
         children: [
           // 1. GROSS INVOICED
           _buildKpiCard(
+            p: p,
             icon: Icons.receipt_long_rounded,
-            iconColor: const Color(0xFF818CF8),
-            borderColor: const Color(0xFF312E81).withValues(alpha: 0.5),
+            iconColor: p.indigoSoftText,
+            borderColor: p.indigo.withValues(alpha: 0.35),
             label: 'gross_invoiced'.tr.toUpperCase(),
             value: isLoading
                 ? '...'
@@ -209,9 +207,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           ),
           // 2. REALIZED COLLECTIONS
           _buildKpiCard(
+            p: p,
             icon: Icons.payments_rounded,
-            iconColor: const Color(0xFF34D399),
-            borderColor: const Color(0xFF064E3B).withValues(alpha: 0.5),
+            iconColor: p.greenText,
+            borderColor: p.green.withValues(alpha: 0.35),
             label: 'realized_collections'.tr.toUpperCase(),
             value: isLoading
                 ? '...'
@@ -220,9 +219,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           ),
           // 3. TOTAL GST ACCRUED
           _buildKpiCard(
+            p: p,
             icon: Icons.account_balance_rounded,
-            iconColor: const Color(0xFFFBBF24),
-            borderColor: const Color(0xFF78350F).withValues(alpha: 0.5),
+            iconColor: p.amberText,
+            borderColor: p.amber.withValues(alpha: 0.35),
             label: 'total_gst_accrued'.tr.toUpperCase(),
             value: isLoading
                 ? '...'
@@ -231,9 +231,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           ),
           // 4. OUTSTANDING RECEIVABLES
           _buildKpiCard(
+            p: p,
             icon: Icons.warning_amber_rounded,
-            iconColor: const Color(0xFFF87171),
-            borderColor: const Color(0xFF7F1D1D).withValues(alpha: 0.5),
+            iconColor: p.redText,
+            borderColor: p.red.withValues(alpha: 0.35),
             label: 'outstanding_receivables'.tr.toUpperCase(),
             value: isLoading
                 ? '...'
@@ -246,6 +247,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   }
 
   Widget _buildKpiCard({
+    required FinPalette p,
     required IconData icon,
     required Color iconColor,
     required Color borderColor,
@@ -256,9 +258,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,8 +281,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -293,8 +296,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
                 fontFamily: 'monospace',
@@ -304,7 +307,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           ),
           Text(
             sub,
-            style: const TextStyle(color: Colors.white38, fontSize: 9.5),
+            style: TextStyle(color: p.textFaint, fontSize: 9.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -316,14 +319,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // SECTION 2: FILTER BY PERIOD & COMPILE STUDIO
   // ==========================================
-  Widget _buildFilterStudioCard(BuildContext context) {
+  Widget _buildFilterStudioCard(BuildContext context, FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,12 +338,12 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_month_rounded,
-                  color: Color(0xFF60A5FA),
+                  color: p.blueSoftText,
                   size: 16,
                 ),
               ),
@@ -350,8 +354,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   children: [
                     Text(
                       'filter_by_period'.tr.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
@@ -359,8 +363,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                     ),
                     Text(
                       'select_reporting_period_desc'.tr,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textFaint,
                         fontSize: 10,
                       ),
                     ),
@@ -376,11 +380,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _buildPresetChip('preset_this_month'.tr, 'this_month'),
-              _buildPresetChip('preset_last_30'.tr, 'last_30'),
-              _buildPresetChip('preset_this_quarter'.tr, 'this_quarter'),
-              _buildPresetChip('preset_this_year'.tr, 'this_year'),
-              _buildPresetChip('preset_all_time'.tr, 'all'),
+              _buildPresetChip(p, 'preset_this_month'.tr, 'this_month'),
+              _buildPresetChip(p, 'preset_last_30'.tr, 'last_30'),
+              _buildPresetChip(p, 'preset_this_quarter'.tr, 'this_quarter'),
+              _buildPresetChip(p, 'preset_this_year'.tr, 'this_year'),
+              _buildPresetChip(p, 'preset_all_time'.tr, 'all'),
             ],
           ),
           const SizedBox(height: 14),
@@ -395,17 +399,17 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kInputBg,
+                      color: p.cardInnerBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF28283E)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'from_date'.tr.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white38,
+                          style: TextStyle(
+                            color: p.textFaint,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -414,8 +418,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         Obx(
                           () => Text(
                             controller.startDate.value,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'monospace',
@@ -435,17 +439,17 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kInputBg,
+                      color: p.cardInnerBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF28283E)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'to_date'.tr.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white38,
+                          style: TextStyle(
+                            color: p.textFaint,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -454,8 +458,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         Obx(
                           () => Text(
                             controller.endDate.value,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'monospace',
@@ -474,8 +478,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           // Report Category Dropdown
           Text(
             'report_category'.tr,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
@@ -484,19 +488,19 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             decoration: BoxDecoration(
-              color: kInputBg,
+              color: p.cardInnerBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF28283E)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: Obx(
               () => DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: controller.selectedReportType.value,
-                  dropdownColor: const Color(0xFF1E1E30),
+                  dropdownColor: p.cardBg,
                   isExpanded: true,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                   ),
                   items: controller.reportTypes.map((rt) {
                     return DropdownMenuItem<String>(
@@ -508,8 +512,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           Expanded(
                             child: Text(
                               rt.labelKey.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -591,7 +595,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
     );
   }
 
-  Widget _buildPresetChip(String label, String id) {
+  Widget _buildPresetChip(FinPalette p, String label, String id) {
     return Obx(() {
       final isSelected = controller.activePreset.value == id;
       return InkWell(
@@ -601,10 +605,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             gradient: isSelected ? AppTheme.primaryGradient : null,
-            color: isSelected ? null : const Color(0xFF1C1C2D),
+            color: isSelected ? null : p.elevatedBg,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isSelected ? Colors.transparent : const Color(0xFF28283E),
+              color: isSelected ? Colors.transparent : p.borderSubtle,
             ),
             boxShadow: isSelected
                 ? [
@@ -619,7 +623,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.white70,
+              color: isSelected ? Colors.white : p.textSecondary,
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -632,14 +636,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // SECTION 3: WORKSPACE TABS & REGISTRY
   // ==========================================
-  Widget _buildWorkspaceTabsAndRegistry(NumberFormat currencyFormatter) {
+  Widget _buildWorkspaceTabsAndRegistry(FinPalette p, NumberFormat currencyFormatter) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,8 +660,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             return Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFF131320),
+                color: p.cardInnerBg,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: p.borderSubtle),
               ),
               child: Row(
                 children: [
@@ -676,7 +682,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                             Text(
                               'live_revenue_ledger_tab'.tr,
                               style: TextStyle(
-                                color: isLedger ? Colors.white : Colors.white60,
+                                color: isLedger ? Colors.white : p.textMuted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -690,13 +696,13 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                               decoration: BoxDecoration(
                                 color: isLedger
                                     ? Colors.white.withValues(alpha: 0.25)
-                                    : const Color(0xFF222236),
+                                    : p.badgeNeutralBg,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 '$liveCount',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: isLedger ? Colors.white : p.textBody,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -726,7 +732,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                               style: TextStyle(
                                 color: !isLedger
                                     ? Colors.white
-                                    : Colors.white60,
+                                    : p.textMuted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -740,13 +746,13 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                               decoration: BoxDecoration(
                                 color: !isLedger
                                     ? Colors.white.withValues(alpha: 0.25)
-                                    : const Color(0xFF222236),
+                                    : p.badgeNeutralBg,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 '$archiveCount',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: !isLedger ? Colors.white : p.textBody,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -769,7 +775,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               controller.activeTab.value == 'ledger'
                   ? 'live_ledger_desc'.tr
                   : 'compiled_archive_desc'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              style: TextStyle(color: p.textFaint, fontSize: 10.5),
             ),
           ),
           const SizedBox(height: 14),
@@ -777,9 +783,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           // TAB CONTENT
           Obx(() {
             if (controller.activeTab.value == 'ledger') {
-              return _buildTab1LiveLedgerView(currencyFormatter);
+              return _buildTab1LiveLedgerView(p, currencyFormatter);
             } else {
-              return _buildTab2CompiledArchiveView(currencyFormatter);
+              return _buildTab2CompiledArchiveView(p, currencyFormatter);
             }
           }),
         ],
@@ -790,7 +796,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // TAB 1: LIVE REVENUE LEDGER
   // ==========================================
-  Widget _buildTab1LiveLedgerView(NumberFormat currencyFormatter) {
+  Widget _buildTab1LiveLedgerView(FinPalette p, NumberFormat currencyFormatter) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -801,18 +807,18 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
               decoration: BoxDecoration(
-                color: kInputBg,
+                color: p.cardInnerBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF28283E)),
+                border: Border.all(color: p.inputBorder),
               ),
               child: Obx(
                 () => DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: controller.ledgerStatusFilter.value,
-                    dropdownColor: const Color(0xFF1E1E30),
-                    icon: const Icon(
+                    dropdownColor: p.cardBg,
+                    icon: Icon(
                       Icons.filter_list_rounded,
-                      color: Colors.white54,
+                      color: p.textMuted,
                       size: 16,
                     ),
                     items: [
@@ -820,8 +826,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         value: 'all',
                         child: Text(
                           'all_statuses'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 11,
                           ),
                         ),
@@ -830,8 +836,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         value: 'paid',
                         child: Text(
                           'paid'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFF34D399),
+                          style: TextStyle(
+                            color: p.greenText,
                             fontSize: 11,
                           ),
                         ),
@@ -840,8 +846,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         value: 'issued',
                         child: Text(
                           'unpaid'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFFFBBF24),
+                          style: TextStyle(
+                            color: p.amberText,
                             fontSize: 11,
                           ),
                         ),
@@ -850,8 +856,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         value: 'overdue',
                         child: Text(
                           'overdue'.tr,
-                          style: const TextStyle(
-                            color: Color(0xFFF87171),
+                          style: TextStyle(
+                            color: p.redText,
                             fontSize: 11,
                           ),
                         ),
@@ -860,8 +866,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                         value: 'draft',
                         child: Text(
                           'draft'.tr,
-                          style: const TextStyle(
-                            color: Colors.white60,
+                          style: TextStyle(
+                            color: p.textMuted,
                             fontSize: 11,
                           ),
                         ),
@@ -886,20 +892,20 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   controller.ledgerSearch.value = val;
                   controller.ledgerPage.value = 1;
                 },
-                style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                 decoration: InputDecoration(
                   hintText: 'search_invoice_or_client'.tr,
-                  hintStyle: const TextStyle(
-                    color: Colors.white38,
+                  hintStyle: TextStyle(
+                    color: p.textFaint,
                     fontSize: 11,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
-                    color: Colors.white38,
+                    color: p.textFaint,
                     size: 16,
                   ),
                   filled: true,
-                  fillColor: kInputBg,
+                  fillColor: p.cardInnerBg,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -907,11 +913,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF28283E)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF28283E)),
+                    borderSide: BorderSide(color: p.inputBorder),
                   ),
                 ),
               ),
@@ -923,10 +929,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
         // Live Invoices List
         Obx(() {
           if (controller.summaryLoading.value) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
-                child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+                child: CircularProgressIndicator(color: p.blue),
               ),
             );
           }
@@ -938,7 +944,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               alignment: Alignment.center,
               child: Text(
                 'no_live_records_found'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: p.textFaint, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             );
@@ -947,10 +953,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           return Column(
             children: [
               ...list.map(
-                (inv) => _buildLiveInvoiceCard(inv, currencyFormatter),
+                (inv) => _buildLiveInvoiceCard(p, inv, currencyFormatter),
               ),
               const SizedBox(height: 10),
               _buildPaginationControls(
+                p: p,
                 currentPage: controller.ledgerPage.value,
                 totalPages: controller.ledgerTotalPages,
                 totalItems: controller.filteredLiveInvoices.length,
@@ -973,20 +980,21 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   }
 
   Widget _buildLiveInvoiceCard(
+    FinPalette p,
     LiveInvoiceItem inv,
     NumberFormat currencyFormatter,
   ) {
-    Color statusColor = const Color(0xFFFBBF24);
-    if (inv.status == 'paid') statusColor = const Color(0xFF34D399);
-    if (inv.status == 'overdue') statusColor = const Color(0xFFF87171);
+    Color statusColor = p.amberText;
+    if (inv.status == 'paid') statusColor = p.greenText;
+    if (inv.status == 'overdue') statusColor = p.redText;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF181827),
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF26263B)),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -997,12 +1005,12 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.description_outlined,
-                  color: Color(0xFF60A5FA),
+                  color: p.blueSoftText,
                   size: 18,
                 ),
               ),
@@ -1013,8 +1021,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   children: [
                     Text(
                       inv.customerName,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1026,8 +1034,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                       children: [
                         Text(
                           inv.code,
-                          style: const TextStyle(
-                            color: Color(0xFF93C5FD),
+                          style: TextStyle(
+                            color: p.blueText,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -1038,8 +1046,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                     const SizedBox(width: 6),
                     Text(
                       inv.formattedPayerType,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 10.5,
                       ),
                     ),
@@ -1049,7 +1057,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                 ),
@@ -1068,8 +1076,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF131320),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: p.borderSubtle),
             ),
             child: Column(
               children: [
@@ -1078,15 +1087,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   children: [
                     Text(
                       'category'.tr,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textFaint,
                         fontSize: 10.5,
                       ),
                     ),
                     Text(
                       inv.formattedBillingStream,
-                      style: const TextStyle(
-                        color: Color(0xFFA5B4FC),
+                      style: TextStyle(
+                        color: p.indigoText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1099,15 +1108,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   children: [
                     Text(
                       'issue_date'.tr,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textFaint,
                         fontSize: 10.5,
                       ),
                     ),
                     Text(
                       inv.issuedAt.isEmpty ? '—' : inv.issuedAt,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 10.5,
                       ),
                     ),
@@ -1119,37 +1128,37 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   children: [
                     Text(
                       'taxable_subtotal'.tr,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textFaint,
                         fontSize: 10.5,
                       ),
                     ),
                     Text(
                       '${currencyFormatter.format(inv.subtotal)} + ${'gst'.tr} ${currencyFormatter.format(inv.taxAmount)}',
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 10,
                         fontFamily: 'monospace',
                       ),
                     ),
                   ],
                 ),
-                const Divider(color: Color(0xFF222234), height: 12),
+                Divider(color: p.divider, height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'gross_total'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       currencyFormatter.format(inv.total),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         fontFamily: 'monospace',
@@ -1168,7 +1177,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // ==========================================
   // TAB 2: COMPILED REPORTS ARCHIVE
   // ==========================================
-  Widget _buildTab2CompiledArchiveView(NumberFormat currencyFormatter) {
+  Widget _buildTab2CompiledArchiveView(FinPalette p, NumberFormat currencyFormatter) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1181,19 +1190,19 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                 decoration: BoxDecoration(
-                  color: kInputBg,
+                  color: p.cardInnerBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF28283E)),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: Obx(
                   () => DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.selectedCategoryFilter.value,
-                      dropdownColor: const Color(0xFF1E1E30),
+                      dropdownColor: p.cardBg,
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.category_outlined,
-                        color: Colors.white54,
+                        color: p.textMuted,
                         size: 16,
                       ),
                       items: [
@@ -1201,8 +1210,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           value: 'all',
                           child: Text(
                             'all_categories'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                             ),
                           ),
@@ -1214,8 +1223,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                               controller.reportTypeLabel(type),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 11,
                               ),
                             ),
@@ -1239,19 +1248,19 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                 decoration: BoxDecoration(
-                  color: kInputBg,
+                  color: p.cardInnerBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF28283E)),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: Obx(
                   () => DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: controller.archiveSort.value,
-                      dropdownColor: const Color(0xFF1E1E30),
+                      dropdownColor: p.cardBg,
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.sort_rounded,
-                        color: Colors.white54,
+                        color: p.textMuted,
                         size: 16,
                       ),
                       items: [
@@ -1259,8 +1268,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           value: 'newest',
                           child: Text(
                             'newest_first'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                             ),
                           ),
@@ -1269,8 +1278,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           value: 'oldest',
                           child: Text(
                             'oldest_first'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                             ),
                           ),
@@ -1279,8 +1288,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           value: 'name',
                           child: Text(
                             'name_az'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                             ),
                           ),
@@ -1289,8 +1298,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           value: 'category',
                           child: Text(
                             'category_az'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 11,
                             ),
                           ),
@@ -1317,17 +1326,17 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             controller.archiveSearch.value = val;
             controller.archivePage.value = 1;
           },
-          style: const TextStyle(color: Colors.white, fontSize: 11.5),
+          style: TextStyle(color: p.textPrimary, fontSize: 11.5),
           decoration: InputDecoration(
             hintText: 'search_archive_reports'.tr,
-            hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
-            prefixIcon: const Icon(
+            hintStyle: TextStyle(color: p.textFaint, fontSize: 11),
+            prefixIcon: Icon(
               Icons.search_rounded,
-              color: Colors.white38,
+              color: p.textFaint,
               size: 16,
             ),
             filled: true,
-            fillColor: kInputBg,
+            fillColor: p.cardInnerBg,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 10,
@@ -1335,11 +1344,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF28283E)),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF28283E)),
+              borderSide: BorderSide(color: p.inputBorder),
             ),
           ),
         ),
@@ -1354,7 +1363,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               alignment: Alignment.center,
               child: Text(
                 'no_compiled_reports_found'.tr,
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: TextStyle(color: p.textFaint, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             );
@@ -1363,10 +1372,11 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
           return Column(
             children: [
               ...list.map(
-                (rep) => _buildArchiveReportTile(rep, currencyFormatter),
+                (rep) => _buildArchiveReportTile(p, rep, currencyFormatter),
               ),
               const SizedBox(height: 10),
               _buildPaginationControls(
+                p: p,
                 currentPage: controller.archivePage.value,
                 totalPages: controller.archiveTotalPages,
                 totalItems: controller.archiveTotalItems.value > 0
@@ -1391,6 +1401,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   }
 
   Widget _buildArchiveReportTile(
+    FinPalette p,
     RecentReport rep,
     NumberFormat currencyFormatter,
   ) {
@@ -1401,9 +1412,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF181827),
+          color: p.cardInnerBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF26263B)),
+          border: Border.all(color: p.borderSubtle),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1414,12 +1425,12 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                    color: p.bluePillBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.table_view_rounded,
-                    color: Color(0xFF60A5FA),
+                    color: p.blueSoftText,
                     size: 18,
                   ),
                 ),
@@ -1430,8 +1441,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                     children: [
                       Text(
                         rep.title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1447,15 +1458,13 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF1E3A8A,
-                              ).withValues(alpha: 0.4),
+                              color: p.bluePillBg,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               rep.id.startsWith('REP') ? rep.id : 'REP-${rep.id}',
-                              style: const TextStyle(
-                                color: Color(0xFF93C5FD),
+                              style: TextStyle(
+                                color: p.blueText,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                                 fontFamily: 'monospace',
@@ -1470,16 +1479,16 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF232338),
+                                color: p.badgeNeutralBg,
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
-                                  color: const Color(0xFF33334D),
+                                  color: p.borderSubtle,
                                 ),
                               ),
                               child: Text(
                                 _getBadgeTranslated(rep.badge),
-                                style: const TextStyle(
-                                  color: Color(0xFFA5B4FC),
+                                style: TextStyle(
+                                  color: p.indigoText,
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1489,8 +1498,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                           const SizedBox(width: 6),
                           Text(
                             rep.dateText,
-                            style: const TextStyle(
-                              color: Colors.white38,
+                            style: TextStyle(
+                              color: p.textFaint,
                               fontSize: 10.5,
                             ),
                           ),
@@ -1500,9 +1509,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: Colors.white30,
+                  color: p.textFaint,
                   size: 13,
                 ),
               ],
@@ -1511,8 +1520,9 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFF131320),
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: p.borderSubtle),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1521,15 +1531,15 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                     children: [
                       Text(
                         '${'period'.tr}: ',
-                        style: const TextStyle(
-                          color: Colors.white38,
+                        style: TextStyle(
+                          color: p.textFaint,
                           fontSize: 10.5,
                         ),
                       ),
                       Text(
                         rep.period,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textSecondary,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1539,8 +1549,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
                   if (rep.totalBilled > 0)
                     Text(
                       currencyFormatter.format(rep.totalBilled),
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: p.greenText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
@@ -1623,6 +1633,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
   // SHARED PAGINATION CONTROLS
   // ==========================================
   Widget _buildPaginationControls({
+    required FinPalette p,
     required int currentPage,
     required int totalPages,
     required int totalItems,
@@ -1637,7 +1648,7 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             '${'total'.tr}: $totalItems',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: p.textFaint, fontSize: 11),
           ),
         ),
         const SizedBox(width: 8),
@@ -1647,10 +1658,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               onPressed: currentPage > 1 ? onPrev : null,
               icon: const Icon(Icons.chevron_left_rounded, size: 18),
               style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFF181827),
-                disabledBackgroundColor: const Color(0xFF131320),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white24,
+                backgroundColor: p.elevatedBg,
+                disabledBackgroundColor: p.cardInnerBg,
+                foregroundColor: p.iconPrimary,
+                disabledForegroundColor: p.textFaint,
                 padding: const EdgeInsets.all(4),
                 minimumSize: const Size(28, 28),
                 shape: RoundedRectangleBorder(
@@ -1661,8 +1672,8 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
             const SizedBox(width: 8),
             Text(
               '$currentPage / $totalPages',
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
@@ -1673,10 +1684,10 @@ class RevenueReportingView extends GetView<RevenueReportingController> {
               onPressed: currentPage < totalPages ? onNext : null,
               icon: const Icon(Icons.chevron_right_rounded, size: 18),
               style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFF181827),
-                disabledBackgroundColor: const Color(0xFF131320),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white24,
+                backgroundColor: p.elevatedBg,
+                disabledBackgroundColor: p.cardInnerBg,
+                foregroundColor: p.iconPrimary,
+                disabledForegroundColor: p.textFaint,
                 padding: const EdgeInsets.all(4),
                 minimumSize: const Size(28, 28),
                 shape: RoundedRectangleBorder(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/models/campaign_model.dart' as cm;
+import '../../utils/finance_palette.dart';
 
 class SavedBreakdownItem {
   final String key;
@@ -424,21 +425,25 @@ class CampaignPaymentModel {
   }
 
   Color get statusBadgeColor {
+    final p = FinPalette.current;
     switch (status) {
       case 'live':
-        return const Color(0xFF10B981);
+        return p.green;
       case 'completed':
-        return const Color(0xFF94A3B8);
+        return p.textMuted;
       case 'paused':
-        return const Color(0xFFF59E0B);
+        return p.amber;
       case 'approved':
-        return const Color(0xFF3B82F6);
+        return p.blue;
       case 'rejected':
-        return const Color(0xFFEF4444);
+        return p.red;
       default:
-        return const Color(0xFF64748B);
+        return p.textSubtle;
     }
   }
 
-  Color get paymentBadgeColor => isPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+  Color get paymentBadgeColor {
+    final p = FinPalette.current;
+    return isPaid ? p.green : p.amber;
+  }
 }

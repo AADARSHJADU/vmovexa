@@ -134,7 +134,9 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 ),
                 Flexible(
                   child: Image.asset(
-                    'assets/app_logo/newLogo.png',
+                    p.isDark
+                        ? 'assets/app_logo/newLogo.png'
+                        : 'assets/app_logo/logo-black.png',
                     width: 150,
                     height: 40,
                     fit: BoxFit.contain,

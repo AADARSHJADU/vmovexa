@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
+import '../../../utils/finance_palette.dart';
 import '../../controller/invoice_controller.dart';
 import '../../model/invoice_model.dart';
 
@@ -90,6 +91,7 @@ class InvoiceDetailsController extends GetxController {
   void openMarkPaidDialog() {
     final inv = invoice.value;
     if (inv == null) return;
+    final p = FinPalette.current;
     amountController.text = inv.amount.toStringAsFixed(2);
     utrRefController.clear();
     notesController.clear();
@@ -97,7 +99,7 @@ class InvoiceDetailsController extends GetxController {
 
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardSlateBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
@@ -111,15 +113,15 @@ class InvoiceDetailsController extends GetxController {
                 children: [
                   Text(
                     'record_payment_settlement'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.close, color: p.iconSecondary, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -128,49 +130,49 @@ class InvoiceDetailsController extends GetxController {
               const SizedBox(height: 4),
               Text(
                 '${'invoice_code'.tr}: ${inv.code}',
-                style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.blueText, fontSize: 12, fontWeight: FontWeight.w600),
               ),
-              const Divider(color: Color(0x22FFFFFF), height: 24),
+              Divider(color: p.border, height: 24),
 
               // Settlement Mode dropdown
               Text(
                 'settlement_mode'.tr,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Obx(() => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.inputBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedPaymentMethod.value,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
+                        dropdownColor: p.cardSlateBg,
+                        icon: Icon(Icons.keyboard_arrow_down, color: p.iconSecondary),
                         items: [
                           DropdownMenuItem(
                             value: 'bank_transfer',
-                            child: Text('method_bank_transfer'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text('method_bank_transfer'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                           ),
                           DropdownMenuItem(
                             value: 'upi',
-                            child: Text('method_upi'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text('method_upi'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                           ),
                           DropdownMenuItem(
                             value: 'cheque',
-                            child: Text('method_cheque'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text('method_cheque'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                           ),
                           DropdownMenuItem(
                             value: 'razorpay',
-                            child: Text('method_razorpay'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text('method_razorpay'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                           ),
                           DropdownMenuItem(
                             value: 'cash',
-                            child: Text('method_cash'.tr, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text('method_cash'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13)),
                           ),
                         ],
                         onChanged: (val) {
@@ -184,21 +186,21 @@ class InvoiceDetailsController extends GetxController {
               // Bank UTR / Reference
               Text(
                 'bank_utr_ref'.tr,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: TextField(
                   controller: utrRefController,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textPrimary, fontSize: 13, fontFamily: 'monospace'),
                   decoration: InputDecoration(
                     hintText: 'ph_txn_ref'.tr,
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                    hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ),
@@ -209,24 +211,24 @@ class InvoiceDetailsController extends GetxController {
               // Amount
               Text(
                 'amount_paid'.tr,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textLight70, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: p.inputBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: p.inputBorder),
                 ),
                 child: TextField(
                   controller: amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: const TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: p.green, fontSize: 14, fontWeight: FontWeight.bold),
+                  decoration: InputDecoration(
                     prefixText: '₹ ',
-                    prefixStyle: TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
+                    prefixStyle: TextStyle(color: p.green, fontSize: 14, fontWeight: FontWeight.bold),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ),
                 ),
               ),
@@ -238,13 +240,13 @@ class InvoiceDetailsController extends GetxController {
                 children: [
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    child: Text('cancel'.tr, style: TextStyle(color: p.textLight70, fontSize: 13)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: submitPaymentSettlement,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
+                      backgroundColor: p.green,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     ),

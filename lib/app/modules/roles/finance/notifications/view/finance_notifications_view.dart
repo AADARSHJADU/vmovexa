@@ -1,44 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/finance_notifications_controller.dart';
 import '../model/notification_model.dart';
 
 class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
   const FinanceNotificationsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kPurple = Color(0xFFB042FF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<FinanceNotificationsController>()) {
       Get.put(FinanceNotificationsController());
     }
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
-            _buildFilterTabs(),
-            _buildSearchBar(),
+            _buildHeader(p),
+            _buildFilterTabs(p),
+            _buildSearchBar(p),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.allNotifications.isEmpty) {
-                  return const Center(child: CircularProgressIndicator(color: kPurple));
+                  return Center(child: CircularProgressIndicator(color: p.purple));
                 }
 
                 if (controller.filteredNotifications.isEmpty) {
-                  return _buildEmptyState();
+                  return _buildEmptyState(p);
                 }
 
                 return RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
+                  color: p.purple,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -46,7 +43,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final item = controller.filteredNotifications[index];
-                      return _buildNotificationCard(item);
+                      return _buildNotificationCard(p, item);
                     },
                   ),
                 );
@@ -59,12 +56,12 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
   }
 
   // 1. Header with Breadcrumb and Mark All as Read Gradient Button
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(bottom: BorderSide(color: p.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,11 +73,11 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: kBg,
+                    color: p.bg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
                   ),
-                  child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                  child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
                 ),
               ),
               const SizedBox(width: 12),
@@ -95,7 +92,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                             'finance_portal_breadcrumb'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                            style: TextStyle(color: p.textSecondary, fontSize: 11),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -104,8 +101,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                             'alerts_and_messages'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF818CF8),
+                            style: TextStyle(
+                              color: p.indigoText,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -118,8 +115,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                       'financial_alerts'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -158,7 +155,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
           const SizedBox(height: 4),
           Text(
             'automated_alerts_subtitle'.tr,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: p.textFaint, fontSize: 11),
           ),
         ],
       ),
@@ -166,7 +163,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
   }
 
   // 2. Filter Tabs using AppTheme.primaryGradient for active tab
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       child: Obx(
@@ -186,11 +183,12 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
                       gradient: isSelected ? AppTheme.primaryGradient : null,
-                      color: isSelected ? null : kCardBg,
+                      color: isSelected ? null : p.cardBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? Colors.transparent : kBorder,
+                        color: isSelected ? Colors.transparent : p.border,
                       ),
+                      boxShadow: isSelected ? null : p.cardShadows,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -198,7 +196,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                         Text(
                           controller.getTabLocalizedKey(label).tr,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                           ),
@@ -209,13 +207,13 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Colors.white.withValues(alpha: 0.25)
-                                : const Color(0xFF262638),
+                                : p.badgeNeutralBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '$count',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : p.textPrimary,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -234,26 +232,27 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
   }
 
   // 3. Search Bar
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(FinPalette p) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Container(
         height: 40,
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.border),
+          boxShadow: p.cardShadows,
         ),
         child: TextField(
           onChanged: controller.onSearchChanged,
-          style: const TextStyle(color: Colors.white, fontSize: 12),
+          style: TextStyle(color: p.textPrimary, fontSize: 12),
           decoration: InputDecoration(
             hintText: 'search_notifications_hint'.tr,
-            hintStyle: TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
-            prefixIcon: Icon(Icons.search, color: Color(0xFF64748B), size: 16),
+            hintStyle: TextStyle(color: p.textMuted, fontSize: 11.5),
+            prefixIcon: Icon(Icons.search, color: p.textMuted, size: 16),
             border: InputBorder.none,
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(vertical: 10),
           ),
         ),
       ),
@@ -261,7 +260,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
   }
 
   // 4. Notification Card (Exact Admin Panel Replica)
-  Widget _buildNotificationCard(FinanceNotificationModel item) {
+  Widget _buildNotificationCard(FinPalette p, FinanceNotificationModel item) {
     return Obx(() {
       final unread = item.isUnread.value;
       return Dismissible(
@@ -272,10 +271,10 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 20),
           decoration: BoxDecoration(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+            color: p.red.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(Icons.delete_outline, color: Color(0xFFEF4444), size: 22),
+          child: Icon(Icons.delete_outline, color: p.red, size: 22),
         ),
         child: GestureDetector(
           onTap: () {
@@ -284,15 +283,14 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: unread
-                  ? const Color(0xFF191B2E)
-                  : kCardBg,
+              color: unread ? p.unreadCardBg : p.cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: unread
-                    ? const Color(0xFF6366F1).withValues(alpha: 0.35)
-                    : kBorder,
+                    ? p.indigo.withValues(alpha: 0.35)
+                    : p.border,
               ),
+              boxShadow: p.cardShadows,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,8 +318,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -353,8 +351,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                             Container(
                               width: 7,
                               height: 7,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF60A5FA),
+                              decoration: BoxDecoration(
+                                color: p.blueText,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -364,8 +362,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                       const SizedBox(height: 4),
                       Text(
                         item.description,
-                        style: const TextStyle(
-                          color: Color(0xFFCBD5E1),
+                        style: TextStyle(
+                          color: p.textBody,
                           fontSize: 11.5,
                           height: 1.3,
                         ),
@@ -373,8 +371,8 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                       const SizedBox(height: 6),
                       Text(
                         item.time,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
+                        style: TextStyle(
+                          color: p.textMuted,
                           fontSize: 10,
                         ),
                       ),
@@ -391,7 +389,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
                       padding: const EdgeInsets.all(4),
                       child: Icon(
                         Icons.check_circle_outline,
-                        color: const Color(0xFF10B981).withValues(alpha: 0.7),
+                        color: p.green.withValues(alpha: 0.7),
                         size: 18,
                       ),
                     ),
@@ -405,7 +403,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
     });
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(FinPalette p) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -413,17 +411,18 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               shape: BoxShape.circle,
-              border: Border.all(color: kBorder),
+              border: Border.all(color: p.border),
+              boxShadow: p.cardShadows,
             ),
-            child: const Icon(Icons.notifications_off_outlined, color: Color(0xFF64748B), size: 36),
+            child: Icon(Icons.notifications_off_outlined, color: p.textMuted, size: 36),
           ),
           const SizedBox(height: 14),
           Text(
             'no_notifications_found'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14.5,
               fontWeight: FontWeight.w700,
             ),
@@ -431,7 +430,7 @@ class FinanceNotificationsView extends GetView<FinanceNotificationsController> {
           const SizedBox(height: 4),
           Text(
             'all_caught_up_alerts'.tr,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+            style: TextStyle(color: p.textMuted, fontSize: 11.5),
           ),
         ],
       ),

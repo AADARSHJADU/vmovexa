@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/financial_reconciliation_controller.dart';
 
 class ReconciliationCompleteView extends GetView<FinancialReconciliationController> {
   const ReconciliationCompleteView({super.key});
 
-  static const Color kCardBg = Color(0xFF13131F);
-  static const Color kInputBg = Color(0xFF1B1B2A);
-  static const Color kBorderColor = Color(0xFF232336);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     final todayFormatted = FinanceL10n.formatDate(DateTime.now());
 
     return Column(
       children: [
-        _buildTopBar(),
+        _buildTopBar(p),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -43,9 +41,10 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeaderBanner(),
+                  _buildHeaderBanner(p),
                   const SizedBox(height: 16),
                   _build4KpiGrid(
+                    p: p,
                     accountName: accountName,
                     period: period,
                     balance: balance,
@@ -54,6 +53,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                   ),
                   const SizedBox(height: 18),
                   _buildBrsCertificateCard(
+                    p: p,
                     period: period,
                     balance: balance,
                     statementRef: statementRef,
@@ -68,20 +68,20 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorderColor, width: 1)),
+      decoration: BoxDecoration(
+        color: p.cardAltBg,
+        border: Border(bottom: BorderSide(color: p.borderSubtle, width: 1)),
       ),
       child: Row(
         children: [
           IconButton(
             onPressed: controller.backToRoster,
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 20),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.all(8),
               minimumSize: const Size(36, 36),
@@ -94,13 +94,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
               children: [
                 Text(
                   'recon_complete_title'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   'recon_complete_brs_label'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -109,13 +109,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           ),
           OutlinedButton.icon(
             onPressed: controller.backToRoster,
-            icon: const Icon(Icons.list_alt_rounded, size: 15, color: Color(0xFF60A5FA)),
+            icon: Icon(Icons.list_alt_rounded, size: 15, color: p.blueSoftText),
             label: Text(
               'back'.tr,
-              style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11.5, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.blueSoftText, fontSize: 11.5, fontWeight: FontWeight.bold),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF334155)),
+              side: BorderSide(color: p.slateBorder),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: Size.zero,
@@ -126,13 +126,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
     );
   }
 
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF064E3B).withValues(alpha: 0.25),
+        color: p.greenPillBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+        border: Border.all(color: p.green.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,11 +141,11 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.2),
+              color: p.green.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
+              border: Border.all(color: p.green.withValues(alpha: 0.45)),
             ),
-            child: const Icon(Icons.check_rounded, color: Color(0xFF34D399), size: 22),
+            child: Icon(Icons.check_rounded, color: p.greenText, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -159,14 +159,14 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                   children: [
                     Text(
                       'recon_complete_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900),
+                      style: TextStyle(color: p.textPrimary, fontSize: 15.5, fontWeight: FontWeight.w900),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF065F46),
+                        color: p.green.withValues(alpha: p.isDark ? 0.35 : 0.18),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.4)),
+                        border: Border.all(color: p.greenText.withValues(alpha: 0.4)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -174,12 +174,12 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: p.greenText, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 5),
                           Text(
                             'recon_100_balanced'.tr,
-                            style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 10, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: p.greenText, fontSize: 10, fontWeight: FontWeight.w800),
                           ),
                         ],
                       ),
@@ -189,7 +189,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                 const SizedBox(height: 5),
                 Text(
                   'recon_complete_subtitle'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.35),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11.5, height: 1.35),
                 ),
               ],
             ),
@@ -200,6 +200,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
   }
 
   Widget _build4KpiGrid({
+    required FinPalette p,
     required String accountName,
     required String period,
     required String balance,
@@ -215,39 +216,44 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
       childAspectRatio: 1.35,
       children: [
         _kpiTile(
+          p: p,
           label: 'recon_account_audited'.tr,
           value: accountName,
           sub: 'recon_active_operating_acc'.tr,
           icon: Icons.description_outlined,
-          accent: const Color(0xFF60A5FA),
+          accent: p.blueSoftText,
         ),
         _kpiTile(
+          p: p,
           label: 'recon_reconciled_period'.tr,
           value: period,
           sub: 'recon_monthly_audit_cycle'.tr,
           icon: Icons.access_time_rounded,
-          accent: const Color(0xFFA78BFA),
+          accent: p.indigoSoftText,
         ),
         _kpiTile(
+          p: p,
           label: 'recon_audited_balance'.tr,
           value: balance,
           sub: 'recon_matched_with_bank_feed'.tr,
           icon: Icons.account_balance_wallet_outlined,
-          accent: const Color(0xFF34D399),
+          accent: p.greenText,
           isMono: true,
         ),
         _kpiTile(
+          p: p,
           label: 'recon_net_variance'.tr,
           value: discrepancy,
           sub: '$matchedRate ${'recon_records_matched'.tr}',
           icon: Icons.verified_user_outlined,
-          accent: const Color(0xFF34D399),
+          accent: p.greenText,
         ),
       ],
     );
   }
 
   Widget _kpiTile({
+    required FinPalette p,
     required String label,
     required String value,
     required String sub,
@@ -258,9 +264,10 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,8 +278,8 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: p.textMuted,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.4,
@@ -287,7 +294,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           Text(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color: p.textPrimary,
               fontSize: isMono ? 15 : 13,
               fontWeight: FontWeight.w900,
               fontFamily: isMono ? 'monospace' : null,
@@ -307,6 +314,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
   }
 
   Widget _buildBrsCertificateCard({
+    required FinPalette p,
     required String period,
     required String balance,
     required String statementRef,
@@ -315,22 +323,23 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.verified_user_rounded, color: Color(0xFF34D399), size: 15),
+              Icon(Icons.verified_user_rounded, color: p.greenText, size: 15),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'recon_official_brs'.tr.toUpperCase(),
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: p.greenText,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
@@ -342,20 +351,20 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           const SizedBox(height: 6),
           Text(
             'recon_certificate_title'.tr,
-            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+            style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 3),
           Text(
             'recon_verified_telemetry_sub'.tr,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: kInputBg,
+              color: p.cardInnerBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.borderSubtle),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -365,13 +374,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                   children: [
                     Text(
                       'recon_statement_ref'.tr.toUpperCase(),
-                      style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: p.textFaint, fontSize: 9.5, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       statementRef,
-                      style: const TextStyle(
-                        color: Color(0xFF93C5FD),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
@@ -379,12 +388,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                     ),
                   ],
                 ),
-                Text(dateStr, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                Text(dateStr, style: TextStyle(color: p.textSecondary, fontSize: 11)),
               ],
             ),
           ),
           const SizedBox(height: 14),
           _auditLineRow(
+            p: p,
             title: '${'recon_opening_balance_for'.tr} $period',
             ledger: balance,
             bankFeed: balance,
@@ -393,6 +403,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           ),
           const SizedBox(height: 10),
           _auditLineRow(
+            p: p,
             title: 'recon_gateway_inflow_row'.tr,
             ledger: 'recon_reconciled_badge'.tr,
             bankFeed: 'recon_reconciled_badge'.tr,
@@ -401,6 +412,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           ),
           const SizedBox(height: 10),
           _auditLineRow(
+            p: p,
             title: 'recon_operator_payouts_row'.tr,
             ledger: 'recon_cleared_badge'.tr,
             bankFeed: 'recon_cleared_badge'.tr,
@@ -409,6 +421,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           ),
           const SizedBox(height: 10),
           _auditLineRow(
+            p: p,
             title: 'recon_closing_ledger_pos'.tr,
             ledger: balance,
             bankFeed: balance,
@@ -420,21 +433,21 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF064E3B).withValues(alpha: 0.25),
+              color: p.greenPillBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+              border: Border.all(color: p.green.withValues(alpha: 0.35)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 17),
+                    Icon(Icons.check_circle_rounded, color: p.greenText, size: 17),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'recon_audit_status_sealed'.tr,
-                        style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 12, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: p.greenText, fontSize: 12, fontWeight: FontWeight.w800),
                       ),
                     ),
                   ],
@@ -442,13 +455,13 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
                 const SizedBox(height: 4),
                 Text(
                   'recon_audit_sealed_desc'.tr,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.35),
+                  style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.35),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   '${'recon_seal_prefix'.tr} $statementRef-OK',
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: p.greenText,
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     fontFamily: 'monospace',
@@ -463,6 +476,7 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
   }
 
   Widget _auditLineRow({
+    required FinPalette p,
     required String title,
     required String ledger,
     required String bankFeed,
@@ -473,10 +487,10 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFF064E3B).withValues(alpha: 0.2) : kInputBg,
+        color: highlight ? p.greenPillBg : p.cardInnerBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlight ? const Color(0xFF10B981).withValues(alpha: 0.4) : kBorderColor,
+          color: highlight ? p.green.withValues(alpha: 0.4) : p.borderSubtle,
         ),
       ),
       child: Column(
@@ -487,20 +501,20 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF065F46).withValues(alpha: 0.6),
+                  color: p.greenPillBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                  border: Border.all(color: p.green.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   badge,
-                  style: const TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: p.greenText, fontSize: 9.5, fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -509,15 +523,15 @@ class ReconciliationCompleteView extends GetView<FinancialReconciliationControll
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${'recon_ledger_record'.tr}: $ledger', style: const TextStyle(color: Colors.white60, fontSize: 10.5)),
-              Text('${'recon_bank_feed'.tr}: $bankFeed', style: const TextStyle(color: Colors.white60, fontSize: 10.5)),
+              Text('${'recon_ledger_record'.tr}: $ledger', style: TextStyle(color: p.textSecondary, fontSize: 10.5)),
+              Text('${'recon_bank_feed'.tr}: $bankFeed', style: TextStyle(color: p.textSecondary, fontSize: 10.5)),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             '${'recon_variance_label'.tr}: $variance',
             style: TextStyle(
-              color: highlight ? const Color(0xFF34D399) : Colors.white54,
+              color: highlight ? p.greenText : p.textMuted,
               fontSize: 10.5,
               fontWeight: highlight ? FontWeight.bold : FontWeight.w500,
               fontFamily: 'monospace',

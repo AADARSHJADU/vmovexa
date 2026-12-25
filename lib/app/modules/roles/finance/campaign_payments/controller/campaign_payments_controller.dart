@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../utils/finance_palette.dart';
 import '../model/campaign_payment_model.dart';
 
 class CampaignPaymentsController extends GetxController {
@@ -281,8 +282,9 @@ class CampaignPaymentsController extends GetxController {
 
     Get.dialog(
       StatefulBuilder(builder: (context, setState) {
+        final p = FinPalette.current;
         return Dialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: p.cardSlateBg,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Container(
             padding: const EdgeInsets.all(20),
@@ -296,11 +298,11 @@ class CampaignPaymentsController extends GetxController {
                   children: [
                     Text(
                       'share_payment_link_title'.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     IconButton(
                       onPressed: () => Get.back(),
-                      icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                      icon: Icon(Icons.close, color: p.textSecondary, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -309,25 +311,25 @@ class CampaignPaymentsController extends GetxController {
                 const SizedBox(height: 4),
                 Text(
                   camp.title,
-                  style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.blueSoftText, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
-                const Divider(color: Color(0x22FFFFFF), height: 24),
-                Text('channel_label'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Divider(color: p.divider, height: 24),
+                Text('channel_label'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: selectedChannel,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      dropdownColor: p.cardSlateBg,
+                      icon: Icon(Icons.keyboard_arrow_down, color: p.textSecondary),
+                      style: TextStyle(color: p.textPrimary, fontSize: 13),
                       items: [
                         DropdownMenuItem(value: 'all', child: Text('all_channels_label'.tr)),
                         DropdownMenuItem(value: 'email', child: Text('common_email'.tr)),
@@ -341,40 +343,40 @@ class CampaignPaymentsController extends GetxController {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('customer_email'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('customer_email'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: TextField(
                     controller: emailCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'eg_customer_name'.tr,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      hintStyle: TextStyle(color: p.textFaint, fontSize: 12),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('customer_phone_sms'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('customer_phone_sms'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: TextField(
                     controller: phoneCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'eg_phone'.tr,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      hintStyle: TextStyle(color: p.textFaint, fontSize: 12),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
@@ -386,7 +388,7 @@ class CampaignPaymentsController extends GetxController {
                   children: [
                     TextButton(
                       onPressed: () => Get.back(),
-                      child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
@@ -450,8 +452,9 @@ class CampaignPaymentsController extends GetxController {
 
     Get.dialog(
       StatefulBuilder(builder: (context, setState) {
+        final p = FinPalette.current;
         return Dialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: p.cardSlateBg,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Container(
             padding: const EdgeInsets.all(20),
@@ -463,39 +466,39 @@ class CampaignPaymentsController extends GetxController {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('record_payment_title'.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text('record_payment_title'.tr, style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
                     IconButton(
                       onPressed: () => Get.back(),
-                      icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+                      icon: Icon(Icons.close, color: p.textSecondary, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(camp.title, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600)),
-                const Divider(color: Color(0x22FFFFFF), height: 24),
-                Text('settlement_mode'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text(camp.title, style: TextStyle(color: p.blueSoftText, fontSize: 12, fontWeight: FontWeight.w600)),
+                Divider(color: p.divider, height: 24),
+                Text('settlement_mode'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: selectedMethod,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
-                      icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
+                      dropdownColor: p.cardSlateBg,
+                      icon: Icon(Icons.keyboard_arrow_down, color: p.textSecondary),
                       items: [
-                        DropdownMenuItem(value: 'bank_transfer', child: Text('method_bank_transfer'.tr, style: const TextStyle(color: Colors.white, fontSize: 13))),
-                        DropdownMenuItem(value: 'upi', child: Text('method_upi'.tr, style: const TextStyle(color: Colors.white, fontSize: 13))),
-                        DropdownMenuItem(value: 'cheque', child: Text('method_cheque'.tr, style: const TextStyle(color: Colors.white, fontSize: 13))),
-                        DropdownMenuItem(value: 'razorpay', child: Text('method_razorpay'.tr, style: const TextStyle(color: Colors.white, fontSize: 13))),
-                        DropdownMenuItem(value: 'cash', child: Text('method_cash'.tr, style: const TextStyle(color: Colors.white, fontSize: 13))),
+                        DropdownMenuItem(value: 'bank_transfer', child: Text('method_bank_transfer'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13))),
+                        DropdownMenuItem(value: 'upi', child: Text('method_upi'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13))),
+                        DropdownMenuItem(value: 'cheque', child: Text('method_cheque'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13))),
+                        DropdownMenuItem(value: 'razorpay', child: Text('method_razorpay'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13))),
+                        DropdownMenuItem(value: 'cash', child: Text('method_cash'.tr, style: TextStyle(color: p.textPrimary, fontSize: 13))),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => selectedMethod = val);
@@ -504,43 +507,43 @@ class CampaignPaymentsController extends GetxController {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('bank_utr_ref'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('bank_utr_ref'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: TextField(
                     controller: utrCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                    style: TextStyle(color: p.textPrimary, fontSize: 13, fontFamily: 'monospace'),
                     decoration: InputDecoration(
                       hintText: 'ph_txn_ref'.tr,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      hintStyle: TextStyle(color: p.textFaint, fontSize: 12),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('amount_paid'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('amount_paid'.tr, style: TextStyle(color: p.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: p.inputBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: p.slateBorder),
                   ),
                   child: TextField(
                     controller: amountCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: p.green, fontSize: 14, fontWeight: FontWeight.bold),
+                    decoration: InputDecoration(
                       prefixText: '₹ ',
-                      prefixStyle: TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
+                      prefixStyle: TextStyle(color: p.green, fontSize: 14, fontWeight: FontWeight.bold),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
                   ),
                 ),
@@ -550,7 +553,7 @@ class CampaignPaymentsController extends GetxController {
                   children: [
                     TextButton(
                       onPressed: () => Get.back(),
-                      child: Text('cancel'.tr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      child: Text('cancel'.tr, style: TextStyle(color: p.textSecondary, fontSize: 13)),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(

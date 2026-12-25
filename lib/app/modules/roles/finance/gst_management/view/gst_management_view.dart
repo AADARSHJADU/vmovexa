@@ -3,22 +3,19 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/gst_management_controller.dart';
 import '../model/gst_model.dart';
 
 class GSTManagementView extends GetView<GSTManagementController> {
   const GSTManagementView({super.key});
 
-  static const Color kBg = Color(0xFF0D0D15);
-  static const Color kCardBg = Color(0xFF151522);
-  static const Color kBorderColor = Color(0xFF232336);
-  static const Color kInputBg = Color(0xFF1B1B2C);
-
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<GSTManagementController>()) {
       Get.put(GSTManagementController());
     }
+    final p = context.fin;
 
     final currencyFormatter = NumberFormat.currency(
       locale: 'en_IN',
@@ -27,25 +24,25 @@ class GSTManagementView extends GetView<GSTManagementController> {
     );
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             // Top App Bar with Title, Status & Actions
-            _buildAppBar(context),
+            _buildAppBar(context, p),
 
             // Tab Bar with AppTheme.primaryGradient
-            _buildTabBar(),
+            _buildTabBar(p),
 
             // Source of Truth Info Banner
-            _buildSourceOfTruthBanner(),
+            _buildSourceOfTruthBanner(p),
 
             // Tab Views: 3 Tabs (GST Overview | GSTIN Information | GST Amounts & Breakup)
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.gstSummary.value == null) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.indigo),
                   );
                 }
 
@@ -55,13 +52,13 @@ class GSTManagementView extends GetView<GSTManagementController> {
                   controller: controller.tabController,
                   children: [
                     // TAB 1: GST OVERVIEW
-                    _buildOverviewTab(summary, currencyFormatter),
+                    _buildOverviewTab(p, summary, currencyFormatter),
 
                     // TAB 2: GSTIN INFORMATION
-                    _buildGstinInformationTab(summary, currencyFormatter),
+                    _buildGstinInformationTab(p, summary, currencyFormatter),
 
                     // TAB 3: GST AMOUNTS & BREAKUP
-                    _buildAmountsAndBreakupTab(summary, currencyFormatter),
+                    _buildAmountsAndBreakupTab(p, summary, currencyFormatter),
                   ],
                 );
               }),
@@ -75,12 +72,12 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // TOP APP BAR & PERIOD CONTROLS
   // ==========================================
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, FinPalette p) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: const BoxDecoration(
-        color: Color(0xFF13131F),
-        border: Border(bottom: BorderSide(color: Color(0xFF1F1F30), width: 1)),
+      decoration: BoxDecoration(
+        color: p.cardAltBg,
+        border: Border(bottom: BorderSide(color: p.borderSubtle, width: 1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,9 +88,9 @@ class GSTManagementView extends GetView<GSTManagementController> {
               // Back Button
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                icon: Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 20),
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1C1C2D),
+                  backgroundColor: p.elevatedBg,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.all(8),
                   minimumSize: const Size(36, 36),
@@ -111,8 +108,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                         Flexible(
                           child: Text(
                             'gst_governance_title'.tr,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 16.5,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -0.3,
@@ -128,14 +125,12 @@ class GSTManagementView extends GetView<GSTManagementController> {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: isConfigured
-                                  ? const Color(0xFF064E3B).withValues(alpha: 0.5)
-                                  : const Color(0xFF78350F).withValues(alpha: 0.5),
+                              color: isConfigured ? p.greenPillBg : p.amberPillBg,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: isConfigured
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                                    : const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                                    ? p.green.withValues(alpha: 0.4)
+                                    : p.amber.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Row(
@@ -144,13 +139,13 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                 Icon(
                                   Icons.check_circle_rounded,
                                   size: 11,
-                                  color: isConfigured ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                                  color: isConfigured ? p.greenText : p.amberText,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   isConfigured ? 'gstin_configured'.tr : 'gstin_not_configured'.tr,
                                   style: TextStyle(
-                                    color: isConfigured ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                                    color: isConfigured ? p.greenText : p.amberText,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -164,7 +159,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                     const SizedBox(height: 2),
                     Text(
                       'subtitle_paid_basis'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -176,17 +171,17 @@ class GSTManagementView extends GetView<GSTManagementController> {
               Obx(() => IconButton(
                     onPressed: controller.isRefreshing.value ? null : controller.handleRefresh,
                     icon: controller.isRefreshing.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 14,
                             height: 14,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white70),
+                              valueColor: AlwaysStoppedAnimation<Color>(p.iconSecondary),
                             ),
                           )
-                        : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
+                        : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 18),
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFF1C1C2D),
+                      backgroundColor: p.elevatedBg,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       minimumSize: const Size(36, 36),
                     ),
@@ -214,10 +209,10 @@ class GSTManagementView extends GetView<GSTManagementController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       decoration: BoxDecoration(
-                        color: kInputBg,
+                        color: p.cardInnerBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: !isAll ? const Color(0xFF6366F1) : const Color(0xFF28283E),
+                          color: !isAll ? p.indigo : p.inputBorder,
                         ),
                       ),
                       child: Row(
@@ -225,19 +220,19 @@ class GSTManagementView extends GetView<GSTManagementController> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.calendar_today_rounded, color: Colors.white70, size: 13),
+                              Icon(Icons.calendar_today_rounded, color: p.iconSecondary, size: 13),
                               const SizedBox(width: 6),
                               Text(
                                 displayText,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
-                          const Icon(Icons.arrow_drop_down_rounded, color: Colors.white54, size: 18),
+                          Icon(Icons.arrow_drop_down_rounded, color: p.textMuted, size: 18),
                         ],
                       ),
                     ),
@@ -256,16 +251,16 @@ class GSTManagementView extends GetView<GSTManagementController> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
                       gradient: isAll ? AppTheme.primaryGradient : null,
-                      color: isAll ? null : kInputBg,
+                      color: isAll ? null : p.cardInnerBg,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isAll ? Colors.transparent : const Color(0xFF28283E),
+                        color: isAll ? Colors.transparent : p.inputBorder,
                       ),
                     ),
                     child: Text(
                       'all_time'.tr,
                       style: TextStyle(
-                        color: isAll ? Colors.white : Colors.white70,
+                        color: isAll ? Colors.white : p.textSecondary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -294,7 +289,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // SOURCE OF TRUTH BANNER
   // ==========================================
-  Widget _buildSourceOfTruthBanner() {
+  Widget _buildSourceOfTruthBanner(FinPalette p) {
     return Obx(() {
       final summary = controller.gstSummary.value;
       final ym = controller.periodMonth.value;
@@ -305,31 +300,31 @@ class GSTManagementView extends GetView<GSTManagementController> {
         margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E3A8A).withValues(alpha: 0.18),
+          color: p.bluePillBg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+          border: Border.all(color: p.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               children: [
-                const Icon(Icons.receipt_long_rounded, color: Color(0xFF60A5FA), size: 14),
+                Icon(Icons.receipt_long_rounded, color: p.blueSoftText, size: 14),
                 const SizedBox(width: 6),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'source_of_truth_banner'.tr,
-                      style: const TextStyle(
-                        color: Color(0xFF93C5FD),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       '${'period_label'.tr}: $periodText${summary != null && summary.repairedRecords > 0 ? ' · ${'reconciled_records'.tr} ${summary.repairedRecords}' : ''}',
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -345,14 +340,15 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // TAB BAR WITH AppTheme.primaryGradient
   // ==========================================
-  Widget _buildTabBar() {
+  Widget _buildTabBar(FinPalette p) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFF151522),
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: TabBar(
         controller: controller.tabController,
@@ -361,7 +357,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
           borderRadius: BorderRadius.circular(10),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+              color: p.indigo.withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -370,7 +366,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         labelColor: Colors.white,
-        unselectedLabelColor: Colors.white60,
+        unselectedLabelColor: p.textMuted,
         labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
         unselectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
         tabs: [
@@ -385,7 +381,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // TAB 1: GST OVERVIEW
   // ==========================================
-  Widget _buildOverviewTab(GstSummaryModel summary, NumberFormat currencyFormatter) {
+  Widget _buildOverviewTab(FinPalette p, GstSummaryModel summary, NumberFormat currencyFormatter) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -400,59 +396,66 @@ class GSTManagementView extends GetView<GSTManagementController> {
               children: [
                 // 1. Total Taxable Value
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'total_taxable_value'.tr,
                   value: currencyFormatter.format(summary.taxableValue),
                   sub: 'billed_outward_sales'.tr,
-                  valColor: Colors.white,
+                  valColor: p.textPrimary,
                 ),
                 // 2. CGST
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'cgst'.tr,
                   value: currencyFormatter.format(summary.cgst),
                   sub: 'central_gst_accrued'.tr,
-                  valColor: const Color(0xFF34D399),
+                  valColor: p.greenText,
                 ),
                 // 3. SGST
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'sgst'.tr,
                   value: currencyFormatter.format(summary.sgst),
                   sub: 'state_gst_accrued'.tr,
-                  valColor: const Color(0xFF60A5FA),
+                  valColor: p.blueSoftText,
                 ),
                 // 4. IGST
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'igst'.tr,
                   value: currencyFormatter.format(summary.igst),
                   sub: 'integrated_gst_breakdowns'.tr,
-                  valColor: const Color(0xFFA78BFA),
+                  valColor: p.indigoSoftText,
                 ),
                 // 5. GST Compensation Cess
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'gst_compensation_cess'.tr,
                   value: currencyFormatter.format(summary.compensationCess),
                   sub: 'statutory_cess_levy'.tr,
-                  valColor: const Color(0xFFFBBF24),
+                  valColor: p.amberText,
                 ),
                 // 6. Other Statutory Tax
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'other_statutory_tax'.tr,
                   value: currencyFormatter.format(summary.otherStatutoryTax),
                   sub: 'other_applicable_taxes'.tr,
-                  valColor: const Color(0xFF38BDF8),
+                  valColor: p.cyanText,
                 ),
                 // 7. Total GST
                 _buildKpiCard(
+                  p: p,
                   width: constraints.maxWidth,
                   title: 'total_gst'.tr,
                   value: currencyFormatter.format(summary.totalGst),
                   sub: 'aggregate_gst_liability'.tr,
-                  valColor: const Color(0xFFC084FC),
+                  valColor: p.violetText,
                 ),
               ],
             );
@@ -464,9 +467,10 @@ class GSTManagementView extends GetView<GSTManagementController> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,8 +483,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                       children: [
                         Text(
                           'corp_gst_reg'.tr,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
@@ -488,20 +492,20 @@ class GSTManagementView extends GetView<GSTManagementController> {
                         ),
                         Text(
                           'verified_gst_id'.tr,
-                          style: const TextStyle(color: Colors.white38, fontSize: 10),
+                          style: TextStyle(color: p.textFaint, fontSize: 10),
                         ),
-                        SizedBox(height: 5,),
+                        const SizedBox(height: 5),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                            border: Border.all(color: p.blue.withValues(alpha: 0.45)),
                           ),
                           child: Text(
                             'configuration_record'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF93C5FD),
+                            style: TextStyle(
+                              color: p.blueText,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -514,25 +518,27 @@ class GSTManagementView extends GetView<GSTManagementController> {
                 ),
                 const SizedBox(height: 14),
 
-                _buildConfigField('legal_entity_name'.tr, summary.legalName),
+                _buildConfigField(p, 'legal_entity_name'.tr, summary.legalName),
                 const SizedBox(height: 10),
                 _buildConfigField(
+                  p,
                   'gstin_reg'.tr,
                   summary.gstin,
                   isMono: true,
-                  highlightColor: const Color(0xFF60A5FA),
+                  highlightColor: p.blueSoftText,
                 ),
                 const SizedBox(height: 10),
                 _buildConfigField(
+                  p,
                   'principal_place'.tr,
                   summary.stateCode.isNotEmpty
                       ? '${summary.state} (${'gst_state_code'.tr}: ${summary.stateCode})'
                       : summary.state,
                 ),
                 const SizedBox(height: 10),
-                _buildConfigField('filing_cycle'.tr, summary.filingFrequency),
+                _buildConfigField(p, 'filing_cycle'.tr, summary.filingFrequency),
                 const SizedBox(height: 10),
-                _buildConfigField('admin_jurisdiction'.tr, summary.jurisdiction),
+                _buildConfigField(p, 'admin_jurisdiction'.tr, summary.jurisdiction),
               ],
             ),
           ),
@@ -545,7 +551,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // TAB 2: GSTIN INFORMATION
   // ==========================================
-  Widget _buildGstinInformationTab(GstSummaryModel summary, NumberFormat currencyFormatter) {
+  Widget _buildGstinInformationTab(FinPalette p, GstSummaryModel summary, NumberFormat currencyFormatter) {
     final list = summary.customerGstinSummary;
 
     return SingleChildScrollView(
@@ -558,17 +564,18 @@ class GSTManagementView extends GetView<GSTManagementController> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'customer_gstin_filing_summary'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -577,7 +584,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                 const SizedBox(height: 2),
                 Text(
                   'customer_gstin_subtitle'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
                 const SizedBox(height: 14),
 
@@ -587,9 +594,9 @@ class GSTManagementView extends GetView<GSTManagementController> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: kInputBg,
+                      color: p.cardInnerBg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF28283E)),
+                      border: Border.all(color: p.borderSubtle),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,8 +607,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                             children: [
                               Text(
                                 'no_customer_gstin_records'.tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'monospace',
@@ -610,7 +617,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                               const SizedBox(height: 4),
                               Text(
                                 'no_customer_gstin_desc'.tr,
-                                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                style: TextStyle(color: p.textMuted, fontSize: 11),
                               ),
                             ],
                           ),
@@ -618,14 +625,14 @@ class GSTManagementView extends GetView<GSTManagementController> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF064E3B).withValues(alpha: 0.5),
+                            color: p.greenPillBg,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                            border: Border.all(color: p.green.withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             'empty_period'.tr,
-                            style: const TextStyle(
-                              color: Color(0xFF34D399),
+                            style: TextStyle(
+                              color: p.greenText,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -646,9 +653,9 @@ class GSTManagementView extends GetView<GSTManagementController> {
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: kInputBg,
+                          color: p.cardInnerBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF28283E)),
+                          border: Border.all(color: p.borderSubtle),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -659,8 +666,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                 children: [
                                   Text(
                                     item.gstin,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       fontFamily: 'monospace',
@@ -669,23 +676,23 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                   const SizedBox(height: 4),
                                   RichText(
                                     text: TextSpan(
-                                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                      style: TextStyle(color: p.textMuted, fontSize: 11),
                                       children: [
                                         TextSpan(text: '${'billed_invoices_label'.tr} '),
                                         TextSpan(
                                           text: '${item.invoicesCount} ',
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                                         ),
                                         TextSpan(text: '· ${'taxable_value'.tr}: '),
                                         TextSpan(
                                           text: '${currencyFormatter.format(item.taxableAmount)} ',
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.bold),
                                         ),
                                         TextSpan(text: '· ${'total_tax'.tr}: '),
                                         TextSpan(
                                           text: currencyFormatter.format(item.totalTax),
-                                          style: const TextStyle(
-                                            color: Color(0xFF60A5FA),
+                                          style: TextStyle(
+                                            color: p.blueSoftText,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -698,14 +705,14 @@ class GSTManagementView extends GetView<GSTManagementController> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF064E3B).withValues(alpha: 0.5),
+                                color: p.greenPillBg,
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                                border: Border.all(color: p.green.withValues(alpha: 0.4)),
                               ),
                               child: Text(
                                 item.status.isNotEmpty ? item.status : 'status_recorded'.tr,
-                                style: const TextStyle(
-                                  color: Color(0xFF34D399),
+                                style: TextStyle(
+                                  color: p.greenText,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -728,7 +735,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // ==========================================
   // TAB 3: GST AMOUNTS & BREAKUP (5 BOXES + TABLE)
   // ==========================================
-  Widget _buildAmountsAndBreakupTab(GstSummaryModel summary, NumberFormat currencyFormatter) {
+  Widget _buildAmountsAndBreakupTab(FinPalette p, GstSummaryModel summary, NumberFormat currencyFormatter) {
     final breakup = summary.breakup;
 
     return SingleChildScrollView(
@@ -750,47 +757,52 @@ class GSTManagementView extends GetView<GSTManagementController> {
               children: [
                 // 1. Total Taxable Value
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'total_taxable_value'.tr,
                   value: currencyFormatter.format(summary.taxableValue),
                   sub: 'billed_outward_sales'.tr,
-                  valColor: Colors.white,
+                  valColor: p.textPrimary,
                 ),
 
                 // 2. GST Compensation Cess
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'gst_compensation_cess'.tr,
                   value: currencyFormatter.format(summary.compensationCess),
                   sub: 'statutory_cess_levy'.tr,
-                  valColor: const Color(0xFFFBBF24),
+                  valColor: p.amberText,
                 ),
 
                 // 3. Other Statutory Tax
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'other_statutory_tax'.tr,
                   value: currencyFormatter.format(summary.otherStatutoryTax),
                   sub: 'other_applicable_taxes'.tr,
-                  valColor: const Color(0xFF60A5FA),
+                  valColor: p.blueSoftText,
                 ),
 
                 // 4. Total GST Liability
                 _buildKpiCard(
+                  p: p,
                   width: cardWidth,
                   title: 'total_gst_liability'.tr,
                   value: currencyFormatter.format(summary.totalGst),
                   sub: 'aggregate_gst_liability'.tr,
-                  valColor: const Color(0xFFA78BFA),
+                  valColor: p.indigoSoftText,
                 ),
 
                 // 5. IGST
                 _buildKpiCard(
+                  p: p,
                   width: constraints.maxWidth,
                   title: 'igst'.tr,
                   value: currencyFormatter.format(summary.igst),
                   sub: 'integrated_gst_breakdowns'.tr,
-                  valColor: const Color(0xFF34D399),
+                  valColor: p.greenText,
                 ),
               ],
             );
@@ -802,17 +814,18 @@ class GSTManagementView extends GetView<GSTManagementController> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kCardBg,
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kBorderColor),
+              border: Border.all(color: p.cardBorder),
+              boxShadow: p.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'headwise_breakup'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -821,7 +834,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                 const SizedBox(height: 2),
                 Text(
                   'gst_head_sub'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                 ),
                 const SizedBox(height: 14),
 
@@ -832,7 +845,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                     alignment: Alignment.center,
                     child: Text(
                       'no_gst_breakup'.tr,
-                      style: const TextStyle(color: Colors.white38, fontSize: 12),
+                      style: TextStyle(color: p.textFaint, fontSize: 12),
                     ),
                   )
                 else
@@ -842,7 +855,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E30),
+                          color: p.badgeNeutralBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -851,21 +864,21 @@ class GSTManagementView extends GetView<GSTManagementController> {
                               flex: 3,
                               child: Text(
                                 'tax_head'.tr.toUpperCase(),
-                                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                             Expanded(
                               flex: 2,
                               child: Text(
                                 'rate'.tr.toUpperCase(),
-                                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                             Expanded(
                               flex: 3,
                               child: Text(
                                 'referenced_taxable_value'.tr.toUpperCase(),
-                                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                             Expanded(
@@ -873,7 +886,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
                               child: Text(
                                 'output_tax'.tr.toUpperCase(),
                                 textAlign: TextAlign.right,
-                                style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: p.textMuted, fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -892,9 +905,9 @@ class GSTManagementView extends GetView<GSTManagementController> {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
-                              color: kInputBg,
+                              color: p.cardInnerBg,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF28283E)),
+                              border: Border.all(color: p.borderSubtle),
                             ),
                             child: Row(
                               children: [
@@ -902,8 +915,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                   flex: 3,
                                   child: Text(
                                     row.taxHead,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -914,13 +927,13 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.3),
+                                      color: p.bluePillBg,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       row.rate,
-                                      style: const TextStyle(
-                                        color: Color(0xFF93C5FD),
+                                      style: TextStyle(
+                                        color: p.blueText,
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -931,8 +944,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                   flex: 3,
                                   child: Text(
                                     currencyFormatter.format(row.taxable),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: p.textSecondary,
                                       fontSize: 11,
                                       fontFamily: 'monospace',
                                     ),
@@ -943,8 +956,8 @@ class GSTManagementView extends GetView<GSTManagementController> {
                                   child: Text(
                                     currencyFormatter.format(row.amount),
                                     textAlign: TextAlign.right,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
                                       fontFamily: 'monospace',
@@ -971,6 +984,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
   // SHARED KPI & FIELD BUILDERS
   // ==========================================
   Widget _buildKpiCard({
+    required FinPalette p,
     required double width,
     required String title,
     required String value,
@@ -981,17 +995,18 @@ class GSTManagementView extends GetView<GSTManagementController> {
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title.toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white38,
+            style: TextStyle(
+              color: p.textFaint,
               fontSize: 9,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
@@ -1017,7 +1032,7 @@ class GSTManagementView extends GetView<GSTManagementController> {
           const SizedBox(height: 3),
           Text(
             sub,
-            style: const TextStyle(color: Colors.white54, fontSize: 10),
+            style: TextStyle(color: p.textMuted, fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1026,27 +1041,27 @@ class GSTManagementView extends GetView<GSTManagementController> {
     );
   }
 
-  Widget _buildConfigField(String label, String value, {bool isMono = false, Color? highlightColor}) {
+  Widget _buildConfigField(FinPalette p, String label, String value, {bool isMono = false, Color? highlightColor}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: kInputBg,
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF28283E)),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label.toUpperCase(),
-            style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textFaint, fontSize: 9, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 3),
           Text(
             value.isNotEmpty ? value : 'not_configured'.tr,
             style: TextStyle(
-              color: highlightColor ?? Colors.white,
+              color: highlightColor ?? p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
               fontFamily: isMono ? 'monospace' : null,

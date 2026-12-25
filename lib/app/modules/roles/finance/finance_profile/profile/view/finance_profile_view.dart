@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
+import 'package:vmovexa/app/theme/app_theme.dart';
+import 'package:vmovexa/app/theme/theme_controller.dart';
 import 'package:vmovexa/app/widgets/custom_button.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/finance_profile_controller.dart';
 
 class FinanceProfileView extends GetView<FinanceProfileController> {
   const FinanceProfileView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6366F1);
-  static const Color kBlue = Color(0xFF3B82F6);
-  static const Color kGreen = Color(0xFF10B981);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     final c = Get.isRegistered<FinanceProfileController>()
         ? Get.find<FinanceProfileController>()
         : Get.put(FinanceProfileController());
@@ -28,45 +24,45 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
     });
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(
                 () => controller.isLoading.value
-                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    ? Center(child: CircularProgressIndicator(color: p.purple))
                     : RefreshIndicator(
-                        color: kPurple,
-                        backgroundColor: kCardBg,
+                        color: p.purple,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           children: [
-                            _buildIdentityHeroCard(),
+                            _buildIdentityHeroCard(p),
                             const SizedBox(height: 14),
-                            _build3CoreStatPills(),
+                            _build3CoreStatPills(p),
                             const SizedBox(height: 22),
 
                       // Section 1: Account & Security (Admin Panel Mirror)
                       Text(
                         'account_security_caps'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      _buildMenuCard([
+                      _buildMenuCard(p, [
                         _MenuItem(
                           icon: Icons.person_outline,
-                          iconColor: const Color(0xFF60A5FA),
+                          iconColor: p.blueText,
                           title: 'personal_profile_settings'.tr,
                           subtitle: 'personal_profile_sub'.tr,
                           onTap: controller.onPersonalProfileSettingsTap,
@@ -74,51 +70,51 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                         ),
                         _MenuItem(
                           icon: Icons.lock_outline,
-                          iconColor: const Color(0xFFFBBF24),
+                          iconColor: p.amberText,
                           title: 'security_password'.tr,
                           subtitle: 'security_password_sub'.tr,
                           onTap: controller.onSecurityTap,
                         ),
                         _MenuItem(
                           icon: Icons.notifications_none_outlined,
-                          iconColor: const Color(0xFFA78BFA),
+                          iconColor: p.violetText,
                           title: 'notification_preferences'.tr,
                           subtitle: 'notification_preferences_sub'.tr,
                           onTap: controller.onNotificationSettingsTap,
                         ),
-                      ]),
+                      ], footerWidget: _buildThemeSwitchRow(p)),
 
                       const SizedBox(height: 22),
 
                       // Section 2: Helpdesk & Legal (Admin Panel Mirror)
                       Text(
                         'help_and_legal_caps'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      _buildMenuCard([
+                      _buildMenuCard(p, [
                         _MenuItem(
                           icon: Icons.headset_mic_outlined,
-                          iconColor: const Color(0xFF38BDF8),
+                          iconColor: p.cyanText,
                           title: 'help_support'.tr,
                           subtitle: 'helpdesk_gst_filing_sub'.tr,
                           onTap: controller.onHelpSupportTap,
                         ),
                         _MenuItem(
                           icon: Icons.shield_outlined,
-                          iconColor: const Color(0xFF34D399),
+                          iconColor: p.greenText,
                           title: 'privacy_policy'.tr,
                           subtitle: 'fin_security_compliance_sub'.tr,
                           onTap: controller.onPrivacyPolicyTap,
                         ),
                         _MenuItem(
                           icon: Icons.description_outlined,
-                          iconColor: const Color(0xFFF472B6),
+                          iconColor: p.pinkText,
                           title: 'terms_slas'.tr,
                           subtitle: 'commercial_sla_sub'.tr,
                           onTap: controller.onTermsTap,
@@ -135,25 +131,25 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.08),
+                            color: p.red.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.2)),
+                            border: Border.all(color: p.red.withValues(alpha: 0.2)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.logout, color: Color(0xFFEF4444), size: 18),
+                              Icon(Icons.logout, color: p.red, size: 18),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   'log_out'.tr,
-                                  style: const TextStyle(
-                                    color: Color(0xFFEF4444),
+                                  style: TextStyle(
+                                    color: p.red,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
-                              const Icon(Icons.chevron_right, color: Color(0xFFEF4444), size: 18),
+                              Icon(Icons.chevron_right, color: p.red, size: 18),
                             ],
                           ),
                         ),
@@ -171,7 +167,7 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
   }
 
   // 1. Header with Breadcrumb and Edit Profile custom gradient button
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -210,8 +206,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                     'profile_finance_account'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -222,7 +218,7 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                     'manage_finance_credentials'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: p.textFaint, fontSize: 11),
                   ),
                 ],
               ),
@@ -243,14 +239,15 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
   }
 
   // 2. Identity Hero Card (Avatar with network image & camera quick upload, Name, Role, Org, ID)
-  Widget _buildIdentityHeroCard() {
+  Widget _buildIdentityHeroCard(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -265,18 +262,18 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                   width: 62,
                   height: 62,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: p.btnMutedBg,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: kPurple.withValues(alpha: 0.5), width: 1.5),
+                    border: Border.all(color: p.purple.withValues(alpha: 0.5), width: 1.5),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: resolved.isNotEmpty
                       ? Image.network(
                           resolved,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _buildAvatarFallback(),
+                          errorBuilder: (_, _, _) => _buildAvatarFallback(p),
                         )
-                      : _buildAvatarFallback(),
+                      : _buildAvatarFallback(p),
                 );
               }),
               Positioned(
@@ -291,7 +288,7 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                         colors: [Color(0xFFB042FF), Color(0xFF6366F1)],
                       ),
                       shape: BoxShape.circle,
-                      border: Border.all(color: kCardBg, width: 2),
+                      border: Border.all(color: p.cardBg, width: 2),
                     ),
                     child: Obx(
                       () => controller.isUploadingAvatar.value
@@ -321,8 +318,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                       Flexible(
                         child: Text(
                           controller.fullName.value,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
@@ -334,14 +331,14 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: kIndigo.withValues(alpha: 0.2),
+                          color: p.indigoPillBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: kIndigo.withValues(alpha: 0.4)),
+                          border: Border.all(color: p.indigo.withValues(alpha: 0.4)),
                         ),
                         child: Text(
                           controller.roleLabel.value,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -352,15 +349,15 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
                   const SizedBox(height: 3),
                   Text(
                     controller.orgName.value,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: TextStyle(color: p.textLight70, fontSize: 12),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${'finance_id_label'.tr}: ${controller.financeId.value}',
-                    style: const TextStyle(
-                      color: Color(0xFF94A3B8),
+                    style: TextStyle(
+                      color: p.textSecondary,
                       fontSize: 11,
                       fontFamily: 'monospace',
                     ),
@@ -374,15 +371,15 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
     );
   }
 
-  Widget _buildAvatarFallback() {
+  Widget _buildAvatarFallback(FinPalette p) {
     return Container(
-      color: const Color(0xFF1E293B),
+      color: p.btnMutedBg,
       alignment: Alignment.center,
       child: Obx(
         () => Text(
           controller.initials.value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -392,31 +389,34 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
   }
 
   // 3. Core Stat Pills (Revenue, Invoices, Settled) from real GET /finance/kpis
-  Widget _build3CoreStatPills() {
+  Widget _build3CoreStatPills(FinPalette p) {
     return Obx(
       () => Row(
         children: [
           Expanded(
             child: _buildStatPill(
+              p,
               title: 'revenue_caps'.tr,
               value: controller.totalRevenue.value,
-              valueColor: Colors.white,
+              valueColor: p.textPrimary,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _buildStatPill(
+              p,
               title: 'invoices_caps'.tr,
               value: controller.invoiceCount.value,
-              valueColor: const Color(0xFF60A5FA),
+              valueColor: p.blueText,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _buildStatPill(
+              p,
               title: 'settled_caps'.tr,
               value: controller.settledCount.value,
-              valueColor: const Color(0xFF34D399),
+              valueColor: p.greenText,
             ),
           ),
         ],
@@ -424,7 +424,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
     );
   }
 
-  Widget _buildStatPill({
+  Widget _buildStatPill(
+    FinPalette p, {
     required String title,
     required String value,
     required Color valueColor,
@@ -432,9 +433,10 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -442,8 +444,8 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -468,94 +470,167 @@ class FinanceProfileView extends GetView<FinanceProfileController> {
   }
 
   // Generic menu container
-  Widget _buildMenuCard(List<_MenuItem> items) {
+  Widget _buildMenuCard(
+    FinPalette p,
+    List<_MenuItem> items, {
+    Widget? footerWidget,
+  }) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
-        children: List.generate(items.length, (index) {
-          final item = items[index];
-          final isLast = index == items.length - 1;
-          return Column(
-            children: [
-              InkWell(
-                onTap: item.onTap,
-                borderRadius: BorderRadius.circular(14),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: item.iconColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+        children: [
+          ...List.generate(items.length, (index) {
+            final item = items[index];
+            final isLast = index == items.length - 1 && footerWidget == null;
+            return Column(
+              children: [
+                InkWell(
+                  onTap: item.onTap,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: item.iconColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(item.icon, color: item.iconColor, size: 18),
                         ),
-                        child: Icon(item.icon, color: item.iconColor, size: 18),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: TextStyle(
+                                  color: p.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              item.subtitle,
-                              style: const TextStyle(
-                                color: Color(0xFF94A3B8),
-                                fontSize: 10.5,
+                              const SizedBox(height: 2),
+                              Text(
+                                item.subtitle,
+                                style: TextStyle(
+                                  color: p.textSecondary,
+                                  fontSize: 10.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (item.trailingText != null) ...[
-                        Text(
-                          item.trailingText!,
-                          style: TextStyle(
-                            color: item.iconColor,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 4),
-                      ] else ...[
-                        const Icon(
-                          Icons.chevron_right,
-                          color: Color(0xFF64748B),
-                          size: 16,
-                        ),
+                        if (item.trailingText != null) ...[
+                          Text(
+                            item.trailingText!,
+                            style: TextStyle(
+                              color: item.iconColor,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                        ] else ...[
+                          Icon(
+                            Icons.chevron_right,
+                            color: p.textMuted,
+                            size: 16,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              if (!isLast)
-                Divider(
-                  color: kBorder,
-                  height: 1,
-                  indent: 14,
-                  endIndent: 14,
-                ),
-            ],
-          );
-        }),
+                if (!isLast)
+                  Divider(
+                    color: p.border,
+                    height: 1,
+                    indent: 14,
+                    endIndent: 14,
+                  ),
+              ],
+            );
+          }),
+          ?footerWidget,
+        ],
       ),
     );
+  }
+
+  Widget _buildThemeSwitchRow(FinPalette p) {
+    return Obx(() {
+      final isDark = ThemeController.to.isDark;
+      return InkWell(
+        onTap: ThemeController.to.toggleTheme,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: (isDark ? p.amber : p.indigo).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                  color: isDark ? p.amberText : p.indigoText,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isDark ? 'Dark Mode' : 'Light Mode',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isDark
+                          ? 'Switch to light appearance'
+                          : 'Switch to dark appearance',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.textSecondary,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: isDark,
+                activeTrackColor: AppTheme.gradientBlue,
+                activeThumbColor: Colors.white,
+                onChanged: (_) => ThemeController.to.toggleTheme(),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }
 

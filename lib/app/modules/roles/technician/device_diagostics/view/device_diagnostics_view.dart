@@ -1,68 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/device_diagnostics_controller.dart';
 
 class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   const DeviceDiagnosticsView({super.key});
 
-  // Dark Theme Colors matching Admin Panel
-  static const Color kBg = Color(0xFF090A10);
-  static const Color kCardBg = Color(0xFF13141F);
-  static const Color kCardBorder = Color(0x1AFFFFFF);
-  static const Color kFieldBg = Color(0xFF1A1B28);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kEmerald = Color(0xFF10B981);
-  static const Color kEmeraldText = Color(0xFF34D399);
-  static const Color kEmeraldBg = Color(0x2610B981);
-  static const Color kAmber = Color(0xFFF59E0B);
-  static const Color kAmberText = Color(0xFFFBBF24);
-  static const Color kAmberBg = Color(0x26F59E0B);
-  static const Color kRed = Color(0xFFEF4444);
-  static const Color kRedText = Color(0xFFF87171);
-  static const Color kRedBg = Color(0x26EF4444);
-  static const Color kBlue = Color(0xFF3B82F6);
-  static const Color kBlueBg = Color(0x263B82F6);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bgDeep,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.selectedDevice.value == null) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: kPurple),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.purple),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
+                  color: p.purple,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.syncTelemetry,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
                     children: [
-                      _buildSearchAndDeviceSelector(),
+                      _buildSearchAndDeviceSelector(p),
                       const SizedBox(height: 16),
-                      _buildSelectedDeviceBanner(),
+                      _buildSelectedDeviceBanner(p),
                       const SizedBox(height: 18),
-                      _buildSubsystemMatrix(),
+                      _buildSubsystemMatrix(p),
                       const SizedBox(height: 18),
                       _buildRunDiagnosticsAction(),
                       const SizedBox(height: 18),
-                      _buildDiagnosticRoutineChecklist(),
+                      _buildDiagnosticRoutineChecklist(p),
                       const SizedBox(height: 20),
-                      _buildConsoleTerminalLogs(),
+                      _buildConsoleTerminalLogs(p),
                     ],
                   ),
                 );
@@ -77,7 +61,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 1. Header with Breadcrumb, Live Engine Badge, Sync & Manage Inventory
   // =====================================================================
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -86,23 +70,23 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           children: [
             GestureDetector(
               onTap: controller.onBackPressed,
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              child: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconSecondary, size: 16),
             ),
             const SizedBox(width: 8),
             Text(
               'technician'.tr,
-              style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w500),
+              style: TextStyle(color: p.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
             ),
-            const Text(
+            Text(
               '  /  ',
-              style: TextStyle(color: Colors.white24, fontSize: 12),
+              style: TextStyle(color: p.textFaint, fontSize: 12),
             ),
             Expanded(
               child: Text(
                 'device_gps_diagnostics_title'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -117,8 +101,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           children: [
             Text(
               'device_gps_diagnostics_title'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -127,9 +111,9 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: p.cyanPillBg,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: p.cyan.withValues(alpha: 0.35)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -137,15 +121,15 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                   Container(
                     width: 6,
                     height: 6,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF38BDF8),
+                    decoration: BoxDecoration(
+                      color: p.cyanText,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 5),
                   Text(
                     'live_telemetry_engine_badge'.tr,
-                    style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 10, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.cyanText, fontSize: 10, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -155,8 +139,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
         const SizedBox(height: 5),
         Text(
           'diagnostics_page_subtitle'.tr,
-          style: const TextStyle(
-            color: Colors.white54,
+          style: TextStyle(
+            color: p.textMuted,
             fontSize: 11.5,
             fontWeight: FontWeight.w400,
             height: 1.35,
@@ -184,31 +168,32 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                           decoration: BoxDecoration(
-                            color: kCardBg,
+                            color: p.cardHoverBg,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: hasDevice
-                                  ? const Color(0xFF34D399).withValues(alpha: 0.45)
-                                  : kCardBorder,
+                                  ? p.green.withValues(alpha: 0.45)
+                                  : p.cardBorder,
                             ),
+                            boxShadow: p.cardShadows,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               exporting
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 13,
                                       height: 13,
-                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF34D399)),
+                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: p.greenText),
                                     )
-                                  : const Icon(Icons.download_rounded, color: Color(0xFF34D399), size: 15),
+                                  : Icon(Icons.download_rounded, color: p.greenText, size: 15),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   exporting ? 'exporting_text'.tr : 'export_logs_btn'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ],
@@ -228,27 +213,28 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                           decoration: BoxDecoration(
-                            color: kCardBg,
+                            color: p.cardHoverBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: kCardBorder),
+                            border: Border.all(color: p.cardBorder),
+                            boxShadow: p.cardShadows,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               controller.isSyncing.value
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 13,
                                       height: 13,
-                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
+                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: p.iconSecondary),
                                     )
-                                  : const Icon(Icons.sync_rounded, color: Colors.white70, size: 15),
+                                  : Icon(Icons.sync_rounded, color: p.iconSecondary, size: 15),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   'sync_telemetry_btn'.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ],
@@ -303,13 +289,14 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 2. Search & Select Device Bar (with Filter Pills & Horizontal Selector)
   // =====================================================================
-  Widget _buildSearchAndDeviceSelector() {
+  Widget _buildSearchAndDeviceSelector(TechPalette p) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardHoverBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kCardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,22 +305,22 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           Container(
             height: 40,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kCardBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: Row(
               children: [
                 const SizedBox(width: 10),
-                const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                Icon(Icons.search_rounded, color: p.textSubtle, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     onChanged: (val) => controller.searchQuery.value = val,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(color: p.textPrimary, fontSize: 12),
                     decoration: InputDecoration(
                       hintText: 'search_box_mac_bus_ph'.tr,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                      hintStyle: TextStyle(color: p.textSubtle, fontSize: 11.5),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
@@ -343,7 +330,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                 Obx(() {
                   if (controller.searchQuery.value.isNotEmpty) {
                     return IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white38, size: 16),
+                      icon: Icon(Icons.close_rounded, color: p.textSubtle, size: 16),
                       onPressed: () => controller.searchQuery.value = '',
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -369,25 +356,25 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: pills.map((p) {
-                  final isSelected = active == p['id'];
+                children: pills.map((pill) {
+                  final isSelected = active == pill['id'];
                   return Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: InkWell(
-                      onTap: () => controller.statusFilter.value = p['id']!,
+                      onTap: () => controller.statusFilter.value = pill['id']!,
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           gradient: isSelected ? AppTheme.primaryGradient : null,
-                          color: isSelected ? null : kFieldBg,
+                          color: isSelected ? null : p.fieldBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: isSelected ? Colors.transparent : kCardBorder),
+                          border: Border.all(color: isSelected ? Colors.transparent : p.inputBorder),
                         ),
                         child: Text(
-                          p['label']!,
+                          pill['label']!,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white60,
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -410,8 +397,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       '${'select_target_device_header'.tr} (${controller.filteredDevices.length})',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textSubtle,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
@@ -423,7 +410,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     'click_to_switch_target'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: TextStyle(color: p.textSubtle, fontSize: 10),
                   ),
                 ],
               )),
@@ -438,13 +425,13 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: kFieldBg,
+                  color: p.fieldBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kCardBorder, style: BorderStyle.solid),
+                  border: Border.all(color: p.cardBorder, style: BorderStyle.solid),
                 ),
                 child: Text(
                   'no_edge_devices_match'.tr,
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  style: TextStyle(color: p.textSubtle, fontSize: 11),
                 ),
               );
             }
@@ -467,10 +454,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       width: 175,
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: isSelected ? kPurple.withValues(alpha: 0.15) : kFieldBg,
+                        color: isSelected ? p.purplePillBg : p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? kPurple : kCardBorder,
+                          color: isSelected ? p.purple : p.inputBorder,
                           width: isSelected ? 1.5 : 1.0,
                         ),
                       ),
@@ -484,7 +471,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                 width: 7,
                                 height: 7,
                                 decoration: BoxDecoration(
-                                  color: devOnline ? kEmerald : Colors.white38,
+                                  color: devOnline ? p.greenText : p.textSubtle,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -494,8 +481,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                   d.displayId,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     fontFamily: 'monospace',
@@ -505,13 +492,13 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: devOnline ? kEmeraldBg : const Color(0x1AFFFFFF),
+                                  color: devOnline ? p.greenPillBg : p.subtleOverlay,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   devOnline ? 'filter_online'.tr : 'filter_offline'.tr,
                                   style: TextStyle(
-                                    color: devOnline ? kEmeraldText : Colors.white54,
+                                    color: devOnline ? p.greenText : p.textMuted,
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -526,13 +513,13 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                 : 'unassigned_label'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white54, fontSize: 10),
+                            style: TextStyle(color: p.textMuted, fontSize: 10),
                           ),
                           Text(
                             d.mac.isNotEmpty ? '${'tech_mac_prefix'.tr}: ${d.mac}' : '${'tech_mac_prefix'.tr}: —',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontFamily: 'monospace'),
+                            style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontFamily: 'monospace'),
                           ),
                         ],
                       ),
@@ -550,7 +537,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 3. Selected Target Device Live Banner (with Ping Platform & Reboot)
   // =====================================================================
-  Widget _buildSelectedDeviceBanner() {
+  Widget _buildSelectedDeviceBanner(TechPalette p) {
     return Obx(() {
       final dev = controller.selectedDevice.value;
       if (dev == null) return const SizedBox.shrink();
@@ -560,18 +547,21 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF0F101A), Color(0xFF161826), Color(0xFF1E1B38)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: p.isDark
+              ? const LinearGradient(
+                  colors: [Color(0xFF0F101A), Color(0xFF161826), Color(0xFF1E1B38)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: p.isDark ? null : p.cardBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x336366F1)),
-          boxShadow: const [
+          border: Border.all(color: p.indigo.withValues(alpha: 0.25)),
+          boxShadow: [
             BoxShadow(
-              color: Color(0x1A6366F1),
+              color: p.indigo.withValues(alpha: 0.1),
               blurRadius: 12,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -579,7 +569,6 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Top Row: Tag, Box ID & Status Pill
-
             Row(
               children: [
                 Flexible(
@@ -590,18 +579,18 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       vertical: 2.5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0x263B82F6),
+                      color: p.bluePillBg,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: const Color(0x403B82F6),
+                        color: p.blue.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Text(
                       'target_edge_device_pill'.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF93C5FD),
+                      style: TextStyle(
+                        color: p.blueText,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -616,8 +605,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     dev.displayId,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                       fontFamily: 'monospace',
@@ -634,12 +623,12 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: isOnline ? kEmeraldBg : kRedBg,
+                      color: isOnline ? p.greenPillBg : p.redPillBg,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isOnline
-                            ? kEmerald.withValues(alpha: 0.4)
-                            : kRed.withValues(alpha: 0.4),
+                            ? p.green.withValues(alpha: 0.4)
+                            : p.red.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Row(
@@ -649,7 +638,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                           width: 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: isOnline ? kEmerald : kRed,
+                            color: isOnline ? p.greenText : p.redText,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -665,7 +654,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                             overflow: TextOverflow.ellipsis,
                             softWrap: false,
                             style: TextStyle(
-                              color: isOnline ? kEmeraldText : kRedText,
+                              color: isOnline ? p.greenText : p.redText,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                             ),
@@ -685,10 +674,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
               spacing: 12,
               runSpacing: 4,
               children: [
-                _buildBannerInfoItem('assigned_transit_label'.tr, dev.vehicleRegistration != '—' ? dev.vehicleRegistration : 'unassigned_label'.tr),
-                _buildBannerInfoItem('mac_colon_label'.tr, dev.mac.isNotEmpty ? dev.mac : '—'),
-                _buildBannerInfoItem('agent_colon_label'.tr, dev.agentVersion.isNotEmpty ? dev.agentVersion : '—'),
-                _buildBannerInfoItem('heartbeat_colon_label'.tr, controller.lastHeartbeatDiff.value, valueColor: kEmeraldText),
+                _buildBannerInfoItem(p, 'assigned_transit_label'.tr, dev.vehicleRegistration != '—' ? dev.vehicleRegistration : 'unassigned_label'.tr),
+                _buildBannerInfoItem(p, 'mac_colon_label'.tr, dev.mac.isNotEmpty ? dev.mac : '—'),
+                _buildBannerInfoItem(p, 'agent_colon_label'.tr, dev.agentVersion.isNotEmpty ? dev.agentVersion : '—'),
+                _buildBannerInfoItem(p, 'heartbeat_colon_label'.tr, controller.lastHeartbeatDiff.value, valueColor: p.greenText),
               ],
             ),
             const SizedBox(height: 14),
@@ -704,14 +693,14 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E2132),
+                        color: p.fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0x3338BDF8)),
+                        border: Border.all(color: p.cyan.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.speed_rounded, color: Color(0xFF38BDF8), size: 15),
+                          Icon(Icons.speed_rounded, color: p.cyanText, size: 15),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -720,7 +709,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                   : 'ping_platform_btn'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -738,24 +727,24 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0x26EF4444),
+                            color: p.redPillBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0x40EF4444)),
+                            border: Border.all(color: p.red.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               controller.isRebooting.value
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 13,
                                       height: 13,
-                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
+                                      child: CircularProgressIndicator(strokeWidth: 1.8, color: p.redText),
                                     )
-                                  : const Icon(Icons.restart_alt_rounded, color: Color(0xFFF87171), size: 15),
+                                  : Icon(Icons.restart_alt_rounded, color: p.redText, size: 15),
                               const SizedBox(width: 6),
                               Text(
                                 controller.isRebooting.value ? 'rebooting_btn'.tr : 'reboot_btn'.tr,
-                                style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 11, fontWeight: FontWeight.w700),
+                                style: TextStyle(color: p.redText, fontSize: 11, fontWeight: FontWeight.w700),
                               ),
                             ],
                           ),
@@ -770,16 +759,16 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
     });
   }
 
-  Widget _buildBannerInfoItem(String label, String value, {Color? valueColor}) {
+  Widget _buildBannerInfoItem(TechPalette p, String label, String value, {Color? valueColor}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
+        Text(label, style: TextStyle(color: p.textMuted, fontSize: 10.5)),
         const SizedBox(width: 4),
         Text(
           value,
           style: TextStyle(
-            color: valueColor ?? Colors.white,
+            color: valueColor ?? p.textPrimary,
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
             fontFamily: value.contains(':') ? 'monospace' : null,
@@ -792,13 +781,12 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 4. Live Configuration & Subsystem Diagnostics Matrix (3 Cards)
   // =====================================================================
-  Widget _buildSubsystemMatrix() {
+  Widget _buildSubsystemMatrix(TechPalette p) {
     return Obx(() {
       final tele = controller.telemetry.value;
       final dev = controller.selectedDevice.value;
       final isOnline = controller.isOnline;
 
-      // Card 1 GPS Data
       // Card 1 GPS Data (with 30s staleness guard matching TechDiagnosticsPage.jsx)
       final gps = controller.latestGps.value;
       final hasGpsFix = controller.isGpsFixFresh;
@@ -831,34 +819,39 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
         children: [
           // Subsystem Card 1: GNSS / GPS Subsystem (Emerald Accent)
           _buildSubsystemCard(
+            p: p,
             title: 'gnss_gps_subsystem_title'.tr,
             subtitle: 'serial_port_dev_ttyusb0'.tr,
             icon: Icons.gps_fixed_rounded,
             gradientColors: const [Color(0xFF10B981), Color(0xFF14B8A6)],
             statusBadge: _buildMiniStatusBadge(
               label: gpsStatusLabel,
-              color: hasGpsFix ? kEmeraldText : (gpsDisconnected ? kRedText : kAmberText),
-              bgColor: hasGpsFix ? kEmeraldBg : (gpsDisconnected ? kRedBg : kAmberBg),
-              borderColor: hasGpsFix ? kEmerald : (gpsDisconnected ? kRed : kAmber),
+              color: hasGpsFix ? p.greenText : (gpsDisconnected ? p.redText : p.amberText),
+              bgColor: hasGpsFix ? p.greenPillBg : (gpsDisconnected ? p.redPillBg : p.amberPillBg),
+              borderColor: hasGpsFix ? p.green : (gpsDisconnected ? p.red : p.amber),
             ),
             metrics: [
               _buildMetricItem(
+                p: p,
                 label: 'satellites_locked_label'.tr,
                 value: '$satsVal ${'satellites_count_text'.tr}',
-                valueColor: hasGpsFix ? kEmeraldText : Colors.white70,
+                valueColor: hasGpsFix ? p.greenText : p.textBody,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'hardware_interface_label'.tr,
                 value: gpsDisconnected ? 'gps_serial_disconnected'.tr : '/dev/ttyUSB0 (NMEA)',
                 isMonospace: true,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'coordinates_label'.tr,
                 value: coordsText,
                 isMonospace: true,
                 onCopy: hasGpsFix ? () => controller.copyCoordinates(coordsText) : null,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'speed_heading_label'.tr,
                 value: speedHeadingText,
               ),
@@ -868,38 +861,43 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
 
           // Subsystem Card 2: Core RK3588 Health (Blue Accent)
           _buildSubsystemCard(
+            p: p,
             title: 'core_rk3588_health_title'.tr,
             subtitle: 'thermals_cpu_ram_desc'.tr,
             icon: Icons.memory_rounded,
             gradientColors: const [Color(0xFF3B82F6), Color(0xFF6366F1)],
             statusBadge: _buildMiniStatusBadge(
               label: hasTelemetry ? 'active_badge'.tr : 'no_data_badge'.tr,
-              color: hasTelemetry ? kEmeraldText : Colors.white54,
-              bgColor: hasTelemetry ? kEmeraldBg : const Color(0x1AFFFFFF),
-              borderColor: hasTelemetry ? kEmerald : const Color(0x33FFFFFF),
+              color: hasTelemetry ? p.greenText : p.textMuted,
+              bgColor: hasTelemetry ? p.greenPillBg : p.subtleOverlay,
+              borderColor: hasTelemetry ? p.green : p.subtleBorder,
             ),
             metrics: [
               _buildMetricItem(
+                p: p,
                 label: 'soc_temp_label'.tr,
                 value: tele?.socTemp ?? '—',
-                valueColor: hasTelemetry ? kEmeraldText : Colors.white54,
+                valueColor: hasTelemetry ? p.greenText : p.textMuted,
               ),
               _buildProgressMetricItem(
+                p: p,
                 label: 'cpu_usage_label'.tr,
                 valueStr: tele?.cpuUsage ?? '—',
                 progress: cpuPct > 0 ? (cpuPct / 100.0).clamp(0.0, 1.0) : 0.0,
-                progressColor: const Color(0xFF38BDF8),
+                progressColor: p.cyanText,
               ),
               _buildProgressMetricItem(
+                p: p,
                 label: 'ram_consumption_label'.tr,
                 valueStr: tele?.ramUsage ?? '—',
                 progress: ramPct > 0 ? (ramPct / 100.0).clamp(0.0, 1.0) : 0.0,
-                progressColor: const Color(0xFF818CF8),
+                progressColor: p.indigoText,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'storage_free_label'.tr,
                 value: tele?.storageFree ?? '—',
-                valueColor: kEmeraldText,
+                valueColor: p.greenText,
               ),
             ],
           ),
@@ -907,33 +905,38 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
 
           // Subsystem Card 3: MQTT Telemetry Bus & Network (Amber Accent)
           _buildSubsystemCard(
+            p: p,
             title: 'mqtt_telemetry_bus_title'.tr,
             subtitle: 'tcp_broker_port_1883'.tr,
             icon: Icons.sensors_rounded,
             gradientColors: const [Color(0xFFF59E0B), Color(0xFFEA580C)],
             statusBadge: _buildMiniStatusBadge(
               label: isOnline ? 'filter_online'.tr : 'filter_offline'.tr,
-              color: isOnline ? kEmeraldText : Colors.white54,
-              bgColor: isOnline ? kEmeraldBg : const Color(0x1AFFFFFF),
-              borderColor: isOnline ? kEmerald : const Color(0x33FFFFFF),
+              color: isOnline ? p.greenText : p.textMuted,
+              bgColor: isOnline ? p.greenPillBg : p.subtleOverlay,
+              borderColor: isOnline ? p.green : p.subtleBorder,
             ),
             metrics: [
               _buildMetricItem(
+                p: p,
                 label: 'broker_port_label'.tr,
                 value: '127.0.0.1:1883',
                 isMonospace: true,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'live_latency_label'.tr,
                 value: brokerLatency != null ? '$brokerLatency ${'ms_unit'.tr}' : '—',
-                valueColor: brokerLatency != null ? kEmeraldText : Colors.white70,
+                valueColor: brokerLatency != null ? p.greenText : p.textBody,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'location_topic_label'.tr,
                 value: 'vehicle/$boxId/location',
                 isMonospace: true,
               ),
               _buildMetricItem(
+                p: p,
                 label: 'health_topic_label'.tr,
                 value: 'vehicle/$boxId/health',
                 isMonospace: true,
@@ -946,6 +949,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   }
 
   Widget _buildSubsystemCard({
+    required TechPalette p,
     required String title,
     required String subtitle,
     required IconData icon,
@@ -956,9 +960,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardHoverBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kCardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -986,8 +991,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.3,
@@ -997,7 +1002,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                             subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white38, fontSize: 10),
+                            style: TextStyle(color: p.textSubtle, fontSize: 10),
                           ),
                         ],
                       ),
@@ -1015,9 +1020,9 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           Container(
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: const Color(0xFF1B1B26),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0x0FFFFFFF)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: Column(
               children: List.generate(metrics.length, (index) {
@@ -1055,6 +1060,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
 
 
   Widget _buildMetricItem({
+    required TechPalette p,
     required String label,
     required String value,
     Color? valueColor,
@@ -1069,8 +1075,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 11,
             ),
           ),
@@ -1088,7 +1094,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    color: valueColor ?? Colors.white,
+                    color: valueColor ?? p.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     fontFamily: isMonospace ? 'monospace' : null,
@@ -1099,9 +1105,9 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                 const SizedBox(width: 4),
                 GestureDetector(
                   onTap: onCopy,
-                  child: const Icon(
+                  child: Icon(
                     Icons.copy_rounded,
-                    color: Colors.white38,
+                    color: p.textSubtle,
                     size: 12,
                   ),
                 ),
@@ -1115,6 +1121,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
 
 
   Widget _buildProgressMetricItem({
+    required TechPalette p,
     required String label,
     required String valueStr,
     required double progress,
@@ -1131,7 +1138,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: p.textMuted, fontSize: 11),
               ),
             ),
             const SizedBox(width: 8),
@@ -1139,7 +1146,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
               valueStr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+              style: TextStyle(color: p.textPrimary, fontSize: 11, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -1150,7 +1157,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 4,
-              backgroundColor: const Color(0xFF282A3A),
+              backgroundColor: p.elevatedBg,
               valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             ),
           ),
@@ -1223,7 +1230,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 6. Diagnostic Routine Live Checklist & Assessment Result Card
   // =====================================================================
-  Widget _buildDiagnosticRoutineChecklist() {
+  Widget _buildDiagnosticRoutineChecklist(TechPalette p) {
     return Obx(() {
       final isRunning = controller.isRunning.value;
       final steps = controller.diagnosticSteps;
@@ -1234,9 +1241,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardHoverBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kCardBorder),
+          border: Border.all(color: p.cardBorder),
+          boxShadow: p.cardShadows,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1254,8 +1262,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                           Flexible(
                             child: Text(
                               'diag_routine_checklist_title'.tr,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1267,9 +1275,9 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                               label: result.status == 'PASSED'
                                   ? 'status_passed_badge'.tr
                                   : 'status_check_required_badge'.tr,
-                              color: result.status == 'PASSED' ? kEmeraldText : kAmberText,
-                              bgColor: result.status == 'PASSED' ? kEmeraldBg : kAmberBg,
-                              borderColor: result.status == 'PASSED' ? kEmerald : kAmber,
+                              color: result.status == 'PASSED' ? p.greenText : p.amberText,
+                              bgColor: result.status == 'PASSED' ? p.greenPillBg : p.amberPillBg,
+                              borderColor: result.status == 'PASSED' ? p.green : p.amber,
                             ),
                           ],
                         ],
@@ -1277,7 +1285,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       const SizedBox(height: 3),
                       Text(
                         'diag_routine_checklist_desc'.tr,
-                        style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                        style: TextStyle(color: p.textMuted, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -1292,17 +1300,17 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
               final isWarning = step.status == 'warning';
               final isRunningStep = step.status == 'running';
 
-              Color itemBorder = kCardBorder;
-              Color itemBg = kFieldBg;
+              Color itemBorder = p.inputBorder;
+              Color itemBg = p.fieldBg;
               if (isPass) {
-                itemBorder = const Color(0x3310B981);
-                itemBg = const Color(0x1410B981);
+                itemBorder = p.green.withValues(alpha: 0.25);
+                itemBg = p.green.withValues(alpha: 0.08);
               } else if (isWarning) {
-                itemBorder = const Color(0x33F59E0B);
-                itemBg = const Color(0x14F59E0B);
+                itemBorder = p.amber.withValues(alpha: 0.25);
+                itemBg = p.amber.withValues(alpha: 0.08);
               } else if (isRunningStep) {
-                itemBorder = const Color(0x333B82F6);
-                itemBg = const Color(0x143B82F6);
+                itemBorder = p.blue.withValues(alpha: 0.25);
+                itemBg = p.blue.withValues(alpha: 0.08);
               }
 
               return Container(
@@ -1321,8 +1329,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       height: 24,
                       decoration: BoxDecoration(
                         color: isPass
-                            ? kEmerald
-                            : (isWarning ? kAmber : (isRunningStep ? kBlue : const Color(0xFF2E3048))),
+                            ? p.green
+                            : (isWarning ? p.amber : (isRunningStep ? p.blue : p.elevatedBg)),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       alignment: Alignment.center,
@@ -1338,7 +1346,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                     )
                                   : Text(
                                       '${step.id}',
-                                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700),
+                                      style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w700),
                                     ),
                     ),
                     const SizedBox(width: 10),
@@ -1350,12 +1358,12 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         children: [
                           Text(
                             step.nameKey.tr,
-                            style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 1),
                           Text(
                             step.detail,
-                            style: const TextStyle(color: Colors.white54, fontSize: 10),
+                            style: TextStyle(color: p.textMuted, fontSize: 10),
                           ),
                         ],
                       ),
@@ -1373,8 +1381,8 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                   : 'status_pending_badge'.tr,
                       style: TextStyle(
                         color: isPass
-                            ? kEmeraldText
-                            : (isWarning ? kAmberText : (isRunningStep ? const Color(0xFF60A5FA) : Colors.white38)),
+                            ? p.greenText
+                            : (isWarning ? p.amberText : (isRunningStep ? p.blueText : p.textSubtle)),
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                         fontFamily: 'monospace',
@@ -1391,10 +1399,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: result.status == 'PASSED' ? const Color(0x1F10B981) : const Color(0x1FF59E0B),
+                  color: result.status == 'PASSED' ? p.greenPillBg : p.amberPillBg,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: result.status == 'PASSED' ? const Color(0x4D10B981) : const Color(0x4DF59E0B),
+                    color: (result.status == 'PASSED' ? p.green : p.amber).withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
@@ -1402,7 +1410,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                   children: [
                     Icon(
                       result.status == 'PASSED' ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                      color: result.status == 'PASSED' ? kEmeraldText : kAmberText,
+                      color: result.status == 'PASSED' ? p.greenText : p.amberText,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
@@ -1413,7 +1421,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                           Text(
                             'real_diag_assessment_label'.tr,
                             style: TextStyle(
-                              color: result.status == 'PASSED' ? kEmeraldText : kAmberText,
+                              color: result.status == 'PASSED' ? p.greenText : p.amberText,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                             ),
@@ -1421,12 +1429,12 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                           const SizedBox(height: 2),
                           Text(
                             result.summary,
-                            style: const TextStyle(color: Colors.white70, fontSize: 11),
+                            style: TextStyle(color: p.textBody, fontSize: 11),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${'diag_completed_label'.tr} ${result.timestamp}',
-                            style: const TextStyle(color: Colors.white38, fontSize: 10),
+                            style: TextStyle(color: p.textSubtle, fontSize: 10),
                           ),
                         ],
                       ),
@@ -1444,19 +1452,13 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   // =====================================================================
   // 7. Real-Time Telemetry & GPS Logs Console Terminal
   // =====================================================================
-  Widget _buildConsoleTerminalLogs() {
+  Widget _buildConsoleTerminalLogs(TechPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF07080D),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1464,10 +1466,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           // Terminal Header with Controls
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: Color(0xFF10121C),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-              border: Border(bottom: BorderSide(color: Color(0x1AFFFFFF))),
+            decoration: BoxDecoration(
+              color: p.cardBg,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+              border: Border(bottom: BorderSide(color: p.divider)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1482,10 +1484,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isStreaming ? kEmeraldBg : kAmberBg,
+                          color: isStreaming ? p.greenPillBg : p.amberPillBg,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isStreaming ? kEmerald.withValues(alpha: 0.4) : kAmber.withValues(alpha: 0.4),
+                            color: isStreaming ? p.green.withValues(alpha: 0.4) : p.amber.withValues(alpha: 0.4),
                           ),
                         ),
                         child: Row(
@@ -1495,7 +1497,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                               width: 6,
                               height: 6,
                               decoration: BoxDecoration(
-                                color: isStreaming ? kEmerald : kAmber,
+                                color: isStreaming ? p.greenText : p.amberText,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -1505,7 +1507,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                                   ? 'console_live_telemetry_stream'.tr
                                   : 'console_stream_paused'.tr,
                               style: TextStyle(
-                                color: isStreaming ? kEmeraldText : kAmberText,
+                                color: isStreaming ? p.greenText : p.amberText,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                                 fontFamily: 'monospace',
@@ -1517,7 +1519,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       const SizedBox(width: 8),
                       Text(
                         '($count)',
-                        style: const TextStyle(color: Colors.white38, fontSize: 10, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textSubtle, fontSize: 10, fontFamily: 'monospace'),
                       ),
                     ],
                   );
@@ -1544,16 +1546,16 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                               decoration: BoxDecoration(
                                 gradient: isSelected ? AppTheme.primaryGradient : null,
-                                color: isSelected ? null : const Color(0xFF1E2130),
+                                color: isSelected ? null : p.fieldBg,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: isSelected ? Colors.transparent : const Color(0x1AFFFFFF),
+                                  color: isSelected ? Colors.transparent : p.inputBorder,
                                 ),
                               ),
                               child: Text(
                                 TechnicianL10n.displayDiagTab(tab),
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.white60,
+                                  color: isSelected ? Colors.white : p.textSecondary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   fontFamily: 'monospace',
@@ -1569,7 +1571,6 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                 const SizedBox(height: 8),
 
                 // Controls Row: Search Input + AutoScroll + Pause + Clear + Copy
-
                 Row(
                   children: [
                     // Search input
@@ -1578,23 +1579,21 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         height: 30,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF181B28),
+                          color: p.fieldBg,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0x1AFFFFFF),
-                          ),
+                          border: Border.all(color: p.inputBorder),
                         ),
                         child: TextField(
                           onChanged: (val) => controller.logSearch.value = val,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 11,
                             fontFamily: 'monospace',
                           ),
                           decoration: InputDecoration(
                             hintText: 'filter_logs_input_ph'.tr,
-                            hintStyle: const TextStyle(
-                              color: Colors.white38,
+                            hintStyle: TextStyle(
+                              color: p.textSubtle,
                               fontSize: 10,
                               fontFamily: 'monospace',
                             ),
@@ -1612,6 +1611,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     Flexible(
                       child: Obx(
                             () => _buildTerminalMiniButton(
+                          p: p,
                           label:
                           '${'auto_scroll_toggle'.tr} ${controller.autoScroll.value ? "on_caps".tr : "off_caps".tr}',
                           isActive: controller.autoScroll.value,
@@ -1626,6 +1626,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     Flexible(
                       child: Obx(
                             () => _buildTerminalMiniButton(
+                          p: p,
                           label: controller.isLiveStreaming.value
                               ? 'pause_btn'.tr
                               : 'resume_btn'.tr,
@@ -1639,6 +1640,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     // Clear button
                     Flexible(
                       child: _buildTerminalMiniButton(
+                        p: p,
                         label: 'clear_btn'.tr,
                         onTap: controller.clearLogs,
                       ),
@@ -1649,6 +1651,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                     // Copy button
                     Flexible(
                       child: _buildTerminalMiniButton(
+                        p: p,
                         label: 'copy_btn'.tr,
                         isGradient: true,
                         onTap: controller.copyLogs,
@@ -1664,7 +1667,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
           Container(
             height: 190,
             padding: const EdgeInsets.all(12),
-            color: const Color(0xFF07080D),
+            color: p.inputBg,
             child: Obx(() {
               final logs = controller.filteredLogs;
 
@@ -1673,17 +1676,17 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.speed_rounded, color: Colors.white24, size: 28),
+                      Icon(Icons.speed_rounded, color: p.textFaint, size: 28),
                       const SizedBox(height: 6),
                       Text(
                         'listening_for_telemetry_msg'.tr,
-                        style: const TextStyle(color: Colors.white38, fontSize: 11, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textSubtle, fontSize: 11, fontFamily: 'monospace'),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'mqtt_broker_socket_active_msg'.tr,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white24, fontSize: 9.5, fontFamily: 'monospace'),
+                        style: TextStyle(color: p.textFaint, fontSize: 9.5, fontFamily: 'monospace'),
                       ),
                     ],
                   ),
@@ -1703,7 +1706,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       children: [
                         Text(
                           '[${log.time}]',
-                          style: const TextStyle(color: Colors.white38, fontSize: 10, fontFamily: 'monospace'),
+                          style: TextStyle(color: p.textSubtle, fontSize: 10, fontFamily: 'monospace'),
                         ),
                         const SizedBox(width: 6),
                         Container(
@@ -1727,7 +1730,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                         Expanded(
                           child: Text(
                             log.message,
-                            style: const TextStyle(color: Colors.white70, fontSize: 10, fontFamily: 'monospace'),
+                            style: TextStyle(color: p.textBody, fontSize: 10, fontFamily: 'monospace'),
                           ),
                         ),
                       ],
@@ -1745,10 +1748,10 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: const BoxDecoration(
-                color: Color(0xFF0F111A),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
-                border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
+              decoration: BoxDecoration(
+                color: p.cardBg,
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(14)),
+                border: Border(top: BorderSide(color: p.divider)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1758,13 +1761,13 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
                       '${'transport_tcp_1883_info'.tr} · ${'target_box_info'.tr} ${dev?.displayId ?? "—"} · ${'port_dev_ttyusb0_info'.tr}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontFamily: 'monospace'),
+                      style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontFamily: 'monospace'),
                     ),
                   ),
                   Text(
                     '${'status_colon_info'.tr} ${isOnline ? 'online_telemetry_active_info'.tr : 'filter_offline'.tr}',
                     style: TextStyle(
-                      color: isOnline ? kEmeraldText : Colors.white38,
+                      color: isOnline ? p.greenText : p.textSubtle,
                       fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                       fontFamily: 'monospace',
@@ -1780,6 +1783,7 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
   }
 
   Widget _buildTerminalMiniButton({
+    required TechPalette p,
     required String label,
     required VoidCallback onTap,
     bool isActive = false,
@@ -1794,16 +1798,16 @@ class DeviceDiagnosticsView extends GetView<DeviceDiagnosticsController> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           gradient: isGradient ? AppTheme.primaryGradient : null,
-          color: isGradient ? null : (isActive ? const Color(0x3310B981) : const Color(0xFF1E2130)),
+          color: isGradient ? null : (isActive ? p.greenPillBg : p.fieldBg),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isActive ? kEmerald : const Color(0x1AFFFFFF),
+            color: isActive ? p.green : p.inputBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isActive ? kEmeraldText : Colors.white70,
+            color: isGradient ? Colors.white : (isActive ? p.greenText : p.textBody),
             fontSize: 9.5,
             fontWeight: FontWeight.w700,
             fontFamily: 'monospace',

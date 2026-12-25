@@ -4,48 +4,49 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/controller/invoice_controller.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/view/invoice_list_item.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 
 class InvoiceView extends GetView<InvoiceController> {
   const InvoiceView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primaryButtonBlue),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.blue),
                   );
                 }
                 return RefreshIndicator(
-                  color: AppColors.primaryButtonBlue,
-                  backgroundColor: AppColors.cardBg,
+                  color: p.blue,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.refreshInvoices,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     children: [
-                      _buildStatusTabs(),
+                      _buildStatusTabs(p),
                       const SizedBox(height: 12),
-                      _buildSearchBar(),
+                      _buildSearchBar(p),
                       const SizedBox(height: 10),
-                      _buildTypeAndSortRow(),
+                      _buildTypeAndSortRow(p),
                       const SizedBox(height: 14),
-                      _buildListHeader(),
+                      _buildListHeader(p),
                       const SizedBox(height: 10),
-                      _buildInvoiceList(),
+                      _buildInvoiceList(p),
                       const SizedBox(height: 12),
-                      _buildPagination(),
+                      _buildPagination(p),
                     ],
                   ),
                 );
@@ -58,7 +59,7 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Header (Exact Parity with InvoicesListPage.jsx) ----------------
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -66,18 +67,18 @@ class InvoiceView extends GetView<InvoiceController> {
           children: [
             Text(
               'finance_portal_breadcrumb'.tr,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+              style: TextStyle(color: p.textMuted, fontSize: 11),
             ),
             const SizedBox(width: 4),
-            const Text(
+            Text(
               '›',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: p.textMuted, fontSize: 12),
             ),
             const SizedBox(width: 4),
             Text(
               'tax_invoices'.tr,
-              style: const TextStyle(
-                color: Color(0xFF60A5FA),
+              style: TextStyle(
+                color: p.blueText,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -86,12 +87,12 @@ class InvoiceView extends GetView<InvoiceController> {
             Obx(() => IconButton(
                   onPressed: controller.isRefreshing.value ? null : controller.refreshInvoices,
                   icon: controller.isRefreshing.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.iconSecondary),
                         )
-                      : const Icon(Icons.refresh, color: Colors.white70, size: 18),
+                      : Icon(Icons.refresh, color: p.iconSecondary, size: 18),
                   tooltip: 'refresh_invoices'.tr,
                 )),
           ],
@@ -100,7 +101,7 @@ class InvoiceView extends GetView<InvoiceController> {
         Text(
           'tax_invoices_billing'.tr,
           style: GoogleFonts.raleway(
-            color: AppColors.textPrimary,
+            color: p.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -110,7 +111,7 @@ class InvoiceView extends GetView<InvoiceController> {
         Text(
           'issue_gst_invoices_sub'.tr,
           style: GoogleFonts.raleway(
-            color: AppColors.textSecondary,
+            color: p.textSecondary,
             fontSize: 11.5,
           ),
         ),
@@ -119,7 +120,7 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Status Filter Tabs (All, Paid, Pending, Overdue) ----------------
-  Widget _buildStatusTabs() {
+  Widget _buildStatusTabs(FinPalette p) {
     return Obx(() {
       final tabs = [
         {'id': 'all', 'label': 'all_tab'.tr, 'count': controller.totalCount.value},
@@ -145,10 +146,10 @@ class InvoiceView extends GetView<InvoiceController> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : AppColors.cardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : AppColors.cardBorder,
+                      color: isSelected ? Colors.transparent : p.cardBorder,
                     ),
                     boxShadow: isSelected
                         ? [
@@ -158,7 +159,7 @@ class InvoiceView extends GetView<InvoiceController> {
                               offset: const Offset(0, 2),
                             ),
                           ]
-                        : null,
+                        : p.cardShadows,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -166,7 +167,7 @@ class InvoiceView extends GetView<InvoiceController> {
                       Text(
                         label,
                         style: GoogleFonts.raleway(
-                          color: isSelected ? Colors.white : AppColors.textSecondary,
+                          color: isSelected ? Colors.white : p.textSecondary,
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -177,13 +178,13 @@ class InvoiceView extends GetView<InvoiceController> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? Colors.white.withValues(alpha: 0.25)
-                              : const Color(0x33FFFFFF),
+                              : p.badgeNeutralBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           '$count',
                           style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.textMuted,
+                            color: isSelected ? Colors.white : p.textPrimary,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -201,24 +202,24 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Search Bar ----------------
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(FinPalette p) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.inputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: p.inputBorder),
       ),
       child: TextField(
         controller: controller.searchController,
         onChanged: controller.onSearchChanged,
-        style: GoogleFonts.raleway(color: AppColors.textPrimary, fontSize: 13),
+        style: GoogleFonts.raleway(color: p.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: 'search_invoices_hint'.tr,
           hintStyle: GoogleFonts.raleway(
-            color: AppColors.textMuted,
+            color: p.textMuted,
             fontSize: 12.5,
           ),
-          prefixIcon: const Icon(Icons.search, color: AppColors.textMuted, size: 18),
+          prefixIcon: Icon(Icons.search, color: p.textMuted, size: 18),
           suffixIcon: Obx(() {
             if (controller.searchQuery.value.isNotEmpty) {
               return IconButton(
@@ -226,7 +227,7 @@ class InvoiceView extends GetView<InvoiceController> {
                   controller.searchController.clear();
                   controller.onSearchChanged('');
                 },
-                icon: const Icon(Icons.clear, color: AppColors.textMuted, size: 16),
+                icon: Icon(Icons.clear, color: p.textMuted, size: 16),
               );
             }
             return const SizedBox.shrink();
@@ -239,7 +240,7 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Type & Sort Dropdowns (InvoicesListPage.jsx parity) ----------------
-  Widget _buildTypeAndSortRow() {
+  Widget _buildTypeAndSortRow(FinPalette p) {
     return Obx(() {
       return Row(
         children: [
@@ -248,17 +249,17 @@ class InvoiceView extends GetView<InvoiceController> {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.inputBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: controller.typeFilter.value,
                   isExpanded: true,
-                  dropdownColor: AppColors.cardBg,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textMuted, size: 18),
-                  style: GoogleFonts.raleway(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.keyboard_arrow_down, color: p.textMuted, size: 18),
+                  style: GoogleFonts.raleway(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   items: [
                     DropdownMenuItem(value: 'all', child: Text('all_invoice_types'.tr, overflow: TextOverflow.ellipsis)),
                     ...controller.availableTypes.map(
@@ -281,17 +282,17 @@ class InvoiceView extends GetView<InvoiceController> {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: AppColors.inputBg,
+                color: p.inputBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.inputBorder),
+                border: Border.all(color: p.inputBorder),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: controller.sortBy.value,
                   isExpanded: true,
-                  dropdownColor: AppColors.cardBg,
-                  icon: const Icon(Icons.sort_rounded, color: AppColors.textMuted, size: 18),
-                  style: GoogleFonts.raleway(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+                  dropdownColor: p.cardBg,
+                  icon: Icon(Icons.sort_rounded, color: p.textMuted, size: 18),
+                  style: GoogleFonts.raleway(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                   items: [
                     DropdownMenuItem(value: 'newest', child: Text('sort_newest'.tr, overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(value: 'oldest', child: Text('sort_oldest'.tr, overflow: TextOverflow.ellipsis)),
@@ -313,14 +314,14 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- List Header ----------------
-  Widget _buildListHeader() {
+  Widget _buildListHeader(FinPalette p) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Obx(() => Text(
               '${'invoices_count_title'.tr} (${controller.totalItems.value > 0 ? controller.totalItems.value : controller.filteredInvoices.length})',
               style: GoogleFonts.raleway(
-                color: AppColors.textPrimary,
+                color: p.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -330,26 +331,27 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Invoice List / Empty State ----------------
-  Widget _buildInvoiceList() {
+  Widget _buildInvoiceList(FinPalette p) {
     return Obx(() {
       final items = controller.pagedInvoices;
       if (items.isEmpty) {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: p.cardBorder),
+            boxShadow: p.cardShadows,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.receipt_long_outlined, size: 42, color: AppColors.textMuted),
+              Icon(Icons.receipt_long_outlined, size: 42, color: p.textMuted),
               const SizedBox(height: 10),
               Text(
                 'no_invoices_found'.tr,
                 style: GoogleFonts.raleway(
-                  color: AppColors.textPrimary,
+                  color: p.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -359,7 +361,7 @@ class InvoiceView extends GetView<InvoiceController> {
                 'no_invoices_sub'.tr,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.raleway(
-                  color: AppColors.textMuted,
+                  color: p.textMuted,
                   fontSize: 12,
                 ),
               ),
@@ -381,7 +383,7 @@ class InvoiceView extends GetView<InvoiceController> {
   }
 
   // ---------------- Pagination ----------------
-  Widget _buildPagination() {
+  Widget _buildPagination(FinPalette p) {
     return Obx(() {
       if (controller.totalPages.value <= 1) return const SizedBox.shrink();
 
@@ -406,8 +408,8 @@ class InvoiceView extends GetView<InvoiceController> {
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: controller.currentPage.value > 1
-                      ? AppColors.textSecondary
-                      : AppColors.textMuted,
+                      ? p.textSecondary
+                      : p.textMuted,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
               ),
@@ -417,7 +419,7 @@ class InvoiceView extends GetView<InvoiceController> {
               child: Text(
                 '${'page_x_of_y'.tr} ${controller.currentPage.value} ${'of'.tr} ${controller.totalPages.value}',
                 style: GoogleFonts.raleway(
-                  color: AppColors.textSecondary,
+                  color: p.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -429,8 +431,8 @@ class InvoiceView extends GetView<InvoiceController> {
                     : null,
                 style: TextButton.styleFrom(
                   foregroundColor: controller.currentPage.value < controller.totalPages.value
-                      ? const Color(0xFF60A5FA)
-                      : AppColors.textMuted,
+                      ? p.blueText
+                      : p.textMuted,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 child: Row(

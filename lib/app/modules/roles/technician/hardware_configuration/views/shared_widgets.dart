@@ -1,14 +1,5 @@
 import 'package:flutter/material.dart';
-
-const Color kBg = Color(0xFF0B0B14);
-const Color kCardBg = Color(0xFF15151F);
-const Color kFieldBg = Color(0xFF1B1B27);
-const Color kPurple = Color(0xFF6366F1);
-const Color kIndigo = Color(0xFF4F46E5);
-const Color kBlue = Color(0xFF38BDF8);
-const Color kBorder = Color(0x14FFFFFF);
-const Color kGreen = Color(0xFF10B981);
-const Color kRed = Color(0xFFEF4444);
+import '../../utils/tech_palette.dart';
 
 /// Section card wrapper with an icon + title header + optional trailing badge.
 class SectionCard extends StatelessWidget {
@@ -27,13 +18,15 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,14 +37,14 @@ class SectionCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(icon, color: kPurple, size: 16),
+                    Icon(icon, color: p.indigoText, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -96,9 +89,10 @@ class SettingSliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Row(
       children: [
-        Icon(icon, color: enabled ? kPurple : Colors.white24, size: 16),
+        Icon(icon, color: enabled ? p.indigoText : p.textFaint, size: 16),
         const SizedBox(width: 8),
         SizedBox(
           width: 96,
@@ -107,7 +101,7 @@ class SettingSliderRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: enabled ? Colors.white70 : Colors.white24,
+              color: enabled ? p.textBody : p.textFaint,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
@@ -116,10 +110,10 @@ class SettingSliderRow extends StatelessWidget {
         Expanded(
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: enabled ? kPurple : Colors.white24,
-              inactiveTrackColor: Colors.white12,
-              thumbColor: enabled ? kPurple : Colors.white24,
-              overlayColor: kPurple.withValues(alpha: 0.2),
+              activeTrackColor: enabled ? p.indigo : p.textFaint,
+              inactiveTrackColor: p.elevatedBg,
+              thumbColor: enabled ? p.indigo : p.textFaint,
+              overlayColor: p.indigo.withValues(alpha: 0.2),
               trackHeight: 3,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
             ),
@@ -137,7 +131,7 @@ class SettingSliderRow extends StatelessWidget {
             valueLabel,
             textAlign: TextAlign.right,
             style: TextStyle(
-              color: enabled ? Colors.white : Colors.white38,
+              color: enabled ? p.textPrimary : p.textSubtle,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -171,16 +165,17 @@ class SettingDropdownRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Row(
       children: [
-        Icon(icon, color: kPurple, size: 16),
+        Icon(icon, color: p.indigoText, size: 16),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.textBody, fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
         ),
         ConstrainedBox(
@@ -188,17 +183,17 @@ class SettingDropdownRow extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: items.contains(value) ? value : (items.isNotEmpty ? items.first : null),
                 isExpanded: true,
-                dropdownColor: kFieldBg,
-                icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white38, size: 18),
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                dropdownColor: p.cardBg,
+                icon: Icon(Icons.keyboard_arrow_down, color: p.textSubtle, size: 18),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 items: items
                     .map(
                       (item) => DropdownMenuItem(
@@ -239,9 +234,10 @@ class SettingToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Row(
       children: [
-        Icon(icon, color: kPurple, size: 16),
+        Icon(icon, color: p.indigoText, size: 16),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -249,13 +245,13 @@ class SettingToggleRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: const TextStyle(color: Colors.white38, fontSize: 10),
+                  style: TextStyle(color: p.textSubtle, fontSize: 10),
                 ),
               ],
             ],
@@ -265,9 +261,9 @@ class SettingToggleRow extends StatelessWidget {
           value: value,
           onChanged: onChanged,
           activeThumbColor: Colors.white,
-          activeTrackColor: kPurple,
-          inactiveThumbColor: Colors.white54,
-          inactiveTrackColor: Colors.white12,
+          activeTrackColor: p.indigo,
+          inactiveThumbColor: p.textMuted,
+          inactiveTrackColor: p.elevatedBg,
         ),
       ],
     );

@@ -2,22 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/report_details_controller.dart';
 import '../model/report_models.dart';
 
 class ReportDetailsView extends GetView<ReportDetailsController> {
   const ReportDetailsView({super.key});
 
-  static const Color kBg = Color(0xFF0D0D18);
-  static const Color kCardBg = Color(0xFF151522);
-  static const Color kInputBg = Color(0xFF1C1C2D);
-  static const Color kBorderColor = Color(0xFF26263B);
-
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<ReportDetailsController>()) {
       Get.put(ReportDetailsController());
     }
+    final p = context.fin;
 
     final currencyFormatter = NumberFormat.currency(
       locale: 'en_IN',
@@ -26,13 +23,13 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
     );
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+                valueColor: AlwaysStoppedAnimation<Color>(p.indigo),
               ),
             );
           }
@@ -41,7 +38,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: _buildHeaderBar(context),
+                child: _buildHeaderBar(context, p),
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -50,15 +47,15 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Executive Financial KPI Cards (Top 4 Boxes matching Admin Panel 1:1)
-                      _buildExecutiveKpis(currencyFormatter),
+                      _buildExecutiveKpis(p, currencyFormatter),
                       const SizedBox(height: 16),
 
                       // Metadata Strip (Period, Generated On, Invoice Count, CGST Ledger Note)
-                      _buildMetadataStrip(),
+                      _buildMetadataStrip(p),
                       const SizedBox(height: 16),
 
                       // Itemized Transaction Ledger & Invoices Section
-                      _buildItemizedLedgerSection(currencyFormatter),
+                      _buildItemizedLedgerSection(p, currencyFormatter),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -74,7 +71,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   // ==========================================
   // TOP HEADER BAR & CTAS
   // ==========================================
-  Widget _buildHeaderBar(BuildContext context) {
+  Widget _buildHeaderBar(BuildContext context, FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -88,16 +85,16 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: kInputBg,
+                  color: p.elevatedBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorderColor),
+                  border: Border.all(color: p.cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.arrow_back_rounded,
-                      color: Colors.white70,
+                      color: p.iconSecondary,
                       size: 15,
                     ),
                     const SizedBox(width: 6),
@@ -106,8 +103,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                         'back_to_reports'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -123,18 +120,18 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
               children: [
                 IconButton(
                   onPressed: () => controller.fetchDetails(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.refresh_rounded,
-                    color: Colors.white70,
+                    color: p.iconSecondary,
                     size: 18,
                   ),
                   style: IconButton.styleFrom(
-                    backgroundColor: kInputBg,
+                    backgroundColor: p.elevatedBg,
                     padding: const EdgeInsets.all(7),
                     minimumSize: const Size(34, 34),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
-                      side: const BorderSide(color: kBorderColor),
+                      side: BorderSide(color: p.cardBorder),
                     ),
                   ),
                   tooltip: 'refresh'.tr,
@@ -153,7 +150,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                color: p.indigo.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -214,8 +211,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
               controller.reportTitle.value.isNotEmpty
                   ? controller.reportTitle.value
                   : 'financial_reports'.tr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.3,
@@ -224,21 +221,21 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
+                color: p.bluePillBg,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                border: Border.all(color: p.blue.withValues(alpha: 0.45)),
               ),
               child: Text(
                 'REP-${controller.reportId.value}',
-                style: const TextStyle(
-                  color: Color(0xFF93C5FD),
+                style: TextStyle(
+                  color: p.blueText,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'monospace',
                 ),
               ),
             ),
-            _buildStatusBadge(controller.status.value),
+            _buildStatusBadge(p, controller.status.value),
           ],
         ),
         const SizedBox(height: 4),
@@ -246,8 +243,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
         // Subtitle / Legal period description
         Text(
           '${'itemized_transaction_ledger_desc'.tr} ${controller.periodStr.value}',
-          style: const TextStyle(
-            color: Colors.white54,
+          style: TextStyle(
+            color: p.textMuted,
             fontSize: 11.5,
             height: 1.4,
           ),
@@ -256,22 +253,22 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
-    Color bg = const Color(0xFF064E3B).withValues(alpha: 0.4);
-    Color border = const Color(0xFF10B981).withValues(alpha: 0.5);
-    Color text = const Color(0xFF34D399);
+  Widget _buildStatusBadge(FinPalette p, String status) {
+    Color bg = p.greenPillBg;
+    Color border = p.green.withValues(alpha: 0.45);
+    Color text = p.greenText;
     String label = 'ready'.tr;
 
     final lower = status.toLowerCase();
     if (lower == 'generating') {
-      bg = const Color(0xFF78350F).withValues(alpha: 0.4);
-      border = const Color(0xFFF59E0B).withValues(alpha: 0.5);
-      text = const Color(0xFFFBBF24);
+      bg = p.amberPillBg;
+      border = p.amber.withValues(alpha: 0.45);
+      text = p.amberText;
       label = 'generating'.tr;
     } else if (lower == 'failed') {
-      bg = const Color(0xFF7F1D1D).withValues(alpha: 0.4);
-      border = const Color(0xFFEF4444).withValues(alpha: 0.5);
-      text = const Color(0xFFF87171);
+      bg = p.redPillBg;
+      border = p.red.withValues(alpha: 0.45);
+      text = p.redText;
       label = 'failed'.tr;
     }
 
@@ -296,7 +293,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   // ==========================================
   // TOP 4 EXECUTIVE FINANCIAL KPI CARDS
   // ==========================================
-  Widget _buildExecutiveKpis(NumberFormat currencyFormatter) {
+  Widget _buildExecutiveKpis(FinPalette p, NumberFormat currencyFormatter) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth = (constraints.maxWidth - 12) / 2;
@@ -306,47 +303,51 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           children: [
             // 1. Gross Invoiced / Billed
             _buildKpiCard(
+              p: p,
               width: cardWidth,
               title: 'gross_billed'.tr,
               value: currencyFormatter.format(controller.totalBilled.value),
               subtitle: 'billed_across_ledger'.tr,
-              valueColor: Colors.white,
-              borderColor: kBorderColor,
+              valueColor: p.textPrimary,
+              borderColor: p.cardBorder,
               bgHighlight: Colors.transparent,
             ),
 
             // 2. Realized Collections
             _buildKpiCard(
+              p: p,
               width: cardWidth,
               title: 'realized_collections'.tr,
               value: currencyFormatter.format(controller.totalRevenue.value),
               subtitle: 'settled_realized'.tr,
-              valueColor: const Color(0xFF34D399),
-              borderColor: const Color(0xFF059669).withValues(alpha: 0.4),
-              bgHighlight: const Color(0xFF064E3B).withValues(alpha: 0.15),
+              valueColor: p.greenText,
+              borderColor: p.green.withValues(alpha: 0.4),
+              bgHighlight: p.greenPillBg,
             ),
 
             // 3. Total GST Accrued
             _buildKpiCard(
+              p: p,
               width: cardWidth,
               title: 'total_gst_accrued'.tr,
               value: currencyFormatter.format(controller.totalTax.value),
               subtitle:
                   '${'fin_cgst_short'.tr} ₹${currencyFormatter.format(controller.cgstTotal.value).replaceAll('₹', '')} · ${'fin_sgst_short'.tr} ₹${currencyFormatter.format(controller.sgstTotal.value).replaceAll('₹', '')} · ${'fin_igst_short'.tr} ₹${currencyFormatter.format(controller.igstTotal.value).replaceAll('₹', '')} | ${'cess_short'.tr} ₹${currencyFormatter.format(controller.cessTotal.value).replaceAll('₹', '')} · ${'other_short'.tr} ₹${currencyFormatter.format(controller.otherStatutoryTaxTotal.value).replaceAll('₹', '')}',
-              valueColor: const Color(0xFFFBBF24),
-              borderColor: const Color(0xFFD97706).withValues(alpha: 0.4),
-              bgHighlight: const Color(0xFF78350F).withValues(alpha: 0.15),
+              valueColor: p.amberText,
+              borderColor: p.amber.withValues(alpha: 0.4),
+              bgHighlight: p.amberPillBg,
             ),
 
             // 4. Outstanding Receivables
             _buildKpiCard(
+              p: p,
               width: cardWidth,
               title: 'outstanding_receivables'.tr,
               value: currencyFormatter.format(controller.pendingDues.value),
               subtitle: 'unpaid_balance'.tr,
-              valueColor: const Color(0xFFF87171),
-              borderColor: const Color(0xFFDC2626).withValues(alpha: 0.4),
-              bgHighlight: const Color(0xFF7F1D1D).withValues(alpha: 0.15),
+              valueColor: p.redText,
+              borderColor: p.red.withValues(alpha: 0.4),
+              bgHighlight: p.redPillBg,
             ),
           ],
         );
@@ -355,6 +356,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   }
 
   Widget _buildKpiCard({
+    required FinPalette p,
     required double width,
     required String title,
     required String value,
@@ -367,9 +369,10 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: bgHighlight != Colors.transparent ? bgHighlight : kCardBg,
+        color: bgHighlight != Colors.transparent ? bgHighlight : p.cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
+        boxShadow: bgHighlight == Colors.transparent ? p.cardShadows : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,8 +381,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             title.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white38,
+            style: TextStyle(
+              color: p.textFaint,
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
@@ -402,8 +405,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 10,
               height: 1.3,
             ),
@@ -418,13 +421,14 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   // ==========================================
   // METADATA STRIP
   // ==========================================
-  Widget _buildMetadataStrip() {
+  Widget _buildMetadataStrip(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,35 +438,38 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             runSpacing: 10,
             children: [
               _buildMetaItem(
+                p: p,
                 label: 'period_label'.tr,
                 value: controller.periodStr.value.isNotEmpty
                     ? controller.periodStr.value
                     : '—',
-                valueColor: Colors.white,
+                valueColor: p.textPrimary,
               ),
               _buildMetaItem(
+                p: p,
                 label: 'generated_on'.tr,
                 value: controller.generatedDate.value.isNotEmpty
                     ? controller.generatedDate.value
                     : '—',
-                valueColor: Colors.white70,
+                valueColor: p.textSecondary,
               ),
               _buildMetaItem(
+                p: p,
                 label: 'invoice_count'.tr,
                 value:
                     '${controller.allInvoices.length} ${'transactions'.tr}',
-                valueColor: const Color(0xFF60A5FA),
+                valueColor: p.blueSoftText,
                 isBold: true,
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Divider(color: Color(0x14FFFFFF), height: 1),
+          Divider(color: p.divider, height: 1),
           const SizedBox(height: 8),
           Text(
             'rule_46_cgst_statutory'.tr,
-            style: const TextStyle(
-              color: Colors.white38,
+            style: TextStyle(
+              color: p.textFaint,
               fontSize: 10,
               fontStyle: FontStyle.italic,
             ),
@@ -473,6 +480,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   }
 
   Widget _buildMetaItem({
+    required FinPalette p,
     required String label,
     required String value,
     required Color valueColor,
@@ -483,8 +491,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
       children: [
         Text(
           label.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white38,
+          style: TextStyle(
+            color: p.textFaint,
             fontSize: 9,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -506,13 +514,14 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   // ==========================================
   // ITEMIZED LEDGER & INVOICES SECTION
   // ==========================================
-  Widget _buildItemizedLedgerSection(NumberFormat currencyFormatter) {
+  Widget _buildItemizedLedgerSection(FinPalette p, NumberFormat currencyFormatter) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,8 +529,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           // Section Title & Subtitle
           Text(
             'itemized_ledger_and_invoices'.tr,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -529,8 +538,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           const SizedBox(height: 2),
           Text(
             'line_items_breakdown'.tr,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 11,
             ),
           ),
@@ -545,19 +554,19 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                   decoration: BoxDecoration(
-                    color: kInputBg,
+                    color: p.elevatedBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorderColor),
+                    border: Border.all(color: p.inputBorder),
                   ),
                   child: Obx(
                     () => DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: controller.statusFilter.value,
-                        dropdownColor: const Color(0xFF1E1E30),
+                        dropdownColor: p.cardBg,
                         isExpanded: true,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.filter_list_rounded,
-                          color: Colors.white54,
+                          color: p.textMuted,
                           size: 16,
                         ),
                         items: [
@@ -565,28 +574,28 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                             value: 'all',
                             child: Text(
                               'all_statuses'.tr,
-                              style: const TextStyle(color: Colors.white, fontSize: 11),
+                              style: TextStyle(color: p.textPrimary, fontSize: 11),
                             ),
                           ),
                           DropdownMenuItem(
                             value: 'paid',
                             child: Text(
                               'paid'.tr,
-                              style: const TextStyle(color: Color(0xFF34D399), fontSize: 11),
+                              style: TextStyle(color: p.greenText, fontSize: 11),
                             ),
                           ),
                           DropdownMenuItem(
                             value: 'issued',
                             child: Text(
                               'issued_unpaid'.tr,
-                              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11),
+                              style: TextStyle(color: p.amberText, fontSize: 11),
                             ),
                           ),
                           DropdownMenuItem(
                             value: 'overdue',
                             child: Text(
                               'overdue'.tr,
-                              style: const TextStyle(color: Color(0xFFF87171), fontSize: 11),
+                              style: TextStyle(color: p.redText, fontSize: 11),
                             ),
                           ),
                         ],
@@ -608,26 +617,26 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                 child: TextField(
                   controller: controller.searchController,
                   onChanged: controller.onSearchChanged,
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                  style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                   decoration: InputDecoration(
                     hintText: 'search_invoice_ph'.tr,
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 11),
-                    prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 16),
+                    hintStyle: TextStyle(color: p.textFaint, fontSize: 11),
+                    prefixIcon: Icon(Icons.search_rounded, color: p.textFaint, size: 16),
                     filled: true,
-                    fillColor: kInputBg,
+                    fillColor: p.elevatedBg,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: kBorderColor),
+                      borderSide: BorderSide(color: p.inputBorder),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: kBorderColor),
+                      borderSide: BorderSide(color: p.inputBorder),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                      borderSide: BorderSide(color: p.indigo),
                     ),
                   ),
                 ),
@@ -644,23 +653,23 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: kInputBg.withValues(alpha: 0.5),
+                  color: p.cardInnerBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kBorderColor),
+                  border: Border.all(color: p.borderSubtle),
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.receipt_long_outlined,
-                      color: Colors.white30,
+                      color: p.textFaint,
                       size: 32,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'no_matching_transactions'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: p.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -678,13 +687,13 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   separatorBuilder: (context, index) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final inv = pagedList[index];
-                    return _buildInvoiceCard(inv, currencyFormatter);
+                    return _buildInvoiceCard(p, inv, currencyFormatter);
                   },
                 ),
                 const SizedBox(height: 14),
 
                 // Pagination Controls
-                _buildPaginationControls(),
+                _buildPaginationControls(p),
               ],
             );
           }),
@@ -693,27 +702,27 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
     );
   }
 
-  Widget _buildInvoiceCard(LiveInvoiceItem inv, NumberFormat currencyFormatter) {
-    Color statusBg = const Color(0xFF064E3B).withValues(alpha: 0.35);
-    Color statusBorder = const Color(0xFF10B981).withValues(alpha: 0.5);
-    Color statusColor = const Color(0xFF34D399);
+  Widget _buildInvoiceCard(FinPalette p, LiveInvoiceItem inv, NumberFormat currencyFormatter) {
+    Color statusBg = p.greenPillBg;
+    Color statusBorder = p.green.withValues(alpha: 0.45);
+    Color statusColor = p.greenText;
 
     if (inv.status == 'issued') {
-      statusBg = const Color(0xFF78350F).withValues(alpha: 0.35);
-      statusBorder = const Color(0xFFF59E0B).withValues(alpha: 0.5);
-      statusColor = const Color(0xFFFBBF24);
+      statusBg = p.amberPillBg;
+      statusBorder = p.amber.withValues(alpha: 0.45);
+      statusColor = p.amberText;
     } else if (inv.status == 'overdue') {
-      statusBg = const Color(0xFF7F1D1D).withValues(alpha: 0.35);
-      statusBorder = const Color(0xFFEF4444).withValues(alpha: 0.5);
-      statusColor = const Color(0xFFF87171);
+      statusBg = p.redPillBg;
+      statusBorder = p.red.withValues(alpha: 0.45);
+      statusColor = p.redText;
     }
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF181827),
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF26263B)),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,14 +734,14 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.5)),
+                  border: Border.all(color: p.blue.withValues(alpha: 0.45)),
                 ),
                 child: Text(
                   inv.code,
-                  style: const TextStyle(
-                    color: Color(0xFF93C5FD),
+                  style: TextStyle(
+                    color: p.blueText,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'monospace',
@@ -746,8 +755,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   children: [
                     Text(
                       inv.customerName,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -756,8 +765,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                     ),
                     Text(
                       inv.formattedPayerType,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textFaint,
                         fontSize: 10,
                       ),
                     ),
@@ -789,8 +798,9 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF131320),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: p.borderSubtle),
             ),
             child: Column(
               children: [
@@ -799,12 +809,12 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   children: [
                     Text(
                       '${'category'.tr}:',
-                      style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                      style: TextStyle(color: p.textFaint, fontSize: 10.5),
                     ),
                     Text(
                       inv.formattedBillingStream,
-                      style: const TextStyle(
-                        color: Color(0xFFA5B4FC),
+                      style: TextStyle(
+                        color: p.indigoText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -817,28 +827,28 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   children: [
                     Text(
                       '${'issue_date'.tr} / ${'due_date'.tr}:',
-                      style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                      style: TextStyle(color: p.textFaint, fontSize: 10.5),
                     ),
                     Text(
                       '${inv.issuedAt.split('T').first} → ${inv.dueAt.isNotEmpty ? inv.dueAt.split('T').first : '—'}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                      style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Divider(color: Color(0x14FFFFFF), height: 1),
+                Divider(color: p.divider, height: 1),
                 const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'taxable_subtotal'.tr,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                      style: TextStyle(color: p.textMuted, fontSize: 10.5),
                     ),
                     Text(
                       currencyFormatter.format(inv.subtotal),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11,
                         fontFamily: 'monospace',
                       ),
@@ -851,12 +861,12 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   children: [
                     Text(
                       'total_tax'.tr,
-                      style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5),
+                      style: TextStyle(color: p.amberText, fontSize: 10.5),
                     ),
                     Text(
                       currencyFormatter.format(inv.taxAmount),
-                      style: const TextStyle(
-                        color: Color(0xFFFBBF24),
+                      style: TextStyle(
+                        color: p.amberText,
                         fontSize: 11,
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w600,
@@ -870,16 +880,16 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
                   children: [
                     Text(
                       'gross_total'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       currencyFormatter.format(inv.total),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         fontFamily: 'monospace',
@@ -898,7 +908,7 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
   // ==========================================
   // PAGINATION CONTROLS
   // ==========================================
-  Widget _buildPaginationControls() {
+  Widget _buildPaginationControls(FinPalette p) {
     return Obx(() {
       final current = controller.currentPage.value;
       final total = controller.totalPages;
@@ -914,9 +924,9 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             icon: const Icon(Icons.chevron_left_rounded, size: 14),
             label: Text('previous'.tr, style: const TextStyle(fontSize: 11)),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white24,
-              side: const BorderSide(color: kBorderColor),
+              foregroundColor: p.textPrimary,
+              disabledForegroundColor: p.textFaint,
+              side: BorderSide(color: p.border),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -927,8 +937,8 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
           // Page Indicator
           Text(
             '${'page'.tr} $current ${'of'.tr} $total',
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: p.textMuted,
               fontSize: 11,
               fontFamily: 'monospace',
             ),
@@ -942,9 +952,9 @@ class ReportDetailsView extends GetView<ReportDetailsController> {
             label: Text('next'.tr, style: const TextStyle(fontSize: 11)),
             icon: const Icon(Icons.chevron_right_rounded, size: 14),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white24,
-              side: const BorderSide(color: kBorderColor),
+              foregroundColor: p.textPrimary,
+              disabledForegroundColor: p.textFaint,
+              side: BorderSide(color: p.border),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -2,23 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import 'package:vmovexa/app/widgets/language_selector_sheet.dart';
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
 import '../finance_dashboard/controller/finance_dashboard_controller.dart';
 import '../payments/controller/finance_payments_controller.dart';
+import '../utils/finance_palette.dart';
 
 class FinanceDrawerWidget extends StatelessWidget {
   const FinanceDrawerWidget({super.key});
 
-  static const Color kPrimaryIndigo = Color(0xFF6366F1);
-  static const Color kDarkBg = Color(0xFF0F172A);
-  static const Color kCardBg = Color(0xFF1E293B);
-  static const Color kBorderColor = Color(0xFF334155);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     String userName = 'finance_officer'.tr;
     String userEmail = '';
     String userRole = 'finance_officer'.tr.toUpperCase();
@@ -42,7 +38,7 @@ class FinanceDrawerWidget extends StatelessWidget {
     } catch (_) {}
 
     return Drawer(
-      backgroundColor: kDarkBg,
+      backgroundColor: p.drawerBg,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,10 +46,10 @@ class FinanceDrawerWidget extends StatelessWidget {
             // Officer Profile Header
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: kCardBg,
+              decoration: BoxDecoration(
+                color: p.drawerHeaderBg,
                 border: Border(
-                  bottom: BorderSide(color: kBorderColor, width: 1),
+                  bottom: BorderSide(color: p.slateBorder, width: 1),
                 ),
               ),
               child: Row(
@@ -83,8 +79,8 @@ class FinanceDrawerWidget extends StatelessWidget {
                       children: [
                         Text(
                           userName,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -95,8 +91,8 @@ class FinanceDrawerWidget extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             userEmail,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 12,
                             ),
                             maxLines: 1,
@@ -138,8 +134,9 @@ class FinanceDrawerWidget extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 children: [
                   // SECTION 1: OVERVIEW
-                  _buildSectionHeader('overview'.tr.toUpperCase()),
+                  _buildSectionHeader(p, 'overview'.tr.toUpperCase()),
                   _buildMenuItem(
+                    p,
                     icon: Icons.dashboard_outlined,
                     label: 'overview_dashboard'.tr,
                     onTap: () {
@@ -151,8 +148,9 @@ class FinanceDrawerWidget extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SECTION 2: FINANCIAL MANAGEMENT
-                  _buildSectionHeader('financial_management_caps'.tr),
+                  _buildSectionHeader(p, 'financial_management_caps'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.domain_outlined,
                     label: 'tenants'.tr,
                     onTap: () {
@@ -161,6 +159,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.receipt_long_outlined,
                     label: 'invoices_billing'.tr,
                     onTap: () {
@@ -169,6 +168,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.campaign_outlined,
                     label: 'campaign_payments'.tr,
                     onTap: () {
@@ -177,6 +177,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.payments_outlined,
                     label: 'payments_ledger'.tr,
                     onTap: () {
@@ -188,6 +189,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.bar_chart_outlined,
                     label: 'revenue_reports'.tr,
                     onTap: () {
@@ -196,6 +198,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.account_balance_outlined,
                     label: 'gst_tax_returns'.tr,
                     onTap: () {
@@ -204,6 +207,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.sync_alt_outlined,
                     label: 'bank_reconciliation'.tr,
                     onTap: () {
@@ -215,8 +219,9 @@ class FinanceDrawerWidget extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SECTION 3: ALERTS & SETTINGS
-                  _buildSectionHeader('alerts_and_settings_caps'.tr),
+                  _buildSectionHeader(p, 'alerts_and_settings_caps'.tr),
                   _buildMenuItem(
+                    p,
                     icon: Icons.notifications_none_outlined,
                     label: 'financial_alerts'.tr,
                     onTap: () {
@@ -225,6 +230,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.settings_outlined,
                     label: 'finance_settings'.tr,
                     onTap: () {
@@ -233,6 +239,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.person_outline,
                     label: 'finance_profile'.tr,
                     onTap: () {
@@ -241,6 +248,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.language_rounded,
                     label: 'change_language'.tr,
                     onTap: () {
@@ -249,6 +257,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.help_outline,
                     label: 'help_support'.tr,
                     onTap: () {
@@ -257,6 +266,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.privacy_tip_outlined,
                     label: 'privacy_policy'.tr,
                     onTap: () {
@@ -265,6 +275,7 @@ class FinanceDrawerWidget extends StatelessWidget {
                     },
                   ),
                   _buildMenuItem(
+                    p,
                     icon: Icons.description_outlined,
                     label: 'terms_slas'.tr,
                     onTap: () {
@@ -279,21 +290,21 @@ class FinanceDrawerWidget extends StatelessWidget {
             // Logout Action
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: kBorderColor, width: 1),
+                  top: BorderSide(color: p.slateBorder, width: 1),
                 ),
               ),
               child: ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
-                tileColor: Colors.red.withValues(alpha: 0.08),
-                leading: const Icon(Icons.logout, color: Colors.redAccent, size: 22),
+                tileColor: p.red.withValues(alpha: 0.08),
+                leading: Icon(Icons.logout, color: p.redText, size: 22),
                 title: Text(
                   'log_out'.tr,
-                  style: const TextStyle(
-                    color: Colors.redAccent,
+                  style: TextStyle(
+                    color: p.redText,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -341,13 +352,13 @@ class FinanceDrawerWidget extends StatelessWidget {
   Future<void> logout() => performAppLogout();
 
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(FinPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.textMuted,
+        style: TextStyle(
+          color: p.textMuted,
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
@@ -356,7 +367,8 @@ class FinanceDrawerWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuItem({
+  Widget _buildMenuItem(
+    FinPalette p, {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -365,20 +377,20 @@ class FinanceDrawerWidget extends StatelessWidget {
       dense: true,
       visualDensity: VisualDensity.compact,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      leading: Icon(icon, color: Colors.white70, size: 20),
+      leading: Icon(icon, color: p.iconSecondary, size: 20),
       title: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: p.textPrimary,
           fontSize: 13.5,
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chevron_right,
-        color: AppColors.textMuted,
+        color: p.textMuted,
         size: 16,
       ),
       onTap: onTap,

@@ -2,23 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../utils/finance_l10n.dart';
+import '../../utils/finance_palette.dart';
 import '../controller/financial_reconciliation_controller.dart';
 import '../model/financial_reconciliation_model.dart';
 import 'start_reconciliation_view.dart';
 import 'reconciliation_complete_view.dart';
-
-const Color kBgColor = Color(0xFF0C0C14);
-const Color kCardBg = Color(0xFF13131F);
-const Color kInputBg = Color(0xFF1B1B2A);
-const Color kBorderColor = Color(0xFF232336);
 
 class FinancialReconciliationView extends GetView<FinancialReconciliationController> {
   const FinancialReconciliationView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: kBgColor,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           switch (controller.currentScreenIndex.value) {
@@ -28,21 +25,21 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
               return const StartReconciliationView();
             case 0:
             default:
-              return _buildDashboard(context);
+              return _buildDashboard(context, p);
           }
         }),
       ),
     );
   }
 
-  Widget _buildDashboard(BuildContext context) {
+  Widget _buildDashboard(BuildContext context, FinPalette p) {
     return Column(
       children: [
-        _buildAppBar(),
+        _buildAppBar(p),
         Expanded(
           child: Obx(() {
             if (controller.isLoadingSummary.value && controller.summary.value == null) {
-              return const Center(child: CircularProgressIndicator(color: Color(0xFF1C68FD)));
+              return Center(child: CircularProgressIndicator(color: p.blue));
             }
 
             final summary = controller.summary.value ?? ReconciliationSummaryModel.empty();
@@ -53,11 +50,11 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 4 Summary KPI Cards matching Admin Panel 1:1
-                  _buildKpiGrid(summary),
+                  _buildKpiGrid(p, summary),
                   const SizedBox(height: 18),
 
                   // Ledger Accounts Roster Section
-                  _buildAccountsSection(context),
+                  _buildAccountsSection(context, p),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -71,20 +68,20 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
   // ==========================================
   // TOP APP BAR
   // ==========================================
-  Widget _buildAppBar() {
+  Widget _buildAppBar(FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorderColor, width: 1)),
+      decoration: BoxDecoration(
+        color: p.cardAltBg,
+        border: Border(bottom: BorderSide(color: p.borderSubtle, width: 1)),
       ),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_rounded, color: p.iconPrimary, size: 20),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.all(8),
               minimumSize: const Size(36, 36),
@@ -99,8 +96,8 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                   'reconciliation'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.3,
@@ -109,7 +106,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                 const SizedBox(height: 2),
                 Text(
                   'reconcile_corporate_sub'.tr,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: TextStyle(color: p.textMuted, fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -118,9 +115,9 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
           ),
           IconButton(
             onPressed: controller.loadReconciliationSummary,
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 18),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF1C1C2D),
+              backgroundColor: p.elevatedBg,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               minimumSize: const Size(36, 36),
             ),
@@ -137,7 +134,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                    color: p.indigo.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -172,7 +169,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
   // ==========================================
   // 4 SUMMARY KPI CARDS MATCHING ADMIN PANEL 1:1
   // ==========================================
-  Widget _buildKpiGrid(ReconciliationSummaryModel summary) {
+  Widget _buildKpiGrid(FinPalette p, ReconciliationSummaryModel summary) {
     return LayoutBuilder(builder: (context, constraints) {
       final cardWidth = (constraints.maxWidth - 10) / 2;
       return Wrap(
@@ -181,47 +178,51 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
         children: [
           // 1. Total Transactions
           _buildKpiCard(
+            p: p,
             width: cardWidth,
             label: 'total_transactions'.tr.toUpperCase(),
             value: '${summary.totalTransactions}',
             sub: 'recorded_across_accounts'.tr,
-            valColor: const Color(0xFF818CF8),
+            valColor: p.indigoSoftText,
             icon: Icons.receipt_long_outlined,
-            iconBg: const Color(0xFF312E81).withValues(alpha: 0.4),
-            iconColor: const Color(0xFFA5B4FC),
+            iconBg: p.indigoPillBg,
+            iconColor: p.indigoText,
           ),
           // 2. Matched Feeds
           _buildKpiCard(
+            p: p,
             width: cardWidth,
             label: 'matched_feeds'.tr.toUpperCase(),
             value: '${summary.matched}',
             sub: 'auto_matched_bank'.tr,
-            valColor: const Color(0xFF34D399),
+            valColor: p.greenText,
             icon: Icons.check_circle_outline_rounded,
-            iconBg: const Color(0xFF064E3B).withValues(alpha: 0.4),
-            iconColor: const Color(0xFF6EE7B7),
+            iconBg: p.greenPillBg,
+            iconColor: p.greenText,
           ),
           // 3. Requires Review
           _buildKpiCard(
+            p: p,
             width: cardWidth,
             label: 'requires_review'.tr.toUpperCase(),
             value: '${summary.unmatched}',
             sub: 'requires_audit'.tr,
-            valColor: const Color(0xFFFB7185),
+            valColor: p.redText,
             icon: Icons.warning_amber_rounded,
-            iconBg: const Color(0xFF881337).withValues(alpha: 0.4),
-            iconColor: const Color(0xFFFDA4AF),
+            iconBg: p.redPillBg,
+            iconColor: p.redText,
           ),
           // 4. In Progress
           _buildKpiCard(
+            p: p,
             width: cardWidth,
             label: 'in_progress'.tr.toUpperCase(),
             value: '${summary.inProgress}',
             sub: 'pending_bank_clearance'.tr,
-            valColor: const Color(0xFFFBBF24),
+            valColor: p.amberText,
             icon: Icons.sync_rounded,
-            iconBg: const Color(0xFF78350F).withValues(alpha: 0.4),
-            iconColor: const Color(0xFFFDE68A),
+            iconBg: p.amberPillBg,
+            iconColor: p.amberText,
           ),
         ],
       );
@@ -229,6 +230,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
   }
 
   Widget _buildKpiCard({
+    required FinPalette p,
     required double width,
     required String label,
     required String value,
@@ -242,9 +244,10 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,8 +258,8 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  style: TextStyle(
+                    color: p.textFaint,
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -292,7 +295,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
           const SizedBox(height: 4),
           Text(
             sub,
-            style: const TextStyle(color: Colors.white38, fontSize: 10),
+            style: TextStyle(color: p.textMuted, fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -304,14 +307,15 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
   // ==========================================
   // LEDGER ACCOUNTS ROSTER SECTION
   // ==========================================
-  Widget _buildAccountsSection(BuildContext context) {
+  Widget _buildAccountsSection(BuildContext context, FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardAltBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorderColor),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,8 +323,8 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
           // Section Header
           Text(
             'ledger_accounts_roster'.tr.toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.8,
@@ -329,7 +333,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
           const SizedBox(height: 2),
           Text(
             'ledger_accounts_sub'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: p.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 14),
 
@@ -341,14 +345,14 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                 controller.accountSearch.value = val;
                 controller.currentPage.value = 1;
               },
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'search_accounts_ph'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 18),
+                hintStyle: TextStyle(color: p.textFaint, fontSize: 12),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textFaint, size: 18),
                 suffixIcon: searchVal.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, color: Colors.white38, size: 16),
+                        icon: Icon(Icons.clear_rounded, color: p.textFaint, size: 16),
                         onPressed: () {
                           controller.accountSearch.value = '';
                           controller.currentPage.value = 1;
@@ -356,11 +360,11 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                       )
                     : null,
                 filled: true,
-                fillColor: kInputBg,
+                fillColor: p.cardInnerBg,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF28283E))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF60A5FA))),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.inputBorder)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.blueSoftText)),
               ),
             );
           }),
@@ -377,36 +381,36 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                   controller.accountSearch.value.isNotEmpty
                       ? 'no_matching_accounts'.tr
                       : 'no_accounts_configured'.tr,
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: p.textFaint, fontSize: 12),
                 ),
               );
             }
 
             return Column(
-              children: accounts.map((acc) => _buildAccountCard(acc)).toList(),
+              children: accounts.map((acc) => _buildAccountCard(p, acc)).toList(),
             );
           }),
 
           const SizedBox(height: 12),
 
           // Pagination
-          Obx(() => _buildPagination()),
+          Obx(() => _buildPagination(p)),
         ],
       ),
     );
   }
 
   // Account Card matching Admin Panel 1:1 with primaryGradient action
-  Widget _buildAccountCard(ReconciliationAccountModel acc) {
+  Widget _buildAccountCard(FinPalette p, ReconciliationAccountModel acc) {
     final isReconciled = acc.status.toLowerCase() == 'reconciled';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kInputBg,
+        color: p.cardInnerBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF28283E)),
+        border: Border.all(color: p.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,31 +421,29 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.4),
+                  color: p.bluePillBg,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   acc.category.toUpperCase(),
-                  style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 9.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.blueText, fontSize: 9.5, fontWeight: FontWeight.bold),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: isReconciled
-                      ? const Color(0xFF064E3B).withValues(alpha: 0.5)
-                      : const Color(0xFF78350F).withValues(alpha: 0.5),
+                  color: isReconciled ? p.greenPillBg : p.amberPillBg,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: isReconciled
-                        ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                        : const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                        ? p.green.withValues(alpha: 0.4)
+                        : p.amber.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Text(
                   '● ${FinanceL10n.displayReconStatus(acc.status)}',
                   style: TextStyle(
-                    color: isReconciled ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                    color: isReconciled ? p.greenText : p.amberText,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -452,26 +454,27 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
           const SizedBox(height: 8),
           Text(
             acc.name,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+            style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
           Text(
             acc.accountNumber,
-            style: const TextStyle(color: Colors.white38, fontSize: 11, fontFamily: 'monospace'),
+            style: TextStyle(color: p.textMuted, fontSize: 11, fontFamily: 'monospace'),
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF131320),
+              color: p.cardBg,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: p.borderSubtle),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatColumn('txns'.tr.toUpperCase(), '${acc.totalTxns}', Colors.white),
-                _buildStatColumn('matched'.tr.toUpperCase(), '${acc.matched}', const Color(0xFF34D399)),
-                _buildStatColumn('unmatched'.tr.toUpperCase(), '${acc.unmatched}', const Color(0xFFFB7185)),
+                _buildStatColumn(p, 'txns'.tr.toUpperCase(), '${acc.totalTxns}', p.textPrimary),
+                _buildStatColumn(p, 'matched'.tr.toUpperCase(), '${acc.matched}', p.greenText),
+                _buildStatColumn(p, 'unmatched'.tr.toUpperCase(), '${acc.unmatched}', p.redText),
               ],
             ),
           ),
@@ -487,7 +490,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                       'ledger_balance'.tr.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.textFaint, fontSize: 9, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     FittedBox(
@@ -495,8 +498,8 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                       alignment: Alignment.centerLeft,
                       child: Text(
                         acc.ledgerBalance,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
                           fontFamily: 'monospace',
@@ -517,7 +520,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                        color: p.indigo.withValues(alpha: 0.3),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -551,12 +554,12 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
     );
   }
 
-  Widget _buildStatColumn(String label, String value, Color color) {
+  Widget _buildStatColumn(FinPalette p, String label, String value, Color color) {
     return Column(
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.bold),
+          style: TextStyle(color: p.textFaint, fontSize: 9, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 2),
         Text(
@@ -568,7 +571,7 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
   }
 
   // Pagination controls
-  Widget _buildPagination() {
+  Widget _buildPagination(FinPalette p) {
     final total = controller.totalPages;
     final current = controller.currentPage.value;
     final count = controller.filteredAccounts.length;
@@ -582,19 +585,19 @@ class FinancialReconciliationView extends GetView<FinancialReconciliationControl
             'tot': '$total',
             'cnt': '$count',
           }),
-          style: const TextStyle(color: Colors.white38, fontSize: 11),
+          style: TextStyle(color: p.textMuted, fontSize: 11),
         ),
         Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+              icon: Icon(Icons.chevron_left_rounded, color: p.iconPrimary),
               onPressed: current > 1 ? () => controller.currentPage.value-- : null,
-              disabledColor: Colors.white24,
+              disabledColor: p.textFaint,
             ),
             IconButton(
-              icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              icon: Icon(Icons.chevron_right_rounded, color: p.iconPrimary),
               onPressed: current < total ? () => controller.currentPage.value++ : null,
-              disabledColor: Colors.white24,
+              disabledColor: p.textFaint,
             ),
           ],
         ),

@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../utils/tech_palette.dart';
 import '../controller/gps_installation_controller.dart';
-import 'gps_installation_view.dart' show GpsInstallationView;
 
 class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
   const GpsInstallationSuccessView({super.key});
 
-  static const Color kBg = GpsInstallationView.kBg;
-  static const Color kCardBg = GpsInstallationView.kCardBg;
-  static const Color kBorder = GpsInstallationView.kBorder;
-  static const Color kGreen = GpsInstallationView.kGreen;
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -26,32 +22,32 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
                 children: [
                   IconButton(
                     onPressed: controller.onGoToDashboard,
-                    icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+                    icon: Icon(Icons.arrow_back, color: p.iconPrimary, size: 22),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              _buildSuccessBadge(),
+              _buildSuccessBadge(p),
               const SizedBox(height: 18),
               Text(
                 'gps_installed_success'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                style: TextStyle(color: p.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               Text(
                 'gps_installed_success_desc'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white54, fontSize: 12.5, height: 1.35),
+                style: TextStyle(color: p.textMuted, fontSize: 12.5, height: 1.35),
               ),
               const SizedBox(height: 24),
-              _buildDetailsCard(),
+              _buildDetailsCard(p),
               const SizedBox(height: 24),
               _buildPrimaryButton(),
               const SizedBox(height: 10),
-              _buildSecondaryButton(),
+              _buildSecondaryButton(p),
               const SizedBox(height: 16),
             ],
           ),
@@ -63,30 +59,30 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Success badge (green ring + check + decorative dots)
   // ==========================================================
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessBadge(TechPalette p) {
     return SizedBox(
       width: 120,
       height: 120,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ..._buildDots(),
+          ..._buildDots(p),
           Container(
             width: 78,
             height: 78,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: kGreen.withValues(alpha: 0.12),
-              border: Border.all(color: kGreen, width: 2.5),
+              color: p.green.withValues(alpha: 0.12),
+              border: Border.all(color: p.green, width: 2.5),
             ),
-            child: const Icon(Icons.check, color: kGreen, size: 36),
+            child: Icon(Icons.check, color: p.greenText, size: 36),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildDots() {
+  List<Widget> _buildDots(TechPalette p) {
     const positions = [
       Alignment(-0.75, -0.75),
       Alignment(0.85, -0.55),
@@ -102,7 +98,7 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
             child: Container(
               width: 5,
               height: 5,
-              decoration: const BoxDecoration(color: kGreen, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
             ),
           ),
         )
@@ -112,14 +108,15 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
   // ==========================================================
   // Summary Details Card (Matching Admin Panel)
   // ==========================================================
-  Widget _buildDetailsCard() {
+  Widget _buildDetailsCard(TechPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Obx(
         () => Column(
@@ -133,8 +130,8 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
                   children: [
                     Text(
                       'assigned_vehicle_caps'.tr,
-                      style: const TextStyle(
-                        color: Colors.white38,
+                      style: TextStyle(
+                        color: p.textSubtle,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
@@ -145,8 +142,8 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
                       controller.installedBusNumber.value.isNotEmpty
                           ? controller.installedBusNumber.value
                           : (controller.selectedVehicle.value?.registrationNumber ?? '—'),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 14,
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w800,
@@ -157,18 +154,18 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: kGreen.withValues(alpha: 0.15),
+                    color: p.greenPillBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kGreen.withValues(alpha: 0.4)),
+                    border: Border.all(color: p.green.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.circle, color: kGreen, size: 7),
+                      Icon(Icons.circle, color: p.greenText, size: 7),
                       const SizedBox(width: 5),
                       Text(
                         'assigned_and_active'.tr,
-                        style: const TextStyle(color: kGreen, fontSize: 11, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.greenText, fontSize: 11, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -176,20 +173,22 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
               ],
             ),
             const SizedBox(height: 12),
-            Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+            Divider(color: p.divider, height: 1),
             const SizedBox(height: 12),
 
             // 4 Fields Grid
             _detailRow(
+              p: p,
               label: 'gps_device_id_label'.tr,
               value: controller.installedGpsId.value.isNotEmpty
                   ? controller.installedGpsId.value
                   : (controller.gpsDeviceIdCtrl.text.isNotEmpty ? controller.gpsDeviceIdCtrl.text : '—'),
               isMono: true,
-              valueColor: const Color(0xFF60A5FA),
+              valueColor: p.blueText,
             ),
             const SizedBox(height: 10),
             _detailRow(
+              p: p,
               label: 'depot_location_label'.tr,
               value: controller.installedDepot.value.isNotEmpty
                   ? controller.installedDepot.value
@@ -197,11 +196,13 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
             ),
             const SizedBox(height: 10),
             _detailRow(
+              p: p,
               label: 'assigned_on_label'.tr,
               value: controller.assignedOnText,
             ),
             const SizedBox(height: 10),
             _detailRow(
+              p: p,
               label: 'technician_label'.tr,
               value: controller.assignedByLabel.value,
             ),
@@ -212,10 +213,11 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
   }
 
   Widget _detailRow({
+    required TechPalette p,
     required String label,
     required String value,
     bool isMono = false,
-    Color valueColor = Colors.white,
+    Color? valueColor,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -225,7 +227,7 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: p.textMuted, fontSize: 12),
           ),
         ),
         const SizedBox(width: 8),
@@ -236,7 +238,7 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: valueColor,
+              color: valueColor ?? p.textPrimary,
               fontSize: 12.5,
               fontFamily: isMono ? 'monospace' : null,
               fontWeight: FontWeight.w700,
@@ -288,7 +290,7 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
     );
   }
 
-  Widget _buildSecondaryButton() {
+  Widget _buildSecondaryButton(TechPalette p) {
     return InkWell(
       onTap: controller.onGoToDashboard,
       borderRadius: BorderRadius.circular(12),
@@ -296,16 +298,17 @@ class GpsInstallationSuccessView extends GetView<GpsInstallationController> {
         width: double.infinity,
         height: 50,
         decoration: BoxDecoration(
-          color: kCardBg,
+          color: p.cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: p.borderStrong),
+          boxShadow: p.cardShadows,
         ),
         alignment: Alignment.center,
         child: Text(
           'go_to_dashboard'.tr,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700),
+          style: TextStyle(color: p.textBody, fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
     );

@@ -4,18 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/invoice/model/invoice_model.dart';
-import 'package:vmovexa/app/theme/app_colors.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
 import '../../../utils/finance_l10n.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/invoice_details_controller.dart';
 
 class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
   const InvoiceDetailsView({super.key});
-
-  static const Color kDarkBg = Color(0xFF0F0F17);
-  static const Color kCardBg = Color(0xFF161623);
-  static const Color kBorder = Color(0x1FFFFFFF);
-  static const Color kDocBg = Color(0xFF1E2235);
 
   String _formatDate(DateTime? d) {
     if (d == null) return '—';
@@ -29,8 +24,9 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: kDarkBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
@@ -43,16 +39,16 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.receipt_long_outlined, size: 48, color: AppColors.textMuted),
+                  Icon(Icons.receipt_long_outlined, size: 48, color: p.textMuted),
                   const SizedBox(height: 12),
                   Text(
                     'invoice_not_found'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('return_to_invoices_list'.tr, style: const TextStyle(color: Color(0xFF60A5FA))),
+                    child: Text('return_to_invoices_list'.tr, style: TextStyle(color: p.blueText)),
                   ),
                 ],
               ),
@@ -63,15 +59,15 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: _buildTopBar(),
+                child: _buildTopBar(p),
               ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                   children: [
-                    _buildHeaderSection(inv),
+                    _buildHeaderSection(p, inv),
                     const SizedBox(height: 18),
-                    _buildTaxInvoiceDocument(inv),
+                    _buildTaxInvoiceDocument(p, inv),
                   ],
                 ),
               ),
@@ -83,22 +79,22 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
   }
 
   // ---------------- Top Bar Navigation ----------------
-  Widget _buildTopBar() {
+  Widget _buildTopBar(FinPalette p) {
     return Row(
       children: [
         IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back, color: p.iconPrimary, size: 20),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
         const SizedBox(width: 10),
         Text(
           'tax_invoices'.tr,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          style: TextStyle(color: p.textMuted, fontSize: 12),
         ),
         const SizedBox(width: 4),
-        const Text('›', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        Text('›', style: TextStyle(color: p.textMuted, fontSize: 12)),
         const SizedBox(width: 4),
         Expanded(
           child: Obx(
@@ -106,7 +102,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
               controller.invoice.value?.code ?? 'invoice_details'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(color: p.blueText, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -115,13 +111,14 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
   }
 
   // ---------------- Header Section & Actions Bar ----------------
-  Widget _buildHeaderSection(InvoiceModel inv) {
+  Widget _buildHeaderSection(FinPalette p, InvoiceModel inv) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +135,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         Text(
                           inv.code,
                           style: GoogleFonts.firaCode(
-                            color: Colors.white,
+                            color: p.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -149,8 +146,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                     const SizedBox(height: 6),
                     Text(
                       '${'issued_to'.tr} ${inv.company} ${'on_date'.tr} ${_formatDate(inv.invoiceDate)}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -181,16 +178,16 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0x263B82F6),
+                            color: p.bluePillBg,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0x663B82F6)),
+                            border: Border.all(color: p.blue.withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             inv.typeDisplay,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF93C5FD),
+                            style: TextStyle(
+                              color: p.blueSoftText,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -214,7 +211,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                 ElevatedButton.icon(
                   onPressed: controller.openMarkPaidDialog,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
+                    backgroundColor: p.green,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   ),
@@ -261,7 +258,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
   }
 
   // ---------------- High-Fidelity GST Tax Invoice Document ----------------
-  Widget _buildTaxInvoiceDocument(InvoiceModel inv) {
+  Widget _buildTaxInvoiceDocument(FinPalette p, InvoiceModel inv) {
     final user = StorageService.to.getUser();
     final supplierName = (inv.rawData['supplier_name'] ?? inv.rawData['supplierName'] ?? user?.organization?.name ?? user?.companyName ?? 'vmovexa_pvt_ltd'.tr).toString();
     final supplierAddress = (inv.rawData['supplier_address'] ?? inv.rawData['supplierAddress'] ?? user?.organization?.officeAddress ?? user?.officeAddress ?? '').toString();
@@ -277,12 +274,16 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
     final upiVpa = (inv.rawData['upi_vpa'] ?? inv.rawData['upi_id'] ?? inv.rawData['upiId'] ?? '').toString();
     final hasBankDetails = bankName.isNotEmpty || accountNumber.isNotEmpty || ifscCode.isNotEmpty || upiVpa.isNotEmpty;
 
+    final docBg = p.isDark ? const Color(0xFF1E2235) : const Color(0xFFFFFFFF);
+    final sectionBg = p.isDark ? const Color(0x1AFFFFFF) : const Color(0xFFF8FAFC);
+    final subtleBoxBg = p.isDark ? const Color(0x14FFFFFF) : const Color(0xFFF1F5F9);
+
     return Container(
       decoration: BoxDecoration(
-        color: kDocBg,
+        color: docBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: const [
+        border: Border.all(color: p.isDark ? const Color(0x33FFFFFF) : p.border),
+        boxShadow: p.cardShadows ?? const [
           BoxShadow(
             color: Color(0x33000000),
             blurRadius: 16,
@@ -294,13 +295,12 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Doc Header
-
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Color(0x22FFFFFF),
+                  color: p.border,
                   width: 1.5,
                 ),
               ),
@@ -318,24 +318,22 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.raleway(
-                          color: Colors.white,
+                          color: p.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 2),
-
                       Text(
                         'vmovexa_corporate_sub'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: p.textLight70,
                           fontSize: 11,
                         ),
                       ),
-
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -345,31 +343,29 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.raleway(
-                              color: Colors.white,
+                              color: p.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                           const SizedBox(height: 2),
-
                           Text(
                             'original_for_recipient'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: p.textMuted,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 3),
-
                           Text(
                             '#${inv.code}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.firaCode(
-                              color: const Color(0xFF60A5FA),
+                              color: p.blueText,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -393,27 +389,27 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x1AFFFFFF),
+                    color: sectionBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x14FFFFFF)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'billed_by_supplier'.tr,
-                        style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         supplierName,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                       ),
                       if (supplierAddress.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           supplierAddress,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                          style: TextStyle(color: p.textLight70, fontSize: 11.5),
                         ),
                       ],
                       if (supplierGstin.isNotEmpty || supplierPan.isNotEmpty) ...[
@@ -423,14 +419,14 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                             if (supplierGstin.isNotEmpty) '${'lbl_gstin'.tr}: $supplierGstin',
                             if (supplierPan.isNotEmpty) '${'fin_pan_label'.tr}: $supplierPan',
                           ].join(' • '),
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
                       ],
                       if (supplierState.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           '${'state_label'.tr}: ${FinanceL10n.displayStateName(supplierState)}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: TextStyle(color: p.textLight70, fontSize: 11),
                         ),
                       ],
                     ],
@@ -443,42 +439,42 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x1AFFFFFF),
+                    color: sectionBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x14FFFFFF)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'billed_to_customer'.tr,
-                        style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         inv.company,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                       ),
                       if (inv.billingAddress.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           inv.billingAddress,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                          style: TextStyle(color: p.textLight70, fontSize: 11.5),
                         ),
                       ],
                       const SizedBox(height: 3),
                       Text(
                         '${'lbl_gstin'.tr}: ${inv.gstin.isNotEmpty ? inv.gstin : 'unregistered_b2c'.tr}',
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                       Text(
                         '${'fin_state_ut_label'.tr}: ${inv.placeOfSupply.isNotEmpty ? FinanceL10n.displayStateName(inv.placeOfSupply) : 'state_in_mh'.tr}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: TextStyle(color: p.textLight70, fontSize: 11),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${'issue_date_label'.tr}: ${_formatDate(inv.invoiceDate)} • ${'due_date_label'.tr}: ${_formatDate(inv.dueDate)}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: TextStyle(color: p.textLight70, fontSize: 11),
                       ),
                     ],
                   ),
@@ -495,30 +491,30 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
               children: [
                 Text(
                   'services_description'.tr,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0x14FFFFFF),
+                    color: subtleBoxBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0x1AFFFFFF)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     children: [
                       // Table header
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: const BoxDecoration(
-                          color: Color(0x22FFFFFF),
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(9)),
+                        decoration: BoxDecoration(
+                          color: p.isDark ? const Color(0x22FFFFFF) : const Color(0xFFE2E8F0),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(9)),
                         ),
                         child: Row(
                           children: [
-                            Expanded(flex: 5, child: Text('description_col'.tr, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold))),
-                            Expanded(flex: 2, child: Text('sac_col'.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold))),
-                            Expanded(flex: 1, child: Text('qty_col'.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold))),
-                            Expanded(flex: 3, child: Text('rate_col'.tr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold))),
+                            Expanded(flex: 5, child: Text('description_col'.tr, style: TextStyle(color: p.textLight70, fontSize: 11, fontWeight: FontWeight.bold))),
+                            Expanded(flex: 2, child: Text('sac_col'.tr, textAlign: TextAlign.center, style: TextStyle(color: p.textLight70, fontSize: 11, fontWeight: FontWeight.bold))),
+                            Expanded(flex: 1, child: Text('qty_col'.tr, textAlign: TextAlign.center, style: TextStyle(color: p.textLight70, fontSize: 11, fontWeight: FontWeight.bold))),
+                            Expanded(flex: 3, child: Text('rate_col'.tr, textAlign: TextAlign.right, style: TextStyle(color: p.textLight70, fontSize: 11, fontWeight: FontWeight.bold))),
                           ],
                         ),
                       ),
@@ -526,8 +522,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                       ...inv.items.map((item) {
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: const BoxDecoration(
-                            border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
+                          decoration: BoxDecoration(
+                            border: Border(top: BorderSide(color: p.border)),
                           ),
                           child: Row(
                             children: [
@@ -535,7 +531,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                                 flex: 5,
                                 child: Text(
                                   item.description,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                               ),
                               Expanded(
@@ -543,7 +539,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                                 child: Text(
                                   item.hsn,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
+                                  style: TextStyle(color: p.textLight70, fontSize: 11, fontFamily: 'monospace'),
                                 ),
                               ),
                               Expanded(
@@ -551,7 +547,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                                 child: Text(
                                   '${item.qty}',
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 12),
                                 ),
                               ),
                               Expanded(
@@ -559,7 +555,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                                 child: Text(
                                   _formatCurrency(item.rate),
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                  style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -584,26 +580,26 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x14FFFFFF),
+                    color: subtleBoxBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0x22FFFFFF)),
+                    border: Border.all(color: p.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'amount_in_words'.tr,
-                        style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         amountInWords(inv.amount),
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${'tax_classification'.tr}: ${inv.placeOfSupply.toLowerCase().contains('maharashtra') || inv.placeOfSupply.isEmpty ? 'fin_intra_state_supply'.tr : 'fin_inter_state_supply'.tr}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                        style: TextStyle(color: p.textLight70, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -614,16 +610,17 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x1AFFFFFF),
+                    color: sectionBg,
                     borderRadius: BorderRadius.circular(10),
+                    border: p.isDark ? null : Border.all(color: p.border),
                   ),
                   child: Column(
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('taxable_subtotal'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                          Text(_formatCurrency(inv.subtotal), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          Text('taxable_subtotal'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                          Text(_formatCurrency(inv.subtotal), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -631,32 +628,32 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('cgst_9'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.cgstAmount > 0 ? inv.cgstAmount : inv.taxAmount / 2), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('cgst_9'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.cgstAmount > 0 ? inv.cgstAmount : inv.taxAmount / 2), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('sgst_9'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.sgstAmount > 0 ? inv.sgstAmount : inv.taxAmount / 2), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('sgst_9'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.sgstAmount > 0 ? inv.sgstAmount : inv.taxAmount / 2), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ] else if (inv.igstAmount > 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('igst'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.igstAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('igst'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.igstAmount), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ] else if (inv.taxAmount > 0 && inv.cessAmount == 0 && inv.otherStatutoryTaxAmount == 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('gst_18'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.taxAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('gst_18'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.taxAmount), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],
@@ -665,8 +662,8 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('gst_compensation_cess'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.cessAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('gst_compensation_cess'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.cessAmount), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],
@@ -675,12 +672,12 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('other_statutory_tax'.tr, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            Text(_formatCurrency(inv.otherStatutoryTaxAmount), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('other_statutory_tax'.tr, style: TextStyle(color: p.textLight70, fontSize: 12)),
+                            Text(_formatCurrency(inv.otherStatutoryTaxAmount), style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],
-                      const Divider(color: Color(0x33FFFFFF), height: 16),
+                      Divider(color: p.border, height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -689,7 +686,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                               'total_amount_inc_gst'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: p.textPrimary, fontSize: 14, fontWeight: FontWeight.w800),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -698,7 +695,7 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
                             child: Text(
                               _formatCurrency(inv.amount),
                               style: GoogleFonts.raleway(
-                                color: const Color(0xFF10B981),
+                                color: p.green,
                                 fontSize: 17,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -721,34 +718,34 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x14FFFFFF),
+                  color: subtleBoxBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0x1AFFFFFF)),
+                  border: Border.all(color: p.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'bank_settlement_remittance'.tr,
-                      style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: p.blueText, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     if (bankName.isNotEmpty)
-                      Text('${'bank_name_label'.tr}: $bankName', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                      Text('${'bank_name_label'.tr}: $bankName', style: TextStyle(color: p.textPrimary, fontSize: 11.5)),
                     if (accountName.isNotEmpty)
-                      Text('${'account_name_label'.tr}: $accountName', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                      Text('${'account_name_label'.tr}: $accountName', style: TextStyle(color: p.textPrimary, fontSize: 11.5)),
                     if (accountNumber.isNotEmpty)
-                      Text('${'account_number_label'.tr}: $accountNumber', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+                      Text('${'account_number_label'.tr}: $accountNumber', style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
                     if (ifscCode.isNotEmpty || branch.isNotEmpty)
                       Text(
                         [
                           if (ifscCode.isNotEmpty) '${'ifsc_code_label'.tr}: $ifscCode',
                           if (branch.isNotEmpty) '${'branch_label'.tr}: $branch',
                         ].join(' • '),
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                        style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                       ),
                     if (upiVpa.isNotEmpty)
-                      Text('${'upi_vpa_label'.tr}: $upiVpa', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                      Text('${'upi_vpa_label'.tr}: $upiVpa', style: TextStyle(color: p.textLight70, fontSize: 11)),
                   ],
                 ),
               ),
@@ -760,14 +757,14 @@ class InvoiceDetailsView extends GetView<InvoiceDetailsController> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: const BoxDecoration(
-              color: Color(0x1A000000),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+            decoration: BoxDecoration(
+              color: p.isDark ? const Color(0x1A000000) : const Color(0xFFF1F5F9),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
             ),
             child: Text(
               'computer_generated_invoice_note'.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white38, fontSize: 10),
+              style: TextStyle(color: p.textSubtle, fontSize: 10),
             ),
           ),
         ],

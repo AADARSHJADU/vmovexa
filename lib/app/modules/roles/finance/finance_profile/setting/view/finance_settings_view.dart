@@ -2,33 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/finance_settings_controller.dart';
 
 class FinanceSettingsView extends GetView<FinanceSettingsController> {
   const FinanceSettingsView({super.key});
 
-  static const Color kBg = Color(0xFF0B0F19);
-  static const Color kCardBg = Color(0xFF151D2E);
-  static const Color kInputBg = Color(0xFF0D1424);
-  static const Color kBorder = Color(0x24FFFFFF);
-  static const Color kMuted = Color(0xFF94A3B8);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bgAlt,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return Center(
+            return const Center(
               child: CircularProgressIndicator(color: AppTheme.gradientBlue),
             );
           }
 
           return Column(
             children: [
-              _buildHeader(context),
-              _buildTabBar(),
+              _buildHeader(context, p),
+              _buildTabBar(p),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -47,19 +43,19 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                               Obx(() {
                                 switch (controller.activeTabIndex.value) {
                                   case 0:
-                                    return _buildCorporateInfoTab();
+                                    return _buildCorporateInfoTab(p);
                                   case 1:
-                                    return _buildBankAccountTab();
+                                    return _buildBankAccountTab(p);
                                   case 2:
-                                    return _buildTermsLogoTab();
+                                    return _buildTermsLogoTab(p);
                                   case 3:
-                                    return _buildSignatoryProfileTab();
+                                    return _buildSignatoryProfileTab(p);
                                   default:
-                                    return _buildCorporateInfoTab();
+                                    return _buildCorporateInfoTab(p);
                                 }
                               }),
                               const SizedBox(height: 16),
-                              _buildBottomActionBar(),
+                              _buildBottomActionBar(p),
                               const SizedBox(height: 24),
                             ],
                           ),
@@ -79,17 +75,17 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // Header
   // ==========================================
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.cardNavyBg,
+        border: Border(bottom: BorderSide(color: p.borderGlass)),
       ),
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+            icon: Icon(Icons.arrow_back, color: p.iconPrimary, size: 22),
             onPressed: controller.onBackPressed,
             splashRadius: 22,
           ),
@@ -102,8 +98,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                   'finance_settings'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -111,8 +107,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                 const SizedBox(height: 2),
                 Text(
                   'finance_settings_sub'.tr,
-                  style: const TextStyle(
-                    color: kMuted,
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 11,
                   ),
                   maxLines: 1,
@@ -122,7 +118,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 22),
             onPressed: controller.loadSettings,
             splashRadius: 22,
             tooltip: 'refresh'.tr,
@@ -135,7 +131,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // 4 Tabs Bar
   // ==========================================
-  Widget _buildTabBar() {
+  Widget _buildTabBar(FinPalette p) {
     final tabs = [
       {'title': 'tab_corporate_info'.tr, 'icon': Icons.business_outlined},
       {'title': 'tab_bank_account'.tr, 'icon': Icons.account_balance_outlined},
@@ -145,7 +141,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
 
     return Container(
       width: double.infinity,
-      color: kCardBg.withValues(alpha: 0.6),
+      color: p.cardNavyBg.withValues(alpha: 0.6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -163,10 +159,10 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: isSelected ? AppTheme.primaryGradient : null,
-                      color: isSelected ? null : kInputBg,
+                      color: isSelected ? null : p.inputBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? Colors.transparent : kBorder,
+                        color: isSelected ? Colors.transparent : p.borderGlass,
                       ),
                     ),
                     child: Row(
@@ -175,7 +171,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                         Icon(
                           tabs[index]['icon'] as IconData,
                           size: 16,
-                          color: isSelected ? Colors.white : kMuted,
+                          color: isSelected ? Colors.white : p.textSecondary,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -183,7 +179,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                           maxLines: 1,
                           softWrap: false,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : kMuted,
+                            color: isSelected ? Colors.white : p.textSecondary,
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           ),
@@ -203,16 +199,18 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // TAB 1: Corporate Info
   // ==========================================
-  Widget _buildCorporateInfoTab() {
+  Widget _buildCorporateInfoTab(FinPalette p) {
     return _buildCardWrapper(
+      p,
       headerIcon: Icons.apartment_rounded,
-      headerIconColor: const Color(0xFF6366F1),
+      headerIconColor: p.indigo,
       headerTitle: 'corporate_tax_registration'.tr,
       headerSub: 'corporate_tax_registration_sub'.tr,
       badgeText: 'gst_compliant'.tr,
-      badgeColor: const Color(0xFF6366F1),
+      badgeColor: p.indigo,
       children: [
         _buildTextField(
+          p,
           label: 'official_legal_company_name'.tr,
           controller: controller.companyNameController,
           isRequired: true,
@@ -223,6 +221,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'trade_brand_name'.tr,
           controller: controller.tradeNameController,
           isRequired: true,
@@ -233,6 +232,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         const SizedBox(height: 14),
         _buildResponsiveFieldPair(
           _buildTextField(
+            p,
             label: 'corporate_gstin'.tr,
             controller: controller.gstinController,
             isRequired: true,
@@ -240,6 +240,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             textInputAction: TextInputAction.next,
           ),
           _buildTextField(
+            p,
             label: 'income_tax_pan'.tr,
             controller: controller.panController,
             isRequired: true,
@@ -250,6 +251,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         const SizedBox(height: 14),
         _buildResponsiveFieldPair(
           _buildTextField(
+            p,
             label: 'official_billing_email'.tr,
             controller: controller.emailController,
             isRequired: true,
@@ -259,6 +261,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             textInputAction: TextInputAction.next,
           ),
           _buildTextField(
+            p,
             label: 'billing_desk_phone'.tr,
             controller: controller.phoneController,
             isRequired: true,
@@ -268,6 +271,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'corporate_website'.tr,
           controller: controller.websiteController,
           keyboardType: TextInputType.url,
@@ -277,6 +281,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'registered_office_address'.tr,
           controller: controller.addressController,
           minLines: 2,
@@ -289,16 +294,18 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // TAB 2: Bank Account
   // ==========================================
-  Widget _buildBankAccountTab() {
+  Widget _buildBankAccountTab(FinPalette p) {
     return _buildCardWrapper(
+      p,
       headerIcon: Icons.account_balance_rounded,
-      headerIconColor: const Color(0xFF10B981),
+      headerIconColor: p.green,
       headerTitle: 'bank_settlement_details'.tr,
       headerSub: 'bank_settlement_details_sub'.tr,
       badgeText: 'verified_payout'.tr,
-      badgeColor: const Color(0xFF10B981),
+      badgeColor: p.green,
       children: [
         _buildTextField(
+          p,
           label: 'bank_name'.tr,
           controller: controller.bankNameController,
           isRequired: true,
@@ -308,6 +315,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'account_beneficiary_name'.tr,
           controller: controller.accountNameController,
           isRequired: true,
@@ -317,6 +325,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'account_number_label'.tr,
           controller: controller.accountNumberController,
           isRequired: true,
@@ -326,6 +335,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         const SizedBox(height: 14),
         _buildResponsiveFieldPair(
           _buildTextField(
+            p,
             label: 'ifsc_code'.tr,
             controller: controller.ifscCodeController,
             isRequired: true,
@@ -333,6 +343,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             textInputAction: TextInputAction.next,
           ),
           _buildTextField(
+            p,
             label: 'branch_location'.tr,
             controller: controller.branchController,
             isRequired: true,
@@ -343,6 +354,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'corporate_upi_id'.tr,
           controller: controller.upiIdController,
           helperText: 'upi_scan_hint'.tr,
@@ -356,16 +368,18 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // TAB 3: Terms & Logo
   // ==========================================
-  Widget _buildTermsLogoTab() {
+  Widget _buildTermsLogoTab(FinPalette p) {
     return _buildCardWrapper(
+      p,
       headerIcon: Icons.receipt_long_rounded,
-      headerIconColor: const Color(0xFFA855F7),
+      headerIconColor: p.purple,
       headerTitle: 'invoice_terms_logo'.tr,
       headerSub: 'invoice_terms_logo_sub'.tr,
       badgeText: 'invoice_branding'.tr,
-      badgeColor: const Color(0xFFA855F7),
+      badgeColor: p.purple,
       children: [
         _buildMediaUploadCard(
+          p,
           title: 'corporate_brand_logo'.tr,
           previewWidth: 68,
           previewHeight: 68,
@@ -380,6 +394,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           bottomWidget: Padding(
             padding: const EdgeInsets.only(top: 10),
             child: _buildTextField(
+              p,
               label: 'url'.tr,
               controller: controller.logoUrlController,
               keyboardType: TextInputType.url,
@@ -392,6 +407,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'standard_terms_conditions'.tr,
           controller: controller.termsAndConditionsController,
           isRequired: true,
@@ -400,6 +416,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'invoice_bottom_disclaimer'.tr,
           controller: controller.footerNoteController,
           helperText: 'invoice_bottom_disclaimer_sub'.tr,
@@ -413,16 +430,18 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // TAB 4: Signatory Profile
   // ==========================================
-  Widget _buildSignatoryProfileTab() {
+  Widget _buildSignatoryProfileTab(FinPalette p) {
     return _buildCardWrapper(
+      p,
       headerIcon: Icons.verified_user_rounded,
-      headerIconColor: const Color(0xFF38BDF8),
+      headerIconColor: p.cyan,
       headerTitle: 'authorized_signatory_profile'.tr,
       headerSub: 'authorized_signatory_profile_sub'.tr,
       badgeText: 'authorized_signer'.tr,
-      badgeColor: const Color(0xFF38BDF8),
+      badgeColor: p.cyan,
       children: [
         _buildTextField(
+          p,
           label: 'authorized_officer_name'.tr,
           controller: controller.signatoryNameController,
           isRequired: true,
@@ -432,6 +451,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'official_designation'.tr,
           controller: controller.signatoryDesignationController,
           minLines: 1,
@@ -440,6 +460,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildTextField(
+          p,
           label: 'employee_id_code'.tr,
           controller: controller.signatoryEmpIdController,
           textInputAction: TextInputAction.next,
@@ -447,6 +468,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         const SizedBox(height: 14),
         _buildResponsiveFieldPair(
           _buildTextField(
+            p,
             label: 'corporate_finance_email'.tr,
             controller: controller.signatoryEmailController,
             keyboardType: TextInputType.emailAddress,
@@ -455,6 +477,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             textInputAction: TextInputAction.next,
           ),
           _buildTextField(
+            p,
             label: 'desk_contact_phone'.tr,
             controller: controller.signatoryPhoneController,
             keyboardType: TextInputType.phone,
@@ -463,6 +486,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 16),
         _buildMediaUploadCard(
+          p,
           title: 'signatory_signature_image'.tr,
           subtitle: 'override_sig_sub'.tr,
           previewWidth: 68,
@@ -477,6 +501,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         ),
         const SizedBox(height: 14),
         _buildMediaUploadCard(
+          p,
           title: 'corporate_stamp_seal'.tr,
           subtitle: 'override_stamp_sub'.tr,
           previewWidth: 68,
@@ -496,7 +521,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // Bottom Action Bar
   // ==========================================
-  Widget _buildBottomActionBar() {
+  Widget _buildBottomActionBar(FinPalette p) {
     Widget buildSaveButton() {
       return Obx(() {
         final saving = controller.isSaving.value;
@@ -558,16 +583,16 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           onPressed: controller.onBackPressed,
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-            side: const BorderSide(color: kBorder),
+            side: BorderSide(color: p.borderGlass),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            backgroundColor: kCardBg,
+            backgroundColor: p.cardNavyBg,
           ),
           child: Text(
             'cancel'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: p.textLight70,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -630,7 +655,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // Helper: Media Upload Card (Logo / Sign / Seal)
   // ==========================================
-  Widget _buildMediaUploadCard({
+  Widget _buildMediaUploadCard(
+    FinPalette p, {
     required String title,
     String? subtitle,
     required double previewWidth,
@@ -655,9 +681,9 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           width: previewWidth,
           height: previewHeight,
           decoration: BoxDecoration(
-            color: Colors.black26,
+            color: p.fieldBg,
             borderRadius: BorderRadius.circular(previewBorderRadius),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.borderGlass),
           ),
           alignment: Alignment.center,
           child: hasImage
@@ -668,9 +694,9 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                     width: previewWidth,
                     height: previewHeight,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
+                    errorBuilder: (context, error, stackTrace) => Icon(
                       Icons.broken_image_outlined,
-                      color: Colors.white54,
+                      color: p.textFaint,
                       size: 24,
                     ),
                   ),
@@ -679,7 +705,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(placeholderIcon, color: Colors.white38, size: 22),
+                        Icon(placeholderIcon, color: p.textSubtle, size: 22),
                         const SizedBox(height: 2),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -688,12 +714,12 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white38, fontSize: 9),
+                            style: TextStyle(color: p.textSubtle, fontSize: 9),
                           ),
                         ),
                       ],
                     )
-                  : Icon(placeholderIcon, color: Colors.white38, size: 24)),
+                  : Icon(placeholderIcon, color: p.textSubtle, size: 24)),
         );
       });
     }
@@ -756,16 +782,16 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0x22EF4444),
+                    color: p.redPillBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0x44EF4444)),
+                    border: Border.all(color: p.red.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.delete_outline,
-                        color: Color(0xFFEF4444),
+                        color: p.red,
                         size: 14,
                       ),
                       const SizedBox(width: 4),
@@ -774,8 +800,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                           'remove'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFEF4444),
+                          style: TextStyle(
+                            color: p.red,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -794,17 +820,17 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kInputBg,
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderGlass),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -813,8 +839,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: kMuted,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 10,
                 height: 1.35,
               ),
@@ -843,7 +869,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
               );
             },
           ),
-          if (bottomWidget != null) bottomWidget,
+          ?bottomWidget,
         ],
       ),
     );
@@ -852,7 +878,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // ==========================================
   // Helper: Card Wrapper
   // ==========================================
-  Widget _buildCardWrapper({
+  Widget _buildCardWrapper(
+    FinPalette p, {
     required IconData headerIcon,
     required Color headerIconColor,
     required String headerTitle,
@@ -865,9 +892,10 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardNavyBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.borderGlass),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -897,8 +925,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                       children: [
                         Text(
                           headerTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -926,8 +954,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
                     const SizedBox(height: 4),
                     Text(
                       headerSub,
-                      style: const TextStyle(
-                        color: kMuted,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 11,
                         height: 1.35,
                       ),
@@ -938,7 +966,7 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: kBorder, height: 1),
+          Divider(color: p.borderGlass, height: 1),
           const SizedBox(height: 16),
           ...children,
         ],
@@ -950,7 +978,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
   // Helper: Text Field
   // ==========================================
 
-  Widget _buildTextField({
+  Widget _buildTextField(
+    FinPalette p, {
     required String label,
     required TextEditingController controller,
     bool isRequired = false,
@@ -969,17 +998,17 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
         Text.rich(
           TextSpan(
             text: label,
-            style: const TextStyle(
-              color: Color(0xFFE2E8F0),
+            style: TextStyle(
+              color: p.textBody,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
             children: isRequired
-                ? const [
+                ? [
                     TextSpan(
                       text: ' *',
                       style: TextStyle(
-                        color: Color(0xFFEF4444),
+                        color: p.red,
                         fontSize: 12,
                       ),
                     ),
@@ -996,21 +1025,21 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           textInputAction: textInputAction,
           textCapitalization: textCapitalization,
           onChanged: onChanged,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: kInputBg,
+            fillColor: p.inputBg,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: kBorder),
+              borderSide: BorderSide(color: p.borderGlass),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1025,8 +1054,8 @@ class FinanceSettingsView extends GetView<FinanceSettingsController> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: const TextStyle(
-              color: kMuted,
+            style: TextStyle(
+              color: p.textSecondary,
               fontSize: 10,
               height: 1.3,
             ),

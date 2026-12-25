@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vmovexa/app/data/constants/api_constants.dart';
 import 'package:vmovexa/app/data/services/finance_service.dart';
+import '../../../utils/finance_palette.dart';
 import '../../model/campaign_payment_model.dart';
 
 class CampaignPaymentDetailsController extends GetxController {
@@ -237,9 +238,11 @@ class CampaignPaymentDetailsController extends GetxController {
     );
     final phoneCtrl = TextEditingController(text: c.clientPhone);
 
+    final p = FinPalette.current;
+
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardSlateBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
@@ -253,15 +256,15 @@ class CampaignPaymentDetailsController extends GetxController {
                 children: [
                   Text(
                     'share_payment_link'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close, color: Color(0xFF94A3B8), size: 20),
+                    icon: Icon(Icons.close, color: p.textMuted, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -270,28 +273,28 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 6),
               Text(
                 '${'campaign'.tr}: ${c.title} (${c.code})',
-                style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                style: TextStyle(color: p.textMuted, fontSize: 12),
               ),
               const SizedBox(height: 16),
               Text(
                 'channel_label'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Obx(() => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.slateBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: channelRx.value,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: p.cardSlateBg,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF94A3B8)),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        icon: Icon(Icons.keyboard_arrow_down, color: p.textMuted),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         items: [
                           DropdownMenuItem(value: 'all', child: Text('all_channels_label'.tr)),
                           DropdownMenuItem(value: 'email', child: Text('common_email'.tr)),
@@ -307,28 +310,28 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 12),
               Text(
                 'recipient_email'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: emailCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'eg_email'.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                  hintStyle: TextStyle(color: p.textSubtle),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: p.indigo),
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -336,29 +339,29 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 12),
               Text(
                 'recipient_phone'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: phoneCtrl,
                 keyboardType: TextInputType.phone,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'eg_phone'.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                  hintStyle: TextStyle(color: p.textSubtle),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: p.indigo),
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -369,7 +372,7 @@ class CampaignPaymentDetailsController extends GetxController {
                 children: [
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+                    child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -461,9 +464,11 @@ class CampaignPaymentDetailsController extends GetxController {
     final refCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
 
+    final p = FinPalette.current;
+
     Get.dialog(
       Dialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: p.cardSlateBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(20),
@@ -477,15 +482,15 @@ class CampaignPaymentDetailsController extends GetxController {
                 children: [
                   Text(
                     'record_offline_settlement'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close, color: Color(0xFF94A3B8), size: 20),
+                    icon: Icon(Icons.close, color: p.textMuted, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -494,28 +499,28 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 6),
               Text(
                 '${'total_payable'.tr}: ₹${payableAmount.toStringAsFixed(2)}',
-                style: const TextStyle(color: Color(0xFF10B981), fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(color: p.green, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               Text(
                 'settlement_method'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Obx(() => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: p.inputBg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: p.slateBorder),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: methodRx.value,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: p.cardSlateBg,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF94A3B8)),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        icon: Icon(Icons.keyboard_arrow_down, color: p.textMuted),
+                        style: TextStyle(color: p.textPrimary, fontSize: 13),
                         items: [
                           DropdownMenuItem(value: 'bank_transfer', child: Text('bank_transfer_neft'.tr)),
                           DropdownMenuItem(value: 'upi', child: Text('upi_direct'.tr)),
@@ -532,28 +537,28 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 12),
               Text(
                 'utr_transaction_ref'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: refCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'eg_utr_chq'.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                  hintStyle: TextStyle(color: p.textSubtle),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF10B981)),
+                    borderSide: BorderSide(color: p.green),
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -561,29 +566,29 @@ class CampaignPaymentDetailsController extends GetxController {
               const SizedBox(height: 12),
               Text(
                 'reconciliation_notes'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textBody, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: notesCtrl,
                 maxLines: 2,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'notes_placeholder'.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF64748B)),
+                  hintStyle: TextStyle(color: p.textSubtle),
                   filled: true,
-                  fillColor: const Color(0xFF0F172A),
+                  fillColor: p.inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: BorderSide(color: p.slateBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF10B981)),
+                    borderSide: BorderSide(color: p.green),
                   ),
                   contentPadding: const EdgeInsets.all(12),
                 ),
@@ -594,7 +599,7 @@ class CampaignPaymentDetailsController extends GetxController {
                 children: [
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: Text('cancel'.tr, style: const TextStyle(color: Color(0xFF94A3B8))),
+                    child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(

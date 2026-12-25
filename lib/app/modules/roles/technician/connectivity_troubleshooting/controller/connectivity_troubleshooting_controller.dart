@@ -6,6 +6,7 @@ import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/services/technician_service.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../hardware_status/model/hardware_status_device_model.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../model/troubleshoot_device_model.dart';
 
@@ -238,20 +239,21 @@ class ConnectivityTroubleshootingController extends GetxController {
   // ---------------- Action 2: Force Reconnect / Renew DHCP ----------------
   Future<void> onReconnect() async {
     if (selectedDevice.value == null || isReconnecting.value) return;
+    final p = TechPalette.current;
 
     Get.defaultDialog(
       title: 'force_reconnect_title'.tr,
-      titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+      titleStyle: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w700, fontSize: 16),
       middleText:
           '${'force_reconnect_confirm_msg'.tr} ${selectedDevice.value?.displayId}. ${'proceed_question'.tr}',
-      middleTextStyle: const TextStyle(color: Colors.white70, fontSize: 13),
-      backgroundColor: const Color(0xFF15151F),
+      middleTextStyle: TextStyle(color: p.textBody, fontSize: 13),
+      backgroundColor: p.dialogBg,
       radius: 14,
       textConfirm: 'cycle_interface_btn'.tr,
       textCancel: 'cancel'.tr,
       confirmTextColor: Colors.white,
-      cancelTextColor: Colors.white70,
-      buttonColor: const Color(0xFFB042FF),
+      cancelTextColor: p.textBody,
+      buttonColor: p.purple,
       onConfirm: () async {
         Get.back(); // close dialog
         isReconnecting.value = true;

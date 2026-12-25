@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/hardware_config_controller.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import 'shared_widgets.dart';
 
@@ -9,18 +10,19 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        _buildDeviceHardwareInfoCard(),
+        _buildDeviceHardwareInfoCard(p),
         const SizedBox(height: 16),
-        _buildRemoteDeviceOperationsCard(),
+        _buildRemoteDeviceOperationsCard(p),
       ],
     );
   }
 
   // ---------------- Device Hardware Information Card ----------------
-  Widget _buildDeviceHardwareInfoCard() {
+  Widget _buildDeviceHardwareInfoCard(TechPalette p) {
     return Obx(() {
       final dev = controller.selectedDevice.value;
 
@@ -32,7 +34,7 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
           children: [
             Text(
               'hw_info_desc'.tr,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: TextStyle(color: p.textSubtle, fontSize: 11),
             ),
             const SizedBox(height: 14),
             GridView.count(
@@ -43,15 +45,17 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [
-                _infoTile('mac_address_label'.tr, (dev != null && dev.mac.isNotEmpty) ? dev.mac : '—', isMonospace: true),
-                _infoTile('box_id_label'.tr, (dev != null && dev.boxId.isNotEmpty) ? dev.boxId : (dev?.id?.toString() ?? '—')),
+                _infoTile(p, 'mac_address_label'.tr, (dev != null && dev.mac.isNotEmpty) ? dev.mac : '—', isMonospace: true),
+                _infoTile(p, 'box_id_label'.tr, (dev != null && dev.boxId.isNotEmpty) ? dev.boxId : (dev?.id?.toString() ?? '—')),
                 _infoTile(
+                  p,
                   'status'.tr,
                   TechnicianL10n.displayConnectivityStatus(dev?.status ?? 'offline').toUpperCase(),
                   isStatus: true,
                   status: dev?.status ?? 'offline',
                 ),
                 _infoTile(
+                  p,
                   'edge_agent_engine'.tr,
                   '${(dev != null && dev.agentVersion.isNotEmpty) ? dev.agentVersion : "—"} · ${(dev != null && dev.simNetwork.isNotEmpty) ? dev.simNetwork : "—"}',
                 ),
@@ -63,31 +67,31 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
     });
   }
 
-  Widget _infoTile(String label, String value, {bool isMonospace = false, bool isStatus = false, String status = ''}) {
-    Color valueColor = Colors.white;
+  Widget _infoTile(TechPalette p, String label, String value, {bool isMonospace = false, bool isStatus = false, String status = ''}) {
+    Color valueColor = p.textPrimary;
     if (isStatus) {
       final st = status.toLowerCase();
       if (st == 'online') {
-        valueColor = const Color(0xFF10B981);
+        valueColor = p.greenText;
       } else if (st == 'warning') {
-        valueColor = const Color(0xFFF59E0B);
+        valueColor = p.amberText;
       } else {
-        valueColor = const Color(0xFFEF4444);
+        valueColor = p.redText;
       }
     }
 
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: kFieldBg,
+        color: p.fieldBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: p.inputBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10)),
+          Text(label, style: TextStyle(color: p.textSubtle, fontSize: 10)),
           const SizedBox(height: 3),
           Text(
             value,
@@ -106,7 +110,7 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
   }
 
   // ---------------- Remote Device Operations Card ----------------
-  Widget _buildRemoteDeviceOperationsCard() {
+  Widget _buildRemoteDeviceOperationsCard(TechPalette p) {
     return SectionCard(
       icon: Icons.settings_remote_outlined,
       title: 'remote_ops'.tr,
@@ -115,7 +119,7 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
         children: [
           Text(
             'remote_ops_desc'.tr,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: p.textSubtle, fontSize: 11),
           ),
           const SizedBox(height: 16),
 
@@ -127,21 +131,21 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
               child: ElevatedButton.icon(
                 onPressed: controller.isRebooting.value ? null : controller.onRebootController,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kFieldBg,
-                  foregroundColor: Colors.white,
+                  backgroundColor: p.fieldBg,
+                  foregroundColor: p.textPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                    side: BorderSide(color: p.inputBorder),
                   ),
                 ),
                 icon: controller.isRebooting.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(color: p.textPrimary, strokeWidth: 2),
                       )
-                    : const Icon(Icons.refresh_rounded, size: 18, color: Colors.white70),
+                    : Icon(Icons.refresh_rounded, size: 18, color: p.iconSecondary),
                 label: Text(
                   'reboot_ctrl'.tr,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
@@ -159,21 +163,21 @@ class SystemSettingsTab extends GetView<HardwareConfigController> {
               child: ElevatedButton.icon(
                 onPressed: controller.isResetting.value ? null : controller.onFactoryReset,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                  foregroundColor: const Color(0xFFEF4444),
+                  backgroundColor: p.redPillBg,
+                  foregroundColor: p.redText,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                    side: BorderSide(color: p.red.withValues(alpha: 0.3)),
                   ),
                 ),
                 icon: controller.isResetting.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(color: Color(0xFFEF4444), strokeWidth: 2),
+                        child: CircularProgressIndicator(color: p.redText, strokeWidth: 2),
                       )
-                    : const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFEF4444)),
+                    : Icon(Icons.warning_amber_rounded, size: 18, color: p.redText),
                 label: Text(
                   'factory_reset'.tr,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),

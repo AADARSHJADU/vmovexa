@@ -4,54 +4,36 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../data/models/edge_device_model.dart';
 import '../../../../../data/models/fleet_models.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../controller/hardware_status_controller.dart';
 
 class HardwareStatusView extends GetView<HardwareStatusController> {
   const HardwareStatusView({super.key});
 
-  // Dark Theme Colors
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kCardBorder = Color(0x1AFFFFFF);
-  static const Color kFieldBg = Color(0xFF1C1C28);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kPurpleBg = Color(0x26B042FF);
-  static const Color kEmerald = Color(0xFF10B981);
-  static const Color kEmeraldText = Color(0xFF34D399);
-  static const Color kEmeraldBg = Color(0x2610B981);
-  static const Color kAmber = Color(0xFFF59E0B);
-  static const Color kAmberText = Color(0xFFFBBF24);
-  static const Color kAmberBg = Color(0x26F59E0B);
-  static const Color kRed = Color(0xFFEF4444);
-  static const Color kRedText = Color(0xFFF87171);
-  static const Color kRedBg = Color(0x26EF4444);
-  static const Color kSlate = Color(0xFF71717A);
-  static const Color kSlateText = Color(0xFFA1A1AA);
-  static const Color kSlateBg = Color(0x1FFFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.vehicleList.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: kPurple),
+                  return Center(
+                    child: CircularProgressIndicator(color: p.purple),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: kPurple,
-                  backgroundColor: kCardBg,
+                  color: p.purple,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -62,21 +44,21 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildKpiMetricsGrid(),
+                              _buildKpiMetricsGrid(p),
                               const SizedBox(height: 18),
-                              _buildFilterTabs(),
+                              _buildFilterTabs(p),
                               const SizedBox(height: 14),
-                              _buildSearchAndToggleRow(),
+                              _buildSearchAndToggleRow(p),
                               const SizedBox(height: 16),
                             ],
                           ),
                         ),
                       ),
-                      _buildVehicleHardwareList(),
+                      _buildVehicleHardwareList(p),
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                          child: _buildFooter(),
+                          child: _buildFooter(p),
                         ),
                       ),
                     ],
@@ -93,7 +75,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // Header with Breadcrumb and Actions
   // =====================================================================
-  Widget _buildHeader() {
+  Widget _buildHeader(TechPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,25 +84,25 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
           children: [
             GestureDetector(
               onTap: controller.onBackPressed,
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              child: Icon(Icons.arrow_back_ios_new_rounded, color: p.iconSecondary, size: 16),
             ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 'technician'.tr,
-                style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(color: p.textMuted, fontSize: 12, fontWeight: FontWeight.w500),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Text(
+            Text(
               '  /  ',
-              style: TextStyle(color: Colors.white24, fontSize: 12),
+              style: TextStyle(color: p.textFaint, fontSize: 12),
             ),
             Expanded(
               child: Text(
                 'hardware_subsystems_status'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -138,8 +120,8 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                 children: [
                   Text(
                     'hardware_subsystems_status'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
@@ -150,8 +132,8 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                   const SizedBox(height: 4),
                   Text(
                     'hardware_status_subtitle'.tr,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: p.textMuted,
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       height: 1.35,
@@ -171,17 +153,18 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                 child: Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: kCardBg,
+                    color: p.cardBg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kCardBorder),
+                    border: Border.all(color: p.cardBorder),
+                    boxShadow: p.cardShadows,
                   ),
                   child: controller.isRefreshing.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: kPurple),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: p.purpleText),
                         )
-                      : const Icon(Icons.refresh_rounded, color: Colors.white70, size: 18),
+                      : Icon(Icons.refresh_rounded, color: p.iconSecondary, size: 18),
                 ),
               ),
             ),
@@ -202,7 +185,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // 4 KPI Metrics Grid (Total Monitored / Online / Issues / Offline)
   // =====================================================================
-  Widget _buildKpiMetricsGrid() {
+  Widget _buildKpiMetricsGrid(TechPalette p) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth = (constraints.maxWidth - 10) / 2;
@@ -215,10 +198,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
               child: _KpiStatCard(
                 title: 'total_monitored_caps'.tr,
                 value: '${controller.totalMonitored} ${'fleets_count_label'.tr}',
-                textColor: Colors.white,
-                borderColor: kCardBorder,
+                textColor: p.textPrimary,
+                borderColor: p.cardBorder,
                 icon: Icons.directions_bus_rounded,
-                iconColor: Colors.white70,
+                iconColor: p.iconSecondary,
               ),
             ),
             SizedBox(
@@ -226,10 +209,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
               child: _KpiStatCard(
                 title: 'online_devices_caps'.tr,
                 value: '${controller.onlineDevices} ${'systems_count_label'.tr}',
-                textColor: kEmeraldText,
-                borderColor: const Color(0x3310B981),
+                textColor: p.greenText,
+                borderColor: p.green.withValues(alpha: 0.25),
                 icon: Icons.check_circle_rounded,
-                iconColor: kEmerald,
+                iconColor: p.greenText,
               ),
             ),
             SizedBox(
@@ -237,10 +220,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
               child: _KpiStatCard(
                 title: 'with_issues_caps'.tr,
                 value: '${controller.brokenWithIssues} ${'issues_count_label'.tr}',
-                textColor: kAmberText,
-                borderColor: const Color(0x33F59E0B),
+                textColor: p.amberText,
+                borderColor: p.amber.withValues(alpha: 0.25),
                 icon: Icons.warning_amber_rounded,
-                iconColor: kAmber,
+                iconColor: p.amberText,
               ),
             ),
             SizedBox(
@@ -248,10 +231,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
               child: _KpiStatCard(
                 title: 'offline_faults_caps'.tr,
                 value: '${controller.offlineDevices} ${'offline_count_label'.tr}',
-                textColor: kRedText,
-                borderColor: const Color(0x33EF4444),
+                textColor: p.redText,
+                borderColor: p.red.withValues(alpha: 0.25),
                 icon: Icons.error_outline_rounded,
-                iconColor: kRed,
+                iconColor: p.redText,
               ),
             ),
           ],
@@ -263,7 +246,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // Filter Tabs (All / Healthy / Warnings / Critical)
   // =====================================================================
-  Widget _buildFilterTabs() {
+  Widget _buildFilterTabs(TechPalette p) {
     return Obx(() {
       final current = controller.activeFilter.value;
       final tabs = [
@@ -293,10 +276,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     gradient: isSelected ? AppTheme.primaryGradient : null,
-                    color: isSelected ? null : kCardBg,
+                    color: isSelected ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? Colors.transparent : kCardBorder,
+                      color: isSelected ? Colors.transparent : p.cardBorder,
                     ),
                     boxShadow: isSelected
                         ? [
@@ -306,7 +289,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                               offset: const Offset(0, 2),
                             ),
                           ]
-                        : null,
+                        : p.cardShadows,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -314,7 +297,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected ? Colors.white : p.textBody,
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                         ),
@@ -323,13 +306,13 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: isSelected ? Colors.white.withValues(alpha: 0.25) : const Color(0xFF27272A),
+                          color: isSelected ? Colors.white.withValues(alpha: 0.25) : p.elevatedBg,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '$count',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : p.textPrimary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -349,7 +332,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // Search Bar + View Mode Switcher
   // =====================================================================
-  Widget _buildSearchAndToggleRow() {
+  Widget _buildSearchAndToggleRow(TechPalette p) {
     return Row(
       children: [
         // Search field
@@ -357,21 +340,21 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
           child: Container(
             height: 42,
             decoration: BoxDecoration(
-              color: kFieldBg,
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: kCardBorder),
+              border: Border.all(color: p.inputBorder),
             ),
             child: TextField(
               onChanged: controller.onSearchChanged,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              cursorColor: kPurple,
+              style: TextStyle(color: p.textPrimary, fontSize: 13),
+              cursorColor: p.purple,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 11),
                 hintText: 'search_hardware_hint'.tr,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38, size: 19),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 12),
+                prefixIcon: Icon(Icons.search_rounded, color: p.textSubtle, size: 19),
               ),
             ),
           ),
@@ -386,9 +369,10 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
               height: 42,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kCardBorder),
+                border: Border.all(color: p.cardBorder),
+                boxShadow: p.cardShadows,
               ),
               child: Row(
                 children: [
@@ -396,13 +380,13 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                     controller.viewMode.value == 'card'
                         ? Icons.view_agenda_outlined
                         : Icons.table_rows_outlined,
-                    color: kPurple,
+                    color: p.purpleText,
                     size: 18,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     controller.viewMode.value == 'card' ? 'card_view_label'.tr : 'table_view_label'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: p.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -416,7 +400,7 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // Vehicle Hardware List / Slivers
   // =====================================================================
-  Widget _buildVehicleHardwareList() {
+  Widget _buildVehicleHardwareList(TechPalette p) {
     return Obx(() {
       final vehicles = controller.filteredVehicles;
 
@@ -430,33 +414,34 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: kCardBg,
+                      color: p.cardBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: kCardBorder),
+                      border: Border.all(color: p.cardBorder),
+                      boxShadow: p.cardShadows,
                     ),
-                    child: const Icon(Icons.search_off_rounded, color: Colors.white38, size: 32),
+                    child: Icon(Icons.search_off_rounded, color: p.textSubtle, size: 32),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'no_fleet_hardware_found'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: p.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'no_fleet_hardware_desc'.tr,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                    style: TextStyle(color: p.textSubtle, fontSize: 12),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: controller.clearFilters,
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: kPurple),
+                      side: BorderSide(color: p.purple),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: Text(
                       'reset_all_filters'.tr,
-                      style: const TextStyle(color: kPurple, fontSize: 12),
+                      style: TextStyle(color: p.purpleText, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -518,53 +503,50 @@ class HardwareStatusView extends GetView<HardwareStatusController> {
   // =====================================================================
   // Footer (Last Updated & Refresh)
   // =====================================================================
-  Widget _buildFooter() {
-    return
-      Obx(
-            () => Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${'last_updated'.tr}: ${controller.lastUpdatedText}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: const TextStyle(
-                  color: Colors.white38,
-                  fontSize: 11,
+  Widget _buildFooter(TechPalette p) {
+    return Obx(
+      () => Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${'last_updated'.tr}: ${controller.lastUpdatedText}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
+              style: TextStyle(
+                color: p.textSubtle,
+                fontSize: 11,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: controller.onRefresh,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.refresh_rounded,
+                  color: p.purpleText,
+                  size: 14,
                 ),
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            InkWell(
-              onTap: controller.onRefresh,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.refresh_rounded,
-                    color: kPurple,
-                    size: 14,
+                const SizedBox(width: 4),
+                Text(
+                  'refresh'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: p.purpleText,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'refresh'.tr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: kPurple,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -590,12 +572,14 @@ class _KpiStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: HardwareStatusView.kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,8 +590,8 @@ class _KpiStatCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  style: TextStyle(
+                    color: p.textSubtle,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -651,6 +635,7 @@ class _SubsystemPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     Color bg;
     Color text;
     Color dot;
@@ -682,25 +667,25 @@ class _SubsystemPill extends StatelessWidget {
         st == 'Good Signal' ||
         st.startsWith('Connected') ||
         st == 'Healthy') {
-      bg = HardwareStatusView.kEmeraldBg;
-      text = HardwareStatusView.kEmeraldText;
-      dot = HardwareStatusView.kEmerald;
+      bg = p.greenPillBg;
+      text = p.greenText;
+      dot = p.greenText;
     } else if (st == 'Not Installed' || st == '—' || st.isEmpty) {
-      bg = HardwareStatusView.kSlateBg;
-      text = HardwareStatusView.kSlateText;
-      dot = HardwareStatusView.kSlate;
+      bg = p.subtleOverlay;
+      text = p.textSecondary;
+      dot = p.textMuted;
     } else if (st == 'Maintenance' ||
         st == 'Weak Signal' ||
         st.contains('Fallback') ||
         st.contains('Degraded') ||
         st.contains('High Temp')) {
-      bg = HardwareStatusView.kAmberBg;
-      text = HardwareStatusView.kAmberText;
-      dot = HardwareStatusView.kAmber;
+      bg = p.amberPillBg;
+      text = p.amberText;
+      dot = p.amberText;
     } else {
-      bg = HardwareStatusView.kRedBg;
-      text = HardwareStatusView.kRedText;
-      dot = HardwareStatusView.kRed;
+      bg = p.redPillBg;
+      text = p.redText;
+      dot = p.redText;
     }
 
     return Container(
@@ -759,14 +744,16 @@ class _VehicleHardwareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     final depotText = vehicle.depotName ?? vehicle.depotId?.toString() ?? 'tech_main_depot'.tr;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: HardwareStatusView.kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: HardwareStatusView.kCardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -782,15 +769,15 @@ class _VehicleHardwareCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.directions_bus_rounded, color: HardwareStatusView.kPurple, size: 16),
+                        Icon(Icons.directions_bus_rounded, color: p.purpleText, size: 16),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             vehicle.registrationNumber,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
                               fontFamily: 'monospace',
@@ -802,7 +789,7 @@ class _VehicleHardwareCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       '${TechnicianL10n.displayVehicleType(vehicle.vehicleType)} · $depotText',
-                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      style: TextStyle(color: p.textMuted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -816,31 +803,35 @@ class _VehicleHardwareCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1B1B26),
+              color: p.fieldBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0x0FFFFFFF)),
+              border: Border.all(color: p.inputBorder),
             ),
             child: Column(
               children: [
                 _buildTelemetryRow(
+                  p: p,
                   label: 'gps_telematics_label'.tr,
                   subLabel: vehicle.gpsDeviceId ?? vehicle.vin,
                   pill: _SubsystemPill(status: gpsStatus),
                 ),
-                const Divider(height: 14, color: Color(0x0FFFFFFF)),
+                Divider(height: 14, color: p.divider),
                 _buildTelemetryRow(
+                  p: p,
                   label: 'display_screen_label'.tr,
                   subLabel: device?.displayId ?? 'no_display_label'.tr,
                   pill: _SubsystemPill(status: displayStatus),
                 ),
-                const Divider(height: 14, color: Color(0x0FFFFFFF)),
+                Divider(height: 14, color: p.divider),
                 _buildTelemetryRow(
+                  p: p,
                   label: 'network_label'.tr,
                   subLabel: device?.simNetwork ?? 'cellular_label'.tr,
                   pill: _SubsystemPill(status: netStatus),
                 ),
-                const Divider(height: 14, color: Color(0x0FFFFFFF)),
+                Divider(height: 14, color: p.divider),
                 _buildTelemetryRow(
+                  p: p,
                   label: 'hardware_health_label'.tr,
                   subLabel: device?.status.toUpperCase() ?? 'unlinked_label'.tr,
                   pill: _SubsystemPill(status: hwHealth),
@@ -851,8 +842,6 @@ class _VehicleHardwareCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Action Buttons matching Admin Panel
-
-
           Row(
             children: [
               // Run Diagnostics Button
@@ -870,9 +859,7 @@ class _VehicleHardwareCard extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(width: 8),
-
               // Troubleshoot Button
               Expanded(
                 child: CustomButton(
@@ -881,10 +868,10 @@ class _VehicleHardwareCard extends StatelessWidget {
                   isGradient: false,
                   isOutlined: true,
                   height: 42,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.build_outlined,
                     size: 14,
-                    color: Color(0xFF60A5FA),
+                    color: p.blueText,
                   ),
                 ),
               ),
@@ -896,6 +883,7 @@ class _VehicleHardwareCard extends StatelessWidget {
   }
 
   Widget _buildTelemetryRow({
+    required TechPalette p,
     required String label,
     required String? subLabel,
     required Widget pill,
@@ -909,14 +897,14 @@ class _VehicleHardwareCard extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                style: TextStyle(color: p.textBody, fontSize: 11, fontWeight: FontWeight.w500),
               ),
               if (subLabel != null && subLabel.isNotEmpty && subLabel != '—')
                 Text(
                   subLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white38, fontSize: 9.5, fontFamily: 'monospace'),
+                  style: TextStyle(color: p.textSubtle, fontSize: 9.5, fontFamily: 'monospace'),
                 ),
             ],
           ),
@@ -954,12 +942,14 @@ class _VehicleHardwareTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.tech;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: HardwareStatusView.kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: HardwareStatusView.kCardBorder),
+        border: Border.all(color: p.cardBorder),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         children: [
@@ -969,15 +959,15 @@ class _VehicleHardwareTableRow extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.directions_bus_rounded, color: HardwareStatusView.kPurple, size: 14),
+                    Icon(Icons.directions_bus_rounded, color: p.purpleText, size: 14),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         vehicle.registrationNumber,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           fontFamily: 'monospace',
@@ -1009,10 +999,10 @@ class _VehicleHardwareTableRow extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF27273A),
+                        color: p.elevatedBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: Text('test_btn'.tr, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      child: Text('test_btn'.tr, style: TextStyle(color: p.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w700)),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -1021,10 +1011,10 @@ class _VehicleHardwareTableRow extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0x2660A5FA),
+                        color: p.bluePillBg,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: Text('fix_btn'.tr, style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      child: Text('fix_btn'.tr, style: TextStyle(color: p.blueText, fontSize: 10.5, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],

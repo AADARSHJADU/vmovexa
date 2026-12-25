@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/finance_help_support_controller.dart';
 
 class FinanceHelpSupportView extends StatefulWidget {
@@ -11,11 +12,6 @@ class FinanceHelpSupportView extends StatefulWidget {
 }
 
 class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kMuted = Color(0xFF94A3B8);
-
   final GlobalKey _guidesSectionKey = GlobalKey();
   final GlobalKey _faqsSectionKey = GlobalKey();
 
@@ -32,34 +28,35 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     final controller = Get.isRegistered<FinanceHelpSupportController>()
         ? Get.find<FinanceHelpSupportController>()
         : Get.put(FinanceHelpSupportController());
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(context, controller),
-            _buildTopTabs(controller),
+            _buildHeader(context, controller, p),
+            _buildTopTabs(controller, p),
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value && controller.allFaqs.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF818CF8)),
+                      valueColor: AlwaysStoppedAnimation<Color>(p.indigoText),
                     ),
                   );
                 }
 
                 return RefreshIndicator(
-                  color: const Color(0xFF818CF8),
-                  backgroundColor: kCardBg,
+                  color: p.indigoText,
+                  backgroundColor: p.cardBg,
                   onRefresh: controller.onRefresh,
                   child: controller.activeTabIndex.value == 0
-                      ? _buildHelpAndGuidesTab(context, controller)
-                      : _buildTicketHistoryTab(context, controller),
+                      ? _buildHelpAndGuidesTab(context, controller, p)
+                      : _buildTicketHistoryTab(context, controller, p),
                 );
               }),
             ),
@@ -70,12 +67,12 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // 1. Header with Breadcrumbs and Action Buttons
-  Widget _buildHeader(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildHeader(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: kCardBg,
-        border: Border(bottom: BorderSide(color: kBorder)),
+      decoration: BoxDecoration(
+        color: p.cardBg,
+        border: Border(bottom: BorderSide(color: p.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,11 +84,11 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: kBg,
+                    color: p.bg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kBorder),
+                    border: Border.all(color: p.border),
                   ),
-                  child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                  child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
                 ),
               ),
               const SizedBox(width: 12),
@@ -106,20 +103,20 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             'finance_help.portal_breadcrumb'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: kMuted, fontSize: 11),
+                            style: TextStyle(color: p.textSecondary, fontSize: 11),
                           ),
                         ),
-                        const Text(
+                        Text(
                           '  /  ',
-                          style: TextStyle(color: kMuted, fontSize: 11),
+                          style: TextStyle(color: p.textSecondary, fontSize: 11),
                         ),
                         Flexible(
                           child: Text(
                             'finance_help.help_breadcrumb'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF818CF8),
+                            style: TextStyle(
+                              color: p.indigoText,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -130,8 +127,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     const SizedBox(height: 2),
                     Text(
                       'finance_help.title'.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -147,7 +144,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
           const SizedBox(height: 10),
           Text(
             'finance_help.summary'.tr,
-            style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.3),
+            style: TextStyle(color: p.textSecondary, fontSize: 11, height: 1.3),
           ),
           const SizedBox(height: 10),
           Row(
@@ -162,7 +159,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF818CF8).withValues(alpha: 0.25),
+                          color: p.indigoText.withValues(alpha: 0.25),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -197,22 +194,22 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: kBg,
+                      color: p.bg,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: kBorder),
+                      border: Border.all(color: p.border),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.confirmation_number_outlined, color: kMuted, size: 15),
+                        Icon(Icons.confirmation_number_outlined, color: p.textSecondary, size: 15),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             'finance_help.ticket_history'.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -231,7 +228,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // 2. Top Tabs (FAQs & Guides vs My Tickets) with primaryGradient
-  Widget _buildTopTabs(FinanceHelpSupportController controller) {
+  Widget _buildTopTabs(FinanceHelpSupportController controller, FinPalette p) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Obx(
@@ -244,10 +241,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     gradient: controller.activeTabIndex.value == 0 ? AppTheme.primaryGradient : null,
-                    color: controller.activeTabIndex.value == 0 ? null : kCardBg,
+                    color: controller.activeTabIndex.value == 0 ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: controller.activeTabIndex.value == 0 ? Colors.transparent : kBorder,
+                      color: controller.activeTabIndex.value == 0 ? Colors.transparent : p.border,
                     ),
                   ),
                   child: Center(
@@ -259,7 +256,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                           '${'finance_help.faqs'.tr} & ${'finance_help.user_guides'.tr}',
                           maxLines: 1,
                           style: TextStyle(
-                            color: controller.activeTabIndex.value == 0 ? Colors.white : kMuted,
+                            color: controller.activeTabIndex.value == 0 ? Colors.white : p.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -278,10 +275,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     gradient: controller.activeTabIndex.value == 1 ? AppTheme.primaryGradient : null,
-                    color: controller.activeTabIndex.value == 1 ? null : kCardBg,
+                    color: controller.activeTabIndex.value == 1 ? null : p.cardBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: controller.activeTabIndex.value == 1 ? Colors.transparent : kBorder,
+                      color: controller.activeTabIndex.value == 1 ? Colors.transparent : p.border,
                     ),
                   ),
                   child: Center(
@@ -291,7 +288,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                         Text(
                           'finance_help.ticket_history'.tr,
                           style: TextStyle(
-                            color: controller.activeTabIndex.value == 1 ? Colors.white : kMuted,
+                            color: controller.activeTabIndex.value == 1 ? Colors.white : p.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -303,13 +300,13 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             decoration: BoxDecoration(
                               color: controller.activeTabIndex.value == 1
                                   ? Colors.white.withValues(alpha: 0.25)
-                                  : const Color(0xFF262638),
+                                  : p.badgeNeutralBg,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '${controller.myTickets.length}',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: controller.activeTabIndex.value == 1 ? Colors.white : p.textPrimary,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -329,7 +326,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // 3. Tab 1: FAQs & Runbooks / Guides
-  Widget _buildHelpAndGuidesTab(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildHelpAndGuidesTab(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -337,21 +334,21 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Corporate Financial Desk Hero Banner Box
-          _buildHeroBanner(context, controller),
+          _buildHeroBanner(context, controller, p),
           const SizedBox(height: 16),
 
           // 2. 3 Quick Help Tiles Grid
-          _buildQuickHelpTiles(context, controller),
+          _buildQuickHelpTiles(context, controller, p),
           const SizedBox(height: 20),
 
           // 3. Standard Operating Procedures & Guides (4 cards)
           Container(key: _guidesSectionKey),
-          _buildGuidesSection(context, controller),
+          _buildGuidesSection(context, controller, p),
           const SizedBox(height: 24),
 
           // 4. Frequently Asked Questions (FAQs) Accordion & Search
           Container(key: _faqsSectionKey),
-          _buildFaqsSection(context, controller),
+          _buildFaqsSection(context, controller, p),
           const SizedBox(height: 32),
         ],
       ),
@@ -359,16 +356,16 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // Top Hero Banner Box (Corporate Financial Desk Hotline Banner)
-  Widget _buildHeroBanner(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildHeroBanner(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.3)),
-        boxShadow: [
+        border: Border.all(color: p.indigoText.withValues(alpha: 0.3)),
+        boxShadow: p.cardShadows ?? [
           BoxShadow(
-            color: const Color(0xFF818CF8).withValues(alpha: 0.08),
+            color: p.indigoText.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -388,7 +385,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF818CF8).withValues(alpha: 0.3),
+                      color: p.indigoText.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -404,17 +401,17 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                        color: p.indigoPillBg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: const Color(0xFF818CF8).withValues(alpha: 0.3),
+                          color: p.indigoText.withValues(alpha: 0.3),
                           width: 0.8,
                         ),
                       ),
                       child: Text(
                         controller.bannerBadge.value.tr,
-                        style: const TextStyle(
-                          color: Color(0xFF818CF8),
+                        style: TextStyle(
+                          color: p.indigoText,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
@@ -424,8 +421,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     const SizedBox(height: 6),
                     Text(
                       controller.bannerTitle.value.tr,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -433,8 +430,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     const SizedBox(height: 4),
                     Text(
                       controller.bannerDesc.value.tr,
-                      style: const TextStyle(
-                        color: Color(0xFFCBD5E1),
+                      style: TextStyle(
+                        color: p.textBody,
                         fontSize: 11,
                         height: 1.35,
                       ),
@@ -450,7 +447,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // 3 Quick Help Tiles Grid
-  Widget _buildQuickHelpTiles(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildQuickHelpTiles(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     final tiles = [
       {
         'title': 'finance_help.faqs'.tr,
@@ -468,7 +465,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
         'title': 'finance_help.video_tutorials'.tr,
         'sub': 'finance_help.video_tutorials_sub'.tr,
         'icon': Icons.play_circle_outline_rounded,
-        'onTap': () => _openVideoTutorialsModal(context),
+        'onTap': () => _openVideoTutorialsModal(context, p),
       },
     ];
 
@@ -482,9 +479,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -493,20 +491,20 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF818CF8).withValues(alpha: 0.12),
+                        color: p.indigoPillBg,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         t['icon'] as IconData,
-                        color: const Color(0xFF818CF8),
+                        color: p.indigoText,
                         size: 20,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       t['title'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -517,8 +515,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     const SizedBox(height: 2),
                     Text(
                       t['sub'] as String,
-                      style: const TextStyle(
-                        color: kMuted,
+                      style: TextStyle(
+                        color: p.textSecondary,
                         fontSize: 9.5,
                       ),
                       textAlign: TextAlign.center,
@@ -536,7 +534,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // Standard Operating Procedures & Guides (4 cards)
-  Widget _buildGuidesSection(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildGuidesSection(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -545,8 +543,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
           children: [
             Text(
               'finance_help.sops_and_guides'.tr.toUpperCase(),
-              style: const TextStyle(
-                color: kMuted,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -555,8 +553,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
             Obx(
               () => Text(
                 'fin_sops_count'.trParams({'count': '${controller.guides.length}'}),
-                style: const TextStyle(
-                  color: Color(0xFF818CF8),
+                style: TextStyle(
+                  color: p.indigoText,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),
@@ -580,9 +578,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Material(
                   color: Colors.transparent,
@@ -600,10 +599,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF818CF8).withValues(alpha: 0.12),
+                                  color: p.indigoPillBg,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Icon(guideIcon, color: const Color(0xFF818CF8), size: 18),
+                                child: Icon(guideIcon, color: p.indigoText, size: 18),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -615,8 +614,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                                         Expanded(
                                           child: Text(
                                             guide.title,
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: p.textPrimary,
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -627,17 +626,17 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                              color: p.greenPillBg,
                                               borderRadius: BorderRadius.circular(4),
                                               border: Border.all(
-                                                color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                                color: p.green.withValues(alpha: 0.3),
                                                 width: 0.8,
                                               ),
                                             ),
                                             child: Text(
                                               'finance_help.pdf_badge'.tr,
-                                              style: const TextStyle(
-                                                color: Color(0xFF10B981),
+                                              style: TextStyle(
+                                                color: p.greenText,
                                                 fontSize: 9,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -649,8 +648,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                                     const SizedBox(height: 3),
                                     Text(
                                       guide.desc,
-                                      style: const TextStyle(
-                                        color: kMuted,
+                                      style: TextStyle(
+                                        color: p.textSecondary,
                                         fontSize: 11,
                                         height: 1.3,
                                       ),
@@ -661,7 +660,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          const Divider(color: kBorder, height: 1),
+                          Divider(color: p.border, height: 1),
                           const SizedBox(height: 8),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -670,7 +669,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                                 children: [
                                   Icon(
                                     guide.hasPdf ? Icons.download_rounded : Icons.info_outline_rounded,
-                                    color: guide.hasPdf ? const Color(0xFF818CF8) : kMuted,
+                                    color: guide.hasPdf ? p.indigoText : p.textSecondary,
                                     size: 14,
                                   ),
                                   const SizedBox(width: 5),
@@ -679,7 +678,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                                         ? 'finance_help.download_read_sop'.tr
                                         : 'finance_help.no_pdf_attached'.tr,
                                     style: TextStyle(
-                                      color: guide.hasPdf ? const Color(0xFF818CF8) : kMuted,
+                                      color: guide.hasPdf ? p.indigoText : p.textSecondary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -688,7 +687,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                               ),
                               Icon(
                                 Icons.chevron_right_rounded,
-                                color: guide.hasPdf ? const Color(0xFF818CF8) : kMuted,
+                                color: guide.hasPdf ? p.indigoText : p.textSecondary,
                                 size: 16,
                               ),
                             ],
@@ -707,14 +706,14 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // Support FAQs Accordion with Live Search
-  Widget _buildFaqsSection(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildFaqsSection(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'finance_help.faqs_title'.tr,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 12,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
@@ -723,7 +722,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
         const SizedBox(height: 2),
         Text(
           'finance_help.faqs_subtitle'.tr,
-          style: const TextStyle(color: kMuted, fontSize: 11),
+          style: TextStyle(color: p.textSecondary, fontSize: 11),
         ),
         const SizedBox(height: 12),
 
@@ -731,21 +730,22 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
         Container(
           height: 42,
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             onChanged: controller.onSearchChanged,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'finance_help.faqs_search_ph'.tr,
-              hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B), size: 16),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+              prefixIcon: Icon(Icons.search, color: p.iconMuted, size: 16),
               suffixIcon: Obx(
                 () => controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.white54, size: 16),
+                        icon: Icon(Icons.clear, color: p.textFaint, size: 16),
                         onPressed: () => controller.onSearchChanged(''),
                       )
                     : const SizedBox.shrink(),
@@ -765,14 +765,15 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
             return Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Center(
                 child: Text(
                   'finance_help.no_faqs_found'.tr,
-                  style: const TextStyle(color: kMuted, fontSize: 12),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12),
                 ),
               ),
             );
@@ -786,11 +787,12 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isExpanded ? const Color(0xFF818CF8).withValues(alpha: 0.5) : kBorder,
+                    color: isExpanded ? p.indigoText.withValues(alpha: 0.5) : p.border,
                   ),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   children: [
@@ -805,17 +807,17 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF818CF8).withValues(alpha: 0.12),
+                                color: p.indigoPillBg,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.help_outline_rounded, color: Color(0xFF818CF8), size: 16),
+                              child: Icon(Icons.help_outline_rounded, color: p.indigoText, size: 16),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 faq.question,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: p.textPrimary,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -823,7 +825,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             ),
                             Icon(
                               isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                              color: kMuted,
+                              color: p.textSecondary,
                               size: 20,
                             ),
                           ],
@@ -831,13 +833,13 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       ),
                     ),
                     if (isExpanded) ...[
-                      const Divider(color: kBorder, height: 1),
+                      Divider(color: p.border, height: 1),
                       Padding(
                         padding: const EdgeInsets.all(14),
                         child: Text(
                           faq.answer,
-                          style: const TextStyle(
-                            color: Color(0xFFCBD5E1),
+                          style: TextStyle(
+                            color: p.textBody,
                             fontSize: 11.5,
                             height: 1.45,
                           ),
@@ -855,7 +857,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // 4. Tab 2: My Tickets History with 4 Filter Tabs matching Admin Panel
-  Widget _buildTicketHistoryTab(BuildContext context, FinanceHelpSupportController controller) {
+  Widget _buildTicketHistoryTab(BuildContext context, FinanceHelpSupportController controller, FinPalette p) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -870,8 +872,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                 children: [
                   Text(
                     'finance_help.history_title'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),
@@ -879,7 +881,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   const SizedBox(height: 2),
                   Text(
                     'support_history_desc'.tr,
-                    style: const TextStyle(color: kMuted, fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
@@ -894,7 +896,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF818CF8).withValues(alpha: 0.3),
+                      color: p.indigoText.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -925,22 +927,23 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
         Container(
           height: 40,
           decoration: BoxDecoration(
-            color: kCardBg,
+            color: p.cardBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: kBorder),
+            border: Border.all(color: p.border),
+            boxShadow: p.cardShadows,
           ),
           child: TextField(
             controller: controller.historySearchController,
             onChanged: controller.setHistorySearch,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: p.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               hintText: 'search_tickets_full_hint'.tr,
-              hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B), size: 16),
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 11),
+              prefixIcon: Icon(Icons.search, color: p.iconMuted, size: 16),
               suffixIcon: Obx(
                 () => controller.historySearchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.white54, size: 15),
+                        icon: Icon(Icons.clear, color: p.textFaint, size: 15),
                         onPressed: controller.clearHistorySearch,
                       )
                     : const SizedBox.shrink(),
@@ -970,10 +973,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         gradient: isSelected ? AppTheme.primaryGradient : null,
-                        color: isSelected ? null : kCardBg,
+                        color: isSelected ? null : p.cardBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? Colors.transparent : kBorder,
+                          color: isSelected ? Colors.transparent : p.border,
                         ),
                       ),
                       alignment: Alignment.center,
@@ -984,7 +987,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             child: Text(
                               tab['label'] as String,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : kMuted,
+                                color: isSelected ? Colors.white : p.textSecondary,
                                 fontSize: 11,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                               ),
@@ -998,13 +1001,13 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? Colors.white.withValues(alpha: 0.25)
-                                  : const Color(0xFF262638),
+                                  : p.badgeNeutralBg,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '${tab['count']}',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : p.textPrimary,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1029,9 +1032,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
             return Container(
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                color: kCardBg,
+                color: p.cardBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: kBorder),
+                border: Border.all(color: p.border),
+                boxShadow: p.cardShadows,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1039,21 +1043,21 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: kBg,
+                      color: p.bg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: kBorder),
+                      border: Border.all(color: p.border),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.confirmation_number_outlined,
-                      color: kMuted,
+                      color: p.textSecondary,
                       size: 28,
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'finance_help.no_tickets'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1061,7 +1065,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                   const SizedBox(height: 6),
                   Text(
                     'finance_help.no_tickets_desc'.tr,
-                    style: const TextStyle(color: kMuted, fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -1090,17 +1094,17 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
 
           return Column(
             children: tickets.map((t) {
-              Color statusColor = const Color(0xFF3B82F6);
+              Color statusColor = p.blue;
               String statusText = 'ticket_status_open'.tr;
 
               if (t.status.toLowerCase() == 'in_progress') {
-                statusColor = const Color(0xFFF59E0B);
+                statusColor = p.amber;
                 statusText = 'ticket_status_in_progress'.tr;
               } else if (t.status.toLowerCase() == 'resolved') {
-                statusColor = const Color(0xFF10B981);
+                statusColor = p.green;
                 statusText = 'ticket_status_resolved'.tr;
               } else if (t.status.toLowerCase() == 'closed') {
-                statusColor = kMuted;
+                statusColor = p.textSecondary;
                 statusText = 'ticket_status_closed'.tr;
               }
 
@@ -1108,9 +1112,10 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1121,13 +1126,13 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                            color: p.indigoPillBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             t.id,
-                            style: const TextStyle(
-                              color: Color(0xFF818CF8),
+                            style: TextStyle(
+                              color: p.indigoText,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1154,8 +1159,8 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                     const SizedBox(height: 8),
                     Text(
                       t.subject,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: p.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1166,11 +1171,11 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                       children: [
                         Text(
                           controller.getCategoryLabel(t.category),
-                          style: const TextStyle(color: kMuted, fontSize: 10.5),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                         ),
                         Text(
                           t.date,
-                          style: const TextStyle(color: kMuted, fontSize: 10.5),
+                          style: TextStyle(color: p.textSecondary, fontSize: 10.5),
                         ),
                       ],
                     ),
@@ -1185,17 +1190,17 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
   }
 
   // Video Tutorials Information Modal
-  void _openVideoTutorialsModal(BuildContext context) {
+  void _openVideoTutorialsModal(BuildContext context, FinPalette p) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: kCardBg,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: kBorder)),
+          decoration: BoxDecoration(
+            color: p.sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: p.border)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1204,7 +1209,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: kBorder,
+                  color: p.dragHandle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1212,20 +1217,20 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF818CF8).withValues(alpha: 0.15),
+                  color: p.indigoPillBg,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.play_circle_outline_rounded,
-                  color: Color(0xFF818CF8),
+                  color: p.indigoText,
                   size: 32,
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 'finance_help.video_tutorials_modal_title'.tr,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: p.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1234,7 +1239,7 @@ class _FinanceHelpSupportViewState extends State<FinanceHelpSupportView> {
               const SizedBox(height: 8),
               Text(
                 'finance_help.video_tutorials_modal_desc'.tr,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5, height: 1.4),
+                style: TextStyle(color: p.textBody, fontSize: 11.5, height: 1.4),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),

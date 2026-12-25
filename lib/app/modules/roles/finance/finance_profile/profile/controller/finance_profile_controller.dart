@@ -8,6 +8,7 @@ import 'package:vmovexa/app/data/services/finance_service.dart';
 import 'package:vmovexa/app/data/services/http_client_service.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/modules/roles/finance/home/controller/finance_home_controller.dart';
+import 'package:vmovexa/app/modules/roles/finance/utils/finance_palette.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
 
 import 'package:vmovexa/app/widgets/app_logout_dialog.dart';
@@ -291,13 +292,14 @@ class FinanceProfileController extends GetxController {
 
   /// Change photo directly from Profile screen
   void changeAvatar() {
+    final p = FinPalette.current;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15151F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          border: Border(top: BorderSide(color: Color(0x33B042FF), width: 1.5)),
+        decoration: BoxDecoration(
+          color: p.sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          border: Border(top: BorderSide(color: p.purple.withValues(alpha: 0.25), width: 1.5)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -308,14 +310,14 @@ class FinanceProfileController extends GetxController {
               children: [
                 Text(
                   'change_profile_photo'.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                  icon: Icon(Icons.close_rounded, color: p.iconSecondary, size: 20),
                   onPressed: () => Get.back(),
                 ),
               ],
@@ -323,23 +325,23 @@ class FinanceProfileController extends GetxController {
             const SizedBox(height: 4),
             Text(
               'upload_photo_camera_gallery'.tr,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 18),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x26B042FF),
+                  color: p.purplePillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.camera_alt_rounded, color: Color(0xFFB042FF), size: 22),
+                child: Icon(Icons.camera_alt_rounded, color: p.purple, size: 22),
               ),
               title: Text(
                 'take_photo_with_camera'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();
@@ -351,16 +353,16 @@ class FinanceProfileController extends GetxController {
               leading: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0x266366F1),
+                  color: p.indigoPillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.photo_library_rounded, color: Color(0xFF6366F1), size: 22),
+                child: Icon(Icons.photo_library_rounded, color: p.indigo, size: 22),
               ),
               title: Text(
                 'choose_photo_from_gallery'.tr,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: p.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onTap: () {
                 Get.back();

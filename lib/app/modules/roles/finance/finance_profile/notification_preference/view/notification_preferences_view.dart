@@ -1,44 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vmovexa/app/theme/app_theme.dart';
+import '../../../utils/finance_palette.dart';
 import '../controller/notification_preferences_controller.dart';
 
 class NotificationPreferencesView extends GetView<NotificationPreferencesController> {
   const NotificationPreferencesView({super.key});
 
-  static const Color kBg = Color(0xFF0B0B14);
-  static const Color kCardBg = Color(0xFF15151F);
-  static const Color kBorder = Color(0xFF262638);
-  static const Color kPurple = Color(0xFFB042FF);
-  static const Color kIndigo = Color(0xFF6366F1);
-
   @override
   Widget build(BuildContext context) {
+    final p = context.fin;
     if (!Get.isRegistered<NotificationPreferencesController>()) {
       Get.put(NotificationPreferencesController());
     }
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildHeader(),
+              child: _buildHeader(p),
             ),
             Expanded(
               child: Obx(
                 () => controller.isLoading.value
-                    ? const Center(child: CircularProgressIndicator(color: kPurple))
+                    ? Center(child: CircularProgressIndicator(color: p.purple))
                     : RefreshIndicator(
-                        color: kPurple,
-                        backgroundColor: kCardBg,
+                        color: p.purple,
+                        backgroundColor: p.cardBg,
                         onRefresh: controller.onRefresh,
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                           children: [
-                            _buildChannelsCard(),
+                            _buildChannelsCard(p),
                             const SizedBox(height: 32),
                           ],
                         ),
@@ -52,7 +48,7 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
   }
 
   // 1. Header (Breadcrumb, Title, Subtitle, Done Button)
-  Widget _buildHeader() {
+  Widget _buildHeader(FinPalette p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,11 +59,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: kCardBg,
+                  color: p.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kBorder),
+                  border: Border.all(color: p.border),
+                  boxShadow: p.cardShadows,
                 ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                child: Icon(Icons.arrow_back, color: p.iconPrimary, size: 18),
               ),
             ),
             const SizedBox(width: 12),
@@ -82,7 +79,7 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                           'finance_portal_breadcrumb'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                          style: TextStyle(color: p.textSecondary, fontSize: 11),
                         ),
                       ),
                       Flexible(
@@ -90,8 +87,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                           'notification_settings'.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF818CF8),
+                          style: TextStyle(
+                            color: p.indigoText,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -104,8 +101,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                     'finance_notification_settings_title'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -141,21 +138,22 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
         const SizedBox(height: 6),
         Text(
           'manage_delivery_channels_sub'.tr,
-          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+          style: TextStyle(color: p.textFaint, fontSize: 11.5),
         ),
       ],
     );
   }
 
   // 2. 5 Master Delivery Channels Card (Admin Panel Replica)
-  Widget _buildChannelsCard() {
+  Widget _buildChannelsCard(FinPalette p) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCardBg,
+        color: p.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
+        boxShadow: p.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,8 +166,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                 children: [
                   Text(
                     'notification_delivery_channels_header'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
@@ -178,7 +176,7 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                   const SizedBox(height: 2),
                   Text(
                     'toggle_channels_preference'.tr,
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
@@ -189,11 +187,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           // 1. Web / In-App Notifications
           Obx(
             () => _buildChannelTile(
+              p,
               id: 'channel_in_app',
               title: 'pref_channel_web_title'.tr,
               desc: 'pref_channel_web_desc'.tr,
               icon: Icons.language,
-              iconColor: const Color(0xFF60A5FA),
+              iconColor: p.blueText,
               enabled: controller.channelInApp.value,
               onToggle: (val) => controller.toggleChannel('channel_in_app', controller.channelInApp.value),
             ),
@@ -203,11 +202,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           // 2. Push Notifications
           Obx(
             () => _buildChannelTile(
+              p,
               id: 'channel_push',
               title: 'pref_channel_push_title'.tr,
               desc: 'pref_channel_push_desc'.tr,
               icon: Icons.phone_android,
-              iconColor: const Color(0xFF818CF8),
+              iconColor: p.indigoText,
               enabled: controller.channelPush.value,
               onToggle: (val) => controller.toggleChannel('channel_push', controller.channelPush.value),
             ),
@@ -217,11 +217,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           // 3. SMS Notifications
           Obx(
             () => _buildChannelTile(
+              p,
               id: 'channel_sms',
               title: 'pref_channel_sms_title'.tr,
               desc: 'pref_channel_sms_desc'.tr,
               icon: Icons.chat_bubble_outline,
-              iconColor: const Color(0xFFFBBF24),
+              iconColor: p.amberText,
               enabled: controller.channelSms.value,
               onToggle: (val) => controller.toggleChannel('channel_sms', controller.channelSms.value),
             ),
@@ -231,11 +232,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           // 4. Mail Notifications
           Obx(
             () => _buildChannelTile(
+              p,
               id: 'channel_email',
               title: 'pref_channel_mail_title'.tr,
               desc: 'pref_channel_mail_desc'.tr,
               icon: Icons.mail_outline,
-              iconColor: const Color(0xFFFB7185),
+              iconColor: p.redText,
               enabled: controller.channelEmail.value,
               onToggle: (val) => controller.toggleChannel('channel_email', controller.channelEmail.value),
             ),
@@ -245,11 +247,12 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           // 5. WhatsApp Notifications
           Obx(
             () => _buildChannelTile(
+              p,
               id: 'channel_whatsapp',
               title: 'pref_channel_whatsapp_title'.tr,
               desc: 'pref_channel_whatsapp_desc'.tr,
               icon: Icons.verified_user_outlined,
-              iconColor: const Color(0xFF34D399),
+              iconColor: p.greenText,
               enabled: controller.channelWhatsapp.value,
               onToggle: (val) => controller.toggleChannel('channel_whatsapp', controller.channelWhatsapp.value),
             ),
@@ -259,7 +262,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
     );
   }
 
-  Widget _buildChannelTile({
+  Widget _buildChannelTile(
+    FinPalette p, {
     required String id,
     required String title,
     required String desc,
@@ -271,9 +275,9 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F1A),
+        color: p.inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         children: [
@@ -292,8 +296,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: p.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -301,8 +305,8 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
                 const SizedBox(height: 2),
                 Text(
                   desc,
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
+                  style: TextStyle(
+                    color: p.textSecondary,
                     fontSize: 10.5,
                   ),
                 ),
@@ -313,10 +317,10 @@ class NotificationPreferencesView extends GetView<NotificationPreferencesControl
           Switch(
             value: enabled,
             onChanged: onToggle,
-            activeTrackColor: const Color(0xFF10B981),
+            activeTrackColor: p.green,
             activeThumbColor: Colors.white,
-            inactiveTrackColor: const Color(0xFF262638),
-            inactiveThumbColor: const Color(0xFF94A3B8),
+            inactiveTrackColor: p.badgeNeutralBg,
+            inactiveThumbColor: p.textSecondary,
           ),
         ],
       ),

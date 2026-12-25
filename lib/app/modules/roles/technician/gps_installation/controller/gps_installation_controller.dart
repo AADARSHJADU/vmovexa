@@ -4,6 +4,7 @@ import 'package:vmovexa/app/data/models/fleet_models.dart';
 import 'package:vmovexa/app/data/services/storage_service.dart';
 import 'package:vmovexa/app/data/services/technician_service.dart';
 import 'package:vmovexa/app/routes/app_routes.dart';
+import '../../utils/tech_palette.dart';
 import '../../utils/technician_l10n.dart';
 import '../view/gps_installation_success_view.dart';
 
@@ -154,19 +155,20 @@ class GpsInstallationController extends GetxController {
   // QR Code Scanner / Prompt Modal (Matching Admin Panel)
   // ==========================================================
   Future<void> onScanQr() async {
+    final p = TechPalette.current;
     final textCtrl = TextEditingController(text: gpsDeviceIdCtrl.text);
 
     final scanned = await Get.dialog<String>(
       AlertDialog(
-        backgroundColor: const Color(0xFF15151F),
+        backgroundColor: p.dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.qr_code_scanner, color: Color(0xFF6366F1), size: 20),
+            Icon(Icons.qr_code_scanner, color: p.indigoText, size: 20),
             const SizedBox(width: 8),
             Text(
               'scan_qr_dialog_title'.tr,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -176,31 +178,31 @@ class GpsInstallationController extends GetxController {
           children: [
             Text(
               'scan_qr_dialog_desc'.tr,
-              style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+              style: TextStyle(color: p.textBody, fontSize: 12.5),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: textCtrl,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontWeight: FontWeight.w700),
+              style: TextStyle(color: p.textPrimary, fontFamily: 'monospace', fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 hintText: 'gps_device_id_hint'.tr,
-                hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+                hintStyle: TextStyle(color: p.textSubtle, fontSize: 13),
                 filled: true,
-                fillColor: const Color(0xFF1B1B27),
-                prefixIcon: const Icon(Icons.qr_code, color: Colors.white38, size: 18),
+                fillColor: p.fieldBg,
+                prefixIcon: Icon(Icons.qr_code, color: p.textSubtle, size: 18),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                  borderSide: BorderSide(color: p.inputBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
+                  borderSide: BorderSide(color: p.indigo, width: 1.5),
                 ),
               ),
             ),
@@ -209,7 +211,7 @@ class GpsInstallationController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.white54)),
+            child: Text('cancel'.tr, style: TextStyle(color: p.textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
