@@ -9839,4 +9839,13 @@ const Map<String, String> hiIN = {
 
   'drv_status_expired': 'समाप्त',
 
+  'theme_light': 'लाइट',
+  'theme_dark': 'डार्क',
+  'dark_mode': 'डार्क मोड',
+  'light_mode': 'लाइट मोड',
+  'switch_to_light_appearance': 'लाइट थीम पर स्विच करें',
+  'switch_to_dark_appearance': 'डार्क थीम पर स्विच करें',
+  'skip': 'छोड़ें',
+  'get_started': 'शुरू करें',
+
 };

@@ -9837,4 +9837,13 @@ const Map<String, String> mrIN = {
 
   'drv_status_expired': 'कालबाह्य',
 
+  'theme_light': 'लाइट',
+  'theme_dark': 'डार्क',
+  'dark_mode': 'डार्क मोड',
+  'light_mode': 'लाइट मोड',
+  'switch_to_light_appearance': 'लाइट थीमवर स्विच करा',
+  'switch_to_dark_appearance': 'डार्क थीमवर स्विच करा',
+  'skip': 'वगळा',
+  'get_started': 'सुरू करा',
+
 };

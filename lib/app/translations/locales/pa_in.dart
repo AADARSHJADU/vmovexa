@@ -9837,4 +9837,13 @@ const Map<String, String> paIN = {
 
   'drv_status_expired': 'ਮਿਆਦ ਪੁੱਗੀ',
 
+  'theme_light': 'ਲਾਈਟ',
+  'theme_dark': 'ਡਾਰਕ',
+  'dark_mode': 'ਡਾਰਕ ਮੋਡ',
+  'light_mode': 'ਲਾਈਟ ਮੋਡ',
+  'switch_to_light_appearance': 'ਲਾਈਟ ਥੀਮ ਵਿੱਚ ਬਦਲੋ',
+  'switch_to_dark_appearance': 'ਡਾਰਕ ਥੀਮ ਵਿੱਚ ਬਦਲੋ',
+  'skip': 'ਛੱਡੋ',
+  'get_started': 'ਸ਼ੁਰੂ ਕਰੋ',
+
 };

@@ -9851,4 +9851,13 @@ const Map<String, String> mlIN = {
 
   'drv_status_expired': 'കാലഹരണപ്പെട്ടു',
 
+  'theme_light': 'ലൈറ്റ്',
+  'theme_dark': 'ഡാർക്ക്',
+  'dark_mode': 'ഡാർക്ക് മോഡ്',
+  'light_mode': 'ലൈറ്റ് മോഡ്',
+  'switch_to_light_appearance': 'ലൈറ്റ് തീമിലേക്ക് മാറുക',
+  'switch_to_dark_appearance': 'ഡാർക്ക് തീമിലേക്ക് മാറുക',
+  'skip': 'ഒഴിവാക്കുക',
+  'get_started': 'ആരംഭിക്കുക',
+
 };

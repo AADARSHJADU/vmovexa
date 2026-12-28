@@ -464,7 +464,7 @@ class AdvertiserProfileContent extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isDark ? 'Dark Mode' : 'Light Mode',
+                        isDark ? 'dark_mode'.tr : 'light_mode'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -475,7 +475,9 @@ class AdvertiserProfileContent extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        isDark ? 'Switch to light appearance' : 'Switch to dark appearance',
+                        isDark
+                            ? 'switch_to_light_appearance'.tr
+                            : 'switch_to_dark_appearance'.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: p.textMuted, fontSize: 10),

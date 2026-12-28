@@ -29,7 +29,7 @@ class OnboardingView extends GetView<OnboardingController> {
                   TextButton(
                     onPressed: controller.skipToAuth,
                     child: Text(
-                      'Skip',
+                      'skip'.tr,
                       style: TextStyle(
                         color: colors.textSecondary,
                         fontSize: 16,
@@ -109,7 +109,7 @@ class OnboardingView extends GetView<OnboardingController> {
                     () {
                       if (controller.currentPage.value == 0) {
                         return CustomButton(
-                          text: 'Next',
+                          text: 'next'.tr,
                           onTap: controller.nextPage,
                         );
                       }
@@ -117,7 +117,7 @@ class OnboardingView extends GetView<OnboardingController> {
                         children: [
                           Expanded(
                             child: CustomButton(
-                              text: 'Back',
+                              text: 'back'.tr,
                               isOutlined: true,
                               onTap: controller.previousPage,
                             ),
@@ -126,8 +126,8 @@ class OnboardingView extends GetView<OnboardingController> {
                           Expanded(
                             child: CustomButton(
                               text: controller.currentPage.value == 2
-                                  ? 'Get Started'
-                                  : 'Next',
+                                  ? 'get_started'.tr
+                                  : 'next'.tr,
                               onTap: controller.nextPage,
                             ),
                           ),

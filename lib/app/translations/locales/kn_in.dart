@@ -9839,4 +9839,13 @@ const Map<String, String> knIN = {
 
   'drv_status_expired': 'ಅವಧಿ ಮುಗಿದಿದೆ',
 
+  'theme_light': 'ಲೈಟ್',
+  'theme_dark': 'ಡಾರ್ಕ್',
+  'dark_mode': 'ಡಾರ್ಕ್ ಮೋಡ್',
+  'light_mode': 'ಲೈಟ್ ಮೋಡ್',
+  'switch_to_light_appearance': 'ಲೈಟ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ',
+  'switch_to_dark_appearance': 'ಡಾರ್ಕ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ',
+  'skip': 'ಬಿಟ್ಟುಬಿಡಿ',
+  'get_started': 'ಪ್ರಾರಂಭಿಸಿ',
+
 };

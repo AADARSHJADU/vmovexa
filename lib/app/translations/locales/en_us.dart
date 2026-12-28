@@ -9839,4 +9839,13 @@ const Map<String, String> enUS = {
 
   'drv_status_expired': 'Expired',
 
+  'theme_light': 'Light',
+  'theme_dark': 'Dark',
+  'dark_mode': 'Dark Mode',
+  'light_mode': 'Light Mode',
+  'switch_to_light_appearance': 'Switch to light appearance',
+  'switch_to_dark_appearance': 'Switch to dark appearance',
+  'skip': 'Skip',
+  'get_started': 'Get Started',
+
 };

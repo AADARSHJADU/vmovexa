@@ -9837,4 +9837,13 @@ const Map<String, String> teIN = {
 
   'drv_status_expired': 'గడువు ముగిసింది',
 
+  'theme_light': 'లైట్',
+  'theme_dark': 'డార్క్',
+  'dark_mode': 'డార్క్ మోడ్',
+  'light_mode': 'లైట్ మోడ్',
+  'switch_to_light_appearance': 'లైట్ థీమ్‌కు మారండి',
+  'switch_to_dark_appearance': 'డార్క్ థీమ్‌కు మారండి',
+  'skip': 'దాటవేయండి',
+  'get_started': 'ప్రారంభించండి',
+
 };

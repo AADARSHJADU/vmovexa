@@ -9839,4 +9839,13 @@ const Map<String, String> guIN = {
 
   'drv_status_expired': 'સમાપ્ત',
 
+  'theme_light': 'લાઇટ',
+  'theme_dark': 'ડાર્ક',
+  'dark_mode': 'ડાર્ક મોડ',
+  'light_mode': 'લાઇટ મોડ',
+  'switch_to_light_appearance': 'લાઇટ થીમ પર સ્વિચ કરો',
+  'switch_to_dark_appearance': 'ડાર્ક થીમ પર સ્વિચ કરો',
+  'skip': 'છોડી દો',
+  'get_started': 'શરૂ કરો',
+
 };

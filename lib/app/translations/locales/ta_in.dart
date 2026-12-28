@@ -9837,4 +9837,13 @@ const Map<String, String> taIN = {
 
   'drv_status_expired': 'காலாவதியானது',
 
+  'theme_light': 'ஒளி',
+  'theme_dark': 'இருள்',
+  'dark_mode': 'இருள் பயன்முறை',
+  'light_mode': 'ஒளி பயன்முறை',
+  'switch_to_light_appearance': 'ஒளி தோற்றத்திற்கு மாற்றவும்',
+  'switch_to_dark_appearance': 'இருள் தோற்றத்திற்கு மாற்றவும்',
+  'skip': 'தவிர்',
+  'get_started': 'தொடங்குக',
+
 };

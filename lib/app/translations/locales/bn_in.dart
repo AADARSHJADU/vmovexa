@@ -9839,4 +9839,13 @@ const Map<String, String> bnIN = {
 
   'drv_status_expired': 'মেয়াদোত্তীর্ণ',
 
+  'theme_light': 'লাইট',
+  'theme_dark': 'ডার্ক',
+  'dark_mode': 'ডার্ক মোড',
+  'light_mode': 'লাইট মোড',
+  'switch_to_light_appearance': 'লাইট থিমে পরিবর্তন করুন',
+  'switch_to_dark_appearance': 'ডার্ক থিমে পরিবর্তন করুন',
+  'skip': 'এড়িয়ে যান',
+  'get_started': 'শুরু করুন',
+
 };

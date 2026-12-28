@@ -530,7 +530,7 @@ class ProfileView extends GetView<ProfileController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isDark ? 'Dark Mode' : 'Light Mode',
+                      isDark ? 'dark_mode'.tr : 'light_mode'.tr,
                       style: TextStyle(
                         color: p.textPrimary,
                         fontSize: 13,
@@ -540,8 +540,8 @@ class ProfileView extends GetView<ProfileController> {
                     const SizedBox(height: 3),
                     Text(
                       isDark
-                          ? 'Switch to light appearance'
-                          : 'Switch to dark appearance',
+                          ? 'switch_to_light_appearance'.tr
+                          : 'switch_to_dark_appearance'.tr,
                       style: TextStyle(
                         color: p.textSecondary,
                         fontSize: 10.5,

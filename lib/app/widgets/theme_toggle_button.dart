@@ -47,7 +47,7 @@ class ThemeToggleButton extends StatelessWidget {
               if (!compact) ...[
                 const SizedBox(width: 6),
                 Text(
-                  isDark ? 'Light' : 'Dark',
+                  isDark ? 'theme_light'.tr : 'theme_dark'.tr,
                   style: TextStyle(
                     color: colors.textPrimary,
                     fontSize: 12,
