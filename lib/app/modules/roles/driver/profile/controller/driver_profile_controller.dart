@@ -522,10 +522,10 @@ class DriverProfileController extends GetxController {
         children: [
           Image.asset(
             p.isDark
-                ? 'assets/app_logo/newLogo.png'
-                : 'assets/app_logo/logo-black.png',
-            width: 140,
-            height: 40,
+                ? 'assets/app_logo/vmovexa_one_transparent.png'
+                : 'assets/app_logo/vmovexa_one_black.png',
+            width: p.isDark ? 170 : 130,
+            height: p.isDark ? 65 : 42,
             fit: BoxFit.contain,
           ),
           const SizedBox(height: 12),

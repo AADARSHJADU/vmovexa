@@ -454,37 +454,41 @@ class DriverDrawer extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Image.asset(
-                p.isDark
-                    ? 'assets/app_logo/newLogo.png'
-                    : 'assets/app_logo/logo-black.png',
-                height: 30,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.primaryGradient,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.bolt, color: Colors.white, size: 18),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Image.asset(
+                    p.isDark
+                        ? 'assets/app_logo/vmovexa_one_transparent.png'
+                        : 'assets/app_logo/vmovexa_one_black.png',
+                    height: p.isDark ? 48 : 32,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.bolt, color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'VMOVEXA',
+                          style: TextStyle(
+                            color: p.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'VMOVEXA',
-                      style: TextStyle(
-                        color: p.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -501,7 +505,8 @@ class DriverDrawer extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
           InkWell(
             onTap: () => Navigator.of(context).pop(),

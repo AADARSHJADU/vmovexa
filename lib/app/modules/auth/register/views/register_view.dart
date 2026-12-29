@@ -31,7 +31,7 @@ class RegisterView extends GetView<RegisterController> {
               // Header Logo (Image 1)
               //const AppLogoHeader(height: 70),
               Image.asset(
-                'assets/app_logo/logo_transparent.png',
+                'assets/app_logo/oneLogo_transparent.png',
                 height: 150,
                 width: 150,
               ),

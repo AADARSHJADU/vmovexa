@@ -14,7 +14,8 @@ class AppLogoHeader extends StatelessWidget {
     final colors = context.appColors;
     return Center(
       child: Image.asset(
-        'assets/app_logo/app-logo.png',
+        'assets/app_logo/oneLogo_transparent.png',
+        // 'assets/app_logo/app-logo.png',
         height: height,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {

@@ -135,10 +135,10 @@ class GovernmentDashboardView extends GetView<GovernmentDashboardController> {
                 Flexible(
                   child: Image.asset(
                     p.isDark
-                        ? 'assets/app_logo/newLogo.png'
-                        : 'assets/app_logo/logo-black.png',
-                    width: 150,
-                    height: 40,
+                        ? 'assets/app_logo/vmovexa_one_transparent.png'
+                        : 'assets/app_logo/vmovexa_one_black.png',
+                    width: p.isDark ? 170 : 120,
+                    height: p.isDark ? 70 : 40,
                     fit: BoxFit.contain,
                   ),
                 ),

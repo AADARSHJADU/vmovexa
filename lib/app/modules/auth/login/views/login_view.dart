@@ -65,7 +65,8 @@ class LoginView extends GetView<LoginController> {
 
               const SizedBox(height: 10),
               Image.asset(
-                'assets/app_logo/logo_transparent.png',
+                'assets/app_logo/oneLogo_transparent.png',
+                // 'assets/app_logo/logo_transparent.png',
                 height: 150,
                 width: 150,
               ),

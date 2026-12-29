@@ -44,7 +44,8 @@ class OnboardingView extends GetView<OnboardingController> {
             // Header Logo
             //const AppLogoHeader(height: 65),
             Image.asset(
-              'assets/app_logo/logo_transparent.png',
+              'assets/app_logo/oneLogo_transparent.png',
+              // 'assets/app_logo/logo_transparent.png',
               height: 150,
               width: 150,
             ),
