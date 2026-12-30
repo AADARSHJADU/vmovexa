@@ -1,4 +1,4 @@
-package com.vmovexa.vmovexa
+package com.vmovexa.one
 
 import android.Manifest
 import android.content.Context
@@ -16,7 +16,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val locationChannel = "com.vmovexa.vmovexa/location"
+    private val locationChannel = "com.vmovexa.one/location"
     private val locationPermCode = 9012
     private var pendingLocationResult: MethodChannel.Result? = null
 

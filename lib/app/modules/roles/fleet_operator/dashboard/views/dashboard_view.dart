@@ -96,15 +96,25 @@ class FleetOpDashboardView extends StatelessWidget {
                   tooltip: 'open_menu'.tr,
                 ),
               ),
+
+              // Image.asset(
+              //   p.isDark
+              //       ? 'assets/app_logo/vmovexa_one_transparent.png'
+              //       // ? 'assets/app_logo/newLogo.png'
+              //       : 'assets/app_logo/vmovexa_one_black.png',
+              //       // : 'assets/app_logo/logo-black.png',
+              //   width:  p.isDark?170:120,
+              //   height: p.isDark? 70:40,
+              //   fit: BoxFit.contain,
+              // ),
               Image.asset(
                 p.isDark
-                    ? 'assets/app_logo/vmovexa_one_transparent.png'
-                    // ? 'assets/app_logo/newLogo.png'
-                    : 'assets/app_logo/vmovexa_one_black.png',
+                    ? 'assets/app_logo/oneDarkTheme.png'
+                    : 'assets/app_logo/oneLightTheme.png',
                     // : 'assets/app_logo/logo-black.png',
-                width:  p.isDark?170:120,
-                height: p.isDark? 70:40,
-                fit: BoxFit.contain,
+                width: 100,
+                height: 100,
+                // fit: BoxFit.contain,
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,

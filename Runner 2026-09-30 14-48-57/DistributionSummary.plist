@@ -110,7 +110,7 @@
 			<key>entitlements</key>
 			<dict>
 				<key>application-identifier</key>
-				<string>99LF3HS38F.com.vmovexa.vmovexa</string>
+				<string>99LF3HS38F.com.vmovexa.one</string>
 				<key>com.apple.developer.team-identifier</key>
 				<string>99LF3HS38F</string>
 				<key>get-task-allow</key>
@@ -125,7 +125,7 @@
 				<key>dateExpires</key>
 				<string>30/09/27</string>
 				<key>name</key>
-				<string>iOS Team Ad Hoc Provisioning Profile: com.vmovexa.vmovexa</string>
+				<string>iOS Team Ad Hoc Provisioning Profile: com.vmovexa.one</string>
 			</dict>
 			<key>team</key>
 			<dict>

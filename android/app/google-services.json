@@ -7,20 +7,12 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1007241948280:android:e99b923c1f22c2af95118d",
+        "mobilesdk_app_id": "1:1007241948280:android:df3afa1104b3d2d995118d",
         "android_client_info": {
-          "package_name": "com.vmovexa.vmovexa"
+          "package_name": "com.vmovexa.one"
         }
       },
       "oauth_client": [
-        {
-          "client_id": "1007241948280-bcdjacilldb27dmi5pm9k7lk83tgpf2f.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.vmovexa.vmovexa",
-            "certificate_hash": "9af9ec4cc96823b7743590d206fefd226cc708fd"
-          }
-        },
         {
           "client_id": "1007241948280-dl8kiirgr5uf22cun773q3evo15gr0t2.apps.googleusercontent.com",
           "client_type": 3

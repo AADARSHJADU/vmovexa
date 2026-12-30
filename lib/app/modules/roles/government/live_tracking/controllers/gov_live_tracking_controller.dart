@@ -60,7 +60,7 @@ class GovEtaInfo {
 
 class GovLiveTrackingController extends GetxController {
   static const LatLng defaultMapCenter = LatLng(23.0102, 75.8354);
-  static const MethodChannel _locationChannel = MethodChannel('com.vmovexa.vmovexa/location');
+  static const MethodChannel _locationChannel = MethodChannel('com.vmovexa.one/location');
 
   final GovernmentService _govService = GovernmentService.to;
   final MapController mapController = MapController();

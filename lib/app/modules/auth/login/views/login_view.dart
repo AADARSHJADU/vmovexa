@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../roles/fleet_operator/utils/fleet_op_palette.dart';
 import '../controllers/login_controller.dart';
 import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/custom_button.dart';
@@ -15,6 +16,7 @@ class LoginView extends GetView<LoginController> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final p = context.flt;
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -64,13 +66,22 @@ class LoginView extends GetView<LoginController> {
               ),
 
               const SizedBox(height: 10),
+              // Image.asset(
+              //   'assets/app_logo/oneLogo_transparent.png',
+              //   // 'assets/app_logo/logo_transparent.png',
+              //   height: 150,
+              //   width: 150,
+              // ),
               Image.asset(
-                'assets/app_logo/oneLogo_transparent.png',
+                p.isDark?
+                'assets/app_logo/lightThemeLogo.png' :
+                // 'assets/app_logo/oneLogo_transparent.png' :
+                'assets/app_logo/whiteLogo3.png',
+                // 'assets/app_logo/oneLogo_transparent.png',
                 // 'assets/app_logo/logo_transparent.png',
                 height: 150,
                 width: 150,
               ),
-
               Text(
                 'welcome_back'.tr,
                 textAlign: TextAlign.center,
